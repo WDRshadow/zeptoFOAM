@@ -1,0 +1,4 @@
+gpuSimpleFoam.C
+MemoryPool.C
+
+EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam
