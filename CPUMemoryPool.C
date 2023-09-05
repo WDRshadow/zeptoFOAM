@@ -27,12 +27,14 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "MemoryPool.H"
+#include "CPUMemoryPool.H"
 #include "error.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
+
 // Constructor
-Foam::MemoryPool::MemoryPool(label estimatedNumBytes)
+Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes)
 {
     this->v_ = nullptr;
     this->size_ = 0;
@@ -40,10 +42,10 @@ Foam::MemoryPool::MemoryPool(label estimatedNumBytes)
     this->tip_ = nullptr;
     if (estimatedNumBytes > 0)
     {
-    // Allocates memory pool
-	this->v_ = new char[estimatedNumBytes];
-	this->size_ = estimatedNumBytes;
-	this->tip_ = this->v_;
+        // Allocates memory pool
+        this->v_ = new char[estimatedNumBytes];
+        this->size_ = estimatedNumBytes;
+        this->tip_ = this->v_;
     }
 };
 
@@ -69,7 +71,7 @@ Foam::MemoryPool::MemoryPool(label estimatedNumBytes)
 // };
 
 // Pop function
-void Foam::MemoryPool::pop(word name)
+void Foam::CPUMemoryPool::pop(word name)
 {
     std::map<word, label>::iterator last = --this->memMap_.end();
 
@@ -88,6 +90,5 @@ void Foam::MemoryPool::pop(word name)
 };
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
-
 
 // ************************************************************************* //

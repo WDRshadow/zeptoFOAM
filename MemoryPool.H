@@ -26,13 +26,12 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    MemoryPool    
+    MemoryPool
 
 Description
     A naive implementation of a memory pool
 
 SourceFiles
-    MemoryPool.C
     MemoryPool.H
 
 \*---------------------------------------------------------------------------*/
@@ -58,7 +57,7 @@ namespace Foam
 class MemoryPool
 {
 
-private:
+protected:
 
     char* v_;
     char* tip_;
@@ -69,7 +68,12 @@ private:
 public:
 
     // Constructor
-    MemoryPool(label estimatedSize=1024);
+    MemoryPool(label estimatedSize = 1024):
+        v_(nullptr),
+        tip_(nullptr),
+        size_(0),
+        allocatedSize_(0)
+    {};
 
     // Push function
     template<typename T>
@@ -83,7 +87,6 @@ public:
             this->allocatedSize_ -= sizeInBytes;
             return nullptr;
         }
-        //T* tmp = reinterpret_cast<T*>(this->tip_);
         T* tmp = (T*) this->tip_;
         this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
         this->tip_ += sizeInBytes;
@@ -112,7 +115,7 @@ public:
     // Returns pool size
     label size() const
     {
-        return size_; 
+        return size_;
     };
 
     // Returns allocated size
