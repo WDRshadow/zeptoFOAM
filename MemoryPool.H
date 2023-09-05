@@ -77,40 +77,14 @@ public:
 
     // Push function
     template<typename T>
-    T* push(word name, label size)
-    {
-        label sizeInBytes = sizeof(T)*size;
-        this->allocatedSize_ += sizeInBytes;
-        if (this->allocatedSize_ > this->size_)
-        {
-            Info << "ERROR: not enough memory in pool!" << nl;
-            this->allocatedSize_ -= sizeInBytes;
-            return nullptr;
-        }
-        T* tmp = (T*) this->tip_;
-        this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
-        this->tip_ += sizeInBytes;
-        return tmp;
-    };
+    T* push(word name, label size);
 
     // Pop function
     void pop(word name);
 
     // Returns pointer to array
     template<typename T>
-    T* ptr(word name)
-    {
-        std::map<word, label>::iterator ii     = this->memMap_.begin();
-        std::map<word, label>::iterator ii_end = this->memMap_.find(name);
-        if (ii_end == this->memMap_.end())
-        {
-            Info << "ERROR: key " << name << " not found!" << nl;
-            return nullptr;
-        }
-        label totByteOffset = 0;
-        for ( ; ii != ii_end; ii++) totByteOffset += ii->second;
-        return (T*) (this->v_ + totByteOffset);
-    };
+    T* ptr(word name);
 
     // Returns pool size
     label size() const
@@ -124,15 +98,13 @@ public:
         return allocatedSize_;
     };
 
-    // Returns occupancy rate
+    // Returns occupancy rate (percent)
     scalar occupancy() const
     {
         return 100 * scalar(allocatedSize_) / scalar(size_);
     };
 
 };
-
-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

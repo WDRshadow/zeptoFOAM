@@ -41,7 +41,6 @@ SourceFiles
 */
 
 #include "MemoryPool.H"
-#include "error.H"
 
 namespace Foam
 {
@@ -59,8 +58,16 @@ public:
     // Constructor
     CPUMemoryPool(label estimatedNumBytes);
 
+    // Push function
+    template<typename T>
+    T* push(word name, label size);
+
     // Pop function
     void  pop(word name);
+
+    // Returns pointer to array
+    template<typename T>
+    T* ptr(word name);
 
 };
 

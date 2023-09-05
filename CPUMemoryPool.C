@@ -26,20 +26,15 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "MemoryPool.H"
 #include "CPUMemoryPool.H"
-#include "error.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 
 // Constructor
-Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes)
+Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes):
+    Foam::MemoryPool::MemoryPool(estimatedNumBytes)
 {
-    this->v_ = nullptr;
-    this->size_ = 0;
-    this->allocatedSize_ = 0;
-    this->tip_ = nullptr;
     if (estimatedNumBytes > 0)
     {
         // Allocates memory pool
@@ -52,23 +47,22 @@ Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes)
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // Push function
-//template <typename T>
-// char* Foam::MemoryPool::push(word name, label size)
-// {
-//     label sizeInBytes = size; //sizeof(T)*size;
-//     this->allocatedSize_ += sizeInBytes;
-//     if (this->allocatedSize_ > this->size_)
-//     {
-//     	Info << "ERROR: not enough memory in pool!" << nl;
-//         this->allocatedSize_ -= sizeInBytes;
-// 	    return nullptr;
-//     }
-//     //T* tmp = reinterpret_cast<T*>(this->tip_);
-//     char* tmp = this->tip_;
-//     this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
-//     this->tip_ += sizeInBytes;
-//     return tmp;
-// };
+template<typename T>
+T* Foam::CPUMemoryPool::push(word name, label size)
+{
+    label sizeInBytes = sizeof(T)*size;
+    this->allocatedSize_ += sizeInBytes;
+    if (this->allocatedSize_ > this->size_)
+    {
+        Info << "ERROR: not enough memory in pool!" << nl;
+        this->allocatedSize_ -= sizeInBytes;
+        return nullptr;
+    }
+    T* tmp = (T*) this->tip_;
+    this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
+    this->tip_ += sizeInBytes;
+    return tmp;
+};
 
 // Pop function
 void Foam::CPUMemoryPool::pop(word name)
@@ -89,6 +83,33 @@ void Foam::CPUMemoryPool::pop(word name)
     return;
 };
 
-// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+// Returns pointer to array
+template<typename T>
+T* Foam::CPUMemoryPool::ptr(word name)
+{
+    std::map<word, label>::iterator ii     = this->memMap_.begin();
+    std::map<word, label>::iterator ii_end = this->memMap_.find(name);
+    if (ii_end == this->memMap_.end())
+    {
+        Info << "ERROR: key " << name << " not found!" << nl;
+        return nullptr;
+    }
+    label totByteOffset = 0;
+    for ( ; ii != ii_end; ii++) totByteOffset += ii->second;
+    return (T*) (this->v_ + totByteOffset);
+};
+
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
+// Push function
+template char* Foam::CPUMemoryPool::push<char>(word name, label size);
+template Foam::label* Foam::CPUMemoryPool::push<Foam::label>(word name, label size);
+template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, label size);
+
+// Returns pointer to array
+template char* Foam::CPUMemoryPool::ptr<char>(word name);
+template Foam::label* Foam::CPUMemoryPool::ptr<Foam::label>(word name);
+template Foam::scalar* Foam::CPUMemoryPool::ptr<Foam::scalar>(word name);
 
 // ************************************************************************* //
