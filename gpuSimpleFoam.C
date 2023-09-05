@@ -69,6 +69,7 @@ Description
 #include "simpleControl.H"
 #include "fvOptions.H"
 #include "CPUMemoryPool.H"
+#include "CUDAMemoryPool.H"
 #include <cstdio>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -97,7 +98,8 @@ int main(int argc, char *argv[])
 
     Info << "Creating Memory pool\n" << endl;
 
-    CPUMemoryPool pool(1048576);
+    //CPUMemoryPool pool(1048576);
+    CUDAMemoryPool pool(1048576);
     Info << "Pool occupancy: " << pool.occupancy() << nl;
     bool dumpFields = false;
 
@@ -106,28 +108,28 @@ int main(int argc, char *argv[])
     Info << "\tAdding 1024 scalars brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) cellCentres_ptr, (unsigned long long) pool.ptr<scalar>("CellCenters"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    for (int ii = 0; ii < 1024; ii++) cellCentres_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 1.5 + 2.5;
+    //for (int ii = 0; ii < 1024; ii++) cellCentres_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 1.5 + 2.5;
 
     Info << "\nAllocating field " << "FaceCenters" << "(1.0 to 4.5):" << nl;
     double* FaceCenters_ptr = pool.push<double>("FaceCenters", 1024);
     Info << "\tAdding 1024 doubles brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) FaceCenters_ptr, (unsigned long long) pool.ptr<double>("FaceCenters"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    for (int ii = 0; ii < 1024; ii++) FaceCenters_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 3.5 + 1;
+    //for (int ii = 0; ii < 1024; ii++) FaceCenters_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 3.5 + 1;
 
     Info << "\nAllocating field " << "U" << ":" << nl;
     char* U_ptr = pool.push<char>("U", 1024);
     Info << "\tAdding 1024 chars brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) U_ptr, (unsigned long long) pool.ptr<char>("U"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    for (int ii = 0; ii < 1024; ii++) U_ptr[ii] = (char) ((ii % 26) + 65);
+    //for (int ii = 0; ii < 1024; ii++) U_ptr[ii] = (char) ((ii % 26) + 65);
 
     Info << "\nAllocating field " << "p" << "(2048 to 4094):" << nl;
     label* p_ptr = pool.push<label>("p", 1024);
     Info << "\tAdding 1024 labels brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) p_ptr, (unsigned long long) pool.ptr<label>("p"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    for (int ii = 0; ii < 1024; ii++) p_ptr[ii] = 2048 + 2 * ii;
+    //for (int ii = 0; ii < 1024; ii++) p_ptr[ii] = 2048 + 2 * ii;
 
     if (dumpFields)
     {
@@ -152,7 +154,7 @@ int main(int argc, char *argv[])
     Info << "\tAdding 1024 scalars brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) grad_ptr, (unsigned long long) pool.ptr<scalar>("grad"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    for (int ii = 0; ii < 1024; ii++) grad_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 10.0 + -5.0;
+    //for (int ii = 0; ii < 1024; ii++) grad_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 10.0 + -5.0;
 
     if (dumpFields)
     {

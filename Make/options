@@ -15,4 +15,5 @@ EXE_LIBS = \
     -lturbulenceModels \
     -lincompressibleTurbulenceModels \
     -lincompressibleTransportModels \
-    -latmosphericModels
+    -latmosphericModels \
+    -lcudart

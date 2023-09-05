@@ -1,0 +1,75 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022      CINECA.
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    CUDAMemoryPool
+
+Description
+    A naive implementation of a memory pool on host memory
+
+SourceFiles
+    MemoryPool.H
+    CUDAMemoryPool.H
+    CUDAMemoryPool.C
+
+#include "MemoryPool.H"
+#include "error.H"
+*/
+
+#include "MemoryPool.H"
+
+namespace Foam
+{
+
+/*---------------------------------------------------------------------------*\
+                           Class CUDAMemoryPool Declaration
+\*---------------------------------------------------------------------------*/
+
+class CUDAMemoryPool:
+    public MemoryPool
+{
+
+public:
+
+    // Constructor
+    CUDAMemoryPool(label estimatedNumBytes);
+
+    // Push function
+    template<typename T>
+    T* push(word name, label size);
+
+    // Pop function
+    void  pop(word name);
+
+    // Returns pointer to array
+    template<typename T>
+    T* ptr(word name);
+
+};
+
+}
+
