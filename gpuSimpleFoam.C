@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
 
     Info << "Creating Memory pool\n" << endl;
 
-    MemoryPool pool(1000000);
+    CPUMemoryPool pool(1048576);
     Info << "Pool occupancy: " << pool.occupancy() << nl;
     bool dumpFields = false;
 
