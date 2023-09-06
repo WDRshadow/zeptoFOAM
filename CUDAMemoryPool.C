@@ -43,7 +43,7 @@ Foam::CUDAMemoryPool::CUDAMemoryPool(label estimatedNumBytes):
         int err = cudaMalloc((void **) &this->v_, estimatedNumBytes);
         if (err != 0)
         {
-            FatalErrorInFunction << "ERROR: cuda returned " << err << abort(FatalError);
+            FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
         }
         this->size_ = estimatedNumBytes;
         this->tip_ = this->v_;
@@ -162,4 +162,5 @@ template void Foam::CUDAMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr)
 template void Foam::CUDAMemoryPool::copyOut<char>(word name, char* ptr);
 template void Foam::CUDAMemoryPool::copyOut<Foam::label>(word name, label* ptr);
 template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr);
+
 // ************************************************************************* //
