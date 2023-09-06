@@ -54,7 +54,7 @@ Foam::CUDAMemoryPool::CUDAMemoryPool(label estimatedNumBytes):
 
 // Push function
 template<typename T>
-T* Foam::CUDAMemoryPool::push(word name, label size)
+T* Foam::CUDAMemoryPool::push(word name, label size, T* ptr)
 {
     label sizeInBytes = sizeof(T)*size;
     this->allocatedSize_ += sizeInBytes;
@@ -67,6 +67,11 @@ T* Foam::CUDAMemoryPool::push(word name, label size)
     T* tmp = (T*) this->tip_;
     this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
     this->tip_ += sizeInBytes;
+    if (ptr != nullptr)
+    {
+        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
+        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
     return tmp;
 };
 
@@ -104,18 +109,57 @@ T* Foam::CUDAMemoryPool::ptr(word name)
     for ( ; ii != ii_end; ii++) totByteOffset += ii->second;
     return (T*) (this->v_ + totByteOffset);
 };
+// Copies data in pool
+template<typename T>
+void Foam::CUDAMemoryPool::copyIn(word name, T* ptr)
+{
+    T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
+    if (tmp != nullptr)
+    {
+        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
+        label sizeInBytes = mapElement->second;
+        Info << sizeInBytes << nl;
+        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
+        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
+    return;
+};
 
+// Copies data from pool
+template<typename T>
+void Foam::CUDAMemoryPool::copyOut(word name, T* ptr)
+{
+    T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
+    if (tmp != nullptr)
+    {
+        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
+        label sizeInBytes = mapElement->second;
+        Info << sizeInBytes << nl;
+        int err = cudaMemcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes, cudaMemcpyDeviceToHost );
+        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
+    return;
+};
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
-template char* Foam::CUDAMemoryPool::push<char>(word name, label size);
-template Foam::label* Foam::CUDAMemoryPool::push<Foam::label>(word name, label size);
-template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, label size);
+template char* Foam::CUDAMemoryPool::push<char>(word name, label size, char* ptr);
+template Foam::label* Foam::CUDAMemoryPool::push<Foam::label>(word name, label size, label* ptr);
+template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, label size, scalar* ptr);
 
 // Returns pointer to array
 template char* Foam::CUDAMemoryPool::ptr<char>(word name);
 template Foam::label* Foam::CUDAMemoryPool::ptr<Foam::label>(word name);
 template Foam::scalar* Foam::CUDAMemoryPool::ptr<Foam::scalar>(word name);
 
+// Copies data in pool
+template void Foam::CUDAMemoryPool::copyIn<char>(word name, char* ptr);
+template void Foam::CUDAMemoryPool::copyIn<Foam::label>(word name, label* ptr);
+template void Foam::CUDAMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr);
+
+// Copies data from pool
+template void Foam::CUDAMemoryPool::copyOut<char>(word name, char* ptr);
+template void Foam::CUDAMemoryPool::copyOut<Foam::label>(word name, label* ptr);
+template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr);
 // ************************************************************************* //

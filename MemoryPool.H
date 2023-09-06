@@ -77,7 +77,7 @@ public:
 
     // Push function
     template<typename T>
-    T* push(word name, label size);
+    T* push(word name, label size, T* ptr = nullptr);
 
     // Pop function
     void pop(word name);
@@ -85,6 +85,14 @@ public:
     // Returns pointer to array
     template<typename T>
     T* ptr(word name);
+
+    // Copies data in pool
+    template<typename T>
+    void copyIn(word name, T* ptr);
+
+    // Copies data from pool
+    template<typename T>
+    void copyOut(word name, T* ptr);
 
     // Returns pool size
     label size() const

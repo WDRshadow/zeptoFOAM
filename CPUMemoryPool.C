@@ -27,6 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "CPUMemoryPool.H"
+#include <cstring>
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -48,7 +49,7 @@ Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes):
 
 // Push function
 template<typename T>
-T* Foam::CPUMemoryPool::push(word name, label size)
+T* Foam::CPUMemoryPool::push(word name, label size, T* ptr)
 {
     label sizeInBytes = sizeof(T)*size;
     this->allocatedSize_ += sizeInBytes;
@@ -61,6 +62,7 @@ T* Foam::CPUMemoryPool::push(word name, label size)
     T* tmp = (T*) this->tip_;
     this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
     this->tip_ += sizeInBytes;
+    if (ptr != nullptr) memcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes );
     return tmp;
 };
 
@@ -99,17 +101,54 @@ T* Foam::CPUMemoryPool::ptr(word name)
     return (T*) (this->v_ + totByteOffset);
 };
 
+// Copies data in pool
+template<typename T>
+void Foam::CPUMemoryPool::copyIn(word name, T* ptr)
+{
+    T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
+    if (tmp != nullptr)
+    {
+        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
+        label sizeInBytes = mapElement->second;
+        memcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes );
+    }
+    return;
+};
+
+// Copies data from pool
+template<typename T>
+void Foam::CPUMemoryPool::copyOut(word name, T* ptr)
+{
+    T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
+    if (tmp != nullptr)
+    {
+        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
+        label sizeInBytes = mapElement->second;
+        memcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes );
+    }
+    return;
+};
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
-template char* Foam::CPUMemoryPool::push<char>(word name, label size);
-template Foam::label* Foam::CPUMemoryPool::push<Foam::label>(word name, label size);
-template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, label size);
+template char* Foam::CPUMemoryPool::push<char>(word name, label size, char* ptr);
+template Foam::label* Foam::CPUMemoryPool::push<Foam::label>(word name, label size, label* ptr);
+template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, label size, scalar* ptr);
 
 // Returns pointer to array
 template char* Foam::CPUMemoryPool::ptr<char>(word name);
 template Foam::label* Foam::CPUMemoryPool::ptr<Foam::label>(word name);
 template Foam::scalar* Foam::CPUMemoryPool::ptr<Foam::scalar>(word name);
+
+// Copies data in pool
+template void Foam::CPUMemoryPool::copyIn<char>(word name, char* ptr);
+template void Foam::CPUMemoryPool::copyIn<Foam::label>(word name, label* ptr);
+template void Foam::CPUMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr);
+
+// Copies data from pool
+template void Foam::CPUMemoryPool::copyOut<char>(word name, char* ptr);
+template void Foam::CPUMemoryPool::copyOut<Foam::label>(word name, label* ptr);
+template void Foam::CPUMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr);
 
 // ************************************************************************* //

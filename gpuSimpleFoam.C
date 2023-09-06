@@ -96,40 +96,89 @@ int main(int argc, char *argv[])
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+    Info << "Number of mesh points. " << mesh.nPoints() << nl;
+    Info << "Number of mesh edges. " << mesh.nEdges() << nl;
+    Info << "Number of mesh faces. " << mesh.nFaces() << nl;
+    Info << "Number of mesh cells. " << mesh.nCells() << nl;
+    Info << "Number of internal faces. " << mesh.nInternalFaces() << nl;
+    Info << "Number of boundary faces (== nFaces - nInternalFaces) " << mesh.nBoundaryFaces() << nl;
+    Info << "Points not on boundary. " << mesh.nInternalPoints() << nl;
+    Info << "Internal edges (whatever) " << mesh.nInternal0Edges() << nl;
+    Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
+    Info << "Internal edges using 0,1 or 2 boundary points. " << mesh.nInternalEdges() << nl;
+    mesh.printAllocated();
+    const vector* ccentres = mesh.cellCentres().cdata();
+    Info << ccentres[0][0] << nl;
+    printf("%llu - %llu\n", &ccentres[0], &ccentres[0][0]);
+
+
     Info << "Creating Memory pool\n" << endl;
 
-    //CPUMemoryPool pool(1048576);
-    CUDAMemoryPool pool(1048576);
+    CPUMemoryPool pool(1048576);
+    CUDAMemoryPool pool_GPU(1048576);
     Info << "Pool occupancy: " << pool.occupancy() << nl;
     bool dumpFields = false;
 
+    int N = 16;
+
+    // Test CPU memory pool
+    Info << "\nAllocating field " << "Test_1" << " (2.5 to 4.0):" << nl;
+    scalar* Test_1_ptr = pool.push<scalar>("Test_1", N);
+    for (int ii = 0; ii < N; ii++) Test_1_ptr[ii] = ((double) ii) * (1.0 / (((double) N) - 1.0)) * 1.5 + 2.5;
+    Info << "\nAllocating field " << "Test_2" << " = Test_1:" << nl;
+    scalar* Test_2_ptr = pool.push<scalar>("Test_2", N, pool.ptr<scalar>("Test_1"));
+    for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
+    Info << "\nAllocating field " << "Test_3" << " (-100.0 to 13.0)" << nl;
+    scalar* Test_3s_ptr = pool.push<scalar>("Test_3", N);
+    for (int ii = 0; ii < N; ii++) Test_3s_ptr[ii] = ((double) ii) * (1.0 / (((double) N) - 1.0)) * 113.0 -100.0;
+    Info << "\nCopying " << "Test_3" << " into " << "Test_1" << nl;
+    pool.copyIn("Test_1", pool.ptr<scalar>("Test_3"));
+    for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_1", ii, Test_1_ptr[ii]);
+    Info << "\nCopying " << "Test_1" << " into " << "Test_2" << nl;
+    pool.copyOut("Test_1", pool.ptr<scalar>("Test_2"));
+    for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
+    Info << "Reinitializing Test_1 (99.0 to 179.0):" << nl;
+    for (int ii = 0; ii < N; ii++) Test_1_ptr[ii] = ((double) ii) * (1.0 / (((double) N) - 1.0)) * 80.0 + 99.0;
+
+    // Test GPU memory pool
+    Info << "\nAllocating field " << "Test_1_GPU" << " = Test_1:" << nl;
+    scalar* Test_1_GPU_ptr = pool_GPU.push<scalar>("Test_1_GPU", N,  pool.ptr<scalar>("Test_1"));
+    Info << "\nCopying " << "Test_1_GPU" << " into " << "Test_2" << nl;
+    pool_GPU.copyOut<scalar>("Test_1_GPU", pool.ptr<scalar>("Test_2"));
+    for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
+    Info << "\nCopying " << "Test_3" << " into " << "Test_1_GPU" << nl;
+    pool_GPU.copyIn<scalar>("Test_1_GPU", pool.ptr<scalar>("Test_3"));
+    Info << "\nCopying " << "Test_1_GPU" << " into " << "Test_2" << nl;
+    pool_GPU.copyOut<scalar>("Test_1_GPU", pool.ptr<scalar>("Test_2"));
+    for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
+    /*
     Info << "\nAllocating field " << "CellCenters" << " (2.5 to 4.0):" << nl;
     scalar* cellCentres_ptr = pool.push<scalar>("CellCenters", 1024);
     Info << "\tAdding 1024 scalars brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) cellCentres_ptr, (unsigned long long) pool.ptr<scalar>("CellCenters"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    //for (int ii = 0; ii < 1024; ii++) cellCentres_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 1.5 + 2.5;
+    for (int ii = 0; ii < 1024; ii++) cellCentres_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 1.5 + 2.5;
 
     Info << "\nAllocating field " << "FaceCenters" << "(1.0 to 4.5):" << nl;
     double* FaceCenters_ptr = pool.push<double>("FaceCenters", 1024);
     Info << "\tAdding 1024 doubles brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) FaceCenters_ptr, (unsigned long long) pool.ptr<double>("FaceCenters"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    //for (int ii = 0; ii < 1024; ii++) FaceCenters_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 3.5 + 1;
+    for (int ii = 0; ii < 1024; ii++) FaceCenters_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 3.5 + 1;
 
     Info << "\nAllocating field " << "U" << ":" << nl;
     char* U_ptr = pool.push<char>("U", 1024);
     Info << "\tAdding 1024 chars brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) U_ptr, (unsigned long long) pool.ptr<char>("U"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    //for (int ii = 0; ii < 1024; ii++) U_ptr[ii] = (char) ((ii % 26) + 65);
+    for (int ii = 0; ii < 1024; ii++) U_ptr[ii] = (char) ((ii % 26) + 65);
 
     Info << "\nAllocating field " << "p" << "(2048 to 4094):" << nl;
     label* p_ptr = pool.push<label>("p", 1024);
     Info << "\tAdding 1024 labels brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) p_ptr, (unsigned long long) pool.ptr<label>("p"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    //for (int ii = 0; ii < 1024; ii++) p_ptr[ii] = 2048 + 2 * ii;
+    for (int ii = 0; ii < 1024; ii++) p_ptr[ii] = 2048 + 2 * ii;
 
     if (dumpFields)
     {
@@ -154,7 +203,7 @@ int main(int argc, char *argv[])
     Info << "\tAdding 1024 scalars brings total bytes to: " << pool.allocatedSize() << nl;
     printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) grad_ptr, (unsigned long long) pool.ptr<scalar>("grad"));
     Info << "\tPool occupancy: " << pool.occupancy() << nl;
-    //for (int ii = 0; ii < 1024; ii++) grad_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 10.0 + -5.0;
+    for (int ii = 0; ii < 1024; ii++) grad_ptr[ii] = ((double) ii) * 0.000977517106549364614 * 10.0 + -5.0;
 
     if (dumpFields)
     {
@@ -166,6 +215,11 @@ int main(int argc, char *argv[])
         for (int ii = 0; ii < 1024; ii++) printf("\t%12s[%4d] = %23.16f\n", "grad", ii, grad_ptr[ii]);
     }
 
+    scalar* gradGPU_ptr =  pool_GPU.push<scalar>("grad", 1024, grad_ptr);
+    Info << "\tAdding 1024 scalars brings total bytes on GPU to: " << pool_GPU.allocatedSize() << nl;
+    printf("\tAllocated at address: %llu - %llu (check)\n", (unsigned long long) gradGPU_ptr, (unsigned long long) pool_GPU.ptr<scalar>("grad"));
+    Info << "\tPool occupancy: " << pool_GPU.occupancy() << nl;
+    */
 /*
     gpuField Ugpu;
     Ugpu.copy(Ucpu);
