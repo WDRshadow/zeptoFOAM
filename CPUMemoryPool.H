@@ -59,11 +59,11 @@ class CPUMemoryPool:
 public:
 
     // Constructor
-    CPUMemoryPool(label estimatedNumBytes);
+    CPUMemoryPool(uint64 estimatedNumBytes);
 
     // Push function
     template<typename T>
-    T* push(word name, label size, T* ptr = nullptr);
+    T* push(word name, uint64 size, T* ptr = nullptr);
 
     // Pop function
     void  pop(word name);

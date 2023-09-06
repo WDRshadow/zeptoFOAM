@@ -59,11 +59,11 @@ class CUDAMemoryPool:
 public:
 
     // Constructor
-    CUDAMemoryPool(label estimatedNumBytes);
+    CUDAMemoryPool(uint64 estimatedNumBytes);
 
     // Push function
     template<typename T>
-    T* push(word name, label size, T* ptr = nullptr);
+    T* push(word name, uint64 size, T* ptr = nullptr);
 
     // Pop function
     void  pop(word name);

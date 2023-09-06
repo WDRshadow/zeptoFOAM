@@ -34,7 +34,7 @@ License
 
 
 // Constructor
-Foam::CUDAMemoryPool::CUDAMemoryPool(label estimatedNumBytes):
+Foam::CUDAMemoryPool::CUDAMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes)
 {
     if (estimatedNumBytes > 0)
@@ -54,9 +54,9 @@ Foam::CUDAMemoryPool::CUDAMemoryPool(label estimatedNumBytes):
 
 // Push function
 template<typename T>
-T* Foam::CUDAMemoryPool::push(word name, label size, T* ptr)
+T* Foam::CUDAMemoryPool::push(word name, uint64 size, T* ptr)
 {
-    label sizeInBytes = sizeof(T)*size;
+    uint64 sizeInBytes = sizeof(T)*size;
     this->allocatedSize_ += sizeInBytes;
     if (this->allocatedSize_ > this->size_)
     {
@@ -65,7 +65,7 @@ T* Foam::CUDAMemoryPool::push(word name, label size, T* ptr)
         return nullptr;
     }
     T* tmp = (T*) this->tip_;
-    this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
+    this->memMap_.insert(std::pair<word, uint64>(name, sizeInBytes));
     this->tip_ += sizeInBytes;
     if (ptr != nullptr)
     {
@@ -78,7 +78,7 @@ T* Foam::CUDAMemoryPool::push(word name, label size, T* ptr)
 // Pop function
 void Foam::CUDAMemoryPool::pop(word name)
 {
-    std::map<word, label>::iterator last = --this->memMap_.end();
+    std::map<word, uint64>::iterator last = --this->memMap_.end();
 
     if (name == last->first)
     {
@@ -98,14 +98,14 @@ void Foam::CUDAMemoryPool::pop(word name)
 template<typename T>
 T* Foam::CUDAMemoryPool::ptr(word name)
 {
-    std::map<word, label>::iterator ii     = this->memMap_.begin();
-    std::map<word, label>::iterator ii_end = this->memMap_.find(name);
+    std::map<word, uint64>::iterator ii     = this->memMap_.begin();
+    std::map<word, uint64>::iterator ii_end = this->memMap_.find(name);
     if (ii_end == this->memMap_.end())
     {
         Info << "ERROR: key " << name << " not found!" << nl;
         return nullptr;
     }
-    label totByteOffset = 0;
+    uint64 totByteOffset = 0;
     for ( ; ii != ii_end; ii++) totByteOffset += ii->second;
     return (T*) (this->v_ + totByteOffset);
 };
@@ -116,9 +116,8 @@ void Foam::CUDAMemoryPool::copyIn(word name, T* ptr)
     T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
-        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
-        label sizeInBytes = mapElement->second;
-        Info << sizeInBytes << nl;
+        std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
+        uint64 sizeInBytes = mapElement->second;
         int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -132,9 +131,8 @@ void Foam::CUDAMemoryPool::copyOut(word name, T* ptr)
     T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
-        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
-        label sizeInBytes = mapElement->second;
-        Info << sizeInBytes << nl;
+        std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
+        uint64 sizeInBytes = mapElement->second;
         int err = cudaMemcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes, cudaMemcpyDeviceToHost );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -144,10 +142,10 @@ void Foam::CUDAMemoryPool::copyOut(word name, T* ptr)
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
-template char* Foam::CUDAMemoryPool::push<char>(word name, label size, char* ptr);
-template Foam::label* Foam::CUDAMemoryPool::push<Foam::label>(word name, label size, label* ptr);
-template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, label size, scalar* ptr);
-template Foam::vector* Foam::CUDAMemoryPool::push<Foam::vector>(word name, label size, vector* ptr);
+template char* Foam::CUDAMemoryPool::push<char>(word name, uint64 size, char* ptr);
+template Foam::label* Foam::CUDAMemoryPool::push<Foam::label>(word name, uint64 size, label* ptr);
+template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
+template Foam::vector* Foam::CUDAMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
 
 // Returns pointer to array
 template char* Foam::CUDAMemoryPool::ptr<char>(word name);

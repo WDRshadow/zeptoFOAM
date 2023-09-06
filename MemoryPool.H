@@ -46,6 +46,8 @@ SourceFiles
 #include "error.H"
 #include <map>
 
+typedef unsigned long long uint64;
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -62,14 +64,14 @@ protected:
 
     char* v_;
     char* tip_;
-    label size_;
-    label allocatedSize_;
-    std::map<word, label> memMap_;
+    uint64 size_;
+    uint64 allocatedSize_;
+    std::map<word, uint64> memMap_;
 
 public:
 
     // Constructor
-    MemoryPool(label estimatedSize = 1024):
+    MemoryPool(uint64 estimatedSize = 1024):
         v_(nullptr),
         tip_(nullptr),
         size_(0),
@@ -78,7 +80,7 @@ public:
 
     // Push function
     template<typename T>
-    T* push(word name, label size, T* ptr = nullptr);
+    T* push(word name, uint64 size, T* ptr = nullptr);
 
     // Pop function
     void pop(word name);
@@ -96,13 +98,13 @@ public:
     void copyOut(word name, T* ptr);
 
     // Returns pool size
-    label size() const
+    uint64 size() const
     {
         return size_;
     };
 
     // Returns allocated size
-    label allocatedSize() const
+    uint64 allocatedSize() const
     {
         return allocatedSize_;
     };

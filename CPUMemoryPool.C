@@ -33,7 +33,7 @@ License
 
 
 // Constructor
-Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes):
+Foam::CPUMemoryPool::CPUMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes)
 {
     if (estimatedNumBytes > 0)
@@ -49,9 +49,9 @@ Foam::CPUMemoryPool::CPUMemoryPool(label estimatedNumBytes):
 
 // Push function
 template<typename T>
-T* Foam::CPUMemoryPool::push(word name, label size, T* ptr)
+T* Foam::CPUMemoryPool::push(word name, uint64 size, T* ptr)
 {
-    label sizeInBytes = sizeof(T)*size;
+    uint64 sizeInBytes = sizeof(T)*size;
     this->allocatedSize_ += sizeInBytes;
     if (this->allocatedSize_ > this->size_)
     {
@@ -60,7 +60,7 @@ T* Foam::CPUMemoryPool::push(word name, label size, T* ptr)
         return nullptr;
     }
     T* tmp = (T*) this->tip_;
-    this->memMap_.insert(std::pair<word, label>(name, sizeInBytes));
+    this->memMap_.insert(std::pair<word, uint64>(name, sizeInBytes));
     this->tip_ += sizeInBytes;
     if (ptr != nullptr) memcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes );
     return tmp;
@@ -69,7 +69,7 @@ T* Foam::CPUMemoryPool::push(word name, label size, T* ptr)
 // Pop function
 void Foam::CPUMemoryPool::pop(word name)
 {
-    std::map<word, label>::iterator last = --this->memMap_.end();
+    std::map<word, uint64>::iterator last = --this->memMap_.end();
 
     if (name == last->first)
     {
@@ -89,14 +89,14 @@ void Foam::CPUMemoryPool::pop(word name)
 template<typename T>
 T* Foam::CPUMemoryPool::ptr(word name)
 {
-    std::map<word, label>::iterator ii     = this->memMap_.begin();
-    std::map<word, label>::iterator ii_end = this->memMap_.find(name);
+    std::map<word, uint64>::iterator ii     = this->memMap_.begin();
+    std::map<word, uint64>::iterator ii_end = this->memMap_.find(name);
     if (ii_end == this->memMap_.end())
     {
         Info << "ERROR: key " << name << " not found!" << nl;
         return nullptr;
     }
-    label totByteOffset = 0;
+    uint64 totByteOffset = 0;
     for ( ; ii != ii_end; ii++) totByteOffset += ii->second;
     return (T*) (this->v_ + totByteOffset);
 };
@@ -108,8 +108,8 @@ void Foam::CPUMemoryPool::copyIn(word name, T* ptr)
     T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
-        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
-        label sizeInBytes = mapElement->second;
+        std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
+        uint64 sizeInBytes = mapElement->second;
         memcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes );
     }
     return;
@@ -122,8 +122,8 @@ void Foam::CPUMemoryPool::copyOut(word name, T* ptr)
     T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
-        std::map<word, label>::iterator mapElement = this->memMap_.find(name);
-        label sizeInBytes = mapElement->second;
+        std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
+        uint64 sizeInBytes = mapElement->second;
         memcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes );
     }
     return;
@@ -132,10 +132,10 @@ void Foam::CPUMemoryPool::copyOut(word name, T* ptr)
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
-template char* Foam::CPUMemoryPool::push<char>(word name, label size, char* ptr);
-template Foam::label* Foam::CPUMemoryPool::push<Foam::label>(word name, label size, label* ptr);
-template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, label size, scalar* ptr);
-template Foam::vector* Foam::CPUMemoryPool::push<Foam::vector>(word name, label size, vector* ptr);
+template char* Foam::CPUMemoryPool::push<char>(word name, uint64 size, char* ptr);
+template Foam::label* Foam::CPUMemoryPool::push<Foam::label>(word name, uint64 size, label* ptr);
+template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
+template Foam::vector* Foam::CPUMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
 
 // Returns pointer to array
 template char* Foam::CPUMemoryPool::ptr<char>(word name);
