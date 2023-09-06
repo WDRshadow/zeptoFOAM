@@ -147,20 +147,24 @@ void Foam::CUDAMemoryPool::copyOut(word name, T* ptr)
 template char* Foam::CUDAMemoryPool::push<char>(word name, label size, char* ptr);
 template Foam::label* Foam::CUDAMemoryPool::push<Foam::label>(word name, label size, label* ptr);
 template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, label size, scalar* ptr);
+template Foam::vector* Foam::CUDAMemoryPool::push<Foam::vector>(word name, label size, vector* ptr);
 
 // Returns pointer to array
 template char* Foam::CUDAMemoryPool::ptr<char>(word name);
 template Foam::label* Foam::CUDAMemoryPool::ptr<Foam::label>(word name);
 template Foam::scalar* Foam::CUDAMemoryPool::ptr<Foam::scalar>(word name);
+template Foam::vector* Foam::CUDAMemoryPool::ptr<Foam::vector>(word name);
 
 // Copies data in pool
 template void Foam::CUDAMemoryPool::copyIn<char>(word name, char* ptr);
 template void Foam::CUDAMemoryPool::copyIn<Foam::label>(word name, label* ptr);
 template void Foam::CUDAMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr);
+template void Foam::CUDAMemoryPool::copyIn<Foam::vector>(word name, vector* ptr);
 
 // Copies data from pool
 template void Foam::CUDAMemoryPool::copyOut<char>(word name, char* ptr);
 template void Foam::CUDAMemoryPool::copyOut<Foam::label>(word name, label* ptr);
 template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr);
+template void Foam::CUDAMemoryPool::copyOut<Foam::vector>(word name, vector* ptr);
 
 // ************************************************************************* //

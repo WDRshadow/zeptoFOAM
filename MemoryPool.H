@@ -42,6 +42,7 @@ SourceFiles
 #include "label.H"
 #include "word.H"
 #include "scalar.H"
+#include "vector.H"
 #include "error.H"
 #include <map>
 
