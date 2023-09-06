@@ -71,6 +71,7 @@ Description
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 #include <cstdio>
+#include "test.cuh"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -146,11 +147,20 @@ int main(int argc, char *argv[])
     Info << "\nCopying " << "Test_1_GPU" << " into " << "Test_2" << nl;
     pool_GPU.copyOut<scalar>("Test_1_GPU", pool.ptr<scalar>("Test_2"));
     for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
-    Info << "\nCopying " << "Test_3" << " into " << "Test_1_GPU" << nl;
-    pool_GPU.copyIn<scalar>("Test_1_GPU", pool.ptr<scalar>("Test_3"));
-    Info << "\nCopying " << "Test_1_GPU" << " into " << "Test_2" << nl;
-    pool_GPU.copyOut<scalar>("Test_1_GPU", pool.ptr<scalar>("Test_2"));
+    Info << "\nAllocating field " << "Test_2_GPU" << nl;
+    scalar* Test_2_GPU_ptr = pool_GPU.push<scalar>("Test_2_GPU", N);
+    Info << "\nCopying " << "Test_3" << " into " << "Test_2_GPU" << nl;
+    pool_GPU.copyIn<scalar>("Test_2_GPU", pool.ptr<scalar>("Test_3"));
+    Info << "\nCopying " << "Test_2_GPU" << " into " << "Test_2" << nl;
+    pool_GPU.copyOut<scalar>("Test_2_GPU", pool.ptr<scalar>("Test_2"));
     for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
+
+    Info << "\nAdding " << "Test_1_GPU" << " and " << "Test_2_GPU" << nl;
+    add_wrapper(N, Test_1_GPU_ptr, Test_2_GPU_ptr);
+    Info << "\nCopying " << "Test_1_GPU+Test_2_GPU" << " into " << "Test_2" << nl;
+    pool_GPU.copyOut<scalar>("Test_2_GPU", pool.ptr<scalar>("Test_2"));
+    for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
+
     /*
     Info << "\nAllocating field " << "CellCenters" << " (2.5 to 4.0):" << nl;
     scalar* cellCentres_ptr = pool.push<scalar>("CellCenters", 1024);

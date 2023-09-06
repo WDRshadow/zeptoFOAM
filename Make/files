@@ -1,5 +1,6 @@
 gpuSimpleFoam.C
 CPUMemoryPool.C
 CUDAMemoryPool.C
+test.cu
 
 EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam
