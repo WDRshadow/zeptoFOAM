@@ -32,3 +32,4 @@ rulesDir="${targetDistDir}/wmake/rules/"
 
 # Copy rules into target directory
 cp -rv wmake/rules/* ${rulesDir}
+echo "run \"source ${targetDistDir}/etc/bashrc\" for the changes to take effect"
