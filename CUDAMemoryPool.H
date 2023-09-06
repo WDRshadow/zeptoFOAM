@@ -40,6 +40,9 @@ SourceFiles
 #include "error.H"
 */
 
+#ifndef CUDA_Memory_Pool_H
+#define CUDA_Memory_Pool_H
+
 #include "MemoryPool.H"
 
 namespace Foam
@@ -81,3 +84,4 @@ public:
 
 }
 
+#endif
