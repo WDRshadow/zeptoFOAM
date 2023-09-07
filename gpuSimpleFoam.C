@@ -108,10 +108,6 @@ int main(int argc, char *argv[])
     Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
     Info << "Internal edges using 0,1 or 2 boundary points. " << mesh.nInternalEdges() << nl;
     mesh.printAllocated();
-    const vector* ccentres = mesh.cellCentres().cdata();
-    Info << ccentres[0][0] << nl;
-    printf("%llu - %llu\n", &ccentres[0], &ccentres[0][0]);
-
 
     Info << "Creating Memory pool\n" << endl;
 
@@ -130,8 +126,8 @@ int main(int argc, char *argv[])
     scalar* Test_2_ptr = pool.push<scalar>("Test_2", N, pool.ptr<scalar>("Test_1"));
     for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_2", ii, Test_2_ptr[ii]);
     Info << "\nAllocating field " << "Test_3" << " (-100.0 to 13.0)" << nl;
-    scalar* Test_3s_ptr = pool.push<scalar>("Test_3", N);
-    for (int ii = 0; ii < N; ii++) Test_3s_ptr[ii] = ((double) ii) * (1.0 / (((double) N) - 1.0)) * 113.0 -100.0;
+    scalar* Test_3_ptr = pool.push<scalar>("Test_3", N);
+    for (int ii = 0; ii < N; ii++) Test_3_ptr[ii] = ((double) ii) * (1.0 / (((double) N) - 1.0)) * 113.0 -100.0;
     Info << "\nCopying " << "Test_3" << " into " << "Test_1" << nl;
     pool.copyIn("Test_1", pool.ptr<scalar>("Test_3"));
     for (int ii = 0; ii < N; ii++) printf("\t%s[%3d] = %23.16f\n", "Test_1", ii, Test_1_ptr[ii]);
