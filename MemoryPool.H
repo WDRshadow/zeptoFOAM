@@ -85,6 +85,10 @@ public:
     // Pop function
     void pop(word name);
 
+    // Returns size of array (in bytes if type not specified)
+    template<typename T = char>
+    uint64 arraySize(word name);
+
     // Returns pointer to array
     template<typename T>
     T* ptr(word name);

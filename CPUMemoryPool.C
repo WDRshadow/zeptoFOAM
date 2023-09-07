@@ -85,6 +85,20 @@ void Foam::CPUMemoryPool::pop(word name)
     return;
 };
 
+// Returns size of array (in bytes if type not specified)
+template<typename T>
+uint64 Foam::CPUMemoryPool::arraySize(word name)
+{
+    std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
+    if (mapElement == this->memMap_.end())
+    {
+        Info << "ERROR: key " << name << " not found!" << nl;
+        return 0;
+    }
+    uint64 sizeInBytes = mapElement->second;
+    return sizeInBytes / sizeof(T);
+};
+
 // Returns pointer to array
 template<typename T>
 T* Foam::CPUMemoryPool::ptr(word name)
@@ -136,6 +150,12 @@ template char* Foam::CPUMemoryPool::push<char>(word name, uint64 size, char* ptr
 template Foam::label* Foam::CPUMemoryPool::push<Foam::label>(word name, uint64 size, label* ptr);
 template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
 template Foam::vector* Foam::CPUMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
+
+// Returns size of array (in bytes if type not specified)
+template uint64 Foam::CPUMemoryPool::arraySize<char>(word name);
+template uint64 Foam::CPUMemoryPool::arraySize<Foam::label>(word name);
+template uint64 Foam::CPUMemoryPool::arraySize<Foam::scalar>(word name);
+template uint64 Foam::CPUMemoryPool::arraySize<Foam::vector>(word name);
 
 // Returns pointer to array
 template char* Foam::CPUMemoryPool::ptr<char>(word name);
