@@ -125,13 +125,16 @@ T* Foam::CUDAMemoryPool::ptr(word name)
 };
 // Copies data in pool
 template<typename T>
-void Foam::CUDAMemoryPool::copyIn(word name, T* ptr)
+void Foam::CUDAMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 offset)
 {
     T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
+        tmp += offset;
+        nElements *= sizeof(T);
         std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
-        uint64 sizeInBytes = mapElement->second;
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
         int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -140,13 +143,16 @@ void Foam::CUDAMemoryPool::copyIn(word name, T* ptr)
 
 // Copies data from pool
 template<typename T>
-void Foam::CUDAMemoryPool::copyOut(word name, T* ptr)
+void Foam::CUDAMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 offset)
 {
     T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
+        tmp += offset;
+        nElements *= sizeof(T);
         std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
-        uint64 sizeInBytes = mapElement->second;
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
         int err = cudaMemcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes, cudaMemcpyDeviceToHost );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -174,15 +180,15 @@ template Foam::scalar* Foam::CUDAMemoryPool::ptr<Foam::scalar>(word name);
 template Foam::vector* Foam::CUDAMemoryPool::ptr<Foam::vector>(word name);
 
 // Copies data in pool
-template void Foam::CUDAMemoryPool::copyIn<char>        (word name, char*   ptr);
-template void Foam::CUDAMemoryPool::copyIn<Foam::label> (word name, label*  ptr);
-template void Foam::CUDAMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr);
-template void Foam::CUDAMemoryPool::copyIn<Foam::vector>(word name, vector* ptr);
+template void Foam::CUDAMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
+template void Foam::CUDAMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
+template void Foam::CUDAMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
+template void Foam::CUDAMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Copies data from pool
-template void Foam::CUDAMemoryPool::copyOut<char>        (word name, char*   ptr);
-template void Foam::CUDAMemoryPool::copyOut<Foam::label> (word name, label*  ptr);
-template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr);
-template void Foam::CUDAMemoryPool::copyOut<Foam::vector>(word name, vector* ptr);
+template void Foam::CUDAMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
+template void Foam::CUDAMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
+template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
+template void Foam::CUDAMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // ************************************************************************* //

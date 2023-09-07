@@ -95,11 +95,11 @@ public:
 
     // Copies data in pool
     template<typename T>
-    void copyIn(word name, T* ptr);
+    void copyIn(word name, T* ptr, uint64 nElements = 0, uint64 offset = 0);
 
     // Copies data from pool
     template<typename T>
-    void copyOut(word name, T* ptr);
+    void copyOut(word name, T* ptr, uint64 nElements = 0, uint64 offset = 0);
 
     // Returns pool size
     uint64 size() const
