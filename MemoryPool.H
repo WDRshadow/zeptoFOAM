@@ -71,7 +71,7 @@ protected:
 public:
 
     // Constructor
-    MemoryPool(uint64 estimatedSize = 1024):
+    MemoryPool(uint64 estimatedSize = 134217728):
         v_(nullptr),
         tip_(nullptr),
         size_(0),

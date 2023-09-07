@@ -59,7 +59,7 @@ class CPUMemoryPool:
 public:
 
     // Constructor
-    CPUMemoryPool(uint64 estimatedNumBytes);
+    CPUMemoryPool(uint64 estimatedNumBytes = 134217728);
 
     // Push function
     template<typename T>

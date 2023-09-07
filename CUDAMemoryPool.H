@@ -59,7 +59,7 @@ class CUDAMemoryPool:
 public:
 
     // Constructor
-    CUDAMemoryPool(uint64 estimatedNumBytes);
+    CUDAMemoryPool(uint64 estimatedNumBytes = 134217728);
 
     // Push function
     template<typename T>
