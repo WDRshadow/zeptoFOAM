@@ -74,7 +74,7 @@ void Foam::CPUMemoryPool::pop(word name)
     if (name == last->first)
     {
         this->tip_ -= last->second;
-	    this->allocatedSize_ -= last->second;
+        this->allocatedSize_ -= last->second;
         this->memMap_.erase(name);
     }
     else
