@@ -106,10 +106,89 @@ int main(int argc, char *argv[])
     Info << "Points not on boundary. " << mesh.nInternalPoints() << nl;
     Info << "Internal edges (whatever) " << mesh.nInternal0Edges() << nl;
     Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
-    Info << "Internal edges using 0,1 or 2 boundary points. " << mesh.nInternalEdges() << nl;
+    Info << "Internal edges using 0,1 or 2 boundary points. " << mesh.nInternalEdges() << nl << nl;
     mesh.printAllocated();
 
-    Info << "Creating Memory pool\n" << endl;
+    // const vectorField& cellCentres() const;
+    vector* cCentres_ptr =  (vector*) mesh.cellCentres().cdata();
+
+    // const vectorField& faceCentres() const;
+    vector* fCentres_ptr =  (vector*) mesh.faceCentres().cdata();
+
+    // const scalarField& cellVolumes() const;
+    scalar* cVolumes_ptr =  (scalar*) mesh.cellVolumes().cdata();
+
+    // const vectorField& faceAreas() const;
+    vector* fAreaVec_ptr =  (vector*) mesh.faceAreas().cdata();
+
+    // const labelUList& owner() const
+    label* owners_ptr = (label*) mesh.owner().cdata();
+
+    // const labelUList& neighbour() const
+    label* neighs_ptr = (label*) mesh.neighbour().cdata();
+
+    // Push fSrfArea_ to memory pool:
+    scalar* fSrfArea_ptr = (scalar*) mesh.magSf().cdata();
+
+    printf("\nCheck face areas pointers: %llu - %llu\n\n", (unsigned long long) mesh.Sf().cdata(), (unsigned long long) mesh.faceAreas().cdata());
+
+    Info << "# ============================================================================================ #" << nl;
+    Info << "import numpy as np" << nl;
+    Info << "import matplotlib.pyplot as plt" << nl;
+    Info << "nCells=" << mesh.nCells() << nl;
+    Info << "nFaces=" << mesh.nFaces() << nl;
+    Info << "nInternalFaces=" << mesh.nInternalFaces() << nl;
+    Info << "cCentres_ptr=np.zeros((nCells,3), dtype=np.float64)" << nl;
+    Info << "cVolumes_ptr=np.zeros((nCells,1), dtype=np.float64)" << nl;
+    Info << "fCentres_ptr=np.zeros((nFaces,3), dtype=np.float64)" << nl;
+    Info << "fAreaVec_ptr=np.zeros((nFaces,3), dtype=np.float64)" << nl;
+    Info << "fSrfArea_ptr=np.zeros((nCells,1), dtype=np.float64)" << nl;
+    Info << "owners_ptr=np.zeros((nFaces,1), dtype=np.int32)" << nl;
+    Info << "neighs_ptr=np.zeros((nInternalFaces,1), dtype=np.int32)" << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump cell centre coordinates:" << nl;
+    for (int ii = 0; ii < mesh.nCells(); ii++) Info << "cCentres_ptr[" << ii << "]=[" << cCentres_ptr[ii][0] << "," << cCentres_ptr[ii][1] << "," << cCentres_ptr[ii][2] << "]" << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump cell volumes:" << nl;
+    for (int ii = 0; ii < mesh.nCells(); ii++) Info << "cVolumes_ptr[" << ii << "]=" <<  cVolumes_ptr[ii] << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump face centre coordinates (internal):" << nl;
+    for (int ii = 0; ii < mesh.nInternalFaces(); ii++) Info << "fCentres_ptr[" << ii << "]=[" <<  fCentres_ptr[ii][0] << "," << fCentres_ptr[ii][1] << "," << fCentres_ptr[ii][2] << "]" << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump face centre coordinates (boundary):" << nl;
+    for (int ii = mesh.nInternalFaces()+1; ii < mesh.nFaces(); ii++) Info << "fCentres_ptr[" << ii << "]=[" <<  fCentres_ptr[ii][0] << "," << fCentres_ptr[ii][1] << "," << fCentres_ptr[ii][2] << "]" << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump face area vectors (internal):" << nl;
+    for (int ii = 0; ii < mesh.nInternalFaces(); ii++) Info << "fAreaVec_ptr[" << ii << "]=[" <<  fAreaVec_ptr[ii][0] << "," << fAreaVec_ptr[ii][1] << "," << fAreaVec_ptr[ii][2] << "]" << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump face area vectors (boundary):" << nl;
+    for (int ii = mesh.nInternalFaces()+1; ii < mesh.nFaces(); ii++) Info << "fAreaVec_ptr[" << ii << "]=[" <<  fAreaVec_ptr[ii][0] << "," << fAreaVec_ptr[ii][1] << "," << fAreaVec_ptr[ii][2] << "]" << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump Areas (internal):" << nl;
+    for (int ii = 0; ii < mesh.nInternalFaces(); ii++) Info << "fSrfArea_ptr[" << ii << "]=" <<  fSrfArea_ptr[ii] << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump owner list (internal):" << nl;
+    for (int ii = 0; ii < mesh.nInternalFaces(); ii++) Info << "owners_ptr[" << ii << "]=" <<  owners_ptr[ii] << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump owner list (boundary):" << nl;
+    for (int ii = mesh.nInternalFaces()+1; ii < mesh.nFaces(); ii++) Info << "owners_ptr[" << ii << "]=" <<  owners_ptr[ii] << nl;
+
+    Info << "\n# ============================================================================================ #" << nl;
+    Info << "# Dump neighbour list (internal):" << nl;
+    for (int ii = 0; ii < mesh.nInternalFaces(); ii++) Info << "neighs_ptr[" << ii << "]=" <<  neighs_ptr[ii] << nl;
+
+    Info << "# ============================================================================================ #" << nl;
+
+    Info << "Creating Memory pool\n" << nl;
 
     CPUMemoryPool pool(1048576);
     CUDAMemoryPool pool_GPU(1048576);
