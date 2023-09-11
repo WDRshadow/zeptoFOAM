@@ -125,6 +125,9 @@ int main(int argc, char *argv[])
     Info << "    Pool occupancy: " << pool.occupancy()     << nl;
     Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
+    // Testing the copy of mesh data
+    #include "DBG_testMeshCopy.C"
+
 /*
     gpuField Ugpu;
     Ugpu.copy(Ucpu);
