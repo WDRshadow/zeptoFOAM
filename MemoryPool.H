@@ -47,6 +47,7 @@ SourceFiles
 #include <map>
 
 typedef unsigned long long uint64;
+typedef struct poolArray { uint64 ptr; uint64 size; } poolArray;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -66,7 +67,7 @@ protected:
     char* tip_;
     uint64 size_;
     uint64 allocatedSize_;
-    std::map<word, uint64> memMap_;
+    std::map<word, poolArray> memMap_;
 
 public:
 

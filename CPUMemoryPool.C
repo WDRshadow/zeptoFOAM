@@ -60,7 +60,8 @@ T* Foam::CPUMemoryPool::push(word name, uint64 size, T* ptr)
         return nullptr;
     }
     T* tmp = (T*) this->tip_;
-    this->memMap_.insert(std::pair<word, uint64>(name, sizeInBytes));
+    poolArray sizeAndAddress = { (uint64) tmp, sizeInBytes };
+    this->memMap_.insert(std::pair<word, poolArray>(name, sizeAndAddress));
     this->tip_ += sizeInBytes;
     if (ptr != nullptr) memcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes );
     return tmp;
@@ -69,12 +70,16 @@ T* Foam::CPUMemoryPool::push(word name, uint64 size, T* ptr)
 // Pop function
 void Foam::CPUMemoryPool::pop(word name)
 {
-    std::map<word, uint64>::iterator last = --this->memMap_.end();
-
+    std::map<word, poolArray>::iterator ii;
+    std::map<word, poolArray>::iterator last   = this->memMap_.begin();
+    std::map<word, poolArray>::iterator ii_end = this->memMap_.end();
+    for ( ii = last; ii != ii_end; ii++ )
+        if( ii->second.ptr > last->second.ptr )
+            last == ii;
     if (name == last->first)
     {
-        this->tip_ -= last->second;
-        this->allocatedSize_ -= last->second;
+        this->tip_ -= last->second.size;
+        this->allocatedSize_ -= last->second.size;
         this->memMap_.erase(name);
     }
     else
@@ -89,30 +94,26 @@ void Foam::CPUMemoryPool::pop(word name)
 template<typename T>
 uint64 Foam::CPUMemoryPool::arraySize(word name)
 {
-    std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
+    std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
     {
         Info << "ERROR: key " << name << " not found!" << nl;
         return 0;
     }
-    uint64 sizeInBytes = mapElement->second;
-    return sizeInBytes / sizeof(T);
+    return mapElement->second.size / sizeof(T);
 };
 
 // Returns pointer to array
 template<typename T>
 T* Foam::CPUMemoryPool::ptr(word name)
 {
-    std::map<word, uint64>::iterator ii     = this->memMap_.begin();
-    std::map<word, uint64>::iterator ii_end = this->memMap_.find(name);
-    if (ii_end == this->memMap_.end())
+    std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
+    if (mapElement == this->memMap_.end())
     {
         Info << "ERROR: key " << name << " not found!" << nl;
-        return nullptr;
+        return 0;
     }
-    uint64 totByteOffset = 0;
-    for ( ; ii != ii_end; ii++) totByteOffset += ii->second;
-    return (T*) (this->v_ + totByteOffset);
+    return (T*) mapElement->second.ptr;
 };
 
 // Copies data in pool
@@ -124,8 +125,8 @@ void Foam::CPUMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 off
     {
         tmp += offset;
         nElements *= sizeof(T);
-        std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
-        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
+        uint64 sizeInBytes = mapElement->second.size - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
         memcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes );
     }
@@ -141,8 +142,8 @@ void Foam::CPUMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 of
     {
         tmp += offset;
         nElements *= sizeof(T);
-        std::map<word, uint64>::iterator mapElement = this->memMap_.find(name);
-        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
+        uint64 sizeInBytes = mapElement->second.size - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
         memcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes );
     }
