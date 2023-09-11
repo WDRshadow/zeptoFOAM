@@ -72,6 +72,13 @@ Foam::DeviceMirrorMesh<MemPool>::DeviceMirrorMesh( fvMesh& mesh, MemPool& pool )
     this->nInternalFaces_ = this->mesh_.nInternalFaces();
     this->nBoundaryFaces_ = this->nFaces_ - this->nInternalFaces_;
 
+    // The reason calls to this->pool_ template member functions requires the template keyword is given in
+    // ISO C++03 14.2/4:
+    //     When the name of a member template specialization appears after . or -> in a postfix-expression,
+    //     or after nested-name-specifier in a qualified-id, and the postfix-expression or qualified-id
+    //     explicitly depends on a template-parameter (14.6.2), the member template name must be prefixed
+    //     by the keyword template. Otherwise the name is assumed to name a non-template.
+
     // Push cCentres_ to memory pool:
     vector* cCentres_ptr =  (vector*) this->mesh_.cellCentres().cdata();
     this->cCentres_ = this->pool_.template push<vector>(cCentres_n, this->nCells_, cCentres_ptr);
