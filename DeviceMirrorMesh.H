@@ -42,8 +42,8 @@ SourceFiles
 namespace Foam
 {
 
-#ifndef DeviceMirrorMesh_H
-#define DeviceMirrorMesh_H
+#ifndef Device_Mirror_Mesh_H
+#define Device_Mirror_Mesh_H
 
 // Estimates the memory occupancy of the mesh arrays in bytes
 label DeviceMirrorMeshSize( fvMesh& mesh );
@@ -259,6 +259,5 @@ class DeviceMirrorMesh
 #endif
 
 }
-
 
 // ************************************************************************* //
