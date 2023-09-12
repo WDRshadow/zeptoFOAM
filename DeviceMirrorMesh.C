@@ -172,8 +172,6 @@ Foam::DeviceMirrorMesh<MemPool>::~DeviceMirrorMesh()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
-
 // This function is used to update the values of the distances.
 template <class MemPool>
 void Foam::DeviceMirrorMesh<MemPool>::computeDistances()
@@ -243,6 +241,8 @@ void Foam::DeviceMirrorMesh<MemPool>::computeCellLoopLists()
 #endif
     return;
 };
+
+// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
