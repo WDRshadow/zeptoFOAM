@@ -57,7 +57,7 @@ static word cVolumes_n = "Cell Volumes";
 static word fAreaVec_n = "Face Area Vectors";
 static word fCentres_n = "Face Centres";
 static word fSrfArea_n = "Face Area";
-# ifdef __TEMPFLUXARRAY__
+#ifdef __TEMPFLUXARRAY__
 static word tempFlux_n = "Temporary face flux buffer";
 #endif
 static word ccDist_n   = "Owner Neighbour Dist";
