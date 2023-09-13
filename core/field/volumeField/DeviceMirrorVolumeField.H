@@ -61,7 +61,7 @@ class DeviceMirrorVolumeField:
   public DeviceMirrorField<MemPool>
 {
 
-  protected:
+protected:
 
     // Internal cell data
     T* cellValues_;
@@ -80,7 +80,7 @@ class DeviceMirrorVolumeField:
     label cellValuesSize_;
     label bdryValuesSize_;
 
-  public:
+public:
 
     // Default constructor (providing geometric field)
     DeviceMirrorVolumeField

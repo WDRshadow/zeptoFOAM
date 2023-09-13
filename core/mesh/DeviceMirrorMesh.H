@@ -180,7 +180,7 @@ class DeviceMirrorMesh
     label* neighStart_;
 #endif
 
-  public:
+public:
 
     // Constructor of the class
     DeviceMirrorMesh( fvMesh& mesh, MemPool& pool );

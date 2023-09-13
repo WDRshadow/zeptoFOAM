@@ -50,7 +50,7 @@ namespace Foam
 template <class MemPool>
 class DeviceMirrorField
 {
-  protected:
+protected:
 
     // Field name
     word fieldName_;
@@ -64,7 +64,7 @@ class DeviceMirrorField
     // Pointer to the mesh boundaries descriptor
     // const mshBnd_t& mbp_;
 
-  public:
+public:
 
     //  base constructor for fields
     //  MemPool& pool                   : reference to the memory pool
