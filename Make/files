@@ -4,5 +4,7 @@ CUDAMemoryPool.C
 DeviceMirrorMesh.C
 test.cu
 DeviceMirrorVolumeField.C
+DeviceMirrorBoundaryMeshPatch.C
+DeviceMirrorBoundaryMesh.C
 
 EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam

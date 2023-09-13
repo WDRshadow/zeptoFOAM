@@ -74,6 +74,7 @@ Description
 #include "test.cuh"
 #include "DeviceMirrorMesh.H"
 #include "DeviceMirrorVolumeField.H"
+#include "DeviceMirrorBoundaryMesh.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -142,6 +143,29 @@ int main(int argc, char *argv[])
 
     // Testing the copy of field data
     #include "DBG_testFieldCopy.C"
+
+    // Output mesh boundary data
+    Info << nl << "Boundary patch names:" << nl;
+    for (int ii = 0; ii < mesh.boundaryMesh().names().size(); ii++)
+        Info << "\t" << (ii + 1) << ": " << mesh.boundaryMesh().names()[ii] << nl;
+    Info << nl << "Boundary patch types:" << nl;
+    for (int ii = 0; ii < mesh.boundaryMesh().types().size(); ii++)
+        Info << "\t" << (ii + 1) << ": " << mesh.boundaryMesh().types()[ii] << nl;
+    Info << nl << "Boundary patch patch starting cells:" << nl;
+    for (int ii = 0; ii < mesh.boundaryMesh().patchStarts().size(); ii++)
+        Info << "\t" << (ii + 1) << ": " << *(mesh.boundaryMesh().patchStarts().cdata()+ii) << nl;
+    Info << nl << "Boundary patch patch cell ranges:" << nl;
+    for (int ii = 0; ii < mesh.boundaryMesh().patchRanges().size(); ii++)
+        Info << "\t" << (ii + 1) << ": " << mesh.boundaryMesh().patchRanges()[ii].begin_value() << " to "
+                                         << mesh.boundaryMesh().patchRanges()[ii].end_value()   << nl;
+    // Info << "Boundary patch patch group names:" << nl;
+    // Info << mesh.boundaryMesh().groupNames() << nl << nl;
+
+    Info << nl << "Copying boundary information..." << nl << nl;
+    DeviceMirrorBoundaryMesh GPU_boundaryMesh( mesh );
+    for (int ii = 0; ii < GPU_boundaryMesh.size(); ii++)
+        Info << GPU_boundaryMesh[ii].name()  << "; " << GPU_boundaryMesh[ii].type() << "; (" <<
+                GPU_boundaryMesh[ii].begin() << ", " << GPU_boundaryMesh[ii].end()  << ")"   << nl;
 
 /*
     gpuField Ugpu;
