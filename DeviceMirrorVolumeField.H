@@ -1,0 +1,156 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022      CINECA.
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    DeviceMirrorVolumeField
+
+Description
+    Container for a field that is topologically on the volume cells.
+
+SourceFiles
+    DeviceMirrorVolumeField.H
+    DeviceMirrorVolumeField.C
+*/
+
+#include "DeviceMirrorField.H"
+#include "volFields.H"
+
+namespace Foam
+{
+
+#ifndef Device_Mirror_Volume_Field_H
+#define Device_Mirror_Volume_Field_H
+
+// Estimates the memory occupancy of the volume field arrays in bytes
+template <typename T>
+uint64 DeviceMirrorVolumeFieldSize( fvMesh& mesh );
+
+static word cellValues_n = "Cell Values";
+static word bdryValues_n = "Boundary Values";
+
+template <class MemPool, typename T>
+class DeviceMirrorVolumeField:
+  public DeviceMirrorField<MemPool>
+{
+
+  protected:
+
+    // Internal cell data
+    T* cellValues_;
+
+    // Boundary cell data
+    T* bdryValues_;
+
+    // Number of components of the field
+    label nComp_;
+
+    // Internal and boundary cell data names
+    word cellValuesName_;
+    word bdryValuesName_;
+
+    // Internal and boundary cell data array sizes
+    label cellValuesSize_;
+    label bdryValuesSize_;
+
+  public:
+
+    // Default constructor (providing geometric field)
+    DeviceMirrorVolumeField
+    (
+        const word& fileName,
+        MemPool& pool,
+        DeviceMirrorMesh<MemPool>& mesh,
+        GeometricField<T, fvPatchField, volMesh>& volumeField //,
+        // fldBnd_t* fbp
+    );
+
+    // Default constructor (providing pointer to data)
+    DeviceMirrorVolumeField
+    (
+        const word& fileName,
+        MemPool& pool,
+        DeviceMirrorMesh<MemPool>& mesh,
+        T* volumeField //,
+        // fldBnd_t* fbp
+    );
+
+    // Default constructor (initialized with no assigned values)
+    DeviceMirrorVolumeField
+    (
+        const word& fileName,
+        MemPool& pool,
+        DeviceMirrorMesh<MemPool>& mesh //,
+        // fldBnd_t* fbp
+    );
+
+    // Default destructor.
+    ~DeviceMirrorVolumeField();
+
+    // This function returns a pointer to the array of the internal cell data
+    T const * cellValues() const { return cellValues_; };
+
+    // This function returns a pointer to the array of the boundary cell data
+    T const * bdryValues() const { return bdryValues_; };
+
+    // This function returns the internal cell data array name
+    const word& cellValuesName() const { return cellValuesName_; };
+
+    // This function returns the boundary cell data array name
+    const word& bdryValuesName() const { return bdryValuesName_; };
+
+    // This function returns the internal cell data array sizes
+    const label& cellValuesSize() const { return cellValuesSize_; };
+
+    // This function returns the boundary cell data array sizes
+    const label& bdryValuesSize() const { return bdryValuesSize_; };
+
+    // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
+    void setRefValue( label refCell, scalar refValue );
+
+    // Function used to update the pointer to the definition of the boundary condition to be applied to the field and then apply them.
+    void UpdateBoundaryValues( void ); // fldBnd_t* fbp );
+
+    // Reset to zero the field and the boundary patches
+    void reset();
+
+    // Initialize the internal field (target) with the gradient of the input (source) field.
+    DeviceMirrorVolumeField<MemPool, T>& initGrad( DeviceMirrorVolumeField<MemPool, scalar>& arg ); // fldBnd_t* fbp );
+
+    // Sum the input field to the internal field.
+    DeviceMirrorVolumeField<MemPool, T>& operator += ( DeviceMirrorVolumeField<MemPool, T>& rhs );
+
+    // Subtract the input field from the internal field.
+    DeviceMirrorVolumeField<MemPool, T>& operator -= ( DeviceMirrorVolumeField<MemPool, T>& rhs );
+
+    // Multiply the input field to the internal field.
+    DeviceMirrorVolumeField<MemPool, T>& operator *= ( DeviceMirrorVolumeField<MemPool, T>& rhs );
+
+};
+
+#endif
+
+}

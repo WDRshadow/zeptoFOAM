@@ -73,6 +73,7 @@ Description
 #include <cstdio>
 #include "test.cuh"
 #include "DeviceMirrorMesh.H"
+#include "DeviceMirrorVolumeField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -90,9 +91,8 @@ int main(int argc, char *argv[])
     #include "createTime.H"
     #include "createMesh.H"
     #include "createControl.H"
-    // #include "createFields.H"
+    #include "createFields.H"
     // #include "initContinuityErrs.H"
-
 
     // turbulence->validate();
 
@@ -110,7 +110,12 @@ int main(int argc, char *argv[])
     Info << "Internal edges using 0,1 or 2 boundary points. " << mesh.nInternalEdges() << nl << nl;
     mesh.printAllocated();
 
-    uint64 bytesRequired = Foam::DeviceMirrorMeshSize(mesh);
+    // Compute memory pool required size
+    uint64 bytesRequired = 0;
+    bytesRequired += DeviceMirrorMeshSize( mesh );
+    bytesRequired += DeviceMirrorVolumeFieldSize<scalar>( mesh ); // Pressure
+    bytesRequired += DeviceMirrorVolumeFieldSize<vector>( mesh ); // Velocity
+
     Info << nl << "Creating Memory pool" << nl;
     CPUMemoryPool pool(bytesRequired);
     Info << "Creating GPU Memory pool" << nl << nl;
@@ -124,6 +129,11 @@ int main(int argc, char *argv[])
 
     Info << "    Pool occupancy: " << pool.occupancy()     << nl;
     Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+
+    Info << "Copying Pressure field..." << nl << nl;
+    DeviceMirrorVolumeField<CUDAMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
+    Info << "Copying Velocity field..." << nl << nl;
+    DeviceMirrorVolumeField<CUDAMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
 
     // Testing the copy of mesh data
     #include "DBG_testMeshCopy.C"
