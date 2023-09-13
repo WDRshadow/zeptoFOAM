@@ -45,6 +45,10 @@ namespace Foam
 #ifndef Device_Mirror_Volume_Field_H
 #define Device_Mirror_Volume_Field_H
 
+/*---------------------------------------------------------------------------*\
+                Class DeviceMirrorVolumeFieldSize Declaration
+\*---------------------------------------------------------------------------*/
+
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 DeviceMirrorVolumeFieldSize( fvMesh& mesh );
