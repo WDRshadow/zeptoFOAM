@@ -1,10 +1,10 @@
+core/boundaryMesh/DeviceMirrorBoundaryMesh.C
+core/boundaryMesh/DeviceMirrorBoundaryMeshPatch.C
+core/field/volumeField/DeviceMirrorVolumeField.C
+core/memoryPool/CPUMemoryPool.C
+core/memoryPool/CUDAMemoryPool.C
+core/mesh/DeviceMirrorMesh.C
 gpuSimpleFoam.C
-CPUMemoryPool.C
-CUDAMemoryPool.C
-DeviceMirrorMesh.C
 test.cu
-DeviceMirrorVolumeField.C
-DeviceMirrorBoundaryMeshPatch.C
-DeviceMirrorBoundaryMesh.C
 
 EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam
