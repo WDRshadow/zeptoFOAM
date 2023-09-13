@@ -252,9 +252,9 @@ template class Foam::DeviceMirrorMesh<Foam::CUDAMemoryPool>;
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
 // Estimates the memory occupancy of the mesh arrays in bytes
-Foam::label Foam::DeviceMirrorMeshSize( fvMesh& mesh )
+uint64 Foam::DeviceMirrorMeshSize( fvMesh& mesh )
 {
-    label bytesOccupancy = 0;
+    uint64 bytesOccupancy = 0;
 
     // cCentres_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(vector);

@@ -46,7 +46,7 @@ namespace Foam
 #define Device_Mirror_Mesh_H
 
 // Estimates the memory occupancy of the mesh arrays in bytes
-label DeviceMirrorMeshSize( fvMesh& mesh );
+uint64 DeviceMirrorMeshSize( fvMesh& mesh );
 
 #undef __CELLLOOPGRADIENT__ //#define
 #undef __TEMPFLUXARRAY__ //#define
