@@ -138,6 +138,11 @@ int main(int argc, char *argv[])
     // Testing the copy of mesh data
     #include "DBG_testMeshCopy.C"
 
+    Info << nl << nl;
+
+    // Testing the copy of field data
+    #include "DBG_testFieldCopy.C"
+
 /*
     gpuField Ugpu;
     Ugpu.copy(Ucpu);
