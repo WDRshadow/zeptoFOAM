@@ -58,7 +58,7 @@ static word bdryValues_n = "Boundary Values";
 
 template <class MemPool, typename T>
 class DeviceMirrorVolumeField:
-  public DeviceMirrorField<MemPool>
+    public DeviceMirrorField<MemPool>
 {
 
 protected:
