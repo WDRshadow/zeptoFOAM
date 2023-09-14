@@ -36,14 +36,14 @@ SourceFiles
     DeviceMirrorMesh.C
 */
 
+#ifndef Device_Mirror_Mesh_H
+#define Device_Mirror_Mesh_H
+
 #include "fvMesh.H"
 #include "MemoryPool.H"
 
 namespace Foam
 {
-
-#ifndef Device_Mirror_Mesh_H
-#define Device_Mirror_Mesh_H
 
 // Estimates the memory occupancy of the mesh arrays in bytes
 uint64 DeviceMirrorMeshSize( fvMesh& mesh );
@@ -256,8 +256,8 @@ public:
 
 };
 
-#endif
-
 }
+
+#endif
 
 // ************************************************************************* //

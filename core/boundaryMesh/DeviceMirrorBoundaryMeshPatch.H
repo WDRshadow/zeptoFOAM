@@ -37,6 +37,9 @@ SourceFiles
     DeviceMirrorBoundaryMeshPatch.C
 */
 
+#ifndef Mesh_Boundary_Patch_H
+#define Mesh_Boundary_Patch_H
+
 #include "label.H"
 #include "word.H"
 // #include "scalar.H"
@@ -45,9 +48,6 @@ SourceFiles
 
 namespace Foam
 {
-
-#ifndef Mesh_Boundary_Patch_H
-#define Mesh_Boundary_Patch_H
 
 /*---------------------------------------------------------------------------*\
                       Class DeviceMirrorBoundaryMeshPatch Declaration
@@ -107,6 +107,6 @@ public:
 
 };
 
-#endif
-
 }
+
+#endif

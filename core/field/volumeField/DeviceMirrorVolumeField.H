@@ -36,14 +36,14 @@ SourceFiles
     DeviceMirrorVolumeField.C
 */
 
+#ifndef Device_Mirror_Volume_Field_H
+#define Device_Mirror_Volume_Field_H
+
 #include "DeviceMirrorField.H"
 #include "volFields.H"
 
 namespace Foam
 {
-
-#ifndef Device_Mirror_Volume_Field_H
-#define Device_Mirror_Volume_Field_H
 
 /*---------------------------------------------------------------------------*\
                 Class DeviceMirrorVolumeFieldSize Declaration
@@ -174,6 +174,6 @@ public:
 
 };
 
-#endif
-
 }
+
+#endif

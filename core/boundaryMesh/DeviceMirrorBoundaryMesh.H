@@ -37,14 +37,14 @@ SourceFiles
     DeviceMirrorBoundaryMesh.C
 */
 
+#ifndef Mesh_Boundary_H
+#define Mesh_Boundary_H
+
 #include "DeviceMirrorBoundaryMeshPatch.H"
 #include "fvMesh.H"
 
 namespace Foam
 {
-
-#ifndef Mesh_Boundary_H
-#define Mesh_Boundary_H
 
 /*---------------------------------------------------------------------------*\
                         Class DeviceMirrorBoundaryMesh Declaration
@@ -77,6 +77,6 @@ public:
 
 };
 
-#endif
-
 }
+
+#endif

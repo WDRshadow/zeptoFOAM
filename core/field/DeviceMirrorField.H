@@ -35,14 +35,13 @@ SourceFiles
     DeviceMirrorField.H
 */
 
+#ifndef Device_Mirror_Field_H
+#define Device_Mirror_Field_H
+
 #include "DeviceMirrorMesh.H"
 
 namespace Foam
 {
-
-#ifndef Device_Mirror_Field_H
-#define Device_Mirror_Field_H
-
 /*---------------------------------------------------------------------------*\
                            Class DeviceMirrorField Declaration
 \*---------------------------------------------------------------------------*/
@@ -91,7 +90,7 @@ public:
 
 };
 
-#endif
-
 }
+
+#endif
 
