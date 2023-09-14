@@ -43,6 +43,8 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
     // fldBnd_t* fbp
 ):
     Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    srcCellData_(nullptr),
+    // srcBdryData_(nullptr),
     cellValues_(nullptr),
     bdryValues_(nullptr),
     nComp_(0),
@@ -60,8 +62,8 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
     this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
 
     // Push cCentres_ to memory pool:
-    T* cellValues_ptr =  (T*) volumeField.cdata();
-    this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, cellValues_ptr);
+    this->srcCellData_ =  (T*) volumeField.data();
+    this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, this->srcCellData_);
 };
 
 // Default constructor (providing pointer to data)
@@ -75,6 +77,8 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
     // fldBnd_t* fbp
 ):
     Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    srcCellData_(nullptr),
+    // srcBdryData_(nullptr),
     cellValues_(nullptr),
     bdryValues_(nullptr),
     nComp_(0),
@@ -92,7 +96,8 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
     this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
 
     // Push cCentres_ to memory pool:
-    this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, volumeField);
+    this->srcCellData_ = volumeField;
+    this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, this->srcCellData_);
 
 };
 
@@ -106,6 +111,8 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
     // fldBnd_t* fbp
 ):
     Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    srcCellData_(nullptr),
+    // srcBdryData_(nullptr),
     cellValues_(nullptr),
     bdryValues_(nullptr),
     nComp_(0),
@@ -135,6 +142,46 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::~DeviceMirrorVolumeField()
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+// Copies source data into memory pool (cell values)
+template <class MemPool, typename T>
+void Foam::DeviceMirrorVolumeField<MemPool, T>::cellDataCopyIn(uint64 nElements, uint64 offset)
+{
+    if (this->srcCellData_ != nullptr)
+        this->pool_.copyIn(this->cellValuesName_, this->srcCellData_, nElements, offset);
+    else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
+    return;
+};
+
+// Copies source data into memory pool (boundary values)
+template <class MemPool, typename T>
+void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryDataCopyIn(uint64 nElements, uint64 offset)
+{
+    // if (this->srcBdryData_ != nullptr)
+    //     this->pool_.copyIn(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
+    // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
+    return;
+};
+
+// Copies memory pool data back into source (cell values)
+template <class MemPool, typename T>
+void Foam::DeviceMirrorVolumeField<MemPool, T>::cellDataCopyOut(uint64 nElements, uint64 offset)
+{
+    if (this->srcCellData_ != nullptr)
+        this->pool_.copyOut(this->cellValuesName_, this->srcCellData_, nElements, offset);
+    else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
+    return;
+};
+
+// Copies memory pool data back into source (boundary values)
+template <class MemPool, typename T>
+void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryDataCopyOut(uint64 nElements, uint64 offset)
+{
+    // if (this->srcBdryData_ != nullptr)
+    //     this->pool_.copyOut(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
+    // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
+    return;
+};
 
 // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
 template <class MemPool, typename T>
