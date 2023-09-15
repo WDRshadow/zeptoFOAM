@@ -41,6 +41,7 @@ SourceFiles
 
 #include "fvMesh.H"
 #include "MemoryPool.H"
+#include "DeviceMirrorBoundaryMesh.H"
 
 namespace Foam
 {
@@ -88,6 +89,9 @@ class DeviceMirrorMesh
 
     // Reference to the memory pool
     MemPool& pool_;
+
+    // Boundary mesh object
+    DeviceMirrorBoundaryMesh bdryMesh_;
 
     // Number of volume cells in the grid
     label nCells_;
@@ -193,6 +197,9 @@ public:
 
     // This function returns a reference to the memory pool
     const MemPool& pool() const { return pool_; };
+
+    // This function returns a reference to the boundary mesh object
+    DeviceMirrorBoundaryMesh& boundaryMesh() { return bdryMesh_; };
 
     // This function returns a pointer to the array of the owners
     label const *  ownersId() const { return owners_; };

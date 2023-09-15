@@ -39,6 +39,7 @@ template <class MemPool>
 Foam::DeviceMirrorMesh<MemPool>::DeviceMirrorMesh( fvMesh& mesh, MemPool& pool ):
     mesh_(mesh),
     pool_(pool),
+    bdryMesh_(mesh),
     nCells_(0),
     nFaces_(0),
     nInternalFaces_(0),

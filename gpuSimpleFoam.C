@@ -75,7 +75,7 @@ Description
 #include "DeviceMirrorMesh.H"
 #include "DeviceMirrorVolumeField.H"
 #include "DeviceMirrorSurfaceField.H"
-#include "DeviceMirrorBoundaryMesh.H"
+// #include "DeviceMirrorBoundaryMesh.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -165,11 +165,13 @@ int main(int argc, char *argv[])
     // Info << "Boundary patch patch group names:" << nl;
     // Info << mesh.boundaryMesh().groupNames() << nl << nl;
 
-    Info << nl << "Copying boundary information..." << nl << nl;
-    DeviceMirrorBoundaryMesh GPU_boundaryMesh( mesh );
-    for (int ii = 0; ii < GPU_boundaryMesh.size(); ii++)
-        Info << GPU_boundaryMesh[ii].name()  << "; " << GPU_boundaryMesh[ii].type() << "; (" <<
-                GPU_boundaryMesh[ii].begin() << ", " << GPU_boundaryMesh[ii].end()  << ")"   << nl;
+    // Info << nl << "Copying boundary information..." << nl << nl;
+    // DeviceMirrorBoundaryMesh GPU_boundaryMesh( mesh );
+    // DeviceMirrorBoundaryMesh& GPU_boundaryMesh = (DeviceMirrorBoundaryMesh&) GPUMesh.boundaryMesh();
+    Info << nl << "Already copied boundary information..." << nl << nl;
+    for (int ii = 0; ii < GPUMesh.boundaryMesh().size(); ii++)
+        Info << GPUMesh.boundaryMesh()[ii].name()  << "; " << GPUMesh.boundaryMesh()[ii].type() << "; (" <<
+                GPUMesh.boundaryMesh()[ii].begin() << ", " << GPUMesh.boundaryMesh()[ii].end()  << ")"   << nl;
 
 /*
     gpuField Ugpu;
