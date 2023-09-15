@@ -70,7 +70,7 @@ protected:
     // Internal cell data
     T* cellValues_;
 
-    // Boundary cell data
+    // Boundary face data
     T* bdryValues_;
 
     // Number of components of the field
@@ -119,7 +119,10 @@ public:
     ~DeviceMirrorVolumeField();
 
     // This function returns a pointer to the corresponding CPU data (if any)
-    T const * volumeField() const { return srcCellData_; };
+    T const * srcCellData() const { return srcCellData_; };
+
+    // This function returns a pointer to the corresponding CPU data (if any)
+    // T const * srcBdryData() const { return srcBdryData_; };
 
     // This function returns a pointer to the array of the internal cell data
     T const * cellValues() const { return cellValues_; };

@@ -717,11 +717,11 @@ uint64 Foam::DeviceMirrorVolumeFieldSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 
-    // cellValuesSize_ memory occupancy
+    // cellValues_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(T);
 
-    // bdryValuesSize_ memory occupancy
-    bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
+    // bdryValues_ memory occupancy
+    // bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
 
     return bytesOccupancy;
 }
