@@ -1,5 +1,6 @@
 core/boundaryMesh/DeviceMirrorBoundaryMesh.C
 core/boundaryMesh/DeviceMirrorBoundaryMeshPatch.C
+core/field/surfaceField/DeviceMirrorSurfaceField.C
 core/field/volumeField/DeviceMirrorVolumeField.C
 core/memoryPool/CPUMemoryPool.C
 core/memoryPool/CUDAMemoryPool.C

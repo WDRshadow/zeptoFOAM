@@ -25,6 +25,9 @@ if (testCopy)
     vector* Test_U_bdryValues_ptr = pool.push<vector>(GPU_U.bdryValuesName(), GPU_U.bdryValuesSize());
     for (int ii = 1; ii < GPU_U.bdryValuesSize(); ii++) Test_U_bdryValues_ptr[ii] = {0.0, 0.0, 0.0};
     */
+    Info << "Allocating field \"" << GPU_phi.faceValuesName() << "\" array (initialized as 0.0)" << nl;
+    scalar* Test_phi_cellValues_ptr = pool.push<scalar>(GPU_phi.faceValuesName(), GPU_phi.faceValuesSize());
+    for (int ii = 1; ii < GPU_phi.faceValuesSize(); ii++) Test_phi_cellValues_ptr[ii] = 0.0;
 
     Info << nl << "    Pool occupancy: " << pool.occupancy()     << nl;
     Info       << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
@@ -37,6 +40,7 @@ if (testCopy)
     addrErr += abs(Test_p_bdryValues_ptr - pool.ptr<scalar>(GPU_p.bdryValuesName()));
     addrErr += abs(Test_U_bdryValues_ptr - pool.ptr<vector>(GPU_U.bdryValuesName()));
     */
+    addrErr += abs(Test_phi_cellValues_ptr - pool.ptr<scalar>(GPU_phi.faceValuesName()));
 
     printf("Total addressing error: %llu\n\n", addrErr);
 
@@ -52,6 +56,8 @@ if (testCopy)
     Info << "Copying \"" << GPU_U.bdryValuesName() << "\" array from GPU to host" << nl;
     pool_GPU.copyOut<vector>(GPU_U.bdryValuesName(), pool.ptr<vector>(GPU_U.bdryValuesName()));
     */
+    Info << "Copying \"" << GPU_phi.faceValuesName() << "\" array from GPU to host" << nl;
+    pool_GPU.copyOut<scalar>(GPU_phi.faceValuesName(), pool.ptr<scalar>(GPU_phi.faceValuesName()));
 
     if (dumpFields)
     {
@@ -92,6 +98,15 @@ if (testCopy)
             printf(" [%3d] = [%23.16f, %23.16f, %23.16f]\n", ii, Test_U_bdryValues_ptr[ii][0], Test_U_bdryValues_ptr[ii][1], Test_U_bdryValues_ptr[ii][2] );
         }
         */
+
+        // Dump cell centre coordinates
+        Info << nl << "# ============================================================================================ #" << nl;
+        Info << "\"" << GPU_phi.faceValuesName() << "\" values" << nl << nl;
+        for (int ii = 0; ii < GPU_phi.faceValuesSize(); ii++)
+        {
+            Info << "\t" << GPU_phi.faceValuesName();
+            printf(" [%3d] = [%23.16f]\n", ii, Test_phi_cellValues_ptr[ii] );
+        }
     }
 
 }

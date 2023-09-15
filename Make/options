@@ -8,6 +8,7 @@ EXE_INC = \
     -I$(LIB_SRC)/transportModels/incompressible/singlePhaseTransportModel \
     -Icore/boundaryMesh \
     -Icore/field \
+    -Icore/field/surfaceField \
     -Icore/field/volumeField \
     -Icore/memoryPool \
     -Icore/mesh \
