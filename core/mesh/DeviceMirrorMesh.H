@@ -188,6 +188,12 @@ public:
     // Destructor of the class (clear memory)
     ~DeviceMirrorMesh();
 
+    // This function returns a reference to the mesh built by OpenFOAM
+    const fvMesh& openFoamMesh() const { return mesh_; };
+
+    // This function returns a reference to the memory pool
+    const MemPool& pool() const { return pool_; };
+
     // This function returns a pointer to the array of the owners
     label const *  ownersId() const { return owners_; };
 
