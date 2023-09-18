@@ -145,16 +145,16 @@ public:
     const label& bdryValuesSize() const { return bdryValuesSize_; };
 
     // Copies source data into memory pool (face values)
-    void faceDataCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies source data into memory pool (boundary values)
-    void bdryDataCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (face values)
-    void faceDataCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    void faceValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (boundary values)
-    void bdryDataCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Return the number of components in the current field
     label nComponents() const { return nComp_; };

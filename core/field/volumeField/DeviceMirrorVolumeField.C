@@ -146,7 +146,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::~DeviceMirrorVolumeField()
 
 // Copies source data into memory pool (cell values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::cellDataCopyIn(uint64 nElements, uint64 offset)
+void Foam::DeviceMirrorVolumeField<MemPool, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
         this->pool_.copyIn(this->cellValuesName_, this->srcCellData_, nElements, offset);
@@ -156,7 +156,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::cellDataCopyIn(uint64 nElements,
 
 // Copies source data into memory pool (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryDataCopyIn(uint64 nElements, uint64 offset)
+void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyIn(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -166,7 +166,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryDataCopyIn(uint64 nElements,
 
 // Copies memory pool data back into source (cell values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::cellDataCopyOut(uint64 nElements, uint64 offset)
+void Foam::DeviceMirrorVolumeField<MemPool, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
         this->pool_.copyOut(this->cellValuesName_, this->srcCellData_, nElements, offset);
@@ -176,7 +176,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::cellDataCopyOut(uint64 nElements
 
 // Copies memory pool data back into source (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryDataCopyOut(uint64 nElements, uint64 offset)
+void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyOut(this->bdryValuesName_, this->srcBdryData_, nElements, offset);

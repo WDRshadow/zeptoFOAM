@@ -143,16 +143,16 @@ public:
     const label& bdryValuesSize() const { return bdryValuesSize_; };
 
     // Copies source data into memory pool (cell values)
-    void cellDataCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    void cellValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies source data into memory pool (boundary values)
-    void bdryDataCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (cell values)
-    void cellDataCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    void cellValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (boundary values)
-    void bdryDataCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
     void setRefValue( label refCell, scalar refValue );
