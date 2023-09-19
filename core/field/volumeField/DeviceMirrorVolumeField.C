@@ -61,10 +61,13 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
 
     // Assign field names
     this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
+    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Push cCentres_ to memory pool:
     this->srcCellData_ =  (T*) volumeField.data();
     this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, this->srcCellData_);
+    // this->srcBdryData_ =  (T*) volumeField.???;
+    // this->bdryValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
 };
 
 // Default constructor (providing pointer to data)
@@ -95,10 +98,13 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
 
     // Assign field names
     this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
+    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Push cCentres_ to memory pool:
     this->srcCellData_ = volumeField;
     this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, this->srcCellData_);
+    // this->srcBdryData_ = ???;
+    // this->bdryValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
 
 };
 
@@ -129,9 +135,11 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
 
     // Assign field names
     this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
+    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Push cCentres_ to memory pool:
     this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, nullptr);
+    // this->bdryValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
 
 };
 
