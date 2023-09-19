@@ -55,13 +55,17 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
 {
     // Compute the needed dimensions
     this->faceValuesSize_ = this->mesh_.nInternalFaces();
+    this->bdryValuesSize_ = this->mesh_.nBoundaryFaces();
 
     // Assign field names
     this->faceValuesName_ = this->fieldName() & " " & faceValues_n;
+    this->faceValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Associate the memory
     this->srcFaceData_ = (T*) surfaceField.data();
     this->faceValues_ = this->pool_.template push<T>(this->faceValuesName_, this->faceValuesSize_, this->srcFaceData_);
+    // this->srcBdryData_ = (T*) surfaceField.[???];
+    // this->faceValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
 };
 
 // Default constructor (providing pointer to data)
@@ -86,13 +90,17 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
 {
     // Compute the needed dimensions
     this->faceValuesSize_ = this->mesh_.nInternalFaces();
+    this->bdryValuesSize_ = this->mesh_.nBoundaryFaces();
 
     // Assign field names
     this->faceValuesName_ = this->fieldName() & " " & faceValues_n;
+    this->faceValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Associate the memory
     this->srcFaceData_ = surfaceField;
     this->faceValues_ = this->pool_.template push<T>(this->faceValuesName_, this->faceValuesSize_, this->srcFaceData_);
+    // this->srcBdryData_ = [???];
+    // this->faceValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
 };
 
 // Default constructor (initialized with no assigned values)
@@ -116,12 +124,15 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
 {
     // Compute the needed dimensions
     this->faceValuesSize_ = this->mesh_.nInternalFaces();
+    this->bdryValuesSize_ = this->mesh_.nBoundaryFaces();
 
     // Assign field names
     this->faceValuesName_ = this->fieldName() & " " & faceValues_n;
+    this->faceValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Associate the memory
     this->faceValues_ = this->pool_.template push<T>(this->faceValuesName_, this->faceValuesSize_, nullptr);
+    // this->faceValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
 };
 
 // Default destructor (Memory deletion)
