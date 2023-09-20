@@ -1,3 +1,4 @@
+core/boundaryField/DeviceMirrorBoundaryField.C
 core/boundaryField/DeviceMirrorBoundaryFieldPatch.C
 core/boundaryMesh/DeviceMirrorBoundaryMesh.C
 core/boundaryMesh/DeviceMirrorBoundaryMeshPatch.C
