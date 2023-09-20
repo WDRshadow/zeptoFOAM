@@ -143,17 +143,11 @@ int main(int argc, char *argv[])
     // Testing the copy of mesh data
     #include "DBG_testMeshCopy.C"
 
-    Info << nl << nl;
-
     // Testing the copy of field data
     #include "DBG_testFieldCopy.C"
 
-    Info << nl << nl;
-
     // Testing the copyIn and copyOut functions
     #include "DBG_testCopyInCopyOut.C"
-
-    Info << nl << nl;
 
     // Extracting boundary info from OpenFOAM data structures
     #include "DBG_OpenFOAMBoundaryConditions.C"
