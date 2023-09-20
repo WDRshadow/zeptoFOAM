@@ -45,9 +45,7 @@ SourceFiles
 #include "vector.H"
 #include "error.H"
 #include <map>
-
-typedef unsigned long long uint64;
-typedef struct poolArray { uint64 ptr; uint64 size; } poolArray;
+#include "dataTypes.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
