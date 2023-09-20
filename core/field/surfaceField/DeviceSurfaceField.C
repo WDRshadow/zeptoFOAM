@@ -59,7 +59,7 @@ Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 
     // Assign field names
     this->faceValuesName_ = this->fieldName() & " " & faceValues_n;
-    this->faceValuesName_ = this->fieldName() & " " & bdryValues_n;
+    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Associate the memory
     this->srcFaceData_ = (T*) surfaceField.data();
