@@ -148,6 +148,11 @@ int main(int argc, char *argv[])
     // Testing the copy of field data
     #include "DBG_testFieldCopy.C"
 
+    Info << nl << nl;
+
+    // Testing the copyIn and copyOut functions
+    #include "DBG_testCopyInCopyOut.C"
+
     // Output mesh boundary data
     Info << nl << "Boundary patch names:" << nl;
     for (int ii = 0; ii < mesh.boundaryMesh().names().size(); ii++)
@@ -181,27 +186,8 @@ int main(int argc, char *argv[])
     gpuScalarMatrix peqn;
 */
 
-    // Initialize fields as null on host and copy to device
-    for ( int ii = 0; ii < mesh.nCells(); ii++ )
     {
-        U.data()[ii][0] =   0.0;
-        U.data()[ii][1] =   0.0;
-        U.data()[ii][2] =   0.0;
-        p.data()[ii]    =   0.0;
     }
-    GPU_p.cellValuesCopyIn();
-    GPU_U.cellValuesCopyIn();
-
-    // Initialize fields as a Taylor-Green vortex (2D) on device and copy to host
-    taylorGreen_wrapper
-    (
-        (int)            mesh.nCells(),
-        (const double *) GPUMesh.cCentres(),
-        (double *)       GPU_p.cellValues(),
-        (double *)       GPU_U.cellValues()
-    );
-    GPU_p.cellValuesCopyOut();
-    GPU_U.cellValuesCopyOut();
 
     Info<< "\nStarting time loop\n" << endl;
 
