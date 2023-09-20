@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMirrorVolumeField.H"
+#include "DeviceVolumeField.H"
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 
@@ -35,15 +35,15 @@ License
 
 // Default constructor (providing geometric field)
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
+Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMirrorMesh<MemPool>& mesh,
+    DeviceMesh<MemPool>& mesh,
     GeometricField<T, fvPatchField, volMesh>& volumeField //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(nullptr),
@@ -72,15 +72,15 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
 
 // Default constructor (providing pointer to data)
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
+Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMirrorMesh<MemPool>& mesh,
+    DeviceMesh<MemPool>& mesh,
     T* volumeField //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(nullptr),
@@ -110,14 +110,14 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
 
 // Default constructor (initialized with no assigned values)
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
+Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMirrorMesh<MemPool>& mesh //,
+    DeviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(nullptr),
@@ -145,7 +145,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::DeviceMirrorVolumeField
 
 // Destructor of the class (clear memory)
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>::~DeviceMirrorVolumeField()
+Foam::DeviceVolumeField<MemPool, T>::~DeviceVolumeField()
 {
 
 }
@@ -154,7 +154,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>::~DeviceMirrorVolumeField()
 
 // Copies source data into memory pool (cell values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
+void Foam::DeviceVolumeField<MemPool, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
         this->pool_.copyIn(this->cellValuesName_, this->srcCellData_, nElements, offset);
@@ -164,7 +164,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::cellValuesCopyIn(uint64 nElement
 
 // Copies source data into memory pool (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
+void Foam::DeviceVolumeField<MemPool, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyIn(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -174,7 +174,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryValuesCopyIn(uint64 nElement
 
 // Copies memory pool data back into source (cell values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::DeviceVolumeField<MemPool, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
         this->pool_.copyOut(this->cellValuesName_, this->srcCellData_, nElements, offset);
@@ -184,7 +184,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::cellValuesCopyOut(uint64 nElemen
 
 // Copies memory pool data back into source (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::DeviceVolumeField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyOut(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -194,7 +194,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::bdryValuesCopyOut(uint64 nElemen
 
 // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::setRefValue( label refCell, scalar refValue )
+void Foam::DeviceVolumeField<MemPool, T>::setRefValue( label refCell, scalar refValue )
 {
   /*
   // Local variables
@@ -244,7 +244,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::setRefValue( label refCell, scal
 
 // Function used to update the pointer to the definition of the boundary condition to be applied to the field and then apply them.
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd_t* fbp )
+void Foam::DeviceVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd_t* fbp )
 {
     /*
     // Local variables
@@ -361,7 +361,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // 
 
 // Reset to zero the field and the boundary patches
 template <class MemPool, typename T>
-void Foam::DeviceMirrorVolumeField<MemPool, T>::reset()
+void Foam::DeviceVolumeField<MemPool, T>::reset()
 {
     /*
     // Local variables
@@ -401,7 +401,7 @@ void Foam::DeviceMirrorVolumeField<MemPool, T>::reset()
 
 // Initialize the internal field (target) with the gradient of the input (source) field.
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool, T>::initGrad( Foam::DeviceMirrorVolumeField<MemPool, Foam::scalar>& arg) // , fldBnd_t* fbp )
+Foam::DeviceVolumeField<MemPool, T>& Foam::DeviceVolumeField<MemPool, T>::initGrad( Foam::DeviceVolumeField<MemPool, Foam::scalar>& arg) // , fldBnd_t* fbp )
 {
     /*
     // Local variables
@@ -587,7 +587,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool
 
 // Sum the input field to the internal field
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool, T>::operator+=( Foam::DeviceMirrorVolumeField<MemPool, T>& rhs )
+Foam::DeviceVolumeField<MemPool, T>& Foam::DeviceVolumeField<MemPool, T>::operator+=( Foam::DeviceVolumeField<MemPool, T>& rhs )
 {
     /*
     // Local variables
@@ -631,7 +631,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool
 
 // Subtract the input field from the internal field
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool, T>::operator-=( Foam::DeviceMirrorVolumeField<MemPool, T>& rhs )
+Foam::DeviceVolumeField<MemPool, T>& Foam::DeviceVolumeField<MemPool, T>::operator-=( Foam::DeviceVolumeField<MemPool, T>& rhs )
 {
     /*
     // Local variables
@@ -676,7 +676,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool
 // Multiply the input field to the internal field. This operation is valid only if the internal field has 3 components and the
 // source field has 1 component. For the moment this is the only needed case to be handled
 template <class MemPool, typename T>
-Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool, T>::operator*=( Foam::DeviceMirrorVolumeField<MemPool, T>& rhs )
+Foam::DeviceVolumeField<MemPool, T>& Foam::DeviceVolumeField<MemPool, T>::operator*=( Foam::DeviceVolumeField<MemPool, T>& rhs )
 {
     /*
     // Local variables
@@ -721,7 +721,7 @@ Foam::DeviceMirrorVolumeField<MemPool, T>& Foam::DeviceMirrorVolumeField<MemPool
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
-uint64 Foam::DeviceMirrorVolumeFieldSize( fvMesh& mesh )
+uint64 Foam::DeviceVolumeFieldSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 
@@ -736,16 +736,16 @@ uint64 Foam::DeviceMirrorVolumeFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::DeviceMirrorVolumeField<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::DeviceMirrorVolumeField<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::DeviceMirrorVolumeField<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::DeviceVolumeField<Foam::CPUMemoryPool, Foam::label>;
+template class Foam::DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>;
+template class Foam::DeviceVolumeField<Foam::CPUMemoryPool, Foam::vector>;
 
-template class Foam::DeviceMirrorVolumeField<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::DeviceMirrorVolumeField<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::DeviceMirrorVolumeField<Foam::CUDAMemoryPool, Foam::vector>;
+template class Foam::DeviceVolumeField<Foam::CUDAMemoryPool, Foam::label>;
+template class Foam::DeviceVolumeField<Foam::CUDAMemoryPool, Foam::scalar>;
+template class Foam::DeviceVolumeField<Foam::CUDAMemoryPool, Foam::vector>;
 
-template uint64 Foam::DeviceMirrorVolumeFieldSize<Foam::label> ( fvMesh& mesh );
-template uint64 Foam::DeviceMirrorVolumeFieldSize<Foam::scalar>( fvMesh& mesh );
-template uint64 Foam::DeviceMirrorVolumeFieldSize<Foam::vector>( fvMesh& mesh );
+template uint64 Foam::DeviceVolumeFieldSize<Foam::label> ( fvMesh& mesh );
+template uint64 Foam::DeviceVolumeFieldSize<Foam::scalar>( fvMesh& mesh );
+template uint64 Foam::DeviceVolumeFieldSize<Foam::vector>( fvMesh& mesh );
 
 // ************************************************************************* //

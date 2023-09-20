@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMirrorBoundaryFieldPatch.H"
+#include "DeviceBoundaryFieldPatch.H"
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 
@@ -35,7 +35,7 @@ License
 
 // Default constructor for the class
 template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::DeviceMirrorBoundaryFieldPatch
+Foam::DeviceBoundaryFieldPatch<MemPool, T>::DeviceBoundaryFieldPatch
 (
     MemPool& pool
 ):
@@ -52,10 +52,10 @@ Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::DeviceMirrorBoundaryFieldPatch
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
 template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::DeviceMirrorBoundaryFieldPatch
+Foam::DeviceBoundaryFieldPatch<MemPool, T>::DeviceBoundaryFieldPatch
 (
           MemPool&                       pool,
-    const DeviceMirrorBoundaryMeshPatch& boundaryPatch,
+    const DeviceBoundaryMeshPatch& boundaryPatch,
     const word&                          fieldName,
           label                          patchIdx,
     const word&                          type
@@ -82,10 +82,10 @@ Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::DeviceMirrorBoundaryFieldPatch
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
 template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::DeviceMirrorBoundaryFieldPatch
+Foam::DeviceBoundaryFieldPatch<MemPool, T>::DeviceBoundaryFieldPatch
 (
           MemPool&                       pool,
-    const DeviceMirrorBoundaryMeshPatch* boundaryPatch,
+    const DeviceBoundaryMeshPatch* boundaryPatch,
           label                          patchIdx
 ):
     pool_(pool),
@@ -124,7 +124,7 @@ Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::DeviceMirrorBoundaryFieldPatch
 
 // Default destructor for the class
 template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::~DeviceMirrorBoundaryFieldPatch()
+Foam::DeviceBoundaryFieldPatch<MemPool, T>::~DeviceBoundaryFieldPatch()
 {
     /*
         name_           = "uninitialized";
@@ -142,12 +142,12 @@ Foam::DeviceMirrorBoundaryFieldPatch<MemPool, T>::~DeviceMirrorBoundaryFieldPatc
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::DeviceMirrorBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::DeviceMirrorBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::DeviceMirrorBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::DeviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::label>;
+template class Foam::DeviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::scalar>;
+template class Foam::DeviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::vector>;
 
-template class Foam::DeviceMirrorBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::DeviceMirrorBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::DeviceMirrorBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::vector>;
+template class Foam::DeviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::label>;
+template class Foam::DeviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::scalar>;
+template class Foam::DeviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::vector>;
 
 // ************************************************************************* //

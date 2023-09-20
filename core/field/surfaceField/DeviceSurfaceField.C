@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMirrorSurfaceField.H"
+#include "DeviceSurfaceField.H"
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 
@@ -35,15 +35,15 @@ License
 
 // Default constructor (providing geometric field)
 template <class MemPool, typename T>
-Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
+Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMirrorMesh<MemPool>& mesh,
+    DeviceMesh<MemPool>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcFaceData_(nullptr),
     // srcBdryData_(nullptr),
     faceValues_(nullptr),
@@ -70,15 +70,15 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
 
 // Default constructor (providing pointer to data)
 template <class MemPool, typename T>
-Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
+Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMirrorMesh<MemPool>& mesh,
+    DeviceMesh<MemPool>& mesh,
     T* surfaceField //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcFaceData_(nullptr),
     // srcBdryData_(nullptr),
     faceValues_(nullptr),
@@ -105,14 +105,14 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
 
 // Default constructor (initialized with no assigned values)
 template <class MemPool, typename T>
-Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
+Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMirrorMesh<MemPool>& mesh //,
+    DeviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceMirrorField<MemPool>::DeviceMirrorField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcFaceData_(nullptr),
     // srcBdryData_(nullptr),
     faceValues_(nullptr),
@@ -137,7 +137,7 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::DeviceMirrorSurfaceField
 
 // Default destructor (Memory deletion)
 template <class MemPool, typename T>
-Foam::DeviceMirrorSurfaceField<MemPool, T>::~DeviceMirrorSurfaceField()
+Foam::DeviceSurfaceField<MemPool, T>::~DeviceSurfaceField()
 {
 
 }
@@ -146,7 +146,7 @@ Foam::DeviceMirrorSurfaceField<MemPool, T>::~DeviceMirrorSurfaceField()
 
 // Copies source data into memory pool (face values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
+void Foam::DeviceSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
         this->pool_.copyIn(this->faceValuesName_, this->srcFaceData_, nElements, offset);
@@ -156,7 +156,7 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nEleme
 
 // Copies source data into memory pool (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nElements, uint64 offset)
+void Foam::DeviceSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyIn(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -166,7 +166,7 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nEleme
 
 // Copies memory pool data back into source (face values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::DeviceSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
         this->pool_.copyOut(this->faceValuesName_, this->srcFaceData_, nElements, offset);
@@ -176,7 +176,7 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nEleme
 
 // Copies memory pool data back into source (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::DeviceSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyOut(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -186,7 +186,7 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nEleme
 
 // Reset to zero the field and the boundary patches
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::reset()
+void Foam::DeviceSurfaceField<MemPool, T>::reset()
 {
     /*
     // Local variables
@@ -220,7 +220,7 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::reset()
 
 // Interpolate on the faces a field that is defined on the cells (single field)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::flux( DeviceMirrorVolumeField<MemPool, T>& fld )
+void Foam::DeviceSurfaceField<MemPool, T>::flux( DeviceVolumeField<MemPool, T>& fld )
 {
     /*
     // Local variables
@@ -278,10 +278,10 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::flux( DeviceMirrorVolumeField<M
 
 // Interpolate on the faces a field that is defined on the cells (two fields)
 template <class MemPool, typename T>
-void Foam::DeviceMirrorSurfaceField<MemPool, T>::dFlux
+void Foam::DeviceSurfaceField<MemPool, T>::dFlux
 (
-    DeviceMirrorVolumeField<MemPool, T>& fld01,
-    DeviceMirrorVolumeField<MemPool, T>& fld02
+    DeviceVolumeField<MemPool, T>& fld01,
+    DeviceVolumeField<MemPool, T>& fld02
 )
 {
     /*
@@ -345,7 +345,7 @@ void Foam::DeviceMirrorSurfaceField<MemPool, T>::dFlux
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
-uint64 Foam::DeviceMirrorSurfaceFieldSize( fvMesh& mesh )
+uint64 Foam::DeviceSurfaceFieldSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 
@@ -360,16 +360,16 @@ uint64 Foam::DeviceMirrorSurfaceFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::DeviceMirrorSurfaceField<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::DeviceMirrorSurfaceField<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::DeviceMirrorSurfaceField<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::label>;
+template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::scalar>;
+template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::vector>;
 
-template class Foam::DeviceMirrorSurfaceField<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::DeviceMirrorSurfaceField<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::DeviceMirrorSurfaceField<Foam::CUDAMemoryPool, Foam::vector>;
+template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::label>;
+template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::scalar>;
+template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::vector>;
 
-template uint64 Foam::DeviceMirrorSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
-template uint64 Foam::DeviceMirrorSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );
-template uint64 Foam::DeviceMirrorSurfaceFieldSize<Foam::vector>( fvMesh& mesh );
+template uint64 Foam::DeviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
+template uint64 Foam::DeviceSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );
+template uint64 Foam::DeviceSurfaceFieldSize<Foam::vector>( fvMesh& mesh );
 
 // ************************************************************************* //

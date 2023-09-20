@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMirrorMesh.H"
+#include "DeviceMesh.H"
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 // #include "fvCFD.H"
@@ -36,7 +36,7 @@ License
 
 // Constructor of the class
 template <class MemPool>
-Foam::DeviceMirrorMesh<MemPool>::DeviceMirrorMesh( fvMesh& mesh, MemPool& pool ):
+Foam::DeviceMesh<MemPool>::DeviceMesh( fvMesh& mesh, MemPool& pool ):
     mesh_(mesh),
     pool_(pool),
     bdryMesh_(mesh),
@@ -166,7 +166,7 @@ Foam::DeviceMirrorMesh<MemPool>::DeviceMirrorMesh( fvMesh& mesh, MemPool& pool )
 
 // Destructor of the class (clear memory)
 template <class MemPool>
-Foam::DeviceMirrorMesh<MemPool>::~DeviceMirrorMesh()
+Foam::DeviceMesh<MemPool>::~DeviceMesh()
 {
 
     return;
@@ -176,7 +176,7 @@ Foam::DeviceMirrorMesh<MemPool>::~DeviceMirrorMesh()
 
 // This function is used to update the values of the distances.
 template <class MemPool>
-void Foam::DeviceMirrorMesh<MemPool>::computeDistances()
+void Foam::DeviceMesh<MemPool>::computeDistances()
 {
     /*
     kernels_[CPU_KERNELS]->MshComputeCCdistInternalCells
@@ -215,7 +215,7 @@ void Foam::DeviceMirrorMesh<MemPool>::computeDistances()
 
 // This function computes lists for cell loops.
 template <class MemPool>
-void Foam::DeviceMirrorMesh<MemPool>::computeCellLoopLists()
+void Foam::DeviceMesh<MemPool>::computeCellLoopLists()
 {
 #ifdef __CELLLOOPGRADIENT__
     /*
@@ -248,13 +248,13 @@ void Foam::DeviceMirrorMesh<MemPool>::computeCellLoopLists()
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::DeviceMirrorMesh<Foam::CPUMemoryPool>;
-template class Foam::DeviceMirrorMesh<Foam::CUDAMemoryPool>;
+template class Foam::DeviceMesh<Foam::CPUMemoryPool>;
+template class Foam::DeviceMesh<Foam::CUDAMemoryPool>;
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
 // Estimates the memory occupancy of the mesh arrays in bytes
-uint64 Foam::DeviceMirrorMeshSize( fvMesh& mesh )
+uint64 Foam::DeviceMeshSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 

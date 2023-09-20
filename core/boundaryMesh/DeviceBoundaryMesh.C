@@ -27,12 +27,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMirrorBoundaryMesh.H"
+#include "DeviceBoundaryMesh.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Constructor of the container for the geometric description of the boundary patches
-Foam::DeviceMirrorBoundaryMesh::DeviceMirrorBoundaryMesh( fvMesh& mesh ):
+Foam::DeviceBoundaryMesh::DeviceBoundaryMesh( fvMesh& mesh ):
     mesh_(mesh),
     boundaryPatches_(0)
 {
@@ -55,7 +55,7 @@ Foam::DeviceMirrorBoundaryMesh::DeviceMirrorBoundaryMesh( fvMesh& mesh ):
 };
 
 // Default destructor
-Foam::DeviceMirrorBoundaryMesh::~DeviceMirrorBoundaryMesh()
+Foam::DeviceBoundaryMesh::~DeviceBoundaryMesh()
 {
     this->boundaryPatches_.resize(0);
 };
@@ -63,7 +63,7 @@ Foam::DeviceMirrorBoundaryMesh::~DeviceMirrorBoundaryMesh()
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // operator [] used to return a reference to the single boundary patch
-const Foam::DeviceMirrorBoundaryMeshPatch& Foam::DeviceMirrorBoundaryMesh::operator[]( label patch_id ) const
+const Foam::DeviceBoundaryMeshPatch& Foam::DeviceBoundaryMesh::operator[]( label patch_id ) const
 {
     if ( patch_id < 0 || patch_id >= this->boundaryPatches_.size() )
     {

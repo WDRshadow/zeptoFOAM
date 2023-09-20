@@ -72,10 +72,10 @@ Description
 #include "CUDAMemoryPool.H"
 #include <cstdio>
 #include "test.cuh"
-#include "DeviceMirrorMesh.H"
-#include "DeviceMirrorVolumeField.H"
-#include "DeviceMirrorSurfaceField.H"
-// #include "DeviceMirrorBoundaryMesh.H"
+#include "DeviceMesh.H"
+#include "DeviceVolumeField.H"
+#include "DeviceSurfaceField.H"
+// #include "DeviceBoundaryMesh.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -114,10 +114,10 @@ int main(int argc, char *argv[])
 
     // Compute memory pool required size
     uint64 bytesRequired = 0;
-    bytesRequired += DeviceMirrorMeshSize( mesh );
-    bytesRequired += DeviceMirrorVolumeFieldSize <scalar>( mesh ); // Pressure
-    bytesRequired += DeviceMirrorVolumeFieldSize <vector>( mesh ); // Velocity
-    bytesRequired += DeviceMirrorSurfaceFieldSize<scalar>( mesh ); // phi
+    bytesRequired += DeviceMeshSize( mesh );
+    bytesRequired += DeviceVolumeFieldSize <scalar>( mesh ); // Pressure
+    bytesRequired += DeviceVolumeFieldSize <vector>( mesh ); // Velocity
+    bytesRequired += DeviceSurfaceFieldSize<scalar>( mesh ); // phi
 
     Info << nl << "Creating Memory pool" << nl;
     CPUMemoryPool pool(bytesRequired);
@@ -128,17 +128,17 @@ int main(int argc, char *argv[])
     Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     Info << "Copying mesh..." << nl << nl;
-    DeviceMirrorMesh<CUDAMemoryPool> GPUMesh( mesh, pool_GPU );
+    DeviceMesh<CUDAMemoryPool> GPUMesh( mesh, pool_GPU );
 
     Info << "    Pool occupancy: " << pool.occupancy()     << nl;
     Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     Info << "Copying Pressure field..." << nl << nl;
-    DeviceMirrorVolumeField<CUDAMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
+    DeviceVolumeField<CUDAMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
     Info << "Copying Velocity field..." << nl << nl;
-    DeviceMirrorVolumeField<CUDAMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
+    DeviceVolumeField<CUDAMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
     Info << "Copying phi field..." << nl << nl;
-    DeviceMirrorSurfaceField<CUDAMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
+    DeviceSurfaceField<CUDAMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
 
     // Testing the copy of mesh data
     #include "DBG_testMeshCopy.C"

@@ -26,66 +26,54 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceMirrorBoundaryField
+    class DeviceBoundaryMesh
 
 Description
-    Object used as a container of all the data needed to enforce the
-    boundary conditions of a specific field.
+    Definition of the boundary patches for the mesh.
+    This object contains the geometric description only.
 
 SourceFiles
-    DeviceMirrorBoundaryFieldPatch.H
-    DeviceMirrorBoundaryField.H
-    DeviceMirrorBoundaryField.C
+    DeviceBoundaryMesh.H
+    DeviceBoundaryMesh.C
 */
 
-#include "DeviceMirrorBoundaryMesh.H"
-#include "DeviceMirrorBoundaryFieldPatch.H"
-#include "dataTypes.H"
+#ifndef Mesh_Boundary_H
+#define Mesh_Boundary_H
+
+#include "DeviceBoundaryMeshPatch.H"
+#include "fvMesh.H"
 
 namespace Foam
 {
 
-#ifndef Device_Mirror_Boundary_Field_H
-#define Device_Mirror_Boundary_Field_H
-
 /*---------------------------------------------------------------------------*\
-                  Class DeviceMirrorBoundaryField Declaration
+                        Class DeviceBoundaryMesh Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class MemPool, typename T>
-class DeviceMirrorBoundaryField
+class DeviceBoundaryMesh
 {
 
-private:
+protected:
+
+    // Reference to the mesh built by OpenFOAM
+    fvMesh& mesh_;
 
     // List of boundary patches
-    List<DeviceMirrorBoundaryFieldPatch<MemPool, T>> boundaryPatches_;
-
-     // Offset of the start points
-    List<uint64> offsets_;
+    List<DeviceBoundaryMeshPatch> boundaryPatches_;
 
 public:
 
-    // Default empty constructor
-    DeviceMirrorBoundaryField();
+    // Constructor of the container for the geometric description of the boundary patches
+    DeviceBoundaryMesh( fvMesh& mesh );
 
-    // Constructor from input file
-    DeviceMirrorBoundaryField
-    (
-        DeviceMirrorBoundaryMesh& boundaryMesh
-    );
+    // Default destructor
+    ~DeviceBoundaryMesh();
 
-    // Destructor for the class
-    ~DeviceMirrorBoundaryField();
+    // operator [] used to return a reference to the single boundary patch
+    const DeviceBoundaryMeshPatch& operator[]( label patch_id ) const;
 
-    // Destructor for the class
-    label numPatches() const { return boundaryPatches_.size(); };
-
-    // Get the nested patch definition
-    const DeviceMirrorBoundaryFieldPatch<MemPool, T>& operator[]( label patch_id ) const { return boundaryPatches_[patch_id]; };
-
-    // This function returns the total memory needed by the class
-    uint64 size() { return (uint64) offsets_[boundaryPatches_.size()]; };
+    // Number of boundary patches in the mesh
+    label size() { return (label) boundaryPatches_.size(); };
 
 };
 

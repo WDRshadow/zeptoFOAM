@@ -26,54 +26,84 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceMirrorBoundaryMesh
+    class DeviceBoundaryMeshPatch
 
 Description
-    Definition of the boundary patches for the mesh.
-    This object contains the geometric description only.
+    Definition of an object used to handle the data needed to define a
+    a single boundary patch (geometry description only).
 
 SourceFiles
-    DeviceMirrorBoundaryMesh.H
-    DeviceMirrorBoundaryMesh.C
+    DeviceBoundaryMeshPatch.H
+    DeviceBoundaryMeshPatch.C
 */
 
-#ifndef Mesh_Boundary_H
-#define Mesh_Boundary_H
+#ifndef Mesh_Boundary_Patch_H
+#define Mesh_Boundary_Patch_H
 
-#include "DeviceMirrorBoundaryMeshPatch.H"
-#include "fvMesh.H"
+#include "label.H"
+#include "word.H"
+// #include "scalar.H"
+// #include "vector.H"
+#include "error.H"
 
 namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                        Class DeviceMirrorBoundaryMesh Declaration
+                      Class DeviceBoundaryMeshPatch Declaration
 \*---------------------------------------------------------------------------*/
 
-class DeviceMirrorBoundaryMesh
+class DeviceBoundaryMeshPatch
 {
 
 protected:
 
-    // Reference to the mesh built by OpenFOAM
-    fvMesh& mesh_;
+    // Name of the boundary patch
+    word name_;
 
-    // List of boundary patches
-    List<DeviceMirrorBoundaryMeshPatch> boundaryPatches_;
+    // kind of the boundary patch
+    word type_;
+
+    // First face index of the boundary patch
+    label begin_;
+
+    // Last face index of the boundary patch
+    label end_;
+
+    // Number of faces of the boundary patch
+    label size_;
 
 public:
 
-    // Constructor of the container for the geometric description of the boundary patches
-    DeviceMirrorBoundaryMesh( fvMesh& mesh );
+    // Constructor for the class
+    DeviceBoundaryMeshPatch();
 
-    // Default destructor
-    ~DeviceMirrorBoundaryMesh();
+    // Default destructor for the class
+    ~DeviceBoundaryMeshPatch();
 
-    // operator [] used to return a reference to the single boundary patch
-    const DeviceMirrorBoundaryMeshPatch& operator[]( label patch_id ) const;
+    // Initialize a boundary patch
+    void initialize
+    (
+       const word& name,
+       const word& type,
+       label       begin,
+       label       end
+    );
 
-    // Number of boundary patches in the mesh
-    label size() { return (label) boundaryPatches_.size(); };
+    // Name of the boundary patch
+    const word&  name()  const { return name_;  };
+
+    // Kind of the patch
+    const word&  type()  const { return type_;  };
+
+    // Lower index in the patch
+    const label& begin() const { return begin_; };
+
+    // Higher index in the patch
+    const label& end()   const { return end_;   };
+
+    // Number of faces in the current boundary patch
+          label  size()  const { return size_;  };
 
 };
 

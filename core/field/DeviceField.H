@@ -26,84 +26,67 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceMirrorBoundaryMeshPatch
+    DeviceField
 
 Description
-    Definition of an object used to handle the data needed to define a
-    a single boundary patch (geometry description only).
+    Base class designed to abstract the concept of fields.
 
 SourceFiles
-    DeviceMirrorBoundaryMeshPatch.H
-    DeviceMirrorBoundaryMeshPatch.C
+    DeviceField.H
 */
 
-#ifndef Mesh_Boundary_Patch_H
-#define Mesh_Boundary_Patch_H
+#ifndef Device_Mirror_Field_H
+#define Device_Mirror_Field_H
 
-#include "label.H"
-#include "word.H"
-// #include "scalar.H"
-// #include "vector.H"
-#include "error.H"
+#include "DeviceMesh.H"
 
 namespace Foam
 {
-
 /*---------------------------------------------------------------------------*\
-                      Class DeviceMirrorBoundaryMeshPatch Declaration
+                           Class DeviceField Declaration
 \*---------------------------------------------------------------------------*/
 
-class DeviceMirrorBoundaryMeshPatch
+template <class MemPool>
+class DeviceField
 {
-
 protected:
 
-    // Name of the boundary patch
-    word name_;
+    // Field name
+    word fieldName_;
 
-    // kind of the boundary patch
-    word type_;
+    // Reference to the memory pool
+    MemPool& pool_;
 
-    // First face index of the boundary patch
-    label begin_;
+    // Pointer to the mesh object
+    const DeviceMesh<MemPool>& mesh_;
 
-    // Last face index of the boundary patch
-    label end_;
-
-    // Number of faces of the boundary patch
-    label size_;
+    // Pointer to the mesh boundaries descriptor
+    // const mshBnd_t& mbp_;
 
 public:
 
-    // Constructor for the class
-    DeviceMirrorBoundaryMeshPatch();
+    //  base constructor for fields
+    //  MemPool& pool                   : reference to the memory pool
+    //  DeviceMesh<MemPool>& mesh : reference to the mesh object
+    //  mshBnd_t& mbp                   : reference to the mesh boundary patches
+    DeviceField( const word& fieldName, MemPool& pool, DeviceMesh<MemPool>& mesh ): // , mshBnd_t& mbp ):
+        fieldName_(fieldName),
+        pool_(pool),
+        mesh_(mesh)  // ,
+        // mbp_(mbp)
+    {};
 
-    // Default destructor for the class
-    ~DeviceMirrorBoundaryMeshPatch();
+    // Utility function used to obtain the mesh boundary patches used by used by the field
+    // const  mshBnd_t& meshBoundaries() const { return mbp_; };
 
-    // Initialize a boundary patch
-    void initialize
-    (
-       const word& name,
-       const word& type,
-       label       begin,
-       label       end
-    );
+    // Utility function used to obtain the field name
+    const word& fieldName() const { return fieldName_; };
 
-    // Name of the boundary patch
-    const word&  name()  const { return name_;  };
+    // Utility function used to obtain the memory pool object used by the field
+    const MemPool& pool() const { return pool_; };
 
-    // Kind of the patch
-    const word&  type()  const { return type_;  };
-
-    // Lower index in the patch
-    const label& begin() const { return begin_; };
-
-    // Higher index in the patch
-    const label& end()   const { return end_;   };
-
-    // Number of faces in the current boundary patch
-          label  size()  const { return size_;  };
+    // Utility function used to obtain the mesh object used by the field
+    const DeviceMesh<MemPool>& mesh() const { return mesh_; };
 
 };
 
@@ -116,3 +99,4 @@ public:
 #endif
 
 // ************************************************************************* //
+

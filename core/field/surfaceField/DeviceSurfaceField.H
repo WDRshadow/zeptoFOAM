@@ -26,20 +26,20 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceMirrorSurfaceField
+    class DeviceSurfaceField
 
 Description
     Definition of the boundary patches for the mesh.
     This object contains the geometric description only.
 
 SourceFiles
-    DeviceMirrorField.H
-    DeviceMirrorSurfaceField.H
-    DeviceMirrorSurfaceField.C
+    DeviceField.H
+    DeviceSurfaceField.H
+    DeviceSurfaceField.C
 */
 
-#include "DeviceMirrorField.H"
-#include "DeviceMirrorVolumeField.H"
+#include "DeviceField.H"
+#include "DeviceVolumeField.H"
 #include "surfaceFields.H"
 
 namespace Foam
@@ -49,18 +49,18 @@ namespace Foam
 #define Device_Mirror_Surface_Field_H
 
 /*---------------------------------------------------------------------------*\
-                        Class DeviceMirrorSurfaceField Declaration
+                        Class DeviceSurfaceField Declaration
 \*---------------------------------------------------------------------------*/
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
-uint64 DeviceMirrorSurfaceFieldSize( fvMesh& mesh );
+uint64 DeviceSurfaceFieldSize( fvMesh& mesh );
 
 static word faceValues_n = "Face Values";
 
 template <class MemPool, typename T>
-class DeviceMirrorSurfaceField:
-    public DeviceMirrorField<MemPool>
+class DeviceSurfaceField:
+    public DeviceField<MemPool>
 {
 
 protected:
@@ -89,36 +89,36 @@ protected:
 public:
 
     // Default constructor (providing geometric field)
-    DeviceMirrorSurfaceField
+    DeviceSurfaceField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMirrorMesh<MemPool>& mesh,
+        DeviceMesh<MemPool>& mesh,
         GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
     // fldBnd_t* fbp
     );
 
     // Default constructor (providing pointer to data)
-    DeviceMirrorSurfaceField
+    DeviceSurfaceField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMirrorMesh<MemPool>& mesh,
+        DeviceMesh<MemPool>& mesh,
         T* surfaceField //,
     // fldBnd_t* fbp
     );
 
     // Default constructor (initialized with no assigned values)
-    DeviceMirrorSurfaceField
+    DeviceSurfaceField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMirrorMesh<MemPool>& mesh //,
+        DeviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
     );
 
     // Default destructor (Memory deletion)
-    ~DeviceMirrorSurfaceField();
+    ~DeviceSurfaceField();
 
     // This function returns a pointer to the corresponding CPU data (if any)
     T const * srcFaceData() const { return srcFaceData_; };
@@ -163,13 +163,13 @@ public:
     void reset();
 
     // Interpolate on the faces a field that is defined on the cells (single field)
-    void flux( DeviceMirrorVolumeField<MemPool, T>& fld );
+    void flux( DeviceVolumeField<MemPool, T>& fld );
 
     // Interpolate on the faces a field that is defined on the cells (two fields)
     void dFlux
     (
-        DeviceMirrorVolumeField<MemPool, T>& fld01,
-        DeviceMirrorVolumeField<MemPool, T>& fld02
+        DeviceVolumeField<MemPool, T>& fld01,
+        DeviceVolumeField<MemPool, T>& fld02
     );
 
 };

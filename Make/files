@@ -1,12 +1,12 @@
-core/boundaryField/DeviceMirrorBoundaryField.C
-core/boundaryField/DeviceMirrorBoundaryFieldPatch.C
-core/boundaryMesh/DeviceMirrorBoundaryMesh.C
-core/boundaryMesh/DeviceMirrorBoundaryMeshPatch.C
-core/field/surfaceField/DeviceMirrorSurfaceField.C
-core/field/volumeField/DeviceMirrorVolumeField.C
+core/boundaryField/DeviceBoundaryField.C
+core/boundaryField/DeviceBoundaryFieldPatch.C
+core/boundaryMesh/DeviceBoundaryMesh.C
+core/boundaryMesh/DeviceBoundaryMeshPatch.C
+core/field/surfaceField/DeviceSurfaceField.C
+core/field/volumeField/DeviceVolumeField.C
 core/memoryPool/CPUMemoryPool.C
 core/memoryPool/CUDAMemoryPool.C
-core/mesh/DeviceMirrorMesh.C
+core/mesh/DeviceMesh.C
 gpuSimpleFoam.C
 test.cu
 

@@ -26,39 +26,39 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    DeviceMirrorVolumeField
+    DeviceVolumeField
 
 Description
     Container for a field that is topologically on the volume cells.
 
 SourceFiles
-    DeviceMirrorVolumeField.H
-    DeviceMirrorVolumeField.C
+    DeviceVolumeField.H
+    DeviceVolumeField.C
 */
 
 #ifndef Device_Mirror_Volume_Field_H
 #define Device_Mirror_Volume_Field_H
 
-#include "DeviceMirrorField.H"
+#include "DeviceField.H"
 #include "volFields.H"
 
 namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                Class DeviceMirrorVolumeFieldSize Declaration
+                Class DeviceVolumeFieldSize Declaration
 \*---------------------------------------------------------------------------*/
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
-uint64 DeviceMirrorVolumeFieldSize( fvMesh& mesh );
+uint64 DeviceVolumeFieldSize( fvMesh& mesh );
 
 static word cellValues_n = "Cell Values";
 static word bdryValues_n = "Boundary Values";
 
 template <class MemPool, typename T>
-class DeviceMirrorVolumeField:
-    public DeviceMirrorField<MemPool>
+class DeviceVolumeField:
+    public DeviceField<MemPool>
 {
 
 protected:
@@ -87,36 +87,36 @@ protected:
 public:
 
     // Default constructor (providing geometric field)
-    DeviceMirrorVolumeField
+    DeviceVolumeField
     (
         const word& fileName,
         MemPool& pool,
-        DeviceMirrorMesh<MemPool>& mesh,
+        DeviceMesh<MemPool>& mesh,
         GeometricField<T, fvPatchField, volMesh>& volumeField //,
         // fldBnd_t* fbp
     );
 
     // Default constructor (providing pointer to data)
-    DeviceMirrorVolumeField
+    DeviceVolumeField
     (
         const word& fileName,
         MemPool& pool,
-        DeviceMirrorMesh<MemPool>& mesh,
+        DeviceMesh<MemPool>& mesh,
         T* volumeField //,
         // fldBnd_t* fbp
     );
 
     // Default constructor (initialized with no assigned values)
-    DeviceMirrorVolumeField
+    DeviceVolumeField
     (
         const word& fileName,
         MemPool& pool,
-        DeviceMirrorMesh<MemPool>& mesh //,
+        DeviceMesh<MemPool>& mesh //,
         // fldBnd_t* fbp
     );
 
     // Default destructor.
-    ~DeviceMirrorVolumeField();
+    ~DeviceVolumeField();
 
     // This function returns a pointer to the corresponding CPU data (if any)
     T const * srcCellData() const { return srcCellData_; };
@@ -164,16 +164,16 @@ public:
     void reset();
 
     // Initialize the internal field (target) with the gradient of the input (source) field.
-    DeviceMirrorVolumeField<MemPool, T>& initGrad( DeviceMirrorVolumeField<MemPool, scalar>& arg ); // fldBnd_t* fbp );
+    DeviceVolumeField<MemPool, T>& initGrad( DeviceVolumeField<MemPool, scalar>& arg ); // fldBnd_t* fbp );
 
     // Sum the input field to the internal field.
-    DeviceMirrorVolumeField<MemPool, T>& operator += ( DeviceMirrorVolumeField<MemPool, T>& rhs );
+    DeviceVolumeField<MemPool, T>& operator += ( DeviceVolumeField<MemPool, T>& rhs );
 
     // Subtract the input field from the internal field.
-    DeviceMirrorVolumeField<MemPool, T>& operator -= ( DeviceMirrorVolumeField<MemPool, T>& rhs );
+    DeviceVolumeField<MemPool, T>& operator -= ( DeviceVolumeField<MemPool, T>& rhs );
 
     // Multiply the input field to the internal field.
-    DeviceMirrorVolumeField<MemPool, T>& operator *= ( DeviceMirrorVolumeField<MemPool, T>& rhs );
+    DeviceVolumeField<MemPool, T>& operator *= ( DeviceVolumeField<MemPool, T>& rhs );
 
 };
 

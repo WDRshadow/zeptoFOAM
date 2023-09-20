@@ -27,56 +27,55 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMirrorBoundaryField.H"
+#include "DeviceBoundaryMeshPatch.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Default empty constructor
-template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryField<MemPool, T>::DeviceMirrorBoundaryField
-(
-):
-    boundaryPatches_(0),
-    offsets_(0)
-{}
-
-// Constructor from input file
-template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryField<MemPool, T>::DeviceMirrorBoundaryField
-(
-    DeviceMirrorBoundaryMesh& boundaryMesh
-):
-    boundaryPatches_(0),
-    offsets_(0)
+// Constructor for the class (empty)
+Foam::DeviceBoundaryMeshPatch::DeviceBoundaryMeshPatch():
+    name_ ("uninitialized"),
+    type_ ("unknown"),
+    begin_(0),
+    end_  (0),
+    size_ (0)
 {
-    label numPatches = boundaryMesh.size();
+    return;
+};
 
-    // Allocate memory
-    boundaryPatches_.resize( numPatches );
-    offsets_.resize(numPatches + 1);
-
-    // Initialization loop for the boundary patches
-    offsets_[0] = 0;
-    for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
-    {
-        this->boundaryPatches_[patch_id] = new DeviceMirrorBoundaryFieldPatch<MemPool, T>( &boundaryMesh[patch_id], patch_id );
-        offsets_[patch_id+1] = offsets_[patch_id] + boundaryPatches_[patch_id].size();
-    }
-}
-
-// Destructor for the class
-template <class MemPool, typename T>
-Foam::DeviceMirrorBoundaryField<MemPool, T>::~DeviceMirrorBoundaryField()
+// Default destructor for the class
+Foam::DeviceBoundaryMeshPatch::~DeviceBoundaryMeshPatch()
 {
-    boundaryPatches_.resize(0);
-}
+    name_  = "uninitialized";
+    type_  = "unknown";
+    begin_ = 0;
+    end_   = 0;
+    size_  = 0;
+    return;
+};
 
-// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+// * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-// * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
+// Initialize a boundary patch
+void Foam::DeviceBoundaryMeshPatch::initialize
+(
+    const word& name,
+    const word& type,
+    label       begin,
+    label       end
+)
+{
+    this->name_  = name;
+    this->type_  = type;
+    this->begin_ = begin;
+    this->end_   = end;
+    this->size_  = this->end_ - this->begin_ + 1;
+    return;
+};
 
-// * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+// * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // ************************************************************************* //
