@@ -66,7 +66,7 @@ T* Foam::CUDAMemoryPool::push(word name, uint64 size, T* ptr)
         return nullptr;
     }
     T* tmp = (T*) this->tip_;
-    poolArray sizeAndAddress = { (uint64) tmp, sizeInBytes };
+    poolArray sizeAndAddress = { (uint64) tmp, sizeInBytes, false };
     this->memMap_.insert(std::pair<word, poolArray>(name, sizeAndAddress));
     this->tip_ += sizeInBytes;
     if (ptr != nullptr)
@@ -77,26 +77,60 @@ T* Foam::CUDAMemoryPool::push(word name, uint64 size, T* ptr)
     return tmp;
 };
 
+// Create alias at position originPtr in the memory pool
+template<typename T>
+T* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* ptr)
+{
+    uint64 sizeInBytes = sizeof(T)*size;
+    T* tmp = (T*) originPtr;
+    poolArray sizeAndAddress = { (uint64) tmp, sizeInBytes, true };
+    this->memMap_.insert(std::pair<word, poolArray>(name, sizeAndAddress));
+    if (ptr != nullptr)
+    {
+        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
+        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
+    return tmp;
+};
+
+// Create alias  at position ptr(originName)+offset
+template<typename T>
+T* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, T* ptr)
+{
+    T* originPtr = this->ptr<T>(originName) + offset;
+    return this->createAlias<T>(name, size, originPtr, ptr);
+};
+
 // Pop function
 void Foam::CUDAMemoryPool::pop(word name)
 {
-    std::map<word, poolArray>::iterator ii;
-    std::map<word, poolArray>::iterator last   = this->memMap_.begin();
-    std::map<word, poolArray>::iterator ii_end = this->memMap_.end();
-    for ( ii = last; ii != ii_end; ii++ )
-        if( ii->second.ptr > last->second.ptr )
-            last == ii;
-    if (name == last->first)
+    std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
+    if (mapElement == this->memMap_.end())
     {
-        this->tip_ -= last->second.size;
-        this->allocatedSize_ -= last->second.size;
-        this->memMap_.erase(name);
+        Info << "ERROR: key " << name << " not found!" << nl;
+        return;
     }
+    if (mapElement->second.isAlias)
+        this->memMap_.erase(name);
     else
     {
-        Info << "WARNING: " << name << " is not the last element." << nl;
+        std::map<word, poolArray>::iterator ii;
+        std::map<word, poolArray>::iterator last   = this->memMap_.begin();
+        std::map<word, poolArray>::iterator ii_end = this->memMap_.end();
+        for ( ii = last; ii != ii_end; ii++ )
+            if( ii->second.ptr > last->second.ptr )
+                last == ii;
+        if (name == last->first)
+        {
+            this->tip_ -= last->second.size;
+            this->allocatedSize_ -= last->second.size;
+            this->memMap_.erase(name);
+        }
+        else
+        {
+            Info << "WARNING: " << name << " is not the last element." << nl;
+        }
     }
-
     return;
 };
 
@@ -169,6 +203,18 @@ template char*         Foam::CUDAMemoryPool::push<char>        (word name, uint6
 template Foam::label*  Foam::CUDAMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
 template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
 template Foam::vector* Foam::CUDAMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
+
+// Create alias at position originPtr in the memory pool
+template char*         Foam::CUDAMemoryPool::createAlias(word name, uint64 size, char*   originPtr, char*   ptr);
+template Foam::label*  Foam::CUDAMemoryPool::createAlias(word name, uint64 size, label*  originPtr, label*  ptr);
+template Foam::scalar* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, scalar* originPtr, scalar* ptr);
+template Foam::vector* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, vector* originPtr, vector* ptr);
+
+// Create alias  at position ptr(originName)+offset
+template char*         Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, char*   ptr);
+template Foam::label*  Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, label*  ptr);
+template Foam::scalar* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
+template Foam::vector* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, vector* ptr);
 
 // Returns size of array (in bytes if type not specified)
 template uint64 Foam::CUDAMemoryPool::arraySize<char>        (word name);

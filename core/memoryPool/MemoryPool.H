@@ -81,6 +81,14 @@ public:
     template<typename T>
     T* push(word name, uint64 size, T* ptr = nullptr);
 
+    // Create alias at position originPtr in the memory pool
+    template<typename T>
+    T* createAlias(word name, uint64 size, T* originPtr, T* ptr = nullptr);
+
+    // Create alias  at position ptr(originName)+offset
+    template<typename T>
+    T* createAlias(word name, uint64 size, word originName, uint64 offset = 0, T* ptr = nullptr);
+
     // Pop function
     void pop(word name);
 

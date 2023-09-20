@@ -31,6 +31,11 @@ License
 typedef unsigned long long uint64;
 
 // Struct for handling
-typedef struct poolArray { uint64 ptr; uint64 size; } poolArray;
+typedef struct poolArray
+{
+    uint64 ptr;
+    uint64 size;
+    bool isAlias;
+} poolArray;
 
 // ************************************************************************* //
