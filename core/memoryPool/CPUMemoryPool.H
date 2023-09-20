@@ -74,7 +74,7 @@ public:
     T* createAlias(word name, uint64 size, word originName, uint64 offset = 0, T* ptr = nullptr);
 
     // Pop function
-    void  pop(word name);
+    void pop(word name);
 
     // Returns size of array (in bytes if type not specified)
     template<typename T = char>
