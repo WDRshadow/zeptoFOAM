@@ -1,4 +1,5 @@
 bool dumpBoundaryData = true;
+dumpFields = false;
 
 if (dumpBoundaryData)
 {
@@ -28,13 +29,18 @@ if (dumpBoundaryData)
         Info << GPUMesh.boundaryMesh()[ii].name()  << "; " << GPUMesh.boundaryMesh()[ii].type() << "; (" <<
                 GPUMesh.boundaryMesh()[ii].begin() << ", " << GPUMesh.boundaryMesh()[ii].end()  << ")"   << nl;
 
+    Info << nl << nl;
+
     Info << "Boundary types for pressure: " << nl;
     for (int ii = 0; ii < p.boundaryFieldRef().size(); ii++)
     {
         Info << "\t" << ii << " \"" << p.boundaryFieldRef()[ii].type() << "\" \"" << p.boundaryFieldRef()[ii].patch().name() <<  "\"" << nl;
-        for (int jj = 1; jj < p.boundaryFieldRef()[ii].size(); jj++)
+        if (dumpFields)
         {
-            Info << "\t\t" << jj << ": " << *(p.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            for (int jj = 1; jj < p.boundaryFieldRef()[ii].size(); jj++)
+            {
+                Info << "\t\t" << jj << ": " << *(p.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            }
         }
     }
     Info << nl;
@@ -42,9 +48,12 @@ if (dumpBoundaryData)
     for (int ii = 0; ii < U.boundaryFieldRef().size(); ii++)
     {
         Info << "\t" << ii << " \"" << U.boundaryFieldRef()[ii].type() << "\" \"" << U.boundaryFieldRef()[ii].patch().name() <<  "\"" << nl;
-        for (int jj = 0; jj < U.boundaryFieldRef()[ii].size(); jj++)
+        if (dumpFields)
         {
-            Info << "\t\t" << jj << ": " << *(U.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            for (int jj = 0; jj < U.boundaryFieldRef()[ii].size(); jj++)
+            {
+                Info << "\t\t" << jj << ": " << *(U.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            }
         }
     }
     Info << nl;
@@ -52,9 +61,12 @@ if (dumpBoundaryData)
     for (int ii = 0; ii < phi.boundaryFieldRef().size(); ii++)
     {
         Info << "\t" << ii << " \"" << phi.boundaryFieldRef()[ii].type() << "\" \"" << phi.boundaryFieldRef()[ii].patch().name() <<  "\"" << nl;
-        for (int jj = 0; jj < phi.boundaryFieldRef()[ii].size(); jj++)
+        if (dumpFields)
         {
-            Info << "\t\t" << jj << ": " << *(phi.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            for (int jj = 0; jj < phi.boundaryFieldRef()[ii].size(); jj++)
+            {
+                Info << "\t\t" << jj << ": " << *(phi.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            }
         }
     }
 
