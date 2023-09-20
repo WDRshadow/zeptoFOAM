@@ -58,7 +58,7 @@ protected:
     // Reference to the mesh built by OpenFOAM
     fvMesh& mesh_;
 
-    // Vector of boundary patches
+    // List of boundary patches
     List<DeviceMirrorBoundaryMeshPatch> boundaryPatches_;
 
 public:
