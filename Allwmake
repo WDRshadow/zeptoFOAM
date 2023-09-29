@@ -24,12 +24,12 @@ do
         ('') ;;
         (- | --) shift; break ;;  # Stop option parsing
 
-        -h | -help*) 
+        -h | -help*)
             printHelp
             exit
             ;;
 
-        -cu | -cuda*) 
+        -cu | -cuda*)
             export HAVE_CUDA=true
             ;;
 
