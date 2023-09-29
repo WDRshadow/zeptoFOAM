@@ -68,14 +68,16 @@ Description
 #include "turbulentTransportModel.H"
 #include "simpleControl.H"
 #include "fvOptions.H"
-#include "CPUMemoryPool.H"
-#include "CUDAMemoryPool.H"
 #include <cstdio>
-#include "test.cuh"
 #include "DeviceMesh.H"
 #include "DeviceVolumeField.H"
 #include "DeviceSurfaceField.H"
+#include "CPUMemoryPool.H"
 // #include "DeviceBoundaryMesh.H"
+#ifdef HAVE_CUDA
+#include "CUDAMemoryPool.H"
+#include "test.cuh"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -109,8 +111,13 @@ int main(int argc, char *argv[])
     Info << "Points not on boundary. " << mesh.nInternalPoints() << nl;
     Info << "Internal edges (whatever) " << mesh.nInternal0Edges() << nl;
     Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
-    Info << "Internal edges using 0,1 or 2 boundary points. " << mesh.nInternalEdges() << nl << nl;
     mesh.printAllocated();
+
+#ifdef HAVE_CUDA
+    typedef CUDAMemoryPool DeviceMemoryPool;
+#else
+    typedef CPUMemoryPool DeviceMemoryPool;
+#endif
 
     // Compute memory pool required size
     uint64 bytesRequired = 0;
@@ -122,23 +129,23 @@ int main(int argc, char *argv[])
     Info << nl << "Creating Memory pool" << nl;
     CPUMemoryPool pool(bytesRequired);
     Info << "Creating GPU Memory pool" << nl << nl;
-    CUDAMemoryPool pool_GPU(bytesRequired);
+    DeviceMemoryPool pool_GPU(bytesRequired);
 
-    Info << "    Pool occupancy: " << pool.occupancy()     << nl;
-    Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << "       Pool occupancy: " << pool.occupancy()     << nl;
+    Info << "Device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     Info << "Copying mesh..." << nl << nl;
-    DeviceMesh<CUDAMemoryPool> GPUMesh( mesh, pool_GPU );
+    DeviceMesh<DeviceMemoryPool> GPUMesh( mesh, pool_GPU );
 
-    Info << "    Pool occupancy: " << pool.occupancy()     << nl;
-    Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << "       Pool occupancy: " << pool.occupancy()     << nl;
+    Info << "Device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     Info << "Copying Pressure field..." << nl << nl;
-    DeviceVolumeField<CUDAMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
+    DeviceVolumeField<DeviceMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
     Info << "Copying Velocity field..." << nl << nl;
-    DeviceVolumeField<CUDAMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
+    DeviceVolumeField<DeviceMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
     Info << "Copying phi field..." << nl << nl;
-    DeviceSurfaceField<CUDAMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
+    DeviceSurfaceField<DeviceMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
 
     // Testing the copy of mesh data
     #include "DBG_testMeshCopy.C"

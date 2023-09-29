@@ -32,8 +32,8 @@ if (testCopy)
     label* Test_neighs_ptr = pool.push<label>(Foam::neighs_n, mesh.nInternalFaces());
     for (int ii = 1; ii < mesh.nInternalFaces(); ii++) Test_neighs_ptr[ii] = 0;
 
-    Info << "    Pool occupancy: " << pool.occupancy()     << nl;
-    Info << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << "       Pool occupancy: " << pool.occupancy()     << nl;
+    Info << "Device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     // Checking addressing works
     uint64 addrErr = 0;

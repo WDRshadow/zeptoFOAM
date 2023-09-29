@@ -740,9 +740,11 @@ template class Foam::DeviceVolumeField<Foam::CPUMemoryPool, Foam::label>;
 template class Foam::DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>;
 template class Foam::DeviceVolumeField<Foam::CPUMemoryPool, Foam::vector>;
 
+#ifdef HAVE_CUDA
 template class Foam::DeviceVolumeField<Foam::CUDAMemoryPool, Foam::label>;
 template class Foam::DeviceVolumeField<Foam::CUDAMemoryPool, Foam::scalar>;
 template class Foam::DeviceVolumeField<Foam::CUDAMemoryPool, Foam::vector>;
+#endif
 
 template uint64 Foam::DeviceVolumeFieldSize<Foam::label> ( fvMesh& mesh );
 template uint64 Foam::DeviceVolumeFieldSize<Foam::scalar>( fvMesh& mesh );

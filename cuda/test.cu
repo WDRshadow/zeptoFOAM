@@ -1,3 +1,6 @@
+#ifdef HAVE_CUDA
+// ************************************************************************* //
+
 #include "test.cuh"
 
 __global__
@@ -32,3 +35,6 @@ void taylorGreen_wrapper(int n, const double *x, double *p, double *U)
 {
     taylorGreen_kernel<<<1, 1>>>(n, x, p, U);
 }
+
+// ************************************************************************* //
+#endif

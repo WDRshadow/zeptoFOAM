@@ -8,6 +8,5 @@ core/memoryPool/CPUMemoryPool.C
 core/memoryPool/CUDAMemoryPool.C
 core/mesh/DeviceMesh.C
 gpuSimpleFoam.C
-test.cu
 
 EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam

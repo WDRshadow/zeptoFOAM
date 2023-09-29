@@ -364,9 +364,11 @@ template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::label>;
 template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::scalar>;
 template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::vector>;
 
+#ifdef HAVE_CUDA
 template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::label>;
 template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::scalar>;
 template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::vector>;
+#endif
 
 template uint64 Foam::DeviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
 template uint64 Foam::DeviceSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );

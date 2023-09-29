@@ -27,6 +27,10 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+
+#ifdef HAVE_CUDA
+// ************************************************************************* //
+
 #include "CUDAMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
@@ -239,5 +243,8 @@ template void Foam::CUDAMemoryPool::copyOut<char>        (word name, char*   ptr
 template void Foam::CUDAMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
 template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
 template void Foam::CUDAMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+
+// ************************************************************************* //
+#endif
 
 // ************************************************************************* //

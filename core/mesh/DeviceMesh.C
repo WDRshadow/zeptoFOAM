@@ -249,7 +249,9 @@ void Foam::DeviceMesh<MemPool>::computeCellLoopLists()
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 template class Foam::DeviceMesh<Foam::CPUMemoryPool>;
+#ifdef HAVE_CUDA
 template class Foam::DeviceMesh<Foam::CUDAMemoryPool>;
+#endif
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 

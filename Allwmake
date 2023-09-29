@@ -1,0 +1,64 @@
+#!/bin/bash
+
+# Help message
+printHelp()
+{
+  echo " "
+  echo " Usage: ./Allwmake [option]"
+  echo ""
+  echo "options:"
+  echo "  -h  | -help  : show help"
+  echo "  -cu | -cuda  : compile with cuda enabled"
+  echo "  -cl | -clean : launch wclean script in all subfolders"
+  echo ""
+};
+
+# Default options
+export HAVE_CUDA=false
+export LAUNCH_WCLEAN=false
+
+# Parse arguments and options
+while [ "$#" -gt 0 ]
+do
+    case "$1" in
+        ('') ;;
+        (- | --) shift; break ;;  # Stop option parsing
+
+        -h | -help*) 
+            printHelp
+            exit
+            ;;
+
+        -cu | -cuda*) 
+            export HAVE_CUDA=true
+            ;;
+
+        -cl | -clean*)
+            export LAUNCH_WCLEAN=true
+            ;;
+
+        *)
+            break
+            ;;
+
+    esac
+    shift
+done
+
+# Clean installation (if requested)
+if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
+    cd cuda
+    wclean
+    cd ../
+    wclean
+    exit
+fi
+
+# Launch installation
+if [[ ${HAVE_CUDA} == "true" ]]; then :
+    cd cuda
+    wmake
+    cd ../
+fi
+wmake
+

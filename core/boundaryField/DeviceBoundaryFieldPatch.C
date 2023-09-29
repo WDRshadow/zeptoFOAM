@@ -146,8 +146,10 @@ template class Foam::DeviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::label>;
 template class Foam::DeviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::scalar>;
 template class Foam::DeviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::vector>;
 
+#ifdef HAVE_CUDA
 template class Foam::DeviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::label>;
 template class Foam::DeviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::scalar>;
 template class Foam::DeviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::vector>;
+#endif
 
 // ************************************************************************* //

@@ -14,6 +14,7 @@ EXE_INC = \
     -Icore/field/volumeField \
     -Icore/memoryPool \
     -Icore/mesh \
+    -Icuda \
     -Idebug
 
 EXE_LIBS = \
@@ -25,3 +26,9 @@ EXE_LIBS = \
     -lincompressibleTurbulenceModels \
     -lincompressibleTransportModels \
     -latmosphericModels
+
+ifneq (,$(findstring true,$(HAVE_CUDA)))
+    EXE_LIBS += -lofCudaKernels
+    c++FLAGS += -DHAVE_CUDA
+endif
+

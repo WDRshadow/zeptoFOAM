@@ -33,8 +33,8 @@ if (testCopy)
     // for (int ii = 1; ii < GPU_phi.bdryValuesSize(); ii++) Test_phi_bdryValues_ptr[ii] = 0.0;
 
 
-    Info << nl << "    Pool occupancy: " << pool.occupancy()     << nl;
-    Info       << "GPU Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << nl << "       Pool occupancy: " << pool.occupancy()     << nl;
+    Info       << "Device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     // Checking addressing works
     uint64 addrErr = 0;
