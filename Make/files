@@ -7,6 +7,14 @@ core/field/volumeField/DeviceVolumeField.C
 core/memoryPool/CPUMemoryPool.C
 core/memoryPool/CUDAMemoryPool.C
 core/mesh/DeviceMesh.C
+core/deviceList.C
+core/deviceField.C
+core/deviceFvMatrix.C
+core/devicefvmLaplacian.C
+core/deviceGaussLaplacianScheme.C
+core/deviceGaussLaplacianSchemes.C
+core/deviceLaplacianScheme.C
+core/deviceLaplacianSchemes.C
 gpuSimpleFoam.C
 
 EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam

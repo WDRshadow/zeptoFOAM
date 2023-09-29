@@ -1,0 +1,82 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#include "deviceFvMatrix.H"
+
+// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::gpuFvMatrix<Type>::gpuFvMatrix
+(
+    const GeometricField<Type, fvPatchField, volMesh>& psi,
+    const dimensionSet& ds
+)
+:
+    psi_(psi),
+    dimensions_(ds),
+    source_(psi.size(), Zero)
+{
+    Info << "gpuFvMatrix::constructor I" << nl;
+}
+
+template<class Type>
+Foam::gpuFvMatrix<Type>::gpuFvMatrix
+(
+    const gpuFvMatrix<Type>& mat
+)
+:
+    psi_(mat.psi_),
+    dimensions_(mat.dimensions_)
+    // source_(mat.source_)
+{
+    Info << "gpuFvMatrix::constructor II" << nl;
+}
+
+template<class Type>
+Foam::gpuFvMatrix<Type>::gpuFvMatrix
+(
+    const tmp<gpuFvMatrix<Type>>& tmat
+)
+:
+    psi_(tmat().psi_),
+    dimensions_(tmat().dimensions_)
+    // source_(tmat.constCast().source_, tmat.movable())
+{
+    Info << "gpuFvMatrix::constructor III" << nl;
+}
+
+// * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::gpuFvMatrix<Type>::~gpuFvMatrix()
+{
+    Info << "~gpuFvMatrix::destructor" << nl;
+}
+
+// * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
+template class Foam::gpuFvMatrix<Foam::scalar>;

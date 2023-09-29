@@ -1,0 +1,222 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    Foam::fv::gpuLaplacianScheme
+
+Group
+    grpFvLaplacianSchemes
+
+Description
+    Abstract base class for laplacian schemes on GPU.
+
+SourceFiles
+    deviceLaplacianScheme.C
+
+\*---------------------------------------------------------------------------*/
+
+#ifndef gpuLaplacianScheme_H
+#define gpuLaplacianScheme_H
+
+#include "tmp.H"
+#include "volFieldsFwd.H"
+#include "surfaceFieldsFwd.H"
+#include "linear.H"
+#include "correctedSnGrad.H"
+#include "typeInfo.H"
+#include "runTimeSelectionTables.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+template<class Type>
+class gpuFvMatrix;
+
+class fvMesh;
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace fv
+{
+
+/*---------------------------------------------------------------------------*\
+                           Class gpuLaplacianScheme Declaration
+\*---------------------------------------------------------------------------*/
+
+template<class Type, class GType>
+class gpuLaplacianScheme
+:
+    public refCount
+{
+
+protected:
+
+    // Protected data
+
+        const fvMesh& mesh_;
+        tmp<surfaceInterpolationScheme<GType>> tinterpGammaScheme_;
+        // tmp<snGradScheme<Type>> tsnGradScheme_;
+
+
+private:
+
+    // Private Member Functions
+
+        //- No copy construct
+        gpuLaplacianScheme(const gpuLaplacianScheme&) = delete;
+
+        //- No copy assignment
+        void operator=(const gpuLaplacianScheme&) = delete;
+
+
+public:
+
+    //- Runtime type information
+    virtual const word& type() const = 0;
+
+    // Declare run-time constructor selection tables
+
+        declareRunTimeSelectionTable
+        (
+            tmp,
+            gpuLaplacianScheme,
+            Istream,
+            (const fvMesh& mesh, Istream& schemeData),
+            (mesh, schemeData)
+        );
+
+
+    // Constructors
+
+        //- Construct from mesh
+        gpuLaplacianScheme(const fvMesh& mesh)
+        :
+            mesh_(mesh),
+            tinterpGammaScheme_(new linear<GType>(mesh))
+            // tsnGradScheme_(new correctedSnGrad<Type>(mesh))
+        {}
+
+        //- Construct from mesh and Istream
+        gpuLaplacianScheme(const fvMesh& mesh, Istream& is)
+        :
+            mesh_(mesh),
+            tinterpGammaScheme_(nullptr)
+            // tsnGradScheme_(nullptr)
+	{
+            tinterpGammaScheme_ = tmp<surfaceInterpolationScheme<GType>>
+            (
+                surfaceInterpolationScheme<GType>::New(mesh, is)
+            );
+	}
+
+        //- Return a pointer to a new laplacianScheme created on freestore
+        static tmp<gpuLaplacianScheme<Type, GType>> New
+        (
+            const fvMesh& mesh,
+            Istream& schemeData
+        );
+
+
+    //- Destructor
+    virtual ~gpuLaplacianScheme() = default;
+
+
+    // Member Functions
+
+        //- Return mesh reference
+        const fvMesh& mesh() const
+        {
+            return mesh_;
+        }
+
+        virtual tmp<gpuFvMatrix<Type>> fvmLaplacian
+        (
+            const GeometricField<GType, fvsPatchField, surfaceMesh>&,
+            const GeometricField<Type, fvPatchField, volMesh>&
+        ) = 0;
+
+        virtual tmp<gpuFvMatrix<Type>> fvmLaplacian
+        (
+            const GeometricField<GType, fvPatchField, volMesh>& gamma,
+            const GeometricField<Type, fvPatchField, volMesh>& vf
+        ); 
+};
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace fv
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Add the patch constructor functions to the hash tables
+
+#define makegpuFvLaplacianTypeScheme(SS, GType, Type)                          \
+    typedef Foam::fv::SS<Foam::Type, Foam::GType> SS##Type##GType;             \
+    defineNamedTemplateTypeNameAndDebug(SS##Type##GType, 0);                   \
+                                                                               \
+    namespace Foam                                                             \
+    {                                                                          \
+        namespace fv                                                           \
+        {                                                                      \
+            typedef SS<Type, GType> SS##Type##GType;                           \
+                                                                               \
+            gpuLaplacianScheme<Type, GType>::                                  \
+                addIstreamConstructorToTable<SS<Type, GType>>                  \
+                add##SS##Type##GType##IstreamConstructorToTable_;              \
+        }                                                                      \
+    }
+
+
+#define makegpuFvLaplacianScheme(SS)                                              \
+                                                                                  \
+makegpuFvLaplacianTypeScheme(SS, scalar, scalar)                                  \
+// makeFvLaplacianTypeScheme(SS, symmTensor, scalar)                              \
+// makeFvLaplacianTypeScheme(SS, tensor, scalar)                                  \
+// makeFvLaplacianTypeScheme(SS, scalar, vector)                                  \
+// makeFvLaplacianTypeScheme(SS, symmTensor, vector)                              \
+// makeFvLaplacianTypeScheme(SS, tensor, vector)                                  \
+// makeFvLaplacianTypeScheme(SS, scalar, sphericalTensor)                         \
+// makeFvLaplacianTypeScheme(SS, symmTensor, sphericalTensor)                     \
+// makeFvLaplacianTypeScheme(SS, tensor, sphericalTensor)                         \
+// makeFvLaplacianTypeScheme(SS, scalar, symmTensor)                              \
+// makeFvLaplacianTypeScheme(SS, symmTensor, symmTensor)                          \
+// makeFvLaplacianTypeScheme(SS, tensor, symmTensor)                              \
+// makeFvLaplacianTypeScheme(SS, scalar, tensor)                                  \
+// makeFvLaplacianTypeScheme(SS, symmTensor, tensor)                              \
+// makeFvLaplacianTypeScheme(SS, tensor, tensor)
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+#endif
+
+// ************************************************************************* //

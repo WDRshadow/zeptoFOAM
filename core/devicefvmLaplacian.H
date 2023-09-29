@@ -1,0 +1,87 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+InNamespace
+    Foam::gpufvm
+
+Description
+    Calculate the matrix for the laplacian of the field on device.
+
+SourceFiles
+    devicefvmLaplacian.C
+
+\*---------------------------------------------------------------------------*/
+
+#ifndef gpufvmLaplacian_H
+#define gpufvmLaplacian_H
+
+#include "volFieldsFwd.H"
+#include "surfaceFieldsFwd.H"
+#include "deviceFvMatrix.H"
+#include "zero.H"
+#include "one.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+/*---------------------------------------------------------------------------*\
+                     Namespace gpufvm functions Declaration
+\*---------------------------------------------------------------------------*/
+
+namespace gpufvm
+{
+    template<class Type, class GType>
+    tmp<gpuFvMatrix<Type>>
+    laplacian
+    (
+        const GeometricField<GType, fvPatchField, volMesh>& gamma,
+        const GeometricField<Type, fvPatchField, volMesh>& vf,
+        const word& name
+    );
+	
+    template<class Type, class GType>
+    tmp<gpuFvMatrix<Type>>
+    laplacian
+    (
+        const GeometricField<GType, fvPatchField, volMesh>& gamma,
+        const GeometricField<Type, fvPatchField, volMesh>& vf
+    );
+}
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
+
+// ************************************************************************* //

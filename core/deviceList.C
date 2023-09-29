@@ -1,0 +1,107 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#include "deviceList.H"
+#include "error.H"
+#ifdef HAVE_CUDA
+#include <openacc.h>
+#endif
+
+// * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+template<class T>
+void Foam::gpuList<T>::clear()
+{
+    if (this->size_ <= 0)
+    {
+        return;
+    }
+
+    #pragma acc exit data delete(this->v_)
+    #pragma acc exit data delete(this)
+    this->v_ = nullptr;
+    this->size_ = 0;
+}
+
+// * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
+
+template<class T>
+Foam::gpuList<T>::gpuList()
+{
+    size_ = 0;
+    v_ = nullptr;
+}
+
+template<class T>
+Foam::gpuList<T>::gpuList(const label len, const Foam::zero)
+{
+    if (len < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << len
+            << abort(FatalError);
+    }
+
+    size_ = len;
+
+    Info << "Allocating on device only" << nl;
+    #pragma acc enter data copyin(this)
+    #pragma acc enter data create(this->v_[0:this->size_])
+
+#ifdef HAVE_CUDA
+    List_ACCESS(T, (*this), vp);
+    #pragma acc parallel loop present(vp)
+    for (label i=0; i < this->size_; ++i)
+    {
+        vp[i] = Zero;
+    }
+#endif
+}
+
+template<class T>
+Foam::gpuList<T>::~gpuList()
+{
+    Info << "~gpuList::Destructor" << nl;
+    this->clear();
+}
+
+
+// * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
+
+template<class T>
+inline typename Foam::gpuList<T>::iterator
+Foam::gpuList<T>::begin() noexcept
+{
+    return v_;
+}
+
+
+// * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
+template class Foam::gpuList<Foam::scalar>;
+template class Foam::gpuList<Foam::label>;
+template class Foam::gpuList<Foam::vector>;

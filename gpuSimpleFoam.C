@@ -78,6 +78,10 @@ Description
 #include "CUDAMemoryPool.H"
 #include "test.cuh"
 #endif
+#include "deviceFvMatrix.H"
+#include "deviceFvMatricesFwd.H"
+#include "devicefvm.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -167,11 +171,51 @@ int main(int argc, char *argv[])
     gpuScalarMatrix peqn;
 */
 
+    Info<< "Reading diffusivity DT\n" << endl;
+
+    volScalarField nu
+    (
+        IOobject
+        (
+            "DT",
+            runTime.timeName(),
+            mesh,
+            IOobject::READ_IF_PRESENT,
+            IOobject::AUTO_WRITE
+        ),
+        mesh,
+        dimensionedScalar(dimViscosity, Zero)
+    );
+
+    if (!nu.headerOk())
+    {
+        IOdictionary transportProperties
+        (
+            IOobject
+            (
+                "transportProperties",
+                runTime.constant(),
+                mesh,
+                IOobject::MUST_READ_IF_MODIFIED,
+                IOobject::NO_WRITE
+            )
+        );
+        nu = dimensionedScalar("nu", dimViscosity, transportProperties);
+    }
+
     Info<< "\nStarting time loop\n" << endl;
 
     while (simple.loop())
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
+
+        gpuFvScalarMatrix TEqn
+        (
+          //   fvm::ddt(T) -
+            gpufvm::laplacian(nu, p)
+	  // == 
+	  //   fvOptions(T)
+        );
 
         runTime.write();
 

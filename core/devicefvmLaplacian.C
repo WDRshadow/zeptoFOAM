@@ -1,0 +1,92 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#include "volFields.H"
+#include "surfaceFields.H"
+#include "deviceFvMatrix.H"
+#include "deviceLaplacianScheme.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace gpufvm
+{
+
+template<class Type, class GType>
+tmp<gpuFvMatrix<Type>>
+laplacian
+(
+    const GeometricField<GType, fvPatchField, volMesh>& gamma,
+    const GeometricField<Type, fvPatchField, volMesh>& vf,
+    const word& name
+)
+{
+    return fv::gpuLaplacianScheme<Type, GType>::New
+    (
+        vf.mesh(),
+        vf.mesh().laplacianScheme(name)
+    ).ref().fvmLaplacian(gamma, vf);
+}
+
+template<class Type, class GType>
+tmp<gpuFvMatrix<Type>>
+laplacian
+(
+    const GeometricField<GType, fvPatchField, volMesh>& gamma,
+    const GeometricField<Type, fvPatchField, volMesh>& vf
+)
+{
+    return gpufvm::laplacian
+    (
+        gamma,
+        vf,
+        "laplacian(" + gamma.name() + ',' + vf.name() + ')'
+    );
+}
+
+}
+
+}
+
+// * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
+template Foam::tmp<Foam::gpuFvMatrix<Foam::scalar>> Foam::gpufvm::laplacian<Foam::scalar, Foam::scalar>
+(
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+    const word& name
+);
+
+template Foam::tmp<Foam::gpuFvMatrix<Foam::scalar>> Foam::gpufvm::laplacian<Foam::scalar, Foam::scalar>
+(
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf
+);
+
