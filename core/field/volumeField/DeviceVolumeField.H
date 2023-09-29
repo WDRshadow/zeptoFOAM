@@ -89,7 +89,7 @@ public:
     // Default constructor (providing geometric field)
     DeviceVolumeField
     (
-        const word& fileName,
+        const word& fieldName,
         MemPool& pool,
         DeviceMesh<MemPool>& mesh,
         GeometricField<T, fvPatchField, volMesh>& volumeField //,
@@ -99,7 +99,7 @@ public:
     // Default constructor (providing pointer to data)
     DeviceVolumeField
     (
-        const word& fileName,
+        const word& fieldName,
         MemPool& pool,
         DeviceMesh<MemPool>& mesh,
         T* volumeField //,
@@ -109,7 +109,7 @@ public:
     // Default constructor (initialized with no assigned values)
     DeviceVolumeField
     (
-        const word& fileName,
+        const word& fieldName,
         MemPool& pool,
         DeviceMesh<MemPool>& mesh //,
         // fldBnd_t* fbp
