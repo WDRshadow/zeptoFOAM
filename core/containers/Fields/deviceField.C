@@ -7,6 +7,7 @@
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2016 OpenFOAM Foundation
     Copyright (C) 2015-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 CINECA
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
