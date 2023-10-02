@@ -26,49 +26,51 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    DeviceVolumeField
+    class deviceSurfaceField
 
 Description
-    Container for a field that is topologically on the volume cells.
+    Definition of the boundary patches for the mesh.
+    This object contains the geometric description only.
 
 SourceFiles
-    DeviceVolumeField.H
-    DeviceVolumeField.C
+    deviceGeometricField.H
+    deviceSurfaceField.H
+    deviceSurfaceField.C
 */
 
-#ifndef Device_Mirror_Volume_Field_H
-#define Device_Mirror_Volume_Field_H
-
 #include "deviceGeometricField.H"
-#include "volFields.H"
+#include "deviceVolumeField.H"
+#include "surfaceFields.H"
 
 namespace Foam
 {
 
+#ifndef device_Mirror_Surface_Field_H
+#define device_Mirror_Surface_Field_H
+
 /*---------------------------------------------------------------------------*\
-                Class DeviceVolumeFieldSize Declaration
+                        Class deviceSurfaceField Declaration
 \*---------------------------------------------------------------------------*/
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
-uint64 DeviceVolumeFieldSize( fvMesh& mesh );
+uint64 deviceSurfaceFieldSize( fvMesh& mesh );
 
-static word cellValues_n = "Cell Values";
-static word bdryValues_n = "Boundary Values";
+static word faceValues_n = "Face Values";
 
 template <class MemPool, typename T>
-class DeviceVolumeField:
+class deviceSurfaceField:
     public deviceGeometricField<MemPool>
 {
 
 protected:
 
     // Pointers to corresponding CPU data (if any)
-    T* srcCellData_;
+    T* srcFaceData_;
     // T* srcBdryData_;
 
-    // Internal cell data
-    T* cellValues_;
+    // Face data
+    T* faceValues_;
 
     // Boundary face data
     T* bdryValues_;
@@ -77,103 +79,98 @@ protected:
     label nComp_;
 
     // Internal and boundary cell data names
-    word cellValuesName_;
+    word faceValuesName_;
     word bdryValuesName_;
 
-    // Internal and boundary cell data array sizes
-    label cellValuesSize_;
+    // Size of the field (in bytes)
+    label faceValuesSize_;
     label bdryValuesSize_;
 
 public:
 
     // Default constructor (providing geometric field)
-    DeviceVolumeField
+    deviceSurfaceField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMesh<MemPool>& mesh,
-        GeometricField<T, fvPatchField, volMesh>& volumeField //,
-        // fldBnd_t* fbp
+        deviceMesh<MemPool>& mesh,
+        GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
+    // fldBnd_t* fbp
     );
 
     // Default constructor (providing pointer to data)
-    DeviceVolumeField
+    deviceSurfaceField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMesh<MemPool>& mesh,
-        T* volumeField //,
-        // fldBnd_t* fbp
+        deviceMesh<MemPool>& mesh,
+        T* surfaceField //,
+    // fldBnd_t* fbp
     );
 
     // Default constructor (initialized with no assigned values)
-    DeviceVolumeField
+    deviceSurfaceField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMesh<MemPool>& mesh //,
-        // fldBnd_t* fbp
+        deviceMesh<MemPool>& mesh //,
+    // fldBnd_t* fbp
     );
 
-    // Default destructor.
-    ~DeviceVolumeField();
+    // Default destructor (Memory deletion)
+    ~deviceSurfaceField();
 
     // This function returns a pointer to the corresponding CPU data (if any)
-    T const * srcCellData() const { return srcCellData_; };
+    T const * srcFaceData() const { return srcFaceData_; };
 
     // This function returns a pointer to the corresponding CPU data (if any)
     // T const * srcBdryData() const { return srcBdryData_; };
 
-    // This function returns a pointer to the array of the internal cell data
-    T const * cellValues() const { return cellValues_; };
+    // Get the pointer to the internal face values at current time step
+    T const * faceValues() const { return faceValues_; };
 
-    // This function returns a pointer to the array of the boundary cell data
+    // This function returns a pointer to the array of the boundary face data
     T const * bdryValues() const { return bdryValues_; };
 
-    // This function returns the internal cell data array name
-    const word& cellValuesName() const { return cellValuesName_; };
+    // This function returns the face data array name
+    const word& faceValuesName() const { return faceValuesName_; };
 
-    // This function returns the boundary cell data array name
+    // This function returns the boundary face data array name
     const word& bdryValuesName() const { return bdryValuesName_; };
 
-    // This function returns the internal cell data array sizes
-    const label& cellValuesSize() const { return cellValuesSize_; };
+    // This function returns the face data array sizes
+    const label& faceValuesSize() const { return faceValuesSize_; };
 
-    // This function returns the boundary cell data array sizes
+    // This function returns the boundary face data array sizes
     const label& bdryValuesSize() const { return bdryValuesSize_; };
 
-    // Copies source data into memory pool (cell values)
-    void cellValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    // Copies source data into memory pool (face values)
+    void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies source data into memory pool (boundary values)
     void bdryValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
-    // Copies memory pool data back into source (cell values)
-    void cellValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    // Copies memory pool data back into source (face values)
+    void faceValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
-    // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
-    void setRefValue( label refCell, scalar refValue );
-
-    // Function used to update the pointer to the definition of the boundary condition to be applied to the field and then apply them.
-    void UpdateBoundaryValues( void ); // fldBnd_t* fbp );
+    // Return the number of components in the current field
+    label nComponents() const { return nComp_; };
 
     // Reset to zero the field and the boundary patches
     void reset();
 
-    // Initialize the internal field (target) with the gradient of the input (source) field.
-    DeviceVolumeField<MemPool, T>& initGrad( DeviceVolumeField<MemPool, scalar>& arg ); // fldBnd_t* fbp );
+    // Interpolate on the faces a field that is defined on the cells (single field)
+    void flux( deviceVolumeField<MemPool, T>& fld );
 
-    // Sum the input field to the internal field.
-    DeviceVolumeField<MemPool, T>& operator += ( DeviceVolumeField<MemPool, T>& rhs );
-
-    // Subtract the input field from the internal field.
-    DeviceVolumeField<MemPool, T>& operator -= ( DeviceVolumeField<MemPool, T>& rhs );
-
-    // Multiply the input field to the internal field.
-    DeviceVolumeField<MemPool, T>& operator *= ( DeviceVolumeField<MemPool, T>& rhs );
+    // Interpolate on the faces a field that is defined on the cells (two fields)
+    void dFlux
+    (
+        deviceVolumeField<MemPool, T>& fld01,
+        deviceVolumeField<MemPool, T>& fld02
+    );
 
 };
 
@@ -182,7 +179,6 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
 #endif
 
 // ************************************************************************* //

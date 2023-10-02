@@ -26,28 +26,28 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    DeviceMesh
+    deviceMesh
 
 Description
     This class is used to store and manage all the geometry-related entities in the simulation.
 
 SourceFiles
-    DeviceMesh.H
-    DeviceMesh.C
+    deviceMesh.H
+    deviceMesh.C
 */
 
-#ifndef Device_Mirror_Mesh_H
-#define Device_Mirror_Mesh_H
+#ifndef device_Mirror_Mesh_H
+#define device_Mirror_Mesh_H
 
 #include "fvMesh.H"
 #include "MemoryPool.H"
-#include "DeviceBoundaryMesh.H"
+#include "deviceBoundaryMesh.H"
 
 namespace Foam
 {
 
 // Estimates the memory occupancy of the mesh arrays in bytes
-uint64 DeviceMeshSize( fvMesh& mesh );
+uint64 deviceMeshSize( fvMesh& mesh );
 
 #undef __CELLLOOPGRADIENT__ //#define
 #undef __TEMPFLUXARRAY__ //#define
@@ -76,11 +76,11 @@ static word neighStart_n = "Neighbour start in list";
 #endif
 
 /*---------------------------------------------------------------------------*\
-                           Class DeviceMesh Declaration
+                           Class deviceMesh Declaration
 \*---------------------------------------------------------------------------*/
 
 template <class MemPool>
-class DeviceMesh
+class deviceMesh
 {
   private:
 
@@ -91,7 +91,7 @@ class DeviceMesh
     MemPool& pool_;
 
     // Boundary mesh object
-    DeviceBoundaryMesh bdryMesh_;
+    deviceBoundaryMesh bdryMesh_;
 
     // Number of volume cells in the grid
     label nCells_;
@@ -187,10 +187,10 @@ class DeviceMesh
 public:
 
     // Constructor of the class
-    DeviceMesh( fvMesh& mesh, MemPool& pool );
+    deviceMesh( fvMesh& mesh, MemPool& pool );
 
     // Destructor of the class (clear memory)
-    ~DeviceMesh();
+    ~deviceMesh();
 
     // This function returns a reference to the mesh built by OpenFOAM
     const fvMesh& openFoamMesh() const { return mesh_; };
@@ -199,7 +199,7 @@ public:
     const MemPool& pool() const { return pool_; };
 
     // This function returns a reference to the boundary mesh object
-    DeviceBoundaryMesh& boundaryMesh() { return bdryMesh_; };
+    deviceBoundaryMesh& boundaryMesh() { return bdryMesh_; };
 
     // This function returns a pointer to the array of the owners
     label const *  ownersId() const { return owners_; };

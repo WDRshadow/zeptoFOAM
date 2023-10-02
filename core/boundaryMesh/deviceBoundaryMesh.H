@@ -26,31 +26,31 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceBoundaryMesh
+    class deviceBoundaryMesh
 
 Description
     Definition of the boundary patches for the mesh.
     This object contains the geometric description only.
 
 SourceFiles
-    DeviceBoundaryMesh.H
-    DeviceBoundaryMesh.C
+    deviceBoundaryMesh.H
+    deviceBoundaryMesh.C
 */
 
 #ifndef Mesh_Boundary_H
 #define Mesh_Boundary_H
 
-#include "DeviceBoundaryMeshPatch.H"
+#include "deviceBoundaryMeshPatch.H"
 #include "fvMesh.H"
 
 namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                        Class DeviceBoundaryMesh Declaration
+                        Class deviceBoundaryMesh Declaration
 \*---------------------------------------------------------------------------*/
 
-class DeviceBoundaryMesh
+class deviceBoundaryMesh
 {
 
 protected:
@@ -59,18 +59,18 @@ protected:
     fvMesh& mesh_;
 
     // List of boundary patches
-    List<DeviceBoundaryMeshPatch> boundaryPatches_;
+    List<deviceBoundaryMeshPatch> boundaryPatches_;
 
 public:
 
     // Constructor of the container for the geometric description of the boundary patches
-    DeviceBoundaryMesh( fvMesh& mesh );
+    deviceBoundaryMesh( fvMesh& mesh );
 
     // Default destructor
-    ~DeviceBoundaryMesh();
+    ~deviceBoundaryMesh();
 
     // operator [] used to return a reference to the single boundary patch
-    const DeviceBoundaryMeshPatch& operator[]( label patch_id ) const;
+    const deviceBoundaryMeshPatch& operator[]( label patch_id ) const;
 
     // Number of boundary patches in the mesh
     label size() { return (label) boundaryPatches_.size(); };

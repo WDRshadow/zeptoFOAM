@@ -27,57 +27,56 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceBoundaryMesh.H"
+#include "deviceBoundaryField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Constructor of the container for the geometric description of the boundary patches
-Foam::DeviceBoundaryMesh::DeviceBoundaryMesh( fvMesh& mesh ):
-    mesh_(mesh),
-    boundaryPatches_(0)
+// Default empty constructor
+template <class MemPool, typename T>
+Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
+(
+):
+    boundaryPatches_(0),
+    offsets_(0)
+{}
+
+// Constructor from input file
+template <class MemPool, typename T>
+Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
+(
+    deviceBoundaryMesh& boundaryMesh
+):
+    boundaryPatches_(0),
+    offsets_(0)
 {
-    label numPatches = this->mesh_.boundaryMesh().names().size();
+    label numPatches = boundaryMesh.size();
 
     // Allocate memory
-    this->boundaryPatches_.resize(numPatches);
+    boundaryPatches_.resize( numPatches );
+    offsets_.resize(numPatches + 1);
 
     // Initialization loop for the boundary patches
+    offsets_[0] = 0;
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id].initialize
-        (
-            this->mesh_.boundaryMesh().names()[patch_id],
-            this->mesh_.boundaryMesh().types()[patch_id],
-            this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
-            this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
-        );
-    };
-};
-
-// Default destructor
-Foam::DeviceBoundaryMesh::~DeviceBoundaryMesh()
-{
-    this->boundaryPatches_.resize(0);
-};
-
-// * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
-
-// operator [] used to return a reference to the single boundary patch
-const Foam::DeviceBoundaryMeshPatch& Foam::DeviceBoundaryMesh::operator[]( label patch_id ) const
-{
-    if ( patch_id < 0 || patch_id >= this->boundaryPatches_.size() )
-    {
-        FatalErrorInFunction << "ERROR: requested boundary patch (" << (patch_id + 1) <<
-                                ") is out of bounds (" << boundaryPatches_.size() <<
-                                ").\n" << abort(FatalError);
+        this->boundaryPatches_[patch_id] = new deviceBoundaryFieldPatch<MemPool, T>( &boundaryMesh[patch_id], patch_id );
+        offsets_[patch_id+1] = offsets_[patch_id] + boundaryPatches_[patch_id].size();
     }
-    return this->boundaryPatches_[patch_id];
-};
+}
 
-// * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+// Destructor for the class
+template <class MemPool, typename T>
+Foam::deviceBoundaryField<MemPool, T>::~deviceBoundaryField()
+{
+    boundaryPatches_.resize(0);
+}
 
-// * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
+// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+// * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
+
+// * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
+
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 // ************************************************************************* //

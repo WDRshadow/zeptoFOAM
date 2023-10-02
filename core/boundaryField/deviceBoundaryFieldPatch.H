@@ -26,33 +26,33 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceBoundaryFieldPatch
+    class deviceBoundaryFieldPatch
 
 Description
     An object used to update the boundary conditions of a field.
 
 SourceFiles
-    DeviceBoundaryFieldPatch.H
-    DeviceBoundaryFieldPatch.C
+    deviceBoundaryFieldPatch.H
+    deviceBoundaryFieldPatch.C
 
 */
 
-#include "DeviceBoundaryMeshPatch.H"
+#include "deviceBoundaryMeshPatch.H"
 
 namespace Foam
 {
 
-#ifndef Device_Mirror_Boundary_Field_Patch_H
-#define Device_Mirror_Boundary_Field_Patch_H
+#ifndef device_Mirror_Boundary_Field_Patch_H
+#define device_Mirror_Boundary_Field_Patch_H
 
 /*---------------------------------------------------------------------------*\
-              Class DeviceBoundaryFieldPatch Declaration
+              Class deviceBoundaryFieldPatch Declaration
 \*---------------------------------------------------------------------------*/
 
 static word BCdata_n = "BC data";
 
 template <class MemPool, typename T>
-class DeviceBoundaryFieldPatch
+class deviceBoundaryFieldPatch
 {
 
 private:
@@ -62,7 +62,7 @@ private:
 
     // Pointer to the geometric description of the patch
     // It has to be a pointer, in this way it can change if the boundary geometry changes
-    const DeviceBoundaryMeshPatch* boundaryPatch_;
+    const deviceBoundaryMeshPatch* boundaryPatch_;
 
     // Patch index
     const label patchIdx_;
@@ -88,31 +88,31 @@ private:
 public:
 
     // Default constructor for the class
-    DeviceBoundaryFieldPatch
+    deviceBoundaryFieldPatch
     (
         MemPool& pool
     );
 
     // Construct a specific field boundary definition by explicitly passing all the needed data.
-    DeviceBoundaryFieldPatch
+    deviceBoundaryFieldPatch
     (
               MemPool&                       pool,
-        const DeviceBoundaryMeshPatch& boundaryPatch,
+        const deviceBoundaryMeshPatch& boundaryPatch,
         const word&                          fieldName,
               label                          patchIdx,
         const word&                          type
     );
 
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
-    DeviceBoundaryFieldPatch
+    deviceBoundaryFieldPatch
     (
               MemPool&                       pool,
-        const DeviceBoundaryMeshPatch* boundaryPatch,
+        const deviceBoundaryMeshPatch* boundaryPatch,
               label                          patchIdx
     );
 
     // Default destructor for the class
-    ~DeviceBoundaryFieldPatch();
+    ~deviceBoundaryFieldPatch();
 
     // Get the pointer to the data needed to enforce the boundary condition
     const T* boundaryValues() const { return boundaryValues_; };
@@ -130,7 +130,7 @@ public:
     const word& name() const { return name_; }
 
     // A Mesh Boundary Patch object that allows to access the geometrical description of the boundary condition
-    const DeviceBoundaryMeshPatch& meshPatch() const { return *boundaryPatch_; }
+    const deviceBoundaryMeshPatch& meshPatch() const { return *boundaryPatch_; }
 
     // Return the type of the boundary conditions.
     const word& bcType() const { return bcType_; };

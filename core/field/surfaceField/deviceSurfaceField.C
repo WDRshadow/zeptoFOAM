@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceSurfaceField.H"
+#include "deviceSurfaceField.H"
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 
@@ -35,11 +35,11 @@ License
 
 // Default constructor (providing geometric field)
 template <class MemPool, typename T>
-Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
+Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMesh<MemPool>& mesh,
+    deviceMesh<MemPool>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
     // fldBnd_t* fbp
 ):
@@ -70,11 +70,11 @@ Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 
 // Default constructor (providing pointer to data)
 template <class MemPool, typename T>
-Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
+Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMesh<MemPool>& mesh,
+    deviceMesh<MemPool>& mesh,
     T* surfaceField //,
     // fldBnd_t* fbp
 ):
@@ -105,11 +105,11 @@ Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 
 // Default constructor (initialized with no assigned values)
 template <class MemPool, typename T>
-Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
+Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMesh<MemPool>& mesh //,
+    deviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
@@ -137,7 +137,7 @@ Foam::DeviceSurfaceField<MemPool, T>::DeviceSurfaceField
 
 // Default destructor (Memory deletion)
 template <class MemPool, typename T>
-Foam::DeviceSurfaceField<MemPool, T>::~DeviceSurfaceField()
+Foam::deviceSurfaceField<MemPool, T>::~deviceSurfaceField()
 {
 
 }
@@ -146,7 +146,7 @@ Foam::DeviceSurfaceField<MemPool, T>::~DeviceSurfaceField()
 
 // Copies source data into memory pool (face values)
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
+void Foam::deviceSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
         this->pool_.copyIn(this->faceValuesName_, this->srcFaceData_, nElements, offset);
@@ -156,7 +156,7 @@ void Foam::DeviceSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nElements, u
 
 // Copies source data into memory pool (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nElements, uint64 offset)
+void Foam::deviceSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyIn(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -166,7 +166,7 @@ void Foam::DeviceSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nElements, u
 
 // Copies memory pool data back into source (face values)
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::deviceSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
         this->pool_.copyOut(this->faceValuesName_, this->srcFaceData_, nElements, offset);
@@ -176,7 +176,7 @@ void Foam::DeviceSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nElements, u
 
 // Copies memory pool data back into source (boundary values)
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::deviceSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     this->pool_.copyOut(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
@@ -186,7 +186,7 @@ void Foam::DeviceSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, u
 
 // Reset to zero the field and the boundary patches
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::reset()
+void Foam::deviceSurfaceField<MemPool, T>::reset()
 {
     /*
     // Local variables
@@ -220,7 +220,7 @@ void Foam::DeviceSurfaceField<MemPool, T>::reset()
 
 // Interpolate on the faces a field that is defined on the cells (single field)
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::flux( DeviceVolumeField<MemPool, T>& fld )
+void Foam::deviceSurfaceField<MemPool, T>::flux( deviceVolumeField<MemPool, T>& fld )
 {
     /*
     // Local variables
@@ -278,10 +278,10 @@ void Foam::DeviceSurfaceField<MemPool, T>::flux( DeviceVolumeField<MemPool, T>& 
 
 // Interpolate on the faces a field that is defined on the cells (two fields)
 template <class MemPool, typename T>
-void Foam::DeviceSurfaceField<MemPool, T>::dFlux
+void Foam::deviceSurfaceField<MemPool, T>::dFlux
 (
-    DeviceVolumeField<MemPool, T>& fld01,
-    DeviceVolumeField<MemPool, T>& fld02
+    deviceVolumeField<MemPool, T>& fld01,
+    deviceVolumeField<MemPool, T>& fld02
 )
 {
     /*
@@ -345,7 +345,7 @@ void Foam::DeviceSurfaceField<MemPool, T>::dFlux
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
-uint64 Foam::DeviceSurfaceFieldSize( fvMesh& mesh )
+uint64 Foam::deviceSurfaceFieldSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 
@@ -360,18 +360,18 @@ uint64 Foam::DeviceSurfaceFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::DeviceSurfaceField<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::deviceSurfaceField<Foam::CPUMemoryPool, Foam::label>;
+template class Foam::deviceSurfaceField<Foam::CPUMemoryPool, Foam::scalar>;
+template class Foam::deviceSurfaceField<Foam::CPUMemoryPool, Foam::vector>;
 
 #ifdef HAVE_CUDA
-template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::DeviceSurfaceField<Foam::CUDAMemoryPool, Foam::vector>;
+template class Foam::deviceSurfaceField<Foam::CUDAMemoryPool, Foam::label>;
+template class Foam::deviceSurfaceField<Foam::CUDAMemoryPool, Foam::scalar>;
+template class Foam::deviceSurfaceField<Foam::CUDAMemoryPool, Foam::vector>;
 #endif
 
-template uint64 Foam::DeviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
-template uint64 Foam::DeviceSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );
-template uint64 Foam::DeviceSurfaceFieldSize<Foam::vector>( fvMesh& mesh );
+template uint64 Foam::deviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
+template uint64 Foam::deviceSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );
+template uint64 Foam::deviceSurfaceFieldSize<Foam::vector>( fvMesh& mesh );
 
 // ************************************************************************* //

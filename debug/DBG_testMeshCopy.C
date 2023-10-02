@@ -33,7 +33,7 @@ if (testCopy)
     for (int ii = 1; ii < mesh.nInternalFaces(); ii++) Test_neighs_ptr[ii] = 0;
 
     Info << "       Pool occupancy: " << pool.occupancy()     << nl;
-    Info << "Device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << "device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
 
     // Checking addressing works
     uint64 addrErr = 0;

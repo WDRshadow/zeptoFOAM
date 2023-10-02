@@ -22,8 +22,8 @@ if (dumpBoundaryData)
     // Info << mesh.boundaryMesh().groupNames() << nl << nl;
 
     // Info << nl << "Copying boundary information..." << nl << nl;
-    // DeviceBoundaryMesh GPU_boundaryMesh( mesh );
-    // DeviceBoundaryMesh& GPU_boundaryMesh = (DeviceBoundaryMesh&) GPUMesh.boundaryMesh();
+    // deviceBoundaryMesh GPU_boundaryMesh( mesh );
+    // deviceBoundaryMesh& GPU_boundaryMesh = (deviceBoundaryMesh&) GPUMesh.boundaryMesh();
     Info << nl << "Already copied boundary information..." << nl << nl;
     for (int ii = 0; ii < GPUMesh.boundaryMesh().size(); ii++)
         Info << GPUMesh.boundaryMesh()[ii].name()  << "; " << GPUMesh.boundaryMesh()[ii].type() << "; (" <<

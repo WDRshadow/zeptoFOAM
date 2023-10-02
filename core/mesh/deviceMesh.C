@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "DeviceMesh.H"
+#include "deviceMesh.H"
 #include "CPUMemoryPool.H"
 #include "CUDAMemoryPool.H"
 // #include "fvCFD.H"
@@ -36,7 +36,7 @@ License
 
 // Constructor of the class
 template <class MemPool>
-Foam::DeviceMesh<MemPool>::DeviceMesh( fvMesh& mesh, MemPool& pool ):
+Foam::deviceMesh<MemPool>::deviceMesh( fvMesh& mesh, MemPool& pool ):
     mesh_(mesh),
     pool_(pool),
     bdryMesh_(mesh),
@@ -166,7 +166,7 @@ Foam::DeviceMesh<MemPool>::DeviceMesh( fvMesh& mesh, MemPool& pool ):
 
 // Destructor of the class (clear memory)
 template <class MemPool>
-Foam::DeviceMesh<MemPool>::~DeviceMesh()
+Foam::deviceMesh<MemPool>::~deviceMesh()
 {
 
     return;
@@ -176,7 +176,7 @@ Foam::DeviceMesh<MemPool>::~DeviceMesh()
 
 // This function is used to update the values of the distances.
 template <class MemPool>
-void Foam::DeviceMesh<MemPool>::computeDistances()
+void Foam::deviceMesh<MemPool>::computeDistances()
 {
     /*
     kernels_[CPU_KERNELS]->MshComputeCCdistInternalCells
@@ -215,7 +215,7 @@ void Foam::DeviceMesh<MemPool>::computeDistances()
 
 // This function computes lists for cell loops.
 template <class MemPool>
-void Foam::DeviceMesh<MemPool>::computeCellLoopLists()
+void Foam::deviceMesh<MemPool>::computeCellLoopLists()
 {
 #ifdef __CELLLOOPGRADIENT__
     /*
@@ -248,15 +248,15 @@ void Foam::DeviceMesh<MemPool>::computeCellLoopLists()
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::DeviceMesh<Foam::CPUMemoryPool>;
+template class Foam::deviceMesh<Foam::CPUMemoryPool>;
 #ifdef HAVE_CUDA
-template class Foam::DeviceMesh<Foam::CUDAMemoryPool>;
+template class Foam::deviceMesh<Foam::CUDAMemoryPool>;
 #endif
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
 // Estimates the memory occupancy of the mesh arrays in bytes
-uint64 Foam::DeviceMeshSize( fvMesh& mesh )
+uint64 Foam::deviceMeshSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 

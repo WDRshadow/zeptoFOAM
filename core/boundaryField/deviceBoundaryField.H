@@ -26,84 +26,66 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class DeviceBoundaryMeshPatch
+    class deviceBoundaryField
 
 Description
-    Definition of an object used to handle the data needed to define a
-    a single boundary patch (geometry description only).
+    Object used as a container of all the data needed to enforce the
+    boundary conditions of a specific field.
 
 SourceFiles
-    DeviceBoundaryMeshPatch.H
-    DeviceBoundaryMeshPatch.C
+    deviceBoundaryFieldPatch.H
+    deviceBoundaryField.H
+    deviceBoundaryField.C
 */
 
-#ifndef Mesh_Boundary_Patch_H
-#define Mesh_Boundary_Patch_H
-
-#include "label.H"
-#include "word.H"
-// #include "scalar.H"
-// #include "vector.H"
-#include "error.H"
+#include "deviceBoundaryMesh.H"
+#include "deviceBoundaryFieldPatch.H"
+#include "dataTypes.H"
 
 namespace Foam
 {
 
+#ifndef device_Mirror_Boundary_Field_H
+#define device_Mirror_Boundary_Field_H
+
 /*---------------------------------------------------------------------------*\
-                      Class DeviceBoundaryMeshPatch Declaration
+                  Class deviceBoundaryField Declaration
 \*---------------------------------------------------------------------------*/
 
-class DeviceBoundaryMeshPatch
+template <class MemPool, typename T>
+class deviceBoundaryField
 {
 
-protected:
+private:
 
-    // Name of the boundary patch
-    word name_;
+    // List of boundary patches
+    List<deviceBoundaryFieldPatch<MemPool, T>> boundaryPatches_;
 
-    // kind of the boundary patch
-    word type_;
-
-    // First face index of the boundary patch
-    label begin_;
-
-    // Last face index of the boundary patch
-    label end_;
-
-    // Number of faces of the boundary patch
-    label size_;
+     // Offset of the start points
+    List<uint64> offsets_;
 
 public:
 
-    // Constructor for the class
-    DeviceBoundaryMeshPatch();
+    // Default empty constructor
+    deviceBoundaryField();
 
-    // Default destructor for the class
-    ~DeviceBoundaryMeshPatch();
-
-    // Initialize a boundary patch
-    void initialize
+    // Constructor from input file
+    deviceBoundaryField
     (
-       const word& name,
-       const word& type,
-       label       begin,
-       label       end
+        deviceBoundaryMesh& boundaryMesh
     );
 
-    // Name of the boundary patch
-    const word&  name()  const { return name_;  };
+    // Destructor for the class
+    ~deviceBoundaryField();
 
-    // Kind of the patch
-    const word&  type()  const { return type_;  };
+    // Destructor for the class
+    label numPatches() const { return boundaryPatches_.size(); };
 
-    // Lower index in the patch
-    const label& begin() const { return begin_; };
+    // Get the nested patch definition
+    const deviceBoundaryFieldPatch<MemPool, T>& operator[]( label patch_id ) const { return boundaryPatches_[patch_id]; };
 
-    // Higher index in the patch
-    const label& end()   const { return end_;   };
-
-    // Number of faces in the current boundary patch
-          label  size()  const { return size_;  };
+    // This function returns the total memory needed by the class
+    uint64 size() { return (uint64) offsets_[boundaryPatches_.size()]; };
 
 };
 
