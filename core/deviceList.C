@@ -35,7 +35,7 @@ License
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 template<class T>
-void Foam::gpuList<T>::clear()
+void Foam::deviceList<T>::clear()
 {
     if (this->size_ <= 0)
     {
@@ -51,14 +51,14 @@ void Foam::gpuList<T>::clear()
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 template<class T>
-Foam::gpuList<T>::gpuList()
+Foam::deviceList<T>::deviceList()
 {
     size_ = 0;
     v_ = nullptr;
 }
 
 template<class T>
-Foam::gpuList<T>::gpuList(const label len, const Foam::zero)
+Foam::deviceList<T>::deviceList(const label len, const Foam::zero)
 {
     if (len < 0)
     {
@@ -84,9 +84,9 @@ Foam::gpuList<T>::gpuList(const label len, const Foam::zero)
 }
 
 template<class T>
-Foam::gpuList<T>::~gpuList()
+Foam::deviceList<T>::~deviceList()
 {
-    Info << "~gpuList::Destructor" << nl;
+    Info << "~deviceList::Destructor" << nl;
     this->clear();
 }
 
@@ -94,14 +94,14 @@ Foam::gpuList<T>::~gpuList()
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
 template<class T>
-inline typename Foam::gpuList<T>::iterator
-Foam::gpuList<T>::begin() noexcept
+inline typename Foam::deviceList<T>::iterator
+Foam::deviceList<T>::begin() noexcept
 {
     return v_;
 }
 
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::gpuList<Foam::scalar>;
-template class Foam::gpuList<Foam::label>;
-template class Foam::gpuList<Foam::vector>;
+template class Foam::deviceList<Foam::scalar>;
+template class Foam::deviceList<Foam::label>;
+template class Foam::deviceList<Foam::vector>;

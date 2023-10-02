@@ -30,16 +30,16 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline constexpr Foam::gpuField<Type>::gpuField() noexcept
+inline constexpr Foam::deviceField<Type>::deviceField() noexcept
 :
-    gpuList<Type>()
+    deviceList<Type>()
 {}
 
 
 template<class Type>
-inline Foam::gpuField<Type>::gpuField(const label len, const Foam::zero)
+inline Foam::deviceField<Type>::deviceField(const label len, const Foam::zero)
 :
-    gpuList<Type>(len, Zero)
+    deviceList<Type>(len, Zero)
 {}
 
 

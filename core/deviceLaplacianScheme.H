@@ -24,7 +24,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::fv::gpuLaplacianScheme
+    Foam::fv::deviceLaplacianScheme
 
 Group
     grpFvLaplacianSchemes
@@ -37,8 +37,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef gpuLaplacianScheme_H
-#define gpuLaplacianScheme_H
+#ifndef deviceLaplacianScheme_H
+#define deviceLaplacianScheme_H
 
 #include "tmp.H"
 #include "volFieldsFwd.H"
@@ -54,7 +54,7 @@ namespace Foam
 {
 
 template<class Type>
-class gpuFvMatrix;
+class deviceFvMatrix;
 
 class fvMesh;
 
@@ -64,11 +64,11 @@ namespace fv
 {
 
 /*---------------------------------------------------------------------------*\
-                           Class gpuLaplacianScheme Declaration
+                           Class deviceLaplacianScheme Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type, class GType>
-class gpuLaplacianScheme
+class deviceLaplacianScheme
 :
     public refCount
 {
@@ -87,10 +87,10 @@ private:
     // Private Member Functions
 
         //- No copy construct
-        gpuLaplacianScheme(const gpuLaplacianScheme&) = delete;
+        deviceLaplacianScheme(const deviceLaplacianScheme&) = delete;
 
         //- No copy assignment
-        void operator=(const gpuLaplacianScheme&) = delete;
+        void operator=(const deviceLaplacianScheme&) = delete;
 
 
 public:
@@ -103,7 +103,7 @@ public:
         declareRunTimeSelectionTable
         (
             tmp,
-            gpuLaplacianScheme,
+            deviceLaplacianScheme,
             Istream,
             (const fvMesh& mesh, Istream& schemeData),
             (mesh, schemeData)
@@ -113,7 +113,7 @@ public:
     // Constructors
 
         //- Construct from mesh
-        gpuLaplacianScheme(const fvMesh& mesh)
+        deviceLaplacianScheme(const fvMesh& mesh)
         :
             mesh_(mesh),
             tinterpGammaScheme_(new linear<GType>(mesh))
@@ -121,7 +121,7 @@ public:
         {}
 
         //- Construct from mesh and Istream
-        gpuLaplacianScheme(const fvMesh& mesh, Istream& is)
+        deviceLaplacianScheme(const fvMesh& mesh, Istream& is)
         :
             mesh_(mesh),
             tinterpGammaScheme_(nullptr)
@@ -134,7 +134,7 @@ public:
 	}
 
         //- Return a pointer to a new laplacianScheme created on freestore
-        static tmp<gpuLaplacianScheme<Type, GType>> New
+        static tmp<deviceLaplacianScheme<Type, GType>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
@@ -142,7 +142,7 @@ public:
 
 
     //- Destructor
-    virtual ~gpuLaplacianScheme() = default;
+    virtual ~deviceLaplacianScheme() = default;
 
 
     // Member Functions
@@ -153,13 +153,13 @@ public:
             return mesh_;
         }
 
-        virtual tmp<gpuFvMatrix<Type>> fvmLaplacian
+        virtual tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
             const GeometricField<GType, fvsPatchField, surfaceMesh>&,
             const GeometricField<Type, fvPatchField, volMesh>&
         ) = 0;
 
-        virtual tmp<gpuFvMatrix<Type>> fvmLaplacian
+        virtual tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
             const GeometricField<GType, fvPatchField, volMesh>& gamma,
             const GeometricField<Type, fvPatchField, volMesh>& vf
@@ -179,7 +179,7 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makegpuFvLaplacianTypeScheme(SS, GType, Type)                          \
+#define makedeviceFvLaplacianTypeScheme(SS, GType, Type)                       \
     typedef Foam::fv::SS<Foam::Type, Foam::GType> SS##Type##GType;             \
     defineNamedTemplateTypeNameAndDebug(SS##Type##GType, 0);                   \
                                                                                \
@@ -189,16 +189,16 @@ public:
         {                                                                      \
             typedef SS<Type, GType> SS##Type##GType;                           \
                                                                                \
-            gpuLaplacianScheme<Type, GType>::                                  \
+            deviceLaplacianScheme<Type, GType>::                               \
                 addIstreamConstructorToTable<SS<Type, GType>>                  \
                 add##SS##Type##GType##IstreamConstructorToTable_;              \
         }                                                                      \
     }
 
 
-#define makegpuFvLaplacianScheme(SS)                                              \
+#define makedeviceFvLaplacianScheme(SS)                                           \
                                                                                   \
-makegpuFvLaplacianTypeScheme(SS, scalar, scalar)                                  \
+makedeviceFvLaplacianTypeScheme(SS, scalar, scalar)                               \
 // makeFvLaplacianTypeScheme(SS, symmTensor, scalar)                              \
 // makeFvLaplacianTypeScheme(SS, tensor, scalar)                                  \
 // makeFvLaplacianTypeScheme(SS, scalar, vector)                                  \

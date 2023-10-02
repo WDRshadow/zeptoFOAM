@@ -25,7 +25,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::gpuFvMatrix
+    Foam::deviceFvMatrix
 
 Description
     A special matrix type and solver, designed for finite volume
@@ -38,8 +38,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_gpuFvMatrix_H
-#define Foam_gpuFvMatrix_H
+#ifndef Foam_deviceFvMatrix_H
+#define Foam_deviceFvMatrix_H
 
 #include "volFields.H"
 #include "surfaceFields.H"
@@ -59,15 +59,15 @@ namespace Foam
 {
 
 // Forward Declarations
-template<class Type> class gpuFvMatrix;
+template<class Type> class deviceFvMatrix;
 
 
 /*---------------------------------------------------------------------------*\
-                           Class gpuFvMatrix Declaration
+                           Class deviceFvMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class gpuFvMatrix
+class deviceFvMatrix
 :
     public refCount
     /* public lduMatrix */
@@ -94,30 +94,30 @@ private:
         dimensionSet dimensions_;
 
 	//- Source term
-        gpuField<Type> source_;
+        deviceField<Type> source_;
 
 public:
 
     // Runtime information
-    ClassName("gpuFvMatrix");
+    ClassName("deviceFvMatrix");
 
     // Constructors
 
         //- Construct given a field to solve for
-        gpuFvMatrix
+        deviceFvMatrix
         (
             const GeometricField<Type, fvPatchField, volMesh>& psi,
             const dimensionSet& ds
         );
 
         //- Copy construct
-        gpuFvMatrix(const gpuFvMatrix<Type>&);
+        deviceFvMatrix(const deviceFvMatrix<Type>&);
 
         //- Copy/move construct from tmp<fvMatrix<Type>>
-        gpuFvMatrix(const tmp<gpuFvMatrix<Type>>&);
+        deviceFvMatrix(const tmp<deviceFvMatrix<Type>>&);
 
     //- Destructor
-    virtual ~gpuFvMatrix();
+    virtual ~deviceFvMatrix();
 
 };
 

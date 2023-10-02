@@ -24,7 +24,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Namespace
-    Foam::gpufvm
+    Foam::devicefvm
 
 Description
     Namespace of functions to calculate implicit derivatives returning a
@@ -37,8 +37,8 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef gpufvm_H
-#define gpufvm_H
+#ifndef devicefvm_H
+#define devicefvm_H
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

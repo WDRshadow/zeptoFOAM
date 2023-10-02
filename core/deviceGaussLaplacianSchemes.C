@@ -30,13 +30,13 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-makegpuFvLaplacianScheme(gpuGaussLaplacianScheme)
+makedeviceFvLaplacianScheme(deviceGaussLaplacianScheme)
 
-#define declaregpuFvmLaplacianScalarGamma(Type)                                \
+#define declaredeviceFvmLaplacianScalarGamma(Type)                             \
                                                                                \
 template<>                                                                     \
-Foam::tmp<Foam::gpuFvMatrix<Foam::Type>>                                       \
-Foam::fv::gpuGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian      \
+Foam::tmp<Foam::deviceFvMatrix<Foam::Type>>                                    \
+Foam::fv::deviceGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian   \
 (                                                                              \
     const GeometricField<scalar, fvsPatchField, surfaceMesh>& gamma,           \
     const GeometricField<Type, fvPatchField, volMesh>& vf                      \
@@ -44,9 +44,9 @@ Foam::fv::gpuGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian      \
 {                                                                              \
     const fvMesh& mesh = this->mesh();                                         \
                                                                                \
-    tmp<gpuFvMatrix<Type>> tfvm                                                \
+    tmp<deviceFvMatrix<Type>> tfvm                                             \
     (                                                                          \
-        new gpuFvMatrix<Type>                                                  \
+        new deviceFvMatrix<Type>                                               \
         (                                                                      \
             vf,                                                                \
             dimensionSet(0, 0, -2, 0, 0)                                       \
@@ -81,11 +81,11 @@ Foam::fv::gpuGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian      \
 // }
 
 
-// declaregpuFvmLaplacianScalarGamma(scalar);
-// declaregpuFvmLaplacianScalarGamma(vector);
-// declaregpuFvmLaplacianScalarGamma(sphericalTensor);
-// declaregpuFvmLaplacianScalarGamma(symmTensor);
-// declaregpuFvmLaplacianScalarGamma(tensor);
+// declaredeviceFvmLaplacianScalarGamma(scalar);
+// declaredeviceFvmLaplacianScalarGamma(vector);
+// declaredeviceFvmLaplacianScalarGamma(sphericalTensor);
+// declaredeviceFvmLaplacianScalarGamma(symmTensor);
+// declaredeviceFvmLaplacianScalarGamma(tensor);
 
 
 // ************************************************************************* //

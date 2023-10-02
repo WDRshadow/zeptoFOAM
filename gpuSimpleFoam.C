@@ -164,9 +164,9 @@ int main(int argc, char *argv[])
     #include "DBG_OpenFOAMBoundaryConditions.C"
 
 /*
-    gpuField Ugpu;
+    deviceField Ugpu;
     Ugpu.copy(Ucpu);
-    gpuField p;
+    deviceField p;
     gpuVectorMatrix Ueqn;
     gpuScalarMatrix peqn;
 */
@@ -209,10 +209,10 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        gpuFvScalarMatrix TEqn
+        deviceFvScalarMatrix TEqn
         (
           //   fvm::ddt(T) -
-            gpufvm::laplacian(nu, p)
+            devicefvm::laplacian(nu, p)
 	  // == 
 	  //   fvOptions(T)
         );

@@ -24,12 +24,12 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Description
-    Forward declarations of gpuFvMatrix specializations.
+    Forward declarations of deviceFvMatrix specializations.
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_gpuFvMatricesFwd_H
-#define Foam_gpuFvMatricesFwd_H
+#ifndef Foam_deviceFvMatricesFwd_H
+#define Foam_deviceFvMatricesFwd_H
 
 #include "fieldTypes.H"
 
@@ -40,13 +40,13 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<class Type> class gpuFvMatrix;
+template<class Type> class deviceFvMatrix;
 
-typedef gpuFvMatrix<scalar> gpuFvScalarMatrix;
-typedef gpuFvMatrix<vector> gpuFvVectorMatrix;
-typedef gpuFvMatrix<sphericalTensor> gpuFvSphericalTensorMatrix;
-typedef gpuFvMatrix<symmTensor> gpuFvSymmTensorMatrix;
-typedef gpuFvMatrix<tensor> gpuFvTensorMatrix;
+typedef deviceFvMatrix<scalar> deviceFvScalarMatrix;
+typedef deviceFvMatrix<vector> deviceFvVectorMatrix;
+typedef deviceFvMatrix<sphericalTensor> deviceFvSphericalTensorMatrix;
+typedef deviceFvMatrix<symmTensor> deviceFvSymmTensorMatrix;
+typedef deviceFvMatrix<tensor> deviceFvTensorMatrix;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

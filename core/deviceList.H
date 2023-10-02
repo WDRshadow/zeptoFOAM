@@ -25,7 +25,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::gpuList
+    Foam::deviceList
 
 Description
     A 1D array of objects of type \<T\>, stored only on GPU
@@ -37,8 +37,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_gpuList_H
-#define Foam_gpuList_H
+#ifndef Foam_deviceList_H
+#define Foam_deviceList_H
 
 #include "scalar.H"
 #include "vector.H"
@@ -55,12 +55,12 @@ namespace Foam
 {
 
 // Forward Declarations
-template<class T> class gpuList;
+template<class T> class deviceList;
 
 // Common list types
-typedef gpuList<bool> gpuBoolList;        //!< A List of bools
-typedef gpuList<char> gpuCharList;        //!< A List of chars
-typedef gpuList<label> gpuLabelList;      //!< A List of labels
+typedef deviceList<bool> deviceBoolList;        //!< A List of bools
+typedef deviceList<char> deviceCharList;        //!< A List of chars
+typedef deviceList<label> deviceLabelList;      //!< A List of labels
 
 
 /*---------------------------------------------------------------------------*\
@@ -68,35 +68,35 @@ typedef gpuList<label> gpuLabelList;      //!< A List of labels
 \*---------------------------------------------------------------------------*/
 
 template<class T>
-class gpuList
+class deviceList
 {
 
 public:
     //- Default constructor
-        gpuList();
+        deviceList();
 
     //- Construct with given size initializing all elements to zero (device only)
-        gpuList(const label len, const Foam::zero);
+        deviceList(const label len, const Foam::zero);
 
     //- Destructor
-        ~gpuList();
+        ~deviceList();
 
     // Member Functions
 
         //- Clear the list, i.e. set size to zero
         void clear();
 
-        inline const label& gpuSize() const
+        inline const label& deviceSize() const
         {
             return size_;
         }
 
-        // inline const T* gpucdata() const
+        // inline const T* devicecdata() const
         // {
         //    return v_;
         // }
 
-        inline T* gpudata()
+        inline T* devicedata()
         {
             return v_; 
         }

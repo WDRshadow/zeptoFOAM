@@ -45,20 +45,20 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type, class GType>
-tmp<gpuFvMatrix<Type>>
-gpuGaussLaplacianScheme<Type, GType>::fvmLaplacian
+tmp<deviceFvMatrix<Type>>
+deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian
 (
     const GeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
-    Info << "gpuGaussLaplacianScheme<Type, GType>::fvmLaplacian" << nl;
+    Info << "deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian" << nl;
 
     const fvMesh& mesh = this->mesh();
 
-    tmp<gpuFvMatrix<Type>> tfvm
+    tmp<deviceFvMatrix<Type>> tfvm
     (
-        new gpuFvMatrix<Type>
+        new deviceFvMatrix<Type>
         (
             vf,
 	    dimensionSet(0, 0, -2, 0, 0)
@@ -78,6 +78,6 @@ gpuGaussLaplacianScheme<Type, GType>::fvmLaplacian
 } // End namespace Foam
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::fv::gpuGaussLaplacianScheme<Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceGaussLaplacianScheme<Foam::scalar, Foam::scalar>;
 
 // ************************************************************************* //

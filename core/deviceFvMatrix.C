@@ -31,7 +31,7 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::gpuFvMatrix<Type>::gpuFvMatrix
+Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
     const GeometricField<Type, fvPatchField, volMesh>& psi,
     const dimensionSet& ds
@@ -41,42 +41,42 @@ Foam::gpuFvMatrix<Type>::gpuFvMatrix
     dimensions_(ds),
     source_(psi.size(), Zero)
 {
-    Info << "gpuFvMatrix::constructor I" << nl;
+    Info << "deviceFvMatrix::constructor I" << nl;
 }
 
 template<class Type>
-Foam::gpuFvMatrix<Type>::gpuFvMatrix
+Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
-    const gpuFvMatrix<Type>& mat
+    const deviceFvMatrix<Type>& mat
 )
 :
     psi_(mat.psi_),
     dimensions_(mat.dimensions_)
     // source_(mat.source_)
 {
-    Info << "gpuFvMatrix::constructor II" << nl;
+    Info << "deviceFvMatrix::constructor II" << nl;
 }
 
 template<class Type>
-Foam::gpuFvMatrix<Type>::gpuFvMatrix
+Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
-    const tmp<gpuFvMatrix<Type>>& tmat
+    const tmp<deviceFvMatrix<Type>>& tmat
 )
 :
     psi_(tmat().psi_),
     dimensions_(tmat().dimensions_)
     // source_(tmat.constCast().source_, tmat.movable())
 {
-    Info << "gpuFvMatrix::constructor III" << nl;
+    Info << "deviceFvMatrix::constructor III" << nl;
 }
 
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::gpuFvMatrix<Type>::~gpuFvMatrix()
+Foam::deviceFvMatrix<Type>::~deviceFvMatrix()
 {
-    Info << "~gpuFvMatrix::destructor" << nl;
+    Info << "~deviceFvMatrix::destructor" << nl;
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::gpuFvMatrix<Foam::scalar>;
+template class Foam::deviceFvMatrix<Foam::scalar>;

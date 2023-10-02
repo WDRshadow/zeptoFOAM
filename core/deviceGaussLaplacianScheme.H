@@ -25,10 +25,10 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::fv::gpuGaussLaplacianScheme
+    Foam::fv::deviceGaussLaplacianScheme
 
 Group
-    grpgpuFvLaplacianSchemes
+    grpdeviceFvLaplacianSchemes
 
 Description
     Basic second-order laplacian using face-gradients and Gauss' theorem.
@@ -38,8 +38,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef gpuGaussLaplacianScheme_H
-#define gpuGaussLaplacianScheme_H
+#ifndef deviceGaussLaplacianScheme_H
+#define deviceGaussLaplacianScheme_H
 
 #include "deviceLaplacianScheme.H"
 
@@ -54,21 +54,21 @@ namespace fv
 {
 
 /*---------------------------------------------------------------------------*\
-                       Class gpuGaussLaplacianScheme Declaration
+                       Class deviceGaussLaplacianScheme Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type, class GType>
-class gpuGaussLaplacianScheme
+class deviceGaussLaplacianScheme
 :
-    public fv::gpuLaplacianScheme<Type, GType>
+    public fv::deviceLaplacianScheme<Type, GType>
 {
     // Private Member Functions
 
         //- No copy construct
-        gpuGaussLaplacianScheme(const gpuGaussLaplacianScheme&) = delete;
+        deviceGaussLaplacianScheme(const deviceGaussLaplacianScheme&) = delete;
 
         //- No copy assignment
-        void operator=(const gpuGaussLaplacianScheme&) = delete;
+        void operator=(const deviceGaussLaplacianScheme&) = delete;
 
 public:
 
@@ -79,31 +79,31 @@ public:
     // Constructors
 
         //- Construct null
-        gpuGaussLaplacianScheme(const fvMesh& mesh)
+        deviceGaussLaplacianScheme(const fvMesh& mesh)
         :
-            gpuLaplacianScheme<Type, GType>(mesh)
+            deviceLaplacianScheme<Type, GType>(mesh)
         {}
 
         //- Construct from Istream
-        gpuGaussLaplacianScheme(const fvMesh& mesh, Istream& is)
+        deviceGaussLaplacianScheme(const fvMesh& mesh, Istream& is)
         :
-            gpuLaplacianScheme<Type, GType>(mesh, is)
+            deviceLaplacianScheme<Type, GType>(mesh, is)
         {}
 
         //- Construct from mesh, interpolation and snGradScheme schemes
-        /*gpuGaussLaplacianScheme
+        /*deviceGaussLaplacianScheme
         (
             const fvMesh& mesh,
             const tmp<surfaceInterpolationScheme<GType>>& igs,
             const tmp<snGradScheme<Type>>& sngs
         )
         :
-            gpuLaplacianScheme<Type, GType>(mesh, igs, sngs)
+            deviceLaplacianScheme<Type, GType>(mesh, igs, sngs)
         {}*/
 
 
     //- Destructor
-    virtual ~gpuGaussLaplacianScheme() = default;
+    virtual ~deviceGaussLaplacianScheme() = default;
 
 
     // Member Functions
@@ -120,7 +120,7 @@ public:
             const GeometricField<Type, fvPatchField, volMesh>&
         );*/
 
-        tmp<gpuFvMatrix<Type>> fvmLaplacian
+        tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
             const GeometricField<GType, fvsPatchField, surfaceMesh>&,
             const GeometricField<Type, fvPatchField, volMesh>&
@@ -137,25 +137,25 @@ public:
 // Use macros to emulate partial-specialisation of the Laplacian functions
 // for scalar diffusivity gamma
 
-#define definegpuFvmLaplacianScalarGamma(Type)                                 \
-                                                                               \
-template<>                                                                     \
-tmp<gpuFvMatrix<Type>> gpuGaussLaplacianScheme<Type, scalar>::fvmLaplacian     \
-(                                                                              \
-    const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                 \
-    const GeometricField<Type, fvPatchField, volMesh>&                         \
+#define definedeviceFvmLaplacianScalarGamma(Type)                                \
+                                                                                 \
+template<>                                                                       \
+tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacian \
+(                                                                                \
+    const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                   \
+    const GeometricField<Type, fvPatchField, volMesh>&                           \
 );                                                                             
                                                                                
-// template<>                                                                     \
-// tmp<GeometricField<Type, fvPatchField, volMesh>>                               \
-// gpuGaussLaplacianScheme<Type, scalar>::fvcLaplacian                            \
-// (                                                                              \
+// template<>                                                                    \
+// tmp<GeometricField<Type, fvPatchField, volMesh>>                              \
+// deviceGaussLaplacianScheme<Type, scalar>::fvcLaplacian                        \
+// (                                                                             \
 //    const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                 \
 //    const GeometricField<Type, fvPatchField, volMesh>&                         \
 // );
 
 
-// definegpuFvmLaplacianScalarGamma(scalar);
+// definedeviceFvmLaplacianScalarGamma(scalar);
 // defineFvmLaplacianScalarGamma(vector);
 // defineFvmLaplacianScalarGamma(sphericalTensor);
 // defineFvmLaplacianScalarGamma(symmTensor);

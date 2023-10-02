@@ -25,7 +25,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::gpuField
+    Foam::deviceField
 
 Description
     Generic templated field type.
@@ -43,8 +43,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef gpuFoam_Field_H
-#define gpuFoam_Field_H
+#ifndef deviceFoam_Field_H
+#define deviceFoam_Field_H
 
 #include "tmp.H"
 #include "direction.H"
@@ -65,7 +65,7 @@ class FieldMapper;
 class dictionary;
 class entry;
 
-template<class Type> class gpuField;
+template<class Type> class deviceField;
 // template<class Type> class SubField;
 
 // template<class Type> Ostream& operator<<(Ostream&, const Field<Type>&);
@@ -73,14 +73,14 @@ template<class Type> class gpuField;
 
 
 /*---------------------------------------------------------------------------*\
-                           Class gpuField Declaration
+                           Class deviceField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class gpuField
+class deviceField
 :
     public FieldBase,
-    public gpuList<Type>
+    public deviceList<Type>
 {
 public:
 
@@ -101,7 +101,7 @@ public:
 
         //- Default construct
         //  For temporary fields that are initialised after construction
-        inline constexpr gpuField() noexcept;
+        inline constexpr deviceField() noexcept;
 
         //- Construct given size
         //  For temporary fields that are initialised after construction
@@ -111,7 +111,7 @@ public:
         // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline gpuField(const label len, const Foam::zero);
+        inline deviceField(const label len, const Foam::zero);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);

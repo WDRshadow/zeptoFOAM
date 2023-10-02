@@ -45,7 +45,7 @@ namespace fv
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
 template<class Type, class GType>
-tmp<gpuLaplacianScheme<Type, GType>> gpuLaplacianScheme<Type, GType>::New
+tmp<deviceLaplacianScheme<Type, GType>> deviceLaplacianScheme<Type, GType>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -53,7 +53,7 @@ tmp<gpuLaplacianScheme<Type, GType>> gpuLaplacianScheme<Type, GType>::New
 {
     if (fv::debug)
     {
-        InfoInFunction << "Constructing gpuLaplacianScheme<Type, GType>" << endl;
+        InfoInFunction << "Constructing deviceLaplacianScheme<Type, GType>" << endl;
     }
 
     if (schemeData.eof())
@@ -74,13 +74,13 @@ tmp<gpuLaplacianScheme<Type, GType>> gpuLaplacianScheme<Type, GType>::New
         FatalIOErrorInLookup
         (
             schemeData,
-            "gpuLaplacian",
+            "deviceLaplacian",
             schemeName,
             *IstreamConstructorTablePtr_
         ) << exit(FatalIOError);
     }
 
-    Info << "gpuLaplacianScheme::" << schemeName << " constructed" << nl;
+    Info << "deviceLaplacianScheme::" << schemeName << " constructed" << nl;
 
     return ctorPtr(mesh, schemeData);
 }
@@ -89,14 +89,14 @@ tmp<gpuLaplacianScheme<Type, GType>> gpuLaplacianScheme<Type, GType>::New
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type, class GType>
-tmp<gpuFvMatrix<Type>>
-gpuLaplacianScheme<Type, GType>::fvmLaplacian
+tmp<deviceFvMatrix<Type>>
+deviceLaplacianScheme<Type, GType>::fvmLaplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
-    Info << "gpuLaplacianScheme<Type, GType>::fvmLaplacian" << nl;
+    Info << "deviceLaplacianScheme<Type, GType>::fvmLaplacian" << nl;
 
     // missing interpolation scheme
     return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
@@ -125,7 +125,7 @@ laplacianScheme<Type, GType>::fvcLaplacian
 } // End namespace Foam
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::fv::gpuLaplacianScheme<Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceLaplacianScheme<Foam::scalar, Foam::scalar>;
 
 
 // ************************************************************************* //

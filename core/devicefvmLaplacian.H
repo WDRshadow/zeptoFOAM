@@ -24,7 +24,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 InNamespace
-    Foam::gpufvm
+    Foam::devicefvm
 
 Description
     Calculate the matrix for the laplacian of the field on device.
@@ -34,8 +34,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef gpufvmLaplacian_H
-#define gpufvmLaplacian_H
+#ifndef devicefvmLaplacian_H
+#define devicefvmLaplacian_H
 
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
@@ -49,13 +49,13 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                     Namespace gpufvm functions Declaration
+                     Namespace devicefvm functions Declaration
 \*---------------------------------------------------------------------------*/
 
-namespace gpufvm
+namespace devicefvm
 {
     template<class Type, class GType>
-    tmp<gpuFvMatrix<Type>>
+    tmp<deviceFvMatrix<Type>>
     laplacian
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
@@ -64,7 +64,7 @@ namespace gpufvm
     );
 	
     template<class Type, class GType>
-    tmp<gpuFvMatrix<Type>>
+    tmp<deviceFvMatrix<Type>>
     laplacian
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,

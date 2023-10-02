@@ -40,16 +40,16 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
 
-#define makegpuLaplacianGTypeScheme(Type, GType)                                     \
-    typedef gpuLaplacianScheme<Type, GType> gpuLaplacianScheme##Type##GType;         \
-    defineTemplateRunTimeSelectionTable(gpuLaplacianScheme##Type##GType, Istream);
+#define makedeviceLaplacianGTypeScheme(Type, GType)                                    \
+    typedef deviceLaplacianScheme<Type, GType> deviceLaplacianScheme##Type##GType;     \
+    defineTemplateRunTimeSelectionTable(deviceLaplacianScheme##Type##GType, Istream);
 
-#define makegpuLaplacianScheme(Type)                                                    \
-    makegpuLaplacianGTypeScheme(Type, scalar);                                          \
-    makegpuLaplacianGTypeScheme(Type, symmTensor);                                      \
-    makegpuLaplacianGTypeScheme(Type, tensor);
+#define makedeviceLaplacianScheme(Type)                                                \
+    makedeviceLaplacianGTypeScheme(Type, scalar);                                      \
+    makedeviceLaplacianGTypeScheme(Type, symmTensor);                                  \
+    makedeviceLaplacianGTypeScheme(Type, tensor);
 
-makegpuLaplacianScheme(scalar);
+makedeviceLaplacianScheme(scalar);
 // makeLaplacianScheme(vector);
 // makeLaplacianScheme(sphericalTensor);
 // makeLaplacianScheme(symmTensor);

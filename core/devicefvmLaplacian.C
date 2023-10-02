@@ -37,11 +37,11 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-namespace gpufvm
+namespace devicefvm
 {
 
 template<class Type, class GType>
-tmp<gpuFvMatrix<Type>>
+tmp<deviceFvMatrix<Type>>
 laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
@@ -49,7 +49,7 @@ laplacian
     const word& name
 )
 {
-    return fv::gpuLaplacianScheme<Type, GType>::New
+    return fv::deviceLaplacianScheme<Type, GType>::New
     (
         vf.mesh(),
         vf.mesh().laplacianScheme(name)
@@ -57,14 +57,14 @@ laplacian
 }
 
 template<class Type, class GType>
-tmp<gpuFvMatrix<Type>>
+tmp<deviceFvMatrix<Type>>
 laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
-    return gpufvm::laplacian
+    return devicefvm::laplacian
     (
         gamma,
         vf,
@@ -77,14 +77,14 @@ laplacian
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template Foam::tmp<Foam::gpuFvMatrix<Foam::scalar>> Foam::gpufvm::laplacian<Foam::scalar, Foam::scalar>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
     const word& name
 );
 
-template Foam::tmp<Foam::gpuFvMatrix<Foam::scalar>> Foam::gpufvm::laplacian<Foam::scalar, Foam::scalar>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf
