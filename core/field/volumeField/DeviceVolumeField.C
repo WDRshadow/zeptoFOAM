@@ -43,7 +43,7 @@ Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
     GeometricField<T, fvPatchField, volMesh>& volumeField //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(nullptr),
@@ -80,7 +80,7 @@ Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
     T* volumeField //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(nullptr),
@@ -117,7 +117,7 @@ Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
     DeviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
 ):
-    Foam::DeviceField<MemPool>::DeviceField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(nullptr),

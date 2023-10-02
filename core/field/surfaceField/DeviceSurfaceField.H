@@ -33,12 +33,12 @@ Description
     This object contains the geometric description only.
 
 SourceFiles
-    DeviceField.H
+    deviceGeometricField.H
     DeviceSurfaceField.H
     DeviceSurfaceField.C
 */
 
-#include "DeviceField.H"
+#include "deviceGeometricField.H"
 #include "DeviceVolumeField.H"
 #include "surfaceFields.H"
 
@@ -60,7 +60,7 @@ static word faceValues_n = "Face Values";
 
 template <class MemPool, typename T>
 class DeviceSurfaceField:
-    public DeviceField<MemPool>
+    public deviceGeometricField<MemPool>
 {
 
 protected:

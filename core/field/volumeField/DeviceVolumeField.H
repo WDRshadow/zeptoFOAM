@@ -39,7 +39,7 @@ SourceFiles
 #ifndef Device_Mirror_Volume_Field_H
 #define Device_Mirror_Volume_Field_H
 
-#include "DeviceField.H"
+#include "deviceGeometricField.H"
 #include "volFields.H"
 
 namespace Foam
@@ -58,7 +58,7 @@ static word bdryValues_n = "Boundary Values";
 
 template <class MemPool, typename T>
 class DeviceVolumeField:
-    public DeviceField<MemPool>
+    public deviceGeometricField<MemPool>
 {
 
 protected:

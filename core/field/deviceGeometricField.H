@@ -26,13 +26,13 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    DeviceField
+    deviceGeometricField
 
 Description
     Base class designed to abstract the concept of fields.
 
 SourceFiles
-    DeviceField.H
+    deviceGeometricField.H
 */
 
 #ifndef Device_Mirror_Field_H
@@ -43,11 +43,11 @@ SourceFiles
 namespace Foam
 {
 /*---------------------------------------------------------------------------*\
-                           Class DeviceField Declaration
+                           Class deviceGeometricField Declaration
 \*---------------------------------------------------------------------------*/
 
 template <class MemPool>
-class DeviceField
+class deviceGeometricField
 {
 protected:
 
@@ -69,7 +69,7 @@ public:
     //  MemPool& pool                   : reference to the memory pool
     //  DeviceMesh<MemPool>& mesh : reference to the mesh object
     //  mshBnd_t& mbp                   : reference to the mesh boundary patches
-    DeviceField( const word& fieldName, MemPool& pool, DeviceMesh<MemPool>& mesh ): // , mshBnd_t& mbp ):
+    deviceGeometricField( const word& fieldName, MemPool& pool, DeviceMesh<MemPool>& mesh ): // , mshBnd_t& mbp ):
         fieldName_(fieldName),
         pool_(pool),
         mesh_(mesh)  // ,
