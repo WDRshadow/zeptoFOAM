@@ -37,6 +37,12 @@ SourceFiles
 #ifndef devicefvmLaplacian_H
 #define devicefvmLaplacian_H
 
+#include "CPUMemoryPool.H"
+#ifdef HAVE_CUDA
+#include "CUDAMemoryPool.H"
+#endif
+#include "DeviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
 #include "deviceFvMatrix.H"
@@ -54,24 +60,27 @@ namespace Foam
 
 namespace devicefvm
 {
-    template<class Type, class GType>
+    template<class Type, class GType, class MemPool>
     tmp<deviceFvMatrix<Type>>
     laplacian
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
         const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const word& name
+        const DeviceVolumeField<MemPool, GType>& gamma2,
+        const DeviceVolumeField<MemPool, Type>& vf2,
+	const word& name
     );
 	
-    template<class Type, class GType>
+    template<class Type, class GType, class MemPool>
     tmp<deviceFvMatrix<Type>>
     laplacian
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
-        const GeometricField<Type, fvPatchField, volMesh>& vf
+        const GeometricField<Type, fvPatchField, volMesh>& vf,
+        const DeviceVolumeField<MemPool, GType>& gamma2,
+        const DeviceVolumeField<MemPool, Type>& vf2
     );
 }
-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

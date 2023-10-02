@@ -25,6 +25,11 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "CPUMemoryPool.H"
+#ifdef HAVE_CUDA
+#include "CUDAMemoryPool.H"
+#endif
+#include "DeviceVolumeField.H"
 #include "volFields.H"
 #include "surfaceFields.H"
 #include "deviceFvMatrix.H"
@@ -40,12 +45,14 @@ namespace Foam
 namespace devicefvm
 {
 
-template<class Type, class GType>
+template<class Type, class GType, class MemPool>
 tmp<deviceFvMatrix<Type>>
 laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf,
+    const DeviceVolumeField<MemPool, GType>& gamma2,
+    const DeviceVolumeField<MemPool, Type>& vf2,
     const word& name
 )
 {
@@ -56,18 +63,22 @@ laplacian
     ).ref().fvmLaplacian(gamma, vf);
 }
 
-template<class Type, class GType>
+template<class Type, class GType, class MemPool>
 tmp<deviceFvMatrix<Type>>
 laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
-    const GeometricField<Type, fvPatchField, volMesh>& vf
+    const GeometricField<Type, fvPatchField, volMesh>& vf,
+    const DeviceVolumeField<MemPool, GType>& gamma2,
+    const DeviceVolumeField<MemPool, Type>& vf2
 )
 {
     return devicefvm::laplacian
     (
         gamma,
         vf,
+	gamma2,
+	vf2,
         "laplacian(" + gamma.name() + ',' + vf.name() + ')'
     );
 }
@@ -77,16 +88,20 @@ laplacian
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::CPUMemoryPool>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
+    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2,
     const word& name
 );
 
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::CPUMemoryPool>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
-    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
+    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2
 );
 
