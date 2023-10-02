@@ -2,13 +2,13 @@ core/boundaryField/deviceBoundaryField.C
 core/boundaryField/deviceBoundaryFieldPatch.C
 core/boundaryMesh/deviceBoundaryMesh.C
 core/boundaryMesh/deviceBoundaryMeshPatch.C
+core/containers/Fields/deviceField.C
+core/containers/Lists/deviceList.C
 core/field/surfaceField/deviceSurfaceField.C
 core/field/volumeField/deviceVolumeField.C
 core/memoryPool/CPUMemoryPool.C
 core/memoryPool/CUDAMemoryPool.C
 core/mesh/deviceMesh.C
-core/deviceList.C
-core/deviceField.C
 core/deviceFvMatrix.C
 core/devicefvmLaplacian.C
 core/deviceGaussLaplacianScheme.C
