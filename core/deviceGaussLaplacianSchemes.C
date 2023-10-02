@@ -55,29 +55,29 @@ Foam::fv::deviceGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian   \
                                                                                \
     return tfvm;                                                               \
 }
-                                                                            
-                                                                               
+
+
 // template<>                                                                     \
 // Foam::tmp<Foam::GeometricField<Foam::Type, Foam::fvPatchField, Foam::volMesh>> \
 // Foam::fv::gaussLaplacianScheme<Foam::Type, Foam::scalar>::fvcLaplacian         \
 // (                                                                              \
-//    const GeometricField<scalar, fvsPatchField, surfaceMesh>& gamma,           \
-//    const GeometricField<Type, fvPatchField, volMesh>& vf                      \
+//    const GeometricField<scalar, fvsPatchField, surfaceMesh>& gamma,            \
+//    const GeometricField<Type, fvPatchField, volMesh>& vf                       \
 // )                                                                              \
 // {                                                                              \
-//    const fvMesh& mesh = this->mesh();                                         \
-//                                                                               \
-//    tmp<GeometricField<Type, fvPatchField, volMesh>> tLaplacian                \
-//    (                                                                          \
-//        fvc::div(gamma*this->tsnGradScheme_().snGrad(vf)*mesh.magSf())         \
-//    );                                                                         \
-//                                                                               \
-//    tLaplacian.ref().rename                                                    \
-//    (                                                                          \
-//        "laplacian(" + gamma.name() + ',' + vf.name() + ')'                    \
-//    );                                                                         \
-//                                                                               \
-//    return tLaplacian;                                                         \
+//    const fvMesh& mesh = this->mesh();                                          \
+//                                                                                \
+//    tmp<GeometricField<Type, fvPatchField, volMesh>> tLaplacian                 \
+//    (                                                                           \
+//        fvc::div(gamma*this->tsnGradScheme_().snGrad(vf)*mesh.magSf())          \
+//    );                                                                          \
+//                                                                                \
+//    tLaplacian.ref().rename                                                     \
+//    (                                                                           \
+//        "laplacian(" + gamma.name() + ',' + vf.name() + ')'                     \
+//    );                                                                          \
+//                                                                                \
+//    return tLaplacian;                                                          \
 // }
 
 

@@ -213,7 +213,7 @@ int main(int argc, char *argv[])
         (
           //   fvm::ddt(T) -
             devicefvm::laplacian(nu, p)
-	  // == 
+	  // ==
 	  //   fvOptions(T)
         );
 

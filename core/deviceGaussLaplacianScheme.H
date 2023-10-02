@@ -144,8 +144,8 @@ tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacian
 (                                                                                \
     const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                   \
     const GeometricField<Type, fvPatchField, volMesh>&                           \
-);                                                                             
-                                                                               
+);
+
 // template<>                                                                    \
 // tmp<GeometricField<Type, fvPatchField, volMesh>>                              \
 // deviceGaussLaplacianScheme<Type, scalar>::fvcLaplacian                        \

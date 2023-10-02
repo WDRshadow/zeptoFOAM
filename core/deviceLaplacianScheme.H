@@ -163,7 +163,7 @@ public:
         (
             const GeometricField<GType, fvPatchField, volMesh>& gamma,
             const GeometricField<Type, fvPatchField, volMesh>& vf
-        ); 
+        );
 };
 
 
