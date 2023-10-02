@@ -76,8 +76,11 @@ public:
     //- Default constructor
         deviceList();
 
-    //- Construct with given size initializing all elements to zero (device only)
-        deviceList(const label len, const Foam::zero);
+    //- Construct with given size initializing from array
+        deviceList(const label len, T* srcData = nullptr);
+
+    //- Construct with given size initializing all elements to constant value
+        deviceList(const label len, T value);
 
     //- Destructor
         ~deviceList();
@@ -99,7 +102,13 @@ public:
 
         inline T* devicedata()
         {
-            return v_; 
+            return v_;
+        }
+
+        // Returns the list name
+        inline const word& listName() const
+        {
+            return listName_;
         }
 
      // STL type definitions
@@ -112,14 +121,21 @@ public:
         //- Return an iterator to begin traversing the UList
         inline iterator begin() noexcept;
 
-private:
-    // Private Data
+protected:
+    // Protected Data
 
-        //- Number of elements in List (on both CPU and GPU)
-        label size_;
+    //-List name used to reference it in the memory pool
+    word listName_;
+
+    //- Number of elements in List (on both CPU and GPU)
+    label size_;
 
 	//- Non-const vector of values of type T on GPU only
 	T* __restrict__ v_;
+
+    //-Pointer to data source
+    T* srcData_;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

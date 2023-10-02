@@ -3,6 +3,8 @@ core/boundaryField/deviceBoundaryFieldPatch.C
 core/boundaryMesh/deviceBoundaryMesh.C
 core/boundaryMesh/deviceBoundaryMeshPatch.C
 core/containers/Fields/deviceField.C
+core/containers/Lists/CPUList.C
+core/containers/Lists/CUDAList.C
 core/containers/Lists/deviceList.C
 core/field/surfaceField/deviceSurfaceField.C
 core/field/volumeField/deviceVolumeField.C

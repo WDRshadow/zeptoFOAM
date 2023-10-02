@@ -51,15 +51,19 @@ void Foam::deviceList<T>::clear()
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
+//- Default constructor
 template<class T>
 Foam::deviceList<T>::deviceList()
 {
+    listName_ = "";
     size_ = 0;
     v_ = nullptr;
+    srcData_ = nullptr;
 }
 
+//- Construct with given size initializing from array
 template<class T>
-Foam::deviceList<T>::deviceList(const label len, const Foam::zero)
+Foam::deviceList<T>::deviceList(const label len, T* srcData)
 {
     if (len < 0)
     {
@@ -69,19 +73,48 @@ Foam::deviceList<T>::deviceList(const label len, const Foam::zero)
     }
 
     size_ = len;
+    srcData_ = srcData;
 
-    Info << "Allocating on device only" << nl;
-    #pragma acc enter data copyin(this)
-    #pragma acc enter data create(this->v_[0:this->size_])
+//     Info << "Allocating on device only" << nl;
+//     #pragma acc enter data copyin(this)
+//     #pragma acc enter data create(this->v_[0:this->size_])
 
-#ifdef HAVE_CUDA
-    List_ACCESS(T, (*this), vp);
-    #pragma acc parallel loop present(vp)
-    for (label i=0; i < this->size_; ++i)
+// #ifdef HAVE_CUDA
+//     List_ACCESS(T, (*this), vp);
+//     #pragma acc parallel loop present(vp)
+//     for (label i=0; i < this->size_; ++i)
+//     {
+//         vp[i] = Foam::Zero;
+//     }
+// #endif
+}
+
+//- Construct with given size initializing all elements to constant value
+template<class T>
+Foam::deviceList<T>::deviceList(const label len, T value)
+{
+    if (len < 0)
     {
-        vp[i] = Zero;
+        FatalErrorInFunction
+            << "bad size " << len
+            << abort(FatalError);
     }
-#endif
+
+    size_ = len;
+    srcData_ = nullptr;
+
+//     Info << "Allocating on device only" << nl;
+//     #pragma acc enter data copyin(this)
+//     #pragma acc enter data create(this->v_[0:this->size_])
+
+// #ifdef HAVE_CUDA
+//     List_ACCESS(T, (*this), vp);
+//     #pragma acc parallel loop present(vp)
+//     for (label i=0; i < this->size_; ++i)
+//     {
+//         vp[i] = value;
+//     }
+// #endif
 }
 
 template<class T>
