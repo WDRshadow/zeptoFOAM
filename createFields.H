@@ -42,21 +42,19 @@ volScalarField nu
     dimensionedScalar(dimViscosity, Zero)
 );
 
-if (!nu.headerOk())
-{
-    IOdictionary transportProperties
+IOdictionary transportProperties
+(
+    IOobject
     (
-        IOobject
-        (
-            "transportProperties",
-            runTime.constant(),
-            mesh,
-            IOobject::MUST_READ_IF_MODIFIED,
-            IOobject::NO_WRITE
-        )
-    );
-    nu = dimensionedScalar("nu", dimViscosity, transportProperties);
-}
+        "transportProperties",
+        runTime.constant(),
+        mesh,
+        IOobject::MUST_READ_IF_MODIFIED,
+        IOobject::NO_WRITE
+    )
+);
+nu = dimensionedScalar("nu", dimViscosity, transportProperties);
+scalar viscosity(readScalar(transportProperties.lookup("nu")));
 
 #include "createPhi.H"
 

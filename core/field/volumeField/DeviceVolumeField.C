@@ -143,6 +143,42 @@ Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
 
 };
 
+// constructor (initialized with a constant value)
+template <class MemPool, typename T>
+Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
+(
+    const word& fieldName,
+    MemPool& pool,
+    DeviceMesh<MemPool>& mesh,
+    T& value
+):
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ),
+    srcCellData_(nullptr),
+    // srcBdryData_(nullptr),
+    cellValues_(nullptr),
+    bdryValues_(nullptr),
+    nComp_(0),
+    cellValuesSize_(0),
+    bdryValuesSize_(0),
+    cellValuesName_(""),
+    bdryValuesName_("")
+{
+    // Compute the needed dimensions
+    this->cellValuesSize_ = (label) this->mesh_.nCells();
+    this->bdryValuesSize_ = (label) this->mesh_.nBoundaryFaces();
+    this->nComp_ = sizeof(T) / sizeof(scalar);
+
+    // Assign field names
+    this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
+    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
+
+    // Push cellValues to memory pool:
+    this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, nullptr);
+    this->pool_.template memSet<T>(this->cellValuesName_, value);
+    Info << this->cellValues_[15] << " " << this->cellValues_[21] << nl;
+    // this->bdryValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
+};
+
 // Destructor of the class (clear memory)
 template <class MemPool, typename T>
 Foam::DeviceVolumeField<MemPool, T>::~DeviceVolumeField()

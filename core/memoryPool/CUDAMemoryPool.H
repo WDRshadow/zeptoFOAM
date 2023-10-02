@@ -95,6 +95,9 @@ public:
     template<typename T>
     void copyOut(word name, T* ptr, uint64 nElements = 0, uint64 offset = 0);
 
+    // Set the memory to a value for each byte of specified memory
+    template<typename T>
+    void memSet(word name, T& value);
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

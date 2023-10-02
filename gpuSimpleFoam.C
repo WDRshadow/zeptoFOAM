@@ -149,7 +149,7 @@ int main(int argc, char *argv[])
     Info << "Copying Velocity field..." << nl << nl;
     DeviceVolumeField<DeviceMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    DeviceVolumeField<DeviceMemoryPool, scalar> GPU_nu( "nu", pool_GPU, GPUMesh );
+    DeviceVolumeField<DeviceMemoryPool, scalar> GPU_nu( "nu", pool_GPU, GPUMesh, viscosity);
     Info << "Copying phi field..." << nl << nl;
     DeviceSurfaceField<DeviceMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
 
