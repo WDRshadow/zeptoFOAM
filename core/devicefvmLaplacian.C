@@ -105,3 +105,21 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacia
     const deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>& vf2
 );
 
+#ifdef have_cuda
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cudaMemoryPool>
+(
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+    const deviceVolumeField<Foam::cudaMemoryPool, Foam::scalar>& gamma2,
+    const deviceVolumeField<Foam::cudaMemoryPool, Foam::scalar>& vf2,
+    const word& name
+);
+
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cudaMemoryPool>
+(
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+    const deviceVolumeField<Foam::cudaMemoryPool, Foam::scalar>& gamma2,
+    const deviceVolumeField<Foam::cudaMemoryPool, Foam::scalar>& vf2
+);
+#endif
