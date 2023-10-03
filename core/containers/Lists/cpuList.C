@@ -43,7 +43,49 @@ void Foam::cpuList<T>::clear()
     this->srcData_ = nullptr;
     this->v_ = nullptr;
     this->size_ = 0;
+    return;
 }
+
+// Copies data in pool from previously set srcData_
+template<class T>
+void Foam::cpuList<T>::copyIn(uint64 nElements, uint64 offset)
+{
+    this->pool_.copyIn<T>(this->listName_, this->srcData_, nElements, offset);
+    return;
+}
+
+// Copies data in pool from srcData
+template<class T>
+void Foam::cpuList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
+{
+    this->pool_.copyIn<T>(this->listName_, srcData, nElements, offset);
+    return;
+}
+
+// Copies data from pool into previously set srcData_
+template<class T>
+void Foam::cpuList<T>::copyOut(uint64 nElements, uint64 offset)
+{
+    this->pool_.copyOut<T>(this->listName_, this->srcData_, nElements, offset);
+    return;
+}
+
+// Copies data from pool into tgtData
+template<class T>
+void Foam::cpuList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
+{
+    this->pool_.copyOut<T>(this->listName_, tgtData, nElements, offset);
+    return;
+}
+
+// Set the memory to a value for each byte of specified memory
+template<class T>
+void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
+{
+    this->pool_.memSet<T>(this->listName_, value, nElements, offset);
+    return;
+}
+
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 

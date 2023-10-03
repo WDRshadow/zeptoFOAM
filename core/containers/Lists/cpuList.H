@@ -84,6 +84,21 @@ public:
         //- Clear the list, i.e. set size to zero
         void clear();
 
+        // Copies data in pool from previously set srcData_
+        void copyIn(uint64 nElements = 0, uint64 offset = 0);
+
+        // Copies data in pool from srcData
+        void copyIn(T* srcData, uint64 nElements = 0, uint64 offset = 0);
+
+        // Copies data from pool into previously set srcData_
+        void copyOut(uint64 nElements = 0, uint64 offset = 0);
+
+        // Copies data from pool into tgtData
+        void copyOut(T* tgtData, uint64 nElements = 0, uint64 offset = 0);
+
+        // Set the memory to a value for each byte of specified memory
+        void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);
+
     //     inline const label& deviceSize() const
     //     {
     //         return size_;
