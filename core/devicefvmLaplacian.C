@@ -29,7 +29,7 @@ License
 #ifdef HAVE_CUDA
 #include "CUDAMemoryPool.H"
 #endif
-#include "DeviceVolumeField.H"
+#include "deviceVolumeField.H"
 #include "volFields.H"
 #include "surfaceFields.H"
 #include "deviceFvMatrix.H"
@@ -51,8 +51,8 @@ laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf,
-    const DeviceVolumeField<MemPool, GType>& gamma2,
-    const DeviceVolumeField<MemPool, Type>& vf2,
+    const deviceVolumeField<MemPool, GType>& gamma2,
+    const deviceVolumeField<MemPool, Type>& vf2,
     const word& name
 )
 {
@@ -69,8 +69,8 @@ laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf,
-    const DeviceVolumeField<MemPool, GType>& gamma2,
-    const DeviceVolumeField<MemPool, Type>& vf2
+    const deviceVolumeField<MemPool, GType>& gamma2,
+    const deviceVolumeField<MemPool, Type>& vf2
 )
 {
     return devicefvm::laplacian
@@ -92,8 +92,8 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacia
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
-    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
-    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2,
+    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
+    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2,
     const word& name
 );
 
@@ -101,7 +101,7 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacia
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
-    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
-    const DeviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2
+    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
+    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2
 );
 

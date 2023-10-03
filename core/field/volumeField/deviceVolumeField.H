@@ -116,11 +116,11 @@ public:
     );
 
     // Default constructor (initialized with a constant value)
-    DeviceVolumeField
+    deviceVolumeField
     (
         const word& fieldName,
         MemPool& pool,
-        DeviceMesh<MemPool>& mesh,
+        deviceMesh<MemPool>& mesh,
         T& value
     );
 

@@ -41,7 +41,7 @@ SourceFiles
 #ifdef HAVE_CUDA
 #include "CUDAMemoryPool.H"
 #endif
-#include "DeviceVolumeField.H"
+#include "deviceVolumeField.H"
 #include "deviceGeometricField.H"
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
@@ -66,8 +66,8 @@ namespace devicefvm
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
         const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const DeviceVolumeField<MemPool, GType>& gamma2,
-        const DeviceVolumeField<MemPool, Type>& vf2,
+        const deviceVolumeField<MemPool, GType>& gamma2,
+        const deviceVolumeField<MemPool, Type>& vf2,
 	const word& name
     );
 	
@@ -77,8 +77,8 @@ namespace devicefvm
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
         const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const DeviceVolumeField<MemPool, GType>& gamma2,
-        const DeviceVolumeField<MemPool, Type>& vf2
+        const deviceVolumeField<MemPool, GType>& gamma2,
+        const deviceVolumeField<MemPool, Type>& vf2
     );
 }
 

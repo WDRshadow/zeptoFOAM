@@ -145,11 +145,11 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 
 // constructor (initialized with a constant value)
 template <class MemPool, typename T>
-Foam::DeviceVolumeField<MemPool, T>::DeviceVolumeField
+Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 (
     const word& fieldName,
     MemPool& pool,
-    DeviceMesh<MemPool>& mesh,
+    deviceMesh<MemPool>& mesh,
     T& value
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ),
