@@ -94,7 +94,7 @@ public:
 
     // Set the memory to a value for each byte of specified memory
     template<typename T>
-    void memSet(word name, T& value);
+    void memSet(word name, T& value, uint64 nElements = 0, uint64 offset = 0);
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

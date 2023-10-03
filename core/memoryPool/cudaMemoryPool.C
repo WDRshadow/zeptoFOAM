@@ -203,16 +203,16 @@ void Foam::cudaMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 o
 
 // Set the memory to a value for each byte of specified memory
 template<typename T>
-void Foam::cudaMemoryPool::memSet(word name, T& value)
+void Foam::cudaMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 offset)
 {
     T* tmp = Foam::cudaMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
+        tmp += offset;
         std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
-        int size = mapElement->second.size / sizeof(T);
-
+        int size = mapElement->second.size / sizeof(T) - offset;
+        if (nElements != 0 && nElements <= size) size = nElements;
         memCopy_wrapper(size, (int) sizeof(T), (char*) tmp, (const char*) &value);
-
     }
     return;
 }
@@ -262,9 +262,9 @@ template void Foam::cudaMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr
 template void Foam::cudaMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Set the memory to a value for each byte of specified memory
-template void Foam::cudaMemoryPool::memSet(word name, label& value);
-template void Foam::cudaMemoryPool::memSet(word name, scalar& value);
-template void Foam::cudaMemoryPool::memSet(word name, vector& value);
+template void Foam::cudaMemoryPool::memSet(word name, label&  value, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::memSet(word name, scalar& value, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::memSet(word name, vector& value, uint64 nElements, uint64 offset);
 
 
 // ************************************************************************* //
