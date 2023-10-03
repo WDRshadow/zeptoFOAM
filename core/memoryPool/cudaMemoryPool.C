@@ -34,6 +34,7 @@ License
 #include "cudaMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
+#include "test.cuh"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -204,7 +205,16 @@ void Foam::cudaMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 o
 template<typename T>
 void Foam::cudaMemoryPool::memSet(word name, T& value)
 {
-   return;
+    T* tmp = Foam::cudaMemoryPool::ptr<T>(name);
+    if (tmp != nullptr)
+    {
+        std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
+        int size = mapElement->second.size / sizeof(T);
+
+        memCopy_wrapper(size, (int) sizeof(T), (char*) tmp, (const char*) &value);
+
+    }
+    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
