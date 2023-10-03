@@ -175,7 +175,9 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
     // Push cellValues to memory pool:
     this->cellValues_ = this->pool_.template push<T>(this->cellValuesName_, this->cellValuesSize_, nullptr);
     this->pool_.template memSet<T>(this->cellValuesName_, value);
+#ifndef have_cuda
     Info << this->cellValues_[15] << " " << this->cellValues_[21] << nl;
+#endif
     // this->bdryValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
 };
 
