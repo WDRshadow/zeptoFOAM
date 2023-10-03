@@ -2,6 +2,8 @@ core/boundaryField/deviceBoundaryField.C
 core/boundaryField/deviceBoundaryFieldPatch.C
 core/boundaryMesh/deviceBoundaryMesh.C
 core/boundaryMesh/deviceBoundaryMeshPatch.C
+core/containers/Fields/CPUField.C
+core/containers/Fields/CUDAField.C
 core/containers/Fields/deviceField.C
 core/containers/Lists/CPUList.C
 core/containers/Lists/CUDAList.C

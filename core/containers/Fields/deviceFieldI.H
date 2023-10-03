@@ -43,6 +43,17 @@ inline Foam::deviceField<Type>::deviceField(const label len, const Foam::zero)
     deviceList<Type>(len, Zero)
 {}
 
+template<class Type>
+inline Foam::deviceField<Type>::deviceField(const label len, Type value)
+:
+    deviceList<Type>(len, value)
+{}
+
+template<class Type>
+inline Foam::deviceField<Type>::deviceField(const label len, Type* srcData)
+:
+    deviceList<Type>(len, srcData)
+{}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 

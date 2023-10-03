@@ -1,0 +1,325 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2015-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 CINECA
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    Foam::CPUField
+
+Description
+    Generic templated field type.
+
+SourceFiles
+    FieldFunctions.H
+    FieldFunctionsM.H
+    FieldMapper.H
+    FieldI.H
+    FieldM.H
+    Field.C
+    FieldBase.C
+    FieldFunctions.C
+    FieldFunctionsM.C
+
+\*---------------------------------------------------------------------------*/
+
+#ifndef CPUFoam_Field_H
+#define CPUFoam_Field_H
+
+#include "tmp.H"
+#include "direction.H"
+#include "labelList.H"
+#include "keyType.H"
+#include "scalarList.H"
+#include "VectorSpace.H"
+#include "Field.H"
+#include "CPUList.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+// Forward Declarations
+class FieldMapper;
+class dictionary;
+class entry;
+
+template<class Type> class CPUField;
+// template<class Type> class SubField;
+
+// template<class Type> Ostream& operator<<(Ostream&, const Field<Type>&);
+// template<class Type> Ostream& operator<<(Ostream&, const tmp<Field<Type>>&);
+
+
+/*---------------------------------------------------------------------------*\
+                           Class CPUField Declaration
+\*---------------------------------------------------------------------------*/
+
+template<class Type>
+class CPUField
+:
+    public FieldBase,
+    public CPUList<Type>
+{
+public:
+
+    //- Component type
+    typedef typename pTraits<Type>::cmptType cmptType;
+
+    //- Declare type of subField
+    // typedef SubField<Type> subField;
+
+
+    // Static Member Functions
+
+        //- Return nullObject reference Field
+        // inline static const Field<Type>& null();
+
+
+    // Constructors
+
+        //- Default construct
+        //  For temporary fields that are initialised after construction
+        inline constexpr CPUField() noexcept;
+
+        //- Construct given size
+        //  For temporary fields that are initialised after construction
+        // inline explicit Field(const label len);
+
+        //- Construct given size and initial value
+        // inline Field(const label len, const Type& val);
+
+        //- Construct given size and initial values of zero
+        inline CPUField(const label len, const Foam::zero);
+    
+        //- Construct given size and given initial value
+        inline CPUField(const label len, Type value);
+
+        //- Construct given size and initial values from array
+        inline CPUField(const label len, Type* srcData);
+
+        //- Construct with length=1, copying the value as the only content
+        // inline Field(const Foam::one, const Type& val);
+
+        //- Construct with length=1, moving the value as the only content
+        // inline Field(const Foam::one, Type&& val);
+
+        //- Construct with length=1, initializing content to zero
+        // inline Field(const Foam::one, const Foam::zero);
+
+        //- Copy construct
+        // inline Field(const Field<Type>& fld);
+
+        //- Copy construct from UList\<Type\>
+        // inline explicit Field(const UList<Type>& list);
+
+        //- Copy construct from IndirectList
+        // template<class Addr>
+        // inline explicit Field(const IndirectListBase<Type, Addr>& list);
+
+        //- Move construct from Field
+        // inline Field(Field<Type>&& fld);
+
+        //- Move construct from List
+        // inline Field(List<Type>&& list);
+
+        //- Move construct from DynamicList
+        // template<int SizeMin>
+        // inline Field(DynamicList<Type, SizeMin>&& list);
+
+        //- Copy construct or re-use as specified.
+        // inline Field(Field<Type>& fld, bool reuse);
+
+        //- Copy or move construct from tmp
+        // inline Field(const tmp<Field<Type>>& tfld);
+
+        //- Construct from Istream
+        // inline Field(Istream& is);
+
+        //- Construct from a dictionary (primitive) entry
+        // Field(const entry& e, const label len);
+
+        //- Construct from lookup of a dictionary (primitive) entry.
+        //  Uses REGEX lookup for legacy compatibility.
+        // Field
+        // (
+        //    const word& keyword,
+        //    const dictionary& dict,
+        //    const label len,
+        //    enum keyType::option matchOpt = keyType::REGEX
+        // );
+
+        //- Clone
+        // inline tmp<Field<Type>> clone() const;
+
+        //- Return a pointer to a new Field created on freestore
+        // static autoPtr<Field<Type>> New(Istream& is)
+        // {
+        //    return autoPtr<Field<Type>>(new Field<Type>(is));
+        // }
+
+        //- Return a pointer to a new calculatedFvPatchFieldField created on
+        //- freestore without setting patchField values
+        // template<class Type2>
+        // static tmp<Field<Type>> NewCalculatedType(const Field<Type2>& f)
+        // {
+        //    return tmp<Field<Type>>::New(f.size());
+        // }
+
+
+    // Member Functions
+
+        //- Assign from a dictionary (primitive) entry
+        // void assign(const entry& e, const label len);
+
+        //- Assign from lookup of a dictionary (primitive) entry
+        //  Uses REGEX lookup for legacy compatibility.
+        // void assign
+        // (
+        //    const word& keyword,
+        //    const dictionary& dict,
+        //    const label len,
+        //    enum keyType::option matchOpt = keyType::REGEX
+        // );
+
+        //- Inplace negate this field (negative).
+        //  Inverts the state for a bool field.
+        // void negate();
+
+        //- Inplace normalise this field.
+        //- Generally a no-op except for vector fields.
+        //  Vector fields are normalised by their magnitude.
+        //  Small vectors (mag less than ROOTVSMALL) are set to zero.
+        // void normalise();
+
+        //- Return a component field of the field
+        // tmp<Field<cmptType>> component(const direction) const;
+
+        //- Replace a component field of the field
+        // void replace(const direction, const UList<cmptType>&);
+
+        //- Replace a component field of the field
+        // void replace(const direction, const tmp<Field<cmptType>>&);
+
+        //- Replace a component field of the field
+        // void replace(const direction, const cmptType&);
+
+        // template<class VSForm>
+        // VSForm block(const label start) const;
+
+        //- Return the field transpose (only defined for second rank tensors)
+        // tmp<Field<Type>> T() const;
+
+        //- Write the field as a dictionary entry
+        // void writeEntry(const word& keyword, Ostream& os) const;
+
+
+    // Other Access
+
+        //- Return SubField slice (non-const access) - no range checking
+        // SubField<Type> slice(const label pos, label len = -1);
+
+        //- Return SubField slice (const access) - no range checking
+        // const SubField<Type> slice(const label pos, label len = -1) const;
+
+        //- Return SubField slice (non-const access) - with range checking
+        // SubField<Type> slice(const labelRange& range);
+
+        //- Return SubField slice (const access) - with range checking
+        // const SubField<Type> slice(const labelRange& range) const;
+
+
+    // Member Operators
+
+        //- Copy assignment
+        // void operator=(const Field<Type>&);
+        // void operator=(const tmp<Field<Type>>&);
+
+        // inline void operator=(const UList<Type>& rhs);
+        // inline void operator=(const SubField<Type>& rhs);
+
+        //- Copy assign from IndirectList
+        // template<class Addr>
+        // inline void operator=(const IndirectListBase<Type, Addr>& rhs);
+
+        //- Move assignment
+        // inline void operator=(Field<Type>&& rhs);
+        // inline void operator=(List<Type>&& rhs);
+
+        // template<int SizeMin>
+        // inline void operator=(DynamicList<Type, SizeMin>&& rhs);
+
+
+        //- Value assignment
+        // inline void operator=(const Type& val);
+        // inline void operator=(const Foam::zero);
+
+        // template<class Form, class Cmpt, direction nCmpt>
+        // void operator=(const VectorSpace<Form,Cmpt,nCmpt>&);
+
+        // void operator+=(const UList<Type>&);
+        // void operator+=(const tmp<Field<Type>>&);
+
+        // void operator-=(const UList<Type>&);
+        // void operator-=(const tmp<Field<Type>>&);
+
+        // void operator*=(const UList<scalar>&);
+        // void operator*=(const tmp<Field<scalar>>&);
+
+        // void operator/=(const UList<scalar>&);
+        // void operator/=(const tmp<Field<scalar>>&);
+
+        // void operator+=(const Type&);
+        // void operator-=(const Type&);
+
+        // void operator*=(const scalar&);
+        // void operator/=(const scalar&);
+
+
+    // IOstream operators
+
+        // friend Ostream& operator<< <Type>
+        // (Ostream&, const Field<Type>&);
+
+        // friend Ostream& operator<< <Type>
+        // (Ostream&, const tmp<Field<Type>>&);
+};
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "CPUFieldI.H"
+// #include "FieldFunctions.H"
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
+
+// ************************************************************************* //

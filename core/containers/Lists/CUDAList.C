@@ -79,7 +79,7 @@ Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T* srcData):
 //- Construct with given size initializing all elements to constant value
 template<class T>
 Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T value):
-    Foam::deviceList<T>::deviceList(len, srcData),
+    Foam::deviceList<T>::deviceList(len),
     pool_(pool)
 {
     if (len < 0)

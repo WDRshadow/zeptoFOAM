@@ -114,6 +114,12 @@ public:
         //- Construct given size and initial values of zero
         inline deviceField(const label len, const Foam::zero);
 
+        //- Construct given size and given initial value
+        inline deviceField(const label len, Type value);
+
+        //- Construct given size and initial values from array
+        inline deviceField(const label len, Type* srcData);
+
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);
 
