@@ -28,8 +28,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceSurfaceField.H"
-#include "CPUMemoryPool.H"
-#include "CUDAMemoryPool.H"
+#include "cpuMemoryPool.H"
+#include "cudaMemoryPool.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -198,7 +198,7 @@ void Foam::deviceSurfaceField<MemPool, T>::reset()
     const label& nFaces     = this->mesh_.nFaces();
                 T* faceValues = this->faceValues();
     // Computation
-    m_kernels[CPU_KERNELS]->SrfFldInternalFaceSetToZero
+    m_kernels[cpu_KERNELS]->SrfFldInternalFaceSetToZero
     (
     face_lo,    // Start index for the cell values
     face_hi,    // End index for the cell values
@@ -206,7 +206,7 @@ void Foam::deviceSurfaceField<MemPool, T>::reset()
     nFaces, // Cell stride used to save the cell data
     faceValues  // Cell values of the field
     );
-    m_kernels[CPU_KERNELS]->SrfFldBoundaryFaceSetToZero
+    m_kernels[cpu_KERNELS]->SrfFldBoundaryFaceSetToZero
     (
     face_lo,    // Start index for the cell values
     face_hi,    // End index for the cell values
@@ -244,7 +244,7 @@ void Foam::deviceSurfaceField<MemPool, T>::flux( deviceVolumeField<MemPool, T>& 
                 T* fluxFld        = this->faceValues();
     // Interpolate a field that is defined on the cell to the faces using
     // Interpolation coefficients stored in the mesh object
-    m_kernels[CPU_KERNELS]->SrfFldInterpolateCellValuesOnInternalFaces
+    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnInternalFaces
     (
     face_lo,        // Start index for the faces loop
     face_hi,        // End index for the faces loop
@@ -260,7 +260,7 @@ void Foam::deviceSurfaceField<MemPool, T>::flux( deviceVolumeField<MemPool, T>& 
     fluxFld         // Vector of the interpolated values on the faces
     );
     // Interpolate flux on boundary faces
-    m_kernels[CPU_KERNELS]->SrfFldInterpolateCellValuesOnBdryFaces
+    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnBdryFaces
     (
     bdry_lo,        // Start index for the faces loop
     bdry_hi,        // End index for the faces loop
@@ -305,7 +305,7 @@ void Foam::deviceSurfaceField<MemPool, T>::dFlux
     const T*     bdryValues02   = fld02.bdryValues();
             T*     fluxFld        = this->faceValues();
     // Interpolate a field that is defined on the cell to the faces using interpolation coefficients stored in the mesh object
-    m_kernels[CPU_KERNELS]->SrfFldInterpolateCellValuesOnInternalFaces2Flds
+    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnInternalFaces2Flds
     (
     face_lo,        // Start index for the faces loop
     face_hi,        // End index for the faces loop
@@ -322,7 +322,7 @@ void Foam::deviceSurfaceField<MemPool, T>::dFlux
     fluxFld         // Vector of the interpolated values on the faces
     );
     // Interpolate flux on boundary faces
-    m_kernels[CPU_KERNELS]->SrfFldInterpolateCellValuesOnBdryFaces2Flds
+    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnBdryFaces2Flds
     (
     bdry_lo,        // Start index for the faces loop
     bdry_hi,        // End index for the faces loop
@@ -360,14 +360,14 @@ uint64 Foam::deviceSurfaceFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceSurfaceField<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::deviceSurfaceField<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::deviceSurfaceField<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::deviceSurfaceField<Foam::cpuMemoryPool, Foam::label>;
+template class Foam::deviceSurfaceField<Foam::cpuMemoryPool, Foam::scalar>;
+template class Foam::deviceSurfaceField<Foam::cpuMemoryPool, Foam::vector>;
 
-#ifdef HAVE_CUDA
-template class Foam::deviceSurfaceField<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::deviceSurfaceField<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::deviceSurfaceField<Foam::CUDAMemoryPool, Foam::vector>;
+#ifdef have_cuda
+template class Foam::deviceSurfaceField<Foam::cudaMemoryPool, Foam::label>;
+template class Foam::deviceSurfaceField<Foam::cudaMemoryPool, Foam::scalar>;
+template class Foam::deviceSurfaceField<Foam::cudaMemoryPool, Foam::vector>;
 #endif
 
 template uint64 Foam::deviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );

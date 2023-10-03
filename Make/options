@@ -30,8 +30,8 @@ EXE_LIBS = \
     -lincompressibleTransportModels \
     -latmosphericModels
 
-ifneq (,$(findstring true,$(HAVE_CUDA)))
+ifneq (,$(findstring true,$(have_cuda)))
     EXE_LIBS += -lofCudaKernels
-    c++FLAGS += -DHAVE_CUDA
+    c++FLAGS += -Dhave_cuda
 endif
 

@@ -27,16 +27,13 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef HAVE_CUDA
-// ************************************************************************* //
-
-#include "CUDAList.H"
+#include "cpuList.H"
 #include "error.H"
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 template<class T>
-void Foam::CUDAList<T>::clear()
+void Foam::cpuList<T>::clear()
 {
     if (this->size_ <= 0)
     {
@@ -50,16 +47,16 @@ void Foam::CUDAList<T>::clear()
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-
+//- Default constructor
 template<class T>
-Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool):
+Foam::cpuList<T>::cpuList(cpuMemoryPool& pool):
     Foam::deviceList<T>::deviceList(),
     pool_(pool)
 {}
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T* srcData):
+Foam::cpuList<T>::cpuList(cpuMemoryPool& pool, const label len, T* srcData):
     Foam::deviceList<T>::deviceList(len, srcData),
     pool_(pool)
 {
@@ -70,7 +67,7 @@ Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T* srcData):
             << abort(FatalError);
     }
 
-    Info << "Allocating on CPU" << nl;
+    Info << "Allocating on cpu" << nl;
 
     this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
 
@@ -78,7 +75,7 @@ Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T* srcData):
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T value):
+Foam::cpuList<T>::cpuList(cpuMemoryPool& pool, const label len, T value):
     Foam::deviceList<T>::deviceList(len),
     pool_(pool)
 {
@@ -89,17 +86,16 @@ Foam::CUDAList<T>::CUDAList(CUDAMemoryPool& pool, const label len, T value):
             << abort(FatalError);
     }
 
-    Info << "Allocating on CPU" << nl;
+    Info << "Allocating on cpu" << nl;
 
     this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
     // WIP: add data initialization
 }
 
-
 template<class T>
-Foam::CUDAList<T>::~CUDAList()
+Foam::cpuList<T>::~cpuList()
 {
-    Info << "~CUDAList::Destructor" << nl;
+    Info << "~cpuList::Destructor" << nl;
     this->clear();
 }
 
@@ -107,18 +103,14 @@ Foam::CUDAList<T>::~CUDAList()
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
 // template<class T>
-// inline typename Foam::CUDAList<T>::iterator
-// Foam::CUDAList<T>::begin() noexcept
+// inline typename Foam::cpuList<T>::iterator
+// Foam::cpuList<T>::begin() noexcept
 // {
 //     return v_;
 // }
 
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::CUDAList<Foam::scalar>;
-template class Foam::CUDAList<Foam::label>;
-template class Foam::CUDAList<Foam::vector>;
-
-#endif
-
-// ************************************************************************* //
+template class Foam::cpuList<Foam::scalar>;
+template class Foam::cpuList<Foam::label>;
+template class Foam::cpuList<Foam::vector>;

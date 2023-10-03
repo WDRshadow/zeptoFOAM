@@ -6,7 +6,7 @@ bool dumpFields = false;
 if (testCopy)
 {
 
-    // CPU memory pool fields for testing the copies
+    // cpu memory pool fields for testing the copies
     // cCentres
     Info << "Allocating field \"" << Foam::cCentres_n << "\" array (initialized as 0.0)" << nl;
     vector* Test_cCentres_ptr = pool.push<vector>(Foam::cCentres_n, mesh.nCells());
@@ -45,7 +45,7 @@ if (testCopy)
     addrErr += abs(Test_neighs_ptr   - pool.ptr<label> (Foam::neighs_n  ));
     printf("Total addressing error: %llu\n\n", addrErr);
 
-    // Copying mesh data from GPU memory pool to CPU memory pool
+    // Copying mesh data from GPU memory pool to cpu memory pool
     Info << "Copying \"" << Foam::cCentres_n << "\" array from GPU to host" << nl;
     pool_GPU.copyOut<vector>(Foam::cCentres_n, pool.ptr<vector>(Foam::cCentres_n));
     Info << "Copying \"" << Foam::cVolumes_n << "\" array from GPU to host" << nl;

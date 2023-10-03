@@ -26,26 +26,23 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::CUDAList
+    Foam::cpuList
 
 Description
-    A 1D array of objects of type \<T\>, stored on a CPU memory pool
+    A 1D array of objects of type \<T\>, stored on a cpu memory pool
 
 
 SourceFiles
-    CUDAList.C
+    cpuList.C
 
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef HAVE_CUDA
-// ************************************************************************* //
-
-#ifndef Foam_CUDAList_H
-#define Foam_CUDAList_H
+#ifndef Foam_cpuList_H
+#define Foam_cpuList_H
 
 #include "deviceList.H"
-#include "CUDAMemoryPool.H"
+#include "cpuMemoryPool.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -53,34 +50,34 @@ namespace Foam
 {
 
 // Forward Declarations
-template<class T> class CUDAList;
+template<class T> class cpuList;
 
 // Common list types
-typedef CUDAList<bool>  CUDABoolList;        //!< A List of bools
-typedef CUDAList<char>  CUDACharList;        //!< A List of chars
-typedef CUDAList<label> CUDALabelList;      //!< A List of labels
+typedef cpuList<bool>  cpuBoolList;        //!< A List of bools
+typedef cpuList<char>  cpuCharList;        //!< A List of chars
+typedef cpuList<label> cpuLabelList;      //!< A List of labels
 
 /*---------------------------------------------------------------------------*\
-                           Class CUDAList Declaration
+                           Class cpuList Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class T>
-class CUDAList:
+class cpuList:
     public deviceList<T>
 {
 
 public:
     //- Default constructor
-        CUDAList(CUDAMemoryPool& pool);
+        cpuList(cpuMemoryPool& pool);
 
     //- Construct with given size initializing from array
-        CUDAList(CUDAMemoryPool& pool, const label len, T* srcData = nullptr);
+        cpuList(cpuMemoryPool& pool, const label len, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
-        CUDAList(CUDAMemoryPool& pool, const label len, T value);
+        cpuList(cpuMemoryPool& pool, const label len, T value);
 
     //- Destructor
-        ~CUDAList();
+        ~cpuList();
 
     // Member Functions
 
@@ -116,7 +113,7 @@ private:
     // Private Data
 
     // Memory pool
-    CUDAMemoryPool& pool_;
+    cpuMemoryPool& pool_;
 
 };
 
@@ -131,7 +128,5 @@ private:
 #endif
 
 // ************************************************************************* //
-#endif
 
-// ************************************************************************* //
 

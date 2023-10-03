@@ -127,7 +127,7 @@ protected:
     //-List name used to reference it in the memory pool
     word listName_;
 
-    //- Number of elements in List (on both CPU and GPU)
+    //- Number of elements in List (on both cpu and GPU)
     label size_;
 
 	//- Non-const vector of values of type T on GPU only

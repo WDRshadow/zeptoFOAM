@@ -25,9 +25,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "CPUMemoryPool.H"
-#ifdef HAVE_CUDA
-#include "CUDAMemoryPool.H"
+#include "cpuMemoryPool.H"
+#ifdef have_cuda
+#include "cudaMemoryPool.H"
 #endif
 #include "deviceVolumeField.H"
 #include "volFields.H"
@@ -88,20 +88,20 @@ laplacian
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::CPUMemoryPool>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cpuMemoryPool>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
-    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
-    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2,
+    const deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>& gamma2,
+    const deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>& vf2,
     const word& name
 );
 
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::CPUMemoryPool>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cpuMemoryPool>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
-    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& gamma2,
-    const deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>& vf2
+    const deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>& gamma2,
+    const deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>& vf2
 );
 

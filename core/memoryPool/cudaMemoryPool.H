@@ -26,22 +26,25 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    CPUMemoryPool
+    cudaMemoryPool
 
 Description
     A naive implementation of a memory pool on host memory
 
 SourceFiles
     MemoryPool.H
-    CPUMemoryPool.H
-    CPUMemoryPool.C
+    cudaMemoryPool.H
+    cudaMemoryPool.C
 
 #include "MemoryPool.H"
 #include "error.H"
 */
 
-#ifndef CPU_Memory_Pool_H
-#define CPU_Memory_Pool_H
+#ifdef have_cuda
+// ************************************************************************* //
+
+#ifndef cuda_Memory_Pool_H
+#define cuda_Memory_Pool_H
 
 #include "MemoryPool.H"
 
@@ -49,17 +52,17 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                           Class CPUMemoryPool Declaration
+                           Class cudaMemoryPool Declaration
 \*---------------------------------------------------------------------------*/
 
-class CPUMemoryPool:
+class cudaMemoryPool:
     public MemoryPool
 {
 
 public:
 
     // Constructor
-    CPUMemoryPool(uint64 estimatedNumBytes = 134217728);
+    cudaMemoryPool(uint64 estimatedNumBytes = 134217728);
 
     // Push function
     template<typename T>
@@ -103,6 +106,9 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+#endif
+
+// ************************************************************************* //
 #endif
 
 // ************************************************************************* //

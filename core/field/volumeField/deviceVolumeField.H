@@ -63,7 +63,7 @@ class deviceVolumeField:
 
 protected:
 
-    // Pointers to corresponding CPU data (if any)
+    // Pointers to corresponding cpu data (if any)
     T* srcCellData_;
     // T* srcBdryData_;
 
@@ -127,10 +127,10 @@ public:
     // Default destructor.
     ~deviceVolumeField();
 
-    // This function returns a pointer to the corresponding CPU data (if any)
+    // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcCellData() const { return srcCellData_; };
 
-    // This function returns a pointer to the corresponding CPU data (if any)
+    // This function returns a pointer to the corresponding cpu data (if any)
     // T const * srcBdryData() const { return srcBdryData_; };
 
     // This function returns a pointer to the array of the internal cell data

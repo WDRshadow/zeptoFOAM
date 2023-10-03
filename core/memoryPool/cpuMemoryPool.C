@@ -27,14 +27,14 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "CPUMemoryPool.H"
+#include "cpuMemoryPool.H"
 #include <cstring>
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 
 // Constructor
-Foam::CPUMemoryPool::CPUMemoryPool(uint64 estimatedNumBytes):
+Foam::cpuMemoryPool::cpuMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes)
 {
     if (estimatedNumBytes > 0)
@@ -50,7 +50,7 @@ Foam::CPUMemoryPool::CPUMemoryPool(uint64 estimatedNumBytes):
 
 // Push function
 template<typename T>
-T* Foam::CPUMemoryPool::push(word name, uint64 size, T* ptr)
+T* Foam::cpuMemoryPool::push(word name, uint64 size, T* ptr)
 {
     uint64 sizeInBytes = sizeof(T)*size;
     this->allocatedSize_ += sizeInBytes;
@@ -70,7 +70,7 @@ T* Foam::CPUMemoryPool::push(word name, uint64 size, T* ptr)
 
 // Create alias at position originPtr in the memory pool
 template<typename T>
-T* Foam::CPUMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* ptr)
+T* Foam::cpuMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* ptr)
 {
     uint64 sizeInBytes = sizeof(T)*size;
     T* tmp = (T*) originPtr;
@@ -82,14 +82,14 @@ T* Foam::CPUMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* ptr
 
 // Create alias  at position ptr(originName)+offset
 template<typename T>
-T* Foam::CPUMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, T* ptr)
+T* Foam::cpuMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, T* ptr)
 {
     T* originPtr = this->ptr<T>(name) + offset;
     return this->createAlias<T>(name, size, originPtr, ptr);
 };
 
 // Pop function
-void Foam::CPUMemoryPool::pop(word name)
+void Foam::cpuMemoryPool::pop(word name)
 {
     std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
@@ -123,7 +123,7 @@ void Foam::CPUMemoryPool::pop(word name)
 
 // Returns size of array (in bytes if type not specified)
 template<typename T>
-uint64 Foam::CPUMemoryPool::arraySize(word name)
+uint64 Foam::cpuMemoryPool::arraySize(word name)
 {
     std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
@@ -136,7 +136,7 @@ uint64 Foam::CPUMemoryPool::arraySize(word name)
 
 // Returns pointer to array
 template<typename T>
-T* Foam::CPUMemoryPool::ptr(word name)
+T* Foam::cpuMemoryPool::ptr(word name)
 {
     std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
@@ -149,9 +149,9 @@ T* Foam::CPUMemoryPool::ptr(word name)
 
 // Copies data in pool
 template<typename T>
-void Foam::CPUMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 offset)
+void Foam::cpuMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 offset)
 {
-    T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
+    T* tmp = Foam::cpuMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
         tmp += offset;
@@ -166,9 +166,9 @@ void Foam::CPUMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 off
 
 // Copies data from pool
 template<typename T>
-void Foam::CPUMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 offset)
+void Foam::cpuMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 offset)
 {
-    T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
+    T* tmp = Foam::cpuMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
         tmp += offset;
@@ -183,9 +183,9 @@ void Foam::CPUMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 of
 
 // Set the memory to a value for each byte of specified memory
 template<typename T>
-void Foam::CPUMemoryPool::memSet(word name, T& value)
+void Foam::cpuMemoryPool::memSet(word name, T& value)
 {
-    T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
+    T* tmp = Foam::cpuMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
         std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
@@ -198,51 +198,51 @@ void Foam::CPUMemoryPool::memSet(word name, T& value)
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
-template char*         Foam::CPUMemoryPool::push<char>        (word name, uint64 size, char*   ptr);
-template Foam::label*  Foam::CPUMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
-template Foam::scalar* Foam::CPUMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
-template Foam::vector* Foam::CPUMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
+template char*         Foam::cpuMemoryPool::push<char>        (word name, uint64 size, char*   ptr);
+template Foam::label*  Foam::cpuMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
+template Foam::scalar* Foam::cpuMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
+template Foam::vector* Foam::cpuMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
 
 // Create alias at position originPtr in the memory pool
-template char*         Foam::CPUMemoryPool::createAlias(word name, uint64 size, char*   originPtr, char*   ptr);
-template Foam::label*  Foam::CPUMemoryPool::createAlias(word name, uint64 size, label*  originPtr, label*  ptr);
-template Foam::scalar* Foam::CPUMemoryPool::createAlias(word name, uint64 size, scalar* originPtr, scalar* ptr);
-template Foam::vector* Foam::CPUMemoryPool::createAlias(word name, uint64 size, vector* originPtr, vector* ptr);
+template char*         Foam::cpuMemoryPool::createAlias(word name, uint64 size, char*   originPtr, char*   ptr);
+template Foam::label*  Foam::cpuMemoryPool::createAlias(word name, uint64 size, label*  originPtr, label*  ptr);
+template Foam::scalar* Foam::cpuMemoryPool::createAlias(word name, uint64 size, scalar* originPtr, scalar* ptr);
+template Foam::vector* Foam::cpuMemoryPool::createAlias(word name, uint64 size, vector* originPtr, vector* ptr);
 
 // Create alias  at position ptr(originName)+offset
-template char*         Foam::CPUMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, char*   ptr);
-template Foam::label*  Foam::CPUMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, label*  ptr);
-template Foam::scalar* Foam::CPUMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
-template Foam::vector* Foam::CPUMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, vector* ptr);
+template char*         Foam::cpuMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, char*   ptr);
+template Foam::label*  Foam::cpuMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, label*  ptr);
+template Foam::scalar* Foam::cpuMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
+template Foam::vector* Foam::cpuMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, vector* ptr);
 
 // Returns size of array (in bytes if type not specified)
-template uint64 Foam::CPUMemoryPool::arraySize<char>        (word name);
-template uint64 Foam::CPUMemoryPool::arraySize<Foam::label> (word name);
-template uint64 Foam::CPUMemoryPool::arraySize<Foam::scalar>(word name);
-template uint64 Foam::CPUMemoryPool::arraySize<Foam::vector>(word name);
+template uint64 Foam::cpuMemoryPool::arraySize<char>        (word name);
+template uint64 Foam::cpuMemoryPool::arraySize<Foam::label> (word name);
+template uint64 Foam::cpuMemoryPool::arraySize<Foam::scalar>(word name);
+template uint64 Foam::cpuMemoryPool::arraySize<Foam::vector>(word name);
 
 // Returns pointer to array
-template char*         Foam::CPUMemoryPool::ptr<char>        (word name);
-template Foam::label*  Foam::CPUMemoryPool::ptr<Foam::label> (word name);
-template Foam::scalar* Foam::CPUMemoryPool::ptr<Foam::scalar>(word name);
-template Foam::vector* Foam::CPUMemoryPool::ptr<Foam::vector>(word name);
+template char*         Foam::cpuMemoryPool::ptr<char>        (word name);
+template Foam::label*  Foam::cpuMemoryPool::ptr<Foam::label> (word name);
+template Foam::scalar* Foam::cpuMemoryPool::ptr<Foam::scalar>(word name);
+template Foam::vector* Foam::cpuMemoryPool::ptr<Foam::vector>(word name);
 
 // Copies data in pool
-template void Foam::CPUMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::CPUMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::CPUMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::CPUMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Copies data from pool
-template void Foam::CPUMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::CPUMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::CPUMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::CPUMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
+template void Foam::cpuMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Set the memory to a value for each byte of specified memory
-template void Foam::CPUMemoryPool::memSet(word name, label& value);
-template void Foam::CPUMemoryPool::memSet(word name, scalar& value);
-template void Foam::CPUMemoryPool::memSet(word name, vector& value);
+template void Foam::cpuMemoryPool::memSet(word name, label& value);
+template void Foam::cpuMemoryPool::memSet(word name, scalar& value);
+template void Foam::cpuMemoryPool::memSet(word name, vector& value);
 
 
 

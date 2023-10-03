@@ -65,7 +65,7 @@ class deviceSurfaceField:
 
 protected:
 
-    // Pointers to corresponding CPU data (if any)
+    // Pointers to corresponding cpu data (if any)
     T* srcFaceData_;
     // T* srcBdryData_;
 
@@ -120,10 +120,10 @@ public:
     // Default destructor (Memory deletion)
     ~deviceSurfaceField();
 
-    // This function returns a pointer to the corresponding CPU data (if any)
+    // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcFaceData() const { return srcFaceData_; };
 
-    // This function returns a pointer to the corresponding CPU data (if any)
+    // This function returns a pointer to the corresponding cpu data (if any)
     // T const * srcBdryData() const { return srcBdryData_; };
 
     // Get the pointer to the internal face values at current time step

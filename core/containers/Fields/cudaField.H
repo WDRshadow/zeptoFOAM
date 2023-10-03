@@ -26,7 +26,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::CUDAField
+    Foam::cudaField
 
 Description
     Generic templated field type.
@@ -44,11 +44,11 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef HAVE_CUDA
+#ifdef have_cuda
 // ************************************************************************* //
 
-#ifndef CUDAFoam_Field_H
-#define CUDAFoam_Field_H
+#ifndef cudaFoam_Field_H
+#define cudaFoam_Field_H
 
 #include "tmp.H"
 #include "direction.H"
@@ -57,7 +57,7 @@ SourceFiles
 #include "scalarList.H"
 #include "VectorSpace.H"
 #include "Field.H"
-#include "CUDAList.H"
+#include "cudaList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -69,7 +69,7 @@ class FieldMapper;
 class dictionary;
 class entry;
 
-template<class Type> class CUDAField;
+template<class Type> class cudaField;
 // template<class Type> class SubField;
 
 // template<class Type> Ostream& operator<<(Ostream&, const Field<Type>&);
@@ -77,14 +77,14 @@ template<class Type> class CUDAField;
 
 
 /*---------------------------------------------------------------------------*\
-                           Class CUDAField Declaration
+                           Class cudaField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class CUDAField
+class cudaField
 :
     public FieldBase,
-    public CUDAList<Type>
+    public cudaList<Type>
 {
 public:
 
@@ -105,7 +105,7 @@ public:
 
         //- Default construct
         //  For temporary fields that are initialised after construction
-        inline constexpr CUDAField() noexcept;
+        inline constexpr cudaField() noexcept;
 
         //- Construct given size
         //  For temporary fields that are initialised after construction
@@ -115,13 +115,13 @@ public:
         // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline CUDAField(const label len, const Foam::zero);
+        inline cudaField(const label len, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline CUDAField(const label len, Type value);
+        inline cudaField(const label len, Type value);
 
         //- Construct given size and initial values from array
-        inline CUDAField(const label len, Type* srcData);
+        inline cudaField(const label len, Type* srcData);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);
@@ -317,7 +317,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#include "CUDAFieldI.H"
+#include "cudaFieldI.H"
 // #include "FieldFunctions.H"
 
 

@@ -29,7 +29,7 @@ License
 
 #include "deviceList.H"
 #include "error.H"
-#ifdef HAVE_CUDA
+#ifdef have_cuda
 #include <openacc.h>
 #endif
 
@@ -79,7 +79,7 @@ Foam::deviceList<T>::deviceList(const label len, T* srcData)
 //     #pragma acc enter data copyin(this)
 //     #pragma acc enter data create(this->v_[0:this->size_])
 
-// #ifdef HAVE_CUDA
+// #ifdef have_cuda
 //     List_ACCESS(T, (*this), vp);
 //     #pragma acc parallel loop present(vp)
 //     for (label i=0; i < this->size_; ++i)
@@ -107,7 +107,7 @@ Foam::deviceList<T>::deviceList(const label len, T value)
 //     #pragma acc enter data copyin(this)
 //     #pragma acc enter data create(this->v_[0:this->size_])
 
-// #ifdef HAVE_CUDA
+// #ifdef have_cuda
 //     List_ACCESS(T, (*this), vp);
 //     #pragma acc parallel loop present(vp)
 //     for (label i=0; i < this->size_; ++i)

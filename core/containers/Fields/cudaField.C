@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef HAVE_CUDA
+#ifdef have_cuda
 // ************************************************************************* //
 
 // #include "FieldMapper.H"
@@ -35,7 +35,7 @@ License
 // #include "dictionary.H"
 // #include "contiguous.H"
 // #include "mapDistributeBase.H"
-#include "CUDAField.H"
+#include "cudaField.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 

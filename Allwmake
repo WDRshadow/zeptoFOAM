@@ -14,7 +14,7 @@ printHelp()
 };
 
 # Default options
-export HAVE_CUDA=false
+export have_cuda=false
 export LAUNCH_WCLEAN=false
 
 # Parse arguments and options
@@ -30,7 +30,7 @@ do
             ;;
 
         -cu | -cuda*)
-            export HAVE_CUDA=true
+            export have_cuda=true
             ;;
 
         -cl | -clean*)
@@ -55,7 +55,7 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 fi
 
 # Launch installation
-if [[ ${HAVE_CUDA} == "true" ]]; then :
+if [[ ${have_cuda} == "true" ]]; then :
     cd cuda
     wmake
     cd ../

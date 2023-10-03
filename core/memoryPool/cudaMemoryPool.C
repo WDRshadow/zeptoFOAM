@@ -28,10 +28,10 @@ License
 \*---------------------------------------------------------------------------*/
 
 
-#ifdef HAVE_CUDA
+#ifdef have_cuda
 // ************************************************************************* //
 
-#include "CUDAMemoryPool.H"
+#include "cudaMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
 
@@ -39,7 +39,7 @@ License
 
 
 // Constructor
-Foam::CUDAMemoryPool::CUDAMemoryPool(uint64 estimatedNumBytes):
+Foam::cudaMemoryPool::cudaMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes)
 {
     if (estimatedNumBytes > 0)
@@ -59,7 +59,7 @@ Foam::CUDAMemoryPool::CUDAMemoryPool(uint64 estimatedNumBytes):
 
 // Push function
 template<typename T>
-T* Foam::CUDAMemoryPool::push(word name, uint64 size, T* ptr)
+T* Foam::cudaMemoryPool::push(word name, uint64 size, T* ptr)
 {
     uint64 sizeInBytes = sizeof(T)*size;
     this->allocatedSize_ += sizeInBytes;
@@ -83,7 +83,7 @@ T* Foam::CUDAMemoryPool::push(word name, uint64 size, T* ptr)
 
 // Create alias at position originPtr in the memory pool
 template<typename T>
-T* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* ptr)
+T* Foam::cudaMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* ptr)
 {
     uint64 sizeInBytes = sizeof(T)*size;
     T* tmp = (T*) originPtr;
@@ -99,14 +99,14 @@ T* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* pt
 
 // Create alias  at position ptr(originName)+offset
 template<typename T>
-T* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, T* ptr)
+T* Foam::cudaMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, T* ptr)
 {
     T* originPtr = this->ptr<T>(originName) + offset;
     return this->createAlias<T>(name, size, originPtr, ptr);
 };
 
 // Pop function
-void Foam::CUDAMemoryPool::pop(word name)
+void Foam::cudaMemoryPool::pop(word name)
 {
     std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
@@ -140,7 +140,7 @@ void Foam::CUDAMemoryPool::pop(word name)
 
 // Returns size of array (in bytes if type not specified)
 template<typename T>
-uint64 Foam::CUDAMemoryPool::arraySize(word name)
+uint64 Foam::cudaMemoryPool::arraySize(word name)
 {
     std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
@@ -153,7 +153,7 @@ uint64 Foam::CUDAMemoryPool::arraySize(word name)
 
 // Returns pointer to array
 template<typename T>
-T* Foam::CUDAMemoryPool::ptr(word name)
+T* Foam::cudaMemoryPool::ptr(word name)
 {
     std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
     if (mapElement == this->memMap_.end())
@@ -166,9 +166,9 @@ T* Foam::CUDAMemoryPool::ptr(word name)
 
 // Copies data in pool
 template<typename T>
-void Foam::CUDAMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 offset)
+void Foam::cudaMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 offset)
 {
-    T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
+    T* tmp = Foam::cudaMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
         tmp += offset;
@@ -184,9 +184,9 @@ void Foam::CUDAMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 of
 
 // Copies data from pool
 template<typename T>
-void Foam::CUDAMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 offset)
+void Foam::cudaMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 offset)
 {
-    T* tmp = Foam::CUDAMemoryPool::ptr<T>(name);
+    T* tmp = Foam::cudaMemoryPool::ptr<T>(name);
     if (tmp != nullptr)
     {
         tmp += offset;
@@ -202,7 +202,7 @@ void Foam::CUDAMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 o
 
 // Set the memory to a value for each byte of specified memory
 template<typename T>
-void Foam::CUDAMemoryPool::memSet(word name, T& value)
+void Foam::cudaMemoryPool::memSet(word name, T& value)
 {
    return;
 }
@@ -210,51 +210,51 @@ void Foam::CUDAMemoryPool::memSet(word name, T& value)
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
-template char*         Foam::CUDAMemoryPool::push<char>        (word name, uint64 size, char*   ptr);
-template Foam::label*  Foam::CUDAMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
-template Foam::scalar* Foam::CUDAMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
-template Foam::vector* Foam::CUDAMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
+template char*         Foam::cudaMemoryPool::push<char>        (word name, uint64 size, char*   ptr);
+template Foam::label*  Foam::cudaMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
+template Foam::scalar* Foam::cudaMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
+template Foam::vector* Foam::cudaMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
 
 // Create alias at position originPtr in the memory pool
-template char*         Foam::CUDAMemoryPool::createAlias(word name, uint64 size, char*   originPtr, char*   ptr);
-template Foam::label*  Foam::CUDAMemoryPool::createAlias(word name, uint64 size, label*  originPtr, label*  ptr);
-template Foam::scalar* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, scalar* originPtr, scalar* ptr);
-template Foam::vector* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, vector* originPtr, vector* ptr);
+template char*         Foam::cudaMemoryPool::createAlias(word name, uint64 size, char*   originPtr, char*   ptr);
+template Foam::label*  Foam::cudaMemoryPool::createAlias(word name, uint64 size, label*  originPtr, label*  ptr);
+template Foam::scalar* Foam::cudaMemoryPool::createAlias(word name, uint64 size, scalar* originPtr, scalar* ptr);
+template Foam::vector* Foam::cudaMemoryPool::createAlias(word name, uint64 size, vector* originPtr, vector* ptr);
 
 // Create alias  at position ptr(originName)+offset
-template char*         Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, char*   ptr);
-template Foam::label*  Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, label*  ptr);
-template Foam::scalar* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
-template Foam::vector* Foam::CUDAMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, vector* ptr);
+template char*         Foam::cudaMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, char*   ptr);
+template Foam::label*  Foam::cudaMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, label*  ptr);
+template Foam::scalar* Foam::cudaMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
+template Foam::vector* Foam::cudaMemoryPool::createAlias(word name, uint64 size, word originName, uint64 offset, vector* ptr);
 
 // Returns size of array (in bytes if type not specified)
-template uint64 Foam::CUDAMemoryPool::arraySize<char>        (word name);
-template uint64 Foam::CUDAMemoryPool::arraySize<Foam::label> (word name);
-template uint64 Foam::CUDAMemoryPool::arraySize<Foam::scalar>(word name);
-template uint64 Foam::CUDAMemoryPool::arraySize<Foam::vector>(word name);
+template uint64 Foam::cudaMemoryPool::arraySize<char>        (word name);
+template uint64 Foam::cudaMemoryPool::arraySize<Foam::label> (word name);
+template uint64 Foam::cudaMemoryPool::arraySize<Foam::scalar>(word name);
+template uint64 Foam::cudaMemoryPool::arraySize<Foam::vector>(word name);
 
 // Returns pointer to array
-template char*         Foam::CUDAMemoryPool::ptr<char>        (word name);
-template Foam::label*  Foam::CUDAMemoryPool::ptr<Foam::label> (word name);
-template Foam::scalar* Foam::CUDAMemoryPool::ptr<Foam::scalar>(word name);
-template Foam::vector* Foam::CUDAMemoryPool::ptr<Foam::vector>(word name);
+template char*         Foam::cudaMemoryPool::ptr<char>        (word name);
+template Foam::label*  Foam::cudaMemoryPool::ptr<Foam::label> (word name);
+template Foam::scalar* Foam::cudaMemoryPool::ptr<Foam::scalar>(word name);
+template Foam::vector* Foam::cudaMemoryPool::ptr<Foam::vector>(word name);
 
 // Copies data in pool
-template void Foam::CUDAMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::CUDAMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::CUDAMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::CUDAMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Copies data from pool
-template void Foam::CUDAMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::CUDAMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::CUDAMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
+template void Foam::cudaMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Set the memory to a value for each byte of specified memory
-template void Foam::CUDAMemoryPool::memSet(word name, scalar& value);
-template void Foam::CUDAMemoryPool::memSet(word name, scalar& value);
-template void Foam::CUDAMemoryPool::memSet(word name, vector& value);
+template void Foam::cudaMemoryPool::memSet(word name, scalar& value);
+template void Foam::cudaMemoryPool::memSet(word name, scalar& value);
+template void Foam::cudaMemoryPool::memSet(word name, vector& value);
 
 
 // ************************************************************************* //

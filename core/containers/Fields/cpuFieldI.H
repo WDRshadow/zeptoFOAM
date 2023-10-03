@@ -5,8 +5,7 @@
     \\  /    A nd           | www.openfoam.com
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2015-2022 OpenCFD Ltd.
+    Copyright (C) 2018-2021 OpenCFD Ltd.
     Copyright (C) 2022-2023 CINECA
 -------------------------------------------------------------------------------
 License
@@ -27,23 +26,35 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-// #include "FieldMapper.H"
-// #include "FieldM.H"
-// #include "dictionary.H"
-// #include "contiguous.H"
-// #include "mapDistributeBase.H"
-#include "CPUField.H"
+// * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+template<class Type>
+inline constexpr Foam::cpuField<Type>::cpuField() noexcept
+:
+    deviceList<Type>()
+{}
+
+
+template<class Type>
+inline Foam::cpuField<Type>::cpuField(const label len, const Foam::zero)
+:
+    deviceList<Type>(len, Zero)
+{}
+
+template<class Type>
+inline Foam::cpuField<Type>::cpuField(const label len, Type value)
+:
+    deviceList<Type>(len, value)
+{}
+
+template<class Type>
+inline Foam::cpuField<Type>::cpuField(const label len, Type* srcData)
+:
+    deviceList<Type>(len, srcData)
+{}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
-
-// * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-// #include "FieldFunctions.C"
 
 // ************************************************************************* //

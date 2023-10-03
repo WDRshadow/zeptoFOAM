@@ -26,7 +26,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::CPUField
+    Foam::cpuField
 
 Description
     Generic templated field type.
@@ -44,8 +44,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef CPUFoam_Field_H
-#define CPUFoam_Field_H
+#ifndef cpuFoam_Field_H
+#define cpuFoam_Field_H
 
 #include "tmp.H"
 #include "direction.H"
@@ -54,7 +54,7 @@ SourceFiles
 #include "scalarList.H"
 #include "VectorSpace.H"
 #include "Field.H"
-#include "CPUList.H"
+#include "cpuList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -66,7 +66,7 @@ class FieldMapper;
 class dictionary;
 class entry;
 
-template<class Type> class CPUField;
+template<class Type> class cpuField;
 // template<class Type> class SubField;
 
 // template<class Type> Ostream& operator<<(Ostream&, const Field<Type>&);
@@ -74,14 +74,14 @@ template<class Type> class CPUField;
 
 
 /*---------------------------------------------------------------------------*\
-                           Class CPUField Declaration
+                           Class cpuField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class CPUField
+class cpuField
 :
     public FieldBase,
-    public CPUList<Type>
+    public cpuList<Type>
 {
 public:
 
@@ -102,7 +102,7 @@ public:
 
         //- Default construct
         //  For temporary fields that are initialised after construction
-        inline constexpr CPUField() noexcept;
+        inline constexpr cpuField() noexcept;
 
         //- Construct given size
         //  For temporary fields that are initialised after construction
@@ -112,13 +112,13 @@ public:
         // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline CPUField(const label len, const Foam::zero);
+        inline cpuField(const label len, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline CPUField(const label len, Type value);
+        inline cpuField(const label len, Type value);
 
         //- Construct given size and initial values from array
-        inline CPUField(const label len, Type* srcData);
+        inline cpuField(const label len, Type* srcData);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);
@@ -314,7 +314,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#include "CPUFieldI.H"
+#include "cpuFieldI.H"
 // #include "FieldFunctions.H"
 
 

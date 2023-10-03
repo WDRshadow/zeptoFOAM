@@ -28,8 +28,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceVolumeField.H"
-#include "CPUMemoryPool.H"
-#include "CUDAMemoryPool.H"
+#include "cpuMemoryPool.H"
+#include "cudaMemoryPool.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -250,7 +250,7 @@ void Foam::deviceVolumeField<MemPool, T>::setRefValue( label refCell, scalar ref
   // N.B. It is necessary to call the kernel for the boundary values
   // before the kernel for the internal values, otherwise the offset
   // will be modified
-  m_kernels[CPU_KERNELS]->VolFldBdrySetRefValue
+  m_kernels[cpu_KERNELS]->VolFldBdrySetRefValue
   (
     bdry_lo,        // Start index for the cell values
     bdry_hi,        // End Index for the cell values
@@ -264,7 +264,7 @@ void Foam::deviceVolumeField<MemPool, T>::setRefValue( label refCell, scalar ref
     bdryValues      // Boundary values
   );
   // Computation of internal cells
-  m_kernels[CPU_KERNELS]->VolFldCellSetRefValue
+  m_kernels[cpu_KERNELS]->VolFldCellSetRefValue
   (
     cell_lo,    // Start index for the cell values
     cell_hi,    // End Index for the cell values
@@ -303,7 +303,7 @@ void Foam::deviceVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd
           const scalar* bcInitValues      = (*fbp)[pid].bcValues();
                 scalar* boundaryValues    = this->bdryValues();
           // Call fixed value kernel
-          m_kernels[CPU_KERNELS]->VolFldBndSetBoundaryValuesFixedValue
+          m_kernels[cpu_KERNELS]->VolFldBndSetBoundaryValuesFixedValue
           (
             lo,
             hi,
@@ -333,7 +333,7 @@ void Foam::deviceVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd
           const scalar* bcInitValues      = (*fbp)[pid].bcValues();
                 scalar* boundaryValues    = this->bdryValues();
           // Call fixed gradient kernel
-          m_kernels[CPU_KERNELS]->VolFldBndSetBoundaryValuesFixedGradient
+          m_kernels[cpu_KERNELS]->VolFldBndSetBoundaryValuesFixedGradient
           (
             lo,
             hi,
@@ -363,7 +363,7 @@ void Foam::deviceVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd
           const scalar* cellValues        = this->cellValues();
                 scalar* boundaryValues    = this->bdryValues();
           // Call empty kernel
-          m_kernels[CPU_KERNELS]->VolFldBndSetBoundaryValuesEmpty
+          m_kernels[cpu_KERNELS]->VolFldBndSetBoundaryValuesEmpty
           (
             lo,
             hi,
@@ -413,7 +413,7 @@ void Foam::deviceVolumeField<MemPool, T>::reset()
           scalar* bdryValues     = this->bdryValues();
 
     // Computation
-    m_kernels[CPU_KERNELS]->VolFldCellSetToZero
+    m_kernels[cpu_KERNELS]->VolFldCellSetToZero
     (
       cell_lo,    // Start index for the cell values
       cell_hi,    // End index for the cell values
@@ -421,7 +421,7 @@ void Foam::deviceVolumeField<MemPool, T>::reset()
       cellStride, // Cell stride used to save the cell data
       cellValues  // Cell values of the field
     );
-    m_kernels[CPU_KERNELS]->VolFldBdrySetToZero
+    m_kernels[cpu_KERNELS]->VolFldBdrySetToZero
     (
       bdry_lo,        // Start index for the boundary values
       bdry_hi,        // End index for the boundary values
@@ -470,7 +470,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
     const label* neighStart          = mesh_->neighStart();
   #endif
     // Set internal cells to zero
-    m_kernels[CPU_KERNELS]->VolFldCellSetToZero
+    m_kernels[cpu_KERNELS]->VolFldCellSetToZero
     (
       face_lo,          // Start index for the cell values
       face_hi,          // End Index for the cell values
@@ -479,7 +479,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
       cellValuesTarget  // Cell values
     );
     // Set boundary cells to zero
-    m_kernels[CPU_KERNELS]->VolFldBdrySetToZero
+    m_kernels[cpu_KERNELS]->VolFldBdrySetToZero
     (
       bdry_lo,          // Start index for the cell values
       bdry_hi,          // End Index for the cell values
@@ -490,7 +490,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
     );
     // Compute the gradient for the internal cells
   #ifndef __CELLLOOPGRADIENT__
-    m_kernels[CPU_KERNELS]->VolFldComputeGradientInternalCells
+    m_kernels[cpu_KERNELS]->VolFldComputeGradientInternalCells
     (
       face_lo,          // Start index for the cell values
       face_hi,          // End Index for the cell values
@@ -509,7 +509,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
     );
   #endif
   #ifdef __CELLLOOPGRADIENT__
-    m_kernels[CPU_KERNELS]->VolFldComputeGradientInternalCells_CellLoop
+    m_kernels[cpu_KERNELS]->VolFldComputeGradientInternalCells_CellLoop
     (
       cell_lo,          // Start index for the cell values
       cell_hi,          // End Index for the cell values
@@ -533,7 +533,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
       cellValuesTarget  // Cell values of the target field
     );
   #endif
-    m_kernels[CPU_KERNELS]->VolFldComputeGradientBoundaryCells
+    m_kernels[cpu_KERNELS]->VolFldComputeGradientBoundaryCells
     (
       bdry_lo,          // Start index for the cell values
       bdry_hi,          // End Index for the cell values
@@ -549,7 +549,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
       cellValuesTarget  // Cell values of the target
     );
     // Divide by the volume
-    m_kernels[CPU_KERNELS]->VolFldDivideCellValuesByVolume
+    m_kernels[cpu_KERNELS]->VolFldDivideCellValuesByVolume
     (
       0,                 // Start index for the cell values
       mesh_->nCells()-1, // End Index for the cell values
@@ -583,7 +583,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
             const scalar* cellValues        = this->cellValues();
                   scalar* boundaryValues    = this->bdryValues();
           // Call the kernel
-          m_kernels[CPU_KERNELS]->VolFldBndSetBoundaryValuesGradFixedValue
+          m_kernels[cpu_KERNELS]->VolFldBndSetBoundaryValuesGradFixedValue
           (
             lo,
             hi,
@@ -641,7 +641,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
     // Check consistency of the operation
     assert( nComp == rhs.nComponents() );
     // Call the kernel
-    m_kernels[CPU_KERNELS]->VolFldSumAccumulateInternalCells
+    m_kernels[cpu_KERNELS]->VolFldSumAccumulateInternalCells
     (
       cell_lo,      // Start index for the cell values
       cell_hi,      // End Index for the cell values
@@ -650,7 +650,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
       cellValues01, // Cell values
       cellValues02  //
     );
-    m_kernels[CPU_KERNELS]->VolFldSumAccumulateBoundaryCells
+    m_kernels[cpu_KERNELS]->VolFldSumAccumulateBoundaryCells
     (
       bdry_lo,        // Start index for the cell values
       bdry_hi,        // End Index for the cell values
@@ -685,7 +685,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
     // Check consistency of the operation
     assert( nComp == rhs.nComponents() );
     // Call the kernel
-    m_kernels[CPU_KERNELS]->VolFldSubAccumulateInternalCells
+    m_kernels[cpu_KERNELS]->VolFldSubAccumulateInternalCells
     (
       cell_lo,      // Start index for the cell values
       cell_hi,      // End Index for the cell values
@@ -694,7 +694,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
       cellValues01, // Cell values
       cellValues02  //
     );
-    m_kernels[CPU_KERNELS]->VolFldSubAccumulateBoundaryCells
+    m_kernels[cpu_KERNELS]->VolFldSubAccumulateBoundaryCells
     (
       bdry_lo,        // Start index for the cell values
       bdry_hi,        // End Index for the cell values
@@ -729,7 +729,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
           scalar* cellValues02    = this->cellValues();
           scalar* bdryValues02    = this->bdryValues();
     // Call the kernel
-    m_kernels[CPU_KERNELS]->VolFldMulAccumulateInternalCells
+    m_kernels[cpu_KERNELS]->VolFldMulAccumulateInternalCells
     (
       cell_lo,      // Start index for the cell values
       cell_hi,      // End Index for the cell values
@@ -738,7 +738,7 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
       cellValues01, // Cell values of the source field
       cellValues02  // Boundary values of the target field
     );
-    m_kernels[CPU_KERNELS]->VolFldMulAccumulateBoundaryCells
+    m_kernels[cpu_KERNELS]->VolFldMulAccumulateBoundaryCells
     (
       bdry_lo,        // Start index for the cell values
       bdry_hi,        // End Index for the cell values
@@ -772,14 +772,14 @@ uint64 Foam::deviceVolumeFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceVolumeField<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::deviceVolumeField<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::deviceVolumeField<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::deviceVolumeField<Foam::cpuMemoryPool, Foam::label>;
+template class Foam::deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>;
+template class Foam::deviceVolumeField<Foam::cpuMemoryPool, Foam::vector>;
 
-#ifdef HAVE_CUDA
-template class Foam::deviceVolumeField<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::deviceVolumeField<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::deviceVolumeField<Foam::CUDAMemoryPool, Foam::vector>;
+#ifdef have_cuda
+template class Foam::deviceVolumeField<Foam::cudaMemoryPool, Foam::label>;
+template class Foam::deviceVolumeField<Foam::cudaMemoryPool, Foam::scalar>;
+template class Foam::deviceVolumeField<Foam::cudaMemoryPool, Foam::vector>;
 #endif
 
 template uint64 Foam::deviceVolumeFieldSize<Foam::label> ( fvMesh& mesh );

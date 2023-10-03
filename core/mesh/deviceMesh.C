@@ -28,8 +28,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceMesh.H"
-#include "CPUMemoryPool.H"
-#include "CUDAMemoryPool.H"
+#include "cpuMemoryPool.H"
+#include "cudaMemoryPool.H"
 // #include "fvCFD.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -179,7 +179,7 @@ template <class MemPool>
 void Foam::deviceMesh<MemPool>::computeDistances()
 {
     /*
-    kernels_[CPU_KERNELS]->MshComputeCCdistInternalCells
+    kernels_[cpu_KERNELS]->MshComputeCCdistInternalCells
     (
     0,
     nInternalFaces_-1,
@@ -196,7 +196,7 @@ void Foam::deviceMesh<MemPool>::computeDistances()
     nfDist_,
     interp_
     );
-    kernels_[CPU_KERNELS]->MshComputeCCdistBoundaryCells
+    kernels_[cpu_KERNELS]->MshComputeCCdistBoundaryCells
     (
     nInternalFaces_,
     nFaces_-1,
@@ -219,7 +219,7 @@ void Foam::deviceMesh<MemPool>::computeCellLoopLists()
 {
 #ifdef __CELLLOOPGRADIENT__
     /*
-    kernels_[CPU_KERNELS]->LDUSYSComputeCellLoopLists
+    kernels_[cpu_KERNELS]->LDUSYSComputeCellLoopLists
     (
     nCells_,
     nInternalFaces_,
@@ -228,7 +228,7 @@ void Foam::deviceMesh<MemPool>::computeCellLoopLists()
     ownerList_,
     neighList_
     );
-    kernels_[CPU_KERNELS]->LDUSYSComputeCellLoopStarts
+    kernels_[cpu_KERNELS]->LDUSYSComputeCellLoopStarts
     (
     nCells_,
     nInternalFaces_,
@@ -248,9 +248,9 @@ void Foam::deviceMesh<MemPool>::computeCellLoopLists()
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceMesh<Foam::CPUMemoryPool>;
-#ifdef HAVE_CUDA
-template class Foam::deviceMesh<Foam::CUDAMemoryPool>;
+template class Foam::deviceMesh<Foam::cpuMemoryPool>;
+#ifdef have_cuda
+template class Foam::deviceMesh<Foam::cudaMemoryPool>;
 #endif
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //

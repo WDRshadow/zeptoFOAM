@@ -31,26 +31,26 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline constexpr Foam::CPUField<Type>::CPUField() noexcept
+inline constexpr Foam::cudaField<Type>::cudaField() noexcept
 :
     deviceList<Type>()
 {}
 
 
 template<class Type>
-inline Foam::CPUField<Type>::CPUField(const label len, const Foam::zero)
+inline Foam::cudaField<Type>::cudaField(const label len, const Foam::zero)
 :
     deviceList<Type>(len, Zero)
 {}
 
 template<class Type>
-inline Foam::CPUField<Type>::CPUField(const label len, Type value)
+inline Foam::cudaField<Type>::cudaField(const label len, Type value)
 :
     deviceList<Type>(len, value)
 {}
 
 template<class Type>
-inline Foam::CPUField<Type>::CPUField(const label len, Type* srcData)
+inline Foam::cudaField<Type>::cudaField(const label len, Type* srcData)
 :
     deviceList<Type>(len, srcData)
 {}

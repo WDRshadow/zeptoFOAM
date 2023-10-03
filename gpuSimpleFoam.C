@@ -72,10 +72,10 @@ Description
 #include "deviceMesh.H"
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
-#include "CPUMemoryPool.H"
+#include "cpuMemoryPool.H"
 // #include "deviceBoundaryMesh.H"
-#ifdef HAVE_CUDA
-#include "CUDAMemoryPool.H"
+#ifdef have_cuda
+#include "cudaMemoryPool.H"
 #include "test.cuh"
 #endif
 #include "deviceFvMatrix.H"
@@ -117,10 +117,10 @@ int main(int argc, char *argv[])
     Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
     mesh.printAllocated();
 
-#ifdef HAVE_CUDA
-    typedef CUDAMemoryPool deviceMemoryPool;
+#ifdef have_cuda
+    typedef cudaMemoryPool deviceMemoryPool;
 #else
-    typedef CPUMemoryPool deviceMemoryPool;
+    typedef cpuMemoryPool deviceMemoryPool;
 #endif
 
     // Compute memory pool required size
@@ -131,7 +131,7 @@ int main(int argc, char *argv[])
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
 
     Info << nl << "Creating Memory pool" << nl;
-    CPUMemoryPool pool(bytesRequired);
+    cpuMemoryPool pool(bytesRequired);
     Info << "Creating GPU Memory pool" << nl << nl;
     deviceMemoryPool pool_GPU(bytesRequired);
 

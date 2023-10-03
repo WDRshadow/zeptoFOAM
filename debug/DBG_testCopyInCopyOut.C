@@ -13,7 +13,7 @@ if (testCopy)
     GPU_p.cellValuesCopyIn();
     GPU_U.cellValuesCopyIn();
 
-#ifdef HAVE_CUDA
+#ifdef have_cuda
     // Initialize fields as a Taylor-Green vortex (2D) on device and copy to host
     taylorGreen_wrapper
     (

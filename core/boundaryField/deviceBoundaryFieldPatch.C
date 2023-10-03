@@ -28,8 +28,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceBoundaryFieldPatch.H"
-#include "CPUMemoryPool.H"
-#include "CUDAMemoryPool.H"
+#include "cpuMemoryPool.H"
+#include "cudaMemoryPool.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -142,14 +142,14 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::~deviceBoundaryFieldPatch()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::label>;
-template class Foam::deviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::scalar>;
-template class Foam::deviceBoundaryFieldPatch<Foam::CPUMemoryPool, Foam::vector>;
+template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::label>;
+template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::scalar>;
+template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::vector>;
 
-#ifdef HAVE_CUDA
-template class Foam::deviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::label>;
-template class Foam::deviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::scalar>;
-template class Foam::deviceBoundaryFieldPatch<Foam::CUDAMemoryPool, Foam::vector>;
+#ifdef have_cuda
+template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::label>;
+template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::scalar>;
+template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::vector>;
 #endif
 
 // ************************************************************************* //

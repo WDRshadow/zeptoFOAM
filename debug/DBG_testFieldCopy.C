@@ -6,7 +6,7 @@ dumpFields = false;
 if (testCopy)
 {
 
-    // CPU memory pool fields for testing the copies
+    // cpu memory pool fields for testing the copies
     // p_cellValues
     Info << "Allocating field \"" << GPU_p.cellValuesName() << "\" array (initialized as 0.0)" << nl;
     scalar* Test_p_cellValues_ptr = pool.push<scalar>(GPU_p.cellValuesName(), GPU_p.cellValuesSize());
@@ -48,7 +48,7 @@ if (testCopy)
     printf("Total addressing error: %llu\n\n", addrErr);
 
 
-    // Copying mesh data from GPU memory pool to CPU memory pool
+    // Copying mesh data from GPU memory pool to cpu memory pool
     Info << "Copying \"" << GPU_p.cellValuesName() << "\" array from GPU to host" << nl;
     pool_GPU.copyOut<scalar>(GPU_p.cellValuesName(), pool.ptr<scalar>(GPU_p.cellValuesName()));
     Info << "Copying \"" << GPU_U.cellValuesName() << "\" array from GPU to host" << nl;
