@@ -115,6 +115,15 @@ public:
         // fldBnd_t* fbp
     );
 
+    // Default constructor (initialized with a constant value)
+    DeviceVolumeField
+    (
+        const word& fieldName,
+        MemPool& pool,
+        DeviceMesh<MemPool>& mesh,
+        T& value
+    );
+
     // Default destructor.
     ~deviceVolumeField();
 

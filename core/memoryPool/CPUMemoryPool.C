@@ -181,6 +181,20 @@ void Foam::CPUMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 of
     return;
 };
 
+// Set the memory to a value for each byte of specified memory
+template<typename T>
+void Foam::CPUMemoryPool::memSet(word name, T& value)
+{
+    T* tmp = Foam::CPUMemoryPool::ptr<T>(name);
+    if (tmp != nullptr)
+    {
+        std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
+        int size = mapElement->second.size / sizeof(T);
+        std::fill_n(tmp, size, value);
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
@@ -224,5 +238,12 @@ template void Foam::CPUMemoryPool::copyOut<char>        (word name, char*   ptr,
 template void Foam::CPUMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
 template void Foam::CPUMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
 template void Foam::CPUMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+
+// Set the memory to a value for each byte of specified memory
+template void Foam::CPUMemoryPool::memSet(word name, label& value);
+template void Foam::CPUMemoryPool::memSet(word name, scalar& value);
+template void Foam::CPUMemoryPool::memSet(word name, vector& value);
+
+
 
 // ************************************************************************* //

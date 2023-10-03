@@ -148,6 +148,8 @@ int main(int argc, char *argv[])
     deviceVolumeField<deviceMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
     Info << "Copying Velocity field..." << nl << nl;
     deviceVolumeField<deviceMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
+    Info << "Copying Dynamic Viscosity field..." << nl << nl;
+    DeviceVolumeField<DeviceMemoryPool, scalar> GPU_nu( "nu", pool_GPU, GPUMesh, viscosity);
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceField<deviceMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
 
@@ -171,38 +173,6 @@ int main(int argc, char *argv[])
     gpuScalarMatrix peqn;
 */
 
-    Info<< "Reading diffusivity DT\n" << endl;
-
-    volScalarField nu
-    (
-        IOobject
-        (
-            "DT",
-            runTime.timeName(),
-            mesh,
-            IOobject::READ_IF_PRESENT,
-            IOobject::AUTO_WRITE
-        ),
-        mesh,
-        dimensionedScalar(dimViscosity, Zero)
-    );
-
-    if (!nu.headerOk())
-    {
-        IOdictionary transportProperties
-        (
-            IOobject
-            (
-                "transportProperties",
-                runTime.constant(),
-                mesh,
-                IOobject::MUST_READ_IF_MODIFIED,
-                IOobject::NO_WRITE
-            )
-        );
-        nu = dimensionedScalar("nu", dimViscosity, transportProperties);
-    }
-
     Info<< "\nStarting time loop\n" << endl;
 
     while (simple.loop())
@@ -212,7 +182,7 @@ int main(int argc, char *argv[])
         deviceFvScalarMatrix TEqn
         (
           //   fvm::ddt(T) -
-            devicefvm::laplacian(nu, p)
+            devicefvm::laplacian(nu, p, GPU_nu, GPU_p)
 	  // ==
 	  //   fvOptions(T)
         );

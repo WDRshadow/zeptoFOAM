@@ -200,6 +200,13 @@ void Foam::CUDAMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 o
     return;
 };
 
+// Set the memory to a value for each byte of specified memory
+template<typename T>
+void Foam::CUDAMemoryPool::memSet(word name, T& value)
+{
+   return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
@@ -243,6 +250,12 @@ template void Foam::CUDAMemoryPool::copyOut<char>        (word name, char*   ptr
 template void Foam::CUDAMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
 template void Foam::CUDAMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
 template void Foam::CUDAMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
+
+// Set the memory to a value for each byte of specified memory
+template void Foam::CUDAMemoryPool::memSet(word name, scalar& value);
+template void Foam::CUDAMemoryPool::memSet(word name, scalar& value);
+template void Foam::CUDAMemoryPool::memSet(word name, vector& value);
+
 
 // ************************************************************************* //
 #endif
