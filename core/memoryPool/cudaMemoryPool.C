@@ -252,7 +252,7 @@ template void Foam::cudaMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr
 template void Foam::cudaMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Set the memory to a value for each byte of specified memory
-template void Foam::cudaMemoryPool::memSet(word name, scalar& value);
+template void Foam::cudaMemoryPool::memSet(word name, label& value);
 template void Foam::cudaMemoryPool::memSet(word name, scalar& value);
 template void Foam::cudaMemoryPool::memSet(word name, vector& value);
 
