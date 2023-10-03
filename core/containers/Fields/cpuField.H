@@ -102,7 +102,7 @@ public:
 
         //- Default construct
         //  For temporary fields that are initialised after construction
-        inline constexpr cpuField() noexcept;
+        inline constexpr cpuField(cpuMemoryPool& pool) noexcept;
 
         //- Construct given size
         //  For temporary fields that are initialised after construction
@@ -112,13 +112,13 @@ public:
         // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline cpuField(const label len, const Foam::zero);
+        inline cpuField(cpuMemoryPool& pool, const label len, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cpuField(const label len, Type value);
+        inline cpuField(cpuMemoryPool& pool, const label len, Type value);
 
         //- Construct given size and initial values from array
-        inline cpuField(const label len, Type* srcData);
+        inline cpuField(cpuMemoryPool& pool, const label len, Type* srcData);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);
