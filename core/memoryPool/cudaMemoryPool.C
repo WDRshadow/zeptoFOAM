@@ -75,7 +75,7 @@ T* Foam::cudaMemoryPool::push(word name, uint64 size, T* ptr)
     this->tip_ += sizeInBytes;
     if (ptr != nullptr)
     {
-        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostTodevice );
+        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
     return tmp;
@@ -91,7 +91,7 @@ T* Foam::cudaMemoryPool::createAlias(word name, uint64 size, T* originPtr, T* pt
     this->memMap_.insert(std::pair<word, poolArray>(name, sizeAndAddress));
     if (ptr != nullptr)
     {
-        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostTodevice );
+        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
     return tmp;
@@ -176,7 +176,7 @@ void Foam::cudaMemoryPool::copyIn(word name, T* ptr, uint64 nElements, uint64 of
         std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
         uint64 sizeInBytes = mapElement->second.size - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostTodevice );
+        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
     return;
@@ -194,7 +194,7 @@ void Foam::cudaMemoryPool::copyOut(word name, T* ptr, uint64 nElements, uint64 o
         std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
         uint64 sizeInBytes = mapElement->second.size - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        int err = cudaMemcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes, cudaMemcpydeviceToHost );
+        int err = cudaMemcpy( (void*) ptr, (const void*) tmp, (size_t) sizeInBytes, cudaMemcpyDeviceToHost );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
     return;
