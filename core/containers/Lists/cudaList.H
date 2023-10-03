@@ -84,8 +84,8 @@ public:
 
     // Member Functions
 
-         //- Clear the list, i.e. set size to zero
-         void clear();
+        //- Clear the list, i.e. set size to zero
+        void clear();
 
     //     inline const label& deviceSize() const
     //     {
