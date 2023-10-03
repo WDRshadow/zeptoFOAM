@@ -30,6 +30,21 @@ License
 #include "cpuMemoryPool.H"
 #include <cstring>
 
+
+/* Null, because instance will be initialized on demand. */
+Foam::cpuMemoryPool* Foam::cpuMemoryPool::instance = 0;
+
+Foam::cpuMemoryPool* Foam::cpuMemoryPool::getInstance(uint64 estimatedNumBytes)
+{
+    if (instance == 0)
+    {
+        instance = new cpuMemoryPool(estimatedNumBytes);
+    }
+
+    return instance;
+}
+
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 

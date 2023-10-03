@@ -130,48 +130,27 @@ int main(int argc, char *argv[])
     bytesRequired += deviceVolumeFieldSize <vector>( mesh ); // Velocity
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
 
-    Info << nl << "Creating Memory pool" << nl;
-    cpuMemoryPool pool(bytesRequired);
-    Info << "Creating GPU Memory pool" << nl << nl;
-    deviceMemoryPool pool_GPU(bytesRequired);
+    Info << "Creating device memory pool" << nl << nl;
+    deviceMemoryPool* device_pool = deviceMemoryPool::getInstance(bytesRequired);
 
-    Info << "       Pool occupancy: " << pool.occupancy()     << nl;
-    Info << "device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceMemoryPool> GPUMesh( mesh, pool_GPU );
+    deviceMesh<deviceMemoryPool> GPUMesh( mesh, *device_pool );
 
-    Info << "       Pool occupancy: " << pool.occupancy()     << nl;
-    Info << "device Pool occupancy: " << pool_GPU.occupancy() << nl << nl;
+    Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceMemoryPool, scalar> GPU_p( "p", pool_GPU, GPUMesh, p );
+    deviceVolumeField<deviceMemoryPool, scalar> GPU_p( "p", *device_pool, GPUMesh, p );
+
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceMemoryPool, vector> GPU_U( "U", pool_GPU, GPUMesh, U );
+    deviceVolumeField<deviceMemoryPool, vector> GPU_U( "U", *device_pool, GPUMesh, U );
+
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceMemoryPool, scalar> GPU_nu( "nu", pool_GPU, GPUMesh, viscosity);
+    deviceVolumeField<deviceMemoryPool, scalar> GPU_nu( "nu", *device_pool, GPUMesh, viscosity);
+
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceMemoryPool, scalar> GPU_phi( "phi", pool_GPU, GPUMesh, phi );
-
-    // Testing the copy of mesh data
-    #include "DBG_testMeshCopy.C"
-
-    // Testing the copy of field data
-    #include "DBG_testFieldCopy.C"
-
-    // Testing the copyIn and copyOut functions
-    #include "DBG_testCopyInCopyOut.C"
-
-    // Extracting boundary info from OpenFOAM data structures
-    #include "DBG_OpenFOAMBoundaryConditions.C"
-
-/*
-    deviceField Ugpu;
-    Ugpu.copy(Ucpu);
-    deviceField p;
-    gpuVectorMatrix Ueqn;
-    gpuScalarMatrix peqn;
-*/
+    deviceSurfaceField<deviceMemoryPool, scalar> GPU_phi( "phi", *device_pool, GPUMesh, phi );
 
     Info<< "\nStarting time loop\n" << endl;
 

@@ -59,10 +59,14 @@ class cudaMemoryPool:
     public MemoryPool
 {
 
-public:
+private:
+    // Unique instance of this class
+    static cudaMemoryPool* instance;
 
-    // Constructor
+    // Private constructor to prevent instancing
     cudaMemoryPool(uint64 estimatedNumBytes = 134217728);
+
+public:
 
     // Push function
     template<typename T>
@@ -98,6 +102,9 @@ public:
     // Set the memory to a value for each byte of specified memory
     template<typename T>
     void memSet(word name, T& value, uint64 nElements = 0, uint64 offset = 0);
+
+    /* Static access method. */
+    static cudaMemoryPool* getInstance(uint64 estimatedNumBytes = 134217728);
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -36,6 +36,21 @@ License
 #include <cuda_runtime_api.h>
 #include "test.cuh"
 
+
+/* Null, because instance will be initialized on demand. */
+Foam::cudaMemoryPool* Foam::cudaMemoryPool::instance = 0;
+
+Foam::cudaMemoryPool* Foam::cudaMemoryPool::getInstance(uint64 estimatedNumBytes)
+{
+    if (instance == 0)
+    {
+        instance = new cudaMemoryPool(estimatedNumBytes);
+    }
+
+    return instance;
+}
+
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 
