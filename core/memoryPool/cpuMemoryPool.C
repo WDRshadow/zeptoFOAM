@@ -242,6 +242,7 @@ template void Foam::cpuMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr,
 template void Foam::cpuMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
 
 // Set the memory to a value for each byte of specified memory
+template void Foam::cpuMemoryPool::memSet(word name, char&   value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet(word name, label&  value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet(word name, scalar& value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet(word name, vector& value, uint64 nElements, uint64 offset);
