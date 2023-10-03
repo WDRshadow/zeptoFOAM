@@ -113,7 +113,7 @@ public:
 
         //- Construct given size and initial values of zero
         inline CPUField(const label len, const Foam::zero);
-    
+
         //- Construct given size and given initial value
         inline CPUField(const label len, Type value);
 
