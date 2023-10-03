@@ -68,13 +68,13 @@ class cpuList:
 
 public:
     //- Default constructor
-        cpuList(cpuMemoryPool& pool);
+        cpuList(cpuMemoryPool& pool, const word& listName);
 
     //- Construct with given size initializing from array
-        cpuList(cpuMemoryPool& pool, const label len, T* srcData = nullptr);
+        cpuList(cpuMemoryPool& pool, const word& listName, const label len, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
-        cpuList(cpuMemoryPool& pool, const label len, T value);
+        cpuList(cpuMemoryPool& pool, const word& listName, const label len, T value);
 
     //- Destructor
         ~cpuList();

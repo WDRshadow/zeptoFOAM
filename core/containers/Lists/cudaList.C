@@ -94,14 +94,14 @@ void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 
 template<class T>
-Foam::cudaList<T>::cudaList(cudaMemoryPool& pool):
+Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName):
     Foam::deviceList<T>::deviceList(),
     pool_(pool)
 {}
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const label len, T* srcData):
+Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const label len, T* srcData):
     Foam::deviceList<T>::deviceList(len, srcData),
     pool_(pool)
 {
@@ -114,13 +114,13 @@ Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const label len, T* srcData):
 
     Info << "Allocating on cpu" << nl;
 
+    this->listName_ = listName;
     this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
-
 }
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const label len, T value):
+Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const label len, T value):
     Foam::deviceList<T>::deviceList(len),
     pool_(pool)
 {
@@ -133,6 +133,7 @@ Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const label len, T value):
 
     Info << "Allocating on cpu" << nl;
 
+    this->listName_ = listName;
     this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
     // WIP: add data initialization
 }

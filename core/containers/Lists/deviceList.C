@@ -72,6 +72,7 @@ Foam::deviceList<T>::deviceList(const label len, T* srcData)
             << abort(FatalError);
     }
 
+    listName_ = "";
     size_ = len;
     srcData_ = srcData;
 
@@ -100,6 +101,7 @@ Foam::deviceList<T>::deviceList(const label len, T value)
             << abort(FatalError);
     }
 
+    listName_ = "";
     size_ = len;
     srcData_ = nullptr;
 
