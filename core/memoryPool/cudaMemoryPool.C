@@ -50,6 +50,7 @@ Foam::cudaMemoryPool* Foam::cudaMemoryPool::getInstance(uint64 estimatedNumBytes
     return instance;
 }
 
+Foam::cudaMemoryPool* Foam::cudaMemoryPool::getInstance() { return instance; }
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 

@@ -100,8 +100,12 @@ public:
     template<typename T>
     void memSet(word name, T& value, uint64 nElements = 0, uint64 offset = 0);
 
+    /* Static access method (first call). */
+    static cpuMemoryPool* getInstance(uint64 estimatedNumBytes);
+
     /* Static access method. */
-    static cpuMemoryPool* getInstance(uint64 estimatedNumBytes = 134217728);
+    static cpuMemoryPool* getInstance();
+
 };
 
 

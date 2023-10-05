@@ -44,6 +44,8 @@ Foam::cpuMemoryPool* Foam::cpuMemoryPool::getInstance(uint64 estimatedNumBytes)
     return instance;
 }
 
+Foam::cpuMemoryPool* Foam::cpuMemoryPool::getInstance() { return instance; }
+
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
