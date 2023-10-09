@@ -1,4 +1,4 @@
 memoryPool/cudaMemoryPool.cu
-test.cu
+tools/TaylorGreen.cu
 
 LIB = $(FOAM_LIBBIN)/libofCudaKernels

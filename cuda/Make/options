@@ -8,6 +8,7 @@ EXE_INC = \
     -I$(LIB_SRC)/transportModels/incompressible/singlePhaseTransportModel \
     -I$(CUDA_HOME)/include \
     -ImemoryPool \
+    -Itools \
     -Idebug
 
 EXE_LIBS = \
