@@ -36,23 +36,5 @@ void taylorGreen_wrapper(int n, const double *x, double *p, double *U)
     taylorGreen_kernel<<<1, 1>>>(n, x, p, U);
 }
 
-__global__
-void memCopy_kernel(int n, int blockSize, char *target, const char *source)
-{
-    int ii, jj;
-    for ( ii = 0; ii < n; ii++ )
-    {
-        for (jj = 0; jj < blockSize; jj++)
-        {
-            target[jj+blockSize*ii] = source[jj];
-        }
-    }
-}
-
-void memCopy_wrapper(int n, int blockSize, char *target, const char *source)
-{
-    memCopy_kernel<<<1, 1>>>(n, blockSize, target, source);
-}
-
 // ************************************************************************* //
 #endif

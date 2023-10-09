@@ -34,8 +34,7 @@ License
 #include "cudaMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
-#include "test.cuh"
-
+#include "cudaMemoryPool.cuh"
 
 /* Null, because instance will be initialized on demand. */
 Foam::cudaMemoryPool* Foam::cudaMemoryPool::instance = 0;
@@ -228,7 +227,7 @@ void Foam::cudaMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 
         std::map<word, poolArray>::iterator mapElement = this->memMap_.find(name);
         int size = mapElement->second.size / sizeof(T) - offset;
         if (nElements != 0 && nElements <= size) size = nElements;
-        memCopy_wrapper(size, (int) sizeof(T), (char*) tmp, (const char*) &value);
+        cudaKernels::memSet(size, (int) sizeof(T), (char*) tmp, (const char*) &value);
     }
     return;
 }

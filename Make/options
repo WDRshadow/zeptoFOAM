@@ -17,6 +17,7 @@ EXE_INC = \
     -Icore/memoryPool \
     -Icore/mesh \
     -Icuda \
+    -Icuda/memoryPool \
     -Icore \
     -Idebug
 

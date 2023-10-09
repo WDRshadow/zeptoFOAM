@@ -32,7 +32,6 @@ License
 
 #include "cudaList.H"
 #include "error.H"
-#include "test.cuh"
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
@@ -136,7 +135,7 @@ Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const la
 
     this->listName_ = listName;
     this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
-    memCopy_wrapper(this->size_, (int) sizeof(T), (char*) this->v_, (const char*) &value);
+    this->pool_.memSet<T>(this->listName_, value);
 }
 
 
