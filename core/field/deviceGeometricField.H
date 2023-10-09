@@ -43,7 +43,7 @@ SourceFiles
 namespace Foam
 {
 /*---------------------------------------------------------------------------*\
-                           Class deviceGeometricField Declaration
+                    Class deviceGeometricField Declaration
 \*---------------------------------------------------------------------------*/
 
 template <class MemPool>
