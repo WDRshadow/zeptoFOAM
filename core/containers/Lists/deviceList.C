@@ -42,9 +42,8 @@ void Foam::deviceList<T>::clear()
     {
         return;
     }
-
-    #pragma acc exit data delete(this->v_)
-    #pragma acc exit data delete(this)
+    // #pragma acc exit data delete(this->v_)
+    // #pragma acc exit data delete(this)
     this->v_ = nullptr;
     this->size_ = 0;
 }
