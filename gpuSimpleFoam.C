@@ -76,7 +76,6 @@ Description
 // #include "deviceBoundaryMesh.H"
 #ifdef have_cuda
 #include "cudaMemoryPool.H"
-#include "test.cuh"
 #endif
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"

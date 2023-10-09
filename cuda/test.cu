@@ -4,18 +4,6 @@
 #include "test.cuh"
 
 __global__
-void add_kernel(int n, double *x, double *y)
-{
-    for (int i = 0; i < n; i++)
-        y[i] = x[i] + y[i];
-}
-
-void add_wrapper(int n, double *x, double *y)
-{
-    add_kernel<<<1, 1>>>(n, x, y);
-}
-
-__global__
 void taylorGreen_kernel(int n, const double *x, double *p, double *U)
 {
     const double om = 62.8318530717958623199592693708837032318115234375; // (2 * pi / 0.1)
