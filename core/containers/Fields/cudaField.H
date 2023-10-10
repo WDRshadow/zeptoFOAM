@@ -105,7 +105,7 @@ public:
 
         //- Default construct
         //  For temporary fields that are initialised after construction
-        inline constexpr cudaField(cudaMemoryPool& pool) noexcept;
+        inline constexpr cudaField() noexcept;
 
         //- Construct given size
         //  For temporary fields that are initialised after construction
@@ -115,13 +115,13 @@ public:
         // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline cudaField(cudaMemoryPool& pool, const label len, const Foam::zero);
+        inline cudaField(const label len, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cudaField(cudaMemoryPool& pool, const label len, Type value);
+        inline cudaField(const label len, Type value);
 
         //- Construct given size and initial values from array
-        inline cudaField(cudaMemoryPool& pool, const label len, Type* srcData);
+        inline cudaField(const label len, Type* srcData);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);

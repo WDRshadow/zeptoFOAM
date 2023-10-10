@@ -53,7 +53,7 @@ void Foam::cudaList<T>::clear()
 template<class T>
 void Foam::cudaList<T>::copyIn(uint64 nElements, uint64 offset)
 {
-    this->pool_.copyIn<T>(this->listName_, this->srcData_, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyIn<T>(this->listName_, this->srcData_, nElements, offset);
     return;
 }
 
@@ -61,7 +61,7 @@ void Foam::cudaList<T>::copyIn(uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 {
-    this->pool_.copyIn<T>(this->listName_, srcData, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyIn<T>(this->listName_, srcData, nElements, offset);
     return;
 }
 
@@ -69,7 +69,7 @@ void Foam::cudaList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset)
 {
-    this->pool_.copyOut<T>(this->listName_, this->srcData_, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyOut<T>(this->listName_, this->srcData_, nElements, offset);
     return;
 }
 
@@ -77,7 +77,7 @@ void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
 {
-    this->pool_.copyOut<T>(this->listName_, tgtData, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyOut<T>(this->listName_, tgtData, nElements, offset);
     return;
 }
 
@@ -85,7 +85,7 @@ void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 {
-    this->pool_.memSet<T>(this->listName_, value, nElements, offset);
+    cudaMemoryPool::getInstance()->template memSet<T>(this->listName_, value, nElements, offset);
     return;
 }
 
@@ -94,16 +94,14 @@ void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 
 template<class T>
-Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName):
-    Foam::deviceList<T>::deviceList(),
-    pool_(pool)
+Foam::cudaList<T>::cudaList(const word& listName):
+    Foam::deviceList<T>::deviceList()
 {}
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const label len, T* srcData):
-    Foam::deviceList<T>::deviceList(len, srcData),
-    pool_(pool)
+Foam::cudaList<T>::cudaList(const word& listName, const label len, T* srcData):
+    Foam::deviceList<T>::deviceList(len, srcData)
 {
     if (len < 0)
     {
@@ -115,14 +113,13 @@ Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const la
     Info << "Allocating on cpu" << nl;
 
     this->listName_ = listName;
-    this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
+    this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
 }
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const label len, T value):
-    Foam::deviceList<T>::deviceList(len),
-    pool_(pool)
+Foam::cudaList<T>::cudaList(const word& listName, const label len, T value):
+    Foam::deviceList<T>::deviceList(len)
 {
     if (len < 0)
     {
@@ -134,8 +131,8 @@ Foam::cudaList<T>::cudaList(cudaMemoryPool& pool, const word& listName, const la
     Info << "Allocating on cpu" << nl;
 
     this->listName_ = listName;
-    this->v_ = pool_.template push<T>(this->listName_, this->size_, this->srcData_);
-    this->pool_.memSet<T>(this->listName_, value);
+    this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
+    cudaMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
 }
 
 

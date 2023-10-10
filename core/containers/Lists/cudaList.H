@@ -71,13 +71,13 @@ class cudaList:
 
 public:
     //- Default constructor
-        cudaList(cudaMemoryPool& pool, const word& listName);
+        cudaList(const word& listName);
 
     //- Construct with given size initializing from array
-        cudaList(cudaMemoryPool& pool, const word& listName, const label len, T* srcData = nullptr);
+        cudaList(const word& listName, const label len, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
-        cudaList(cudaMemoryPool& pool, const word& listName, const label len, T value);
+        cudaList(const word& listName, const label len, T value);
 
     //- Destructor
         ~cudaList();
@@ -129,9 +129,6 @@ public:
 
 private:
     // Private Data
-
-    // Memory pool
-    cudaMemoryPool& pool_;
 
 };
 

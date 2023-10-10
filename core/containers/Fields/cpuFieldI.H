@@ -31,28 +31,28 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline constexpr Foam::cpuField<Type>::cpuField(cpuMemoryPool& pool) noexcept
+inline constexpr Foam::cpuField<Type>::cpuField() noexcept
 :
-    cpuList<Type>(pool)
+    cpuList<Type>()
 {}
 
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(cpuMemoryPool& pool, const label len, const Foam::zero)
+inline Foam::cpuField<Type>::cpuField(const label len, const Foam::zero)
 :
-    cpuList<Type>(pool, len, Zero)
+    cpuList<Type>(len, Zero)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(cpuMemoryPool& pool, const label len, Type value)
+inline Foam::cpuField<Type>::cpuField(const label len, Type value)
 :
-    cpuList<Type>(pool, len, value)
+    cpuList<Type>(len, value)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(cpuMemoryPool& pool, const label len, Type* srcData)
+inline Foam::cpuField<Type>::cpuField(const label len, Type* srcData)
 :
-    cpuList<Type>(pool, len, srcData)
+    cpuList<Type>(len, srcData)
 {}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //

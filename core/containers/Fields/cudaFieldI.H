@@ -31,28 +31,28 @@ License
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline constexpr Foam::cudaField<Type>::cudaField(cudaMemoryPool& pool) noexcept
+inline constexpr Foam::cudaField<Type>::cudaField() noexcept
 :
-    cudaList<Type>(pool)
+    cudaList<Type>()
 {}
 
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(cudaMemoryPool& pool, const label len, const Foam::zero)
+inline Foam::cudaField<Type>::cudaField(const label len, const Foam::zero)
 :
-    cudaList<Type>(pool, len, Zero)
+    cudaList<Type>(len, Zero)
 {}
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(cudaMemoryPool& pool, const label len, Type value)
+inline Foam::cudaField<Type>::cudaField(const label len, Type value)
 :
-    cudaList<Type>(pool, len, value)
+    cudaList<Type>(len, value)
 {}
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(cudaMemoryPool& pool, const label len, Type* srcData)
+inline Foam::cudaField<Type>::cudaField(const label len, Type* srcData)
 :
-    cudaList<Type>(pool, len, srcData)
+    cudaList<Type>(len, srcData)
 {}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
