@@ -51,9 +51,9 @@ template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
     const deviceBoundaryMeshPatch& boundaryPatch,
-    const word&                          fieldName,
-          label                          patchIdx,
-    const word&                          type
+    const word&                    fieldName,
+          label                    patchIdx,
+    const word&                    type
 ):
     boundaryPatch_(&boundaryPatch),
     patchIdx_(patchIdx),
@@ -79,7 +79,7 @@ template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
     const deviceBoundaryMeshPatch* boundaryPatch,
-          label                          patchIdx
+          label                    patchIdx
 ):
     boundaryPatch_(boundaryPatch),
     patchIdx_(patchIdx),
