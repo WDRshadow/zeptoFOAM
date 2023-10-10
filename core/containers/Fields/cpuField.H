@@ -106,19 +106,19 @@ public:
 
         //- Construct given size
         //  For temporary fields that are initialised after construction
-        // inline explicit Field(const label len);
+        // inline explicit Field(const label size);
 
         //- Construct given size and initial value
-        // inline Field(const label len, const Type& val);
+        // inline Field(const label size, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline cpuField(const label len, const Foam::zero);
+        inline cpuField(const word& fieldName, const label size, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cpuField(const label len, Type value);
+        inline cpuField(const word& fieldName, const label size, Type value);
 
         //- Construct given size and initial values from array
-        inline cpuField(const label len, Type* srcData);
+        inline cpuField(const word& fieldName, const label size = 0, Type* srcData = nullptr);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);
@@ -159,7 +159,7 @@ public:
         // inline Field(Istream& is);
 
         //- Construct from a dictionary (primitive) entry
-        // Field(const entry& e, const label len);
+        // Field(const entry& e, const label size);
 
         //- Construct from lookup of a dictionary (primitive) entry.
         //  Uses REGEX lookup for legacy compatibility.
@@ -167,7 +167,7 @@ public:
         // (
         //    const word& keyword,
         //    const dictionary& dict,
-        //    const label len,
+        //    const label size,
         //    enum keyType::option matchOpt = keyType::REGEX
         // );
 
@@ -192,7 +192,7 @@ public:
     // Member Functions
 
         //- Assign from a dictionary (primitive) entry
-        // void assign(const entry& e, const label len);
+        // void assign(const entry& e, const label size);
 
         //- Assign from lookup of a dictionary (primitive) entry
         //  Uses REGEX lookup for legacy compatibility.
@@ -200,7 +200,7 @@ public:
         // (
         //    const word& keyword,
         //    const dictionary& dict,
-        //    const label len,
+        //    const label size,
         //    enum keyType::option matchOpt = keyType::REGEX
         // );
 
@@ -239,10 +239,10 @@ public:
     // Other Access
 
         //- Return SubField slice (non-const access) - no range checking
-        // SubField<Type> slice(const label pos, label len = -1);
+        // SubField<Type> slice(const label pos, label size = -1);
 
         //- Return SubField slice (const access) - no range checking
-        // const SubField<Type> slice(const label pos, label len = -1) const;
+        // const SubField<Type> slice(const label pos, label size = -1) const;
 
         //- Return SubField slice (non-const access) - with range checking
         // SubField<Type> slice(const labelRange& range);
