@@ -33,6 +33,7 @@ Description
 
 
 SourceFiles
+    cudaList.H
     cudaList.C
 
 
@@ -58,7 +59,7 @@ template<class T> class cudaList;
 // Common list types
 typedef cudaList<bool>  cudaBoolList;        //!< A List of bools
 typedef cudaList<char>  cudaCharList;        //!< A List of chars
-typedef cudaList<label> cudaLabelList;      //!< A List of labels
+typedef cudaList<label> cudaLabelList;       //!< A List of labels
 
 /*---------------------------------------------------------------------------*\
                            Class cudaList Declaration
@@ -71,21 +72,18 @@ class cudaList:
 
 public:
     //- Default constructor
-        cudaList(const word& listName);
+        cudaList();
 
     //- Construct with given size initializing from array
-        cudaList(const word& listName, const label len, T* srcData = nullptr);
+        cudaList(const word& listName, const label size = 0, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
-        cudaList(const word& listName, const label len, T value);
+        cudaList(const word& listName, const label size, T value);
 
     //- Destructor
         ~cudaList();
 
     // Member Functions
-
-        //- Clear the list, i.e. set size to zero
-        void clear();
 
         // Copies data in pool from previously set srcData_
         void copyIn(uint64 nElements = 0, uint64 offset = 0);
@@ -102,30 +100,7 @@ public:
         // Set the memory to a value for each byte of specified memory
         void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);
 
-    //     inline const label& deviceSize() const
-    //     {
-    //         return size_;
-    //     }
-
-    //     // inline const T* devicecdata() const
-    //     // {
-    //     //    return v_;
-    //     // }
-
-    //     inline T* devicedata()
-    //     {
-    //         return v_;
-    //     }
-
-    //  // STL type definitions
-
-    //     //- Random access iterator for traversing a UList
-    //     typedef T* iterator;
-
-    //  // Random access iterator (non-const)
-
-    //     //- Return an iterator to begin traversing the UList
-    //     inline iterator begin() noexcept;
+    // STL type definitions
 
 private:
     // Private Data

@@ -35,20 +35,6 @@ License
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-template<class T>
-void Foam::cudaList<T>::clear()
-{
-    if (this->size_ <= 0)
-    {
-        return;
-    }
-    // It is not possible to remove an element from the memory pool unless it is the last
-    this->srcData_ = nullptr;
-    this->v_ = nullptr;
-    this->size_ = 0;
-    return;
-}
-
 // Copies data in pool from previously set srcData_
 template<class T>
 void Foam::cudaList<T>::copyIn(uint64 nElements, uint64 offset)
@@ -94,48 +80,46 @@ void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 
 template<class T>
-Foam::cudaList<T>::cudaList(const word& listName):
+Foam::cudaList<T>::cudaList():
     Foam::deviceList<T>::deviceList()
 {}
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::cudaList<T>::cudaList(const word& listName, const label len, T* srcData):
-    Foam::deviceList<T>::deviceList(len, srcData)
+Foam::cudaList<T>::cudaList(const word& listName, const label size, T* srcData):
+    Foam::deviceList<T>::deviceList(listName, size, srcData)
 {
-    if (len < 0)
+    if (size < 0)
     {
         FatalErrorInFunction
-            << "bad size " << len
+            << "bad size " << size
             << abort(FatalError);
     }
 
-    Info << "Allocating on cpu" << nl;
+    Info << "Allocating on GPU" << nl;
 
-    this->listName_ = listName;
     this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
 }
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cudaList<T>::cudaList(const word& listName, const label len, T value):
-    Foam::deviceList<T>::deviceList(len)
+Foam::cudaList<T>::cudaList(const word& listName, const label size, T value):
+    Foam::deviceList<T>::deviceList(listName, size)
 {
-    if (len < 0)
+    if (this->size_ < 0)
     {
         FatalErrorInFunction
-            << "bad size " << len
+            << "bad size " << size
             << abort(FatalError);
     }
 
-    Info << "Allocating on cpu" << nl;
+    Info << "Allocating on GPU" << nl;
 
-    this->listName_ = listName;
     this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
     cudaMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
 }
 
-
+//- Destructor
 template<class T>
 Foam::cudaList<T>::~cudaList()
 {
@@ -146,19 +130,12 @@ Foam::cudaList<T>::~cudaList()
 
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
-// template<class T>
-// inline typename Foam::cudaList<T>::iterator
-// Foam::cudaList<T>::begin() noexcept
-// {
-//     return v_;
-// }
-
-
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::cudaList<Foam::scalar>;
 template class Foam::cudaList<Foam::label>;
 template class Foam::cudaList<Foam::vector>;
 
+// ************************************************************************* //
 #endif
 
 // ************************************************************************* //

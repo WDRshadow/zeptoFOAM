@@ -32,20 +32,6 @@ License
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-template<class T>
-void Foam::cpuList<T>::clear()
-{
-    if (this->size_ <= 0)
-    {
-        return;
-    }
-    // It is not possible to remove an element from the memory pool unless it is the last
-    this->srcData_ = nullptr;
-    this->v_ = nullptr;
-    this->size_ = 0;
-    return;
-}
-
 // Copies data in pool from previously set srcData_
 template<class T>
 void Foam::cpuList<T>::copyIn(uint64 nElements, uint64 offset)
@@ -91,43 +77,41 @@ void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 //- Default constructor
 template<class T>
-Foam::cpuList<T>::cpuList(const word& listName):
+Foam::cpuList<T>::cpuList():
     Foam::deviceList<T>::deviceList()
 {}
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::cpuList<T>::cpuList(const word& listName, const label len, T* srcData):
-    Foam::deviceList<T>::deviceList(len, srcData)
+Foam::cpuList<T>::cpuList(const word& listName, const label size, T* srcData):
+    Foam::deviceList<T>::deviceList(listName, size, srcData)
 {
-    if (len < 0)
+    if (this->size_ < 0)
     {
         FatalErrorInFunction
-            << "bad size " << len
+            << "bad size " << size
             << abort(FatalError);
     }
 
-    Info << "Allocating on cpu" << nl;
+    Info << "Allocating on CPU" << nl;
 
-    this->listName_ = listName;
     this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
 }
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cpuList<T>::cpuList(const word& listName, const label len, T value):
-    Foam::deviceList<T>::deviceList(len)
+Foam::cpuList<T>::cpuList(const word& listName, const label size, T value):
+    Foam::deviceList<T>::deviceList(listName, size)
 {
-    if (len < 0)
+    if (size < 0)
     {
         FatalErrorInFunction
-            << "bad size " << len
+            << "bad size " << size
             << abort(FatalError);
     }
 
-    Info << "Allocating on cpu" << nl;
+    Info << "Allocating on CPU" << nl;
 
-    this->listName_ = listName;
     this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
     cpuMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
 }
@@ -142,15 +126,9 @@ Foam::cpuList<T>::~cpuList()
 
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
-// template<class T>
-// inline typename Foam::cpuList<T>::iterator
-// Foam::cpuList<T>::begin() noexcept
-// {
-//     return v_;
-// }
-
-
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::label>;
 template class Foam::cpuList<Foam::vector>;
+
+// ************************************************************************* //

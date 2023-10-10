@@ -42,53 +42,38 @@ void Foam::deviceList<T>::clear()
     {
         return;
     }
-    this->v_ = nullptr;
-    this->size_ = 0;
+    this->listName_ = "";
+    this->size_     = 0;
+    this->srcData_  = nullptr;
+    this->v_        = nullptr;
 }
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 //- Default constructor
 template<class T>
-Foam::deviceList<T>::deviceList()
-{
-    listName_ = "";
-    size_ = 0;
-    v_ = nullptr;
-    srcData_ = nullptr;
-}
+Foam::deviceList<T>::deviceList():
+    listName_(""),
+    size_(0),
+    srcData_(nullptr),
+    v_(nullptr)
+{}
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::deviceList<T>::deviceList(const label len, T* srcData)
+Foam::deviceList<T>::deviceList(const word& listName, const label size, T* srcData):
+    listName_(listName),
+    size_(size),
+    srcData_(srcData),
+    v_(nullptr)
 {
-    if (len < 0)
+    if (this->size_ < 0)
     {
         FatalErrorInFunction
-            << "bad size " << len
+            << "bad size " << this->size_
             << abort(FatalError);
     }
-
-    listName_ = "";
-    size_ = len;
-    srcData_ = srcData;
 }
-
-//- Construct with given size initializing all elements to constant value
-// template<class T>
-// Foam::deviceList<T>::deviceList(const label len, T value)
-// {
-//     if (len < 0)
-//     {
-//         FatalErrorInFunction
-//             << "bad size " << len
-//             << abort(FatalError);
-//     }
-
-//     listName_ = "";
-//     size_ = len;
-//     srcData_ = nullptr;
-// }
 
 template<class T>
 Foam::deviceList<T>::~deviceList()
@@ -104,7 +89,7 @@ template<class T>
 inline typename Foam::deviceList<T>::iterator
 Foam::deviceList<T>::begin() noexcept
 {
-    return v_;
+    return this->v_;
 }
 
 
@@ -112,3 +97,5 @@ Foam::deviceList<T>::begin() noexcept
 template class Foam::deviceList<Foam::scalar>;
 template class Foam::deviceList<Foam::label>;
 template class Foam::deviceList<Foam::vector>;
+
+// ************************************************************************* //

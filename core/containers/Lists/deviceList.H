@@ -33,6 +33,7 @@ Description
 
 
 SourceFiles
+    deviceList.H
     deviceList.C
 
 
@@ -59,8 +60,8 @@ namespace Foam
 template<class T> class deviceList;
 
 // Common list types
-typedef deviceList<bool> deviceBoolList;        //!< A List of bools
-typedef deviceList<char> deviceCharList;        //!< A List of chars
+typedef deviceList<bool>  deviceBoolList;       //!< A List of bools
+typedef deviceList<char>  deviceCharList;       //!< A List of chars
 typedef deviceList<label> deviceLabelList;      //!< A List of labels
 
 
@@ -76,11 +77,8 @@ public:
     //- Default constructor
         deviceList();
 
-    //- Construct with given size initializing from array
-        deviceList(const label len, T* srcData = nullptr);
-
-    //- Construct with given size initializing all elements to constant value
-        // deviceList(const label len, T value);
+    //- Construct with given name, size and data source
+        deviceList(const word& listName, const label size = 0, T* srcData = nullptr);
 
     //- Destructor
         ~deviceList();
@@ -90,22 +88,24 @@ public:
         //- Clear the list, i.e. set size to zero
         void clear();
 
-        inline const label& deviceSize() const
+        inline const label& size() const
         {
             return size_;
         }
 
-        // inline const T* devicecdata() const
+        // Return const pointer to list data
+        // inline const T* cdata() const
         // {
-        //    return v_;
+        //    return (const T*) v_;
         // }
 
-        inline T* devicedata()
+        // Return pointer to list data
+        inline T* data()
         {
             return v_;
         }
 
-        // Returns the list name
+        // Return the list name
         inline const word& listName() const
         {
             return listName_;
@@ -130,11 +130,11 @@ protected:
     //- Number of elements in List (on both cpu and GPU)
     label size_;
 
-	//- Non-const vector of values of type T on GPU only
-	T* __restrict__ v_;
-
     //-Pointer to data source
     T* srcData_;
+
+	//- Non-const vector of values of type T
+	T* __restrict__ v_;
 
 };
 
