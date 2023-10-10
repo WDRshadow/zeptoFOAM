@@ -27,6 +27,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifndef data_Types_H
+#define data_Types_H
+
 // 64-bit unsigned integer for memory management
 typedef unsigned long long uint64;
 
@@ -37,5 +40,7 @@ typedef struct poolArray
     uint64 size;
     bool isAlias;
 } poolArray;
+
+#endif
 
 // ************************************************************************* //
