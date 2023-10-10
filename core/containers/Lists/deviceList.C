@@ -42,8 +42,6 @@ void Foam::deviceList<T>::clear()
     {
         return;
     }
-    // #pragma acc exit data delete(this->v_)
-    // #pragma acc exit data delete(this)
     this->v_ = nullptr;
     this->size_ = 0;
 }
@@ -74,49 +72,23 @@ Foam::deviceList<T>::deviceList(const label len, T* srcData)
     listName_ = "";
     size_ = len;
     srcData_ = srcData;
-
-//     Info << "Allocating on device only" << nl;
-//     #pragma acc enter data copyin(this)
-//     #pragma acc enter data create(this->v_[0:this->size_])
-
-// #ifdef have_cuda
-//     List_ACCESS(T, (*this), vp);
-//     #pragma acc parallel loop present(vp)
-//     for (label i=0; i < this->size_; ++i)
-//     {
-//         vp[i] = Foam::Zero;
-//     }
-// #endif
 }
 
 //- Construct with given size initializing all elements to constant value
-template<class T>
-Foam::deviceList<T>::deviceList(const label len, T value)
-{
-    if (len < 0)
-    {
-        FatalErrorInFunction
-            << "bad size " << len
-            << abort(FatalError);
-    }
-
-    listName_ = "";
-    size_ = len;
-    srcData_ = nullptr;
-
-//     Info << "Allocating on device only" << nl;
-//     #pragma acc enter data copyin(this)
-//     #pragma acc enter data create(this->v_[0:this->size_])
-
-// #ifdef have_cuda
-//     List_ACCESS(T, (*this), vp);
-//     #pragma acc parallel loop present(vp)
-//     for (label i=0; i < this->size_; ++i)
+// template<class T>
+// Foam::deviceList<T>::deviceList(const label len, T value)
+// {
+//     if (len < 0)
 //     {
-//         vp[i] = value;
+//         FatalErrorInFunction
+//             << "bad size " << len
+//             << abort(FatalError);
 //     }
-// #endif
-}
+
+//     listName_ = "";
+//     size_ = len;
+//     srcData_ = nullptr;
+// }
 
 template<class T>
 Foam::deviceList<T>::~deviceList()

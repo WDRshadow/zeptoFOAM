@@ -80,7 +80,7 @@ public:
         deviceList(const label len, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
-        deviceList(const label len, T value);
+        // deviceList(const label len, T value);
 
     //- Destructor
         ~deviceList();
