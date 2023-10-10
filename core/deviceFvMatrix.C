@@ -39,8 +39,8 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
 )
 :
     psi_(psi),
-    dimensions_(ds),
-    source_(psi.size(), Zero)
+    dimensions_(ds) //,
+    // source_(psi.size(), Zero)
 {
     Info << "deviceFvMatrix::constructor I" << nl;
 }

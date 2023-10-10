@@ -52,7 +52,6 @@ SourceFiles
 #include "className.H"
 #include "lduPrimitiveMeshAssembly.H"
 #include "lduMesh.H"
-#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -95,7 +94,7 @@ private:
         dimensionSet dimensions_;
 
 	//- Source term
-        deviceField<Type> source_;
+        // deviceField<Type> source_;
 
 public:
 
