@@ -87,9 +87,6 @@ class deviceMesh
     // Reference to the mesh built by OpenFOAM
     fvMesh& mesh_;
 
-    // Reference to the memory pool
-    MemPool& pool_;
-
     // Boundary mesh object
     deviceBoundaryMesh bdryMesh_;
 
@@ -187,7 +184,7 @@ class deviceMesh
 public:
 
     // Constructor of the class
-    deviceMesh( fvMesh& mesh, MemPool& pool );
+    deviceMesh( fvMesh& mesh );
 
     // Destructor of the class (clear memory)
     ~deviceMesh();
@@ -196,7 +193,7 @@ public:
     const fvMesh& openFoamMesh() const { return mesh_; };
 
     // This function returns a reference to the memory pool
-    const MemPool& pool() const { return pool_; };
+    const MemPool* pool() const { return MemPool::getInstance(); };
 
     // This function returns a reference to the boundary mesh object
     deviceBoundaryMesh& boundaryMesh() { return bdryMesh_; };

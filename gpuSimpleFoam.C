@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceMemoryPool> GPUMesh( mesh, *device_pool );
+    deviceMesh<deviceMemoryPool> GPUMesh( mesh );
 
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
