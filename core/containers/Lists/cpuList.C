@@ -129,7 +129,7 @@ Foam::cpuList<T>::cpuList(const word& listName, const label len, T value):
 
     this->listName_ = listName;
     this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
-    // WIP: add data initialization
+    cpuMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
 }
 
 template<class T>
