@@ -90,7 +90,6 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh,
         GeometricField<T, fvPatchField, volMesh>& volumeField //,
         // fldBnd_t* fbp
@@ -100,7 +99,6 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh,
         T* volumeField //,
         // fldBnd_t* fbp
@@ -110,7 +108,6 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh //,
         // fldBnd_t* fbp
     );
@@ -119,7 +116,6 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh,
         T& value
     );

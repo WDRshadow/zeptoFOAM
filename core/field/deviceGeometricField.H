@@ -54,9 +54,6 @@ protected:
     // Field name
     word fieldName_;
 
-    // Reference to the memory pool
-    MemPool& pool_;
-
     // Pointer to the mesh object
     const deviceMesh<MemPool>& mesh_;
 
@@ -69,9 +66,8 @@ public:
     //  MemPool& pool                   : reference to the memory pool
     //  deviceMesh<MemPool>& mesh : reference to the mesh object
     //  mshBnd_t& mbp                   : reference to the mesh boundary patches
-    deviceGeometricField( const word& fieldName, MemPool& pool, deviceMesh<MemPool>& mesh ): // , mshBnd_t& mbp ):
+    deviceGeometricField(const word& fieldName, deviceMesh<MemPool>& mesh ): // , mshBnd_t& mbp ):
         fieldName_(fieldName),
-        pool_(pool),
         mesh_(mesh)  // ,
         // mbp_(mbp)
     {};
@@ -83,7 +79,7 @@ public:
     const word& fieldName() const { return fieldName_; };
 
     // Utility function used to obtain the memory pool object used by the field
-    const MemPool& pool() const { return pool_; };
+    const MemPool* pool() const { return MemPool::getInstance(); };
 
     // Utility function used to obtain the mesh object used by the field
     const deviceMesh<MemPool>& mesh() const { return mesh_; };

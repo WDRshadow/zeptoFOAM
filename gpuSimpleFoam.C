@@ -140,16 +140,16 @@ int main(int argc, char *argv[])
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceMemoryPool, scalar> GPU_p( "p", *device_pool, GPUMesh, p );
+    deviceVolumeField<deviceMemoryPool, scalar> GPU_p( "p", GPUMesh, p );
 
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceMemoryPool, vector> GPU_U( "U", *device_pool, GPUMesh, U );
+    deviceVolumeField<deviceMemoryPool, vector> GPU_U( "U", GPUMesh, U );
 
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceMemoryPool, scalar> GPU_nu( "nu", *device_pool, GPUMesh, viscosity);
+    deviceVolumeField<deviceMemoryPool, scalar> GPU_nu( "nu", GPUMesh, viscosity);
 
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceMemoryPool, scalar> GPU_phi( "phi", *device_pool, GPUMesh, phi );
+    deviceSurfaceField<deviceMemoryPool, scalar> GPU_phi( "phi", GPUMesh, phi );
 
     Info<< "\nStarting time loop\n" << endl;
 

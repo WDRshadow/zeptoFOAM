@@ -92,7 +92,6 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh,
         GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
     // fldBnd_t* fbp
@@ -102,7 +101,6 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh,
         T* surfaceField //,
     // fldBnd_t* fbp
@@ -112,7 +110,6 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        MemPool& pool,
         deviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
     );

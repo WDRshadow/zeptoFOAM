@@ -38,12 +38,11 @@ template <class MemPool, typename T>
 Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
-    MemPool& pool,
     deviceMesh<MemPool>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
     // fldBnd_t* fbp
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcFaceData_(nullptr),
     // srcBdryData_(nullptr),
     faceValues_(nullptr),
@@ -63,9 +62,9 @@ Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 
     // Associate the memory
     this->srcFaceData_ = (T*) surfaceField.data();
-    this->faceValues_ = this->pool_.template push<T>(this->faceValuesName_, this->faceValuesSize_, this->srcFaceData_);
+    this->faceValues_ = MemPool::getInstance()->template push<T>(this->faceValuesName_, this->faceValuesSize_, this->srcFaceData_);
     // this->srcBdryData_ = (T*) surfaceField.[???];
-    // this->faceValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
+    // this->faceValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
 };
 
 // Default constructor (providing pointer to data)
@@ -73,12 +72,11 @@ template <class MemPool, typename T>
 Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
-    MemPool& pool,
     deviceMesh<MemPool>& mesh,
     T* surfaceField //,
     // fldBnd_t* fbp
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcFaceData_(nullptr),
     // srcBdryData_(nullptr),
     faceValues_(nullptr),
@@ -98,9 +96,9 @@ Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 
     // Associate the memory
     this->srcFaceData_ = surfaceField;
-    this->faceValues_ = this->pool_.template push<T>(this->faceValuesName_, this->faceValuesSize_, this->srcFaceData_);
+    this->faceValues_ = MemPool::getInstance()->template push<T>(this->faceValuesName_, this->faceValuesSize_, this->srcFaceData_);
     // this->srcBdryData_ = [???];
-    // this->faceValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
+    // this->faceValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
 };
 
 // Default constructor (initialized with no assigned values)
@@ -108,11 +106,10 @@ template <class MemPool, typename T>
 Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
-    MemPool& pool,
     deviceMesh<MemPool>& mesh //,
     // fldBnd_t* fbp
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, pool, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcFaceData_(nullptr),
     // srcBdryData_(nullptr),
     faceValues_(nullptr),
@@ -131,8 +128,8 @@ Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
     this->faceValuesName_ = this->fieldName() & " " & bdryValues_n;
 
     // Associate the memory
-    this->faceValues_ = this->pool_.template push<T>(this->faceValuesName_, this->faceValuesSize_, nullptr);
-    // this->faceValues_ = this->pool_.template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
+    this->faceValues_ = MemPool::getInstance()->template push<T>(this->faceValuesName_, this->faceValuesSize_, nullptr);
+    // this->faceValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
 };
 
 // Default destructor (Memory deletion)
@@ -149,7 +146,7 @@ template <class MemPool, typename T>
 void Foam::deviceSurfaceField<MemPool, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
-        this->pool_.copyIn(this->faceValuesName_, this->srcFaceData_, nElements, offset);
+        MemPool::getInstance()->template copyIn<T>(this->faceValuesName_, this->srcFaceData_, nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->faceValuesName_ << "\" volume field." << nl;
     return;
 };
@@ -159,7 +156,7 @@ template <class MemPool, typename T>
 void Foam::deviceSurfaceField<MemPool, T>::bdryValuesCopyIn( uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
-    //     this->pool_.copyIn(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
+    //     MemPool::getInstance()->template copyIn<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
     // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
@@ -169,7 +166,7 @@ template <class MemPool, typename T>
 void Foam::deviceSurfaceField<MemPool, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
-        this->pool_.copyOut(this->faceValuesName_, this->srcFaceData_, nElements, offset);
+        MemPool::getInstance()->template copyOut<T>(this->faceValuesName_, this->srcFaceData_, nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->faceValuesName_ << "\" volume field." << nl;
     return;
 };
@@ -179,7 +176,7 @@ template <class MemPool, typename T>
 void Foam::deviceSurfaceField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
-    //     this->pool_.copyOut(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
+    //     MemPool::getInstance()->template copyOut<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
     // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };

@@ -35,11 +35,7 @@ License
 
 // Default constructor for the class
 template <class MemPool, typename T>
-Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
-(
-    MemPool& pool
-):
-    pool_(pool),
+Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
     boundaryPatch_(nullptr),
     patchIdx_(0),
     fieldName_("uninitialized"),
@@ -54,13 +50,11 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-          MemPool&                       pool,
     const deviceBoundaryMeshPatch& boundaryPatch,
     const word&                          fieldName,
           label                          patchIdx,
     const word&                          type
 ):
-    pool_(pool),
     boundaryPatch_(&boundaryPatch),
     patchIdx_(patchIdx),
     fieldName_(fieldName),
@@ -84,11 +78,9 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-          MemPool&                       pool,
     const deviceBoundaryMeshPatch* boundaryPatch,
           label                          patchIdx
 ):
-    pool_(pool),
     boundaryPatch_(boundaryPatch),
     patchIdx_(patchIdx),
     fieldName_("uninitialized"),

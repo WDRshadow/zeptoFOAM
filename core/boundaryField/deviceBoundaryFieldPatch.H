@@ -57,9 +57,6 @@ class deviceBoundaryFieldPatch
 
 private:
 
-    // Reference to the memory pool
-    MemPool& pool_;
-
     // Pointer to the geometric description of the patch
     // It has to be a pointer, in this way it can change if the boundary geometry changes
     const deviceBoundaryMeshPatch* boundaryPatch_;
@@ -88,15 +85,11 @@ private:
 public:
 
     // Default constructor for the class
-    deviceBoundaryFieldPatch
-    (
-        MemPool& pool
-    );
+    deviceBoundaryFieldPatch();
 
     // Construct a specific field boundary definition by explicitly passing all the needed data.
     deviceBoundaryFieldPatch
     (
-              MemPool&                       pool,
         const deviceBoundaryMeshPatch& boundaryPatch,
         const word&                          fieldName,
               label                          patchIdx,
@@ -106,7 +99,6 @@ public:
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
     deviceBoundaryFieldPatch
     (
-              MemPool&                       pool,
         const deviceBoundaryMeshPatch* boundaryPatch,
               label                          patchIdx
     );
