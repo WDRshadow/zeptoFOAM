@@ -38,6 +38,7 @@ SourceFiles
 */
 
 #include "deviceBoundaryMeshPatch.H"
+#include "deviceField.H"
 
 namespace Foam
 {
@@ -80,7 +81,7 @@ private:
     label nComp_;
 
     // Type of boundary conditions
-    T* boundaryValues_;
+    deviceField<T> boundaryValues_;
 
 public:
 
@@ -107,7 +108,7 @@ public:
     ~deviceBoundaryFieldPatch();
 
     // Get the pointer to the data needed to enforce the boundary condition
-    const T* boundaryValues() const { return boundaryValues_; };
+    const deviceField<T> boundaryValues() const { return boundaryValues_; };
 
     // Returns the number of components in the field where to apply the boundary conditions
     label nComp() const { return nComp_; };

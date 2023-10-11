@@ -43,7 +43,7 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
     name_("uninitialized"),
     bcType_("unknown"),
     nComp_(0),
-    boundaryValues_(nullptr)
+    boundaryValues_()
 {}
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -58,15 +58,12 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
     boundaryMeshPatch_(&boundaryMeshPatch),
     patchIdx_(patchIdx),
     fieldName_(fieldName),
-    patchName_("uninitialized"),
-    name_("uninitialized"),
+    patchName_(boundaryMeshPatch.name()),
+    name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
     bcType_(type),
     nComp_(0),
-    boundaryValues_(nullptr)
+    boundaryValues_()
 {
-    // Assign names
-    this->patchName_ = this->boundaryMeshPatch_->name();
-    this->name_      = this->fieldName_ & " " & BCdata_n & " " & this->patchName_;
     /*
         // Check that the new boundary definition type is a type that contains no data
         assert( type != word::fixedValue );
@@ -88,7 +85,7 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
     name_("uninitialized"),
     bcType_("unknown"),
     nComp_(0),
-    boundaryValues_(nullptr)
+    boundaryValues_()
 {
     /*
         // Local variables
