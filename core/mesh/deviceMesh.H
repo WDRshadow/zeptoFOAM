@@ -42,9 +42,20 @@ SourceFiles
 #include "fvMesh.H"
 #include "MemoryPool.H"
 #include "deviceBoundaryMesh.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#else
+#include "cpuField.H"
+#endif
 
 namespace Foam
 {
+
+#ifdef have_cuda
+template <class T> using deviceField = cudaField<T>;
+#else
+template <class T> using deviceField = cpuField<T>;
+#endif
 
 // Estimates the memory occupancy of the mesh arrays in bytes
 uint64 deviceMeshSize( fvMesh& mesh );
@@ -107,32 +118,32 @@ class deviceMesh
     // Array used for indirect access to the "owner" cell of a face. Since
     // every face (internal and boundary) has owners its
     // dimension is equal to the number of faces
-    label* owners_;
+    deviceField<label> owners_;
 
     // Array used for indirect access to the "neighbour" cell of a face. Since
     // only internal faces have neighbours its
     // dimension is equal to the number of internal faces
-    label* neighs_;
+    deviceField<label> neighs_;
 
     // Cells volumes, it is an array that contains the volume of each cell,
     // and its (nominal) dimension is equal to the number of cells in  the grid.
-    scalar*  cVolumes_;
+    deviceField<scalar>  cVolumes_;
 
     // Cells centres, it is an array that contains the coordinates of the
     // centre of each cell.
     // Its (nominal) dimension is equal to the number of cells in  the grid
     // multiplied by the number of spatial dimensions, which is assumed to be
     // always 3.
-    vector*  cCentres_;
+    deviceField<vector>  cCentres_;
 
     // Face surface area, it is an array that contains the area of the surface
     // of each face (internal and boundary) in the grid.
     // Its (nominal) dimension is equal to the number of faces in  the grid.
-    scalar*  fSrfArea_;
+    deviceField<scalar>  fSrfArea_;
 
     // Temporary buffer for fluxes and reconstructed values at cell faces
 #ifdef __TEMPFLUXARRAY__
-    scalar*  tempFlux_;
+    deviceField<scalar>  tempFlux_;
 #endif
 
     // Face centres, it is an array that contains the coordinates of the
@@ -140,45 +151,45 @@ class deviceMesh
     // Its (nominal) dimension is equal to the number of faces in the grid
     // multiplied by the number of spatial dimensions, which is assumed to be
     // always 3.
-    vector*  fCentres_;
+    deviceField<vector>  fCentres_;
 
     // Face area vectors, it is an array that contains the normal vectors,
     // scaled by the area, each face (internal and boundary) in the grid.
     // Its (nominal) dimension is equal to the number of faces in the grid
     // multiplied by the number of spatial dimensions, which is assumed to be
     // always 3.
-    vector*  fAreaVec_;
+    deviceField<vector>  fAreaVec_;
 
     // This array contains the distance between the cells centres of the owner
     // and the cell centre of the neighbour given a face.
     // Its (nominal) dimension is equal to the number of internal faces in the
     // grid since the neighbour is needed.
-    scalar* ccDist_;
+    deviceField<scalar> ccDist_;
 
     // This array contains the distance between the cells centres of the owner
     // and the face centres.
     // Its (nominal) dimension is equal to the number of faces in the
     // grid since each face has an owner cell.
-    scalar* ofDist_;
+    deviceField<scalar> ofDist_;
 
     // This array contains the distance between the cells centres of the
     // neighbour and the face centre
     // Its (nominal) dimension is equal to the number of internal faces in the
     // grid since the neighbour is needed.
-    scalar* nfDist_;
+    deviceField<scalar> nfDist_;
 
     // This array contains the interpolation coefficient that allows to map
     // the cell values of the owner and neighbour cell to the face.
     // Its (nominal) dimension is equal to the number of internal faces in the
     // grid since the neighbour is needed.
-    scalar* interp_;
+    deviceField<scalar> interp_;
 
     // Additional lists for cell loop gradient computation
 #ifdef __CELLLOOPGRADIENT__
-    label* ownerList_;
-    label* neighList_;
-    label* ownerStart_;
-    label* neighStart_;
+    deviceField<label> ownerList_;
+    deviceField<label> neighList_;
+    deviceField<label> ownerStart_;
+    deviceField<label> neighStart_;
 #endif
 
 public:
@@ -199,42 +210,42 @@ public:
     deviceBoundaryMesh& boundaryMesh() { return bdryMesh_; };
 
     // This function returns a pointer to the array of the owners
-    label const *  ownersId() const { return owners_; };
+    const deviceField<label> ownersId() const { return owners_; };
 
     // This function returns a pointer to the array of the neighbours
-    label const * neighsId() const { return neighs_; };
+    const deviceField<label> neighsId() const { return neighs_; };
 
     // This function returns a pointer to the array of the cell volumes
-    scalar const * cVolumes() const { return cVolumes_; };
+    const deviceField<scalar> cVolumes() const { return cVolumes_; };
 
     // This function returns a pointer to the array of the cell centres
-    vector const * cCentres() const { return cCentres_; };
+    const deviceField<vector> cCentres() const { return cCentres_; };
 
     // This function returns a pointer to the array of the cell centres
-    vector const * fCentres() const { return fCentres_; };
+    const deviceField<vector> fCentres() const { return fCentres_; };
 
     // This function returns a pointer to the array of the face areas
-    scalar const * fSrfArea() const { return fSrfArea_; };
+    const deviceField<scalar> fSrfArea() const { return fSrfArea_; };
 
     // This function returns a pointer to the array of the face area vectors
-    vector const * fAreaVec() const { return fAreaVec_; };
+    const deviceField<vector> fAreaVec() const { return fAreaVec_; };
 
     // This function returns a pointer to the array of the temporary face flux buffer
 #ifdef __TEMPFLUXARRAY__
-    scalar const * tempFlux() const { return tempFlux_; };
+    const deviceField<scalar> tempFlux() const { return tempFlux_; };
 #endif
 
     // This function returns a pointer to the array of the distances between the cell centres of the two adjacent cells to a face
-    scalar const * ccDist() const { return ccDist_; };
+    const deviceField<scalar> ccDist() const { return ccDist_; };
 
     // This function returns a pointer to the array of the distances between the cell centre of the owner cell and the face centres
-    scalar const * ofDist() const { return ofDist_; };
+    const deviceField<scalar> ofDist() const { return ofDist_; };
 
     // This function returns a pointer to the array of the distances between the cell centre of the neighbour cell and the face centres
-    scalar const * nfDist() const { return nfDist_; };
+    const deviceField<scalar> nfDist() const { return nfDist_; };
 
     // This function returns a pointer to the array of the interpolation coefficients that allow to interpolate the values of the owner and neighbour cells to the face
-    scalar const * interp() const { return interp_; };
+    const deviceField<scalar> interp() const { return interp_; };
 
     // This function returns the number of faces in the grid
     const label& nFaces() const { return nFaces_; };
@@ -250,10 +261,10 @@ public:
 
     // Additional functions returning addresses to lists for cell loop gradient computation
 #ifdef __CELLLOOPGRADIENT__
-    label const * ownerList()     const { return ownerList_;     };
-    label const * ownerStart()    const { return ownerStart_;    };
-    label const * neighList()     const { return neighList_;     };
-    label const * neighStart()    const { return neighStart_;    };
+    const deviceField<label> ownerList()     const { return ownerList_;     };
+    const deviceField<label> ownerStart()    const { return ownerStart_;    };
+    const deviceField<label> neighList()     const { return neighList_;     };
+    const deviceField<label> neighStart()    const { return neighStart_;    };
 #endif
 
   private:
