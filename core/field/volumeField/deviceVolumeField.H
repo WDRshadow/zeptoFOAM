@@ -41,10 +41,20 @@ SourceFiles
 
 #include "deviceGeometricField.H"
 #include "volFields.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#else
+#include "cpuField.H"
+#endif
 
 namespace Foam
 {
 
+#ifdef have_cuda
+template <class T> using deviceField = cudaField<T>;
+#else
+template <class T> using deviceField = cpuField<T>;
+#endif
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
@@ -69,10 +79,10 @@ protected:
     // T* srcBdryData_;
 
     // Internal cell data
-    T* cellValues_;
+    deviceField<T> cellValues_;
 
     // Boundary face data
-    T* bdryValues_;
+    deviceField<T> bdryValues_;
 
     // Number of components of the field
     label nComp_;
@@ -131,10 +141,10 @@ public:
     // T const * srcBdryData() const { return srcBdryData_; };
 
     // This function returns a pointer to the array of the internal cell data
-    T const * cellValues() const { return cellValues_; };
+    const deviceField<T> cellValues() const { return cellValues_; };
 
     // This function returns a pointer to the array of the boundary cell data
-    T const * bdryValues() const { return bdryValues_; };
+    const deviceField<T> bdryValues() const { return bdryValues_; };
 
     // This function returns the internal cell data array name
     const word& cellValuesName() const { return cellValuesName_; };

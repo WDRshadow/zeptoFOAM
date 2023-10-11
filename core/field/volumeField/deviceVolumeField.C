@@ -43,31 +43,16 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
     // fldBnd_t* fbp
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
-    srcCellData_(nullptr),
-    // srcBdryData_(nullptr),
-    cellValues_(nullptr),
-    bdryValues_(nullptr),
-    nComp_(0),
-    cellValuesSize_(0),
-    bdryValuesSize_(0),
-    cellValuesName_(""),
-    bdryValuesName_("")
-{
-    // Compute the needed dimensions
-    this->cellValuesSize_ = (label) this->mesh_.nCells();
-    this->bdryValuesSize_ = (label) this->mesh_.nBoundaryFaces();
-    this->nComp_ = sizeof(T) / sizeof(scalar);
-
-    // Assign field names
-    this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
-    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
-
-    // Push cCentres_ to memory pool:
-    this->srcCellData_ =  (T*) volumeField.data();
-    this->cellValues_ = MemPool::getInstance()->template push<T>(this->cellValuesName_, this->cellValuesSize_, this->srcCellData_);
-    // this->srcBdryData_ =  (T*) volumeField.???;
-    // this->bdryValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
-};
+    srcCellData_((T*) volumeField.data()),
+    // srcBdryData_((T*) volumeField.???),
+    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), (T*) volumeField.data()),
+    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces(), (T*) volumeField.???),
+    nComp_(sizeof(T)/sizeof(scalar)),
+    cellValuesSize_(mesh.nCells()),
+    bdryValuesSize_(mesh.nBoundaryFaces()),
+    cellValuesName_(fieldName & "_" & cellValues_n),
+    bdryValuesName_(fieldName & "_" & bdryValues_n)
+{};
 
 // Default constructor (providing pointer to data)
 template <class MemPool, typename T>
@@ -79,32 +64,16 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
     // fldBnd_t* fbp
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
-    srcCellData_(nullptr),
-    // srcBdryData_(nullptr),
-    cellValues_(nullptr),
-    bdryValues_(nullptr),
-    nComp_(0),
-    cellValuesSize_(0),
-    bdryValuesSize_(0),
-    cellValuesName_(""),
-    bdryValuesName_("")
-{
-    // Compute the needed dimensions
-    this->cellValuesSize_ = (label) this->mesh_.nCells();
-    this->bdryValuesSize_ = (label) this->mesh_.nBoundaryFaces();
-    this->nComp_ = sizeof(T) / sizeof(scalar);
-
-    // Assign field names
-    this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
-    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
-
-    // Push cCentres_ to memory pool:
-    this->srcCellData_ = volumeField;
-    this->cellValues_ = MemPool::getInstance()->template push<T>(this->cellValuesName_, this->cellValuesSize_, this->srcCellData_);
-    // this->srcBdryData_ = ???;
-    // this->bdryValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, this->srcBdryData_);
-
-};
+    srcCellData_(volumeField),
+    // srcBdryData_(???),
+    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), volumeField),
+    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces(), ???),
+    nComp_(sizeof(T)/sizeof(scalar)),
+    cellValuesSize_(mesh.nCells()),
+    bdryValuesSize_(mesh.nBoundaryFaces()),
+    cellValuesName_(fieldName & "_" & cellValues_n),
+    bdryValuesName_(fieldName & "_" & bdryValues_n)
+{};
 
 // Default constructor (initialized with no assigned values)
 template <class MemPool, typename T>
@@ -117,28 +86,14 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
-    cellValues_(nullptr),
-    bdryValues_(nullptr),
-    nComp_(0),
-    cellValuesSize_(0),
-    bdryValuesSize_(0),
-    cellValuesName_(""),
-    bdryValuesName_("")
-{
-    // Compute the needed dimensions
-    this->cellValuesSize_ = (label) this->mesh_.nCells();
-    this->bdryValuesSize_ = (label) this->mesh_.nBoundaryFaces();
-    this->nComp_ = sizeof(T) / sizeof(scalar);
-
-    // Assign field names
-    this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
-    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
-
-    // Push cCentres_ to memory pool:
-    this->cellValues_ = MemPool::getInstance()->template push<T>(this->cellValuesName_, this->cellValuesSize_, nullptr);
-    // this->bdryValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
-
-};
+    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells()),
+    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces()),
+    nComp_(sizeof(T)/sizeof(scalar)),
+    cellValuesSize_(mesh.nCells()),
+    bdryValuesSize_(mesh.nBoundaryFaces()),
+    cellValuesName_(fieldName & "_" & cellValues_n),
+    bdryValuesName_(fieldName & "_" & bdryValues_n)
+{};
 
 // constructor (initialized with a constant value)
 template <class MemPool, typename T>
@@ -151,31 +106,14 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
-    cellValues_(nullptr),
-    bdryValues_(nullptr),
-    nComp_(0),
-    cellValuesSize_(0),
-    bdryValuesSize_(0),
-    cellValuesName_(""),
-    bdryValuesName_("")
-{
-    // Compute the needed dimensions
-    this->cellValuesSize_ = (label) this->mesh_.nCells();
-    this->bdryValuesSize_ = (label) this->mesh_.nBoundaryFaces();
-    this->nComp_ = sizeof(T) / sizeof(scalar);
-
-    // Assign field names
-    this->cellValuesName_ = this->fieldName() & " " & cellValues_n;
-    this->bdryValuesName_ = this->fieldName() & " " & bdryValues_n;
-
-    // Push cellValues to memory pool:
-    this->cellValues_ = MemPool::getInstance()->template push<T>(this->cellValuesName_, this->cellValuesSize_, nullptr);
-    MemPool::getInstance()->template memSet<T>(this->cellValuesName_, value);
-#ifndef have_cuda
-    Info << this->cellValues_[15] << " " << this->cellValues_[21] << nl;
-#endif
-    // this->bdryValues_ = MemPool::getInstance()->template push<T>(this->bdryValuesName_, this->bdryValuesSize_, nullptr);
-};
+    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), value),
+    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces()),
+    nComp_(sizeof(T)/sizeof(scalar)),
+    cellValuesSize_(mesh.nCells()),
+    bdryValuesSize_(mesh.nBoundaryFaces()),
+    cellValuesName_(fieldName & "_" & cellValues_n),
+    bdryValuesName_(fieldName & "_" & bdryValues_n)
+{};
 
 // Destructor of the class (clear memory)
 template <class MemPool, typename T>
@@ -191,7 +129,8 @@ template <class MemPool, typename T>
 void Foam::deviceVolumeField<MemPool, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
-        MemPool::getInstance()->template copyIn<T>(this->cellValuesName_, this->srcCellData_, nElements, offset);
+        cellValues_.copyIn(nElements, offset);
+        // MemPool::getInstance()->template copyIn<T>(this->cellValuesName_, this->srcCellData_, nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
     return;
 };
@@ -201,7 +140,8 @@ template <class MemPool, typename T>
 void Foam::deviceVolumeField<MemPool, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
-    //     MemPool::getInstance()->template copyIn<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
+    //     bdryValues_.copyIn(nElements, offset);
+    //     // MemPool::getInstance()->template copyIn<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
     // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
@@ -211,7 +151,8 @@ template <class MemPool, typename T>
 void Foam::deviceVolumeField<MemPool, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
-        MemPool::getInstance()->template copyOut<T>(this->cellValuesName_, this->srcCellData_, nElements, offset);
+        cellValues_.copyOut(nElements, offset);
+        // MemPool::getInstance()->template copyOut<T>(this->cellValuesName_, this->srcCellData_, nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
     return;
 };
@@ -221,7 +162,8 @@ template <class MemPool, typename T>
 void Foam::deviceVolumeField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
-    //     MemPool::getInstance()->template copyOut<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
+    //     bdryValues_.copyOut(nElements, offset);
+    //     // MemPool::getInstance()->template copyOut<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
     // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
