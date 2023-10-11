@@ -59,7 +59,7 @@ Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
     offsets_[0] = 0;
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id] = new deviceBoundaryFieldPatch<MemPool, T>( &boundaryMesh[patch_id], patch_id );
+        this->boundaryPatches_[patch_id].init( &boundaryMesh[patch_id], "", patch_id, "" );
         offsets_[patch_id+1] = offsets_[patch_id] + boundaryPatches_[patch_id].size();
     }
 }

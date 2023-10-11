@@ -60,10 +60,10 @@ private:
 
     // Pointer to the geometric description of the patch
     // It has to be a pointer, in this way it can change if the boundary geometry changes
-    const deviceBoundaryMeshPatch* boundaryMeshPatch_;
+    deviceBoundaryMeshPatch* boundaryMeshPatch_;
 
     // Patch index
-    const label patchIdx_;
+    label patchIdx_;
 
     // Name of the field
     word fieldName_;
@@ -91,21 +91,30 @@ public:
     // Construct a specific field boundary definition by explicitly passing all the needed data.
     deviceBoundaryFieldPatch
     (
-        const deviceBoundaryMeshPatch& boundaryPatch,
-        const word&                          fieldName,
-              label                          patchIdx,
-        const word&                          type
+              deviceBoundaryMeshPatch& boundaryPatch,
+        const word&                    fieldName,
+              label                    patchIdx,
+        const word&                    type
     );
 
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
     deviceBoundaryFieldPatch
     (
-        const deviceBoundaryMeshPatch* boundaryPatch,
-              label                          patchIdx
+              deviceBoundaryMeshPatch* boundaryPatch,
+              label                    patchIdx
     );
 
     // Default destructor for the class
     ~deviceBoundaryFieldPatch();
+
+    // Initialize / update a field boundary patch after creation.
+    void init
+    (
+              deviceBoundaryMeshPatch& boundaryPatch,
+        const word&                    fieldName,
+              label                    patchIdx,
+        const word&                    type
+    );
 
     // Get the pointer to the data needed to enforce the boundary condition
     const deviceField<T> boundaryValues() const { return boundaryValues_; };

@@ -50,7 +50,7 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-    const deviceBoundaryMeshPatch& boundaryMeshPatch,
+          deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
           label                    patchIdx,
     const word&                    type
@@ -75,7 +75,7 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-    const deviceBoundaryMeshPatch* boundaryMeshPatch,
+          deviceBoundaryMeshPatch* boundaryMeshPatch,
           label                    patchIdx
 ):
     boundaryMeshPatch_(boundaryMeshPatch),
@@ -124,6 +124,27 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::~deviceBoundaryFieldPatch()
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+
+// Initialize / update a field boundary patch after creation.
+template <class MemPool, typename T>
+void Foam::deviceBoundaryFieldPatch<MemPool, T>::init
+(
+          deviceBoundaryMeshPatch& boundaryMeshPatch,
+    const word&                    fieldName,
+          label                    patchIdx,
+    const word&                    type
+)
+{
+    this->boundaryMeshPatch_ = &boundaryMeshPatch;
+    this->patchIdx_          = patchIdx;
+    this->fieldName_         = fieldName;
+    this->patchName_         = boundaryMeshPatch.name();
+    this->bcType_            = type;
+    this->name_              = this->fieldName_ & "_" & BCdata_n & "_" & this->patchName_;
+    this->nComp_             = sizeof(T) / sizeof(scalar);
+    // this->boundaryValues_    = ???;
+    return;
+}
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
