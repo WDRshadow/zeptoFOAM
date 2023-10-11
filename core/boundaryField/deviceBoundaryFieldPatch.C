@@ -36,7 +36,7 @@ License
 // Default constructor for the class
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
-    boundaryPatch_(nullptr),
+    boundaryMeshPatch_(nullptr),
     patchIdx_(0),
     fieldName_("uninitialized"),
     patchName_("uninitialized"),
@@ -50,12 +50,12 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-    const deviceBoundaryMeshPatch& boundaryPatch,
+    const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
           label                    patchIdx,
     const word&                    type
 ):
-    boundaryPatch_(&boundaryPatch),
+    boundaryMeshPatch_(&boundaryMeshPatch),
     patchIdx_(patchIdx),
     fieldName_(fieldName),
     patchName_("uninitialized"),
@@ -65,7 +65,7 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
     boundaryValues_(nullptr)
 {
     // Assign names
-    this->patchName_ = this->boundaryPatch_->name();
+    this->patchName_ = this->boundaryMeshPatch_->name();
     this->name_      = this->fieldName_ & " " & BCdata_n & " " & this->patchName_;
     /*
         // Check that the new boundary definition type is a type that contains no data
@@ -78,10 +78,10 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-    const deviceBoundaryMeshPatch* boundaryPatch,
+    const deviceBoundaryMeshPatch* boundaryMeshPatch,
           label                    patchIdx
 ):
-    boundaryPatch_(boundaryPatch),
+    boundaryMeshPatch_(boundaryMeshPatch),
     patchIdx_(patchIdx),
     fieldName_("uninitialized"),
     patchName_("uninitialized"),

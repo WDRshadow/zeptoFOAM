@@ -59,7 +59,7 @@ private:
 
     // Pointer to the geometric description of the patch
     // It has to be a pointer, in this way it can change if the boundary geometry changes
-    const deviceBoundaryMeshPatch* boundaryPatch_;
+    const deviceBoundaryMeshPatch* boundaryMeshPatch_;
 
     // Patch index
     const label patchIdx_;
@@ -122,7 +122,7 @@ public:
     const word& name() const { return name_; }
 
     // A Mesh Boundary Patch object that allows to access the geometrical description of the boundary condition
-    const deviceBoundaryMeshPatch& meshPatch() const { return *boundaryPatch_; }
+    const deviceBoundaryMeshPatch& boundaryMeshPatch() const { return *boundaryMeshPatch_; }
 
     // Return the type of the boundary conditions.
     const word& bcType() const { return bcType_; };
