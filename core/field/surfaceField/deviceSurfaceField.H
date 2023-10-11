@@ -41,12 +41,23 @@ SourceFiles
 #include "deviceGeometricField.H"
 #include "deviceVolumeField.H"
 #include "surfaceFields.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#else
+#include "cpuField.H"
+#endif
 
 namespace Foam
 {
 
 #ifndef device_Mirror_Surface_Field_H
 #define device_Mirror_Surface_Field_H
+
+#ifdef have_cuda
+template <class T> using deviceField = cudaField<T>;
+#else
+template <class T> using deviceField = cpuField<T>;
+#endif
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
@@ -70,10 +81,10 @@ protected:
     // T* srcBdryData_;
 
     // Face data
-    T* faceValues_;
+    deviceField<T> faceValues_;
 
     // Boundary face data
-    T* bdryValues_;
+    deviceField<T> bdryValues_;
 
     // Number of components of the field
     label nComp_;
@@ -124,10 +135,10 @@ public:
     // T const * srcBdryData() const { return srcBdryData_; };
 
     // Get the pointer to the internal face values at current time step
-    T const * faceValues() const { return faceValues_; };
+    const deviceField<T> faceValues() const { return faceValues_; };
 
     // This function returns a pointer to the array of the boundary face data
-    T const * bdryValues() const { return bdryValues_; };
+    const deviceField<T> bdryValues() const { return bdryValues_; };
 
     // This function returns the face data array name
     const word& faceValuesName() const { return faceValuesName_; };
