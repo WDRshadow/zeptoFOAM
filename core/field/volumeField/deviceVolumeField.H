@@ -45,9 +45,6 @@ SourceFiles
 namespace Foam
 {
 
-/*---------------------------------------------------------------------------*\
-                Class deviceVolumeFieldSize Declaration
-\*---------------------------------------------------------------------------*/
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
@@ -55,6 +52,10 @@ uint64 deviceVolumeFieldSize( fvMesh& mesh );
 
 static word cellValues_n = "Cell Values";
 static word bdryValues_n = "Boundary Values";
+
+/*---------------------------------------------------------------------------*\
+                Class deviceVolumeFieldSize Declaration
+\*---------------------------------------------------------------------------*/
 
 template <class MemPool, typename T>
 class deviceVolumeField:

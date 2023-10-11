@@ -48,15 +48,15 @@ namespace Foam
 #ifndef device_Mirror_Surface_Field_H
 #define device_Mirror_Surface_Field_H
 
-/*---------------------------------------------------------------------------*\
-                        Class deviceSurfaceField Declaration
-\*---------------------------------------------------------------------------*/
-
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 deviceSurfaceFieldSize( fvMesh& mesh );
 
 static word faceValues_n = "Face Values";
+
+/*---------------------------------------------------------------------------*\
+                        Class deviceSurfaceField Declaration
+\*---------------------------------------------------------------------------*/
 
 template <class MemPool, typename T>
 class deviceSurfaceField:
