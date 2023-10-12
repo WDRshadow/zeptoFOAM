@@ -38,6 +38,10 @@ SourceFiles
 */
 
 #include "deviceBoundaryMeshPatch.H"
+// #ifdef have_cuda
+// #include "cudaField.H"
+// #endif
+// #include "cpuField.H"
 #include "deviceField.H"
 
 namespace Foam
@@ -52,7 +56,7 @@ namespace Foam
 
 static word BCdata_n = "BC data";
 
-template <class MemPool, typename T>
+template <template<class> class deviceField, typename T>
 class deviceBoundaryFieldPatch
 {
 

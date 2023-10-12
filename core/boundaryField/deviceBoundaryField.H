@@ -52,14 +52,14 @@ namespace Foam
                   Class deviceBoundaryField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class MemPool, typename T>
+template <template<class> class deviceField, typename T>
 class deviceBoundaryField
 {
 
 private:
 
     // List of boundary patches
-    List<deviceBoundaryFieldPatch<MemPool, T>> boundaryPatches_;
+    List<deviceBoundaryFieldPatch<deviceField, T>> boundaryPatches_;
 
 public:
 
@@ -79,7 +79,7 @@ public:
     label numPatches() const { return boundaryPatches_.size(); };
 
     // Get the nested patch definition
-    const deviceBoundaryFieldPatch<MemPool, T>& operator[]( label patch_id ) const { return boundaryPatches_[patch_id]; };
+    const deviceBoundaryFieldPatch<deviceField, T>& operator[]( label patch_id ) const { return boundaryPatches_[patch_id]; };
 
 };
 

@@ -34,8 +34,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default constructor for the class
-template <class MemPool, typename T>
-Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch():
     boundaryMeshPatch_(nullptr),
     patchIdx_(0),
     fieldName_("uninitialized"),
@@ -47,8 +47,8 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
 {}
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template <class MemPool, typename T>
-Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
@@ -72,8 +72,8 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 }
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
-template <class MemPool, typename T>
-Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
 (
     const deviceBoundaryMeshPatch* boundaryMeshPatch,
           label                    patchIdx
@@ -112,8 +112,8 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 }
 
 // Default destructor for the class
-template <class MemPool, typename T>
-Foam::deviceBoundaryFieldPatch<MemPool, T>::~deviceBoundaryFieldPatch()
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryFieldPatch<deviceField, T>::~deviceBoundaryFieldPatch()
 {
     /*
         name_           = "uninitialized";
@@ -126,8 +126,8 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::~deviceBoundaryFieldPatch()
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 // Initialize / update a field boundary patch after creation.
-template <class MemPool, typename T>
-void Foam::deviceBoundaryFieldPatch<MemPool, T>::init
+template <template<class> class deviceField, typename T>
+void Foam::deviceBoundaryFieldPatch<deviceField, T>::init
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
@@ -152,14 +152,18 @@ void Foam::deviceBoundaryFieldPatch<MemPool, T>::init
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::label>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::scalar>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::vector>;
+// template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::label>;
+// template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::scalar>;
+// template class Foam::deviceBoundaryFieldPatch<Foam::cpuMemoryPool, Foam::vector>;
 
-#ifdef have_cuda
-template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::label>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::scalar>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::vector>;
-#endif
+// #ifdef have_cuda
+// template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::label>;
+// template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::scalar>;
+// template class Foam::deviceBoundaryFieldPatch<Foam::cudaMemoryPool, Foam::vector>;
+// #endif
+
+template class Foam::deviceBoundaryFieldPatch<Foam::deviceField, Foam::label>;
+template class Foam::deviceBoundaryFieldPatch<Foam::deviceField, Foam::scalar>;
+template class Foam::deviceBoundaryFieldPatch<Foam::deviceField, Foam::vector>;
 
 // ************************************************************************* //

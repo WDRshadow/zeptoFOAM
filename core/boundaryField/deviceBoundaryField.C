@@ -32,16 +32,16 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default empty constructor
-template <class MemPool, typename T>
-Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryField<deviceField, T>::deviceBoundaryField
 (
 ):
     boundaryPatches_(0)
 {}
 
 // Constructor from input file
-template <class MemPool, typename T>
-Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryField<deviceField, T>::deviceBoundaryField
 (
     deviceBoundaryMesh& boundaryMesh
 ):
@@ -60,8 +60,8 @@ Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
 }
 
 // Destructor for the class
-template <class MemPool, typename T>
-Foam::deviceBoundaryField<MemPool, T>::~deviceBoundaryField()
+template <template<class> class deviceField, typename T>
+Foam::deviceBoundaryField<deviceField, T>::~deviceBoundaryField()
 {
     boundaryPatches_.resize(0);
 }
@@ -73,5 +73,19 @@ Foam::deviceBoundaryField<MemPool, T>::~deviceBoundaryField()
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+// template class Foam::deviceBoundaryField<Foam::cpuMemoryPool, Foam::label>;
+// template class Foam::deviceBoundaryField<Foam::cpuMemoryPool, Foam::scalar>;
+// template class Foam::deviceBoundaryField<Foam::cpuMemoryPool, Foam::vector>;
+
+// #ifdef have_cuda
+// template class Foam::deviceBoundaryField<Foam::cudaMemoryPool, Foam::label>;
+// template class Foam::deviceBoundaryField<Foam::cudaMemoryPool, Foam::scalar>;
+// template class Foam::deviceBoundaryField<Foam::cudaMemoryPool, Foam::vector>;
+// #endif
+
+template class Foam::deviceBoundaryField<Foam::deviceField, Foam::label>;
+template class Foam::deviceBoundaryField<Foam::deviceField, Foam::scalar>;
+template class Foam::deviceBoundaryField<Foam::deviceField, Foam::vector>;
 
 // ************************************************************************* //
