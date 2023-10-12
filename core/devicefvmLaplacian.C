@@ -34,6 +34,10 @@ License
 #include "surfaceFields.H"
 #include "deviceFvMatrix.H"
 #include "deviceLaplacianScheme.H"
+// #ifdef have_cuda
+// #include "cudaField.H"
+// #endif
+// #include "cpuField.H"
 #include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -46,7 +50,7 @@ namespace Foam
 namespace devicefvm
 {
 
-template<class Type, class GType, class MemPool>
+template<class Type, class GType, template<class> class deviceField>
 tmp<deviceFvMatrix<Type>>
 laplacian
 (
@@ -64,7 +68,7 @@ laplacian
     ).ref().fvmLaplacian(gamma, vf);
 }
 
-template<class Type, class GType, class MemPool>
+template<class Type, class GType, template<class> class deviceField>
 tmp<deviceFvMatrix<Type>>
 laplacian
 (
@@ -74,7 +78,7 @@ laplacian
     const deviceVolumeField<deviceField, Type>& vf2
 )
 {
-    return devicefvm::laplacian<Type, GType, MemPool>
+    return devicefvm::laplacian<Type, GType, deviceField>
     (
         gamma,
         vf,
@@ -89,7 +93,43 @@ laplacian
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cpuMemoryPool>
+// template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cpuMemoryPool>
+// (
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2,
+//     const word& name
+// );
+
+// template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cpuMemoryPool>
+// (
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2
+// );
+
+// #ifdef have_cuda
+// template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cudaMemoryPool>
+// (
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2,
+//     const word& name
+// );
+
+// template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cudaMemoryPool>
+// (
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
+//     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
+//     const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2
+// );
+// #endif
+
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::deviceField>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
@@ -98,29 +138,10 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacia
     const word& name
 );
 
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cpuMemoryPool>
+template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::deviceField>
 (
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
     const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
     const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
     const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2
 );
-
-#ifdef have_cuda
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cudaMemoryPool>
-(
-    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
-    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
-    const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
-    const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2,
-    const word& name
-);
-
-template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacian<Foam::scalar, Foam::scalar, Foam::cudaMemoryPool>
-(
-    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& gamma,
-    const GeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& vf,
-    const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
-    const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2
-);
-#endif

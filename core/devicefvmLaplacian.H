@@ -48,6 +48,10 @@ SourceFiles
 #include "deviceFvMatrix.H"
 #include "zero.H"
 #include "one.H"
+// #ifdef have_cuda
+// #include "cudaField.H"
+// #endif
+// #include "cpuField.H"
 #include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -61,7 +65,7 @@ namespace Foam
 
 namespace devicefvm
 {
-    template<class Type, class GType, class MemPool>
+    template<class Type, class GType, template<class> class deviceField>
     tmp<deviceFvMatrix<Type>>
     laplacian
     (
@@ -72,7 +76,7 @@ namespace devicefvm
         const word& name
     );
 	
-    template<class Type, class GType, class MemPool>
+    template<class Type, class GType, template<class> class deviceField>
     tmp<deviceFvMatrix<Type>>
     laplacian
     (

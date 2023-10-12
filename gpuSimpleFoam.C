@@ -161,7 +161,7 @@ int main(int argc, char *argv[])
         deviceFvScalarMatrix TEqn
         (
           //   fvm::ddt(T) -
-            devicefvm::laplacian<scalar, scalar, deviceMemoryPool>(nu, p, GPU_nu, GPU_p)
+            devicefvm::laplacian<scalar, scalar, deviceField>(nu, p, GPU_nu, GPU_p)
 	  // ==
 	  //   fvOptions(T)
         );
