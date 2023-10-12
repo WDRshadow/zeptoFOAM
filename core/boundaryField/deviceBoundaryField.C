@@ -36,8 +36,7 @@ template <class MemPool, typename T>
 Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
 (
 ):
-    boundaryPatches_(0),
-    offsets_(0)
+    boundaryPatches_(0)
 {}
 
 // Constructor from input file
@@ -46,21 +45,17 @@ Foam::deviceBoundaryField<MemPool, T>::deviceBoundaryField
 (
     deviceBoundaryMesh& boundaryMesh
 ):
-    boundaryPatches_(0),
-    offsets_(0)
+    boundaryPatches_(0)
 {
     label numPatches = boundaryMesh.size();
 
     // Allocate memory
     boundaryPatches_.resize( numPatches );
-    offsets_.resize(numPatches + 1);
 
     // Initialization loop for the boundary patches
-    offsets_[0] = 0;
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id].init( &boundaryMesh[patch_id], "", patch_id, "" );
-        offsets_[patch_id+1] = offsets_[patch_id] + boundaryPatches_[patch_id].size();
+        this->boundaryPatches_[patch_id].init( boundaryMesh[patch_id], "", patch_id, "" );
     }
 }
 

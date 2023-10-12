@@ -50,12 +50,12 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch():
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-          deviceBoundaryMeshPatch& boundaryMeshPatch,
+    const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
           label                    patchIdx,
     const word&                    type
 ):
-    boundaryMeshPatch_(&boundaryMeshPatch),
+    boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
     patchIdx_(patchIdx),
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
@@ -75,10 +75,10 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 template <class MemPool, typename T>
 Foam::deviceBoundaryFieldPatch<MemPool, T>::deviceBoundaryFieldPatch
 (
-          deviceBoundaryMeshPatch* boundaryMeshPatch,
+    const deviceBoundaryMeshPatch* boundaryMeshPatch,
           label                    patchIdx
 ):
-    boundaryMeshPatch_(boundaryMeshPatch),
+    boundaryMeshPatch_((deviceBoundaryMeshPatch*) boundaryMeshPatch),
     patchIdx_(patchIdx),
     fieldName_("uninitialized"),
     patchName_("uninitialized"),
@@ -129,13 +129,13 @@ Foam::deviceBoundaryFieldPatch<MemPool, T>::~deviceBoundaryFieldPatch()
 template <class MemPool, typename T>
 void Foam::deviceBoundaryFieldPatch<MemPool, T>::init
 (
-          deviceBoundaryMeshPatch& boundaryMeshPatch,
+    const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
           label                    patchIdx,
     const word&                    type
 )
 {
-    this->boundaryMeshPatch_ = &boundaryMeshPatch;
+    this->boundaryMeshPatch_ = (deviceBoundaryMeshPatch*) &boundaryMeshPatch;
     this->patchIdx_          = patchIdx;
     this->fieldName_         = fieldName;
     this->patchName_         = boundaryMeshPatch.name();

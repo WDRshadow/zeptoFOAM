@@ -91,7 +91,7 @@ public:
     // Construct a specific field boundary definition by explicitly passing all the needed data.
     deviceBoundaryFieldPatch
     (
-              deviceBoundaryMeshPatch& boundaryPatch,
+        const deviceBoundaryMeshPatch& boundaryPatch,
         const word&                    fieldName,
               label                    patchIdx,
         const word&                    type
@@ -100,7 +100,7 @@ public:
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
     deviceBoundaryFieldPatch
     (
-              deviceBoundaryMeshPatch* boundaryPatch,
+        const deviceBoundaryMeshPatch* boundaryPatch,
               label                    patchIdx
     );
 
@@ -110,7 +110,7 @@ public:
     // Initialize / update a field boundary patch after creation.
     void init
     (
-              deviceBoundaryMeshPatch& boundaryPatch,
+        const deviceBoundaryMeshPatch& boundaryPatch,
         const word&                    fieldName,
               label                    patchIdx,
         const word&                    type

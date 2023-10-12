@@ -61,9 +61,6 @@ private:
     // List of boundary patches
     List<deviceBoundaryFieldPatch<MemPool, T>> boundaryPatches_;
 
-     // Offset of the start points
-    List<uint64> offsets_;
-
 public:
 
     // Default empty constructor
@@ -83,9 +80,6 @@ public:
 
     // Get the nested patch definition
     const deviceBoundaryFieldPatch<MemPool, T>& operator[]( label patch_id ) const { return boundaryPatches_[patch_id]; };
-
-    // This function returns the total memory needed by the class
-    uint64 size() { return (uint64) offsets_[boundaryPatches_.size()]; };
 
 };
 
