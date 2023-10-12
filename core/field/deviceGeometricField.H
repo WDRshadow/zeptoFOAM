@@ -48,7 +48,7 @@ namespace Foam
                     Class deviceGeometricField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class MemPool>
+template <template<class> class deviceField>
 class deviceGeometricField
 {
 protected:
@@ -81,7 +81,7 @@ public:
     const word& fieldName() const { return fieldName_; };
 
     // Utility function used to obtain the memory pool object used by the field
-    const MemPool* pool() const { return MemPool::getInstance(); };
+    // const MemPool* pool() const { return MemPool::getInstance(); };
 
     // Utility function used to obtain the mesh object used by the field
     const deviceMesh<deviceField>& mesh() const { return mesh_; };

@@ -56,9 +56,9 @@ static word bdryValues_n = "Boundary Values";
                 Class deviceVolumeFieldSize Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class MemPool, typename T>
+template <template<class> class deviceField, typename T>
 class deviceVolumeField:
-    public deviceGeometricField<MemPool>
+    public deviceGeometricField<deviceField>
 {
 
 protected:
@@ -169,16 +169,16 @@ public:
     void reset();
 
     // Initialize the internal field (target) with the gradient of the input (source) field.
-    deviceVolumeField<MemPool, T>& initGrad( deviceVolumeField<MemPool, scalar>& arg ); // fldBnd_t* fbp );
+    deviceVolumeField<deviceField, T>& initGrad( deviceVolumeField<deviceField, scalar>& arg ); // fldBnd_t* fbp );
 
     // Sum the input field to the internal field.
-    deviceVolumeField<MemPool, T>& operator += ( deviceVolumeField<MemPool, T>& rhs );
+    deviceVolumeField<deviceField, T>& operator += ( deviceVolumeField<deviceField, T>& rhs );
 
     // Subtract the input field from the internal field.
-    deviceVolumeField<MemPool, T>& operator -= ( deviceVolumeField<MemPool, T>& rhs );
+    deviceVolumeField<deviceField, T>& operator -= ( deviceVolumeField<deviceField, T>& rhs );
 
     // Multiply the input field to the internal field.
-    deviceVolumeField<MemPool, T>& operator *= ( deviceVolumeField<MemPool, T>& rhs );
+    deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& rhs );
 
 };
 

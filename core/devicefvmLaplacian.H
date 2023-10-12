@@ -48,6 +48,7 @@ SourceFiles
 #include "deviceFvMatrix.H"
 #include "zero.H"
 #include "one.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -66,9 +67,9 @@ namespace devicefvm
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
         const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const deviceVolumeField<MemPool, GType>& gamma2,
-        const deviceVolumeField<MemPool, Type>& vf2,
-	const word& name
+        const deviceVolumeField<deviceField, GType>& gamma2,
+        const deviceVolumeField<deviceField, Type>& vf2,
+        const word& name
     );
 	
     template<class Type, class GType, class MemPool>
@@ -77,8 +78,8 @@ namespace devicefvm
     (
         const GeometricField<GType, fvPatchField, volMesh>& gamma,
         const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const deviceVolumeField<MemPool, GType>& gamma2,
-        const deviceVolumeField<MemPool, Type>& vf2
+        const deviceVolumeField<deviceField, GType>& gamma2,
+        const deviceVolumeField<deviceField, Type>& vf2
     );
 }
 

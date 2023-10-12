@@ -28,21 +28,23 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceVolumeField.H"
-#include "cpuMemoryPool.H"
-#include "cudaMemoryPool.H"
+// #ifdef have_cuda
+// #include "cudaField.H"
+// #endif
+// #include "cpuField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default constructor (providing geometric field)
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
     GeometricField<T, fvPatchField, volMesh>& volumeField //,
     // fldBnd_t* fbp
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcCellData_((T*) volumeField.data()),
     // srcBdryData_((T*) volumeField.???),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), (T*) volumeField.data()),
@@ -55,15 +57,15 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 {};
 
 // Default constructor (providing pointer to data)
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
     T* volumeField //,
     // fldBnd_t* fbp
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcCellData_(volumeField),
     // srcBdryData_(???),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), volumeField),
@@ -76,14 +78,14 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 {};
 
 // Default constructor (initialized with no assigned values)
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh //,
     // fldBnd_t* fbp
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells()),
@@ -96,14 +98,14 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 {};
 
 // constructor (initialized with a constant value)
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
     T& value
 ):
-    Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
     // srcBdryData_(nullptr),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), value),
@@ -116,8 +118,8 @@ Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 {};
 
 // Destructor of the class (clear memory)
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>::~deviceVolumeField()
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::~deviceVolumeField()
 {
 
 }
@@ -125,52 +127,48 @@ Foam::deviceVolumeField<MemPool, T>::~deviceVolumeField()
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // Copies source data into memory pool (cell values)
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
         cellValues_.copyIn(nElements, offset);
-        // MemPool::getInstance()->template copyIn<T>(this->cellValuesName_, this->srcCellData_, nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
     return;
 };
 
 // Copies source data into memory pool (boundary values)
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     bdryValues_.copyIn(nElements, offset);
-    //     // MemPool::getInstance()->template copyIn<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
     // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
 
 // Copies memory pool data back into source (cell values)
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
         cellValues_.copyOut(nElements, offset);
-        // MemPool::getInstance()->template copyOut<T>(this->cellValuesName_, this->srcCellData_, nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
     return;
 };
 
 // Copies memory pool data back into source (boundary values)
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
     // if (this->srcBdryData_ != nullptr)
     //     bdryValues_.copyOut(nElements, offset);
-    //     // MemPool::getInstance()->template copyOut<T>(this->bdryValuesName_, this->srcBdryData_, nElements, offset);
     // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
 
 // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::setRefValue( label refCell, scalar refValue )
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::setRefValue( label refCell, scalar refValue )
 {
   /*
   // Local variables
@@ -219,8 +217,8 @@ void Foam::deviceVolumeField<MemPool, T>::setRefValue( label refCell, scalar ref
 };
 
 // Function used to update the pointer to the definition of the boundary condition to be applied to the field and then apply them.
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd_t* fbp )
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::UpdateBoundaryValues( void ) // fldBnd_t* fbp )
 {
     /*
     // Local variables
@@ -336,8 +334,8 @@ void Foam::deviceVolumeField<MemPool, T>::UpdateBoundaryValues( void ) // fldBnd
 };
 
 // Reset to zero the field and the boundary patches
-template <class MemPool, typename T>
-void Foam::deviceVolumeField<MemPool, T>::reset()
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::reset()
 {
     /*
     // Local variables
@@ -376,8 +374,8 @@ void Foam::deviceVolumeField<MemPool, T>::reset()
 
 
 // Initialize the internal field (target) with the gradient of the input (source) field.
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGrad( Foam::deviceVolumeField<MemPool, Foam::scalar>& arg) // , fldBnd_t* fbp )
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::initGrad( Foam::deviceVolumeField<deviceField, Foam::scalar>& arg) // , fldBnd_t* fbp )
 {
     /*
     // Local variables
@@ -562,8 +560,8 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::initGr
 };
 
 // Sum the input field to the internal field
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operator+=( Foam::deviceVolumeField<MemPool, T>& rhs )
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator+=( Foam::deviceVolumeField<deviceField, T>& rhs )
 {
     /*
     // Local variables
@@ -606,8 +604,8 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
 };
 
 // Subtract the input field from the internal field
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operator-=( Foam::deviceVolumeField<MemPool, T>& rhs )
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator-=( Foam::deviceVolumeField<deviceField, T>& rhs )
 {
     /*
     // Local variables
@@ -651,8 +649,8 @@ Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operat
 
 // Multiply the input field to the internal field. This operation is valid only if the internal field has 3 components and the
 // source field has 1 component. For the moment this is the only needed case to be handled
-template <class MemPool, typename T>
-Foam::deviceVolumeField<MemPool, T>& Foam::deviceVolumeField<MemPool, T>::operator*=( Foam::deviceVolumeField<MemPool, T>& rhs )
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator*=( Foam::deviceVolumeField<deviceField, T>& rhs )
 {
     /*
     // Local variables
@@ -712,15 +710,19 @@ uint64 Foam::deviceVolumeFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceVolumeField<Foam::cpuMemoryPool, Foam::label>;
-template class Foam::deviceVolumeField<Foam::cpuMemoryPool, Foam::scalar>;
-template class Foam::deviceVolumeField<Foam::cpuMemoryPool, Foam::vector>;
+// template class Foam::deviceVolumeField<Foam::cpuField, Foam::label>;
+// template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
+// template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
 
 #ifdef have_cuda
-template class Foam::deviceVolumeField<Foam::cudaMemoryPool, Foam::label>;
-template class Foam::deviceVolumeField<Foam::cudaMemoryPool, Foam::scalar>;
-template class Foam::deviceVolumeField<Foam::cudaMemoryPool, Foam::vector>;
+// template class Foam::deviceVolumeField<Foam::cudaField, Foam::label>;
+// template class Foam::deviceVolumeField<Foam::cudaField, Foam::scalar>;
+// template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
 #endif
+
+template class Foam::deviceVolumeField<Foam::deviceField, Foam::label>;
+template class Foam::deviceVolumeField<Foam::deviceField, Foam::scalar>;
+template class Foam::deviceVolumeField<Foam::deviceField, Foam::vector>;
 
 template uint64 Foam::deviceVolumeFieldSize<Foam::label> ( fvMesh& mesh );
 template uint64 Foam::deviceVolumeFieldSize<Foam::scalar>( fvMesh& mesh );
