@@ -28,10 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceVolumeField.H"
-// #ifdef have_cuda
-// #include "cudaField.H"
-// #endif
-// #include "cpuField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -710,19 +706,15 @@ uint64 Foam::deviceVolumeFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-// template class Foam::deviceVolumeField<Foam::cpuField, Foam::label>;
-// template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
-// template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceVolumeField<Foam::cpuField, Foam::label>;
+template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
 
 #ifdef have_cuda
-// template class Foam::deviceVolumeField<Foam::cudaField, Foam::label>;
-// template class Foam::deviceVolumeField<Foam::cudaField, Foam::scalar>;
-// template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceVolumeField<Foam::cudaField, Foam::label>;
+template class Foam::deviceVolumeField<Foam::cudaField, Foam::scalar>;
+template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
 #endif
-
-template class Foam::deviceVolumeField<Foam::deviceField, Foam::label>;
-template class Foam::deviceVolumeField<Foam::deviceField, Foam::scalar>;
-template class Foam::deviceVolumeField<Foam::deviceField, Foam::vector>;
 
 template uint64 Foam::deviceVolumeFieldSize<Foam::label> ( fvMesh& mesh );
 template uint64 Foam::deviceVolumeFieldSize<Foam::scalar>( fvMesh& mesh );

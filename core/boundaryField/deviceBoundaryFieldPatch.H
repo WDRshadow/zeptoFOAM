@@ -38,11 +38,10 @@ SourceFiles
 */
 
 #include "deviceBoundaryMeshPatch.H"
-// #ifdef have_cuda
-// #include "cudaField.H"
-// #endif
-// #include "cpuField.H"
-#include "deviceField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
+#include "cpuField.H"
 
 namespace Foam
 {

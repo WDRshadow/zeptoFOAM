@@ -28,10 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceSurfaceField.H"
-// #ifdef have_cuda
-// #include "cudaField.H"
-// #endif
-// #include "cpuField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -319,19 +315,15 @@ uint64 Foam::deviceSurfaceFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-// template class Foam::deviceSurfaceField<Foam::cpuMemoryPool, Foam::label>;
-// template class Foam::deviceSurfaceField<Foam::cpuMemoryPool, Foam::scalar>;
-// template class Foam::deviceSurfaceField<Foam::cpuMemoryPool, Foam::vector>;
+template class Foam::deviceSurfaceField<Foam::cpuField, Foam::label>;
+template class Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceSurfaceField<Foam::cpuField, Foam::vector>;
 
-// #ifdef have_cuda
-// template class Foam::deviceSurfaceField<Foam::cudaMemoryPool, Foam::label>;
-// template class Foam::deviceSurfaceField<Foam::cudaMemoryPool, Foam::scalar>;
-// template class Foam::deviceSurfaceField<Foam::cudaMemoryPool, Foam::vector>;
-// #endif
-
-template class Foam::deviceSurfaceField<Foam::deviceField, Foam::label>;
-template class Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>;
-template class Foam::deviceSurfaceField<Foam::deviceField, Foam::vector>;
+#ifdef have_cuda
+template class Foam::deviceSurfaceField<Foam::cudaField, Foam::label>;
+template class Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>;
+template class Foam::deviceSurfaceField<Foam::cudaField, Foam::vector>;
+#endif
 
 template uint64 Foam::deviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
 template uint64 Foam::deviceSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );

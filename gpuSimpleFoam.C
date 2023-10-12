@@ -80,10 +80,18 @@ Description
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
-#include "deviceField.H"
-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#ifdef have_cuda
+    typedef cudaMemoryPool deviceMemoryPool;
+    // template <class T> using deviceField = cudaField<T>;
+    #define deviceField cudaField
+#else
+    typedef cpuMemoryPool deviceMemoryPool;
+    // template <class T> using deviceField = cpuField<T>;
+    #define deviceField cpuField
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -116,12 +124,6 @@ int main(int argc, char *argv[])
     Info << "Internal edges (whatever) " << mesh.nInternal0Edges() << nl;
     Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
     mesh.printAllocated();
-
-#ifdef have_cuda
-    typedef cudaMemoryPool deviceMemoryPool;
-#else
-    typedef cpuMemoryPool deviceMemoryPool;
-#endif
 
     // Compute memory pool required size
     uint64 bytesRequired = 0;

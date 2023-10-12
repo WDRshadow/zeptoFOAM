@@ -39,7 +39,10 @@ SourceFiles
 #define device_Mirror_Field_H
 
 #include "deviceMesh.H"
-#include "deviceField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
+#include "cpuField.H"
 
 namespace Foam
 {

@@ -28,11 +28,10 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceMesh.H"
-// #ifdef have_cuda
-// #include "cudaField.H"
-// #endif
-// #include "cpuField.H"
-#include "deviceField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
+#include "cpuField.H"
 // #include "fvCFD.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -169,11 +168,10 @@ void Foam::deviceMesh<deviceField>::computeCellLoopLists()
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-// template class Foam::deviceMesh<Foam::cpuField>;
-// #ifdef have_cuda
-// template class Foam::deviceMesh<Foam::cudaField>;
-// #endif
-template class Foam::deviceMesh<Foam::deviceField>;
+template class Foam::deviceMesh<Foam::cpuField>;
+#ifdef have_cuda
+template class Foam::deviceMesh<Foam::cudaField>;
+#endif
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 

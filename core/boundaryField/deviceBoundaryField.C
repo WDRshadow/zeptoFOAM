@@ -74,18 +74,14 @@ Foam::deviceBoundaryField<deviceField, T>::~deviceBoundaryField()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-// template class Foam::deviceBoundaryField<Foam::cpuMemoryPool, Foam::label>;
-// template class Foam::deviceBoundaryField<Foam::cpuMemoryPool, Foam::scalar>;
-// template class Foam::deviceBoundaryField<Foam::cpuMemoryPool, Foam::vector>;
+template class Foam::deviceBoundaryField<Foam::cpuField, Foam::label>;
+template class Foam::deviceBoundaryField<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceBoundaryField<Foam::cpuField, Foam::vector>;
 
-// #ifdef have_cuda
-// template class Foam::deviceBoundaryField<Foam::cudaMemoryPool, Foam::label>;
-// template class Foam::deviceBoundaryField<Foam::cudaMemoryPool, Foam::scalar>;
-// template class Foam::deviceBoundaryField<Foam::cudaMemoryPool, Foam::vector>;
-// #endif
-
-template class Foam::deviceBoundaryField<Foam::deviceField, Foam::label>;
-template class Foam::deviceBoundaryField<Foam::deviceField, Foam::scalar>;
-template class Foam::deviceBoundaryField<Foam::deviceField, Foam::vector>;
+#ifdef have_cuda
+template class Foam::deviceBoundaryField<Foam::cudaField, Foam::label>;
+template class Foam::deviceBoundaryField<Foam::cudaField, Foam::scalar>;
+template class Foam::deviceBoundaryField<Foam::cudaField, Foam::vector>;
+#endif
 
 // ************************************************************************* //
