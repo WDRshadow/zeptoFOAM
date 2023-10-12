@@ -145,3 +145,4 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::scalar>> Foam::devicefvm::laplacia
     const deviceVolumeField<Foam::deviceField, Foam::scalar>& gamma2,
     const deviceVolumeField<Foam::deviceField, Foam::scalar>& vf2
 );
+
