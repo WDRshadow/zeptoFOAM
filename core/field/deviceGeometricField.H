@@ -39,9 +39,11 @@ SourceFiles
 #define device_Mirror_Field_H
 
 #include "deviceMesh.H"
+#include "deviceField.H"
 
 namespace Foam
 {
+
 /*---------------------------------------------------------------------------*\
                     Class deviceGeometricField Declaration
 \*---------------------------------------------------------------------------*/
@@ -55,7 +57,7 @@ protected:
     word fieldName_;
 
     // Pointer to the mesh object
-    const deviceMesh<MemPool>& mesh_;
+    const deviceMesh<deviceField>& mesh_;
 
     // Pointer to the mesh boundaries descriptor
     // const mshBnd_t& mbp_;
@@ -64,9 +66,9 @@ public:
 
     //  base constructor for fields
     //  MemPool& pool                   : reference to the memory pool
-    //  deviceMesh<MemPool>& mesh : reference to the mesh object
+    //  deviceMesh<deviceField>& mesh : reference to the mesh object
     //  mshBnd_t& mbp                   : reference to the mesh boundary patches
-    deviceGeometricField(const word& fieldName, deviceMesh<MemPool>& mesh ): // , mshBnd_t& mbp ):
+    deviceGeometricField(const word& fieldName, deviceMesh<deviceField>& mesh ): // , mshBnd_t& mbp ):
         fieldName_(fieldName),
         mesh_(mesh)  // ,
         // mbp_(mbp)
@@ -82,7 +84,7 @@ public:
     const MemPool* pool() const { return MemPool::getInstance(); };
 
     // Utility function used to obtain the mesh object used by the field
-    const deviceMesh<MemPool>& mesh() const { return mesh_; };
+    const deviceMesh<deviceField>& mesh() const { return mesh_; };
 
 };
 

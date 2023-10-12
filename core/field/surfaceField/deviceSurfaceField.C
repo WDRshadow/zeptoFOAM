@@ -38,7 +38,7 @@ template <class MemPool, typename T>
 Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh,
+    deviceMesh<deviceField>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
     // fldBnd_t* fbp
 ):
@@ -58,7 +58,7 @@ template <class MemPool, typename T>
 Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh,
+    deviceMesh<deviceField>& mesh,
     T* surfaceField //,
     // fldBnd_t* fbp
 ):
@@ -78,7 +78,7 @@ template <class MemPool, typename T>
 Foam::deviceSurfaceField<MemPool, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh //,
+    deviceMesh<deviceField>& mesh //,
     // fldBnd_t* fbp
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );

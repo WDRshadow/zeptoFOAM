@@ -28,16 +28,18 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceMesh.H"
-#include "cpuMemoryPool.H"
-
-#include "cudaMemoryPool.H"
+// #ifdef have_cuda
+// #include "cudaField.H"
+// #endif
+// #include "cpuField.H"
+#include "deviceField.H"
 // #include "fvCFD.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Constructor of the class
-template <class MemPool>
-Foam::deviceMesh<MemPool>::deviceMesh( fvMesh& mesh ):
+template <template<class> class deviceField>
+Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     mesh_(mesh),
     bdryMesh_(mesh),
     nCells_(mesh.nCells()),
@@ -84,8 +86,8 @@ Foam::deviceMesh<MemPool>::deviceMesh( fvMesh& mesh ):
 };
 
 // Destructor of the class (clear memory)
-template <class MemPool>
-Foam::deviceMesh<MemPool>::~deviceMesh()
+template <template <class> class deviceField>
+Foam::deviceMesh<deviceField>::~deviceMesh()
 {
 
     return;
@@ -94,8 +96,8 @@ Foam::deviceMesh<MemPool>::~deviceMesh()
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // This function is used to update the values of the distances.
-template <class MemPool>
-void Foam::deviceMesh<MemPool>::computeDistances()
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::computeDistances()
 {
     /*
     kernels_[cpu_KERNELS]->MshComputeCCdistInternalCells
@@ -133,8 +135,8 @@ void Foam::deviceMesh<MemPool>::computeDistances()
 };
 
 // This function computes lists for cell loops.
-template <class MemPool>
-void Foam::deviceMesh<MemPool>::computeCellLoopLists()
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::computeCellLoopLists()
 {
 #ifdef __CELLLOOPGRADIENT__
     /*
@@ -167,10 +169,11 @@ void Foam::deviceMesh<MemPool>::computeCellLoopLists()
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceMesh<Foam::cpuMemoryPool>;
-#ifdef have_cuda
-template class Foam::deviceMesh<Foam::cudaMemoryPool>;
-#endif
+// template class Foam::deviceMesh<Foam::cpuField>;
+// #ifdef have_cuda
+// template class Foam::deviceMesh<Foam::cudaField>;
+// #endif
+template class Foam::deviceMesh<Foam::deviceField>;
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 

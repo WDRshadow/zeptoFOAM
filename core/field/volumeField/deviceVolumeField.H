@@ -41,20 +41,9 @@ SourceFiles
 
 #include "deviceGeometricField.H"
 #include "volFields.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
 
 namespace Foam
 {
-
-#ifdef have_cuda
-template <class T> using deviceField = cudaField<T>;
-#else
-template <class T> using deviceField = cpuField<T>;
-#endif
 
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
@@ -101,7 +90,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<MemPool>& mesh,
+        deviceMesh<deviceField>& mesh,
         GeometricField<T, fvPatchField, volMesh>& volumeField //,
         // fldBnd_t* fbp
     );
@@ -110,7 +99,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<MemPool>& mesh,
+        deviceMesh<deviceField>& mesh,
         T* volumeField //,
         // fldBnd_t* fbp
     );
@@ -119,7 +108,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<MemPool>& mesh //,
+        deviceMesh<deviceField>& mesh //,
         // fldBnd_t* fbp
     );
 
@@ -127,7 +116,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<MemPool>& mesh,
+        deviceMesh<deviceField>& mesh,
         T& value
     );
 

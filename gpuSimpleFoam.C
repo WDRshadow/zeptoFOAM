@@ -80,6 +80,7 @@ Description
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
+#include "deviceField.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -135,7 +136,7 @@ int main(int argc, char *argv[])
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceMemoryPool> GPUMesh( mesh );
+    deviceMesh<deviceField> GPUMesh( mesh );
 
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 

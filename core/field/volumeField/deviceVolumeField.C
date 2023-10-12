@@ -38,7 +38,7 @@ template <class MemPool, typename T>
 Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh,
+    deviceMesh<deviceField>& mesh,
     GeometricField<T, fvPatchField, volMesh>& volumeField //,
     // fldBnd_t* fbp
 ):
@@ -59,7 +59,7 @@ template <class MemPool, typename T>
 Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh,
+    deviceMesh<deviceField>& mesh,
     T* volumeField //,
     // fldBnd_t* fbp
 ):
@@ -80,7 +80,7 @@ template <class MemPool, typename T>
 Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh //,
+    deviceMesh<deviceField>& mesh //,
     // fldBnd_t* fbp
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
@@ -100,7 +100,7 @@ template <class MemPool, typename T>
 Foam::deviceVolumeField<MemPool, T>::deviceVolumeField
 (
     const word& fieldName,
-    deviceMesh<MemPool>& mesh,
+    deviceMesh<deviceField>& mesh,
     T& value
 ):
     Foam::deviceGeometricField<MemPool>::deviceGeometricField( fieldName, mesh ),

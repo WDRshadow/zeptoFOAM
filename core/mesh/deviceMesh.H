@@ -42,20 +42,9 @@ SourceFiles
 #include "fvMesh.H"
 #include "MemoryPool.H"
 #include "deviceBoundaryMesh.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
 
 namespace Foam
 {
-
-#ifdef have_cuda
-template <class T> using deviceField = cudaField<T>;
-#else
-template <class T> using deviceField = cpuField<T>;
-#endif
 
 // Estimates the memory occupancy of the mesh arrays in bytes
 uint64 deviceMeshSize( fvMesh& mesh );
@@ -90,7 +79,7 @@ static word neighStart_n = "Neighbour start in list";
                            Class deviceMesh Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class MemPool>
+template <template<class> class deviceField>
 class deviceMesh
 {
   private:
@@ -204,7 +193,7 @@ public:
     const fvMesh& openFoamMesh() const { return mesh_; };
 
     // This function returns a reference to the memory pool
-    const MemPool* pool() const { return MemPool::getInstance(); };
+    // const MemPool* pool() const { return MemPool::getInstance(); };
 
     // This function returns a reference to the boundary mesh object
     deviceBoundaryMesh& boundaryMesh() { return bdryMesh_; };
