@@ -75,20 +75,20 @@ protected:
 
 public:
 
-    // Constructor for the class
+    // Default constructor for the class
     deviceBoundaryMeshPatch();
 
-    // Default destructor for the class
-    ~deviceBoundaryMeshPatch();
-
-    // Initialize a boundary patch
-    void initialize
+    // Constructor for the class
+    deviceBoundaryMeshPatch
     (
        const word& name,
        const word& type,
        label       begin,
        label       end
     );
+
+    // Default destructor for the class
+    ~deviceBoundaryMeshPatch();
 
     // Name of the boundary patch
     const word&  name()  const { return name_;  };

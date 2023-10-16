@@ -31,16 +31,30 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Constructor for the class (empty)
+// Default constructor for the class (empty)
 Foam::deviceBoundaryMeshPatch::deviceBoundaryMeshPatch():
     name_ ("uninitialized"),
     type_ ("unknown"),
     begin_(0),
     end_  (0),
     size_ (0)
-{
-    return;
-};
+{};
+
+// Constructor for the class
+Foam::deviceBoundaryMeshPatch::deviceBoundaryMeshPatch
+(
+    const word& name,
+    const word& type,
+    label       begin,
+    label       end
+):
+    name_ (name),
+    type_ (type),
+    begin_(begin),
+    end_  (end),
+    size_ (end-begin+1)
+{};
+
 
 // Default destructor for the class
 Foam::deviceBoundaryMeshPatch::~deviceBoundaryMeshPatch()
@@ -50,27 +64,9 @@ Foam::deviceBoundaryMeshPatch::~deviceBoundaryMeshPatch()
     begin_ = 0;
     end_   = 0;
     size_  = 0;
-    return;
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
-
-// Initialize a boundary patch
-void Foam::deviceBoundaryMeshPatch::initialize
-(
-    const word& name,
-    const word& type,
-    label       begin,
-    label       end
-)
-{
-    this->name_  = name;
-    this->type_  = type;
-    this->begin_ = begin;
-    this->end_   = end;
-    this->size_  = this->end_ - this->begin_ + 1;
-    return;
-};
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

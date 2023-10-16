@@ -39,12 +39,12 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
     label numPatches = this->mesh_.boundaryMesh().names().size();
 
     // Allocate memory
-    this->boundaryPatches_.resize(numPatches);
+    this->boundaryPatches_.resize( numPatches );
 
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id].initialize
+        this->boundaryPatches_[patch_id] = deviceBoundaryMeshPatch
         (
             this->mesh_.boundaryMesh().names()[patch_id],
             this->mesh_.boundaryMesh().types()[patch_id],
