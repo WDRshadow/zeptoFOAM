@@ -37,18 +37,14 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
-    GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
-    // fldBnd_t* fbp
+    GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField.data()),
-    // srcBdryData_((T*) surfaceField.[???]),
     faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces(), (T*) surfaceField.data()),
-    bdryValues_(), // bdryValues_(this->fieldName() & "_" & bdryValues_n, mesh.nBoundaryFaces(), (T*) surfaceField.[???]),
+    boundaryField_(mesh.boundaryMesh()),
     faceValuesSize_(mesh.nInternalFaces()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    faceValuesName_(fieldName & "_" & faceValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    faceValuesName_(fieldName & "_" & faceValues_n)
 {};
 
 // Default constructor (providing pointer to data)
@@ -57,18 +53,14 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
-    T* surfaceField //,
-    // fldBnd_t* fbp
+    T* surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField),
-    // srcBdryData_((T*) ???),
     faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces(), (T*) surfaceField),
-    bdryValues_(), // bdryValues_(this->fieldName() & "_" & bdryValues_n, mesh.nBoundaryFaces(), (T*) ???),
+    boundaryField_(mesh.boundaryMesh()),
     faceValuesSize_(mesh.nInternalFaces()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    faceValuesName_(fieldName & "_" & faceValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    faceValuesName_(fieldName & "_" & faceValues_n)
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -76,18 +68,14 @@ template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<deviceField>& mesh //,
-    // fldBnd_t* fbp
+    deviceMesh<deviceField>& mesh
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
-    // srcBdryData_(nullptr),
     faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces()),
-    bdryValues_(), // bdryValues_(this->fieldName() & "_" & bdryValues_n, mesh.nBoundaryFaces()),
+    boundaryField_(mesh.boundaryMesh()),
     faceValuesSize_(mesh.nInternalFaces()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    faceValuesName_(fieldName & "_" & faceValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    faceValuesName_(fieldName & "_" & faceValues_n)
 {};
 
 // Default destructor (Memory deletion)
@@ -113,9 +101,6 @@ void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyIn( uint64 nElement
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyIn( uint64 nElements, uint64 offset)
 {
-    // if (this->srcBdryData_ != nullptr)
-    //     bdryValues_.copyIn(nElements, offset);
-    // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
 
@@ -133,9 +118,6 @@ void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyOut(uint64 nElement
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
-    // if (this->srcBdryData_ != nullptr)
-    //     bdryValues_.copyOut(nElements, offset);
-    // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
 

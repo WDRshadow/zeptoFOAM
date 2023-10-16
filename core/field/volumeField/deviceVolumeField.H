@@ -41,6 +41,7 @@ SourceFiles
 
 #include "deviceGeometricField.H"
 #include "volFields.H"
+#include "deviceBoundaryField.H"
 
 namespace Foam
 {
@@ -65,24 +66,21 @@ protected:
 
     // Pointers to corresponding cpu data (if any)
     T* srcCellData_;
-    // T* srcBdryData_;
 
     // Internal cell data
     deviceField<T> cellValues_;
 
-    // Boundary face data
-    deviceField<T> bdryValues_;
+    // Boundary object
+    deviceBoundaryField<deviceField, T> boundaryField_;
 
     // Number of components of the field
     label nComp_;
 
     // Internal and boundary cell data names
     word cellValuesName_;
-    word bdryValuesName_;
 
     // Internal and boundary cell data array sizes
     label cellValuesSize_;
-    label bdryValuesSize_;
 
 public:
 
@@ -91,8 +89,7 @@ public:
     (
         const word& fieldName,
         deviceMesh<deviceField>& mesh,
-        GeometricField<T, fvPatchField, volMesh>& volumeField //,
-        // fldBnd_t* fbp
+        GeometricField<T, fvPatchField, volMesh>& volumeField
     );
 
     // Default constructor (providing pointer to data)
@@ -100,16 +97,14 @@ public:
     (
         const word& fieldName,
         deviceMesh<deviceField>& mesh,
-        T* volumeField //,
-        // fldBnd_t* fbp
+        T* volumeField
     );
 
     // Default constructor (initialized with no assigned values)
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh //,
-        // fldBnd_t* fbp
+        deviceMesh<deviceField>& mesh
     );
 
     // Default constructor (initialized with a constant value)
@@ -126,26 +121,17 @@ public:
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcCellData() const { return srcCellData_; };
 
-    // This function returns a pointer to the corresponding cpu data (if any)
-    // T const * srcBdryData() const { return srcBdryData_; };
-
     // This function returns a pointer to the array of the internal cell data
     const deviceField<T> cellValues() const { return cellValues_; };
 
-    // This function returns a pointer to the array of the boundary cell data
-    const deviceField<T> bdryValues() const { return bdryValues_; };
+    // This function returns a reference to the boundary object
+    const deviceBoundaryField<deviceField, T>& boundaryField() const { return boundaryField_; };
 
     // This function returns the internal cell data array name
     const word& cellValuesName() const { return cellValuesName_; };
 
-    // This function returns the boundary cell data array name
-    const word& bdryValuesName() const { return bdryValuesName_; };
-
     // This function returns the internal cell data array sizes
     const label& cellValuesSize() const { return cellValuesSize_; };
-
-    // This function returns the boundary cell data array sizes
-    const label& bdryValuesSize() const { return bdryValuesSize_; };
 
     // Copies source data into memory pool (cell values)
     void cellValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);

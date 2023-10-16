@@ -37,19 +37,15 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
-    GeometricField<T, fvPatchField, volMesh>& volumeField //,
-    // fldBnd_t* fbp
+    GeometricField<T, fvPatchField, volMesh>& volumeField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_((T*) volumeField.data()),
-    // srcBdryData_((T*) volumeField.???),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), (T*) volumeField.data()),
-    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces(), (T*) volumeField.???),
+    boundaryField_(mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    cellValuesName_(fieldName & "_" & cellValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    cellValuesName_(fieldName & "_" & cellValues_n)
 {};
 
 // Default constructor (providing pointer to data)
@@ -58,19 +54,15 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     deviceMesh<deviceField>& mesh,
-    T* volumeField //,
-    // fldBnd_t* fbp
+    T* volumeField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(volumeField),
-    // srcBdryData_(???),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), volumeField),
-    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces(), ???),
+    boundaryField_(mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    cellValuesName_(fieldName & "_" & cellValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    cellValuesName_(fieldName & "_" & cellValues_n)
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -78,19 +70,15 @@ template <template<class> class deviceField, typename T>
 Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
-    deviceMesh<deviceField>& mesh //,
-    // fldBnd_t* fbp
+    deviceMesh<deviceField>& mesh
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ), // fldBnd_t* fbp );
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
-    // srcBdryData_(nullptr),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells()),
-    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces()),
+    boundaryField_(mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    cellValuesName_(fieldName & "_" & cellValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    cellValuesName_(fieldName & "_" & cellValues_n)
 {};
 
 // constructor (initialized with a constant value)
@@ -103,14 +91,11 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
-    // srcBdryData_(nullptr),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), value),
-    bdryValues_(), // bdryValues_(fieldName & "_" & bdryValues_n, mesh.nBoundaryFaces()),
+    boundaryField_(mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
-    bdryValuesSize_(mesh.nBoundaryFaces()),
-    cellValuesName_(fieldName & "_" & cellValues_n),
-    bdryValuesName_(fieldName & "_" & bdryValues_n)
+    cellValuesName_(fieldName & "_" & cellValues_n)
 {};
 
 // Destructor of the class (clear memory)
@@ -136,9 +121,6 @@ void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements,
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
 {
-    // if (this->srcBdryData_ != nullptr)
-    //     bdryValues_.copyIn(nElements, offset);
-    // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
 
@@ -156,9 +138,6 @@ void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyOut(uint64 nElements
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
 {
-    // if (this->srcBdryData_ != nullptr)
-    //     bdryValues_.copyOut(nElements, offset);
-    // else Info << "ERROR: no source data pointer for \"" << this->bdryValuesName_ << "\" volume field." << nl;
     return;
 };
 

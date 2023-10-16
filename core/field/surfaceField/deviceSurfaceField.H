@@ -67,24 +67,21 @@ protected:
 
     // Pointers to corresponding cpu data (if any)
     T* srcFaceData_;
-    // T* srcBdryData_;
 
     // Face data
     deviceField<T> faceValues_;
 
-    // Boundary face data
-    deviceField<T> bdryValues_;
+    // Boundary object
+    deviceBoundaryField<deviceField, T> boundaryField_;
 
     // Number of components of the field
     label nComp_;
 
     // Internal and boundary cell data names
     word faceValuesName_;
-    word bdryValuesName_;
 
     // Size of the field (in bytes)
     label faceValuesSize_;
-    label bdryValuesSize_;
 
 public:
 
@@ -93,8 +90,7 @@ public:
     (
         const word& fieldName,
         deviceMesh<deviceField>& mesh,
-        GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField //,
-    // fldBnd_t* fbp
+        GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
     );
 
     // Default constructor (providing pointer to data)
@@ -102,16 +98,14 @@ public:
     (
         const word& fieldName,
         deviceMesh<deviceField>& mesh,
-        T* surfaceField //,
-    // fldBnd_t* fbp
+        T* surfaceField
     );
 
     // Default constructor (initialized with no assigned values)
     deviceSurfaceField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh //,
-    // fldBnd_t* fbp
+        deviceMesh<deviceField>& mesh
     );
 
     // Default destructor (Memory deletion)
@@ -120,26 +114,17 @@ public:
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcFaceData() const { return srcFaceData_; };
 
-    // This function returns a pointer to the corresponding cpu data (if any)
-    // T const * srcBdryData() const { return srcBdryData_; };
-
     // Get the pointer to the internal face values at current time step
     const deviceField<T> faceValues() const { return faceValues_; };
 
-    // This function returns a pointer to the array of the boundary face data
-    const deviceField<T> bdryValues() const { return bdryValues_; };
+    // This function returns a reference to the boundary object
+    const deviceBoundaryField<deviceField, T>& boundaryField() const { return boundaryField_; };
 
     // This function returns the face data array name
     const word& faceValuesName() const { return faceValuesName_; };
 
-    // This function returns the boundary face data array name
-    const word& bdryValuesName() const { return bdryValuesName_; };
-
     // This function returns the face data array sizes
     const label& faceValuesSize() const { return faceValuesSize_; };
-
-    // This function returns the boundary face data array sizes
-    const label& bdryValuesSize() const { return bdryValuesSize_; };
 
     // Copies source data into memory pool (face values)
     void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
