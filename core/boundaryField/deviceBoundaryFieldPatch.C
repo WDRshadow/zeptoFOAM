@@ -123,27 +123,6 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::~deviceBoundaryFieldPatch()
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-// Initialize / update a field boundary patch after creation.
-template <template<class> class deviceField, typename T>
-void Foam::deviceBoundaryFieldPatch<deviceField, T>::init
-(
-    const deviceBoundaryMeshPatch& boundaryMeshPatch,
-    const word&                    fieldName,
-          label                    patchIdx,
-    const word&                    type
-)
-{
-    this->boundaryMeshPatch_ = (deviceBoundaryMeshPatch*) &boundaryMeshPatch;
-    this->patchIdx_          = patchIdx;
-    this->fieldName_         = fieldName;
-    this->patchName_         = boundaryMeshPatch.name();
-    this->bcType_            = type;
-    this->name_              = this->fieldName_ & "_" & BCdata_n & "_" & this->patchName_;
-    this->nComp_             = sizeof(T) / sizeof(scalar);
-    // this->boundaryValues_    = ???;
-    return;
-}
-
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //

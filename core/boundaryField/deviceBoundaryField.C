@@ -55,7 +55,7 @@ Foam::deviceBoundaryField<deviceField, T>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id].init( boundaryMesh[patch_id], "", patch_id, "" );
+        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>( boundaryMesh[patch_id], "", patch_id, "" );
     }
 }
 

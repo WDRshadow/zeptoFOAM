@@ -110,15 +110,6 @@ public:
     // Default destructor for the class
     ~deviceBoundaryFieldPatch();
 
-    // Initialize / update a field boundary patch after creation.
-    void init
-    (
-        const deviceBoundaryMeshPatch& boundaryPatch,
-        const word&                    fieldName,
-              label                    patchIdx,
-        const word&                    type
-    );
-
     // Get the pointer to the data needed to enforce the boundary condition
     const deviceField<T> boundaryValues() const { return boundaryValues_; };
 
