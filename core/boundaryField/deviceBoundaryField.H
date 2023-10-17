@@ -98,6 +98,12 @@ public:
     // Get the nested patch definition
     deviceBoundaryFieldPatch<deviceField, T>& operator[]( label patch_id ) { return boundaryPatches_[patch_id]; };
 
+    // For each patch, copies boundary patch data from source pointer
+    void copyIn();
+
+    // For each patch, copies boundary patch data into source pointer
+    void copyOut();
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

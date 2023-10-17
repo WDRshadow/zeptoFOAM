@@ -119,8 +119,9 @@ void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements,
 
 // Copies source data into memory pool (boundary values)
 template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyIn(uint64 nElements, uint64 offset)
+void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyIn()
 {
+    boundaryField_.copyIn();
     return;
 };
 
@@ -136,8 +137,9 @@ void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyOut(uint64 nElements
 
 // Copies memory pool data back into source (boundary values)
 template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyOut(uint64 nElements, uint64 offset)
+void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyOut()
 {
+    boundaryField_.copyOut();
     return;
 };
 

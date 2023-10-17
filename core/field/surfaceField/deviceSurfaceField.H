@@ -140,13 +140,13 @@ public:
     void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies source data into memory pool (boundary values)
-    void bdryValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyIn();
 
     // Copies memory pool data back into source (face values)
     void faceValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (boundary values)
-    void bdryValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyOut();
 
     // Return the number of components in the current field
     label nComponents() const { return nComp_; };

@@ -139,13 +139,13 @@ public:
     void cellValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
     // Copies source data into memory pool (boundary values)
-    void bdryValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyIn();
 
     // Copies memory pool data back into source (cell values)
     void cellValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
 
     // Copies memory pool data back into source (boundary values)
-    void bdryValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
+    void bdryValuesCopyOut();
 
     // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
     void setRefValue( label refCell, scalar refValue );

@@ -147,6 +147,12 @@ public:
     // Number of faces in the current boundary patch
           label  size()  const { return boundaryMeshPatch_->size();  };
 
+    // Copies boundary patch data from source pointer
+    void copyIn(uint64 nElements = 0, uint64 offset = 0)  { boundaryValues_.copyIn(nElements, offset);  return; };
+
+    // Copies boundary patch data into source pointer
+    void copyOut(uint64 nElements = 0, uint64 offset = 0) { boundaryValues_.copyOut(nElements, offset); return; };
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

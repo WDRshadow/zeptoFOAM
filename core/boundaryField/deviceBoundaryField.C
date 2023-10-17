@@ -148,6 +148,34 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryFiel
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+// For each patch, copies boundary patch data from source pointer
+template <template<class> class deviceField, typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
+{
+    for ( int patch_id = 0; patch_id < this->boundaryPatches_.size(); patch_id++ )
+    {
+        if (this->boundaryPatches_[patch_id].boundaryValues().srcData() != nullptr)
+        {
+            this->boundaryPatches_[patch_id].copyIn();
+        }
+    }
+    return;
+}
+
+// For each patch, copies boundary patch data into source pointer
+template <template<class> class deviceField, typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
+{
+    for ( int patch_id = 0; patch_id < this->boundaryPatches_.size(); patch_id++ )
+    {
+        if (this->boundaryPatches_[patch_id].boundaryValues().srcData() != nullptr)
+        {
+            this->boundaryPatches_[patch_id].copyOut();
+        }
+    }
+    return;
+}
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
