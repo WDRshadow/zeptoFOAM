@@ -78,6 +78,22 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     faceValuesName_(fieldName & "_" & faceValues_n)
 {};
 
+// constructor (initialized with a constant value)
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+(
+    const word& fieldName,
+    deviceMesh<deviceField>& mesh,
+    T& value
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    srcFaceData_(nullptr),
+    faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces(), value),
+    boundaryField_(fieldName, mesh.boundaryMesh(), value),
+    faceValuesSize_(mesh.nInternalFaces()),
+    faceValuesName_(fieldName & "_" & faceValues_n)
+{};
+
 // Default destructor (Memory deletion)
 template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::~deviceSurfaceField()

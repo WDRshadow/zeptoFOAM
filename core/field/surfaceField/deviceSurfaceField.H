@@ -110,6 +110,14 @@ public:
         deviceMesh<deviceField>& mesh
     );
 
+    // Default constructor (initialized with a constant value)
+    deviceSurfaceField
+    (
+        const word& fieldName,
+        deviceMesh<deviceField>& mesh,
+        T& value
+    );
+
     // Default destructor (Memory deletion)
     ~deviceSurfaceField();
 
