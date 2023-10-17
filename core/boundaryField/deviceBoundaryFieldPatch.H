@@ -78,7 +78,7 @@ private:
     word name_;
 
     // Type of the boundary condition
-    word bcType_;
+    word type_;
 
     // Number of field components
     label nComp_;
@@ -133,7 +133,7 @@ public:
     const deviceBoundaryMeshPatch& boundaryMeshPatch() const { return *boundaryMeshPatch_; }
 
     // Return the type of the boundary conditions.
-    const word& bcType() const { return bcType_; };
+    const word& type() const { return type_; };
 
 };
 

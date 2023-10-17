@@ -39,7 +39,7 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch():
     fieldName_("uninitialized"),
     patchName_("uninitialized"),
     name_("uninitialized"),
-    bcType_("unknown"),
+    type_("unknown"),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_()
 {}
@@ -59,7 +59,7 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
     name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
-    bcType_(type),
+    type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), srcData)
 {
@@ -85,23 +85,23 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
     name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
-    bcType_(type),
+    type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), value)
 {
     /*
         // Local variables
         err_k err;
-        label bcType;
+        label type;
         // Read the boundary patch name
         assert( rdr->BCname( patchIdx, name_ ) == 0 );
         // Read the number of components
-        assert( rdr->BCtype( patchIdx, &bcType ) == 0 );
-        // Std::cout << "read bc type :: " << static_cast<label>(bcType) << std::endl;
-        assert( bcType >= 0 );
-        assert( bcType < static_cast<label>("unknown") );
+        assert( rdr->type( patchIdx, &type ) == 0 );
+        // Std::cout << "read bc type :: " << static_cast<label>(type) << std::endl;
+        assert( type >= 0 );
+        assert( type < static_cast<label>("unknown") );
         // Save the internal state for the boundary condition type
-        bcType_ = static_cast<word>( bcType );
+        type_ = static_cast<word>( type );
         // Read the number of components
         assert( rdr->BCndat( patchIdx, &nComp_ ) == 0 );
         if ( nComp_>0 )
@@ -119,7 +119,7 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::~deviceBoundaryFieldPatch()
 {
     /*
         name_           = "uninitialized";
-        bcType_         = "unknown";
+        type_         = "unknown";
         nComp_          = 0;
         boundaryValues_ = nullptr;
     */
