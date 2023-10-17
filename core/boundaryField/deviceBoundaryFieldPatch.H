@@ -135,6 +135,18 @@ public:
     // Return the type of the boundary conditions.
     const word& type() const { return type_; };
 
+    // Kind of the patch
+    const word&  meshPatchType()  const { return boundaryMeshPatch_->type();  };
+
+    // Lower index in the patch
+    const label& begin() const { return boundaryMeshPatch_->begin(); };
+
+    // Higher index in the patch
+    const label& end()   const { return boundaryMeshPatch_->end();   };
+
+    // Number of faces in the current boundary patch
+          label  size()  const { return boundaryMeshPatch_->size();  };
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
