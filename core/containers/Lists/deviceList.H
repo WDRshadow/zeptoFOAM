@@ -111,6 +111,12 @@ public:
             return listName_;
         }
 
+        // Return pointer to source data
+        inline T* srcData()
+        {
+            return srcData_;
+        }
+
      // STL type definitions
 
         //- Random access iterator for traversing a UList
