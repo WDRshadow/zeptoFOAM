@@ -74,7 +74,7 @@ namespace devicefvm
         const deviceVolumeField<deviceField, Type>& vf2,
         const word& name
     );
-	
+
     template<class Type, class GType, template<class> class deviceField>
     tmp<deviceFvMatrix<Type>>
     laplacian

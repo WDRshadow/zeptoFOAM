@@ -109,7 +109,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const word&               fieldName,
+    const word&                 fieldName,
             deviceBoundaryMesh& boundaryMesh,
             T                   value
 ):
