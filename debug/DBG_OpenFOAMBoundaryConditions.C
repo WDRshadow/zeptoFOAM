@@ -69,6 +69,19 @@ if (dumpBoundaryData)
             }
         }
     }
+    Info << nl;
+    Info << "Boundary types for nu: " << nl;
+    for (int ii = 0; ii < nu.boundaryFieldRef().size(); ii++)
+    {
+        Info << "\t" << ii << " \"" << nu.boundaryFieldRef()[ii].type() << "\" \"" << nu.boundaryFieldRef()[ii].patch().name() <<  "\"" << nl;
+        if (dumpFields)
+        {
+            for (int jj = 0; jj < nu.boundaryFieldRef()[ii].size(); jj++)
+            {
+                Info << "\t\t" << jj << ": " << *(nu.boundaryFieldRef()[ii].data()+jj) << "; " << "" << nl;
+            }
+        }
+    }
 
     Info << nl;
 
