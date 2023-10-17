@@ -131,6 +131,7 @@ int main(int argc, char *argv[])
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Pressure
     bytesRequired += deviceVolumeFieldSize <vector>( mesh ); // Velocity
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
+    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // nu
 
     Info << "Creating device memory pool" << nl << nl;
     deviceMemoryPool* device_pool = deviceMemoryPool::getInstance(bytesRequired);

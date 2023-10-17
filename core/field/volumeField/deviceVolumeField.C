@@ -42,7 +42,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_((T*) volumeField.data()),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), (T*) volumeField.data()),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
     cellValuesName_(fieldName & "_" & cellValues_n)
@@ -59,7 +59,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(volumeField),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), volumeField),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
     cellValuesName_(fieldName & "_" & cellValues_n)
@@ -75,7 +75,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells()),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
     cellValuesName_(fieldName & "_" & cellValues_n)
@@ -92,7 +92,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
     cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), value),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh(), value),
     nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells()),
     cellValuesName_(fieldName & "_" & cellValues_n)
@@ -677,8 +677,8 @@ uint64 Foam::deviceVolumeFieldSize( fvMesh& mesh )
     // cellValues_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(T);
 
-    // bdryValues_ memory occupancy
-    // bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
+    // Boundary values memory occupancy
+    bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
 
     return bytesOccupancy;
 }

@@ -48,6 +48,8 @@ namespace Foam
 #ifndef device_Mirror_Surface_Field_H
 #define device_Mirror_Surface_Field_H
 
+#define deviceSurfaceBoundaryField deviceBoundaryField<deviceField, T, GeometricBoundaryField<T, fvsPatchField, surfaceMesh>>
+
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 deviceSurfaceFieldSize( fvMesh& mesh );
@@ -72,7 +74,7 @@ protected:
     deviceField<T> faceValues_;
 
     // Boundary object
-    deviceBoundaryField<deviceField, T> boundaryField_;
+    deviceSurfaceBoundaryField boundaryField_;
 
     // Number of components of the field
     label nComp_;
@@ -118,7 +120,7 @@ public:
     const deviceField<T> faceValues() const { return faceValues_; };
 
     // This function returns a reference to the boundary object
-    const deviceBoundaryField<deviceField, T>& boundaryField() const { return boundaryField_; };
+    const deviceSurfaceBoundaryField& boundaryField() const { return boundaryField_; };
 
     // This function returns the face data array name
     const word& faceValuesName() const { return faceValuesName_; };

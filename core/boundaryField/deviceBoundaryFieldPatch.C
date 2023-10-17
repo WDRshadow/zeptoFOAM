@@ -40,7 +40,7 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch():
     patchName_("uninitialized"),
     name_("uninitialized"),
     bcType_("unknown"),
-    nComp_(0),
+    nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_()
 {}
 
@@ -51,7 +51,8 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
           label                    patchIdx,
-    const word&                    type
+    const word&                    type,
+          T*                       srcData
 ):
     boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
     patchIdx_(patchIdx),
@@ -59,8 +60,8 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
     patchName_(boundaryMeshPatch.name()),
     name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
     bcType_(type),
-    nComp_(0),
-    boundaryValues_()
+    nComp_(sizeof(T)/sizeof(scalar)),
+    boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), srcData)
 {
     /*
         // Check that the new boundary definition type is a type that contains no data
@@ -73,17 +74,20 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
 template <template<class> class deviceField, typename T>
 Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
 (
-    const deviceBoundaryMeshPatch* boundaryMeshPatch,
-          label                    patchIdx
+        const deviceBoundaryMeshPatch& boundaryMeshPatch,
+        const word&                    fieldName,
+              label                    patchIdx,
+        const word&                    type,
+              T                        value
 ):
-    boundaryMeshPatch_((deviceBoundaryMeshPatch*) boundaryMeshPatch),
+    boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
     patchIdx_(patchIdx),
-    fieldName_("uninitialized"),
-    patchName_("uninitialized"),
-    name_("uninitialized"),
-    bcType_("unknown"),
-    nComp_(0),
-    boundaryValues_()
+    fieldName_(fieldName),
+    patchName_(boundaryMeshPatch.name()),
+    name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
+    bcType_(type),
+    nComp_(sizeof(T)/sizeof(scalar)),
+    boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), value)
 {
     /*
         // Local variables

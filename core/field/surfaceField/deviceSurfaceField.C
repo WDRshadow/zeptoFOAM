@@ -42,7 +42,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField.data()),
     faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces(), (T*) surfaceField.data()),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false)),
     faceValuesSize_(mesh.nInternalFaces()),
     faceValuesName_(fieldName & "_" & faceValues_n)
 {};
@@ -58,7 +58,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField),
     faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces(), (T*) surfaceField),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh()),
     faceValuesSize_(mesh.nInternalFaces()),
     faceValuesName_(fieldName & "_" & faceValues_n)
 {};
@@ -73,7 +73,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
     faceValues_(fieldName & "_" & faceValues_n, mesh.nInternalFaces()),
-    boundaryField_(mesh.boundaryMesh()),
+    boundaryField_(fieldName, mesh.boundaryMesh()),
     faceValuesSize_(mesh.nInternalFaces()),
     faceValuesName_(fieldName & "_" & faceValues_n)
 {};
@@ -289,8 +289,8 @@ uint64 Foam::deviceSurfaceFieldSize( fvMesh& mesh )
     // faceValues_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(T);
 
-    // bdryValues_ memory occupancy
-    // bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
+    // Boundary values memory occupancy
+    bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
 
     return bytesOccupancy;
 }

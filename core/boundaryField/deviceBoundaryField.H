@@ -52,7 +52,7 @@ namespace Foam
                   Class deviceBoundaryField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <template<class> class deviceField, typename T, class boundarySrcField>
 class deviceBoundaryField
 {
 
@@ -66,10 +66,27 @@ public:
     // Default empty constructor
     deviceBoundaryField();
 
-    // Constructor from input file
+    // Constructor from mesh only
     deviceBoundaryField
     (
-        deviceBoundaryMesh& boundaryMesh
+        const word&               fieldName,
+              deviceBoundaryMesh& boundaryMesh
+    );
+
+    // Constructor from OpenFOAM field
+    deviceBoundaryField
+    (
+        const word&               fieldName,
+              deviceBoundaryMesh& boundaryMesh,
+              boundarySrcField&   boundaryField
+    );
+
+    // Constructor from reference value
+    deviceBoundaryField
+    (
+        const word&               fieldName,
+              deviceBoundaryMesh& boundaryMesh,
+              T                   value
     );
 
     // Destructor for the class

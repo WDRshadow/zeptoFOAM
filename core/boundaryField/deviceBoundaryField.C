@@ -28,22 +28,61 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceBoundaryField.H"
+#include "GeometricBoundaryField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default empty constructor
-template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryField<deviceField, T>::deviceBoundaryField
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
 ):
     boundaryPatches_(0)
 {}
 
-// Constructor from input file
-template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryField<deviceField, T>::deviceBoundaryField
+// Constructor from mesh only
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    deviceBoundaryMesh& boundaryMesh
+    const word&               fieldName,
+          deviceBoundaryMesh& boundaryMesh
+):
+    boundaryPatches_(0)
+{
+    label numPatches = boundaryMesh.size();
+
+    // Allocate memory
+    boundaryPatches_.resize( numPatches );
+
+    // Initialization loop for the boundary patches
+    word type = "";
+    for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
+    {
+        if (boundaryMesh[patch_id].type() == "empty")
+            type = "empty";
+        else
+            type = "calculated";
+        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>
+        (
+            boundaryMesh[patch_id],
+            fieldName,
+            patch_id,
+            type
+        );
+    }
+}
+
+// Constructor from OpenFOAM field
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+(
+    const word&               fieldName,
+          deviceBoundaryMesh& boundaryMesh,
+          boundarySrcField&   boundaryField
 ):
     boundaryPatches_(0)
 {
@@ -55,13 +94,54 @@ Foam::deviceBoundaryField<deviceField, T>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>( boundaryMesh[patch_id], "", patch_id, "" );
+        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>
+        (
+            boundaryMesh[patch_id],
+            fieldName,
+            patch_id,
+            boundaryField[patch_id].type(),
+            (T*) boundaryField[patch_id].data()
+        );
+    }
+}
+
+// Constructor from reference value
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+(
+    const word&               fieldName,
+            deviceBoundaryMesh& boundaryMesh,
+            T                   value
+):
+    boundaryPatches_(0)
+{
+    label numPatches = boundaryMesh.size();
+
+    // Allocate memory
+    boundaryPatches_.resize( numPatches );
+
+    // Initialization loop for the boundary patches
+    word type = "";
+    for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
+    {
+        if (boundaryMesh[patch_id].type() == "empty")
+            type = "empty";
+        else
+            type = "calculated";
+        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>
+        (
+            boundaryMesh[patch_id],
+            fieldName,
+            patch_id,
+            type,
+            value
+        );
     }
 }
 
 // Destructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryField<deviceField, T>::~deviceBoundaryField()
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryField()
 {
     boundaryPatches_.resize(0);
 }
@@ -74,14 +154,21 @@ Foam::deviceBoundaryField<deviceField, T>::~deviceBoundaryField()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceBoundaryField<Foam::cpuField, Foam::label>;
-template class Foam::deviceBoundaryField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceBoundaryField<Foam::cpuField, Foam::vector>;
+#define devSurfGeomBdryField(Type) Foam::GeometricBoundaryField<Type, Foam::fvPatchField, Foam::volMesh>
+#define devVolGeomBdryField(Type)  Foam::GeometricBoundaryField<Type, Foam::fvsPatchField, Foam::surfaceMesh>
+
+// Instantiate explicitly for all data types
+#define makeDeviceBoundaryField(Field, bdryField)                                           \
+    template class Foam::deviceBoundaryField<Field, Foam::label,  bdryField(Foam::label)>;  \
+    template class Foam::deviceBoundaryField<Field, Foam::scalar, bdryField(Foam::scalar)>; \
+    template class Foam::deviceBoundaryField<Field, Foam::vector, bdryField(Foam::vector)>; \
+
+makeDeviceBoundaryField(Foam::cpuField, devVolGeomBdryField)
+makeDeviceBoundaryField(Foam::cpuField, devSurfGeomBdryField)
 
 #ifdef have_cuda
-template class Foam::deviceBoundaryField<Foam::cudaField, Foam::label>;
-template class Foam::deviceBoundaryField<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceBoundaryField<Foam::cudaField, Foam::vector>;
+makeDeviceBoundaryField(Foam::cudaField, devVolGeomBdryField)
+makeDeviceBoundaryField(Foam::cudaField, devSurfGeomBdryField)
 #endif
 
 // ************************************************************************* //
