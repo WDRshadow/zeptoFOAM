@@ -96,7 +96,7 @@ public:
     label numPatches() const { return boundaryPatches_.size(); };
 
     // Get the nested patch definition
-    const deviceBoundaryFieldPatch<deviceField, T>& operator[]( label patch_id ) const { return boundaryPatches_[patch_id]; };
+    deviceBoundaryFieldPatch<deviceField, T>& operator[]( label patch_id ) { return boundaryPatches_[patch_id]; };
 
 };
 

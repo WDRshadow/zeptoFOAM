@@ -115,7 +115,7 @@ public:
     ~deviceBoundaryFieldPatch();
 
     // Get the pointer to the data needed to enforce the boundary condition
-    const deviceField<T> boundaryValues() const { return boundaryValues_; };
+    deviceField<T>& boundaryValues() { return boundaryValues_; };
 
     // Returns the number of components in the field where to apply the boundary conditions
     label nComp() const { return nComp_; };
