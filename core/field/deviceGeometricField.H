@@ -57,7 +57,7 @@ class deviceGeometricField
 protected:
 
     // Field name
-    word fieldName_;
+    word name_;
 
     // Pointer to the mesh object
     const deviceMesh<deviceField>& mesh_;
@@ -67,13 +67,13 @@ public:
     //  base constructor for fields
     //  MemPool& pool                 : reference to the memory pool
     //  deviceMesh<deviceField>& mesh : reference to the mesh object
-    deviceGeometricField(const word& fieldName, deviceMesh<deviceField>& mesh ):
-        fieldName_(fieldName),
+    deviceGeometricField(const word& name, const deviceMesh<deviceField>& mesh ):
+        name_(name),
         mesh_(mesh)
     {};
 
     // Utility function used to obtain the field name
-    const word& fieldName() const { return fieldName_; };
+    const word& name() const { return name_; };
 
     // Utility function used to obtain the mesh object used by the field
     const deviceMesh<deviceField>& mesh() const { return mesh_; };
