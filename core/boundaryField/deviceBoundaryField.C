@@ -49,7 +49,7 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const word&               fieldName,
-          deviceBoundaryMesh& boundaryMesh
+    const deviceBoundaryMesh& boundaryMesh
 ):
     boundaryPatches_(0)
 {
@@ -81,7 +81,7 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const word&               fieldName,
-          deviceBoundaryMesh& boundaryMesh,
+    const deviceBoundaryMesh& boundaryMesh,
           boundarySrcField&   boundaryField
 ):
     boundaryPatches_(0)
@@ -110,8 +110,8 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const word&                 fieldName,
-            deviceBoundaryMesh& boundaryMesh,
-            T                   value
+    const deviceBoundaryMesh& boundaryMesh,
+          T                   value
 ):
     boundaryPatches_(0)
 {

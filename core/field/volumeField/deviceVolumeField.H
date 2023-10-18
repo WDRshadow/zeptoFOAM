@@ -90,7 +90,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh,
+        const deviceMesh<deviceField>& mesh,
         GeometricField<T, fvPatchField, volMesh>& volumeField
     );
 
@@ -98,7 +98,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh,
+        const deviceMesh<deviceField>& mesh,
         T* volumeField
     );
 
@@ -106,14 +106,14 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh
+        const deviceMesh<deviceField>& mesh
     );
 
     // Default constructor (initialized with a constant value)
     deviceVolumeField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh,
+        const deviceMesh<deviceField>& mesh,
         T& value
     );
 

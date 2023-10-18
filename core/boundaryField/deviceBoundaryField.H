@@ -71,14 +71,14 @@ public:
     deviceBoundaryField
     (
         const word&               fieldName,
-              deviceBoundaryMesh& boundaryMesh
+        const deviceBoundaryMesh& boundaryMesh
     );
 
     // Constructor from OpenFOAM field
     deviceBoundaryField
     (
         const word&               fieldName,
-              deviceBoundaryMesh& boundaryMesh,
+        const deviceBoundaryMesh& boundaryMesh,
               boundarySrcField&   boundaryField
     );
 
@@ -86,7 +86,7 @@ public:
     deviceBoundaryField
     (
         const word&               fieldName,
-              deviceBoundaryMesh& boundaryMesh,
+        const deviceBoundaryMesh& boundaryMesh,
               T                   value
     );
 

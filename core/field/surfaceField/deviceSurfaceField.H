@@ -39,6 +39,7 @@ SourceFiles
 */
 
 #include "deviceGeometricField.H"
+#include "deviceBoundaryField.H"
 #include "deviceVolumeField.H"
 #include "surfaceFields.H"
 
@@ -91,7 +92,7 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh,
+        const deviceMesh<deviceField>& mesh,
         GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
     );
 
@@ -99,7 +100,7 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh,
+        const deviceMesh<deviceField>& mesh,
         T* surfaceField
     );
 
@@ -107,14 +108,14 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh
+        const deviceMesh<deviceField>& mesh
     );
 
     // Default constructor (initialized with a constant value)
     deviceSurfaceField
     (
         const word& fieldName,
-        deviceMesh<deviceField>& mesh,
+        const deviceMesh<deviceField>& mesh,
         T& value
     );
 

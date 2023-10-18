@@ -196,7 +196,7 @@ public:
     // const MemPool* pool() const { return MemPool::getInstance(); };
 
     // This function returns a reference to the boundary mesh object
-    deviceBoundaryMesh& boundaryMesh() { return bdryMesh_; };
+    const deviceBoundaryMesh& boundaryMesh() const { return bdryMesh_; };
 
     // This function returns a pointer to the array of the owners
     const deviceField<label> ownersId() const { return owners_; };

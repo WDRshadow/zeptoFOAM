@@ -36,7 +36,7 @@ template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<deviceField>& mesh,
+    const deviceMesh<deviceField>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
@@ -52,7 +52,7 @@ template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<deviceField>& mesh,
+    const deviceMesh<deviceField>& mesh,
     T* surfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
@@ -68,7 +68,7 @@ template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<deviceField>& mesh
+    const deviceMesh<deviceField>& mesh
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
@@ -83,7 +83,7 @@ template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
-    deviceMesh<deviceField>& mesh,
+    const deviceMesh<deviceField>& mesh,
     T& value
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
