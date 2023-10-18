@@ -42,11 +42,12 @@ SourceFiles
 #include "deviceBoundaryFieldPatch.H"
 #include "dataTypes.H"
 
+#ifndef device_Mirror_Boundary_Field_H
+#define device_Mirror_Boundary_Field_H
+
 namespace Foam
 {
 
-#ifndef device_Mirror_Boundary_Field_H
-#define device_Mirror_Boundary_Field_H
 
 /*---------------------------------------------------------------------------*\
                   Class deviceBoundaryField Declaration

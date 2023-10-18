@@ -43,11 +43,12 @@ SourceFiles
 #endif
 #include "cpuField.H"
 
+#ifndef device_Mirror_Boundary_Field_Patch_H
+#define device_Mirror_Boundary_Field_Patch_H
+
 namespace Foam
 {
 
-#ifndef device_Mirror_Boundary_Field_Patch_H
-#define device_Mirror_Boundary_Field_Patch_H
 
 /*---------------------------------------------------------------------------*\
               Class deviceBoundaryFieldPatch Declaration

@@ -42,11 +42,11 @@ SourceFiles
 #include "deviceVolumeField.H"
 #include "surfaceFields.H"
 
-namespace Foam
-{
-
 #ifndef device_Mirror_Surface_Field_H
 #define device_Mirror_Surface_Field_H
+
+namespace Foam
+{
 
 #define deviceSurfaceBoundaryField deviceBoundaryField<deviceField, T, GeometricBoundaryField<T, fvsPatchField, surfaceMesh>>
 
