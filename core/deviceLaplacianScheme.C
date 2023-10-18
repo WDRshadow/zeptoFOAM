@@ -93,14 +93,18 @@ template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
-    const GeometricField<GType, fvPatchField, volMesh>& gamma,
-    const GeometricField<Type, fvPatchField, volMesh>& vf
+    const deviceVolumeField<deviceField, GType>& gamma,
+    const deviceVolumeField<deviceField, Type>& vf
 )
 {
     Info << "deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
-    // missing interpolation scheme
-    return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
+    // TODO: fix the memory pool to handle deallocation
+    //return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
+    deviceSurfaceField<deviceField, GType> igamma(gamma.name(), gamma.mesh());
+    igamma.interpolate(gamma);
+    tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacian(igamma, vf);
+    return tfvm;
 }
 
 /*

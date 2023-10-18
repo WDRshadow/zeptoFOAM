@@ -52,6 +52,7 @@ SourceFiles
 #include "className.H"
 #include "lduPrimitiveMeshAssembly.H"
 #include "lduMesh.H"
+#include "deviceVolumeField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -72,25 +73,19 @@ public:
 
     // Public Types
 
-        //- The geometric field type for psi
-        typedef
-            GeometricField<Type, fvPatchField, volMesh>
-            psiFieldType;
-
-
 private:
 
     // Private Data
 
         //- Const reference to field
         //  Converted into a non-const reference at the point of solution.
-        const psiFieldType& psi_;
+        const deviceVolumeField<deviceField, Type>& psi_;
 
         //- Dimension set
         dimensionSet dimensions_;
 
 	//- Source term
-        // deviceField<Type> source_;
+        deviceField<Type> source_;
 
 public:
 
@@ -102,7 +97,7 @@ public:
         //- Construct given a field to solve for
         deviceFvMatrix
         (
-            const GeometricField<Type, fvPatchField, volMesh>& psi,
+            const deviceVolumeField<deviceField, Type>&  psi,
             const dimensionSet& ds
         );
 

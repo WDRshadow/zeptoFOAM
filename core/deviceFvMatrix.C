@@ -38,13 +38,13 @@ License
 template<template<class> class deviceField, class Type>
 Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 (
-    const GeometricField<Type, fvPatchField, volMesh>& psi,
-    const dimensionSet& ds
+    const deviceVolumeField<deviceField, Type>& psi,
+    const dimensionSet&                         ds
 )
 :
     psi_(psi),
-    dimensions_(ds) //,
-    // source_(psi.size(), Zero)
+    dimensions_(ds),
+    source_(psi.cellValuesName() & "_" & "source", psi.cellValuesSize(), Zero)
 {
     Info << "deviceFvMatrix::constructor I" << nl;
 }
@@ -56,8 +56,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 )
 :
     psi_(mat.psi_),
-    dimensions_(mat.dimensions_)
-    // source_(mat.source_)
+    dimensions_(mat.dimensions_),
+    source_(mat.source_)
 {
     Info << "deviceFvMatrix::constructor II" << nl;
 }
@@ -69,8 +69,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 )
 :
     psi_(tmat().psi_),
-    dimensions_(tmat().dimensions_)
-    // source_(tmat.constCast().source_, tmat.movable())
+    dimensions_(tmat().dimensions_),
+    source_(tmat.constCast().source_) //, tmat.movable()
 {
     Info << "deviceFvMatrix::constructor III" << nl;
 }

@@ -43,6 +43,7 @@ SourceFiles
 #define deviceGaussLaplacianScheme_H
 
 #include "deviceLaplacianScheme.H"
+#include "deviceVolumeField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -123,8 +124,8 @@ public:
 
         tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
         (
-            const GeometricField<GType, fvsPatchField, surfaceMesh>&,
-            const GeometricField<Type, fvPatchField, volMesh>&
+            const deviceSurfaceField<deviceField, GType>& gamma,
+            const deviceVolumeField<deviceField, Type>& vf
         );
 
         /*tmp<GeometricField<Type, fvPatchField, volMesh>> fvcLaplacian

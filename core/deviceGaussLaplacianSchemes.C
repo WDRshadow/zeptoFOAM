@@ -38,8 +38,8 @@ template<>                                                                     \
 Foam::tmp<Foam::deviceFvMatrix<Foam::deviceField, Foam::Type>>                                    \
 Foam::fv::deviceGaussLaplacianScheme<Foam::deviceField, Foam::Type, Foam::scalar>::fvmLaplacian   \
 (                                                                              \
-    const GeometricField<scalar, fvsPatchField, surfaceMesh>& gamma,           \
-    const GeometricField<Type, fvPatchField, volMesh>& vf                      \
+    const deviceVolumeField<deviceField, GType>& gamma,                                           \
+    const deviceVolumeField<deviceField, Type>& vf                             \
 )                                                                              \
 {                                                                              \
     const fvMesh& mesh = this->mesh();                                         \

@@ -155,15 +155,18 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
+    // Interpolate a volume field on the faces
+    void interpolate(const deviceVolumeField<deviceField, T>& vol);
+
     // Interpolate on the faces a field that is defined on the cells (single field)
-    void flux( deviceVolumeField<deviceField, T>& fld );
+    // void flux( deviceVolumeField<deviceField, T>& fld );
 
     // Interpolate on the faces a field that is defined on the cells (two fields)
-    void dFlux
-    (
-        deviceVolumeField<deviceField, T>& fld01,
-        deviceVolumeField<deviceField, T>& fld02
-    );
+    // void dFlux
+    // (
+    //    deviceVolumeField<deviceField, T>& fld01,
+    //     deviceVolumeField<deviceField, T>& fld02
+    // );
 
 };
 

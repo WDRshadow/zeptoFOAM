@@ -68,10 +68,8 @@ namespace devicefvm
     tmp<deviceFvMatrix<deviceField, Type>>
     laplacian
     (
-        const GeometricField<GType, fvPatchField, volMesh>& gamma,
-        const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const deviceVolumeField<deviceField, GType>& gamma2,
-        const deviceVolumeField<deviceField, Type>& vf2,
+        const deviceVolumeField<deviceField, GType>& gamma,
+        const deviceVolumeField<deviceField, Type>& vf,
         const word& name
     );
 
@@ -79,10 +77,8 @@ namespace devicefvm
     tmp<deviceFvMatrix<deviceField, Type>>
     laplacian
     (
-        const GeometricField<GType, fvPatchField, volMesh>& gamma,
-        const GeometricField<Type, fvPatchField, volMesh>& vf,
-        const deviceVolumeField<deviceField, GType>& gamma2,
-        const deviceVolumeField<deviceField, Type>& vf2
+        const deviceVolumeField<deviceField, GType>& gamma,
+        const deviceVolumeField<deviceField, Type>& vf
     );
 }
 

@@ -52,8 +52,8 @@ template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
-    const GeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
-    const GeometricField<Type, fvPatchField, volMesh>& vf
+    const deviceSurfaceField<deviceField, GType>& gamma,
+    const deviceVolumeField<deviceField, Type>&  vf
 )
 {
     Info << "deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
@@ -65,7 +65,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         new deviceFvMatrix<deviceField, Type>
         (
             vf,
-	    dimensionSet(0, 0, -2, 0, 0)
+	        dimensionSet(0, 0, -2, 0, 0)
             /*deltaCoeffs.dimensions()*gammaMagSf.dimensions()*vf.dimensions()*/
         )
     );

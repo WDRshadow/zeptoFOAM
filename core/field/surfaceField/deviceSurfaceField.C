@@ -139,6 +139,13 @@ void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut()
     return;
 };
 
+// Interpolate a volume field on the faces
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::interpolate(const Foam::deviceVolumeField<deviceField, T>& vol)
+{
+    return;
+};
+
 // Reset to zero the field and the boundary patches
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::reset()
@@ -174,9 +181,9 @@ void Foam::deviceSurfaceField<deviceField, T>::reset()
 };
 
 // Interpolate on the faces a field that is defined on the cells (single field)
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::flux( deviceVolumeField<deviceField, T>& fld )
-{
+//template <template<class> class deviceField, typename T>
+//void Foam::deviceSurfaceField<deviceField, T>::flux( deviceVolumeField<deviceField, T>& fld )
+//{
     /*
     // Local variables
     const label& face_lo        = 0
@@ -228,17 +235,17 @@ void Foam::deviceSurfaceField<deviceField, T>::flux( deviceVolumeField<deviceFie
     fluxFld         // Vector of the interpolated values on the faces
     );
     */
-    return;
-};
+//    return;
+//};
 
 // Interpolate on the faces a field that is defined on the cells (two fields)
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::dFlux
-(
-    deviceVolumeField<deviceField, T>& fld01,
-    deviceVolumeField<deviceField, T>& fld02
-)
-{
+//template <template<class> class deviceField, typename T>
+//void Foam::deviceSurfaceField<deviceField, T>::dFlux
+//(
+//   deviceVolumeField<deviceField, T>& fld01,
+//    deviceVolumeField<deviceField, T>& fld02
+//)
+//{
     /*
     // Local variables
     const label& face_lo        = 0
@@ -291,8 +298,8 @@ void Foam::deviceSurfaceField<deviceField, T>::dFlux
     fluxFld         // Vector of the interpolated values on the faces
     );
     */
-    return;
-};
+//    return;
+//};
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

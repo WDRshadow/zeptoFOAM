@@ -51,6 +51,8 @@ SourceFiles
 #ifdef have_cuda
 #include "cudaField.H"
 #endif
+#include "deviceVolumeField.H"
+#include "deviceSurfaceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -159,14 +161,14 @@ public:
 
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
         (
-            const GeometricField<GType, fvsPatchField, surfaceMesh>&,
-            const GeometricField<Type, fvPatchField, volMesh>&
+            const deviceSurfaceField<deviceField, GType>&,
+            const deviceVolumeField<deviceField, Type>&
         ) = 0;
 
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
         (
-            const GeometricField<GType, fvPatchField, volMesh>& gamma,
-            const GeometricField<Type, fvPatchField, volMesh>& vf
+            const deviceVolumeField<deviceField, GType>&,
+            const deviceVolumeField<deviceField, Type>&
         );
 };
 
@@ -221,6 +223,7 @@ makedeviceFvLaplacianTypeScheme(SS, cpuField, scalar, scalar)                   
 #ifdef have_cuda
 makedeviceFvLaplacianTypeScheme(SS, cudaField, scalar, scalar)
 #endif
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 

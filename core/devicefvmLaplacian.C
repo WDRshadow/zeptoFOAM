@@ -30,6 +30,7 @@ License
 #include "surfaceFields.H"
 #include "deviceFvMatrix.H"
 #include "deviceLaplacianScheme.H"
+#include "tmp.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #endif
@@ -49,17 +50,15 @@ template<class Type, class GType, template<class> class deviceField>
 tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
-    const GeometricField<GType, fvPatchField, volMesh>& gamma,
-    const GeometricField<Type, fvPatchField, volMesh>& vf,
-    const deviceVolumeField<deviceField, GType>& gamma2,
-    const deviceVolumeField<deviceField, Type>& vf2,
+    const deviceVolumeField<deviceField, GType>& gamma,
+    const deviceVolumeField<deviceField, Type>& vf,
     const word& name
 )
 {
     return fv::deviceLaplacianScheme<deviceField, Type, GType>::New
     (
-        vf.mesh(),
-        vf.mesh().laplacianScheme(name)
+        vf.mesh().openFoamMesh(),
+        vf.mesh().openFoamMesh().laplacianScheme(name) // rename into vf.deviceMesh().mesh()
     ).ref().fvmLaplacian(gamma, vf);
 }
 
@@ -67,18 +66,14 @@ template<class Type, class GType, template<class> class deviceField>
 tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
-    const GeometricField<GType, fvPatchField, volMesh>& gamma,
-    const GeometricField<Type, fvPatchField, volMesh>& vf,
-    const deviceVolumeField<deviceField, GType>& gamma2,
-    const deviceVolumeField<deviceField, Type>& vf2
+    const deviceVolumeField<deviceField, GType>& gamma,
+    const deviceVolumeField<deviceField, Type>& vf
 )
 {
     return devicefvm::laplacian<Type, GType, deviceField>
     (
         gamma,
         vf,
-        gamma2,
-        vf2,
         "laplacian(" + gamma.name() + ',' + vf.name() + ')'
     );
 }
@@ -89,11 +84,9 @@ laplacian
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
-#define devicefvmLaplacianArgs(Type, GType, deviceField)                   \
-    const GeometricField<GType, Foam::fvPatchField, Foam::volMesh>& gamma, \
-    const GeometricField<Type, Foam::fvPatchField, Foam::volMesh>& vf,     \
-    const deviceVolumeField<deviceField, GType>& gamma2,                   \
-    const deviceVolumeField<deviceField, Type>& vf2                        \
+#define devicefvmLaplacianArgs(Type, GType, deviceField)    \
+        const deviceVolumeField<deviceField, GType>& gamma, \
+        const deviceVolumeField<deviceField, Type>& vf \
 
 #define makeDevicefvmLaplacian(Type, GType, deviceField)                                                \
     template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \

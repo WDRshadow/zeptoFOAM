@@ -132,6 +132,8 @@ int main(int argc, char *argv[])
     bytesRequired += deviceVolumeFieldSize <vector>( mesh ); // Velocity
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // nu
+    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
 
     Info << "Creating device memory pool" << nl << nl;
     deviceMemoryPool* device_pool = deviceMemoryPool::getInstance(bytesRequired);
@@ -164,7 +166,7 @@ int main(int argc, char *argv[])
          deviceFvMatrix<deviceField, scalar> TEqn
         (
           //   fvm::ddt(T) -
-            devicefvm::laplacian<scalar, scalar, deviceField>(nu, p, GPU_nu, GPU_p)
+            devicefvm::laplacian<scalar, scalar, deviceField>(GPU_nu, GPU_p)
 	  // ==
 	  //   fvOptions(T)
         );
