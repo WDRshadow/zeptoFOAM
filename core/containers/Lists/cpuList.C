@@ -93,8 +93,6 @@ Foam::cpuList<T>::cpuList(const word& listName, const label size, T* srcData):
             << abort(FatalError);
     }
 
-    Info << "Allocating on CPU" << nl;
-
     this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
 }
 
@@ -110,8 +108,6 @@ Foam::cpuList<T>::cpuList(const word& listName, const label size, T value):
             << abort(FatalError);
     }
 
-    Info << "Allocating on CPU" << nl;
-
     this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
     cpuMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
 }
@@ -119,7 +115,6 @@ Foam::cpuList<T>::cpuList(const word& listName, const label size, T value):
 template<class T>
 Foam::cpuList<T>::~cpuList()
 {
-    Info << "~cpuList::Destructor" << nl;
     this->clear();
 }
 

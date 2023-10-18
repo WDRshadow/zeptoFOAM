@@ -78,7 +78,6 @@ Foam::deviceList<T>::deviceList(const word& listName, const label size, T* srcDa
 template<class T>
 Foam::deviceList<T>::~deviceList()
 {
-    Info << "~deviceList::Destructor" << nl;
     this->clear();
 }
 

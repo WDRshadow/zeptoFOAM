@@ -96,8 +96,6 @@ Foam::cudaList<T>::cudaList(const word& listName, const label size, T* srcData):
             << abort(FatalError);
     }
 
-    Info << "Allocating on GPU" << nl;
-
     this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
 }
 
@@ -113,8 +111,6 @@ Foam::cudaList<T>::cudaList(const word& listName, const label size, T value):
             << abort(FatalError);
     }
 
-    Info << "Allocating on GPU" << nl;
-
     this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
     cudaMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
 }
@@ -123,7 +119,6 @@ Foam::cudaList<T>::cudaList(const word& listName, const label size, T value):
 template<class T>
 Foam::cudaList<T>::~cudaList()
 {
-    Info << "~cudaList::Destructor" << nl;
     this->clear();
 }
 

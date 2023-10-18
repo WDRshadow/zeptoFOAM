@@ -76,7 +76,6 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
 template<class Type>
 Foam::deviceFvMatrix<Type>::~deviceFvMatrix()
 {
-    Info << "~deviceFvMatrix::destructor" << nl;
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
