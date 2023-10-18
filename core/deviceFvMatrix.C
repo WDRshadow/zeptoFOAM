@@ -28,11 +28,15 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceFvMatrix.H"
+#include "cpuField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<class Type>
-Foam::deviceFvMatrix<Type>::deviceFvMatrix
+template<template<class> class deviceField, class Type>
+Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 (
     const GeometricField<Type, fvPatchField, volMesh>& psi,
     const dimensionSet& ds
@@ -45,10 +49,10 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
     Info << "deviceFvMatrix::constructor I" << nl;
 }
 
-template<class Type>
-Foam::deviceFvMatrix<Type>::deviceFvMatrix
+template<template<class> class deviceField, class Type>
+Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 (
-    const deviceFvMatrix<Type>& mat
+    const deviceFvMatrix<deviceField, Type>& mat
 )
 :
     psi_(mat.psi_),
@@ -58,10 +62,10 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
     Info << "deviceFvMatrix::constructor II" << nl;
 }
 
-template<class Type>
-Foam::deviceFvMatrix<Type>::deviceFvMatrix
+template<template<class> class deviceField, class Type>
+Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 (
-    const tmp<deviceFvMatrix<Type>>& tmat
+    const tmp<deviceFvMatrix<deviceField, Type>>& tmat
 )
 :
     psi_(tmat().psi_),
@@ -73,10 +77,13 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
 
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
-template<class Type>
-Foam::deviceFvMatrix<Type>::~deviceFvMatrix()
+template<template<class> class deviceField, class Type>
+Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 {
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::deviceFvMatrix<Foam::scalar>;
+template class Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>;
+#ifdef have_cuda
+template class Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>;
+#endif

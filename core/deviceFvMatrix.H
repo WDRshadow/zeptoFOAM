@@ -58,15 +58,11 @@ SourceFiles
 namespace Foam
 {
 
-// Forward Declarations
-template<class Type> class deviceFvMatrix;
-
-
 /*---------------------------------------------------------------------------*\
                            Class deviceFvMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
-template<class Type>
+template<template<class> class deviceField, class Type>
 class deviceFvMatrix
 :
     public refCount
@@ -111,10 +107,10 @@ public:
         );
 
         //- Copy construct
-        deviceFvMatrix(const deviceFvMatrix<Type>&);
+        deviceFvMatrix(const deviceFvMatrix<deviceField, Type>&);
 
         //- Copy/move construct from tmp<fvMatrix<Type>>
-        deviceFvMatrix(const tmp<deviceFvMatrix<Type>>&);
+        deviceFvMatrix(const tmp<deviceFvMatrix<deviceField, Type>>&);
 
     //- Destructor
     virtual ~deviceFvMatrix();

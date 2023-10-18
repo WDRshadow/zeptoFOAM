@@ -45,8 +45,8 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<class Type, class GType>
-tmp<deviceLaplacianScheme<Type, GType>> deviceLaplacianScheme<Type, GType>::New
+template<template<class> class deviceField, class Type, class GType>
+tmp<deviceLaplacianScheme<deviceField, Type, GType>> deviceLaplacianScheme<deviceField, Type, GType>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -54,7 +54,7 @@ tmp<deviceLaplacianScheme<Type, GType>> deviceLaplacianScheme<Type, GType>::New
 {
     if (fv::debug)
     {
-        InfoInFunction << "Constructing deviceLaplacianScheme<Type, GType>" << endl;
+        InfoInFunction << "Constructing deviceLaplacianScheme<deviceField, Type, GType>" << endl;
     }
 
     if (schemeData.eof())
@@ -89,15 +89,15 @@ tmp<deviceLaplacianScheme<Type, GType>> deviceLaplacianScheme<Type, GType>::New
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<class Type, class GType>
-tmp<deviceFvMatrix<Type>>
-deviceLaplacianScheme<Type, GType>::fvmLaplacian
+template<template<class> class deviceField, class Type, class GType>
+tmp<deviceFvMatrix<deviceField, Type>>
+deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
-    Info << "deviceLaplacianScheme<Type, GType>::fvmLaplacian" << nl;
+    Info << "deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
     // missing interpolation scheme
     return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
@@ -126,7 +126,10 @@ laplacianScheme<Type, GType>::fvcLaplacian
 } // End namespace Foam
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::fv::deviceLaplacianScheme<Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceLaplacianScheme<Foam::cpuField, Foam::scalar, Foam::scalar>;
+#ifdef have_cuda
+template class Foam::fv::deviceLaplacianScheme<Foam::cudaField, Foam::scalar, Foam::scalar>;
+#endif
 
 
 // ************************************************************************* //

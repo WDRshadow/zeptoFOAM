@@ -46,7 +46,7 @@ namespace devicefvm
 {
 
 template<class Type, class GType, template<class> class deviceField>
-tmp<deviceFvMatrix<Type>>
+tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
@@ -56,7 +56,7 @@ laplacian
     const word& name
 )
 {
-    return fv::deviceLaplacianScheme<Type, GType>::New
+    return fv::deviceLaplacianScheme<deviceField, Type, GType>::New
     (
         vf.mesh(),
         vf.mesh().laplacianScheme(name)
@@ -64,7 +64,7 @@ laplacian
 }
 
 template<class Type, class GType, template<class> class deviceField>
-tmp<deviceFvMatrix<Type>>
+tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
     const GeometricField<GType, fvPatchField, volMesh>& gamma,
@@ -96,15 +96,15 @@ laplacian
     const deviceVolumeField<deviceField, Type>& vf2                        \
 
 #define makeDevicefvmLaplacian(Type, GType, deviceField)                                                \
-    template Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
+    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
     (                                                                                                   \
-        devicefvmLaplacianArgs(Type, GType, Foam::cpuField),                                            \
+        devicefvmLaplacianArgs(Type, GType, cpuField),                                            \
         const word& name                                                                                \
     );                                                                                                  \
-    template Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
+    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
     (                                                                                                   \
-        devicefvmLaplacianArgs(Type, GType, Foam::cpuField)                                             \
-    );                                                                                                  \
+        devicefvmLaplacianArgs(Type, GType, cpuField)                                             \
+    ); \
 
 makeDevicefvmLaplacian(Foam::scalar, Foam::scalar, Foam::cpuField)
 #ifdef have_cuda

@@ -32,6 +32,10 @@ Description
 #define Foam_deviceFvMatricesFwd_H
 
 #include "fieldTypes.H"
+#include "cpuField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -40,13 +44,21 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<class Type> class deviceFvMatrix;
+template<template<class> class deviceField, class Type> class deviceFvMatrix;
 
-typedef deviceFvMatrix<scalar> deviceFvScalarMatrix;
-typedef deviceFvMatrix<vector> deviceFvVectorMatrix;
-typedef deviceFvMatrix<sphericalTensor> deviceFvSphericalTensorMatrix;
-typedef deviceFvMatrix<symmTensor> deviceFvSymmTensorMatrix;
-typedef deviceFvMatrix<tensor> deviceFvTensorMatrix;
+typedef deviceFvMatrix<cpuField, scalar> cpuFvScalarMatrix;
+typedef deviceFvMatrix<cpuField, vector> cpuFvVectorMatrix;
+typedef deviceFvMatrix<cpuField, sphericalTensor> cpuFvSphericalTensorMatrix;
+typedef deviceFvMatrix<cpuField, symmTensor> cpuFvSymmTensorMatrix;
+typedef deviceFvMatrix<cpuField, tensor> cpuFvTensorMatrix;
+
+#ifdef have_cuda
+typedef deviceFvMatrix<cudaField, scalar> cudaFvScalarMatrix;
+typedef deviceFvMatrix<cudaField, vector> cudaFvVectorMatrix;
+typedef deviceFvMatrix<cudaField, sphericalTensor> cudaFvSphericalTensorMatrix;
+typedef deviceFvMatrix<cudaField, symmTensor> cudaFvSymmTensorMatrix;
+typedef deviceFvMatrix<cudaField, tensor> cudaFvTensorMatrix;
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -31,6 +31,10 @@ License
 #include "fvcGrad.H"
 #include "deviceFvMatrix.H"
 #include "fvMatrices.H"
+#include "cpuField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -44,21 +48,21 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<class Type, class GType>
-tmp<deviceFvMatrix<Type>>
-deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian
+template<template<class> class deviceField, class Type, class GType>
+tmp<deviceFvMatrix<deviceField, Type>>
+deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
     const GeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
     const GeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
-    Info << "deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian" << nl;
+    Info << "deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
     const fvMesh& mesh = this->mesh();
 
-    tmp<deviceFvMatrix<Type>> tfvm
+    tmp<deviceFvMatrix<deviceField, Type>> tfvm
     (
-        new deviceFvMatrix<Type>
+        new deviceFvMatrix<deviceField, Type>
         (
             vf,
 	    dimensionSet(0, 0, -2, 0, 0)
@@ -78,6 +82,9 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian
 } // End namespace Foam
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::fv::deviceGaussLaplacianScheme<Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceGaussLaplacianScheme<Foam::cpuField, Foam::scalar, Foam::scalar>;
+#ifdef have_cuda
+template class Foam::fv::deviceGaussLaplacianScheme<Foam::cudaField, Foam::scalar, Foam::scalar>;
+#endif
 
 // ************************************************************************* //

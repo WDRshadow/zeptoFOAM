@@ -32,11 +32,11 @@ License
 
 makedeviceFvLaplacianScheme(deviceGaussLaplacianScheme)
 
-#define declaredeviceFvmLaplacianScalarGamma(Type)                             \
+#define declaredeviceFvmLaplacianScalarGamma(deviceField, Type)                             \
                                                                                \
 template<>                                                                     \
-Foam::tmp<Foam::deviceFvMatrix<Foam::Type>>                                    \
-Foam::fv::deviceGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian   \
+Foam::tmp<Foam::deviceFvMatrix<Foam::deviceField, Foam::Type>>                                    \
+Foam::fv::deviceGaussLaplacianScheme<Foam::deviceField, Foam::Type, Foam::scalar>::fvmLaplacian   \
 (                                                                              \
     const GeometricField<scalar, fvsPatchField, surfaceMesh>& gamma,           \
     const GeometricField<Type, fvPatchField, volMesh>& vf                      \
@@ -44,9 +44,9 @@ Foam::fv::deviceGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian   \
 {                                                                              \
     const fvMesh& mesh = this->mesh();                                         \
                                                                                \
-    tmp<deviceFvMatrix<Type>> tfvm                                             \
+    tmp<deviceFvMatrix<deviceField, Type>> tfvm                                             \
     (                                                                          \
-        new deviceFvMatrix<Type>                                               \
+        new deviceFvMatrix<deviceField, Type>                                               \
         (                                                                      \
             vf,                                                                \
             dimensionSet(0, 0, -2, 0, 0)                                       \
