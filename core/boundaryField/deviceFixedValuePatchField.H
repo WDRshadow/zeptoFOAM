@@ -1,0 +1,105 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    class deviceFixedValuePatchField
+
+Description
+    An object used to update the boundary conditions of a field using a
+    Fixed value (Dirichlet) boundary condition
+
+SourceFiles
+    deviceFixedValuePatchField.H
+    deviceFixedValuePatchField.C
+
+*/
+
+#include "deviceBoundaryMeshPatch.H"
+#include "devicePatchField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
+#include "cpuField.H"
+
+#ifndef device_Fixed_Value_Patch_Field_H
+#define device_Fixed_Value_Patch_Field_H
+
+namespace Foam
+{
+
+
+/*---------------------------------------------------------------------------*\
+              Class deviceFixedValuePatchField Declaration
+\*---------------------------------------------------------------------------*/
+
+template <template<class> class deviceField, typename T>
+class deviceFixedValuePatchField
+:
+    public devicePatchField<deviceField, T>
+{
+
+private:
+
+public:
+
+    // Default constructor for the class
+    deviceFixedValuePatchField();
+
+    // Construct a specific field boundary definition by explicitly passing all the needed data.
+    deviceFixedValuePatchField
+    (
+        const deviceBoundaryMeshPatch& boundaryMeshPatch,
+        const word&                    fieldName = "uninitialized",
+              label                    patchIdx = 0,
+        const word&                    type = "unknown",
+              T*                       srcData = nullptr
+    );
+
+    // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+    deviceFixedValuePatchField
+    (
+        const deviceBoundaryMeshPatch& boundaryMeshPatch,
+        const word&                    fieldName,
+              label                    patchIdx,
+        const word&                    type,
+              T                        value
+    );
+
+    // Default destructor for the class
+    ~deviceFixedValuePatchField();
+
+};
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
+
+// ************************************************************************* //

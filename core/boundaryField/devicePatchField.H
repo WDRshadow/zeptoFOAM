@@ -26,14 +26,14 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class deviceBoundaryFieldPatch
+    class devicePatchField
 
 Description
-    An object used to update the boundary conditions of a field.
+    Base class to update the boundary conditions of a field.
 
 SourceFiles
-    deviceBoundaryFieldPatch.H
-    deviceBoundaryFieldPatch.C
+    devicePatchField.H
+    devicePatchField.C
 
 */
 
@@ -43,21 +43,23 @@ SourceFiles
 #endif
 #include "cpuField.H"
 
-#ifndef device_Mirror_Boundary_Field_Patch_H
-#define device_Mirror_Boundary_Field_Patch_H
+#ifndef device_Patch_Field_H
+#define device_Patch_Field_H
 
 namespace Foam
 {
 
 
 /*---------------------------------------------------------------------------*\
-              Class deviceBoundaryFieldPatch Declaration
+              Class devicePatchField Declaration
 \*---------------------------------------------------------------------------*/
 
 static word BCdata_n = "BC data";
 
 template <template<class> class deviceField, typename T>
-class deviceBoundaryFieldPatch
+class devicePatchField
+:
+    public refCount
 {
 
 private:
@@ -89,11 +91,13 @@ private:
 
 public:
 
+    // Constructors
+   
     // Default constructor for the class
-    deviceBoundaryFieldPatch();
+    devicePatchField();
 
     // Construct a specific field boundary definition by explicitly passing all the needed data.
-    deviceBoundaryFieldPatch
+    devicePatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName = "uninitialized",
@@ -103,7 +107,7 @@ public:
     );
 
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
-    deviceBoundaryFieldPatch
+    devicePatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
@@ -113,7 +117,17 @@ public:
     );
 
     // Default destructor for the class
-    ~deviceBoundaryFieldPatch();
+    ~devicePatchField();
+
+    // Selectors
+
+    //- Return a pointer to a new devicePatchField
+    static tmp<devicePatchField<deviceField,T>> New
+    (
+        const word& patchFieldType,
+        const deviceBoundaryMeshPatch& boundaryMeshPatch,
+              T* srcData
+    );
 
     // Get the pointer to the data needed to enforce the boundary condition
     deviceField<T>& boundaryValues() { return boundaryValues_; };
@@ -155,6 +169,7 @@ public:
     void copyOut(uint64 nElements = 0, uint64 offset = 0) { boundaryValues_.copyOut(nElements, offset); return; };
 
 };
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

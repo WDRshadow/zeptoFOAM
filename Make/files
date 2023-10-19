@@ -1,5 +1,8 @@
 core/boundaryField/deviceBoundaryField.C
-core/boundaryField/deviceBoundaryFieldPatch.C
+core/boundaryField/devicePatchField.C
+core/boundaryField/deviceFixedValuePatchField.C
+core/boundaryField/deviceNoSlipPatchField.C
+core/boundaryField/deviceZeroGradientPatchField.C
 core/boundaryMesh/deviceBoundaryMesh.C
 core/boundaryMesh/deviceBoundaryMeshPatch.C
 core/containers/Fields/cpuField.C

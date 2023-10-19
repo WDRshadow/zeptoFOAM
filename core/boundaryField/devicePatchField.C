@@ -27,13 +27,17 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceBoundaryFieldPatch.H"
+#include "devicePatchField.H"
+#include "deviceFixedValuePatchField.H"
+#include "deviceZeroGradientPatchField.H"
+#include "tmp.H"
+
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default constructor for the class
 template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch():
+Foam::devicePatchField<deviceField, T>::devicePatchField():
     boundaryMeshPatch_(nullptr),
     patchIdx_(0),
     fieldName_("uninitialized"),
@@ -42,11 +46,12 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch():
     type_("unknown"),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_()
-{}
+{
+}
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
 template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
+Foam::devicePatchField<deviceField, T>::devicePatchField
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
@@ -63,16 +68,11 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), srcData)
 {
-    /*
-        // Check that the new boundary definition type is a type that contains no data
-        assert( type != word::fixedValue );
-        assert( type != word::fixedGradient );
-    */
 }
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
+Foam::devicePatchField<deviceField, T>::devicePatchField
 (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
@@ -89,40 +89,61 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::deviceBoundaryFieldPatch
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), value)
 {
-    /*
-        // Local variables
-        err_k err;
-        label type;
-        // Read the boundary patch name
-        assert( rdr->BCname( patchIdx, name_ ) == 0 );
-        // Read the number of components
-        assert( rdr->type( patchIdx, &type ) == 0 );
-        // Std::cout << "read bc type :: " << static_cast<label>(type) << std::endl;
-        assert( type >= 0 );
-        assert( type < static_cast<label>("unknown") );
-        // Save the internal state for the boundary condition type
-        type_ = static_cast<word>( type );
-        // Read the number of components
-        assert( rdr->BCndat( patchIdx, &nComp_ ) == 0 );
-        if ( nComp_>0 )
-        {
-            // Configure the memory client
-            assert( memInitArrays( 1 ) == 0 );
-            assert( memAdd( BCdata_i, BCdata_n, nComp_*fsz ) == 0 );
-        }
-    */
+}
+
+// static constructor method
+template <template<class> class deviceField, typename T>    
+Foam::tmp<Foam::devicePatchField<deviceField,T>> 
+Foam::devicePatchField<deviceField, T>::New
+(
+    const word& patchFieldType,
+    const deviceBoundaryMeshPatch& boundaryMeshPatch,
+    T* srcData
+)
+{
+    if (patchFieldType == "fixedValue")
+    {
+        tmp<devicePatchField<deviceField, T>> tmpfield
+        (
+            new deviceFixedValuePatchField<deviceField, T>
+            (
+	         boundaryMeshPatch,
+                 "adsasdasd",
+                 10,
+                 patchFieldType,
+                 srcData
+            )
+        );
+
+	return tmpfield;
+    }
+    else if (patchFieldType == "zeroGradient")
+    {
+        tmp<devicePatchField<deviceField, T>> tmpfield
+        (
+            new deviceZeroGradientPatchField<deviceField, T>
+            (
+                 boundaryMeshPatch,
+                 "adsasdasd",
+                 10,
+                 patchFieldType,
+                 srcData
+            )
+        );
+
+        return tmpfield;
+    }
+    else	    
+    {
+	    
+        // FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
+    }
 }
 
 // Default destructor for the class
 template <template<class> class deviceField, typename T>
-Foam::deviceBoundaryFieldPatch<deviceField, T>::~deviceBoundaryFieldPatch()
+Foam::devicePatchField<deviceField, T>::~devicePatchField()
 {
-    /*
-        name_           = "uninitialized";
-        type_         = "unknown";
-        nComp_          = 0;
-        boundaryValues_ = nullptr;
-    */
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
@@ -133,14 +154,14 @@ Foam::deviceBoundaryFieldPatch<deviceField, T>::~deviceBoundaryFieldPatch()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceBoundaryFieldPatch<Foam::cpuField, Foam::label>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cpuField, Foam::vector>;
+template class Foam::devicePatchField<Foam::cpuField, Foam::label>;
+template class Foam::devicePatchField<Foam::cpuField, Foam::scalar>;
+template class Foam::devicePatchField<Foam::cpuField, Foam::vector>;
 
 #ifdef have_cuda
-template class Foam::deviceBoundaryFieldPatch<Foam::cudaField, Foam::label>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceBoundaryFieldPatch<Foam::cudaField, Foam::vector>;
+template class Foam::devicePatchField<Foam::cudaField, Foam::label>;
+template class Foam::devicePatchField<Foam::cudaField, Foam::scalar>;
+template class Foam::devicePatchField<Foam::cudaField, Foam::vector>;
 #endif
 
 // ************************************************************************* //

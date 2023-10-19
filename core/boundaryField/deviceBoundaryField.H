@@ -39,7 +39,7 @@ SourceFiles
 */
 
 #include "deviceBoundaryMesh.H"
-#include "deviceBoundaryFieldPatch.H"
+#include "devicePatchField.H"
 #include "dataTypes.H"
 
 #ifndef device_Mirror_Boundary_Field_H
@@ -60,7 +60,7 @@ class deviceBoundaryField
 private:
 
     // List of boundary patches
-    List<deviceBoundaryFieldPatch<deviceField, T>> boundaryPatches_;
+    List<devicePatchField<deviceField, T>> boundaryPatches_;
 
 public:
 
@@ -97,7 +97,7 @@ public:
     label numPatches() const { return boundaryPatches_.size(); };
 
     // Get the nested patch definition
-    deviceBoundaryFieldPatch<deviceField, T>& operator[]( label patch_id ) { return boundaryPatches_[patch_id]; };
+    devicePatchField<deviceField, T>& operator[]( label patch_id ) { return boundaryPatches_[patch_id]; };
 
     // For each patch, copies boundary patch data from source pointer
     void copyIn();

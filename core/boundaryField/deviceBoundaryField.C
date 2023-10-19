@@ -66,7 +66,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
             type = "empty";
         else
             type = "calculated";
-        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>
+        this->boundaryPatches_[patch_id] = devicePatchField<deviceField, T>
         (
             boundaryMesh[patch_id],
             fieldName,
@@ -94,7 +94,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>
+        this->boundaryPatches_[patch_id] = devicePatchField<deviceField, T>
         (
             boundaryMesh[patch_id],
             fieldName,
@@ -128,7 +128,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
             type = "empty";
         else
             type = "calculated";
-        this->boundaryPatches_[patch_id] = deviceBoundaryFieldPatch<deviceField, T>
+        this->boundaryPatches_[patch_id] = devicePatchField<deviceField, T>
         (
             boundaryMesh[patch_id],
             fieldName,
