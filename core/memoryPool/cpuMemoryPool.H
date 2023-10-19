@@ -65,6 +65,14 @@ private:
 
 public:
 
+    // new function
+    template<typename T>
+    T* allocate(uint64 size, T* ptr = nullptr);
+
+    // free function
+    template<typename T>
+    void free(T* ptr);
+
     // Push function
     template<typename T>
     T* push(word name, uint64 size, T* ptr = nullptr);

@@ -67,6 +67,12 @@ protected:
     uint64 allocatedSize_;
     std::map<word, poolArray> memMap_;
 
+    typedef std::map<char*, uint64> blockList;
+    typedef std::pair<char*, uint64> blockPair;
+
+    blockList unusedBlockList;
+    blockList usedBlockList;
+
 public:
 
     // Constructor
@@ -76,6 +82,14 @@ public:
         size_(0),
         allocatedSize_(0)
     {};
+
+    // new function
+    template<typename T>
+    T* allocate(uint64 size, T* ptr = nullptr);
+
+    // free function
+    template<typename T>
+    void free(T* ptr);
 
     // Push function
     template<typename T>
@@ -119,15 +133,18 @@ public:
     };
 
     // Returns allocated size
-    uint64 allocatedSize() const
+    uint64 allocatedSize()
     {
-        return allocatedSize_;
+        uint64 unallocatedSize = 0;
+        for ( blockList::iterator ii = this->unusedBlockList.begin(); ii != this->unusedBlockList.end(); ii++ )
+            unallocatedSize += ii->second;
+        return size_ - unallocatedSize;
     };
 
     // Returns occupancy rate (percent)
-    scalar occupancy() const
+    scalar occupancy()
     {
-        return 100 * scalar(allocatedSize_) / scalar(size_);
+        return 100 * scalar(this->allocatedSize()) / scalar(size_);
     };
 
 };

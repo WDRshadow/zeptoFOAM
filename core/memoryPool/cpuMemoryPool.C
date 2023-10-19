@@ -61,9 +61,46 @@ Foam::cpuMemoryPool::cpuMemoryPool(uint64 estimatedNumBytes):
         this->size_ = estimatedNumBytes;
         this->tip_ = this->v_;
     }
+    this->unusedBlockList.insert(blockPair(this->v_, this->size_));
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+// Push function
+template<typename T>
+T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
+{
+    uint64 sizeAvailable;
+    size *= sizeof(T);
+    for ( blockList::iterator ii = this->unusedBlockList.begin(); ii != this->unusedBlockList.end(); ii++ )
+    {
+        sizeAvailable = ii->second;
+        if (size <= sizeAvailable)
+        {
+            char* head = ii->first;
+            this->usedBlockList.insert(blockPair(head, size));
+            this->unusedBlockList.erase(head);
+            this->unusedBlockList.insert(blockPair(head + size, sizeAvailable - size));
+            if (ptr != nullptr)
+                memcpy( (void*) head, (const void*) ptr, (size_t) size );
+            return (T*) head;
+        }
+    }
+    Info << "ERROR: no large enough block in memory in pool!" << nl;
+    return nullptr;
+};
+
+// free function
+template<typename T>
+void Foam::cpuMemoryPool::free(T* ptr)
+{
+    blockList::iterator block = this->usedBlockList.find((char*) ptr);
+    if (block == this->usedBlockList.end())
+        return;
+    this->unusedBlockList.insert(blockPair(block->first, block->second));
+    this->usedBlockList.erase((char*) ptr);
+    return;
+};
 
 // Push function
 template<typename T>
@@ -263,6 +300,16 @@ template void Foam::cpuMemoryPool::memSet<char>        (word name, char&   value
 template void Foam::cpuMemoryPool::memSet<Foam::label> (word name, label&  value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet<Foam::scalar>(word name, scalar& value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet<Foam::vector>(word name, vector& value, uint64 nElements, uint64 offset);
+
+template char* Foam::cpuMemoryPool::allocate<char>(uint64 size, char* ptr);
+template Foam::label* Foam::cpuMemoryPool::allocate<Foam::label>(uint64 size, Foam::label* ptr);
+template Foam::scalar* Foam::cpuMemoryPool::allocate<Foam::scalar>(uint64 size, Foam::scalar* ptr);
+template Foam::vector* Foam::cpuMemoryPool::allocate<>(uint64 size, Foam::vector* ptr);
+
+template void Foam::cpuMemoryPool::free<char>(char* ptr);
+template void Foam::cpuMemoryPool::free<Foam::label>(Foam::label* ptr);
+template void Foam::cpuMemoryPool::free<Foam::scalar>(Foam::scalar* ptr);
+template void Foam::cpuMemoryPool::free<Foam::vector>(Foam::vector* ptr);
 
 
 // ************************************************************************* //
