@@ -16,6 +16,7 @@ printHelp()
 # Default options
 export have_cuda=false
 export LAUNCH_WCLEAN=false
+export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 # Parse arguments and options
 while [ "$#" -gt 0 ]
