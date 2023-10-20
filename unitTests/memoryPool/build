@@ -1,0 +1,8 @@
+#!/bin/bash
+
+for file in $(cat sourceFileList); do :
+	ln -svrf ../../${file}
+done
+
+wmake
+

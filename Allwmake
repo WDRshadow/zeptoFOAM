@@ -16,6 +16,7 @@ printHelp()
 # Default options
 export have_cuda=false
 export LAUNCH_WCLEAN=false
+export BUILD_UNITTESTS=false
 export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 # Parse arguments and options
@@ -38,6 +39,10 @@ do
             export LAUNCH_WCLEAN=true
             ;;
 
+        -ut | -unittests*)
+	    export BUILD_UNITTESTS=true
+	    ;;
+
         *)
             break
             ;;
@@ -46,8 +51,16 @@ do
     shift
 done
 
+# Unit tests list
+unitTestsDir=("memoryPool")
+
 # Clean installation (if requested)
 if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
+    for utDir in ${unitTestsDir[@]}; do :
+        cd unitTests/${utDir}
+            ./clear
+        cd ../../
+    done
     cd cuda
     wclean
     cd ../
@@ -56,6 +69,13 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 fi
 
 # Launch installation
+if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
+    for utDir in ${unitTestsDir[@]}; do :
+        cd unitTests/${utDir}
+        ./build
+        cd ../../
+    done
+fi
 if [[ ${have_cuda} == "true" ]]; then :
     cd cuda
     wmake

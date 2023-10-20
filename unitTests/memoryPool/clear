@@ -1,0 +1,10 @@
+#!/bin/bash
+
+for file in $(cat sourceFileList); do :
+        rm -rvf $(basename ${file})
+done
+
+wclean
+
+rm -rvf main
+
