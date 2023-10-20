@@ -57,8 +57,14 @@ int main(int argc, char** argv)
     device_pool->showUnallocated(showRelativeAddresses);
     Info << endl;
 
-    Info << "Removing second 60-byte block" << nl;
-    device_pool->free<char>(ptr2);
+    Info << "Allocating 5-byte block" << nl;
+    char* ptr5 = device_pool->allocate<char>(5, nullptr);
+    Info << "Allocated size: " << ((scalar) device_pool->allocatedSize()) << ", occupancy: " << ((scalar) device_pool->occupancy()) << endl;
+    device_pool->showAllocated(showRelativeAddresses);
+    device_pool->showUnallocated(showRelativeAddresses);
+    Info << endl;
+    Info << "Removing last 25-byte block" << nl;
+    device_pool->free<char>(ptr4);
     Info << "Allocated size: " << ((scalar) device_pool->allocatedSize()) << ", occupancy: " << ((scalar) device_pool->occupancy()) << endl;
     device_pool->showAllocated(showRelativeAddresses);
     device_pool->showUnallocated(showRelativeAddresses);

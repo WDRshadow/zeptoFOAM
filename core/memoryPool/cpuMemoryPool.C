@@ -80,7 +80,8 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
             char* head = ii->first;
             this->usedBlockList_.insert(blockPair(head, size));
             this->unusedBlockList_.erase(head);
-            this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
+            if (sizeAvailable - size > 0)
+                this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
             if (ptr != nullptr)
                 memcpy( (void*) head, (const void*) ptr, (size_t) size );
             return (T*) head;
