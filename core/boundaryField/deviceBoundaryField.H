@@ -42,8 +42,8 @@ SourceFiles
 #include "devicePatchField.H"
 #include "dataTypes.H"
 
-#ifndef device_Mirror_Boundary_Field_H
-#define device_Mirror_Boundary_Field_H
+#ifndef device_Boundary_Field_H
+#define device_Boundary_Field_H
 
 namespace Foam
 {

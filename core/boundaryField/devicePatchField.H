@@ -125,6 +125,8 @@ public:
     static tmp<devicePatchField<deviceField,T>> New
     (
         const word& patchFieldType,
+	const word& fieldName,
+	const label& Idx,
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
               T* srcData
     );
@@ -160,7 +162,7 @@ public:
     const label& end()   const { return boundaryMeshPatch_->end();   };
 
     // Number of faces in the current boundary patch
-          label  size()  const { return boundaryMeshPatch_->size();  };
+    label  size()  const { return boundaryMeshPatch_->size();  };
 
     // Copies boundary patch data from source pointer
     void copyIn(uint64 nElements = 0, uint64 offset = 0)  { boundaryValues_.copyIn(nElements, offset);  return; };

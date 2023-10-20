@@ -30,6 +30,9 @@ License
 #include "devicePatchField.H"
 #include "deviceFixedValuePatchField.H"
 #include "deviceZeroGradientPatchField.H"
+#include "deviceNoSlipPatchField.H"
+#include "deviceEmptyPatchField.H"
+#include "deviceCalculatedPatchField.H"
 #include "tmp.H"
 
 
@@ -91,12 +94,15 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 {
 }
 
+
 // static constructor method
 template <template<class> class deviceField, typename T>    
 Foam::tmp<Foam::devicePatchField<deviceField,T>> 
 Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
+    const word& fieldName,
+    const label& patchIdx,
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     T* srcData
 )
@@ -108,8 +114,8 @@ Foam::devicePatchField<deviceField, T>::New
             new deviceFixedValuePatchField<deviceField, T>
             (
 	         boundaryMeshPatch,
-                 "adsasdasd",
-                 10,
+                 fieldName,
+                 patchIdx,
                  patchFieldType,
                  srcData
             )
@@ -124,8 +130,56 @@ Foam::devicePatchField<deviceField, T>::New
             new deviceZeroGradientPatchField<deviceField, T>
             (
                  boundaryMeshPatch,
-                 "adsasdasd",
-                 10,
+                 fieldName,
+                 patchIdx,
+                 patchFieldType,
+                 srcData
+            )
+        );
+
+        return tmpfield;
+    }
+    else if (patchFieldType == "empty")
+    {
+        tmp<devicePatchField<deviceField, T>> tmpfield
+        (
+            new deviceEmptyPatchField<deviceField, T>
+            (
+                 boundaryMeshPatch,
+                 fieldName,
+                 patchIdx,
+                 patchFieldType,
+                 srcData
+            )
+        );
+
+        return tmpfield;
+    }
+    else if (patchFieldType == "noSlip")
+    {
+        tmp<devicePatchField<deviceField, T>> tmpfield
+        (
+            new deviceNoSlipPatchField<deviceField, T>
+            (
+                 boundaryMeshPatch,
+                 fieldName,
+                 patchIdx,
+                 patchFieldType,
+                 srcData
+            )
+        );
+
+        return tmpfield;
+    }
+    else if (patchFieldType == "calculated")
+    {
+        tmp<devicePatchField<deviceField, T>> tmpfield
+        (
+            new deviceCalculatedPatchField<deviceField, T>
+            (
+                 boundaryMeshPatch,
+                 fieldName,
+                 patchIdx,
                  patchFieldType,
                  srcData
             )
@@ -135,8 +189,8 @@ Foam::devicePatchField<deviceField, T>::New
     }
     else	    
     {
-	    
-        // FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
+        FatalErrorInFunction << "ERROR: " << patchFieldType << 
+	    " boundary condition is not implemented" << abort(FatalError);
     }
 }
 
