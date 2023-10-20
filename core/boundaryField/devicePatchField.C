@@ -26,7 +26,6 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 \*---------------------------------------------------------------------------*/
-
 #include "devicePatchField.H"
 #include "deviceFixedValuePatchField.H"
 #include "deviceZeroGradientPatchField.H"
@@ -42,7 +41,6 @@ License
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField():
     boundaryMeshPatch_(nullptr),
-    patchIdx_(0),
     fieldName_("uninitialized"),
     patchName_("uninitialized"),
     name_("uninitialized"),
@@ -58,18 +56,16 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
-          label                    patchIdx,
     const word&                    type,
           T*                       srcData
 ):
     boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
-    patchIdx_(patchIdx),
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
-    name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
+    name_(fieldName & "_BC data_" & boundaryMeshPatch.name()),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), srcData)
+    boundaryValues_(fieldName & "_BC data_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), srcData)
 {
 }
 
@@ -79,18 +75,16 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
 ):
     boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
-    patchIdx_(patchIdx),
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
-    name_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name()),
+    name_(fieldName & "_BC data_" & boundaryMeshPatch.name()),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_(fieldName & "_" & BCdata_n & "_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), value)
+    boundaryValues_(fieldName & "_BC data_" & boundaryMeshPatch.name(), boundaryMeshPatch.size(), value)
 {
 }
 
@@ -102,7 +96,6 @@ Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
     const word& fieldName,
-    const label& patchIdx,
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     T* srcData
 )
@@ -115,7 +108,6 @@ Foam::devicePatchField<deviceField, T>::New
             (
 	         boundaryMeshPatch,
                  fieldName,
-                 patchIdx,
                  patchFieldType,
                  srcData
             )
@@ -131,7 +123,6 @@ Foam::devicePatchField<deviceField, T>::New
             (
                  boundaryMeshPatch,
                  fieldName,
-                 patchIdx,
                  patchFieldType,
                  srcData
             )
@@ -147,7 +138,6 @@ Foam::devicePatchField<deviceField, T>::New
             (
                  boundaryMeshPatch,
                  fieldName,
-                 patchIdx,
                  patchFieldType,
                  srcData
             )
@@ -163,7 +153,6 @@ Foam::devicePatchField<deviceField, T>::New
             (
                  boundaryMeshPatch,
                  fieldName,
-                 patchIdx,
                  patchFieldType,
                  srcData
             )
@@ -179,7 +168,6 @@ Foam::devicePatchField<deviceField, T>::New
             (
                  boundaryMeshPatch,
                  fieldName,
-                 patchIdx,
                  patchFieldType,
                  srcData
             )

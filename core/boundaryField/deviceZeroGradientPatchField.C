@@ -44,7 +44,6 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
-          label                    patchIdx,
     const word&                    type,
           T*                       srcData
 ):
@@ -52,20 +51,19 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         srcData
     )
 {
 }
 
-// Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+// Initialize a field boundary patch. This constructor assumes that 
+// the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
 Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
 ):
@@ -73,7 +71,6 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         value
     )

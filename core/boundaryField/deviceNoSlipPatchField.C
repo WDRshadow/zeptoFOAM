@@ -44,7 +44,6 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
-          label                    patchIdx,
     const word&                    type,
           T*                       srcData
 ):
@@ -52,7 +51,6 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         srcData
     )
@@ -65,7 +63,6 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
 (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
 ):
@@ -73,7 +70,6 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         value
     )

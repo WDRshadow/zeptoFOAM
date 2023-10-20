@@ -68,22 +68,22 @@ public:
     // Default constructor for the class
     deviceCalculatedPatchField();
 
-    // Construct a specific field boundary definition by explicitly passing all the needed data.
+    // Construct a specific field boundary definition by explicitly 
+    // passing all the needed data.
     deviceCalculatedPatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName = "uninitialized",
-              label                    patchIdx = 0,
         const word&                    type = "unknown",
               T*                       srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+    // Initialize a field boundary patch. This constructor assumes that 
+    // the boundary condition does not need internal states.
     deviceCalculatedPatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
     );

@@ -64,8 +64,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         (
             boundaryMesh[patchId],
             fieldName,
-            patchId,
-            boundaryMesh[patchId].type()
+            "calculated"
         );
     }
 }
@@ -89,7 +88,6 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 	(    
             boundaryField[patchId].type(),
 	    fieldName,
-	    patchId,
 	    boundaryMesh[patchId],
             (T*) boundaryField[patchId].data()
 	);
@@ -115,8 +113,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         (
             boundaryMesh[patchId],
             fieldName,
-            patchId,
-            boundaryMesh[patchId].type(),
+            "calculated",
             value
         );
     }

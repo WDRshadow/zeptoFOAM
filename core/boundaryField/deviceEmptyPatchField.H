@@ -26,15 +26,15 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    class deviceZeroGradientPatchField
+    class deviceEmptyPatchField
 
 Description
     An object used to update the boundary conditions of a field using a
-    Zero Gradient (Neumann) boundary condition
+    empty boundary condition
 
 SourceFiles
-    deviceZeroGradientPatchField.H
-    deviceZeroGradientPatchField.C
+    deviceEmptyPatchField.H
+    deviceEmptyPatchField.C
 
 */
 
@@ -69,22 +69,22 @@ public:
     // Default constructor for the class
     deviceEmptyPatchField();
 
-    // Construct a specific field boundary definition by explicitly passing all the needed data.
+    // Construct a specific field boundary definition 
+    // by explicitly passing all the needed data.
     deviceEmptyPatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName = "uninitialized",
-              label                    patchIdx = 0,
         const word&                    type = "unknown",
               T*                       srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+    // Initialize a field boundary patch. This constructor assumes 
+    // that the boundary condition does not need internal states.
     deviceEmptyPatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
     );

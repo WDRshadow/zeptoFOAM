@@ -54,8 +54,6 @@ namespace Foam
               Class devicePatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-static word BCdata_n = "BC data";
-
 template <template<class> class deviceField, typename T>
 class devicePatchField
 :
@@ -67,9 +65,6 @@ private:
     // Pointer to the geometric description of the patch
     // It has to be a pointer, in this way it can change if the boundary geometry changes
     deviceBoundaryMeshPatch* boundaryMeshPatch_;
-
-    // Patch index
-    label patchIdx_;
 
     // Name of the field
     word fieldName_;
@@ -96,22 +91,22 @@ public:
     // Default constructor for the class
     devicePatchField();
 
-    // Construct a specific field boundary definition by explicitly passing all the needed data.
+    // Construct a specific field boundary definition 
+    // by explicitly passing all the needed data.
     devicePatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName = "uninitialized",
-              label                    patchIdx = 0,
         const word&                    type = "unknown",
               T*                       srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+    // Initialize a field boundary patch. This constructor assumes 
+    // that the boundary condition does not need internal states.
     devicePatchField
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
     );
@@ -126,7 +121,6 @@ public:
     (
         const word& patchFieldType,
 	const word& fieldName,
-	const label& Idx,
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
               T* srcData
     );

@@ -163,7 +163,7 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-         deviceFvMatrix<deviceField, scalar> TEqn
+        deviceFvMatrix<deviceField, scalar> TEqn
         (
           //   fvm::ddt(T) -
             devicefvm::laplacian<scalar, scalar, deviceField>(GPU_nu, GPU_p)

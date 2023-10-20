@@ -74,7 +74,6 @@ public:
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName = "uninitialized",
-              label                    patchIdx = 0,
         const word&                    type = "unknown",
               T*                       srcData = nullptr
     );
@@ -84,7 +83,6 @@ public:
     (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
     );

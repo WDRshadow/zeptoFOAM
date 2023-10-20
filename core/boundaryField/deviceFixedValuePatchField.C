@@ -44,7 +44,6 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
-          label                    patchIdx,
     const word&                    type,
           T*                       srcData
 ):
@@ -52,20 +51,19 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         srcData
     )
 {
 }
 
-// Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+// Initialize a field boundary patch. This constructor assumes 
+// that the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
 Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
 (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
 ):
@@ -73,7 +71,6 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         value
     )

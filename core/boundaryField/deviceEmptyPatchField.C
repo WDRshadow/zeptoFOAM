@@ -38,13 +38,13 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField():
 {
 }
 
-// Construct a specific field boundary definition by explicitly passing all the needed data.
+// Construct a specific field boundary definition 
+// by explicitly passing all the needed data.
 template <template<class> class deviceField, typename T>
 Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 (
     const deviceBoundaryMeshPatch& boundaryMeshPatch,
     const word&                    fieldName,
-          label                    patchIdx,
     const word&                    type,
           T*                       srcData
 ):
@@ -52,20 +52,19 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         srcData
     )
 {
 }
 
-// Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
+// Initialize a field boundary patch. This constructor assumes 
+// that the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
 Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 (
         const deviceBoundaryMeshPatch& boundaryMeshPatch,
         const word&                    fieldName,
-              label                    patchIdx,
         const word&                    type,
               T                        value
 ):
@@ -73,7 +72,6 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
     (
         boundaryMeshPatch,
         fieldName,
-        patchIdx,
         type,
         value
     )
