@@ -147,6 +147,29 @@ public:
         return 100 * scalar(this->allocatedSize()) / scalar(size_);
     };
 
+    // Prints list of allocated blocks
+    void showAllocated(bool relative = false)
+    {
+        uint64 offset = 0;
+        if (relative)
+            offset = (uint64) this->v_;
+        for ( blockList::iterator ii = this->usedBlockList.begin(); ii != this->usedBlockList.end(); ii++ )
+            printf("At address: %15llu,   allocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
+        return;
+    };
+
+    // Prints list of unallocated blocks
+    void showUnallocated(bool relative = false)
+    {
+        uint64 offset = 0;
+        if (relative)
+            offset = (uint64) this->v_;
+        for ( blockList::iterator ii = this->unusedBlockList.begin(); ii != this->unusedBlockList.end(); ii++ )
+            printf("At address: %15llu, unallocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
+
+        return;
+    };
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
