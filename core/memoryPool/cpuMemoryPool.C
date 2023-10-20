@@ -61,7 +61,7 @@ Foam::cpuMemoryPool::cpuMemoryPool(uint64 estimatedNumBytes):
         this->size_ = estimatedNumBytes;
         this->tip_ = this->v_;
     }
-    this->unusedBlockList.insert(blockPair(this->v_, this->size_));
+    this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
@@ -72,15 +72,15 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
-    for ( blockList::iterator ii = this->unusedBlockList.begin(); ii != this->unusedBlockList.end(); ii++ )
+    for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
     {
         sizeAvailable = ii->second;
         if (size <= sizeAvailable)
         {
             char* head = ii->first;
-            this->usedBlockList.insert(blockPair(head, size));
-            this->unusedBlockList.erase(head);
-            this->unusedBlockList.insert(blockPair(head + size, sizeAvailable - size));
+            this->usedBlockList_.insert(blockPair(head, size));
+            this->unusedBlockList_.erase(head);
+            this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
             if (ptr != nullptr)
                 memcpy( (void*) head, (const void*) ptr, (size_t) size );
             return (T*) head;
@@ -94,11 +94,11 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
 template<typename T>
 void Foam::cpuMemoryPool::free(T* ptr)
 {
-    blockList::iterator block = this->usedBlockList.find((char*) ptr);
-    if (block == this->usedBlockList.end())
+    blockList::iterator block = this->usedBlockList_.find((char*) ptr);
+    if (block == this->usedBlockList_.end())
         return;
-    this->unusedBlockList.insert(blockPair(block->first, block->second));
-    this->usedBlockList.erase((char*) ptr);
+    this->unusedBlockList_.insert(blockPair(block->first, block->second));
+    this->usedBlockList_.erase((char*) ptr);
     return;
 };
 

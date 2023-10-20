@@ -70,8 +70,8 @@ protected:
     typedef std::map<char*, uint64> blockList;
     typedef std::pair<char*, uint64> blockPair;
 
-    blockList unusedBlockList;
-    blockList usedBlockList;
+    blockList unusedBlockList_;
+    blockList usedBlockList_;
 
 public:
 
@@ -136,7 +136,7 @@ public:
     uint64 allocatedSize()
     {
         uint64 unallocatedSize = 0;
-        for ( blockList::iterator ii = this->unusedBlockList.begin(); ii != this->unusedBlockList.end(); ii++ )
+        for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
             unallocatedSize += ii->second;
         return size_ - unallocatedSize;
     };
@@ -153,7 +153,7 @@ public:
         uint64 offset = 0;
         if (relative)
             offset = (uint64) this->v_;
-        for ( blockList::iterator ii = this->usedBlockList.begin(); ii != this->usedBlockList.end(); ii++ )
+        for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
             printf("At address: %15llu,   allocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
         return;
     };
@@ -164,7 +164,7 @@ public:
         uint64 offset = 0;
         if (relative)
             offset = (uint64) this->v_;
-        for ( blockList::iterator ii = this->unusedBlockList.begin(); ii != this->unusedBlockList.end(); ii++ )
+        for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
             printf("At address: %15llu, unallocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
 
         return;
