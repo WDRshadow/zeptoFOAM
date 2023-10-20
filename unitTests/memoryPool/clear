@@ -6,5 +6,5 @@ done
 
 wclean
 
-rm -rvf main
+rm -rvf memoryPool
 
