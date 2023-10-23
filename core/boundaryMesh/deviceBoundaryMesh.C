@@ -34,45 +34,46 @@ License
 // Constructor of the container for the geometric description of the boundary patches
 Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
     mesh_(mesh),
-    boundaryPatches_(0)
+    patches_(0)
 {
     label numPatches = this->mesh_.boundaryMesh().names().size();
 
     // Allocate memory
-    this->boundaryPatches_.resize( numPatches );
+    this->patches_.resize( numPatches );
 
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id] = devicePatch
+        this->patches_[patch_id] = devicePatch
         (
             this->mesh_.boundaryMesh().names()[patch_id],
             this->mesh_.boundaryMesh().types()[patch_id],
             this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
             this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
         );
-    };
-};
+    }
+}
 
 // Default destructor
 Foam::deviceBoundaryMesh::~deviceBoundaryMesh()
 {
-    this->boundaryPatches_.resize(0);
-};
+    this->patches_.resize(0);
+}
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // operator [] used to return a reference to the single boundary patch
 const Foam::devicePatch& Foam::deviceBoundaryMesh::operator[]( label patch_id ) const
 {
-    if ( patch_id < 0 || patch_id >= this->boundaryPatches_.size() )
+    if ( patch_id < 0 || patch_id >= this->patches_.size() )
     {
         FatalErrorInFunction << "ERROR: requested boundary patch (" << (patch_id + 1) <<
-                                ") is out of bounds (" << boundaryPatches_.size() <<
+                                ") is out of bounds (" << patches_.size() <<
                                 ").\n" << abort(FatalError);
     }
-    return this->boundaryPatches_[patch_id];
-};
+
+    return this->patches_[patch_id];
+}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
