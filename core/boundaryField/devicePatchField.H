@@ -63,8 +63,9 @@ class devicePatchField
 private:
 
     // Pointer to the geometric description of the patch
-    // It has to be a pointer, in this way it can change if the boundary geometry changes
-    devicePatch* boundaryMeshPatch_;
+    // It has to be a pointer, in this way 
+    // it can change if the boundary geometry changes
+    devicePatch* patch_;
 
     // Name of the field
     word fieldName_;
@@ -95,7 +96,7 @@ public:
     // by explicitly passing all the needed data.
     devicePatchField
     (
-        const devicePatch& boundaryMeshPatch,
+        const devicePatch& patch,
         const word&        fieldName = "uninitialized",
         const word&        type = "unknown",
               T*           srcData = nullptr
@@ -105,7 +106,7 @@ public:
     // that the boundary condition does not need internal states.
     devicePatchField
     (
-        const devicePatch& boundaryMeshPatch,
+        const devicePatch& patch,
         const word&        fieldName,
         const word&        type,
               T            value
@@ -121,49 +122,92 @@ public:
     (
         const word& patchFieldType,
 	const word& fieldName,
-        const devicePatch& boundaryMeshPatch,
+        const devicePatch& patch,
               T* srcData
     );
 
-    // Get the pointer to the data needed to enforce the boundary condition
-    deviceField<T>& boundaryValues() { return boundaryValues_; };
+    // Get the pointer to the data needed 
+    // to enforce the boundary condition
+    deviceField<T>& boundaryValues() 
+    { 
+        return boundaryValues_; 
+    };
 
-    // Returns the number of components in the field where to apply the boundary conditions
-    label nComp() const { return nComp_; };
+    // Returns the number of components in the field 
+    // where to apply the boundary conditions
+    label nComp() const 
+    { 
+        return nComp_; 
+    };
 
     // Name of the field
-    const word& fieldName() const { return fieldName_; }
+    const word& fieldName() const 
+    { 
+        return fieldName_; 
+    }
 
     // Name of the boundary patch
-    const word& patchName() const { return patchName_; }
+    const word& patchName() const 
+    { 
+        return patchName_; 
+    }
 
     // Name of the boundary condition
-    const word& name() const { return name_; }
+    const word& name() const 
+    { 
+        return name_; 
+    }
 
-    // A Mesh Boundary Patch object that allows to access the geometrical description of the boundary condition
-    const devicePatch& boundaryMeshPatch() const { return *boundaryMeshPatch_; }
+    // A Mesh Boundary Patch object that allows to access 
+    // the geometrical description of the boundary condition
+    const devicePatch& patch() const 
+    { 
+        return *patch_; 
+    }
 
     // Return the type of the boundary conditions.
-    const word& type() const { return type_; };
+    const word& type() const 
+    { 
+        return type_; 
+    }
 
     // Kind of the patch
-    const word&  meshPatchType()  const { return boundaryMeshPatch_->type();  };
+    const word& meshPatchType() const 
+    { 
+        return patch_->type();  
+    }
 
     // Lower index in the patch
-    const label& begin() const { return boundaryMeshPatch_->begin(); };
+    const label& begin() const 
+    { 
+        return patch_->begin(); 
+    }
 
     // Higher index in the patch
-    const label& end()   const { return boundaryMeshPatch_->end();   };
+    const label& end() const 
+    { 
+        return patch_->end();   
+    }
 
     // Number of faces in the current boundary patch
-    label  size()  const { return boundaryMeshPatch_->size();  };
+    label size() const 
+    { 
+        return patch_->size();  
+    }
 
     // Copies boundary patch data from source pointer
-    void copyIn(uint64 nElements = 0, uint64 offset = 0)  { boundaryValues_.copyIn(nElements, offset);  return; };
+    void copyIn(uint64 nElements = 0, uint64 offset = 0)  
+    { 
+        boundaryValues_.copyIn(nElements, offset);  
+	return; 
+    }
 
     // Copies boundary patch data into source pointer
-    void copyOut(uint64 nElements = 0, uint64 offset = 0) { boundaryValues_.copyOut(nElements, offset); return; };
-
+    void copyOut(uint64 nElements = 0, uint64 offset = 0)
+    { 
+        boundaryValues_.copyOut(nElements, offset); 
+	return; 
+    }
 };
 
 
