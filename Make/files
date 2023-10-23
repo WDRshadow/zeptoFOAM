@@ -6,7 +6,7 @@ core/boundaryField/deviceZeroGradientPatchField.C
 core/boundaryField/deviceEmptyPatchField.C
 core/boundaryField/deviceCalculatedPatchField.C
 core/boundaryMesh/deviceBoundaryMesh.C
-core/boundaryMesh/deviceBoundaryMeshPatch.C
+core/boundaryMesh/devicePatch.C
 core/containers/Fields/cpuField.C
 core/containers/Fields/cudaField.C
 core/containers/Lists/cpuList.C

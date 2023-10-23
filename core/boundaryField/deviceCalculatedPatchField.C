@@ -43,10 +43,10 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField():
 template <template<class> class deviceField, typename T>
 Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
-    const deviceBoundaryMeshPatch& boundaryMeshPatch,
-    const word&                    fieldName,
-    const word&                    type,
-          T*                       srcData
+    const devicePatch& boundaryMeshPatch,
+    const word&        fieldName,
+    const word&        type,
+          T*           srcData
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (
@@ -63,10 +63,10 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 template <template<class> class deviceField, typename T>
 Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
-        const word&                    fieldName,
-        const word&                    type,
-              T                        value
+        const devicePatch& boundaryMeshPatch,
+        const word&        fieldName,
+        const word&        type,
+              T            value
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (

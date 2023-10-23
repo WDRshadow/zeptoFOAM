@@ -37,10 +37,10 @@ SourceFiles
     deviceBoundaryMesh.C
 */
 
-#ifndef Mesh_Boundary_H
-#define Mesh_Boundary_H
+#ifndef device_Boundary_Mesh_H
+#define device_Boundary_Mesh_H
 
-#include "deviceBoundaryMeshPatch.H"
+#include "devicePatch.H"
 #include "fvMesh.H"
 
 namespace Foam
@@ -59,7 +59,7 @@ protected:
     fvMesh& mesh_;
 
     // List of boundary patches
-    List<deviceBoundaryMeshPatch> boundaryPatches_;
+    List<devicePatch> boundaryPatches_;
 
 public:
 
@@ -70,7 +70,7 @@ public:
     ~deviceBoundaryMesh();
 
     // operator [] used to return a reference to the single boundary patch
-    const deviceBoundaryMeshPatch& operator[]( label patch_id ) const;
+    const devicePatch& operator[]( label patch_id ) const;
 
     // Number of boundary patches in the mesh
     const label size() const  { return (label) boundaryPatches_.size(); };

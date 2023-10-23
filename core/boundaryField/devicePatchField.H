@@ -37,7 +37,7 @@ SourceFiles
 
 */
 
-#include "deviceBoundaryMeshPatch.H"
+#include "devicePatch.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #endif
@@ -64,7 +64,7 @@ private:
 
     // Pointer to the geometric description of the patch
     // It has to be a pointer, in this way it can change if the boundary geometry changes
-    deviceBoundaryMeshPatch* boundaryMeshPatch_;
+    devicePatch* boundaryMeshPatch_;
 
     // Name of the field
     word fieldName_;
@@ -95,20 +95,20 @@ public:
     // by explicitly passing all the needed data.
     devicePatchField
     (
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
-        const word&                    fieldName = "uninitialized",
-        const word&                    type = "unknown",
-              T*                       srcData = nullptr
+        const devicePatch& boundaryMeshPatch,
+        const word&        fieldName = "uninitialized",
+        const word&        type = "unknown",
+              T*           srcData = nullptr
     );
 
     // Initialize a field boundary patch. This constructor assumes 
     // that the boundary condition does not need internal states.
     devicePatchField
     (
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
-        const word&                    fieldName,
-        const word&                    type,
-              T                        value
+        const devicePatch& boundaryMeshPatch,
+        const word&        fieldName,
+        const word&        type,
+              T            value
     );
 
     // Default destructor for the class
@@ -121,7 +121,7 @@ public:
     (
         const word& patchFieldType,
 	const word& fieldName,
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
+        const devicePatch& boundaryMeshPatch,
               T* srcData
     );
 
@@ -141,7 +141,7 @@ public:
     const word& name() const { return name_; }
 
     // A Mesh Boundary Patch object that allows to access the geometrical description of the boundary condition
-    const deviceBoundaryMeshPatch& boundaryMeshPatch() const { return *boundaryMeshPatch_; }
+    const devicePatch& boundaryMeshPatch() const { return *boundaryMeshPatch_; }
 
     // Return the type of the boundary conditions.
     const word& type() const { return type_; };

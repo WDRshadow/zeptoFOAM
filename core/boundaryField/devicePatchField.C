@@ -54,12 +54,12 @@ Foam::devicePatchField<deviceField, T>::devicePatchField():
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField
 (
-    const deviceBoundaryMeshPatch& boundaryMeshPatch,
-    const word&                    fieldName,
-    const word&                    type,
-          T*                       srcData
+    const devicePatch& boundaryMeshPatch,
+    const word&        fieldName,
+    const word&        type,
+          T*           srcData
 ):
-    boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
+    boundaryMeshPatch_((devicePatch*) &boundaryMeshPatch),
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
     name_(fieldName & "_BC data_" & boundaryMeshPatch.name()),
@@ -73,12 +73,12 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField
 (
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
-        const word&                    fieldName,
-        const word&                    type,
-              T                        value
+        const devicePatch& boundaryMeshPatch,
+        const word&        fieldName,
+        const word&        type,
+              T            value
 ):
-    boundaryMeshPatch_((deviceBoundaryMeshPatch*) &boundaryMeshPatch),
+    boundaryMeshPatch_((devicePatch*) &boundaryMeshPatch),
     fieldName_(fieldName),
     patchName_(boundaryMeshPatch.name()),
     name_(fieldName & "_BC data_" & boundaryMeshPatch.name()),
@@ -96,7 +96,7 @@ Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
     const word& fieldName,
-    const deviceBoundaryMeshPatch& boundaryMeshPatch,
+    const devicePatch& boundaryMeshPatch,
     T* srcData
 )
 {

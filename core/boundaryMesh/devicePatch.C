@@ -27,12 +27,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceBoundaryMeshPatch.H"
+#include "devicePatch.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default constructor for the class (empty)
-Foam::deviceBoundaryMeshPatch::deviceBoundaryMeshPatch():
+Foam::devicePatch::devicePatch():
     name_ ("uninitialized"),
     type_ ("unknown"),
     begin_(0),
@@ -41,7 +41,7 @@ Foam::deviceBoundaryMeshPatch::deviceBoundaryMeshPatch():
 {};
 
 // Constructor for the class
-Foam::deviceBoundaryMeshPatch::deviceBoundaryMeshPatch
+Foam::devicePatch::devicePatch
 (
     const word& name,
     const word& type,
@@ -57,7 +57,7 @@ Foam::deviceBoundaryMeshPatch::deviceBoundaryMeshPatch
 
 
 // Default destructor for the class
-Foam::deviceBoundaryMeshPatch::~deviceBoundaryMeshPatch()
+Foam::devicePatch::~devicePatch()
 {
     name_  = "uninitialized";
     type_  = "unknown";

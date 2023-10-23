@@ -44,7 +44,7 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->boundaryPatches_[patch_id] = deviceBoundaryMeshPatch
+        this->boundaryPatches_[patch_id] = devicePatch
         (
             this->mesh_.boundaryMesh().names()[patch_id],
             this->mesh_.boundaryMesh().types()[patch_id],
@@ -63,7 +63,7 @@ Foam::deviceBoundaryMesh::~deviceBoundaryMesh()
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // operator [] used to return a reference to the single boundary patch
-const Foam::deviceBoundaryMeshPatch& Foam::deviceBoundaryMesh::operator[]( label patch_id ) const
+const Foam::devicePatch& Foam::deviceBoundaryMesh::operator[]( label patch_id ) const
 {
     if ( patch_id < 0 || patch_id >= this->boundaryPatches_.size() )
     {

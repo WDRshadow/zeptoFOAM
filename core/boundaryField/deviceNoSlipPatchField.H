@@ -38,7 +38,7 @@ SourceFiles
 
 */
 
-#include "deviceBoundaryMeshPatch.H"
+#include "devicePatch.H"
 #include "deviceFixedValuePatchField.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -72,19 +72,19 @@ public:
     // Construct a specific field boundary definition by explicitly passing all the needed data.
     deviceNoSlipPatchField
     (
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
-        const word&                    fieldName = "uninitialized",
-        const word&                    type = "unknown",
-              T*                       srcData = nullptr
+        const devicePatch& boundaryMeshPatch,
+        const word&        fieldName = "uninitialized",
+        const word&        type = "unknown",
+              T*           srcData = nullptr
     );
 
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
     deviceNoSlipPatchField
     (
-        const deviceBoundaryMeshPatch& boundaryMeshPatch,
-        const word&                    fieldName,
-        const word&                    type,
-              T                        value
+        const devicePatch& boundaryMeshPatch,
+        const word&        fieldName,
+        const word&        type,
+              T            value
     );
 
     // Default destructor for the class
