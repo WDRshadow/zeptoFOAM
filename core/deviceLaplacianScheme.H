@@ -202,26 +202,31 @@ public:
     }
 
 
-#define makedeviceFvLaplacianScheme(SS)                                           \
-                                                                                  \
-makedeviceFvLaplacianTypeScheme(SS, cpuField, scalar, scalar)                     \
-// makeFvLaplacianTypeScheme(SS, symmTensor, scalar)                              \
-// makeFvLaplacianTypeScheme(SS, tensor, scalar)                                  \
-// makeFvLaplacianTypeScheme(SS, scalar, vector)                                  \
-// makeFvLaplacianTypeScheme(SS, symmTensor, vector)                              \
-// makeFvLaplacianTypeScheme(SS, tensor, vector)                                  \
-// makeFvLaplacianTypeScheme(SS, scalar, sphericalTensor)                         \
-// makeFvLaplacianTypeScheme(SS, symmTensor, sphericalTensor)                     \
-// makeFvLaplacianTypeScheme(SS, tensor, sphericalTensor)                         \
-// makeFvLaplacianTypeScheme(SS, scalar, symmTensor)                              \
-// makeFvLaplacianTypeScheme(SS, symmTensor, symmTensor)                          \
-// makeFvLaplacianTypeScheme(SS, tensor, symmTensor)                              \
-// makeFvLaplacianTypeScheme(SS, scalar, tensor)                                  \
-// makeFvLaplacianTypeScheme(SS, symmTensor, tensor)                              \
-// makeFvLaplacianTypeScheme(SS, tensor, tensor)
+#define makedeviceFvLaplacianScheme_dev(SS, deviceField)                   \
+                                                                           \
+makedeviceFvLaplacianTypeScheme(SS, deviceField, scalar, scalar)           \
+// makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, scalar)          \
+// makeFvLaplacianTypeScheme(SS, deviceField, tensor, scalar)              \
+// makeFvLaplacianTypeScheme(SS, deviceField, scalar, vector)              \
+// makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, vector)          \
+// makeFvLaplacianTypeScheme(SS, deviceField, tensor, vector)              \
+// makeFvLaplacianTypeScheme(SS, deviceField, scalar, sphericalTensor)     \
+// makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, sphericalTensor) \
+// makeFvLaplacianTypeScheme(SS, deviceField, tensor, sphericalTensor)     \
+// makeFvLaplacianTypeScheme(SS, deviceField, scalar, symmTensor)          \
+// makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, symmTensor)      \
+// makeFvLaplacianTypeScheme(SS, deviceField, tensor, symmTensor)          \
+// makeFvLaplacianTypeScheme(SS, deviceField, scalar, tensor)              \
+// makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, tensor)          \
+// makeFvLaplacianTypeScheme(SS, deviceField, tensor, tensor)
 
-#ifdef have_cuda
-makedeviceFvLaplacianTypeScheme(SS, cudaField, scalar, scalar)
+#ifndef have_cuda
+#define makedeviceFvLaplacianScheme(SS)                \
+        makedeviceFvLaplacianScheme_dev(SS, cpuField)
+#else
+#define makedeviceFvLaplacianScheme(SS)                \
+        makedeviceFvLaplacianScheme_dev(SS, cpuField)  \
+        makedeviceFvLaplacianScheme_dev(SS, cudaField)
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

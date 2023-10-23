@@ -91,12 +91,12 @@ laplacian
 #define makeDevicefvmLaplacian(Type, GType, deviceField)                                                \
     template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
     (                                                                                                   \
-        devicefvmLaplacianArgs(Type, GType, cpuField),                                            \
+        devicefvmLaplacianArgs(Type, GType, deviceField),                                            \
         const word& name                                                                                \
     );                                                                                                  \
     template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
     (                                                                                                   \
-        devicefvmLaplacianArgs(Type, GType, cpuField)                                             \
+        devicefvmLaplacianArgs(Type, GType, deviceField)                                             \
     ); \
 
 makeDevicefvmLaplacian(Foam::scalar, Foam::scalar, Foam::cpuField)
