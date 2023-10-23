@@ -42,7 +42,7 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
 ):
-    boundaryPatches_(0)
+    patchFields_(0)
 {
 }
 
@@ -55,12 +55,12 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 )
 {
     label numPatches = boundaryMesh.size();
-    boundaryPatches_.resize(numPatches);
+    patchFields_.resize(numPatches);
 
      // Initialization loop for the boundary patches
      for (label patchId = 0; patchId < numPatches; patchId++)
      {
-        this->boundaryPatches_[patchId] = devicePatchField<deviceField, T>
+        this->patchFields_[patchId] = devicePatchField<deviceField, T>
         (
             boundaryMesh[patchId],
             fieldName,
@@ -79,12 +79,12 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 )
 {
     label numPatches = boundaryMesh.size();
-    boundaryPatches_.resize(numPatches);
+    patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
     for (label patchId = 0; patchId < numPatches; patchId++)
     {
-	this->boundaryPatches_[patchId] = devicePatchField<deviceField, T>::New
+	this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
 	(    
             boundaryField[patchId].type(),
 	    fieldName,
@@ -104,12 +104,12 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 )
 {
     label numPatches = boundaryMesh.size();
-    boundaryPatches_.resize(numPatches);
+    patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
     for (label patchId = 0; patchId < numPatches; patchId++)
     {
-        this->boundaryPatches_[patchId] = devicePatchField<deviceField, T>
+        this->patchFields_[patchId] = devicePatchField<deviceField, T>
         (
             boundaryMesh[patchId],
             fieldName,
@@ -123,7 +123,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryField()
 {
-    boundaryPatches_.resize(0);
+    patchFields_.resize(0);
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
@@ -132,11 +132,11 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryFiel
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
 {
-    for ( int patchId = 0; patchId < this->boundaryPatches_.size(); patchId++ )
+    for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
     {
-        if (this->boundaryPatches_[patchId].boundaryValues().srcData() != nullptr)
+        if (this->patchFields_[patchId].boundaryValues().srcData() != nullptr)
         {
-            this->boundaryPatches_[patchId].copyIn();
+            this->patchFields_[patchId].copyIn();
         }
     }
     return;
@@ -146,11 +146,11 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
 {
-    for ( int patchId = 0; patchId < this->boundaryPatches_.size(); patchId++ )
+    for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
     {
-        if (this->boundaryPatches_[patchId].boundaryValues().srcData() != nullptr)
+        if (this->patchFields_[patchId].boundaryValues().srcData() != nullptr)
         {
-            this->boundaryPatches_[patchId].copyOut();
+            this->patchFields_[patchId].copyOut();
         }
     }
     return;
