@@ -67,6 +67,12 @@ protected:
     uint64 allocatedSize_;
     std::map<word, poolArray> memMap_;
 
+    typedef std::map<char*, uint64> blockList;
+    typedef std::pair<char*, uint64> blockPair;
+
+    blockList unusedBlockList_;
+    blockList usedBlockList_;
+
 public:
 
     // Constructor
@@ -76,6 +82,14 @@ public:
         size_(0),
         allocatedSize_(0)
     {};
+
+    // new function
+    template<typename T>
+    T* allocate(uint64 size, T* ptr = nullptr);
+
+    // free function
+    template<typename T>
+    void free(T* ptr);
 
     // Push function
     template<typename T>
@@ -119,15 +133,41 @@ public:
     };
 
     // Returns allocated size
-    uint64 allocatedSize() const
+    uint64 allocatedSize()
     {
-        return allocatedSize_;
+        uint64 unallocatedSize = 0;
+        for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
+            unallocatedSize += ii->second;
+        return size_ - unallocatedSize;
     };
 
     // Returns occupancy rate (percent)
-    scalar occupancy() const
+    scalar occupancy()
     {
-        return 100 * scalar(allocatedSize_) / scalar(size_);
+        return 100 * scalar(this->allocatedSize()) / scalar(size_);
+    };
+
+    // Prints list of allocated blocks
+    void showAllocated(bool relative = false)
+    {
+        uint64 offset = 0;
+        if (relative)
+            offset = (uint64) this->v_;
+        for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
+            printf("At address: %15llu,   allocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
+        return;
+    };
+
+    // Prints list of unallocated blocks
+    void showUnallocated(bool relative = false)
+    {
+        uint64 offset = 0;
+        if (relative)
+            offset = (uint64) this->v_;
+        for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
+            printf("At address: %15llu, unallocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
+
+        return;
     };
 
 };

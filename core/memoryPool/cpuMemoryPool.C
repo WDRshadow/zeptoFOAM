@@ -61,9 +61,75 @@ Foam::cpuMemoryPool::cpuMemoryPool(uint64 estimatedNumBytes):
         this->size_ = estimatedNumBytes;
         this->tip_ = this->v_;
     }
+    this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+// Push function
+template<typename T>
+T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
+{
+    uint64 sizeAvailable;
+    size *= sizeof(T);
+    for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
+    {
+        sizeAvailable = ii->second;
+        if (size <= sizeAvailable)
+        {
+            char* head = ii->first;
+            this->usedBlockList_.insert(blockPair(head, size));
+            this->unusedBlockList_.erase(head);
+            if (sizeAvailable - size > 0)
+                this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
+            if (ptr != nullptr)
+                memcpy( (void*) head, (const void*) ptr, (size_t) size );
+            return (T*) head;
+        }
+    }
+    Info << "ERROR: no large enough block in memory in pool!" << nl;
+    return nullptr;
+};
+
+// free function
+template<typename T>
+void Foam::cpuMemoryPool::free(T* ptr)
+{
+    blockList::iterator block = this->usedBlockList_.find((char*) ptr);
+    if (block == this->usedBlockList_.end())
+        return;
+    this->unusedBlockList_.insert(blockPair(block->first, block->second));
+    this->usedBlockList_.erase((char*) ptr);
+    block = this->unusedBlockList_.find((char*) ptr);
+    // Check if previous empty block is contiguous
+    if (block != this->unusedBlockList_.begin())
+    {
+        blockList::iterator block_previous = block;
+        block_previous--;
+        if (block_previous->first + block_previous->second == block->first)
+        {
+            block_previous->second += block->second;
+            this->unusedBlockList_.erase(block->first);
+            block = block_previous;
+        }
+    }
+    // Check if following empty block is contiguous
+    if (block != this->unusedBlockList_.end())
+    {
+        blockList::iterator block_following = block;
+        block_following++;
+        if (block_following != this->unusedBlockList_.end())
+        {
+            if (block->first + block->second == block_following->first)
+            {
+                block->second += block_following->second;
+                this->unusedBlockList_.erase(block_following->first);
+            }
+        }
+    }
+
+    return;
+};
 
 // Push function
 template<typename T>
@@ -214,6 +280,7 @@ void Foam::cpuMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 o
     return;
 }
 
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // Push function
@@ -263,6 +330,16 @@ template void Foam::cpuMemoryPool::memSet<char>        (word name, char&   value
 template void Foam::cpuMemoryPool::memSet<Foam::label> (word name, label&  value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet<Foam::scalar>(word name, scalar& value, uint64 nElements, uint64 offset);
 template void Foam::cpuMemoryPool::memSet<Foam::vector>(word name, vector& value, uint64 nElements, uint64 offset);
+
+template char* Foam::cpuMemoryPool::allocate<char>(uint64 size, char* ptr);
+template Foam::label* Foam::cpuMemoryPool::allocate<Foam::label>(uint64 size, Foam::label* ptr);
+template Foam::scalar* Foam::cpuMemoryPool::allocate<Foam::scalar>(uint64 size, Foam::scalar* ptr);
+template Foam::vector* Foam::cpuMemoryPool::allocate<>(uint64 size, Foam::vector* ptr);
+
+template void Foam::cpuMemoryPool::free<char>(char* ptr);
+template void Foam::cpuMemoryPool::free<Foam::label>(Foam::label* ptr);
+template void Foam::cpuMemoryPool::free<Foam::scalar>(Foam::scalar* ptr);
+template void Foam::cpuMemoryPool::free<Foam::vector>(Foam::vector* ptr);
 
 
 // ************************************************************************* //
