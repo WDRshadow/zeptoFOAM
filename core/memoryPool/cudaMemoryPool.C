@@ -143,23 +143,9 @@ void Foam::cudaMemoryPool::free(T* ptr)
 template<typename T>
 T* Foam::cudaMemoryPool::push(word name, uint64 size, T* ptr)
 {
-    uint64 sizeInBytes = sizeof(T)*size;
-    this->allocatedSize_ += sizeInBytes;
-    if (this->allocatedSize_ > this->size_)
-    {
-        Info << "ERROR: not enough memory in pool!" << nl;
-        this->allocatedSize_ -= sizeInBytes;
-        return nullptr;
-    }
-    T* tmp = (T*) this->tip_;
-    poolArray sizeAndAddress = { (uint64) tmp, sizeInBytes, false };
+    T* tmp = this->allocate<T>(size, ptr);
+    poolArray sizeAndAddress = { (uint64) tmp, size*sizeof(T), false };
     this->memMap_.insert(std::pair<word, poolArray>(name, sizeAndAddress));
-    this->tip_ += sizeInBytes;
-    if (ptr != nullptr)
-    {
-        int err = cudaMemcpy( (void*) tmp, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
-        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
-    }
     return tmp;
 };
 
@@ -200,22 +186,8 @@ void Foam::cudaMemoryPool::pop(word name)
         this->memMap_.erase(name);
     else
     {
-        std::map<word, poolArray>::iterator ii;
-        std::map<word, poolArray>::iterator last   = this->memMap_.begin();
-        std::map<word, poolArray>::iterator ii_end = this->memMap_.end();
-        for ( ii = last; ii != ii_end; ii++ )
-            if( ii->second.ptr > last->second.ptr )
-                last == ii;
-        if (name == last->first)
-        {
-            this->tip_ -= last->second.size;
-            this->allocatedSize_ -= last->second.size;
-            this->memMap_.erase(name);
-        }
-        else
-        {
-            Info << "WARNING: " << name << " is not the last element." << nl;
-        }
+        this->free<char>((char*) mapElement->second.ptr);
+        this->memMap_.erase(name);
     }
     return;
 };
