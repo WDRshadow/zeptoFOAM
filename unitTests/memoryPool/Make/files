@@ -1,5 +1,0 @@
-cpuMemoryPool.C
-cudaMemoryPool.C
-memoryPool.C
-
-EXE = memoryPool
