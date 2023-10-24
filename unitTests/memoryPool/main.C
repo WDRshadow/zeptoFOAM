@@ -71,13 +71,38 @@ int main(int argc, char** argv)
     device_pool->showUnallocated(showRelativeAddresses);
     Info << endl;
 
-    Info << "Test whether contiguous empty blocks are merged." << nl; // WIP
+    Info << "Test whether contiguous empty blocks are merged (with following)." << nl;
     Info << "Removing last 25-byte block" << nl;
     device_pool->free<char>(ptr4);
     Info << "Allocated size: " << ((scalar) device_pool->allocatedSize()) << ", occupancy: " << ((scalar) device_pool->occupancy()) << endl;
     device_pool->showAllocated(showRelativeAddresses);
     device_pool->showUnallocated(showRelativeAddresses);
     Info << endl;
+
+    Info << "Remove first block." << nl;
+    Info << "Removing first 5-byte block" << nl;
+    device_pool->free<char>(ptr3);
+    Info << "Allocated size: " << ((scalar) device_pool->allocatedSize()) << ", occupancy: " << ((scalar) device_pool->occupancy()) << endl;
+    device_pool->showAllocated(showRelativeAddresses);
+    device_pool->showUnallocated(showRelativeAddresses);
+    Info << endl;
+
+    Info << "Test whether contiguous empty blocks are merged (with previous)." << nl;
+    Info << "Removing 5-byte block" << nl;
+    device_pool->free<char>(ptr5);
+    Info << "Allocated size: " << ((scalar) device_pool->allocatedSize()) << ", occupancy: " << ((scalar) device_pool->occupancy()) << endl;
+    device_pool->showAllocated(showRelativeAddresses);
+    device_pool->showUnallocated(showRelativeAddresses);
+    Info << endl;
+
+    Info << "Test whether contiguous empty blocks are merged (both sides)." << nl;
+    Info << "Removing 60-byte block" << nl;
+    device_pool->free<char>(ptr2);
+    Info << "Allocated size: " << ((scalar) device_pool->allocatedSize()) << ", occupancy: " << ((scalar) device_pool->occupancy()) << endl;
+    device_pool->showAllocated(showRelativeAddresses);
+    device_pool->showUnallocated(showRelativeAddresses);
+    Info << endl;
+
 
     return 0;
 }

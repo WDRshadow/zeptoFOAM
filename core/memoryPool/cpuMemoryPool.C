@@ -100,6 +100,34 @@ void Foam::cpuMemoryPool::free(T* ptr)
         return;
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
     this->usedBlockList_.erase((char*) ptr);
+    block = this->unusedBlockList_.find((char*) ptr);
+    // Check if previous empty block is contiguous
+    if (block != this->unusedBlockList_.begin())
+    {
+        blockList::iterator block_previous = block;
+        block_previous--;
+        if (block_previous->first + block_previous->second == block->first)
+        {
+            block_previous->second += block->second;
+            this->unusedBlockList_.erase(block->first);
+            block = block_previous;
+        }
+    }
+    // Check if following empty block is contiguous
+    if (block != this->unusedBlockList_.end())
+    {
+        blockList::iterator block_following = block;
+        block_following++;
+        if (block_following != this->unusedBlockList_.end())
+        {
+            if (block->first + block->second == block_following->first)
+            {
+                block->second += block_following->second;
+                this->unusedBlockList_.erase(block_following->first);
+            }
+        }
+    }
+
     return;
 };
 
@@ -251,6 +279,7 @@ void Foam::cpuMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 o
     }
     return;
 }
+
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
