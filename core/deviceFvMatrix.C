@@ -87,3 +87,4 @@ template class Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>;
 #ifdef have_cuda
 template class Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>;
 #endif
+
