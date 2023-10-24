@@ -300,64 +300,22 @@ void Foam::cudaMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-// Push function
-template char*         Foam::cudaMemoryPool::push<char>        (word name, uint64 size, char*   ptr);
-template Foam::label*  Foam::cudaMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
-template Foam::scalar* Foam::cudaMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
-template Foam::vector* Foam::cudaMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
+#define makecudaMemoryPoolFunctions(T)                                                                                \
+template T*     Foam::cudaMemoryPool::push<T>       (word name, uint64 size, T* ptr);                                 \
+template T*     Foam::cudaMemoryPool::createAlias<T>(word name, uint64 size, T* originPtr, T* ptr);                   \
+template T*     Foam::cudaMemoryPool::createAlias<T>(word name, uint64 size, word originName, uint64 offset, T* ptr); \
+template uint64 Foam::cudaMemoryPool::arraySize<T>  (word name);                                                      \
+template T*     Foam::cudaMemoryPool::ptr<T>        (word name);                                                      \
+template void   Foam::cudaMemoryPool::copyIn<T>     (word name, T* ptr, uint64 nElements, uint64 offset);             \
+template void   Foam::cudaMemoryPool::copyOut<T>    (word name, T* ptr, uint64 nElements, uint64 offset);             \
+template void   Foam::cudaMemoryPool::memSet<T>     (word name, T& value, uint64 nElements, uint64 offset);           \
+template T*     Foam::cudaMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
+template void   Foam::cudaMemoryPool::free<T>       (T* ptr);
 
-// Create alias at position originPtr in the memory pool
-template char*         Foam::cudaMemoryPool::createAlias<char>        (word name, uint64 size, char*   originPtr, char*   ptr);
-template Foam::label*  Foam::cudaMemoryPool::createAlias<Foam::label> (word name, uint64 size, label*  originPtr, label*  ptr);
-template Foam::scalar* Foam::cudaMemoryPool::createAlias<Foam::scalar>(word name, uint64 size, scalar* originPtr, scalar* ptr);
-template Foam::vector* Foam::cudaMemoryPool::createAlias<Foam::vector>(word name, uint64 size, vector* originPtr, vector* ptr);
-
-// Create alias  at position ptr(originName)+offset
-template char*         Foam::cudaMemoryPool::createAlias<char>        (word name, uint64 size, word originName, uint64 offset, char*   ptr);
-template Foam::label*  Foam::cudaMemoryPool::createAlias<Foam::label> (word name, uint64 size, word originName, uint64 offset, label*  ptr);
-template Foam::scalar* Foam::cudaMemoryPool::createAlias<Foam::scalar>(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
-template Foam::vector* Foam::cudaMemoryPool::createAlias<Foam::vector>(word name, uint64 size, word originName, uint64 offset, vector* ptr);
-
-// Returns size of array (in bytes if type not specified)
-template uint64 Foam::cudaMemoryPool::arraySize<char>        (word name);
-template uint64 Foam::cudaMemoryPool::arraySize<Foam::label> (word name);
-template uint64 Foam::cudaMemoryPool::arraySize<Foam::scalar>(word name);
-template uint64 Foam::cudaMemoryPool::arraySize<Foam::vector>(word name);
-
-// Returns pointer to array
-template char*         Foam::cudaMemoryPool::ptr<char>        (word name);
-template Foam::label*  Foam::cudaMemoryPool::ptr<Foam::label> (word name);
-template Foam::scalar* Foam::cudaMemoryPool::ptr<Foam::scalar>(word name);
-template Foam::vector* Foam::cudaMemoryPool::ptr<Foam::vector>(word name);
-
-// Copies data in pool
-template void Foam::cudaMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
-
-// Copies data from pool
-template void Foam::cudaMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
-
-// Set the memory to a value for each byte of specified memory
-template void Foam::cudaMemoryPool::memSet<char>        (word name, char&   value, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::memSet<Foam::label> (word name, label&  value, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::memSet<Foam::scalar>(word name, scalar& value, uint64 nElements, uint64 offset);
-template void Foam::cudaMemoryPool::memSet<Foam::vector>(word name, vector& value, uint64 nElements, uint64 offset);
-
-template char* Foam::cudaMemoryPool::allocate<char>(uint64 size, char* ptr);
-template Foam::label* Foam::cudaMemoryPool::allocate<Foam::label>(uint64 size, Foam::label* ptr);
-template Foam::scalar* Foam::cudaMemoryPool::allocate<Foam::scalar>(uint64 size, Foam::scalar* ptr);
-template Foam::vector* Foam::cudaMemoryPool::allocate<>(uint64 size, Foam::vector* ptr);
-
-template void Foam::cudaMemoryPool::free<char>(char* ptr);
-template void Foam::cudaMemoryPool::free<Foam::label>(Foam::label* ptr);
-template void Foam::cudaMemoryPool::free<Foam::scalar>(Foam::scalar* ptr);
-template void Foam::cudaMemoryPool::free<Foam::vector>(Foam::vector* ptr);
-
+makecudaMemoryPoolFunctions(char)
+makecudaMemoryPoolFunctions(Foam::label)
+makecudaMemoryPoolFunctions(Foam::scalar)
+makecudaMemoryPoolFunctions(Foam::vector)
 
 // ************************************************************************* //
 #endif

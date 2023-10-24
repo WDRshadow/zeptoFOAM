@@ -283,63 +283,21 @@ void Foam::cpuMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 o
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-// Push function
-template char*         Foam::cpuMemoryPool::push<char>        (word name, uint64 size, char*   ptr);
-template Foam::label*  Foam::cpuMemoryPool::push<Foam::label> (word name, uint64 size, label*  ptr);
-template Foam::scalar* Foam::cpuMemoryPool::push<Foam::scalar>(word name, uint64 size, scalar* ptr);
-template Foam::vector* Foam::cpuMemoryPool::push<Foam::vector>(word name, uint64 size, vector* ptr);
+#define makecpuMemoryPoolFunctions(T)                                                                                \
+template T*     Foam::cpuMemoryPool::push<T>       (word name, uint64 size, T* ptr);                                 \
+template T*     Foam::cpuMemoryPool::createAlias<T>(word name, uint64 size, T* originPtr, T* ptr);                   \
+template T*     Foam::cpuMemoryPool::createAlias<T>(word name, uint64 size, word originName, uint64 offset, T* ptr); \
+template uint64 Foam::cpuMemoryPool::arraySize<T>  (word name);                                                      \
+template T*     Foam::cpuMemoryPool::ptr<T>        (word name);                                                      \
+template void   Foam::cpuMemoryPool::copyIn<T>     (word name, T* ptr, uint64 nElements, uint64 offset);             \
+template void   Foam::cpuMemoryPool::copyOut<T>    (word name, T* ptr, uint64 nElements, uint64 offset);             \
+template void   Foam::cpuMemoryPool::memSet<T>     (word name, T& value, uint64 nElements, uint64 offset);           \
+template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
+template void   Foam::cpuMemoryPool::free<T>       (T* ptr);
 
-// Create alias at position originPtr in the memory pool
-template char*         Foam::cpuMemoryPool::createAlias<char>        (word name, uint64 size, char*   originPtr, char*   ptr);
-template Foam::label*  Foam::cpuMemoryPool::createAlias<Foam::label> (word name, uint64 size, label*  originPtr, label*  ptr);
-template Foam::scalar* Foam::cpuMemoryPool::createAlias<Foam::scalar>(word name, uint64 size, scalar* originPtr, scalar* ptr);
-template Foam::vector* Foam::cpuMemoryPool::createAlias<Foam::vector>(word name, uint64 size, vector* originPtr, vector* ptr);
-
-// Create alias  at position ptr(originName)+offset
-template char*         Foam::cpuMemoryPool::createAlias<char>        (word name, uint64 size, word originName, uint64 offset, char*   ptr);
-template Foam::label*  Foam::cpuMemoryPool::createAlias<Foam::label> (word name, uint64 size, word originName, uint64 offset, label*  ptr);
-template Foam::scalar* Foam::cpuMemoryPool::createAlias<Foam::scalar>(word name, uint64 size, word originName, uint64 offset, scalar* ptr);
-template Foam::vector* Foam::cpuMemoryPool::createAlias<Foam::vector>(word name, uint64 size, word originName, uint64 offset, vector* ptr);
-
-// Returns size of array (in bytes if type not specified)
-template uint64 Foam::cpuMemoryPool::arraySize<char>        (word name);
-template uint64 Foam::cpuMemoryPool::arraySize<Foam::label> (word name);
-template uint64 Foam::cpuMemoryPool::arraySize<Foam::scalar>(word name);
-template uint64 Foam::cpuMemoryPool::arraySize<Foam::vector>(word name);
-
-// Returns pointer to array
-template char*         Foam::cpuMemoryPool::ptr<char>        (word name);
-template Foam::label*  Foam::cpuMemoryPool::ptr<Foam::label> (word name);
-template Foam::scalar* Foam::cpuMemoryPool::ptr<Foam::scalar>(word name);
-template Foam::vector* Foam::cpuMemoryPool::ptr<Foam::vector>(word name);
-
-// Copies data in pool
-template void Foam::cpuMemoryPool::copyIn<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::copyIn<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::copyIn<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::copyIn<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
-
-// Copies data from pool
-template void Foam::cpuMemoryPool::copyOut<char>        (word name, char*   ptr, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::copyOut<Foam::label> (word name, label*  ptr, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::copyOut<Foam::scalar>(word name, scalar* ptr, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::copyOut<Foam::vector>(word name, vector* ptr, uint64 nElements, uint64 offset);
-
-// Set the memory to a value for each byte of specified memory
-template void Foam::cpuMemoryPool::memSet<char>        (word name, char&   value, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::memSet<Foam::label> (word name, label&  value, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::memSet<Foam::scalar>(word name, scalar& value, uint64 nElements, uint64 offset);
-template void Foam::cpuMemoryPool::memSet<Foam::vector>(word name, vector& value, uint64 nElements, uint64 offset);
-
-template char* Foam::cpuMemoryPool::allocate<char>(uint64 size, char* ptr);
-template Foam::label* Foam::cpuMemoryPool::allocate<Foam::label>(uint64 size, Foam::label* ptr);
-template Foam::scalar* Foam::cpuMemoryPool::allocate<Foam::scalar>(uint64 size, Foam::scalar* ptr);
-template Foam::vector* Foam::cpuMemoryPool::allocate<>(uint64 size, Foam::vector* ptr);
-
-template void Foam::cpuMemoryPool::free<char>(char* ptr);
-template void Foam::cpuMemoryPool::free<Foam::label>(Foam::label* ptr);
-template void Foam::cpuMemoryPool::free<Foam::scalar>(Foam::scalar* ptr);
-template void Foam::cpuMemoryPool::free<Foam::vector>(Foam::vector* ptr);
-
+makecpuMemoryPoolFunctions(char)
+makecpuMemoryPoolFunctions(Foam::label)
+makecpuMemoryPoolFunctions(Foam::scalar)
+makecpuMemoryPoolFunctions(Foam::vector)
 
 // ************************************************************************* //
