@@ -256,6 +256,52 @@ void Foam::cpuMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 o
     return;
 }
 
+// Copies data in pool
+template<typename T>
+void Foam::cpuMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr += offset;
+        nElements *= sizeof(T);
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
+        memcpy( (void*) poolPtr, (const void*) ptr, (size_t) sizeInBytes );
+    }
+    return;
+};
+
+// Copies data from pool
+template<typename T>
+void Foam::cpuMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr += offset;
+        nElements *= sizeof(T);
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
+        memcpy( (void*) ptr, (const void*) poolPtr, (size_t) sizeInBytes );
+    }
+    return;
+};
+
+// Set the memory to a value for each byte of specified memory
+template<typename T>
+void Foam::cpuMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 offset)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr += offset;
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        int size = mapElement->second / sizeof(T) - offset;
+        if (nElements != 0 && nElements <= size) size = nElements;
+        std::fill_n(poolPtr, size, value);
+    }
+    return;
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
@@ -268,6 +314,9 @@ template T*     Foam::cpuMemoryPool::ptr<T>        (word name);                 
 template void   Foam::cpuMemoryPool::copyIn<T>     (word name, T* ptr, uint64 nElements, uint64 offset);             \
 template void   Foam::cpuMemoryPool::copyOut<T>    (word name, T* ptr, uint64 nElements, uint64 offset);             \
 template void   Foam::cpuMemoryPool::memSet<T>     (word name, T& value, uint64 nElements, uint64 offset);           \
+template void   Foam::cpuMemoryPool::copyIn<T>     (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
+template void   Foam::cpuMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
+template void   Foam::cpuMemoryPool::memSet<T>     (T* poolPtr, T& value, uint64 nElements, uint64 offset);          \
 template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
 template void   Foam::cpuMemoryPool::free<T>       (T* ptr);
 

@@ -270,6 +270,55 @@ void Foam::cudaMemoryPool::memSet(word name, T& value, uint64 nElements, uint64 
     return;
 }
 
+// Copies data in pool
+template<typename T>
+void Foam::cudaMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr += offset;
+        nElements *= sizeof(T);
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
+        int err = cudaMemcpy( (void*) poolPtr, (const void*) poolPtr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
+        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
+    return;
+};
+
+// Copies data from pool
+template<typename T>
+void Foam::cudaMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr += offset;
+        nElements *= sizeof(T);
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
+        int err = cudaMemcpy( (void*) ptr, (const void*) poolPtr, (size_t) sizeInBytes, cudaMemcpyDeviceToHost );
+        if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
+    return;
+};
+
+// Set the memory to a value for each byte of specified memory
+template<typename T>
+void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 offset)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr += offset;
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        int size = mapElement->second / sizeof(T) - offset;
+        if (nElements != 0 && nElements <= size) size = nElements;
+        cudaKernels::memSet(size, (int) sizeof(T), (char*) poolPtr, (const char*) &value);
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecudaMemoryPoolFunctions(T)                                                                                \
@@ -281,6 +330,9 @@ template T*     Foam::cudaMemoryPool::ptr<T>        (word name);                
 template void   Foam::cudaMemoryPool::copyIn<T>     (word name, T* ptr, uint64 nElements, uint64 offset);             \
 template void   Foam::cudaMemoryPool::copyOut<T>    (word name, T* ptr, uint64 nElements, uint64 offset);             \
 template void   Foam::cudaMemoryPool::memSet<T>     (word name, T& value, uint64 nElements, uint64 offset);           \
+template void   Foam::cudaMemoryPool::copyIn<T>     (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
+template void   Foam::cudaMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
+template void   Foam::cudaMemoryPool::memSet<T>     (T* poolPtr, T& value, uint64 nElements, uint64 offset);          \
 template T*     Foam::cudaMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
 template void   Foam::cudaMemoryPool::free<T>       (T* ptr);
 

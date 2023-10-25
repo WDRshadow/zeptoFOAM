@@ -108,6 +108,18 @@ public:
     template<typename T>
     void memSet(word name, T& value, uint64 nElements = 0, uint64 offset = 0);
 
+    // Copies data in pool
+    template<typename T>
+    void copyIn(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
+
+    // Copies data from pool
+    template<typename T>
+    void copyOut(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
+
+    // Set the memory to a value for each byte of specified memory
+    template<typename T>
+    void memSet(T* poolPtr, T& value, uint64 nElements = 0, uint64 offset = 0);
+
     /* Static access method (first call). */
     static cpuMemoryPool* getInstance(uint64 estimatedNumBytes);
 
