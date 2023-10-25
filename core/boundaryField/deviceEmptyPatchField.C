@@ -38,7 +38,7 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField():
 {
 }
 
-// Construct a specific field boundary definition 
+// Construct a specific field boundary definition
 // by explicitly passing all the needed data.
 template <template<class> class deviceField, typename T>
 Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
@@ -58,7 +58,7 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 {
 }
 
-// Initialize a field boundary patch. This constructor assumes 
+// Initialize a field boundary patch. This constructor assumes
 // that the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
 Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField

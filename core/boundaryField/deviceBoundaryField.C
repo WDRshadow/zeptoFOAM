@@ -85,7 +85,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     for (label patchId = 0; patchId < numPatches; patchId++)
     {
 	this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
-	(    
+	(
             boundaryField[patchId].type(),
 	    fieldName,
 	    boundaryMesh[patchId],

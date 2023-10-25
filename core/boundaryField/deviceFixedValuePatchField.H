@@ -69,7 +69,7 @@ public:
     // Default constructor for the class
     deviceFixedValuePatchField();
 
-    // Construct a specific field boundary definition 
+    // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     deviceFixedValuePatchField
     (
@@ -79,7 +79,7 @@ public:
               T*           srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor 
+    // Initialize a field boundary patch. This constructor
     // assumes that the boundary condition does not need internal states.
     deviceFixedValuePatchField
     (

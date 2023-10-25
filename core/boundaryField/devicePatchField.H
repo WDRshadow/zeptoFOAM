@@ -63,7 +63,7 @@ class devicePatchField
 private:
 
     // Pointer to the geometric description of the patch
-    // It has to be a pointer, in this way 
+    // It has to be a pointer, in this way
     // it can change if the boundary geometry changes
     devicePatch* patch_;
 
@@ -82,11 +82,11 @@ private:
 public:
 
     // Constructors
-   
+
     // Default constructor for the class
     devicePatchField();
 
-    // Construct a specific field boundary definition 
+    // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     devicePatchField
     (
@@ -96,7 +96,7 @@ public:
               T*           srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor assumes 
+    // Initialize a field boundary patch. This constructor assumes
     // that the boundary condition does not need internal states.
     devicePatchField
     (
@@ -120,81 +120,81 @@ public:
               T* srcData
     );
 
-    // Get the pointer to the data needed 
+    // Get the pointer to the data needed
     // to enforce the boundary condition
-    deviceField<T>& boundaryValues() 
-    { 
-        return boundaryValues_; 
+    deviceField<T>& boundaryValues()
+    {
+        return boundaryValues_;
     };
 
-    // Returns the number of components in the field 
+    // Returns the number of components in the field
     // where to apply the boundary conditions
-    label nComp() const 
-    { 
-        return nComp_; 
+    label nComp() const
+    {
+        return nComp_;
     };
 
     // Name of the field
-    const word& fieldName() const 
-    { 
-        return fieldName_; 
+    const word& fieldName() const
+    {
+        return fieldName_;
     }
 
     // Name of the boundary patch
-    const word& name() const 
-    { 
-        return patch_->name(); 
+    const word& name() const
+    {
+        return patch_->name();
     }
 
-    // A Mesh Boundary Patch object that allows to access 
+    // A Mesh Boundary Patch object that allows to access
     // the geometrical description of the boundary condition
-    const devicePatch& patch() const 
-    { 
-        return *patch_; 
+    const devicePatch& patch() const
+    {
+        return *patch_;
     }
 
     // Return the type of the boundary conditions.
-    const word& type() const 
-    { 
-        return type_; 
+    const word& type() const
+    {
+        return type_;
     }
 
     // Kind of the patch
-    const word& meshPatchType() const 
-    { 
-        return patch_->type();  
+    const word& meshPatchType() const
+    {
+        return patch_->type();
     }
 
     // Lower index in the patch
-    const label& begin() const 
-    { 
-        return patch_->begin(); 
+    const label& begin() const
+    {
+        return patch_->begin();
     }
 
     // Higher index in the patch
-    const label& end() const 
-    { 
-        return patch_->end();   
+    const label& end() const
+    {
+        return patch_->end();
     }
 
     // Number of faces in the current boundary patch
-    label size() const 
-    { 
-        return patch_->size();  
+    label size() const
+    {
+        return patch_->size();
     }
 
     // Copies boundary patch data from source pointer
-    void copyIn(uint64 nElements = 0, uint64 offset = 0)  
-    { 
-        boundaryValues_.copyIn(nElements, offset);  
-	return; 
+    void copyIn(uint64 nElements = 0, uint64 offset = 0)
+    {
+        boundaryValues_.copyIn(nElements, offset);
+	return;
     }
 
     // Copies boundary patch data into source pointer
     void copyOut(uint64 nElements = 0, uint64 offset = 0)
-    { 
-        boundaryValues_.copyOut(nElements, offset); 
-	return; 
+    {
+        boundaryValues_.copyOut(nElements, offset);
+	return;
     }
 };
 

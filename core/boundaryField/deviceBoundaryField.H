@@ -95,14 +95,14 @@ public:
 
     // Destructor for the class
     label numPatches() const
-    { 
-        return patchFields_.size(); 
+    {
+        return patchFields_.size();
     };
 
     // Get the nested patch definition
-    devicePatchField<deviceField, T>& operator[]( label patch_id ) 
-    { 
-        return patchFields_[patch_id]; 
+    devicePatchField<deviceField, T>& operator[]( label patch_id )
+    {
+        return patchFields_[patch_id];
     };
 
     // For each patch, copies boundary patch data from source pointer

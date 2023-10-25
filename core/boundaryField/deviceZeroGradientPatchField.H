@@ -69,7 +69,7 @@ public:
     // Default constructor for the class
     deviceZeroGradientPatchField();
 
-    // Construct a specific field boundary definition by explicitly 
+    // Construct a specific field boundary definition by explicitly
     // passing all the needed data.
     deviceZeroGradientPatchField
     (
@@ -79,7 +79,7 @@ public:
               T*           srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor assumes 
+    // Initialize a field boundary patch. This constructor assumes
     // that the boundary condition does not need internal states.
     deviceZeroGradientPatchField
     (

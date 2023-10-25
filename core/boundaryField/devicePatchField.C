@@ -84,8 +84,8 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 
 
 // static constructor method
-template <template<class> class deviceField, typename T>    
-Foam::tmp<Foam::devicePatchField<deviceField,T>> 
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::devicePatchField<deviceField,T>>
 Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
@@ -169,9 +169,9 @@ Foam::devicePatchField<deviceField, T>::New
 
         return tmpfield;
     }
-    else	    
+    else
     {
-        FatalErrorInFunction << "ERROR: " << patchFieldType << 
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
 	    " boundary condition is not implemented" << abort(FatalError);
     }
 }

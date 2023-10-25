@@ -57,7 +57,7 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
 {
 }
 
-// Initialize a field boundary patch. This constructor assumes 
+// Initialize a field boundary patch. This constructor assumes
 // that the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
 Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField

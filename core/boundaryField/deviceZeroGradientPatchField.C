@@ -57,7 +57,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 {
 }
 
-// Initialize a field boundary patch. This constructor assumes that 
+// Initialize a field boundary patch. This constructor assumes that
 // the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
 Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField

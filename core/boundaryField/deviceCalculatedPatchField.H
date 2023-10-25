@@ -68,7 +68,7 @@ public:
     // Default constructor for the class
     deviceCalculatedPatchField();
 
-    // Construct a specific field boundary definition by explicitly 
+    // Construct a specific field boundary definition by explicitly
     // passing all the needed data.
     deviceCalculatedPatchField
     (
@@ -78,7 +78,7 @@ public:
               T*           srcData = nullptr
     );
 
-    // Initialize a field boundary patch. This constructor assumes that 
+    // Initialize a field boundary patch. This constructor assumes that
     // the boundary condition does not need internal states.
     deviceCalculatedPatchField
     (
