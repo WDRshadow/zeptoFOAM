@@ -38,21 +38,21 @@ inline constexpr Foam::cpuField<Type>::cpuField() noexcept
 
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const word& fieldName, const label size, const Foam::zero)
+inline Foam::cpuField<Type>::cpuField(const label size, const Foam::zero)
 :
-    cpuList<Type>(fieldName, size, Zero)
+    cpuList<Type>(size, Zero)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const word& fieldName, const label size, Type value)
+inline Foam::cpuField<Type>::cpuField(const label size, Type value)
 :
-    cpuList<Type>(fieldName, size, value)
+    cpuList<Type>(size, value)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const word& fieldName, const label size, Type* srcData)
+inline Foam::cpuField<Type>::cpuField(const label size, Type* srcData)
 :
-    cpuList<Type>(fieldName, size, srcData)
+    cpuList<Type>(size, srcData)
 {}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //

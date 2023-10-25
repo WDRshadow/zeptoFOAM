@@ -70,12 +70,6 @@ private:
     // Name of the field
     word fieldName_;
 
-    // Name of the boundary patch
-    word patchName_;
-
-    // Name of the boundary condition
-    word name_;
-
     // Type of the boundary condition
     word type_;
 
@@ -147,15 +141,9 @@ public:
     }
 
     // Name of the boundary patch
-    const word& patchName() const 
-    { 
-        return patchName_; 
-    }
-
-    // Name of the boundary condition
     const word& name() const 
     { 
-        return name_; 
+        return patch_->name(); 
     }
 
     // A Mesh Boundary Patch object that allows to access 

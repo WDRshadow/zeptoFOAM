@@ -42,7 +42,6 @@ void Foam::deviceList<T>::clear()
     {
         return;
     }
-    this->listName_ = "";
     this->size_     = 0;
     this->srcData_  = nullptr;
     this->v_        = nullptr;
@@ -50,19 +49,9 @@ void Foam::deviceList<T>::clear()
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-//- Default constructor
+//- Construct with size and data source
 template<class T>
-Foam::deviceList<T>::deviceList():
-    listName_(""),
-    size_(0),
-    srcData_(nullptr),
-    v_(nullptr)
-{}
-
-//- Construct with given size initializing from array
-template<class T>
-Foam::deviceList<T>::deviceList(const word& listName, const label size, T* srcData):
-    listName_(listName),
+Foam::deviceList<T>::deviceList(const label size, T* srcData):
     size_(size),
     srcData_(srcData),
     v_(nullptr)

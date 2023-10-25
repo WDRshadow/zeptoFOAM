@@ -52,9 +52,6 @@ namespace Foam
 template <typename T>
 uint64 deviceVolumeFieldSize( fvMesh& mesh );
 
-static word cellValues_n = "Cell Values";
-static word bdryValues_n = "Boundary Values";
-
 /*---------------------------------------------------------------------------*\
                 Class deviceVolumeFieldSize Declaration
 \*---------------------------------------------------------------------------*/
@@ -77,9 +74,6 @@ protected:
 
     // Number of components of the field
     label nComp_;
-
-    // Internal and boundary cell data names
-    word cellValuesName_;
 
     // Internal and boundary cell data array sizes
     label cellValuesSize_;
@@ -128,9 +122,6 @@ public:
 
     // This function returns a reference to the boundary object
     const deviceVolumeBoundaryField& boundaryField() const { return boundaryField_; };
-
-    // This function returns the internal cell data array name
-    const word& cellValuesName() const { return cellValuesName_; };
 
     // This function returns the internal cell data array sizes
     const label& cellValuesSize() const { return cellValuesSize_; };

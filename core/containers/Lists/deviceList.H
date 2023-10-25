@@ -74,11 +74,9 @@ class deviceList
 {
 
 public:
-    //- Default constructor
-        deviceList();
 
-    //- Construct with given name, size and data source
-        deviceList(const word& listName, const label size = 0, T* srcData = nullptr);
+    //- Construct with size and data source
+        deviceList(const label size = 0, T* srcData = nullptr);
 
     //- Destructor
         ~deviceList();
@@ -105,12 +103,6 @@ public:
             return v_;
         }
 
-        // Return the list name
-        inline const word& listName() const
-        {
-            return listName_;
-        }
-
         // Return pointer to source data
         inline T* srcData()
         {
@@ -129,9 +121,6 @@ public:
 
 protected:
     // Protected Data
-
-    //-List name used to reference it in the memory pool
-    word listName_;
 
     //- Number of elements in List (on both cpu and GPU)
     label size_;

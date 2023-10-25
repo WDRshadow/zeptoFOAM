@@ -45,26 +45,26 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     nFaces_(mesh.nFaces()),
     nInternalFaces_(mesh.nInternalFaces()),
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
-    cVolumes_(cVolumes_n, mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
-    cCentres_(cCentres_n, mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
-    fSrfArea_(fSrfArea_n, mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
+    cVolumes_(mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
+    cCentres_(mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
+    fSrfArea_(mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
 #ifdef __TEMPFLUXARRAY__
-    tempFlux_(tempFlux_n,   mesh.nFaces(), nullptr),
+    tempFlux_(mesh.nFaces(), nullptr),
 #endif
-    fCentres_(fCentres_n, mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
-    fAreaVec_(fAreaVec_n, mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
-    owners_(owners_n, mesh.nFaces(), (label*)  mesh.owner().cdata()),
-    neighs_(neighs_n, mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
-    ccDist_(ccDist_n, mesh.nFaces(), nullptr),
-    ofDist_(ofDist_n, mesh.nFaces(), nullptr),
-    nfDist_(nfDist_n, mesh.nInternalFaces(), nullptr),
+    fCentres_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
+    fAreaVec_( mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
+    owners_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
+    neighs_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
+    ccDist_(mesh.nFaces(), nullptr),
+    ofDist_(mesh.nFaces(), nullptr),
+    nfDist_(mesh.nInternalFaces(), nullptr),
 #ifdef __CELLLOOPGRADIENT__
-    ownerList_(ownerList_n, mesh.nInternalFaces(), nullptr),
-    ownerStart_(ownerStart_n, (mesh.nCells()+1), nullptr),
-    neighList_(neighList_n, mesh.nInternalFaces(), nullptr),
-    neighStart_(neighStart_n, (mesh.nCells()+1), nullptr),
+    ownerList_(mesh.nInternalFaces(), nullptr),
+    ownerStart_((mesh.nCells()+1), nullptr),
+    neighList_(mesh.nInternalFaces(), nullptr),
+    neighStart_((mesh.nCells()+1), nullptr),
 #endif
-    interp_(interp_n, mesh.nFaces(), nullptr)
+    interp_(mesh.nFaces(), nullptr)
 {
     // The reason calls to MemPool's template member functions requires the template keyword is given in
     // ISO C++03 14.2/4:

@@ -38,21 +38,21 @@ inline constexpr Foam::cudaField<Type>::cudaField() noexcept
 
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(const word& fieldName, const label len, const Foam::zero)
+inline Foam::cudaField<Type>::cudaField(const label size, const Foam::zero)
 :
-    cudaList<Type>(fieldName, len, Zero)
+    cudaList<Type>(size, Zero)
 {}
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(const word& fieldName, const label len, Type value)
+inline Foam::cudaField<Type>::cudaField(const label size, Type value)
 :
-    cudaList<Type>(fieldName, len, value)
+    cudaList<Type>(size, value)
 {}
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(const word& fieldName, const label len, Type* srcData)
+inline Foam::cudaField<Type>::cudaField(const label size, Type* srcData)
 :
-    cudaList<Type>(fieldName, len, srcData)
+    cudaList<Type>(size, srcData)
 {}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //

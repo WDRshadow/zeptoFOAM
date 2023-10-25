@@ -42,8 +42,6 @@ template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField():
     patch_(nullptr),
     fieldName_("uninitialized"),
-    patchName_("uninitialized"),
-    name_("uninitialized"),
     type_("unknown"),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_()
@@ -61,11 +59,9 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 ):
     patch_((devicePatch*) &patch),
     fieldName_(fieldName),
-    patchName_(patch.name()),
-    name_(fieldName & "_BC data_" & patch.name()),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_(fieldName & "_BC data_" & patch.name(), patch.size(), srcData)
+    boundaryValues_(patch.size(), srcData)
 {
 }
 
@@ -80,11 +76,9 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 ):
     patch_((devicePatch*) &patch),
     fieldName_(fieldName),
-    patchName_(patch.name()),
-    name_(fieldName & "_BC data_" & patch.name()),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_(fieldName & "_BC data_" & patch.name(), patch.size(), value)
+    boundaryValues_(patch.size(), value)
 {
 }
 

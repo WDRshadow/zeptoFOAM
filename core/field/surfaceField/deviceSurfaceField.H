@@ -80,9 +80,6 @@ protected:
     // Number of components of the field
     label nComp_;
 
-    // Internal and boundary cell data names
-    word faceValuesName_;
-
     // Size of the field (in bytes)
     label faceValuesSize_;
 
@@ -130,9 +127,6 @@ public:
 
     // This function returns a reference to the boundary object
     const deviceSurfaceBoundaryField& boundaryField() const { return boundaryField_; };
-
-    // This function returns the face data array name
-    const word& faceValuesName() const { return faceValuesName_; };
 
     // This function returns the face data array sizes
     const label& faceValuesSize() const { return faceValuesSize_; };

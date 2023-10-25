@@ -78,16 +78,10 @@ void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-
-template<class T>
-Foam::cudaList<T>::cudaList():
-    Foam::deviceList<T>::deviceList()
-{}
-
 //- Construct with given size initializing from array
 template<class T>
-Foam::cudaList<T>::cudaList(const word& listName, const label size, T* srcData):
-    Foam::deviceList<T>::deviceList(listName, size, srcData)
+Foam::cudaList<T>::cudaList(const label size, T* srcData):
+    Foam::deviceList<T>::deviceList(size, srcData)
 {
     if (size < 0)
     {
@@ -100,8 +94,8 @@ Foam::cudaList<T>::cudaList(const word& listName, const label size, T* srcData):
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cudaList<T>::cudaList(const word& listName, const label size, T value):
-    Foam::deviceList<T>::deviceList(listName, size)
+Foam::cudaList<T>::cudaList(const label size, T value):
+    Foam::deviceList<T>::deviceList(size)
 {
     if (this->size_ < 0)
     {

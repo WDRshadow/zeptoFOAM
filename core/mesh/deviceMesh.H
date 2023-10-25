@@ -52,29 +52,6 @@ uint64 deviceMeshSize( fvMesh& mesh );
 #undef __CELLLOOPGRADIENT__ //#define
 #undef __TEMPFLUXARRAY__ //#define
 
- // Names of the class arrays in the memory pool
-static word cCentres_n = "Cell Centres";
-static word cVolumes_n = "Cell Volumes";
-static word fAreaVec_n = "Face Area Vectors";
-static word fCentres_n = "Face Centres";
-static word fSrfArea_n = "Face Area";
-#ifdef __TEMPFLUXARRAY__
-static word tempFlux_n = "Temporary face flux buffer";
-#endif
-static word ccDist_n   = "Owner Neighbour Dist";
-static word ofDist_n   = "Owner Face Dist ";
-static word nfDist_n   = "Neighbour Face Dist";
-static word interp_n   = "Cell Interpolation Coeff";
-static word owners_n   = "Face Owners";
-static word neighs_n   = "Face Neighbours";
-// Additional lists for cell loop gradient computation
-#ifdef __CELLLOOPGRADIENT__
-static word ownerList_n  = "Owner list";
-static word ownerStart_n = "Owner start in list";
-static word neighList_n  = "Neighbour list";
-static word neighStart_n = "Neighbour start in list";
-#endif
-
 /*---------------------------------------------------------------------------*\
                            Class deviceMesh Declaration
 \*---------------------------------------------------------------------------*/

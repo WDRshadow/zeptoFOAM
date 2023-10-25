@@ -41,11 +41,10 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_((T*) volumeField.data()),
-    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), (T*) volumeField.data()),
+    cellValues_(mesh.nCells(), (T*) volumeField.data()),
     boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
     nComp_(sizeof(T)/sizeof(scalar)),
-    cellValuesSize_(mesh.nCells()),
-    cellValuesName_(fieldName & "_" & cellValues_n)
+    cellValuesSize_(mesh.nCells())
 {};
 
 // Default constructor (providing pointer to data)
@@ -58,11 +57,10 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(volumeField),
-    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), volumeField),
+    cellValues_(mesh.nCells(), volumeField),
     boundaryField_(fieldName, mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
-    cellValuesSize_(mesh.nCells()),
-    cellValuesName_(fieldName & "_" & cellValues_n)
+    cellValuesSize_(mesh.nCells())
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -74,11 +72,10 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
-    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells()),
+    cellValues_(mesh.nCells()),
     boundaryField_(fieldName, mesh.boundaryMesh()),
     nComp_(sizeof(T)/sizeof(scalar)),
-    cellValuesSize_(mesh.nCells()),
-    cellValuesName_(fieldName & "_" & cellValues_n)
+    cellValuesSize_(mesh.nCells())
 {};
 
 // constructor (initialized with a constant value)
@@ -91,11 +88,10 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
-    cellValues_(fieldName & "_" & cellValues_n, mesh.nCells(), value),
+    cellValues_(mesh.nCells(), value),
     boundaryField_(fieldName, mesh.boundaryMesh(), value),
     nComp_(sizeof(T)/sizeof(scalar)),
-    cellValuesSize_(mesh.nCells()),
-    cellValuesName_(fieldName & "_" & cellValues_n)
+    cellValuesSize_(mesh.nCells())
 {};
 
 // Destructor of the class (clear memory)
@@ -113,7 +109,7 @@ void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements,
 {
     if (this->srcCellData_ != nullptr)
         cellValues_.copyIn(nElements, offset);
-    else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
+    else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };
 
@@ -131,7 +127,7 @@ void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyOut(uint64 nElements
 {
     if (this->srcCellData_ != nullptr)
         cellValues_.copyOut(nElements, offset);
-    else Info << "ERROR: no source data pointer for \"" << this->cellValuesName_ << "\" volume field." << nl;
+    else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };
 

@@ -75,16 +75,10 @@ void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-//- Default constructor
-template<class T>
-Foam::cpuList<T>::cpuList():
-    Foam::deviceList<T>::deviceList()
-{}
-
 //- Construct with given size initializing from array
 template<class T>
-Foam::cpuList<T>::cpuList(const word& listName, const label size, T* srcData):
-    Foam::deviceList<T>::deviceList(listName, size, srcData)
+Foam::cpuList<T>::cpuList(const label size, T* srcData):
+    Foam::deviceList<T>::deviceList(size, srcData)
 {
     if (this->size_ < 0)
     {
@@ -97,8 +91,8 @@ Foam::cpuList<T>::cpuList(const word& listName, const label size, T* srcData):
 
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cpuList<T>::cpuList(const word& listName, const label size, T value):
-    Foam::deviceList<T>::deviceList(listName, size)
+Foam::cpuList<T>::cpuList(const label size, T value):
+    Foam::deviceList<T>::deviceList(size)
 {
     if (size < 0)
     {

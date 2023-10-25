@@ -115,13 +115,13 @@ public:
         // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline cudaField(const word& fieldName, const label len, const Foam::zero);
+        inline cudaField(const label size, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cudaField(const word& fieldName, const label len, Type value);
+        inline cudaField(const label size, Type value);
 
         //- Construct given size and initial values from array
-        inline cudaField(const word& fieldName, const label len = 0, Type* srcData = nullptr);
+        inline cudaField(const label size, Type* srcData = nullptr);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);

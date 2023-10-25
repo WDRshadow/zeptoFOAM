@@ -44,7 +44,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 :
     psi_(psi),
     dimensions_(ds),
-    source_(psi.cellValuesName() & "_" & "source", psi.cellValuesSize(), Zero)
+    source_(psi.cellValuesSize(), Zero)
 {
     Info << "deviceFvMatrix::constructor I" << nl;
 }

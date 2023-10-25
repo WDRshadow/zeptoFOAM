@@ -112,13 +112,13 @@ public:
         // inline Field(const label size, const Type& val);
 
         //- Construct given size and initial values of zero
-        inline cpuField(const word& fieldName, const label size, const Foam::zero);
+        inline cpuField(const label size, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cpuField(const word& fieldName, const label size, Type value);
+        inline cpuField(const label size, Type value);
 
         //- Construct given size and initial values from array
-        inline cpuField(const word& fieldName, const label size = 0, Type* srcData = nullptr);
+        inline cpuField(const label size, Type* srcData = nullptr);
 
         //- Construct with length=1, copying the value as the only content
         // inline Field(const Foam::one, const Type& val);
