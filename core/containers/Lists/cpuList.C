@@ -92,8 +92,7 @@ Foam::cpuList<T>::cpuList(const word& listName, const label size, T* srcData):
             << "bad size " << size
             << abort(FatalError);
     }
-
-    this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
 }
 
 //- Construct with given size initializing all elements to constant value
@@ -107,14 +106,14 @@ Foam::cpuList<T>::cpuList(const word& listName, const label size, T value):
             << "bad size " << size
             << abort(FatalError);
     }
-
-    this->v_ = cpuMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
-    cpuMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
 template<class T>
 Foam::cpuList<T>::~cpuList()
 {
+    cpuMemoryPool::getInstance()->template free<T>(this->v_);
     this->clear();
 }
 

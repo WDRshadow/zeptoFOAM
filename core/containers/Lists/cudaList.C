@@ -95,8 +95,7 @@ Foam::cudaList<T>::cudaList(const word& listName, const label size, T* srcData):
             << "bad size " << size
             << abort(FatalError);
     }
-
-    this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
 }
 
 //- Construct with given size initializing all elements to constant value
@@ -110,15 +109,15 @@ Foam::cudaList<T>::cudaList(const word& listName, const label size, T value):
             << "bad size " << size
             << abort(FatalError);
     }
-
-    this->v_ = cudaMemoryPool::getInstance()->template push<T>(this->listName_, this->size_, this->srcData_);
-    cudaMemoryPool::getInstance()->template memSet<T>(this->listName_, value);
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
 //- Destructor
 template<class T>
 Foam::cudaList<T>::~cudaList()
 {
+    cudaMemoryPool::getInstance()->template free<T>(this->v_);
     this->clear();
 }
 
