@@ -69,6 +69,7 @@ Foam::cudaMemoryPool::cudaMemoryPool(uint64 estimatedNumBytes):
         this->size_ = estimatedNumBytes;
     }
     this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
+    this->unallocatedSize_ = this->size_;
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
@@ -91,6 +92,8 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
                 this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
             if (ptr != nullptr)
                 cudaMemcpy( (void*) head, (const void*) ptr, (size_t) size, cudaMemcpyHostToDevice );
+            this->allocatedSize_   += size;
+            this->unallocatedSize_ -= size;
             return (T*) head;
         }
     }
@@ -106,6 +109,8 @@ void Foam::cudaMemoryPool::free(T* ptr)
     if (block == this->usedBlockList_.end())
         return;
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
+    this->allocatedSize_   -= block->second;
+    this->unallocatedSize_ += block->second;
     this->usedBlockList_.erase((char*) ptr);
     block = this->unusedBlockList_.find((char*) ptr);
     // Check if previous empty block is contiguous

@@ -63,8 +63,8 @@ protected:
 
     char* v_;
     uint64 size_;
-    // uint64 allocatedSize_;
-    // uint64 unallocatedSize_;
+    uint64 allocatedSize_;
+    uint64 unallocatedSize_;
 
     typedef std::map<char*, uint64> blockList;
     typedef std::pair<char*, uint64> blockPair;
@@ -77,9 +77,9 @@ public:
     // Constructor
     MemoryPool(uint64 estimatedSize = 134217728):
         v_(nullptr),
-        size_(0)  //,
-        // allocatedSize_(0),
-        // unallocatedSize_(0)
+        size_(0),
+        allocatedSize_(0),
+        unallocatedSize_(0)
     {};
 
     // new function
@@ -115,10 +115,13 @@ public:
     // Returns allocated size
     uint64 allocatedSize()
     {
-        uint64 unallocatedSize = 0;
-        for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
-            unallocatedSize += ii->second;
-        return size_ - unallocatedSize;
+        return allocatedSize_;
+    };
+
+    // Returns allocated size
+    uint64 unallocatedSize()
+    {
+        return unallocatedSize_;
     };
 
     // Returns occupancy rate (percent)
