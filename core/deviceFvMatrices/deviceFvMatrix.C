@@ -42,6 +42,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const dimensionSet&                         ds
 )
 :
+    Foam::devicelduMatrix<deviceField>::devicelduMatrix(psi.mesh()),
     psi_(psi),
     dimensions_(ds),
     source_(psi.cellValuesSize(), Zero)
@@ -55,6 +56,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const deviceFvMatrix<deviceField, Type>& mat
 )
 :
+    Foam::devicelduMatrix<deviceField>::devicelduMatrix(mat.psi_.mesh()),
     psi_(mat.psi_),
     dimensions_(mat.dimensions_),
     source_(mat.source_)
@@ -68,6 +70,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const tmp<deviceFvMatrix<deviceField, Type>>& tmat
 )
 :
+    Foam::devicelduMatrix<deviceField>::devicelduMatrix(tmat().psi_.mesh()),
     psi_(tmat().psi_),
     dimensions_(tmat().dimensions_),
     source_(tmat.constCast().source_) //, tmat.movable()

@@ -53,6 +53,7 @@ SourceFiles
 #include "lduPrimitiveMeshAssembly.H"
 #include "lduMesh.H"
 #include "deviceVolumeField.H"
+#include "devicelduMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -66,8 +67,8 @@ namespace Foam
 template<template<class> class deviceField, class Type>
 class deviceFvMatrix
 :
-    public refCount
-    /* public lduMatrix */
+    public refCount,
+    public devicelduMatrix<deviceField>
 {
 public:
 

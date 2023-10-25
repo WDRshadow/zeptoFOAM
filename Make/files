@@ -20,6 +20,7 @@ core/deviceLaplacianSchemes/deviceLaplacianScheme.C
 core/deviceLaplacianSchemes/deviceLaplacianSchemes.C
 core/field/surfaceField/deviceSurfaceField.C
 core/field/volumeField/deviceVolumeField.C
+core/matrices/devicelduMatrix.C
 core/memoryPool/cpuMemoryPool.C
 core/memoryPool/cudaMemoryPool.C
 core/mesh/deviceMesh.C

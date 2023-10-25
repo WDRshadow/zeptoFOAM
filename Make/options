@@ -17,6 +17,7 @@ EXE_INC = \
     -Icore/field \
     -Icore/field/surfaceField \
     -Icore/field/volumeField \
+    -Icore/matrices \
     -Icore/memoryPool \
     -Icore/mesh \
     -Icuda \
