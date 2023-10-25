@@ -174,7 +174,7 @@ void Foam::cpuMemoryPool::pop(word name)
         this->memMap_.erase(name);
     else
     {
-        this->free<char>((char*) mapElement->second.ptr);
+        this->free((char*) mapElement->second.ptr);
         this->memMap_.erase(name);
     }
     return;

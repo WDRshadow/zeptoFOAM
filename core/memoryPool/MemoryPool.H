@@ -88,7 +88,7 @@ public:
     T* allocate(uint64 size, T* ptr = nullptr);
 
     // free function
-    template<typename T>
+    template<typename T = char>
     void free(T* ptr);
 
     // Push function
