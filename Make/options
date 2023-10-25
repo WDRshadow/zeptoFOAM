@@ -11,6 +11,9 @@ EXE_INC = \
     -Icore/containers/Fields \
     -Icore/containers/Lists \
     -Icore/dataTypes \
+    -Icore/devicefvm \
+    -Icore/deviceFvMatrices \
+    -Icore/deviceLaplacianSchemes \
     -Icore/field \
     -Icore/field/surfaceField \
     -Icore/field/volumeField \
@@ -21,6 +24,7 @@ EXE_INC = \
     -Icuda/tools \
     -Icore \
     -Idebug
+
 
 EXE_LIBS = \
     -lfiniteVolume \

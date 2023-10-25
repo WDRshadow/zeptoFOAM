@@ -12,17 +12,17 @@ core/containers/Fields/cudaField.C
 core/containers/Lists/cpuList.C
 core/containers/Lists/cudaList.C
 core/containers/Lists/deviceList.C
+core/devicefvm/devicefvmLaplacian.C
+core/deviceFvMatrices/deviceFvMatrix.C
+core/deviceLaplacianSchemes/deviceGaussLaplacianScheme.C
+core/deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
+core/deviceLaplacianSchemes/deviceLaplacianScheme.C
+core/deviceLaplacianSchemes/deviceLaplacianSchemes.C
 core/field/surfaceField/deviceSurfaceField.C
 core/field/volumeField/deviceVolumeField.C
 core/memoryPool/cpuMemoryPool.C
 core/memoryPool/cudaMemoryPool.C
 core/mesh/deviceMesh.C
-core/deviceFvMatrix.C
-core/devicefvmLaplacian.C
-core/deviceGaussLaplacianScheme.C
-core/deviceGaussLaplacianSchemes.C
-core/deviceLaplacianScheme.C
-core/deviceLaplacianSchemes.C
 gpuSimpleFoam.C
 
 EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam
