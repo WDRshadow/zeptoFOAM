@@ -73,40 +73,9 @@ public:
     template<typename T = char>
     void free(T* ptr);
 
-    // Push function
-    template<typename T>
-    T* push(word name, uint64 size, T* ptr = nullptr);
-
-    // Create alias at position originPtr in the memory pool
-    template<typename T>
-    T* createAlias(word name, uint64 size, T* originPtr, T* ptr = nullptr);
-
-    // Create alias  at position ptr(originName)+offset
-    template<typename T>
-    T* createAlias(word name, uint64 size, word originName, uint64 offset = 0, T* ptr = nullptr);
-
-    // Pop function
-    void pop(word name);
-
     // Returns size of array (in bytes if type not specified)
     template<typename T = char>
-    uint64 arraySize(word name);
-
-    // Returns pointer to array
-    template<typename T>
-    T* ptr(word name);
-
-    // Copies data in pool
-    template<typename T>
-    void copyIn(word name, T* ptr, uint64 nElements = 0, uint64 offset = 0);
-
-    // Copies data from pool
-    template<typename T>
-    void copyOut(word name, T* ptr, uint64 nElements = 0, uint64 offset = 0);
-
-    // Set the memory to a value for each byte of specified memory
-    template<typename T>
-    void memSet(word name, T& value, uint64 nElements = 0, uint64 offset = 0);
+    uint64 arraySize(T* poolPtr);
 
     // Copies data in pool
     template<typename T>
