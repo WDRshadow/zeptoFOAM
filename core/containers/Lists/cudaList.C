@@ -39,7 +39,7 @@ License
 template<class T>
 void Foam::cudaList<T>::copyIn(uint64 nElements, uint64 offset)
 {
-    cudaMemoryPool::getInstance()->template copyIn<T>(this->listName_, this->srcData_, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyIn<T>(this->v_, this->srcData_, nElements, offset);
     return;
 }
 
@@ -47,7 +47,7 @@ void Foam::cudaList<T>::copyIn(uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 {
-    cudaMemoryPool::getInstance()->template copyIn<T>(this->listName_, srcData, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
     return;
 }
 
@@ -55,7 +55,7 @@ void Foam::cudaList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset)
 {
-    cudaMemoryPool::getInstance()->template copyOut<T>(this->listName_, this->srcData_, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, this->srcData_, nElements, offset);
     return;
 }
 
@@ -63,7 +63,7 @@ void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
 {
-    cudaMemoryPool::getInstance()->template copyOut<T>(this->listName_, tgtData, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
     return;
 }
 
@@ -71,7 +71,7 @@ void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 {
-    cudaMemoryPool::getInstance()->template memSet<T>(this->listName_, value, nElements, offset);
+    cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
     return;
 }
 

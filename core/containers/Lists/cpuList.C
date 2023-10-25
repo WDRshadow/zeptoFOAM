@@ -36,7 +36,7 @@ License
 template<class T>
 void Foam::cpuList<T>::copyIn(uint64 nElements, uint64 offset)
 {
-    cpuMemoryPool::getInstance()->template copyIn<T>(this->listName_, this->srcData_, nElements, offset);
+    cpuMemoryPool::getInstance()->template copyIn<T>(this->v_, this->srcData_, nElements, offset);
     return;
 }
 
@@ -44,7 +44,7 @@ void Foam::cpuList<T>::copyIn(uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cpuList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 {
-    cpuMemoryPool::getInstance()->template copyIn<T>(this->listName_, srcData, nElements, offset);
+    cpuMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
     return;
 }
 
@@ -52,7 +52,7 @@ void Foam::cpuList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cpuList<T>::copyOut(uint64 nElements, uint64 offset)
 {
-    cpuMemoryPool::getInstance()->template copyOut<T>(this->listName_, this->srcData_, nElements, offset);
+    cpuMemoryPool::getInstance()->template copyOut<T>(this->v_, this->srcData_, nElements, offset);
     return;
 }
 
@@ -60,7 +60,7 @@ void Foam::cpuList<T>::copyOut(uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cpuList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
 {
-    cpuMemoryPool::getInstance()->template copyOut<T>(this->listName_, tgtData, nElements, offset);
+    cpuMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
     return;
 }
 
@@ -68,7 +68,7 @@ void Foam::cpuList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
 template<class T>
 void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 {
-    cpuMemoryPool::getInstance()->template memSet<T>(this->listName_, value, nElements, offset);
+    cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
     return;
 }
 
