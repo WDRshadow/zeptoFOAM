@@ -54,6 +54,7 @@ done
 # Unit tests list
 unitTestsDir=("memoryPool")
 
+
 # Clean installation (if requested)
 if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     for utDir in ${unitTestsDir[@]}; do :
@@ -62,6 +63,9 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
         cd ../../
     done
     cd cuda
+    wclean
+    cd ../
+    cd cpu
     wclean
     cd ../
     wclean
@@ -78,6 +82,10 @@ if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
 fi
 if [[ ${have_cuda} == "true" ]]; then :
     cd cuda
+    wmake
+    cd ../
+else :
+    cd cpu
     wmake
     cd ../
 fi

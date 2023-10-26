@@ -20,6 +20,9 @@ EXE_INC = \
     -Icore/matrices \
     -Icore/memoryPool \
     -Icore/mesh \
+    -Icpu \
+    -Icpu/memoryPool \
+    -Icpu/tools \
     -Icuda \
     -Icuda/memoryPool \
     -Icuda/tools \
@@ -40,5 +43,7 @@ EXE_LIBS = \
 ifneq (,$(findstring true,$(have_cuda)))
     EXE_LIBS += -lofCudaKernels
     c++FLAGS += -Dhave_cuda
+else
+    EXE_LIBS += -lofCpuKernels
 endif
 

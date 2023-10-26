@@ -1,0 +1,4 @@
+memoryPool/cpuMemoryPool.C
+tools/TaylorGreen.C
+
+LIB = $(FOAM_LIBBIN)/libofCpuKernels
