@@ -195,6 +195,36 @@ void Foam::cpuMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 
     return;
 }
 
+// Copy from one block of the memory pool to another
+template<typename T>
+void Foam::cpuMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0)
+{
+    blockList::iterator tgtElement = this->usedBlockList_.find((char*) tgtPtr);
+    if (tgtElement == this->usedBlockList_.end())
+    {
+        printf("ERROR: no allocated block found at target address %llu!\n", (uint64) tgtPtr);
+        return;
+    }
+    blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
+    if (srcElement == this->usedBlockList_.end())
+    {
+        printf("ERROR: no allocated block found at source address %llu!\n", (uint64) srcPtr);
+        return;
+    }
+    srcPtr += offset;
+    nElements *= sizeof(T);
+    uint64 srcSizeInBytes = srcElement->second - offset * sizeof(T);
+    if (nElements != 0 && nElements <= srcSizeInBytes) srcSizeInBytes = nElements;
+    uint64 tgtSizeInBytes = tgtElement->second;
+    if (tgtSizeInBytes < srcSizeInBytes)
+    {
+        printf("ERROR: not enough space in target block!\n");
+        return;
+    }
+    memcpy((void*) tgtPtr, (const void*) srcPtr, (size_t) srcSizeInBytes);
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecpuMemoryPoolFunctions(T)                                                                                \
@@ -202,6 +232,7 @@ template uint64 Foam::cpuMemoryPool::arraySize<T>  (T* poolPtr);                
 template void   Foam::cpuMemoryPool::copyIn<T>     (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
 template void   Foam::cpuMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
 template void   Foam::cpuMemoryPool::memSet<T>     (T* poolPtr, T& value, uint64 nElements, uint64 offset);          \
+template void   Foam::cpuMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);          \
 template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
 template void   Foam::cpuMemoryPool::free<T>       (T* ptr);
 

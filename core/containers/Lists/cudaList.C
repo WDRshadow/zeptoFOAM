@@ -119,7 +119,7 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
             << abort(FatalError);
     }
     this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    // cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value); // Add copy function to memory pool!
+    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
 //- Destructor

@@ -89,6 +89,10 @@ public:
     template<typename T>
     void memSet(T* poolPtr, T& value, uint64 nElements = 0, uint64 offset = 0);
 
+    // Copy from one block of the memory pool to another
+    template<typename T>
+    void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0);
+
     /* Static access method (first call). */
     static cpuMemoryPool* getInstance(uint64 estimatedNumBytes);
 

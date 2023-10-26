@@ -167,7 +167,7 @@ void Foam::cudaMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 o
         blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        int err = cudaMemcpy( (void*) poolPtr, (const void*) poolPtr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
+        int err = cudaMemcpy( (void*) poolPtr, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice );
         if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
     return;
@@ -205,6 +205,37 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
     return;
 }
 
+// Copy from one block of the memory pool to another
+template<typename T>
+void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0)
+{
+    blockList::iterator tgtElement = this->usedBlockList_.find((char*) tgtPtr);
+    if (tgtElement == this->usedBlockList_.end())
+    {
+        printf("ERROR: no allocated block found at target address %llu!\n", (uint64) tgtPtr);
+        return;
+    }
+    blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
+    if (srcElement == this->usedBlockList_.end())
+    {
+        printf("ERROR: no allocated block found at source address %llu!\n", (uint64) srcPtr);
+        return;
+    }
+    srcPtr += offset;
+    nElements *= sizeof(T);
+    uint64 srcSizeInBytes = srcElement->second - offset * sizeof(T);
+    if (nElements != 0 && nElements <= srcSizeInBytes) srcSizeInBytes = nElements;
+    uint64 tgtSizeInBytes = tgtElement->second;
+    if (tgtSizeInBytes < srcSizeInBytes)
+    {
+        printf("ERROR: not enough space in target block!\n");
+        return;
+    }
+    int err = cudaMemcpy((void*) tgtPtr, (const void*) srcPtr, (size_t) srcSizeInBytes, cudaMemcpyDeviceToDevice);
+    if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecudaMemoryPoolFunctions(T)                                                                                \
@@ -212,6 +243,7 @@ template uint64 Foam::cudaMemoryPool::arraySize<T>  (T* poolPtr);               
 template void   Foam::cudaMemoryPool::copyIn<T>     (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
 template void   Foam::cudaMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
 template void   Foam::cudaMemoryPool::memSet<T>     (T* poolPtr, T& value, uint64 nElements, uint64 offset);          \
+template void   Foam::cudaMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);          \
 template T*     Foam::cudaMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
 template void   Foam::cudaMemoryPool::free<T>       (T* ptr);
 

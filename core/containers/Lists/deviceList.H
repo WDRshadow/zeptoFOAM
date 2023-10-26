@@ -92,10 +92,10 @@ public:
         }
 
         // Return const pointer to list data
-        // inline const T* cdata() const
-        // {
-        //    return (const T*) v_;
-        // }
+        inline const T* cdata() const
+        {
+           return (const T*) v_;
+        }
 
         // Return pointer to list data
         inline T* data()

@@ -116,7 +116,7 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    // cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value); // Add copy function to memory pool!
+    cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
 template<class T>
