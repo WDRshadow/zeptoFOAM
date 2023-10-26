@@ -75,6 +75,9 @@ public:
     //- Construct with given size initializing all elements to constant value
         cpuList(const label size, T value);
 
+    //- Copy constructor
+        cpuList(const cpuList<T>& list);
+
     //- Destructor
         ~cpuList();
 

@@ -109,6 +109,12 @@ public:
             return srcData_;
         }
 
+        // Return const pointer to source data
+        inline const T* srcData() const
+        {
+            return srcData_;
+        }
+
      // STL type definitions
 
         //- Random access iterator for traversing a UList

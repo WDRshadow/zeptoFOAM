@@ -107,6 +107,21 @@ Foam::cudaList<T>::cudaList(const label size, T value):
     cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
+//- Copy constructor
+template<class T>
+Foam::cudaList<T>::cudaList(const cudaList<T>& list):
+    Foam::deviceList<T>::deviceList(list.size(), (T*) list.srcData())
+{
+    if (this->size_ < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << this->size_
+            << abort(FatalError);
+    }
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    // cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value); // Add copy function to memory pool!
+}
+
 //- Destructor
 template<class T>
 Foam::cudaList<T>::~cudaList()

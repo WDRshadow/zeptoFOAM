@@ -78,6 +78,9 @@ public:
     //- Construct with given size initializing all elements to constant value
         cudaList(const label size, T value);
 
+    //- Copy constructor
+        cudaList(const cudaList<T>& list);
+
     //- Destructor
         ~cudaList();
 
