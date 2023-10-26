@@ -33,14 +33,6 @@ License
 // 64-bit unsigned integer for memory management
 typedef unsigned long long uint64;
 
-// Struct for handling
-typedef struct poolArray
-{
-    uint64 ptr;
-    uint64 size;
-    bool isAlias;
-} poolArray;
-
 #endif
 
 // ************************************************************************* //
