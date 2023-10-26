@@ -92,7 +92,7 @@ class devicelduMatrix
         const deviceMesh<deviceField>& mesh_;
 
         //- Coefficients (not including interfaces)
-        deviceField<Foam::scalar> lowerPtr_, diagPtr_, upperPtr_;
+        deviceField<Foam::scalar> *lowerPtr_, *diagPtr_, *upperPtr_;
 
 
 public:
@@ -179,45 +179,44 @@ public:
 
             // Size with externally provided sizes (for constructing with 'fake'
             // mesh in GAMG)
+                deviceField<Foam::scalar>& lower(const label size);
+                deviceField<Foam::scalar>& diag(const label nCoeffs);
+                deviceField<Foam::scalar>& upper(const label nCoeffs);
 
-                // scalarField& lower(const label size);
-                // scalarField& diag(const label nCoeffs);
-                // scalarField& upper(const label nCoeffs);
 
+            const deviceField<Foam::scalar>& lower() const;
+            const deviceField<Foam::scalar>& diag() const;
+            const deviceField<Foam::scalar>& upper() const;
 
-            // const scalarField& lower() const;
-            // const scalarField& diag() const;
-            // const scalarField& upper() const;
+            bool hasDiag() const noexcept
+            {
+                return (diagPtr_);
+            }
 
-            // bool hasDiag() const noexcept
-            // {
-            //     return (diagPtr_);
-            // }
+            bool hasUpper() const noexcept
+            {
+                return (upperPtr_);
+            }
 
-            // bool hasUpper() const noexcept
-            // {
-            //     return (upperPtr_);
-            // }
+            bool hasLower() const noexcept
+            {
+                return (lowerPtr_);
+            }
 
-            // bool hasLower() const noexcept
-            // {
-            //     return (lowerPtr_);
-            // }
+            bool diagonal() const noexcept
+            {
+                return (diagPtr_ && !lowerPtr_ && !upperPtr_);
+            }
 
-            // bool diagonal() const noexcept
-            // {
-            //     return (diagPtr_ && !lowerPtr_ && !upperPtr_);
-            // }
+            bool symmetric() const noexcept
+            {
+                return (diagPtr_ && (!lowerPtr_ && upperPtr_));
+            }
 
-            // bool symmetric() const noexcept
-            // {
-            //     return (diagPtr_ && (!lowerPtr_ && upperPtr_));
-            // }
-
-            // bool asymmetric() const noexcept
-            // {
-            //     return (diagPtr_ && lowerPtr_ && upperPtr_);
-            // }
+            bool asymmetric() const noexcept
+            {
+                return (diagPtr_ && lowerPtr_ && upperPtr_);
+            }
 
 
         // Operations

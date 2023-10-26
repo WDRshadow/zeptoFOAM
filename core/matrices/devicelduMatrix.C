@@ -65,80 +65,82 @@ template<template<class> class deviceField>
 Foam::devicelduMatrix<deviceField>::devicelduMatrix(const deviceMesh<deviceField>& mesh)
 :
     mesh_(mesh),
-    lowerPtr_(mesh.nInternalFaces()),
-    diagPtr_(mesh.nCells()),
-    upperPtr_(mesh.nInternalFaces())
+    lowerPtr_(nullptr),
+    diagPtr_(nullptr),
+    upperPtr_(nullptr)
 {}
+
 
 template<template<class> class deviceField>
 Foam::devicelduMatrix<deviceField>::devicelduMatrix(const devicelduMatrix<deviceField>& A)
 :
     mesh_(A.mesh_),
-    lowerPtr_(A.mesh_.nInternalFaces()),
-    diagPtr_(A.mesh_.nCells()),
-    upperPtr_(A.mesh_.nInternalFaces())
+    lowerPtr_(nullptr),
+    diagPtr_(nullptr),
+    upperPtr_(nullptr)
 {
-    // if (A.lowerPtr_)
-    // {
-    //     lowerPtr_ = new scalarField(*(A.lowerPtr_));
-    // }
+    if (A.lowerPtr_)
+    {
+        lowerPtr_ = new deviceField<Foam::scalar>(*(A.lowerPtr_));
+    }
 
-    // if (A.diagPtr_)
-    // {
-    //     diagPtr_ = new scalarField(*(A.diagPtr_));
-    // }
+    if (A.diagPtr_)
+    {
+        diagPtr_ = new deviceField<Foam::scalar>(*(A.diagPtr_));
+    }
 
-    // if (A.upperPtr_)
-    // {
-    //     upperPtr_ = new scalarField(*(A.upperPtr_));
-    // }
+    if (A.upperPtr_)
+    {
+        upperPtr_ = new deviceField<Foam::scalar>(*(A.upperPtr_));
+    }
 }
+
 
 template<template<class> class deviceField>
 Foam::devicelduMatrix<deviceField>::devicelduMatrix(devicelduMatrix<deviceField>& A, bool reuse)
 :
     mesh_(A.mesh_),
-    lowerPtr_(A.mesh_.nInternalFaces()),
-    diagPtr_(A.mesh_.nCells()),
-    upperPtr_(A.mesh_.nInternalFaces())
+    lowerPtr_(nullptr),
+    diagPtr_(nullptr),
+    upperPtr_(nullptr)
 {
-    // if (reuse)
-    // {
-    //     if (A.lowerPtr_)
-    //     {
-    //         lowerPtr_ = A.lowerPtr_;
-    //         A.lowerPtr_ = nullptr;
-    //     }
+    if (reuse)
+    {
+        if (A.lowerPtr_)
+        {
+            lowerPtr_ = A.lowerPtr_;
+            A.lowerPtr_ = nullptr;
+        }
 
-    //     if (A.diagPtr_)
-    //     {
-    //         diagPtr_ = A.diagPtr_;
-    //         A.diagPtr_ = nullptr;
-    //     }
+        if (A.diagPtr_)
+        {
+            diagPtr_ = A.diagPtr_;
+            A.diagPtr_ = nullptr;
+        }
 
-    //     if (A.upperPtr_)
-    //     {
-    //         upperPtr_ = A.upperPtr_;
-    //         A.upperPtr_ = nullptr;
-    //     }
-    // }
-    // else
-    // {
-    //     if (A.lowerPtr_)
-    //     {
-    //         lowerPtr_ = new scalarField(*(A.lowerPtr_));
-    //     }
+        if (A.upperPtr_)
+        {
+            upperPtr_ = A.upperPtr_;
+            A.upperPtr_ = nullptr;
+        }
+    }
+    else
+    {
+        if (A.lowerPtr_)
+        {
+            lowerPtr_ = new deviceField<Foam::scalar>(*(A.lowerPtr_));
+        }
 
-    //     if (A.diagPtr_)
-    //     {
-    //         diagPtr_ = new scalarField(*(A.diagPtr_));
-    //     }
+        if (A.diagPtr_)
+        {
+            diagPtr_ = new deviceField<Foam::scalar>(*(A.diagPtr_));
+        }
 
-    //     if (A.upperPtr_)
-    //     {
-    //         upperPtr_ = new scalarField(*(A.upperPtr_));
-    //     }
-    // }
+        if (A.upperPtr_)
+        {
+            upperPtr_ = new deviceField<Foam::scalar>(*(A.upperPtr_));
+        }
+    }
 }
 
 
@@ -167,171 +169,180 @@ Foam::devicelduMatrix<deviceField>::devicelduMatrix(devicelduMatrix<deviceField>
 //     }
 // }
 
+
 template<template<class> class deviceField>
 Foam::devicelduMatrix<deviceField>::~devicelduMatrix()
 {
-    // if (lowerPtr_)
-    // {
-    //     delete lowerPtr_;
-    // }
+    if (lowerPtr_)
+    {
+        delete lowerPtr_;
+    }
 
-    // if (diagPtr_)
-    // {
-    //     delete diagPtr_;
-    // }
+    if (diagPtr_)
+    {
+        delete diagPtr_;
+    }
 
-    // if (upperPtr_)
-    // {
-    //     delete upperPtr_;
-    // }
+    if (upperPtr_)
+    {
+        delete upperPtr_;
+    }
 }
+
 
 template<template<class> class deviceField>
 deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower()
 {
-    // if (!lowerPtr_)
-    // {
-    //     if (upperPtr_)
-    //     {
-    //         lowerPtr_ = new scalarField(*upperPtr_);
-    //     }
-    //     else
-    //     {
-    //         lowerPtr_ = new scalarField(lduAddr().lowerAddr().size(), Zero);
-    //     }
-    // }
+    if (!lowerPtr_)
+    {
+        if (upperPtr_)
+        {
+            lowerPtr_ = new deviceField<Foam::scalar>(*upperPtr_);
+        }
+        else
+        {
+            lowerPtr_ = new deviceField<Foam::scalar>(this->mesh_.nInternalFaces(), Zero);
+        }
+    }
 
-    return lowerPtr_;
+    return *lowerPtr_;
 }
 
 template<template<class> class deviceField>
 deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag()
 {
-    // if (!diagPtr_)
-    // {
-    //     diagPtr_ = new scalarField(lduAddr().size(), Zero);
-    // }
+    if (!diagPtr_)
+    {
+        diagPtr_ = new deviceField<Foam::scalar>(this->mesh_.nCells(), Zero);
+    }
 
-    return diagPtr_;
+    return *diagPtr_;
 }
+
 
 template<template<class> class deviceField>
 deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper()
 {
-    // if (!upperPtr_)
-    // {
-    //     if (lowerPtr_)
-    //     {
-    //         upperPtr_ = new scalarField(*lowerPtr_);
-    //     }
-    //     else
-    //     {
-    //         upperPtr_ = new scalarField(lduAddr().lowerAddr().size(), Zero);
-    //     }
-    // }
+    if (!upperPtr_)
+    {
+        if (lowerPtr_)
+        {
+            upperPtr_ = new deviceField<Foam::scalar>(*lowerPtr_);
+        }
+        else
+        {
+            upperPtr_ = new deviceField<Foam::scalar>(this->mesh_.nInternalFaces(), Zero);
+        }
+    }
 
-    return upperPtr_;
+    return *upperPtr_;
 }
 
 
-// Foam::scalarField& Foam::devicelduMatrix::lower(const label nCoeffs)
-// {
-//     if (!lowerPtr_)
-//     {
-//         if (upperPtr_)
-//         {
-//             lowerPtr_ = new scalarField(*upperPtr_);
-//         }
-//         else
-//         {
-//             lowerPtr_ = new scalarField(nCoeffs, Zero);
-//         }
-//     }
+template<template<class> class deviceField>
+deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower(const label nCoeffs)
+{
+    if (!lowerPtr_)
+    {
+        if (upperPtr_)
+        {
+            lowerPtr_ = new deviceField<Foam::scalar>(*upperPtr_);
+        }
+        else
+        {
+            lowerPtr_ = new deviceField<Foam::scalar>(nCoeffs, Zero);
+        }
+    }
 
-//     return *lowerPtr_;
-// }
-
-
-// Foam::scalarField& Foam::devicelduMatrix::diag(const label size)
-// {
-//     if (!diagPtr_)
-//     {
-//         diagPtr_ = new scalarField(size, Zero);
-//     }
-
-//     return *diagPtr_;
-// }
+    return *lowerPtr_;
+}
 
 
-// Foam::scalarField& Foam::devicelduMatrix::upper(const label nCoeffs)
-// {
-//     if (!upperPtr_)
-//     {
-//         if (lowerPtr_)
-//         {
-//             upperPtr_ = new scalarField(*lowerPtr_);
-//         }
-//         else
-//         {
-//             upperPtr_ = new scalarField(nCoeffs, Zero);
-//         }
-//     }
+template<template<class> class deviceField>
+deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag(const label size)
+{
+    if (!diagPtr_)
+    {
+        diagPtr_ = new deviceField<Foam::scalar>(size, Zero);
+    }
 
-//     return *upperPtr_;
-// }
+    return *diagPtr_;
+}
 
 
-// const Foam::scalarField& Foam::devicelduMatrix::lower() const
-// {
-//     if (!lowerPtr_ && !upperPtr_)
-//     {
-//         FatalErrorInFunction
-//             << "lowerPtr_ or upperPtr_ unallocated"
-//             << abort(FatalError);
-//     }
+template<template<class> class deviceField>
+deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper(const label nCoeffs)
+{
+    if (!upperPtr_)
+    {
+        if (lowerPtr_)
+        {
+            upperPtr_ = new deviceField<Foam::scalar>(*lowerPtr_);
+        }
+        else
+        {
+            upperPtr_ = new deviceField<Foam::scalar>(nCoeffs, Zero);
+        }
+    }
 
-//     if (lowerPtr_)
-//     {
-//         return *lowerPtr_;
-//     }
-//     else
-//     {
-//         return *upperPtr_;
-//     }
-// }
-
-
-// const Foam::scalarField& Foam::devicelduMatrix::diag() const
-// {
-//     if (!diagPtr_)
-//     {
-//         FatalErrorInFunction
-//             << "diagPtr_ unallocated"
-//             << abort(FatalError);
-//     }
-
-//     return *diagPtr_;
-// }
+    return *upperPtr_;
+}
 
 
-// const Foam::scalarField& Foam::devicelduMatrix::upper() const
-// {
-//     if (!lowerPtr_ && !upperPtr_)
-//     {
-//         FatalErrorInFunction
-//             << "lowerPtr_ or upperPtr_ unallocated"
-//             << abort(FatalError);
-//     }
+template<template<class> class deviceField>
+const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower() const
+{
+    if (!lowerPtr_ && !upperPtr_)
+    {
+        FatalErrorInFunction
+            << "lowerPtr_ or upperPtr_ unallocated"
+            << abort(FatalError);
+    }
 
-//     if (upperPtr_)
-//     {
-//         return *upperPtr_;
-//     }
-//     else
-//     {
-//         return *lowerPtr_;
-//     }
-// }
+    if (lowerPtr_)
+    {
+        return *lowerPtr_;
+    }
+    else
+    {
+        return *upperPtr_;
+    }
+}
+
+
+template<template<class> class deviceField>
+const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag() const
+{
+    if (!diagPtr_)
+    {
+        FatalErrorInFunction
+            << "diagPtr_ unallocated"
+            << abort(FatalError);
+    }
+
+    return *diagPtr_;
+}
+
+
+template<template<class> class deviceField>
+const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() const
+{
+    if (!lowerPtr_ && !upperPtr_)
+    {
+        FatalErrorInFunction
+            << "lowerPtr_ or upperPtr_ unallocated"
+            << abort(FatalError);
+    }
+
+    if (upperPtr_)
+    {
+        return *upperPtr_;
+    }
+    else
+    {
+        return *lowerPtr_;
+    }
+}
 
 
 // void Foam::devicelduMatrix::setResidualField
