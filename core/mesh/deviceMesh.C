@@ -30,8 +30,10 @@ License
 #include "deviceMesh.H"
 #ifdef have_cuda
 #include "cudaField.H"
+
 #endif
 #include "cpuField.H"
+
 // #include "fvCFD.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //

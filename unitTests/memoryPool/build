@@ -8,8 +8,8 @@ for file in $(cat sourceFileList); do :
 done
 if [[ ${have_cuda} == "true" ]]; then :
 	for file in $(cat cudaFileList); do :
-		ln -svrf ../../${file} cuda_$(basename ${file})
-		echo "cuda_$(basename ${file})" >> Make/files
+		ln -svrf ../../${file} $(basename ${file})
+		echo "$(basename ${file})" >> Make/files
 	done
 fi
 

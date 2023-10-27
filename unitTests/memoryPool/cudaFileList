@@ -1,1 +1,1 @@
-cuda/memoryPool/cudaMemoryPool.cu
+cuda/memoryPool/cudaKernels_MemoryPool.cu

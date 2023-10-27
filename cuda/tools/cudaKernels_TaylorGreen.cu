@@ -28,27 +28,40 @@ License
 \*---------------------------------------------------------------------------*/
 
 
-#ifndef have_cuda
+#ifdef have_cuda
 // ************************************************************************* //
 
-#include "cpuMemoryPool.H"
+#include "cudaKernels_TaylorGreen.cuh"
 
-// * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
-void cpuKernels::memSet(int n, int dataSize, char *target, const char *source)
+__global__
+void TaylorGreen_kernel(int n, const double *x, double *p, double *U)
 {
-    int ii, jj;
-    for (ii = 0; ii < n; ii++)
+    const double om = 62.8318530717958623199592693708837032318115234375; // (2 * pi / 0.1)
+    double xx, yy;
+    int ii = blockIdx.x * blockDim.x + threadIdx.x;
+    if ( ii < n )
     {
-        for (jj = 0; jj < dataSize; jj++)
-        {
-            target[ii*dataSize+jj] = source[jj];
-        }
+        xx = x[3*ii+0];
+        yy = x[3*ii+1];
+        U[3*ii]   =   cos(om * xx) * sin(om * yy);
+        U[3*ii+1] = - sin(om * xx) * cos(om * yy);
+        U[3*ii+2] =   0.0;
+        p[ii]    = - 0.25 * (cos(2.0 * om * xx) + cos(2.0 * om * yy));
     }
+    return;
+}
+
+// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
+void cudaKernels::TaylorGreen(int n, const double *x, double *p, double *U)
+{
+    int numBlocks       = n / 1024 + 1;
+    int threadsPerBlock = 1024;
+    TaylorGreen_kernel<<<numBlocks, threadsPerBlock>>>(n, x, p, U);
     return;
 }
 
 // ************************************************************************* //
 #endif
-
-// ************************************************************************* //

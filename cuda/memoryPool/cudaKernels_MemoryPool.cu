@@ -31,7 +31,7 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
-#include "cudaMemoryPool.cuh"
+#include "cudaKernels_MemoryPool.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
