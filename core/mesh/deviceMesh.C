@@ -40,31 +40,31 @@ License
 template <template<class> class deviceField>
 Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     mesh_(mesh),
-    bdryMesh_(mesh),
+    boundaryMesh_(mesh),
     nCells_(mesh.nCells()),
     nFaces_(mesh.nFaces()),
     nInternalFaces_(mesh.nInternalFaces()),
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
-    cVolumes_(mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
-    cCentres_(mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
-    fSrfArea_(mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
+    cellVolumes_(mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
+    cellCentres_(mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
+    faceSurfArea_(mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
 #ifdef __TEMPFLUXARRAY__
-    tempFlux_(mesh.nFaces(), nullptr),
+    tempFluxes_(mesh.nFaces(), nullptr),
 #endif
-    fCentres_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
-    fAreaVec_( mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
+    faceCentres_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
+    faceAreaVectors_(mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
     owners_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
     neighs_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
-    ccDist_(mesh.nFaces(), nullptr),
-    ofDist_(mesh.nFaces(), nullptr),
-    nfDist_(mesh.nInternalFaces(), nullptr),
+    cellCentreDist_(mesh.nFaces(), nullptr),
+    ownerFaceDist_(mesh.nFaces(), nullptr),
+    neighFaceDist_(mesh.nInternalFaces(), nullptr),
 #ifdef __CELLLOOPGRADIENT__
     ownerList_(mesh.nInternalFaces(), nullptr),
-    ownerStart_((mesh.nCells()+1), nullptr),
+    ownerStart_((mesh.nCells() + 1), nullptr),
     neighList_(mesh.nInternalFaces(), nullptr),
-    neighStart_((mesh.nCells()+1), nullptr),
+    neighStart_((mesh.nCells() + 1), nullptr),
 #endif
-    interp_(mesh.nFaces(), nullptr)
+    interpCoeffs_(mesh.nFaces(), nullptr)
 {
     // The reason calls to MemPool's template member functions requires the template keyword is given in
     // ISO C++03 14.2/4:
@@ -109,12 +109,12 @@ void Foam::deviceMesh<deviceField>::computeDistances()
     nFaces_,
     owners_,
     neighs_,
-    fCentres_,
-    cCentres_,
-    ccDist_,
-    ofDist_,
-    nfDist_,
-    interp_
+    faceCentres_,
+    cellCentres_,
+    cellCentreDist_,
+    ownerFaceDist_,
+    neighFaceDist_,
+    interpCoeffs_
     );
     kernels_[cpu_KERNELS]->MshComputeCCdistBoundaryCells
     (
@@ -125,9 +125,9 @@ void Foam::deviceMesh<deviceField>::computeDistances()
     nCells_,
     nFaces_,
     owners_,
-    fCentres_,
-    cCentres_,
-    ofDist_
+    faceCentres_,
+    cellCentres_,
+    ownerFaceDist_
     );
     */
     return;
@@ -180,36 +180,36 @@ uint64 Foam::deviceMeshSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 
-    // cCentres_ memory occupancy
+    // cellCentres_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(vector);
 
-    // cVolumes_ memory occupancy
+    // cellVolumes_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(scalar);
 
-    // fCentres_ memory occupancy
+    // faceCentres_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(vector);
 
-    // fAreaVec_ memory occupancy
+    // faceAreaVectors_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(vector);
 
-    // fSrfArea_ memory occupancy
+    // faceSurfArea_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
-    // tempFlux_ memory occupancy
+    // tempFluxes_ memory occupancy
 #ifdef __TEMPFLUXARRAY__
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 #endif
 
-    // ccDist_ memory occupancy
+    // cellCentreDist_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
-    // ofDist_ memory occupancy
+    // ownerFaceDist_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
-    // nfDist_ memory occupancy
+    // neighFaceDist_ memory occupancy
     bytesOccupancy += mesh.nInternalFaces()*sizeof(scalar);
 
-    // interp_ memory occupancy
+    // interpCoeffs_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
     // owners_ memory occupancy
