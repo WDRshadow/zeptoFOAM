@@ -63,10 +63,11 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
         cd ../../
     done
     cd cuda
-    wclean
-    cd ../
-    cd cpu
-    wclean
+        wclean
+        rm -rf lnInclude
+    cd ../cpu
+        wclean
+        rm -rf lnInclude
     cd ../
     wclean
     exit
@@ -82,11 +83,11 @@ if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
 fi
 if [[ ${have_cuda} == "true" ]]; then :
     cd cuda
-    wmake
+        wmake
     cd ../
 else :
     cd cpu
-    wmake
+        wmake
     cd ../
 fi
 wmake
