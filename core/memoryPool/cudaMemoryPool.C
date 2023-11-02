@@ -207,7 +207,7 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
 
 // Copy from one block of the memory pool to another
 template<typename T>
-void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0)
+void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset)
 {
     blockList::iterator tgtElement = this->usedBlockList_.find((char*) tgtPtr);
     if (tgtElement == this->usedBlockList_.end())
