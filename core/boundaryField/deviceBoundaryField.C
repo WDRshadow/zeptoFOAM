@@ -86,10 +86,10 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     {
 	this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
 	(
-            boundaryField[patchId].type(),
+        boundaryField[patchId].type(),
 	    fieldName,
-	    boundaryMesh[patchId],
-            (T*) boundaryField[patchId].data()
+        boundaryMesh[patchId],
+        (T*) boundaryField[patchId].data()
 	);
     }
 }
