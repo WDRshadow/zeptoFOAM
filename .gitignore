@@ -1,5 +1,7 @@
 Make/*
 cuda/Make/*
 cpu/Make/*
+cuda/lnInclude
+cpu/lnInclude
 .vscode
 
