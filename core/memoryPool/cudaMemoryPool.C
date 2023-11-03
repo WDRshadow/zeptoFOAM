@@ -80,6 +80,11 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
+    if (!size)
+    {
+        Info << "WARNING: trying to allocate a block of zero size." << nl;
+        return nullptr;
+    }
     for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
     {
         sizeAvailable = ii->second;
