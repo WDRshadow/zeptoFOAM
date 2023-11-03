@@ -104,7 +104,10 @@ void Foam::cpuMemoryPool::free(T* ptr)
 {
     blockList::iterator block = this->usedBlockList_.find((char*) ptr);
     if (block == this->usedBlockList_.end())
+    {
+        printf("WARNING: trying to deallocate non-existent block at address %llu\n", (uint64) ptr);
         return;
+    }
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
     this->allocatedSize_   -= block->second;
     this->unallocatedSize_ += block->second;
