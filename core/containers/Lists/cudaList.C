@@ -78,6 +78,14 @@ void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
+//- Default constructor
+template<class T>
+Foam::cudaList<T>::cudaList():
+    Foam::deviceList<T>::deviceList()
+{
+    this->v_ = nullptr;
+}
+
 //- Construct with given size initializing from array
 template<class T>
 Foam::cudaList<T>::cudaList(const label size, T* srcData):

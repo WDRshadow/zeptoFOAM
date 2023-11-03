@@ -69,8 +69,11 @@ class cpuList:
 
 public:
 
+    //- Default constructor
+        cpuList();
+
     //- Construct with given size initializing from array
-        cpuList(const label size = 0, T* srcData = nullptr);
+        cpuList(const label size, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
         cpuList(const label size, T value);

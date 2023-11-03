@@ -72,8 +72,11 @@ class cudaList:
 
 public:
 
+    //- Default constructor
+        cudaList();
+
     //- Construct with given size initializing from array
-        cudaList(const label size = 0, T* srcData = nullptr);
+        cudaList(const label size, T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
         cudaList(const label size, T value);

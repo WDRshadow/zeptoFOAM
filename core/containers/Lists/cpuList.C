@@ -75,6 +75,14 @@ void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
+//- Default constructor
+template<class T>
+Foam::cpuList<T>::cpuList():
+    Foam::deviceList<T>::deviceList()
+{
+    this->v_ = nullptr;
+}
+
 //- Construct with given size initializing from array
 template<class T>
 Foam::cpuList<T>::cpuList(const label size, T* srcData):
