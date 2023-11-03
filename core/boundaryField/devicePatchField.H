@@ -106,6 +106,12 @@ public:
               T            value
     );
 
+    // Field boundary patch copy constructor
+    devicePatchField
+    (
+            const tmp<devicePatchField<deviceField, T>> patchField
+    );
+
     // Default destructor for the class
     ~devicePatchField();
 
@@ -115,7 +121,7 @@ public:
     static tmp<devicePatchField<deviceField,T>> New
     (
         const word& patchFieldType,
-	const word& fieldName,
+        const word& fieldName,
         const devicePatch& patch,
               T* srcData
     );

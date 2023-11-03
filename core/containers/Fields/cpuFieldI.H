@@ -55,6 +55,12 @@ inline Foam::cpuField<Type>::cpuField(const label size, Type* srcData)
     cpuList<Type>(size, srcData)
 {}
 
+template<class Type>
+inline Foam::cpuField<Type>::cpuField(const cpuField<Type>& fld)
+:
+    cpuList<Type>(fld)
+{}
+
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 // ************************************************************************* //

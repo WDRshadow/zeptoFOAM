@@ -130,7 +130,7 @@ public:
         // inline Field(const Foam::one, const Foam::zero);
 
         //- Copy construct
-        // inline Field(const Field<Type>& fld);
+        inline cpuField(const cpuField<Type>& fld);
 
         //- Copy construct from UList\<Type\>
         // inline explicit Field(const UList<Type>& list);
