@@ -81,6 +81,7 @@ Foam::cpuList<T>::cpuList():
     Foam::deviceList<T>::deviceList()
 {
     this->v_ = nullptr;
+    memPoolDebug("\tAllocating empty list %llu\n", (uint64) this);
 }
 
 //- Construct with given size initializing from array
@@ -95,7 +96,7 @@ Foam::cpuList<T>::cpuList(const label size, T* srcData):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    printf("\tAllocated field of size %llu at address %llu (of object %llu)\n", this->size_, (uint64) this->v_, (uint64) this);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
 }
 
 //- Construct with given size initializing all elements to constant value
@@ -110,7 +111,7 @@ Foam::cpuList<T>::cpuList(const label size, T value):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    printf("\tAllocated field of size %llu at address %llu (of object %llu)\n", this->size_, (uint64) this->v_, (uint64) this);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
     cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
@@ -126,15 +127,22 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    printf("\tAllocated field of size %llu at address %llu (of object %llu)\n", this->size_, (uint64) this->v_, (uint64) this);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
     cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
 template<class T>
 Foam::cpuList<T>::~cpuList()
 {
-    printf("\tDellocating field of size %llu at address %llu (of object %llu)\n", this->size_, (uint64) this->v_, (uint64) this);
-    cpuMemoryPool::getInstance()->template free<T>(this->v_);
+    if (this->v_)
+    {
+        cpuMemoryPool::getInstance()->template free<T>(this->v_);
+        memPoolDebug("\tDeallocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    }
+    else
+    {
+        memPoolDebug("\tDeallocating empty list %llu\n");
+    }
     this->clear();
 }
 

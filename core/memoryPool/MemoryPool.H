@@ -49,6 +49,13 @@ SourceFiles
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+#ifdef FULLDEBUG
+#define memPoolDebug( ... ) \
+    printf( __VA_ARGS__ );
+#else
+#define memPoolDebug( ... )
+#endif
+
 namespace Foam
 {
 

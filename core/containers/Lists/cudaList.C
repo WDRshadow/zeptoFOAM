@@ -84,6 +84,7 @@ Foam::cudaList<T>::cudaList():
     Foam::deviceList<T>::deviceList()
 {
     this->v_ = nullptr;
+    memPoolDebug("\tAllocating empty list %llu\n", (uint64) this);
 }
 
 //- Construct with given size initializing from array
@@ -98,6 +99,7 @@ Foam::cudaList<T>::cudaList(const label size, T* srcData):
             << abort(FatalError);
     }
     this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
 }
 
 //- Construct with given size initializing all elements to constant value
@@ -112,6 +114,7 @@ Foam::cudaList<T>::cudaList(const label size, T value):
             << abort(FatalError);
     }
     this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
     cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
@@ -127,6 +130,7 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
             << abort(FatalError);
     }
     this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
     cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
@@ -134,7 +138,15 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
 template<class T>
 Foam::cudaList<T>::~cudaList()
 {
-    cudaMemoryPool::getInstance()->template free<T>(this->v_);
+    if (this->v_)
+    {
+        cudaMemoryPool::getInstance()->template free<T>(this->v_);
+        memPoolDebug("\tDeallocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    }
+    else
+    {
+        memPoolDebug("\tDeallocating empty list %llu\n");
+    }
     this->clear();
 }
 

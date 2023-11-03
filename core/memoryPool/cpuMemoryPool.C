@@ -74,6 +74,7 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
     size *= sizeof(T);
     if (!size)
     {
+        memPoolDebug("\t\t");
         Info << "WARNING: trying to allocate a block of zero size." << nl;
         return nullptr;
     }
@@ -89,6 +90,7 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
         {
             char* head = ii->first;
             this->usedBlockList_.insert(blockPair(head, size));
+            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", size, head);
             this->unusedBlockList_.erase(head);
             if (sizeAvailable - size > 0)
                 this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
@@ -110,11 +112,12 @@ void Foam::cpuMemoryPool::free(T* ptr)
     blockList::iterator block = this->usedBlockList_.find((char*) ptr);
     if (block == this->usedBlockList_.end())
     {
-        if (ptr != nullptr)
+        memPoolDebug("\t\t");
             printf("\t\tWARNING: trying to deallocate non-existent block at address %llu\n", (uint64) ptr);
         return;
     }
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
+    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", block->second, ptr);
     this->allocatedSize_   -= block->second;
     this->unallocatedSize_ += block->second;
     this->usedBlockList_.erase((char*) ptr);
