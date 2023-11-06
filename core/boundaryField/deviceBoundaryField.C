@@ -56,7 +56,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 {
     label numPatches = boundaryMesh.size();
     patchFields_.resize(numPatches);
-    Info << "\t\t\tWhoops, all patches are empty!" <<endl;
+
      // Initialization loop for the boundary patches
      for (label patchId = 0; patchId < numPatches; patchId++)
      {
@@ -66,9 +66,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
             fieldName,
             "calculated"
         );
-        printf("\t\t\tMy patch field n. %d is here: %llu (maybe...)\n", patchId, (uint64) patchFields_[patchId].boundaryValues().data());
     }
-    // Info << "\t\t\tWhoops, all patches were deleted??" <<endl;
 }
 
 // Constructor from OpenFOAM field
@@ -82,7 +80,6 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 {
     label numPatches = boundaryMesh.size();
     patchFields_.resize(numPatches);
-    Info << "\t\t\tWhoops, all patches are empty!" <<endl;
 
     // Initialization loop for the boundary patches
     for (label patchId = 0; patchId < numPatches; patchId++)
@@ -94,9 +91,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         boundaryMesh[patchId],
         (T*) boundaryField[patchId].data()
 	);
-        printf("\t\t\tMy patch field n. %d is here: %llu (maybe...)\n", patchId, (uint64) patchFields_[patchId].boundaryValues().data());
     }
-    Info << "\t\t\tWhoops, all patches were deleted??" <<endl;
 }
 
 // Constructor from reference value

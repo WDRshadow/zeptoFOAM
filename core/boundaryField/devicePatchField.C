@@ -45,9 +45,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField():
     type_("unknown"),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_()
-{
-    Info << "\t\t\tGeneric patch constructor 1" << endl;
-}
+{}
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
 template <template<class> class deviceField, typename T>
@@ -63,9 +61,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_(patch.size(), srcData)
-{
-    Info << "\t\t\tGeneric patch constructor 2" << endl;
-}
+{}
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
 template <template<class> class deviceField, typename T>
@@ -81,9 +77,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
     boundaryValues_(patch.size(), value)
-{
-    Info << "\t\t\tGeneric patch constructor 3" << endl;
-}
+{}
 
 // Field boundary patch copy constructor
 template <template<class> class deviceField, typename T>
@@ -96,9 +90,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     type_(patchField().type_),
     nComp_(patchField().nComp_),
     boundaryValues_(patchField().boundaryValues_)
-{
-    Info << "\t\t\tGeneric patch constructor 5" << endl;
-}
+{}
 
 // static constructor method
 template <template<class> class deviceField, typename T>
@@ -140,7 +132,7 @@ Foam::devicePatchField<deviceField, T>::New
             )
         );
 
-    Info << "\t\t\tSpecific patch constructor : zeroGradient" << endl;
+
         return tmpfield;
     }
     else if (patchFieldType == "empty")
@@ -156,7 +148,6 @@ Foam::devicePatchField<deviceField, T>::New
             )
         );
 
-    Info << "\t\t\tSpecific patch constructor : empty" << endl;
         return tmpfield;
     }
     else if (patchFieldType == "noSlip")
@@ -172,7 +163,6 @@ Foam::devicePatchField<deviceField, T>::New
             )
         );
 
-    Info << "\t\t\tSpecific patch constructor : noSlip" << endl;
         return tmpfield;
     }
     else if (patchFieldType == "calculated")
@@ -187,8 +177,7 @@ Foam::devicePatchField<deviceField, T>::New
                  srcData
             )
         );
-
-    Info << "\t\t\tSpecific patch constructor : calculated" << endl;
+;
         return tmpfield;
     }
     else
