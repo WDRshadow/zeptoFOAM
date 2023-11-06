@@ -117,13 +117,22 @@ public:
 
     // Selectors
 
-    //- Return a pointer to a new devicePatchField
+    //- Return a pointer to a new devicePatchField with data source
     static tmp<devicePatchField<deviceField,T>> New
     (
         const word& patchFieldType,
         const word& fieldName,
         const devicePatch& patch,
               T* srcData
+    );
+
+    //- Return a pointer to a new devicePatchField with constant value
+    static tmp<devicePatchField<deviceField,T>> New
+    (
+        const word& patchFieldType,
+        const word& fieldName,
+        const devicePatch& patch,
+              T value
     );
 
     // Get the pointer to the data needed

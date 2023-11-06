@@ -92,7 +92,21 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     boundaryValues_(patchField.boundaryValues_)
 {}
 
-// static constructor method
+// Generic patch field constructor
+#define newtmpPatchField(patchType, source)        \
+    tmp<devicePatchField<deviceField, T>> tmpfield \
+        (                                          \
+            new patchType<deviceField, T>          \
+            (                                      \
+                patch,                             \
+                fieldName,                         \
+                patchFieldType,                    \
+                source                             \
+            )                                      \
+        );                                         \
+    return tmpfield;
+
+// Static constructor method with data source
 template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::devicePatchField<deviceField,T>>
 Foam::devicePatchField<deviceField, T>::New
@@ -100,84 +114,66 @@ Foam::devicePatchField<deviceField, T>::New
     const word& patchFieldType,
     const word& fieldName,
     const devicePatch& patch,
-    T* srcData
+          T* srcData
 )
 {
     if (patchFieldType == "fixedValue")
     {
-        tmp<devicePatchField<deviceField, T>> tmpfield
-        (
-            new deviceFixedValuePatchField<deviceField, T>
-            (
-	         patch,
-                 fieldName,
-                 patchFieldType,
-                 srcData
-            )
-        );
-
-	return tmpfield;
+        newtmpPatchField(deviceFixedValuePatchField, srcData)
     }
     else if (patchFieldType == "zeroGradient")
     {
-        tmp<devicePatchField<deviceField, T>> tmpfield
-        (
-            new deviceZeroGradientPatchField<deviceField, T>
-            (
-                 patch,
-                 fieldName,
-                 patchFieldType,
-                 srcData
-            )
-        );
-
-
-        return tmpfield;
+        newtmpPatchField(deviceZeroGradientPatchField, srcData)
     }
     else if (patchFieldType == "empty")
     {
-        tmp<devicePatchField<deviceField, T>> tmpfield
-        (
-            new deviceEmptyPatchField<deviceField, T>
-            (
-                 patch,
-                 fieldName,
-                 patchFieldType,
-                 srcData
-            )
-        );
-
-        return tmpfield;
+        newtmpPatchField(deviceEmptyPatchField, srcData)
     }
     else if (patchFieldType == "noSlip")
     {
-        tmp<devicePatchField<deviceField, T>> tmpfield
-        (
-            new deviceNoSlipPatchField<deviceField, T>
-            (
-                 patch,
-                 fieldName,
-                 patchFieldType,
-                 srcData
-            )
-        );
-
-        return tmpfield;
+        newtmpPatchField(deviceNoSlipPatchField, srcData)
     }
     else if (patchFieldType == "calculated")
     {
-        tmp<devicePatchField<deviceField, T>> tmpfield
-        (
-            new deviceCalculatedPatchField<deviceField, T>
-            (
-                 patch,
-                 fieldName,
-                 patchFieldType,
-                 srcData
-            )
-        );
-;
-        return tmpfield;
+        newtmpPatchField(deviceCalculatedPatchField, srcData)
+    }
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+	    " boundary condition is not implemented" << abort(FatalError);
+    }
+}
+
+// Static constructor method with fixed value
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::devicePatchField<deviceField,T>>
+Foam::devicePatchField<deviceField, T>::New
+(
+    const word& patchFieldType,
+    const word& fieldName,
+    const devicePatch& patch,
+          T value
+)
+{
+    if (patchFieldType == "fixedValue")
+    {
+        newtmpPatchField(deviceFixedValuePatchField, value)
+    }
+    else if (patchFieldType == "zeroGradient")
+    {
+        newtmpPatchField(deviceZeroGradientPatchField, value)
+    }
+    else if (patchFieldType == "empty")
+    {
+        newtmpPatchField(deviceEmptyPatchField, value)
+    }
+    else if (patchFieldType == "noSlip")
+    {
+        newtmpPatchField(deviceNoSlipPatchField, value)
+    }
+    else if (patchFieldType == "calculated")
+    {
+        newtmpPatchField(deviceCalculatedPatchField, value)
     }
     else
     {

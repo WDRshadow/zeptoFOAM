@@ -85,13 +85,13 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for (label patchId = 0; patchId < numPatches; patchId++)
     {
-	this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
-	(
-        boundaryField[patchId].type(),
-	    fieldName,
-        boundaryMesh[patchId],
-        (T*) boundaryField[patchId].data()
-	);
+        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        (
+            boundaryField[patchId].type(),
+            fieldName,
+            boundaryMesh[patchId],
+            (T*) boundaryField[patchId].data()
+        );
     }
 }
 
@@ -99,7 +99,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const word&                 fieldName,
+    const word&               fieldName,
     const deviceBoundaryMesh& boundaryMesh,
           T                   value
 )
@@ -115,7 +115,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
             "calculated",
             fieldName,
             boundaryMesh[patchId],
-            nullptr // value
+            value
         );
     }
 }
