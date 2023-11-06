@@ -140,7 +140,7 @@ Foam::devicePatchField<deviceField, T>::New
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
-	    " boundary condition is not implemented" << abort(FatalError);
+        " boundary condition is not implemented" << abort(FatalError);
     }
 }
 
@@ -178,7 +178,7 @@ Foam::devicePatchField<deviceField, T>::New
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
-	    " boundary condition is not implemented" << abort(FatalError);
+        " boundary condition is not implemented" << abort(FatalError);
     }
 }
 

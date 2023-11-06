@@ -65,7 +65,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         new deviceFvMatrix<deviceField, Type>
         (
             vf,
-	        dimensionSet(0, 0, -2, 0, 0)
+            dimensionSet(0, 0, -2, 0, 0)
             /*deltaCoeffs.dimensions()*gammaMagSf.dimensions()*vf.dimensions()*/
         )
     );

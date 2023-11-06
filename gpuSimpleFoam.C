@@ -167,8 +167,8 @@ int main(int argc, char *argv[])
         (
           //   fvm::ddt(T) -
             devicefvm::laplacian<scalar, scalar, deviceField>(GPU_nu, GPU_p)
-	  // ==
-	  //   fvOptions(T)
+      // ==
+      //   fvOptions(T)
         );
 
         runTime.write();
