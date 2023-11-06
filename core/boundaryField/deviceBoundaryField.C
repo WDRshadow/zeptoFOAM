@@ -60,11 +60,12 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
      // Initialization loop for the boundary patches
      for (label patchId = 0; patchId < numPatches; patchId++)
      {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>
+        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
         (
-            boundaryMesh[patchId],
+            "calculated",
             fieldName,
-            "calculated"
+            boundaryMesh[patchId],
+            nullptr
         );
     }
 }
@@ -109,12 +110,12 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for (label patchId = 0; patchId < numPatches; patchId++)
     {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>
+        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
         (
-            boundaryMesh[patchId],
-            fieldName,
             "calculated",
-            value
+            fieldName,
+            boundaryMesh[patchId],
+            nullptr // value
         );
     }
 }
@@ -134,9 +135,9 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
 {
     for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
     {
-        if (this->patchFields_[patchId].boundaryValues().srcData() != nullptr)
+        if (this->patchFields_[patchId].constCast().boundaryValues().srcData() != nullptr)
         {
-            this->patchFields_[patchId].copyIn();
+            this->patchFields_[patchId].constCast().copyIn();
         }
     }
     return;
@@ -148,9 +149,9 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
 {
     for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
     {
-        if (this->patchFields_[patchId].boundaryValues().srcData() != nullptr)
+        if (this->patchFields_[patchId].constCast().boundaryValues().srcData() != nullptr)
         {
-            this->patchFields_[patchId].copyOut();
+            this->patchFields_[patchId].constCast().copyOut();
         }
     }
     return;

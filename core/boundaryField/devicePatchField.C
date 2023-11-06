@@ -83,13 +83,13 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField
 (
-        const tmp<devicePatchField<deviceField, T>> patchField
+    const devicePatchField<deviceField, T>& patchField
 ):
-    patch_(patchField().patch_),
-    fieldName_(patchField().fieldName_),
-    type_(patchField().type_),
-    nComp_(patchField().nComp_),
-    boundaryValues_(patchField().boundaryValues_)
+    patch_(patchField.patch_),
+    fieldName_(patchField.fieldName_),
+    type_(patchField.type_),
+    nComp_(patchField.nComp_),
+    boundaryValues_(patchField.boundaryValues_)
 {}
 
 // static constructor method
@@ -116,7 +116,6 @@ Foam::devicePatchField<deviceField, T>::New
             )
         );
 
-    Info << "\t\t\tSpecific patch constructor : fixedValue" << endl;
 	return tmpfield;
     }
     else if (patchFieldType == "zeroGradient")

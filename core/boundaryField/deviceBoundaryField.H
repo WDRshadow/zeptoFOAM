@@ -60,7 +60,7 @@ class deviceBoundaryField
 private:
 
     // List of boundary patches
-    List<devicePatchField<deviceField, T>> patchFields_;
+    List<tmp<devicePatchField<deviceField, T>>> patchFields_;
 
 public:
 
@@ -100,9 +100,9 @@ public:
     };
 
     // Get the nested patch definition
-    devicePatchField<deviceField, T>& operator[]( label patch_id )
+    const devicePatchField<deviceField, T>& operator[]( label patch_id )
     {
-        return patchFields_[patch_id];
+        return patchFields_[patch_id]();
     };
 
     // For each patch, copies boundary patch data from source pointer

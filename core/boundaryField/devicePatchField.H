@@ -109,7 +109,7 @@ public:
     // Field boundary patch copy constructor
     devicePatchField
     (
-            const tmp<devicePatchField<deviceField, T>> patchField
+            const devicePatchField<deviceField, T>& patchField
     );
 
     // Default destructor for the class
