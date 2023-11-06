@@ -61,6 +61,12 @@ inline Foam::cpuField<Type>::cpuField(const cpuField<Type>& fld)
     cpuList<Type>(fld)
 {}
 
+template<class Type>
+inline Foam::cpuField<Type>::cpuField(cpuField<Type>& fld, bool reuse)
+:
+    cpuList<Type>(fld, reuse)
+{}
+
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 // ************************************************************************* //

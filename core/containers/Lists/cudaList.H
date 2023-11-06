@@ -84,6 +84,9 @@ public:
     //- Copy constructor
         cudaList(const cudaList<T>& list);
 
+    //- Copy constructor, reuse
+        cudaList(cudaList<T>& list, bool reuse);
+
     //- Destructor
         ~cudaList();
 

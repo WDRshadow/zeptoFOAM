@@ -132,6 +132,9 @@ public:
         //- Copy construct
         inline cpuField(const cpuField<Type>& fld);
 
+        //- Copy construct, reuse
+        inline cpuField(cpuField<Type>& fld, bool reuse);
+
         //- Copy construct from UList\<Type\>
         // inline explicit Field(const UList<Type>& list);
 

@@ -81,6 +81,9 @@ public:
     //- Copy constructor
         cpuList(const cpuList<T>& list);
 
+    //- Copy constructor, reuse
+        cpuList(cpuList<T>& list, bool reuse);
+
     //- Destructor
         ~cpuList();
 

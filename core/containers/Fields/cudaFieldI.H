@@ -55,6 +55,18 @@ inline Foam::cudaField<Type>::cudaField(const label size, Type* srcData)
     cudaList<Type>(size, srcData)
 {}
 
+template<class Type>
+inline Foam::cudaField<Type>::cudaField(const cudaField<Type>& fld)
+:
+    cudaList<Type>(fld)
+{}
+
+template<class Type>
+inline Foam::cudaField<Type>::cudaField(cudaField<Type>& fld, bool reuse)
+:
+    cudaList<Type>(fld, reuse)
+{}
+
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 // ************************************************************************* //

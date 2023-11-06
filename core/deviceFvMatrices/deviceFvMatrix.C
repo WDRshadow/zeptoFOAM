@@ -73,7 +73,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     Foam::devicelduMatrix<deviceField>::devicelduMatrix(tmat().psi_.mesh()),
     psi_(tmat().psi_),
     dimensions_(tmat().dimensions_),
-    source_(tmat.constCast().source_) //, tmat.movable()
+    source_(tmat.constCast().source_, tmat.movable())
 {
     Info << "deviceFvMatrix::constructor III" << nl;
 }

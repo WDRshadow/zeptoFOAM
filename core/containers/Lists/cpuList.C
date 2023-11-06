@@ -131,6 +131,31 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
     cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
+//- Copy constructor, reuse
+template<class T>
+Foam::cpuList<T>::cpuList(cpuList<T>& list, bool reuse):
+    Foam::deviceList<T>::deviceList(list.size(), (T*) list.srcData())
+{
+    if (reuse)
+    {
+        // Steal content
+        this->v_ = list.v_;
+        list.v_ = nullptr;
+        list.size_ = 0;
+        return;
+    }
+
+    if (this->size_ < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << this->size_
+            << abort(FatalError);
+    }
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
+}
+
 template<class T>
 Foam::cpuList<T>::~cpuList()
 {

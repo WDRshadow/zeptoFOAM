@@ -133,7 +133,10 @@ public:
         // inline Field(const Foam::one, const Foam::zero);
 
         //- Copy construct
-        // inline Field(const Field<Type>& fld);
+        inline cudaField(const cudaField<Type>& fld);
+
+        //- Copy construct, reuse
+        inline cudaField(cudaField<Type>& fld, bool reuse);
 
         //- Copy construct from UList\<Type\>
         // inline explicit Field(const UList<Type>& list);

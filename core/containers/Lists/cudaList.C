@@ -134,6 +134,31 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
     cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
+//- Copy constructor
+template<class T>
+Foam::cudaList<T>::cudaList(cudaList<T>& list, bool reuse):
+    Foam::deviceList<T>::deviceList(list.size(), (T*) list.srcData())
+{
+    if (reuse)
+    {
+        // Steal content
+        this->v_ = list.v_;
+        list.v_ = nullptr;
+        list.size_ = 0;
+        return;
+    }
+
+    if (this->size_ < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << this->size_
+            << abort(FatalError);
+    }
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
+}
+
 //- Destructor
 template<class T>
 Foam::cudaList<T>::~cudaList()
