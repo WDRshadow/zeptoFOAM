@@ -48,9 +48,8 @@ void memSet_kernel(int n, int dataSize, char *target, const char *source)
 
 void cudaKernels::memSet(int n, int dataSize, char *target, const char *source)
 {
-    int numBlocks       = n*dataSize / 1024 + 1;
-    int threadsPerBlock = 1024;
-    memSet_kernel<<<numBlocks, threadsPerBlock>>>(n, dataSize, target, source);
+    int numBlocks       = n*dataSize / NUM_THREADS_PER_BLOCK + 1;
+    memSet_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, dataSize, target, source);
     return;
 }
 

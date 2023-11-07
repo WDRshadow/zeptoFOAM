@@ -53,7 +53,7 @@ void Foam::cudaList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
 
 // Copies data from pool into previously set srcData_
 template<class T>
-void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset)
+void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset) const
 {
     cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, this->srcData_, nElements, offset);
     return;
@@ -61,7 +61,7 @@ void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset)
 
 // Copies data from pool into tgtData
 template<class T>
-void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset)
+void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) const
 {
     cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
     return;

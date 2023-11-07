@@ -1,4 +1,5 @@
 memoryPool/cpuKernels_MemoryPool.C
 tools/cpuKernels_TaylorGreen.C
+mesh/cpuKernels_deviceMesh.C
 
 LIB = $(FOAM_LIBBIN)/libofCpuKernels

@@ -31,8 +31,7 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
-#include <cuda.h>
-#include <cuda_runtime_api.h>
+#include "global.cuh"
 
 namespace cudaKernels
 {

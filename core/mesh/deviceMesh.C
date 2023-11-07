@@ -28,9 +28,12 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceMesh.H"
+#include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
-
+#include "cudaKernels_deviceMesh.cuh"
+#else
+#include "cpuKernels_deviceMesh.H"
 #endif
 #include "cpuField.H"
 
@@ -100,24 +103,19 @@ Foam::deviceMesh<deviceField>::~deviceMesh()
 template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::computeDistances()
 {
-    /*
-    kernels_[cpu_KERNELS]->MshComputeCCdistInternalCells
+    kernels::meshComputeDistances_internalCells
     (
-    0,
-    nInternalFaces_-1,
-    3,
-    nBoundaryFaces_,
-    nCells_,
-    nFaces_,
-    owners_,
-    neighs_,
-    faceCentres_,
-    cellCentres_,
-    cellCentreDist_,
-    ownerFaceDist_,
-    neighFaceDist_,
-    interpCoeffs_
+        nInternalFaces_,
+        owners_.cdata(),
+        neighs_.cdata(),
+        (const double*) faceCentres_.cdata(),
+        (const double*) cellCentres_.cdata(),
+        cellCentreDist_.data(),
+        ownerFaceDist_.data(),
+        neighFaceDist_.data(),
+        interpCoeffs_.data()
     );
+    /*
     kernels_[cpu_KERNELS]->MshComputeCCdistBoundaryCells
     (
     nInternalFaces_,

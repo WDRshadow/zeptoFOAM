@@ -22,9 +22,11 @@ EXE_INC = \
     -Icore/mesh \
     -Icpu \
     -Icpu/memoryPool \
+    -Icpu/mesh \
     -Icpu/tools \
     -Icuda \
     -Icuda/memoryPool \
+    -Icuda/mesh \
     -Icuda/tools \
     -Icore \
     -Idebug

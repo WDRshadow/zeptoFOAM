@@ -1,4 +1,5 @@
 memoryPool/cudaKernels_MemoryPool.cu
 tools/cudaKernels_TaylorGreen.cu
+mesh/cudaKernels_deviceMesh.cu
 
 LIB = $(FOAM_LIBBIN)/libofCudaKernels

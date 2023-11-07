@@ -57,9 +57,8 @@ void TaylorGreen_kernel(int n, const double *x, double *p, double *U)
 
 void cudaKernels::TaylorGreen(int n, const double *x, double *p, double *U)
 {
-    int numBlocks       = n / 1024 + 1;
-    int threadsPerBlock = 1024;
-    TaylorGreen_kernel<<<numBlocks, threadsPerBlock>>>(n, x, p, U);
+    int numBlocks       = n / NUM_THREADS_PER_BLOCK + 1;
+    TaylorGreen_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, x, p, U);
     return;
 }
 
