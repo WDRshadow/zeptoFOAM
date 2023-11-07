@@ -35,6 +35,7 @@ License
 #include <cuda.h>
 #include <cuda_runtime_api.h>
 #include "cudaKernels_MemoryPool.cuh"
+#include "global.cuh"
 
 /* Null, because instance will be initialized on demand. */
 Foam::cudaMemoryPool* Foam::cudaMemoryPool::instance = 0;
@@ -243,8 +244,8 @@ void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint6
         printf("ERROR: not enough space in target block!\n");
         return;
     }
-    int err = cudaMemcpy((void*) tgtPtr, (const void*) srcPtr, (size_t) srcSizeInBytes, cudaMemcpyDeviceToDevice);
-    if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    CHECK_CUDA_ERROR(cudaMemcpy((void*) tgtPtr, (const void*) srcPtr, (size_t) srcSizeInBytes, cudaMemcpyDeviceToDevice));
+    // if (err != 0) FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     return;
 }
 

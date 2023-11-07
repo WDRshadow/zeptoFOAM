@@ -36,17 +36,12 @@ License
 
 #define NUM_THREADS_PER_BLOCK 128
 
-#define CHECK_LAST_CUDA_ERROR() checkLastCudaError( __FILE__, __LINE__)
-void checkLastCudaError( const char* const file, const int line)
-{
-    cudaError_t err(cudaGetLastError());
-    if (err != cudaSuccess)
-    {
-        std::cerr << "CUDA Runtime Error at: " << file << ":" << line
-                  << std::endl;
-        std::cerr << cudaGetErrorString(err) << std::endl;
-        return;
-    }
-}
+void checkLastCudaError(const char* const file, const int line);
+#define CHECK_LAST_CUDA_ERROR() checkLastCudaError(__FILE__, __LINE__)
+
+template <typename T>
+void check(T err, const char* const func, const char* const file,
+           const int line);
+#define CHECK_CUDA_ERROR(val) check((val), #val, __FILE__, __LINE__)
 
 #endif

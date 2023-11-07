@@ -40,7 +40,8 @@ EXE_LIBS = \
     -lturbulenceModels \
     -lincompressibleTurbulenceModels \
     -lincompressibleTransportModels \
-    -latmosphericModels
+    -latmosphericModels \
+    -L$(FOAM_USER_LIBBIN)
 
 ifneq (,$(findstring true,$(have_cuda)))
     EXE_LIBS += -lofCudaKernels
