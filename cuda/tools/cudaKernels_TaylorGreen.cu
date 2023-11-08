@@ -59,6 +59,7 @@ void cudaKernels::TaylorGreen(int n, const double *x, double *p, double *U)
 {
     int numBlocks       = n / NUM_THREADS_PER_BLOCK + 1;
     TaylorGreen_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, x, p, U);
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 

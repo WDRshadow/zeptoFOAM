@@ -50,6 +50,7 @@ void cudaKernels::memSet(int n, int dataSize, char *target, const char *source)
 {
     int numBlocks       = n*dataSize / NUM_THREADS_PER_BLOCK + 1;
     memSet_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, dataSize, target, source);
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 
