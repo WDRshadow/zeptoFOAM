@@ -132,12 +132,12 @@ public:
             mesh_(mesh),
             tinterpGammaScheme_(nullptr)
             // tsnGradScheme_(nullptr)
-	{
+    {
             tinterpGammaScheme_ = tmp<deviceSurfaceInterpolationScheme<GType>>
             (
                 deviceSurfaceInterpolationScheme<GType>::New(mesh, is)
             );
-	}
+    }
 
         //- Return a pointer to a new laplacianScheme created on freestore
         static tmp<deviceLaplacianScheme<deviceField, Type, GType>> New
