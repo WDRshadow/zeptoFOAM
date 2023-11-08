@@ -51,3 +51,5 @@ void checkLastCudaError(const char* const file, const int line)
         std::cerr << cudaGetErrorString(err) << std::endl;
     }
 }
+
+template void check<cudaError_t>(cudaError_t err, const char* const func, const char* const file, const int line);
