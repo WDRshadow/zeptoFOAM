@@ -134,8 +134,8 @@ protected:
     //-Pointer to data source
     T* srcData_;
 
-	//- Non-const vector of values of type T
-	T* __restrict__ v_;
+    //- Non-const vector of values of type T
+    T* __restrict__ v_;
 
 };
 

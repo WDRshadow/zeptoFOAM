@@ -202,14 +202,14 @@ public:
     void copyIn(uint64 nElements = 0, uint64 offset = 0)
     {
         boundaryValues_.copyIn(nElements, offset);
-	return;
+        return;
     }
 
     // Copies boundary patch data into source pointer
     void copyOut(uint64 nElements = 0, uint64 offset = 0)
     {
         boundaryValues_.copyOut(nElements, offset);
-	return;
+        return;
     }
 };
 
