@@ -286,12 +286,12 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 defineNamedTemplateTypeNameAndDebug(SS<Type>, 0);                                    \
                                                                                      \
 deviceSurfaceInterpolationScheme<Type>::addMeshConstructorToTable<SS<Type>>          \
-    add##SS##Type##MeshConstructorToTable_;                                          
+    add##SS##Type##MeshConstructorToTable_;
 
 #define makeDeviceSurfaceInterpolationScheme(SS)                                     \
                                                                                      \
-makeDeviceSurfaceInterpolationTypeScheme(SS, scalar)                                 
-// makeDeviceSurfaceInterpolationTypeScheme(SS, vector)                                 
+makeDeviceSurfaceInterpolationTypeScheme(SS, scalar)
+// makeDeviceSurfaceInterpolationTypeScheme(SS, vector)
 // makedeviceSurfaceInterpolationTypeScheme(SS, sphericalTensor)                     \
 // makedeviceSurfaceInterpolationTypeScheme(SS, symmTensor)                          \
 // makedeviceSurfaceInterpolationTypeScheme(SS, tensor)

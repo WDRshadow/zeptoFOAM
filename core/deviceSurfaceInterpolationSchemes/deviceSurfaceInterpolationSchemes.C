@@ -42,7 +42,7 @@ defineTemplateRunTimeSelectionTable                                             
 (                                                                                    \
     deviceSurfaceInterpolationScheme<Type>,                                          \
     Mesh                                                                             \
-);                                                                                   
+);
 
 
 makeBaseDeviceSurfaceInterpolationScheme(scalar)
