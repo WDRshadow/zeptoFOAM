@@ -14,6 +14,7 @@ EXE_INC = \
     -Icore/devicefvm \
     -Icore/deviceFvMatrices \
     -Icore/deviceLaplacianSchemes \
+    -Icore/deviceSurfaceInterpolationSchemes \
     -Icore/field \
     -Icore/field/surfaceField \
     -Icore/field/volumeField \

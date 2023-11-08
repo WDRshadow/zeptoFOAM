@@ -18,6 +18,9 @@ core/deviceLaplacianSchemes/deviceGaussLaplacianScheme.C
 core/deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 core/deviceLaplacianSchemes/deviceLaplacianScheme.C
 core/deviceLaplacianSchemes/deviceLaplacianSchemes.C
+core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationScheme.C
+core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationSchemes.C
+core/deviceSurfaceInterpolationSchemes/deviceLinear.C
 core/field/surfaceField/deviceSurfaceField.C
 core/field/volumeField/deviceVolumeField.C
 core/matrices/devicelduMatrix.C

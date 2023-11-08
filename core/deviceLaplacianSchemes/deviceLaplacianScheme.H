@@ -43,7 +43,7 @@ SourceFiles
 #include "tmp.H"
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
-#include "linear.H"
+#include "deviceLinear.H"
 #include "correctedSnGrad.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
@@ -84,7 +84,7 @@ protected:
     // Protected data
 
         const fvMesh& mesh_;
-        tmp<surfaceInterpolationScheme<GType>> tinterpGammaScheme_;
+        tmp<deviceSurfaceInterpolationScheme<GType>> tinterpGammaScheme_;
         // tmp<snGradScheme<Type>> tsnGradScheme_;
 
 
@@ -122,7 +122,7 @@ public:
         deviceLaplacianScheme(const fvMesh& mesh)
         :
             mesh_(mesh),
-            tinterpGammaScheme_(new linear<GType>(mesh))
+            tinterpGammaScheme_(new deviceLinear<GType>(mesh))
             // tsnGradScheme_(new correctedSnGrad<Type>(mesh))
         {}
 
@@ -133,9 +133,9 @@ public:
             tinterpGammaScheme_(nullptr)
             // tsnGradScheme_(nullptr)
 	{
-            tinterpGammaScheme_ = tmp<surfaceInterpolationScheme<GType>>
+            tinterpGammaScheme_ = tmp<deviceSurfaceInterpolationScheme<GType>>
             (
-                surfaceInterpolationScheme<GType>::New(mesh, is)
+                deviceSurfaceInterpolationScheme<GType>::New(mesh, is)
             );
 	}
 
