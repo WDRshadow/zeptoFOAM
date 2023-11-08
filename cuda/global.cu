@@ -30,7 +30,7 @@ License
 #include <global.cuh>
 
 template <typename T>
-void check(T err, const char* const func, const char* const file,
+int checkCudaError(T err, const char* const func, const char* const file,
            const int line)
 {
     if (err != cudaSuccess)
@@ -39,9 +39,10 @@ void check(T err, const char* const func, const char* const file,
                   << std::endl;
         std::cerr << cudaGetErrorString(err) << " " << func << std::endl;
     }
+    return (int) err;
 }
 
-void checkLastCudaError(const char* const file, const int line)
+int checkLastCudaError(const char* const file, const int line)
 {
     cudaError_t err(cudaGetLastError());
     if (err != cudaSuccess)
@@ -50,6 +51,8 @@ void checkLastCudaError(const char* const file, const int line)
                   << std::endl;
         std::cerr << cudaGetErrorString(err) << std::endl;
     }
+    return (int) err;
 }
 
-template void check<cudaError_t>(cudaError_t err, const char* const func, const char* const file, const int line);
+template int checkCudaError<cudaError_t>(cudaError_t err, const char* const func, 
+                                          const char* const file, const int line);

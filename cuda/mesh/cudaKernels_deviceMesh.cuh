@@ -41,14 +41,14 @@ namespace cudaKernels
 void meshComputeDistances_internalCells
 (
     const int            nInternalFaces,
-    const int    * const owner,
-    const int    * const neigh,
+    const int    * const owners,
+    const int    * const neighs,
     const double * const faceCenters,
     const double * const cellCenters,
-          double * const ccDist,
-          double * const ofDist,
-          double * const nfDist,
-          double * const cfInterp
+          double * const cellCentreDist,
+          double * const ownerFaceDist,
+          double * const neighFaceDist,
+          double * const interpCoeffs
 );
 
 }

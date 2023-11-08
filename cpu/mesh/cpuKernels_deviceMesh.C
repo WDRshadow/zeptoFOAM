@@ -36,41 +36,41 @@ License
 void cpuKernels::meshComputeDistances_internalCells
 (
     const int            nInternalFaces,
-    const int    * const owner,
-    const int    * const neigh,
+    const int    * const owners,
+    const int    * const neighs,
     const double * const faceCenters,
     const double * const cellCenters,
-          double * const ccDist,
-          double * const ofDist,
-          double * const nfDist,
-          double * const cfInterp
+          double * const cellCentreDist,
+          double * const ownerFaceDist,
+          double * const neighFaceDist,
+          double * const interpCoeffs
 )
 {
     // Computation
-    for (int iFace=0; iFace<nInternalFaces; ++iFace)
+    for (int iFace = 0; iFace < nInternalFaces; iFace++)
     {
         // Extract indices
-        int iOwn = owner[iFace];
-        int iNeigh = neigh[iFace];
+        int iOwner = owners[iFace];
+        int iNeigh = neighs[iFace];
 
         // Compute distance component by component
-        double xofDist = faceCenters[3*iFace + 0] - cellCenters[3*iOwn + 0];
-        double xnfDist = faceCenters[3*iFace + 0] - cellCenters[3*iNeigh + 0];
-        double xccDist = cellCenters[3*iOwn + 0] - cellCenters[3*iNeigh + 0];
+        double xofDist = faceCenters[3*iFace  + 0] - cellCenters[3*iOwner + 0];
+        double xnfDist = faceCenters[3*iFace  + 0] - cellCenters[3*iNeigh + 0];
+        double xccDist = cellCenters[3*iOwner + 0] - cellCenters[3*iNeigh + 0];
 
-        double yofDist = faceCenters[3*iFace + 1] - cellCenters[3*iOwn + 1];
-        double ynfDist = faceCenters[3*iFace + 1] - cellCenters[3*iNeigh + 1];
-        double yccDist = cellCenters[3*iOwn + 1] - cellCenters[3*iNeigh + 1];
+        double yofDist = faceCenters[3*iFace  + 1] - cellCenters[3*iOwner + 1];
+        double ynfDist = faceCenters[3*iFace  + 1] - cellCenters[3*iNeigh + 1];
+        double yccDist = cellCenters[3*iOwner + 1] - cellCenters[3*iNeigh + 1];
 
-        double zofDist = faceCenters[3*iFace + 2] - cellCenters[3*iOwn + 2];
-        double znfDist = faceCenters[3*iFace + 2] - cellCenters[3*iNeigh + 2];
-        double zccDist = cellCenters[3*iOwn + 2] - cellCenters[3*iNeigh + 2];
+        double zofDist = faceCenters[3*iFace  + 2] - cellCenters[3*iOwner + 2];
+        double znfDist = faceCenters[3*iFace  + 2] - cellCenters[3*iNeigh + 2];
+        double zccDist = cellCenters[3*iOwner + 2] - cellCenters[3*iNeigh + 2];
 
         // Store the distances
-        ofDist[iFace] = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
-        nfDist[iFace] = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
-        ccDist[iFace] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
-        cfInterp[iFace] = nfDist[iFace] / (nfDist[iFace] + ofDist[iFace]);
+        ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
+        neighFaceDist[iFace]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
+        cellCentreDist[iFace] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
+        interpCoeffs[iFace]   = neighFaceDist[iFace] / (neighFaceDist[iFace] + ownerFaceDist[iFace]);
     }
 
     return;
