@@ -54,5 +54,5 @@ int checkLastCudaError(const char* const file, const int line)
     return (int) err;
 }
 
-template int checkCudaError<cudaError_t>(cudaError_t err, const char* const func, 
+template int checkCudaError<cudaError_t>(cudaError_t err, const char* const func,
                                           const char* const file, const int line);
