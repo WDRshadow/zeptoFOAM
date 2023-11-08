@@ -3,7 +3,7 @@
 #------------------------------------------------------------------------------
 SUFFIXES   += .C .cc .cpp .cxx .cu
 
-CC         := nvc++$(COMPILER_VERSION) -std=c++14
+CC         := nvc++$(COMPILER_VERSION) -std=c++14 -gpu=cc70 -cuda
 
 c++ARCH    :=
 c++DBUG    :=
