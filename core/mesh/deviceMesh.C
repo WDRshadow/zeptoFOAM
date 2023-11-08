@@ -60,7 +60,7 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     faceAreaVectors_(mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
     owners_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
     neighs_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
-    cellCentreDist_(mesh.nFaces(), nullptr),
+    cellCentreDist_(mesh.nInternalFaces(), nullptr),
     ownerFaceDist_(mesh.nFaces(), nullptr),
     neighFaceDist_(mesh.nInternalFaces(), nullptr),
 #ifdef __CELLLOOPGRADIENT__
