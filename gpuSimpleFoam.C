@@ -143,12 +143,12 @@ int main(int argc, char *argv[])
     Info << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> GPUMesh( mesh );
 
-    scalar* tmpBuffer = new scalar[GPUMesh.nInternalFaces()];
+    scalar* tmpBuffer = new scalar[GPUMesh.nFaces()];
     GPUMesh.cellCentreDist().copyOut(tmpBuffer, GPUMesh.nInternalFaces());
     for (int ii = 0; ii < GPUMesh.nInternalFaces(); ii++)
         printf("cellCentreDist[%d] = %23.16e\n", ii, tmpBuffer[ii]);
-    GPUMesh.ownerFaceDist().copyOut(tmpBuffer, GPUMesh.nInternalFaces());
-    for (int ii = 0; ii < GPUMesh.nInternalFaces(); ii++)
+    GPUMesh.ownerFaceDist().copyOut(tmpBuffer, GPUMesh.nFaces());
+    for (int ii = 0; ii < GPUMesh.nFaces(); ii++)
         printf("ownerFaceDist[%d] = %23.16e\n", ii, tmpBuffer[ii]);
     GPUMesh.neighFaceDist().copyOut(tmpBuffer, GPUMesh.nInternalFaces());
     for (int ii = 0; ii < GPUMesh.nInternalFaces(); ii++)

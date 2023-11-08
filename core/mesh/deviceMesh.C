@@ -115,21 +115,18 @@ void Foam::deviceMesh<deviceField>::computeDistances()
         neighFaceDist_.data(),
         interpCoeffs_.data()
     );
-    /*
-    kernels_[cpu_KERNELS]->MshComputeCCdistBoundaryCells
-    (
-    nInternalFaces_,
-    nFaces_-1,
-    3,
-    nInternalFaces_,
-    nCells_,
-    nFaces_,
-    owners_,
-    faceCentres_,
-    cellCentres_,
-    ownerFaceDist_
-    );
-    */
+    for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
+    {
+        kernels::meshComputeDistances_boundaryCells
+        (
+            boundaryMesh_[patchId].begin(),
+            boundaryMesh_[patchId].end(),
+            owners_.cdata(),
+            (const double*) faceCentres_.cdata(),
+            (const double*) cellCentres_.cdata(),
+            ownerFaceDist_.data()
+        );
+    }
     return;
 };
 

@@ -78,6 +78,34 @@ void cpuKernels::meshComputeDistances_internalCells
     return;
 }
 
+void cpuKernels::meshComputeDistances_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owners,
+    const double * const faceCentres,
+    const double * const cellCentres,
+          double * const ownerFaceDist
+)
+{
+    // Computation
+    for (int iFace = beginFace; iFace <= endFace; iFace++)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+
+        // Compute distance component by component
+        double xofDist = faceCentres[3*iFace  + 0] - cellCentres[3*iOwner + 0];
+        double yofDist = faceCentres[3*iFace  + 1] - cellCentres[3*iOwner + 1];
+        double zofDist = faceCentres[3*iFace  + 2] - cellCentres[3*iOwner + 2];
+
+        // Store the distances
+        ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
+    }
+
+    return;
+}
+
 // ************************************************************************* //
 #endif
 

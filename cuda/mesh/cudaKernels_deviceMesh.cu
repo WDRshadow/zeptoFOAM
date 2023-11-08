@@ -80,13 +80,43 @@ void meshComputeDistances_internalCells_kernel
     return;
 }
 
+__global__
+void meshComputeDistances_boundaryCells_kernel
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owners,
+    const double * const faceCentres,
+    const double * const cellCentres,
+          double * const ownerFaceDist
+)
+{
+    // Computation
+    int iFace = beginFace + blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace <= endFace)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+
+        // Compute distance component by component
+        double xofDist = faceCentres[3*iFace  + 0] - cellCentres[3*iOwner + 0];
+        double yofDist = faceCentres[3*iFace  + 1] - cellCentres[3*iOwner + 1];
+        double zofDist = faceCentres[3*iFace  + 2] - cellCentres[3*iOwner + 2];
+
+        // Store the distances
+        ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
+    }
+
+    return;
+}
+
 void cudaKernels::meshComputeDistances_internalCells
 (
     const int            nInternalFaces,
     const int    * const owners,
     const int    * const neighs,
-    const double * const faceCenters,
-    const double * const cellCenters,
+    const double * const faceCentres,
+    const double * const cellCentres,
           double * const cellCentreDist,
           double * const ownerFaceDist,
           double * const neighFaceDist,
@@ -99,12 +129,35 @@ void cudaKernels::meshComputeDistances_internalCells
         nInternalFaces,
         owners,
         neighs,
-        faceCenters,
-        cellCenters,
+        faceCentres,
+        cellCentres,
         cellCentreDist,
         ownerFaceDist,
         neighFaceDist,
         interpCoeffs
+    );
+    CHECK_LAST_CUDA_ERROR();
+}
+
+void cudaKernels::meshComputeDistances_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owners,
+    const double * const faceCentres,
+    const double * const cellCentres,
+          double * const ownerFaceDist
+)
+{
+    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    meshComputeDistances_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        owners,
+        faceCentres,
+        cellCentres,
+        ownerFaceDist
     );
     CHECK_LAST_CUDA_ERROR();
 }
