@@ -213,7 +213,8 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
         blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         int size = mapElement->second / sizeof(T) - offset;
         if (nElements != 0 && nElements <= size) size = nElements;
-        cudaKernels::memSet(size, (int) sizeof(T), (char*) poolPtr, (const char*) &value);
+        CHECK_CUDA_ERROR(cudaMemcpy((void*) poolPtr, (const void*) &value, (size_t) sizeof(T), cudaMemcpyHostToDevice));
+        cudaKernels::memSet((size - 1), (int) sizeof(T), (char*) (poolPtr + 1), (const char*) poolPtr);
     }
     return;
 }
