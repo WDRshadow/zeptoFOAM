@@ -106,6 +106,41 @@ void cpuKernels::meshComputeDistances_boundaryCells
     return;
 }
 
+void cpuKernels::meshComputeFaceAreas_internalCells
+(
+    const int            nInternalFaces,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+)
+{
+    // Computation
+    for (int iFace = 0; iFace < nInternalFaces; iFace++)
+    {
+        faceSurfArea[iFace] = sqrt(faceAreaVectors[3 * iFace]     * faceAreaVectors[3 * iFace]     +
+                                   faceAreaVectors[3 * iFace + 1] * faceAreaVectors[3 * iFace + 1] +
+                                   faceAreaVectors[3 * iFace + 2] * faceAreaVectors[3 * iFace + 2]);
+    }
+    return;
+}
+
+void cpuKernels::meshComputeFaceAreas_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+)
+{
+    // Computation
+    for (int iFace = beginFace; iFace <= endFace; iFace++)
+    {
+        faceSurfArea[iFace] = sqrt(faceAreaVectors[3 * iFace]     * faceAreaVectors[3 * iFace]     +
+                                   faceAreaVectors[3 * iFace + 1] * faceAreaVectors[3 * iFace + 1] +
+                                   faceAreaVectors[3 * iFace + 2] * faceAreaVectors[3 * iFace + 2]);;
+    }
+    return;
+}
+
 // ************************************************************************* //
 #endif
 

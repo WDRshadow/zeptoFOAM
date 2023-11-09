@@ -27,11 +27,13 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_cuda
+// ************************************************************************* //
+
 #include "cudaKernels_deviceMesh.cuh"
 #include "stdio.h"
 
-#ifdef have_cuda
-// ************************************************************************* //
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
 void meshComputeDistances_internalCells_kernel
@@ -110,6 +112,48 @@ void meshComputeDistances_boundaryCells_kernel
     return;
 }
 
+__global__
+void meshComputeFaceAreas_internalCells_kernel
+(
+    const int            nInternalFaces,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+)
+{
+    // Computation
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        faceSurfArea[iFace] = sqrt(faceAreaVectors[3 * iFace]     * faceAreaVectors[3 * iFace]     +
+                                   faceAreaVectors[3 * iFace + 1] * faceAreaVectors[3 * iFace + 1] +
+                                   faceAreaVectors[3 * iFace + 2] * faceAreaVectors[3 * iFace + 2]);
+    }
+
+    return;
+}
+
+__global__
+void meshComputeFaceAreas_boundaryCells_kernel
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+)
+{
+    int iFace = beginFace + blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace <= endFace)
+    {
+        faceSurfArea[iFace] = sqrt(faceAreaVectors[3 * iFace]     * faceAreaVectors[3 * iFace]     +
+                                   faceAreaVectors[3 * iFace + 1] * faceAreaVectors[3 * iFace + 1] +
+                                   faceAreaVectors[3 * iFace + 2] * faceAreaVectors[3 * iFace + 2]);;
+    }
+
+    return;
+}
+
+// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
 void cudaKernels::meshComputeDistances_internalCells
 (
     const int            nInternalFaces,
@@ -137,6 +181,7 @@ void cudaKernels::meshComputeDistances_internalCells
         interpCoeffs
     );
     CHECK_LAST_CUDA_ERROR();
+    return;
 }
 
 void cudaKernels::meshComputeDistances_boundaryCells
@@ -160,6 +205,45 @@ void cudaKernels::meshComputeDistances_boundaryCells
         ownerFaceDist
     );
     CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+void cudaKernels::meshComputeFaceAreas_internalCells
+(
+    const int            nInternalFaces,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+)
+{
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    meshComputeFaceAreas_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        faceAreaVectors,
+        faceSurfArea
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+void cudaKernels::meshComputeFaceAreas_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+)
+{
+    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    meshComputeFaceAreas_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        faceAreaVectors,
+        faceSurfArea
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
 }
 
 // ************************************************************************* //

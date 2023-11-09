@@ -235,8 +235,8 @@ public:
 
   private:
 
-    // This function is used to update the values of the distances.
-    void computeDistances();
+    /// This function is used to update the values of the distances and face areas.
+    void computeDistancesAndFaceAreas();
 
     // This function computes lists for cell loops.
     void computeCellLoopLists();

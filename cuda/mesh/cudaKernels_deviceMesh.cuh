@@ -61,6 +61,21 @@ void meshComputeDistances_boundaryCells
           double * const ownerFaceDist
 );
 
+void meshComputeFaceAreas_internalCells
+(
+    const int            nInternalFaces,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+);
+
+void meshComputeFaceAreas_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const faceAreaVectors,
+          double * const faceSurfArea
+);
+
 }
 
 // ************************************************************************* //

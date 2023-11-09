@@ -79,7 +79,7 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     //     by the keyword template. Otherwise the name is assumed to name a non-template.
 
     // Compute distances used in the schemes
-    computeDistances();
+    computeDistancesAndFaceAreas();
 
     // Compute lists for cell loops
 #if defined(__CELLLOOPGRADIENT__)
@@ -99,9 +99,9 @@ Foam::deviceMesh<deviceField>::~deviceMesh()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-// This function is used to update the values of the distances.
+// This function is used to update the values of the distances and face areas.
 template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeDistances()
+void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
 {
     kernels::meshComputeDistances_internalCells
     (
@@ -115,6 +115,12 @@ void Foam::deviceMesh<deviceField>::computeDistances()
         neighFaceDist_.data(),
         interpCoeffs_.data()
     );
+    kernels::meshComputeFaceAreas_internalCells
+    (
+        nInternalFaces_,
+        (const double*) faceAreaVectors_.cdata(),
+        faceSurfArea_.data()
+    );
     for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
     {
         kernels::meshComputeDistances_boundaryCells
@@ -125,6 +131,13 @@ void Foam::deviceMesh<deviceField>::computeDistances()
             (const double*) faceCentres_.cdata(),
             (const double*) cellCentres_.cdata(),
             ownerFaceDist_.data()
+        );
+        kernels::meshComputeFaceAreas_boundaryCells
+        (
+            boundaryMesh_[patchId].begin(),
+            boundaryMesh_[patchId].end(),
+            (const double*) faceAreaVectors_.cdata(),
+            faceSurfArea_.data()
         );
     }
     return;
