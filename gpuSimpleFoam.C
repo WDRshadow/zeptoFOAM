@@ -143,21 +143,6 @@ int main(int argc, char *argv[])
     Info << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> GPUMesh( mesh );
 
-    scalar* tmpBuffer = new scalar[GPUMesh.nFaces()];
-    GPUMesh.cellCentreDist().copyOut(tmpBuffer, GPUMesh.nInternalFaces());
-    for (int ii = 0; ii < GPUMesh.nInternalFaces(); ii++)
-        printf("cellCentreDist[%d] = %23.16e\n", ii, tmpBuffer[ii]);
-    GPUMesh.ownerFaceDist().copyOut(tmpBuffer, GPUMesh.nFaces());
-    for (int ii = 0; ii < GPUMesh.nFaces(); ii++)
-        printf("ownerFaceDist[%d] = %23.16e\n", ii, tmpBuffer[ii]);
-    GPUMesh.neighFaceDist().copyOut(tmpBuffer, GPUMesh.nInternalFaces());
-    for (int ii = 0; ii < GPUMesh.nInternalFaces(); ii++)
-        printf("neighFaceDist[%d] = %23.16e\n", ii, tmpBuffer[ii]);
-    GPUMesh.interpCoeffs().copyOut(tmpBuffer, GPUMesh.nInternalFaces());
-    for (int ii = 0; ii < GPUMesh.nInternalFaces(); ii++)
-        printf("interpCoeffs[%d] = %23.16e\n", ii, tmpBuffer[ii]);
-    delete [] tmpBuffer;
-
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying Pressure field..." << nl << nl;
