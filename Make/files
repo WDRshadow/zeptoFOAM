@@ -14,10 +14,10 @@ core/containers/Lists/cudaList.C
 core/containers/Lists/deviceList.C
 core/devicefvm/devicefvmLaplacian.C
 core/deviceFvMatrices/deviceFvMatrix.C
-core/deviceLaplacianSchemes/deviceGaussLaplacianScheme.C
-core/deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 core/deviceLaplacianSchemes/deviceLaplacianScheme.C
 core/deviceLaplacianSchemes/deviceLaplacianSchemes.C
+core/deviceLaplacianSchemes/deviceGaussLaplacianScheme.C
+core/deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationScheme.C
 core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationSchemes.C
 core/deviceSurfaceInterpolationSchemes/deviceLinear.C

@@ -53,6 +53,8 @@ namespace Foam
 
 template <template<class> class deviceField>
 class deviceGeometricField
+:
+    public refCount
 {
 protected:
 

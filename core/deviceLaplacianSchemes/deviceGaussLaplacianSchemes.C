@@ -34,12 +34,12 @@ makedeviceFvLaplacianScheme(deviceGaussLaplacianScheme)
 
 #define declaredeviceFvmLaplacianScalarGamma(deviceField, Type)                             \
                                                                                \
-template<>                                                                     \
+template<template<class> class deviceField, class Type> \
 Foam::tmp<Foam::deviceFvMatrix<Foam::deviceField, Foam::Type>>                                    \
 Foam::fv::deviceGaussLaplacianScheme<Foam::deviceField, Foam::Type, Foam::scalar>::fvmLaplacian   \
 (                                                                              \
-    const deviceVolumeField<deviceField, GType>& gamma,                                           \
-    const deviceVolumeField<deviceField, Type>& vf                             \
+    const Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>& gamma,                                           \
+    const Foam::deviceVolumeField<Foam::deviceField, Foam::Type>& vf                             \
 )                                                                              \
 {                                                                              \
     const fvMesh& mesh = this->mesh();                                         \
@@ -81,7 +81,7 @@ Foam::fv::deviceGaussLaplacianScheme<Foam::deviceField, Foam::Type, Foam::scalar
 // }
 
 
-// declaredeviceFvmLaplacianScalarGamma(scalar);
+// declaredeviceFvmLaplacianScalarGamma(cpuField, scalar);
 // declaredeviceFvmLaplacianScalarGamma(vector);
 // declaredeviceFvmLaplacianScalarGamma(sphericalTensor);
 // declaredeviceFvmLaplacianScalarGamma(symmTensor);

@@ -34,9 +34,9 @@ License
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<class Type>
-Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Type>>
-Foam::deviceSurfaceInterpolationScheme<Type>::New
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceInterpolationScheme<deviceField, Type>>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -53,7 +53,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::New
 
     const word schemeName(schemeData);
 
-    InfoInFunction << "Discretisation scheme = " << schemeName << endl;
+    // InfoInFunction << "Discretisation scheme = " << schemeName << endl;
 
     auto* ctorPtr = MeshConstructorTable(schemeName);
 
@@ -74,23 +74,23 @@ Foam::deviceSurfaceInterpolationScheme<Type>::New
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<class Type>
-Foam::tmp<Foam::GeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
-Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
-    const GeometricField<Type, fvPatchField, volMesh>& vf
+    const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
     {
         InfoInFunction
             << "Interpolating "
-            << vf.type() << " "
+            // << vf.type() << " "
             << vf.name()
             << " from cells to faces"
             << endl;
     }
 
-    tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> tsf;
+    tmp<deviceSurfaceField<deviceField, Type>> tsf;
     //    = interpolate(vf, weights(vf));
 
     // if (corrected())
@@ -103,8 +103,12 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::deviceSurfaceInterpolationScheme<Foam::scalar>;
-template class Foam::deviceSurfaceInterpolationScheme<Foam::vector>;
+template class Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::vector>;
 
+#ifdef have_cuda
+template class Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::scalar>;
+template class Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::vector>;
+#endif
 
 // ************************************************************************* //

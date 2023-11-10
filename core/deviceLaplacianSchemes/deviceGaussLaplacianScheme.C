@@ -48,6 +48,16 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+/*template<template<class> class deviceField, class Type, class GType>
+tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
+(
+    deviceSurfaceField<deviceField, GType> const& gamma, 
+    deviceVolumeField<deviceField, Type> const& vf
+)
+{
+}*/
+
+
 template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian

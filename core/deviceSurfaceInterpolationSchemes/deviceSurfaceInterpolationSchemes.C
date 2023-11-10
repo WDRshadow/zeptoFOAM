@@ -27,6 +27,7 @@ License
 
 #include "deviceSurfaceInterpolationScheme.H"
 
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -34,22 +35,32 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#define makeBaseDeviceSurfaceInterpolationScheme(Type)                               \
-                                                                                     \
-defineNamedTemplateTypeNameAndDebug(deviceSurfaceInterpolationScheme<Type>, 0);      \
-                                                                                     \
-defineTemplateRunTimeSelectionTable                                                  \
-(                                                                                    \
-    deviceSurfaceInterpolationScheme<Type>,                                          \
-    Mesh                                                                             \
-);
+#define makeBaseDeviceSurfaceInterpolationScheme(deviceField, Type)                                  \
+    typedef deviceSurfaceInterpolationScheme<deviceField, Type>                                       \
+    deviceSurfaceInterpolationScheme##deviceField##Type;                                              \
+    defineNamedTemplateTypeNameAndDebug                                                               \
+    (                                                                                                 \
+        deviceSurfaceInterpolationScheme##deviceField##Type,                                          \
+        0                                                                                          \
+    );                                                                                                \
+    defineTemplateRunTimeSelectionTable                                                               \
+    (                                                                                                 \
+        deviceSurfaceInterpolationScheme##deviceField##Type,                                          \
+        Mesh                                                                                          \
+    );
 
 
-makeBaseDeviceSurfaceInterpolationScheme(scalar)
-makeBaseDeviceSurfaceInterpolationScheme(vector)
+makeBaseDeviceSurfaceInterpolationScheme(cpuField, scalar)
+makeBaseDeviceSurfaceInterpolationScheme(cpuField, vector)
 // makeBaseDeviceSurfaceInterpolationScheme(sphericalTensor)
 // makeBaseDeviceSurfaceInterpolationScheme(symmTensor)
 // makeBaseDeviceSurfaceInterpolationScheme(tensor)
+
+#ifdef have_cuda
+makeBaseDeviceSurfaceInterpolationScheme(cudaField, scalar)
+makeBaseDeviceSurfaceInterpolationScheme(cudaField, vector)
+#endif
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

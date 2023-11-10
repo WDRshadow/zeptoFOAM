@@ -38,10 +38,17 @@ SourceFiles
 #define deviceSurfaceInterpolationScheme_H
 
 #include "tmp.H"
+#include "cpuField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
+#include "deviceVolumeField.H"
+#include "deviceSurfaceField.H"
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -54,7 +61,7 @@ class fvMesh;
                  Class deviceSurfaceInterpolationScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<class Type>
+template<template<class> class deviceField, class Type>
 class deviceSurfaceInterpolationScheme
 :
     public refCount
@@ -120,7 +127,7 @@ public:
     // Selectors
 
         //- Return new tmp interpolation scheme
-        static tmp<deviceSurfaceInterpolationScheme<Type>> New
+        static tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
@@ -243,8 +250,8 @@ public:
 
         //- Return the face-interpolate of the given cell field
         //  with explicit correction
-        virtual tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>
-        interpolate(const GeometricField<Type, fvPatchField, volMesh>&) const;
+        virtual tmp<deviceSurfaceField<deviceField, Type>>
+        interpolate(const deviceVolumeField<deviceField, Type>&) const;
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction
@@ -281,20 +288,26 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 
 // Add the patch constructor functions to the hash tables
 
-#define makeDeviceSurfaceInterpolationTypeScheme(SS, Type)                           \
-                                                                                     \
-defineNamedTemplateTypeNameAndDebug(SS<Type>, 0);                                    \
-                                                                                     \
-deviceSurfaceInterpolationScheme<Type>::addMeshConstructorToTable<SS<Type>>          \
-    add##SS##Type##MeshConstructorToTable_;
+#define makeDeviceSurfaceInterpolationTypeScheme(SS, deviceField, Type)                                            \
+	                                                                                                           \
+    typedef SS<deviceField, Type>                                                                                  \
+        SS##deviceField##Type;                                                                                     \
+	                                                                                                           \
+    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                                 \
+    deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField, Type>>          \
+        add##SS##deviceField##Type##MeshConstructorToTable_;                                                      
 
-#define makeDeviceSurfaceInterpolationScheme(SS)                                     \
-                                                                                     \
-makeDeviceSurfaceInterpolationTypeScheme(SS, scalar)
-// makeDeviceSurfaceInterpolationTypeScheme(SS, vector)
+
+#define makeDeviceSurfaceInterpolationScheme(SS)                       \
+    makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, scalar)     \
+    makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, vector)     \
 // makedeviceSurfaceInterpolationTypeScheme(SS, sphericalTensor)                     \
 // makedeviceSurfaceInterpolationTypeScheme(SS, symmTensor)                          \
 // makedeviceSurfaceInterpolationTypeScheme(SS, tensor)
+#ifdef have_cuda
+   makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, scalar)     \
+   makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, vector)
+#endif
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

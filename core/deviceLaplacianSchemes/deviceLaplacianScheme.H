@@ -44,6 +44,7 @@ SourceFiles
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
 #include "deviceLinear.H"
+#include "deviceSurfaceInterpolationScheme.H"
 #include "correctedSnGrad.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
@@ -84,7 +85,7 @@ protected:
     // Protected data
 
         const fvMesh& mesh_;
-        tmp<deviceSurfaceInterpolationScheme<GType>> tinterpGammaScheme_;
+        tmp<deviceSurfaceInterpolationScheme<deviceField, GType>> tinterpGammaScheme_;
         // tmp<snGradScheme<Type>> tsnGradScheme_;
 
 
@@ -122,7 +123,7 @@ public:
         deviceLaplacianScheme(const fvMesh& mesh)
         :
             mesh_(mesh),
-            tinterpGammaScheme_(new deviceLinear<GType>(mesh))
+            tinterpGammaScheme_(new deviceLinear<deviceField, GType>(mesh))
             // tsnGradScheme_(new correctedSnGrad<Type>(mesh))
         {}
 
@@ -133,9 +134,9 @@ public:
             tinterpGammaScheme_(nullptr)
             // tsnGradScheme_(nullptr)
     {
-            tinterpGammaScheme_ = tmp<deviceSurfaceInterpolationScheme<GType>>
+            tinterpGammaScheme_ = tmp<deviceSurfaceInterpolationScheme<deviceField, GType>>
             (
-                deviceSurfaceInterpolationScheme<GType>::New(mesh, is)
+                deviceSurfaceInterpolationScheme<deviceField, GType>::New(mesh, is)
             );
     }
 
@@ -185,20 +186,20 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceFvLaplacianTypeScheme(SS, deviceField, GType, Type)          \
+#define makedeviceFvLaplacianTypeScheme(SS, deviceField, GType, Type)                                          \
     typedef Foam::fv::SS<Foam::deviceField, Foam::Type, Foam::GType> SS##deviceField##Type##GType;             \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type##GType, 0);                   \
-                                                                               \
-    namespace Foam                                                             \
-    {                                                                          \
-        namespace fv                                                           \
-        {                                                                      \
-            typedef SS<deviceField, Type, GType> SS##deviceField##Type##GType;                           \
-                                                                               \
-            deviceLaplacianScheme<deviceField, Type, GType>::                  \
-                addIstreamConstructorToTable<SS<deviceField, Type, GType>>                  \
-                add##SS##deviceField##Type##GType##IstreamConstructorToTable_;              \
-        }                                                                      \
+    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type##GType, 0);                                      \
+                                                                                                               \
+    namespace Foam                                                                                             \
+    {                                                                                                          \
+        namespace fv                                                                                           \
+        {                                                                                                      \
+            typedef SS<deviceField, Type, GType> SS##deviceField##Type##GType;                                 \
+                                                                                                               \
+            deviceLaplacianScheme<deviceField, Type, GType>::                                                  \
+                addIstreamConstructorToTable<SS<deviceField, Type, GType>>                                     \
+                add##SS##deviceField##Type##GType##IstreamConstructorToTable_;                                 \
+        }                                                                                                      \
     }
 
 

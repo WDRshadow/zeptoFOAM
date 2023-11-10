@@ -139,13 +139,13 @@ public:
 // Use macros to emulate partial-specialisation of the Laplacian functions
 // for scalar diffusivity gamma
 
-#define definedeviceFvmLaplacianScalarGamma(deviceField, Type)                                \
-                                                                                 \
-template<>                                                                       \
-tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvmLaplacian \
-(                                                                                \
-    const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                   \
-    const GeometricField<Type, fvPatchField, volMesh>&                           \
+#define definedeviceFvmLaplacianScalarGamma(deviceField, Type)                                                \
+                                                                                                              \
+template<>                                                                                                    \
+tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvmLaplacian    \
+(                                                                                                             \
+    const deviceSurfaceField<deviceField, scalar>& gamma,                                                     \
+    const deviceVolumeField<deviceField, Type>& vf                                                            \
 );
 
 // template<>                                                                    \
@@ -157,7 +157,7 @@ tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, T
 // );
 
 
-// definedeviceFvmLaplacianScalarGamma(scalar);
+// definedeviceFvmLaplacianScalarGamma(cpuField, scalar);
 // defineFvmLaplacianScalarGamma(vector);
 // defineFvmLaplacianScalarGamma(sphericalTensor);
 // defineFvmLaplacianScalarGamma(symmTensor);
