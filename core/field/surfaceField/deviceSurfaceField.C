@@ -135,13 +135,6 @@ void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut()
     return;
 };
 
-// Interpolate a volume field on the faces
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::interpolate(const Foam::deviceVolumeField<deviceField, T>& vol)
-{
-    return;
-};
-
 // Reset to zero the field and the boundary patches
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::reset()

@@ -31,21 +31,49 @@ License
 #ifndef have_cuda
 // ************************************************************************* //
 
-namespace cpuKernels
-{
+#include "cpuKernels_deviceSurfaceInterpolationSchemes.H"
+#include <cstdio>
 
-void interpolateVolumeToSurface_internalCells
+// * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
+
+void cpuKernels::interpolateVolumeToSurface_internalCells
 (
     const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-          double * const interpCoeffs,
+    const double * const interpCoeffs,
           double * const faceValuesTarget
-);
+)
+{
+    // Computation
+    // printf("nInternalFaces: %d\n", nInternalFaces);
+    // printf("nComp: %d\n", nComp);
+    for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+        int iNeigh = neighs[iFace];
 
-void interpolateVolumeToSurface_boundaryCells
+        // Get the interpolation coefficient
+        double f1 = interpCoeffs[iFace];
+        double f2 = 1.0 - f1;
+
+        for (int iComp = 0; iComp<nComp; ++iComp)
+        {
+            faceValuesTarget[iFace*nComp + iComp] =
+                (f1*cellValuesSource[iOwner*nComp + iComp] +
+                 f2*cellValuesSource[iNeigh*nComp + iComp]);
+	    // printf("%g %g %g %g %g\n", f1, f2, faceValuesTarget[iFace*nComp + iComp], 
+	    //                            cellValuesSource[iOwner*nComp + iComp], 
+	    //			          cellValuesSource[iNeigh*nComp + iComp]);
+        }
+    }
+    return;
+}
+
+void cpuKernels::interpolateVolumeToSurface_boundaryCells
 (
     const int            nComp,
     const int            beginFace,
@@ -53,8 +81,21 @@ void interpolateVolumeToSurface_boundaryCells
     const int *    const owners,
     const double * const cellValuesSource,
           double * const faceValuesTarget
-);
+)
+{
+    // Computation
+    for (int iFace = beginFace; iFace <= endFace; iFace++)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
 
+        for (int iComp = 0; iComp < nComp; iComp++)
+        {
+            faceValuesTarget[iFace * nComp + iComp] =
+                cellValuesSource[iOwner * nComp + iComp];
+        }
+    }
+    return;
 }
 
 // ************************************************************************* //

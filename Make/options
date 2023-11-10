@@ -22,10 +22,12 @@ EXE_INC = \
     -Icore/memoryPool \
     -Icore/mesh \
     -Icpu \
+    -Icpu/deviceSurfaceInterpolationSchemes \
     -Icpu/memoryPool \
     -Icpu/mesh \
     -Icpu/tools \
     -Icuda \
+    -Icuda/deviceSurfaceInterpolationSchemes \
     -Icuda/memoryPool \
     -Icuda/mesh \
     -Icuda/tools \

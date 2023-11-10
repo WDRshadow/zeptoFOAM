@@ -98,13 +98,7 @@ deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 )
 {
     Info << "deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
-
-    // TODO: fix the memory pool to handle deallocation
-    //return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
-    deviceSurfaceField<deviceField, GType> igamma(gamma.name(), gamma.mesh());
-    igamma.interpolate(gamma);
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacian(igamma, vf);
-    return tfvm;
+    return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
 }
 
 /*

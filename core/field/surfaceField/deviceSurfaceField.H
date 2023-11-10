@@ -77,9 +77,6 @@ protected:
     // Boundary object
     deviceSurfaceBoundaryField boundaryField_;
 
-    // Number of components of the field
-    label nComp_;
-
     // Size of the field (in bytes)
     label faceValuesSize_;
 
@@ -120,16 +117,34 @@ public:
     ~deviceSurfaceField();
 
     // This function returns a pointer to the corresponding cpu data (if any)
-    T const * srcFaceData() const { return srcFaceData_; };
+    T const * srcFaceData() const 
+    { 
+	return srcFaceData_; 
+    };
 
     // Get the pointer to the internal face values at current time step
-    const deviceField<T> faceValues() const { return faceValues_; };
+    const deviceField<T> faceValues() const
+    { 
+	return faceValues_; 
+    };
+
+    // Get the pointer to the internal face values at current time step
+    deviceField<T> cfaceValues() const 
+    { 
+	return faceValues_; 
+    };
 
     // This function returns a reference to the boundary object
-    const deviceSurfaceBoundaryField& boundaryField() const { return boundaryField_; };
+    const deviceSurfaceBoundaryField& boundaryField() const 
+    { 
+	return boundaryField_; 
+    };
 
     // This function returns the face data array sizes
-    const label& faceValuesSize() const { return faceValuesSize_; };
+    const label& faceValuesSize() const 
+    { 
+        return faceValuesSize_; 
+    };
 
     // Copies source data into memory pool (face values)
     void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
@@ -144,13 +159,13 @@ public:
     void bdryValuesCopyOut();
 
     // Return the number of components in the current field
-    label nComponents() const { return nComp_; };
+    label nComponents() const 
+    { 
+        return sizeof(T)/sizeof(scalar); 
+    };
 
     // Reset to zero the field and the boundary patches
     void reset();
-
-    // Interpolate a volume field on the faces
-    void interpolate(const deviceVolumeField<deviceField, T>& vol);
 
     // Interpolate on the faces a field that is defined on the cells (single field)
     // void flux( deviceVolumeField<deviceField, T>& fld );

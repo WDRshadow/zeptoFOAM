@@ -36,11 +36,10 @@ SourceFiles
     deviceVolumeField.C
 */
 
-#ifndef device_Mirror_Volume_Field_H
-#define device_Mirror_Volume_Field_H
+#ifndef device_Volume_Field_H
+#define device_Volume_Field_H
 
 #include "deviceGeometricField.H"
-#include "volFields.H"
 #include "deviceBoundaryField.H"
 
 namespace Foam
@@ -71,9 +70,6 @@ protected:
 
     // Boundary object
     deviceVolumeBoundaryField boundaryField_;
-
-    // Number of components of the field
-    label nComp_;
 
     // Internal and boundary cell data array sizes
     label cellValuesSize_;
@@ -115,16 +111,34 @@ public:
     ~deviceVolumeField();
 
     // This function returns a pointer to the corresponding cpu data (if any)
-    T const * srcCellData() const { return srcCellData_; };
+    T const * srcCellData() const 
+    { 
+        return srcCellData_; 
+    };
 
     // This function returns a pointer to the array of the internal cell data
-    const deviceField<T> cellValues() const { return cellValues_; };
+    const deviceField<T> cellValues() const 
+    { 
+        return cellValues_; 
+    };
 
     // This function returns a reference to the boundary object
-    const deviceVolumeBoundaryField& boundaryField() const { return boundaryField_; };
+    const deviceVolumeBoundaryField& boundaryField() const 
+    { 
+        return boundaryField_; 
+    };
 
     // This function returns the internal cell data array sizes
-    const label& cellValuesSize() const { return cellValuesSize_; };
+    const label& cellValuesSize() const 
+    { 
+	return cellValuesSize_; 
+    };
+
+    // Return the number of components in the current field
+    label nComponents() const
+    {
+        return sizeof(T)/sizeof(scalar);
+    };
 
     // Copies source data into memory pool (cell values)
     void cellValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
@@ -138,10 +152,12 @@ public:
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut();
 
-    // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
+    // Set a reference value for the field. This routine works for scalar fields 
+    // or for vector field but the refValue is the same for all the components.
     void setRefValue( label refCell, scalar refValue );
 
-    // Function used to update the pointer to the definition of the boundary condition to be applied to the field and then apply them.
+    // Function used to update the pointer to the definition 
+    // of the boundary condition to be applied to the field and then apply them.
     void UpdateBoundaryValues( void ); // fldBnd_t* fbp );
 
     // Reset to zero the field and the boundary patches

@@ -31,6 +31,15 @@ License
 #include "surfaceFields.H"
 #include "geometricOneField.H"
 // #include "coupledFvPatchField.H"
+#include "kernels.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#include "cudaKernels_deviceSurfaceInterpolationSchemes.cuh"
+#else
+#include "cpuField.H"
+#include "cpuKernels_deviceSurfaceInterpolationSchemes.H"
+#endif
+
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
@@ -81,17 +90,34 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
-    {
+    /*{
         InfoInFunction
             << "Interpolating "
             // << vf.type() << " "
             << vf.name()
             << " from cells to faces"
             << endl;
-    }
+    }*/
 
-    tmp<deviceSurfaceField<deviceField, Type>> tsf;
-    //    = interpolate(vf, weights(vf));
+    tmp<deviceSurfaceField<deviceField, Type>> tsf
+    (
+        new deviceSurfaceField<deviceField, Type>
+        (
+            vf.name(),
+            vf.mesh()
+        )
+    );
+
+    kernels::interpolateVolumeToSurface_internalCells
+    (
+        tsf().nComponents(), // nComp
+        vf.mesh().nInternalFaces(),
+        vf.mesh().ownersId().cdata(),
+        vf.mesh().neighsId().cdata(),
+        (const double*) vf.cellValues().cdata(),
+        (const double*) vf.mesh().interpCoeffs().cdata(),
+        (double*) tsf().cfaceValues().data()
+    );
 
     // if (corrected())
     // {

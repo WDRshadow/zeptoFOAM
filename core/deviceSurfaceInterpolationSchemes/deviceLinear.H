@@ -76,7 +76,6 @@ public:
         :
             deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
         {
-	    printf("I am in linear I\n");
 	}
 
         //- Construct from Istream
@@ -84,7 +83,6 @@ public:
         :
             deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
         {
-	    printf("I am in linear II\n");
 	}
 
     // Member Functions

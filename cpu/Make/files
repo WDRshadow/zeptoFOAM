@@ -1,4 +1,4 @@
-deviceSurfaceInterpolationSchemes/cudaKernels_deviceSurfaceInterpolationSchemes.C
+deviceSurfaceInterpolationSchemes/cpuKernels_deviceSurfaceInterpolationSchemes.C
 memoryPool/cpuKernels_MemoryPool.C
 tools/cpuKernels_TaylorGreen.C
 mesh/cpuKernels_deviceMesh.C
