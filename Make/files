@@ -6,8 +6,8 @@ core/boundaryMesh/devicePatch.C
 core/containers/Lists/cpuList.C
 core/containers/Lists/cudaList.C
 core/containers/Lists/deviceList.C
-core/Fields/cpuField.C
-core/Fields/cudaField.C
+core/fields/cpuField.C
+core/fields/cudaField.C
 core/geometricFields/surfaceField/deviceSurfaceField.C
 core/geometricFields/volumeField/deviceVolumeField.C
 core/boundaryFields/deviceBoundaryField.C

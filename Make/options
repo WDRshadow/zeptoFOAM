@@ -12,7 +12,7 @@ EXE_INC = \
     -Icore/boundaryMesh \
     -Icore/containers \    
     -Icore/containers/Lists \
-    -Icore/Fields \
+    -Icore/fields \
     -Icore/boundaryFields \
     -Icore/geometricFields \
     -Icore/geometricFields/surfaceField \
