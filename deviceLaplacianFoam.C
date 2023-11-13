@@ -24,51 +24,40 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Application
-    gpuSimpleFoam
+    deviceLaplacianFoam
 
 Group
-    grpIncompressibleSolvers
+    grpBasicSolvers
 
 Description
-    Steady-state solver for incompressible, turbulent flows.
+    Laplace equation solver for a scalar quantity solve on a device.
 
     \heading Solver details
-    The solver uses the SIMPLE algorithm to solve the continuity equation:
+    The solver is applicable to, e.g. for thermal diffusion in a solid.  The
+    equation is given by:
 
-        \f[
-            \div \vec{U} = 0
-        \f]
-
-    and momentum equation:
-
-        \f[
-            \div \left( \vec{U} \vec{U} \right) - \div \gvec{R}
-          = - \grad p + \vec{S}_U
-        \f]
+    \f[
+        \ddt{T}  = \div \left( D_T \grad T \right)
+    \f]
 
     Where:
     \vartable
-        \vec{U} | Velocity
-        p       | Pressure
-        \vec{R} | Stress tensor
-        \vec{S}_U | Momentum source
+        T     | Scalar field which is solved for, e.g. temperature
+        D_T   | Diffusion coefficient
     \endvartable
 
     \heading Required fields
     \plaintable
-        U       | Velocity [m/s]
-        p       | Kinematic pressure, p/rho [m2/s2]
-        \<turbulence fields\> | As required by user selection
+        T     | Scalar field which is solved for, e.g. temperature
     \endplaintable
 
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
-#include "singlePhaseTransportModel.H"
-#include "turbulentTransportModel.H"
 #include "simpleControl.H"
 #include "fvOptions.H"
 #include <cstdio>
+
 #include "deviceMesh.H"
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
@@ -97,7 +86,7 @@ int main(int argc, char *argv[])
 {
     argList::addNote
     (
-        "Steady-state solver for incompressible, turbulent flows."
+        "Laplace equation solver for a scalar quantity."
     );
 
     // #include "postProcess.H"
@@ -106,11 +95,10 @@ int main(int argc, char *argv[])
     #include "setRootCaseLists.H"
     #include "createTime.H"
     #include "createMesh.H"
-    #include "createControl.H"
-    #include "createFields.H"
-    // #include "initContinuityErrs.H"
 
-    // turbulence->validate();
+    simpleControl simple(mesh);    
+
+    #include "createFields.H"
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

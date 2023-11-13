@@ -27,6 +27,6 @@ core/deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationScheme.C
 core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationSchemes.C
 core/deviceSurfaceInterpolationSchemes/deviceLinear.C
-gpuSimpleFoam.C
+deviceLaplacianFoam.C
 
-EXE = $(FOAM_USER_APPBIN)/gpuSimpleFoam
+EXE = $(FOAM_USER_APPBIN)/deviceLaplacianFoam
