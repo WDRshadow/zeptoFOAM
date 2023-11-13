@@ -40,7 +40,12 @@ SourceFiles
 #define device_Volume_Field_H
 
 #include "deviceGeometricField.H"
+#include "volMesh.H"
+#include "GeometricBoundaryField.H"
+#include "fvPatchField.H"
 #include "deviceBoundaryField.H"
+#include "GeometricField.H"
+
 
 namespace Foam
 {

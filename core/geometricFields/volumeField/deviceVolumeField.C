@@ -43,7 +43,6 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     srcCellData_((T*) volumeField.data()),
     cellValues_(mesh.nCells(), (T*) volumeField.data()),
     boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
-    nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells())
 {};
 
@@ -59,7 +58,6 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     srcCellData_(volumeField),
     cellValues_(mesh.nCells(), volumeField),
     boundaryField_(fieldName, mesh.boundaryMesh()),
-    nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells())
 {};
 
@@ -74,7 +72,6 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     srcCellData_(nullptr),
     cellValues_(mesh.nCells()),
     boundaryField_(fieldName, mesh.boundaryMesh()),
-    nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells())
 {};
 
@@ -90,7 +87,6 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     srcCellData_(nullptr),
     cellValues_(mesh.nCells(), value),
     boundaryField_(fieldName, mesh.boundaryMesh(), value),
-    nComp_(sizeof(T)/sizeof(scalar)),
     cellValuesSize_(mesh.nCells())
 {};
 

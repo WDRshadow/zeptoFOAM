@@ -6,32 +6,32 @@ EXE_INC = \
     -I$(LIB_SRC)/TurbulenceModels/incompressible/lnInclude \
     -I$(LIB_SRC)/transportModels \
     -I$(LIB_SRC)/transportModels/incompressible/singlePhaseTransportModel \
-    -Icore/boundaryField \
+    -Icore \
+    -Icore/memoryPool \
+    -Icore/mesh \    
     -Icore/boundaryMesh \
-    -Icore/containers/Fields \
+    -Icore/containers \    
     -Icore/containers/Lists \
+    -Icore/Fields \
+    -Icore/boundaryFields \
+    -Icore/geometricFields \
+    -Icore/geometricFields/surfaceField \
+    -Icore/geometricFields/volumeField \
     -Icore/dataTypes \
     -Icore/devicefvm \
     -Icore/deviceFvMatrices \
     -Icore/deviceLaplacianSchemes \
     -Icore/deviceSurfaceInterpolationSchemes \
-    -Icore/field \
-    -Icore/field/surfaceField \
-    -Icore/field/volumeField \
-    -Icore/matrices \
-    -Icore/memoryPool \
-    -Icore/mesh \
     -Icpu \
-    -Icpu/deviceSurfaceInterpolationSchemes \
     -Icpu/memoryPool \
     -Icpu/mesh \
     -Icpu/tools \
+    -Icpu/deviceSurfaceInterpolationSchemes \
     -Icuda \
-    -Icuda/deviceSurfaceInterpolationSchemes \
     -Icuda/memoryPool \
     -Icuda/mesh \
     -Icuda/tools \
-    -Icore \
+    -Icuda/deviceSurfaceInterpolationSchemes \
     -Idebug
 
 
