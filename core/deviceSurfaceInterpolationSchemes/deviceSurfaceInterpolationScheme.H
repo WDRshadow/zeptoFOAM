@@ -297,16 +297,16 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
     deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField, Type>>          \
         add##SS##deviceField##Type##MeshConstructorToTable_;                                                      
 
-
-#define makeDeviceSurfaceInterpolationScheme(SS)                       \
-    makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, scalar)     \
-    makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, vector)     \
-// makedeviceSurfaceInterpolationTypeScheme(SS, sphericalTensor)                     \
-// makedeviceSurfaceInterpolationTypeScheme(SS, symmTensor)                          \
-// makedeviceSurfaceInterpolationTypeScheme(SS, tensor)
 #ifdef have_cuda
-   makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, scalar)     \
-   makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, vector)
+    #define makeDeviceSurfaceInterpolationScheme(SS)                        \
+	makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, scalar)      \
+        makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, vector)      \
+        makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, scalar)     \
+        makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, vector)
+#else
+    #define makeDeviceSurfaceInterpolationScheme(SS)                        \
+        makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, scalar)      \
+        makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, vector)
 #endif
 
 

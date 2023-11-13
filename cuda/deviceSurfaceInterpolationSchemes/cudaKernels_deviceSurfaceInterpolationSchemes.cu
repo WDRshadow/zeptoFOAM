@@ -43,7 +43,7 @@ void interpolateVolumeToSurface_internalCells_kernel
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-          double * const interpCoeffs,
+    const double * const interpCoeffs,
           double * const faceValuesTarget
 )
 {
@@ -103,7 +103,7 @@ void cudaKernels::interpolateVolumeToSurface_internalCells
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-          double * const interpCoeffs,
+    const double * const interpCoeffs,
           double * const faceValuesTarget
 )
 {
