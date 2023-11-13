@@ -43,19 +43,15 @@ SourceFiles
 #include "deviceVolumeField.H"
 #include "surfaceFields.H"
 
-#ifndef device_Mirror_Surface_Field_H
-#define device_Mirror_Surface_Field_H
+#ifndef device_Surface_Field_H
+#define device_Surface_Field_H
 
 namespace Foam
 {
 
-#define deviceSurfaceBoundaryField deviceBoundaryField<deviceField, T, GeometricBoundaryField<T, fvsPatchField, surfaceMesh>>
-
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 deviceSurfaceFieldSize( fvMesh& mesh );
-
-static word faceValues_n = "Face Values";
 
 /*---------------------------------------------------------------------------*\
                         Class deviceSurfaceField Declaration
@@ -72,13 +68,13 @@ protected:
     T* srcFaceData_;
 
     // Face data
-    deviceField<T> faceValues_;
+    deviceField<T> internalValues_;
+
+    typedef deviceBoundaryField<deviceField, T, 
+        GeometricBoundaryField<T, fvsPatchField, surfaceMesh>> deviceSurfaceBoundaryField;
 
     // Boundary object
     deviceSurfaceBoundaryField boundaryField_;
-
-    // Size of the field (in bytes)
-    label faceValuesSize_;
 
 public:
 
@@ -123,27 +119,21 @@ public:
     };
 
     // Get the pointer to the internal face values at current time step
-    const deviceField<T> faceValues() const
+    const deviceField<T> internalValues() const
     { 
-	return faceValues_; 
+	return internalValues_; 
     };
 
     // Get the pointer to the internal face values at current time step
-    deviceField<T> cfaceValues() const 
+    deviceField<T> cinternalValues() const 
     { 
-	return faceValues_; 
+	return internalValues_; 
     };
 
     // This function returns a reference to the boundary object
     const deviceSurfaceBoundaryField& boundaryField() const 
     { 
 	return boundaryField_; 
-    };
-
-    // This function returns the face data array sizes
-    const label& faceValuesSize() const 
-    { 
-        return faceValuesSize_; 
     };
 
     // Copies source data into memory pool (face values)

@@ -50,8 +50,6 @@ SourceFiles
 namespace Foam
 {
 
-#define deviceVolumeBoundaryField deviceBoundaryField<deviceField, T, GeometricBoundaryField<T, fvPatchField, volMesh>>
-
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 deviceVolumeFieldSize( fvMesh& mesh );
@@ -71,13 +69,13 @@ protected:
     T* srcCellData_;
 
     // Internal cell data
-    deviceField<T> cellValues_;
+    deviceField<T> internalValues_;
+
+    typedef deviceBoundaryField<deviceField, T, 
+        GeometricBoundaryField<T, fvPatchField, volMesh>> deviceVolumeBoundaryField;
 
     // Boundary object
     deviceVolumeBoundaryField boundaryField_;
-
-    // Internal and boundary cell data array sizes
-    label cellValuesSize_;
 
 public:
 
@@ -122,21 +120,15 @@ public:
     };
 
     // This function returns a pointer to the array of the internal cell data
-    const deviceField<T> cellValues() const 
+    const deviceField<T> internalValues() const 
     { 
-        return cellValues_; 
+        return internalValues_;
     };
 
     // This function returns a reference to the boundary object
     const deviceVolumeBoundaryField& boundaryField() const 
     { 
         return boundaryField_; 
-    };
-
-    // This function returns the internal cell data array sizes
-    const label& cellValuesSize() const 
-    { 
-	return cellValuesSize_; 
     };
 
     // Return the number of components in the current field

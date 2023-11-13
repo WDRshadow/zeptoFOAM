@@ -41,9 +41,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField.data()),
-    faceValues_(mesh.nInternalFaces(), (T*) surfaceField.data()),
-    boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false)),
-    faceValuesSize_(mesh.nInternalFaces())
+    internalValues_(mesh.nInternalFaces(), (T*) surfaceField.data()),
+    boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false))
 {};
 
 // Default constructor (providing pointer to data)
@@ -56,9 +55,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField),
-    faceValues_(mesh.nInternalFaces(), (T*) surfaceField),
-    boundaryField_(fieldName, mesh.boundaryMesh()),
-    faceValuesSize_(mesh.nInternalFaces())
+    internalValues_(mesh.nInternalFaces(), (T*) surfaceField),
+    boundaryField_(fieldName, mesh.boundaryMesh())
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -70,9 +68,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
-    faceValues_(mesh.nInternalFaces()),
-    boundaryField_(fieldName, mesh.boundaryMesh()),
-    faceValuesSize_(mesh.nInternalFaces())
+    internalValues_(mesh.nInternalFaces()),
+    boundaryField_(fieldName, mesh.boundaryMesh())
 {};
 
 // constructor (initialized with a constant value)
@@ -85,9 +82,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
-    faceValues_(mesh.nInternalFaces(), value),
-    boundaryField_(fieldName, mesh.boundaryMesh(), value),
-    faceValuesSize_(mesh.nInternalFaces())
+    internalValues_(mesh.nInternalFaces(), value),
+    boundaryField_(fieldName, mesh.boundaryMesh(), value)
 {};
 
 // Default destructor (Memory deletion)
@@ -104,7 +100,7 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
-        faceValues_.copyIn(nElements, offset);
+        internalValues_.copyIn(nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };
@@ -122,7 +118,7 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
-        faceValues_.copyOut(nElements, offset);
+        internalValues_.copyOut(nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };

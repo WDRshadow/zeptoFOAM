@@ -35,8 +35,8 @@ SourceFiles
     deviceGeometricField.H
 */
 
-#ifndef device_Mirror_Field_H
-#define device_Mirror_Field_H
+#ifndef device_Geometric_Field_H
+#define device_Geometric_Field_H
 
 #include "deviceMesh.H"
 #ifdef have_cuda
