@@ -100,9 +100,15 @@ public:
     };
 
     // Get the nested patch definition
-    const devicePatchField<deviceField, T>& operator[]( label patch_id )
+    const devicePatchField<deviceField, T>& operator[](label patchi) const
     {
-        return patchFields_[patch_id]();
+        return patchFields_[patchi]();
+    };
+
+    // Get the nested patch definition
+    devicePatchField<deviceField, T>& operator[](label patchi)
+    {
+        return patchFields_[patchi].ref();
     };
 
     // For each patch, copies boundary patch data from source pointer

@@ -58,12 +58,12 @@ void interpolateVolumeToSurface_internalCells_kernel
         double f1 = interpCoeffs[iFace];
         double f2 = 1.0 - f1;
 
-        for (int iComp = 0; iComp < nComp; iComp++)
+        for (int iComp = 0; iComp < nComp; ++iComp)
         {
             faceValuesTarget[iFace * nComp + iComp] =
                 (f1 * cellValuesSource[iOwner * nComp + iComp] +
                  f2 * cellValuesSource[iNeigh * nComp + iComp]);
-        }
+	}
     }
     return;
 }
@@ -79,16 +79,20 @@ void interpolateVolumeToSurface_boundaryCells_kernel
           double * const faceValuesTarget
 )
 {
-    int iFace = beginFace + blockIdx.x * blockDim.x + threadIdx.x;
-    if (iFace <= endFace)
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;	
+    int iFace = beginFace + iLocFace;
+    if (iFace < endFace)
     {
         // Extract indices
         int iOwner = owners[iFace];
 
-        for (int iComp = 0; iComp < nComp; iComp++)
+        for (int iComp = 0; iComp < nComp; ++iComp)
         {
-            faceValuesTarget[iFace * nComp + iComp] =
+            faceValuesTarget[iLocFace * nComp + iComp] =
                 cellValuesSource[iOwner * nComp + iComp];
+	    /*printf("iLocFace %d, iFace %d, iOwner %d, iComp %d, faceValues %f, cellValues %f\n", 
+		    iLocFace, iFace, iOwner, iComp, faceValuesTarget[iLocFace * nComp + iComp], 
+		    cellValuesSource[iOwner * nComp + iComp]); */
         }
     }
     return;

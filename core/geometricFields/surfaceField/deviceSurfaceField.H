@@ -68,7 +68,7 @@ protected:
     T* srcFaceData_;
 
     // Face data
-    deviceField<T> internalValues_;
+    deviceField<T> internalField_;
 
     typedef deviceBoundaryField<deviceField, T, 
         GeometricBoundaryField<T, fvsPatchField, surfaceMesh>> deviceSurfaceBoundaryField;
@@ -119,21 +119,27 @@ public:
     };
 
     // Get the pointer to the internal face values at current time step
-    const deviceField<T> internalValues() const
+    const deviceField<T>& internalField() const
     { 
-	return internalValues_; 
+	return internalField_; 
     };
 
     // Get the pointer to the internal face values at current time step
-    deviceField<T> cinternalValues() const 
+    deviceField<T>& internalField() 
     { 
-	return internalValues_; 
+	return internalField_; 
     };
 
     // This function returns a reference to the boundary object
     const deviceSurfaceBoundaryField& boundaryField() const 
     { 
 	return boundaryField_; 
+    };
+
+    // This function returns a reference to the boundary object
+    deviceSurfaceBoundaryField& boundaryField()
+    {
+        return boundaryField_;
     };
 
     // Copies source data into memory pool (face values)

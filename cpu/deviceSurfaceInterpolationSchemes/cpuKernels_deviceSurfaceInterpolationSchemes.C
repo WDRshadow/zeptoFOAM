@@ -84,14 +84,16 @@ void cpuKernels::interpolateVolumeToSurface_boundaryCells
 )
 {
     // Computation
-    for (int iFace = beginFace; iFace <= endFace; iFace++)
-    {
+    for (int iFace = beginFace; iFace < endFace; ++iFace)
+    { 
+        int iLocFace = iFace - beginFace;
+	
         // Extract indices
         int iOwner = owners[iFace];
 
         for (int iComp = 0; iComp < nComp; iComp++)
         {
-            faceValuesTarget[iFace * nComp + iComp] =
+            faceValuesTarget[iLocFace * nComp + iComp] =
                 cellValuesSource[iOwner * nComp + iComp];
         }
     }

@@ -69,7 +69,7 @@ protected:
     T* srcCellData_;
 
     // Internal cell data
-    deviceField<T> internalValues_;
+    deviceField<T> internalField_;
 
     typedef deviceBoundaryField<deviceField, T, 
         GeometricBoundaryField<T, fvPatchField, volMesh>> deviceVolumeBoundaryField;
@@ -120,15 +120,27 @@ public:
     };
 
     // This function returns a pointer to the array of the internal cell data
-    const deviceField<T> internalValues() const 
+    const deviceField<T>& internalField() const 
     { 
-        return internalValues_;
+        return internalField_;
+    };
+
+    // This function returns a pointer to the array of the internal cell data
+    deviceField<T>& internalField()
+    {
+        return internalField_;
     };
 
     // This function returns a reference to the boundary object
-    const deviceVolumeBoundaryField& boundaryField() const 
+    const deviceVolumeBoundaryField& boundaryField() const
     { 
         return boundaryField_; 
+    };
+
+    // This function returns a reference to the boundary object
+    deviceVolumeBoundaryField& boundaryField()
+    {
+        return boundaryField_;
     };
 
     // Return the number of components in the current field

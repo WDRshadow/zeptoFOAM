@@ -73,7 +73,7 @@ public:
     const devicePatch& operator[]( label patch_id ) const;
 
     // Number of boundary patches in the mesh
-    const label size() const
+    label size() const
     {
         return (label) patches_.size();
     };

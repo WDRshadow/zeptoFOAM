@@ -77,7 +77,7 @@ private:
     label nComp_;
 
     // Type of boundary conditions
-    deviceField<T> boundaryValues_;
+    deviceField<T> boundaryField_;
 
 public:
 
@@ -137,9 +137,16 @@ public:
 
     // Get the pointer to the data needed
     // to enforce the boundary condition
-    deviceField<T>& boundaryValues()
+    const deviceField<T>& boundaryField() const
     {
-        return boundaryValues_;
+        return boundaryField_;
+    };
+
+    // Get the pointer to the data needed
+    // to enforce the boundary condition
+    deviceField<T>& boundaryField()
+    {
+        return boundaryField_;
     };
 
     // Returns the number of components in the field
@@ -201,14 +208,14 @@ public:
     // Copies boundary patch data from source pointer
     void copyIn(uint64 nElements = 0, uint64 offset = 0)
     {
-        boundaryValues_.copyIn(nElements, offset);
+        boundaryField_.copyIn(nElements, offset);
         return;
     }
 
     // Copies boundary patch data into source pointer
     void copyOut(uint64 nElements = 0, uint64 offset = 0)
     {
-        boundaryValues_.copyOut(nElements, offset);
+        boundaryField_.copyOut(nElements, offset);
         return;
     }
 };

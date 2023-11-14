@@ -44,7 +44,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField():
     fieldName_("uninitialized"),
     type_("unknown"),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_()
+    boundaryField_()
 {}
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -60,7 +60,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     fieldName_(fieldName),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_(patch.size(), srcData)
+    boundaryField_(patch.size(), srcData)
 {}
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
@@ -76,7 +76,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     fieldName_(fieldName),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryValues_(patch.size(), value)
+    boundaryField_(patch.size(), value)
 {}
 
 // Field boundary patch copy constructor
@@ -89,7 +89,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     fieldName_(patchField.fieldName_),
     type_(patchField.type_),
     nComp_(patchField.nComp_),
-    boundaryValues_(patchField.boundaryValues_)
+    boundaryField_(patchField.boundaryField_)
 {}
 
 // Generic patch field constructor

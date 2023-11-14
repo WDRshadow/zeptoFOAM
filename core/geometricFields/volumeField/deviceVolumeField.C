@@ -41,7 +41,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_((T*) volumeField.data()),
-    internalValues_(mesh.nCells(), (T*) volumeField.data()),
+    internalField_(mesh.nCells(), (T*) volumeField.data()),
     boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false))
 {};
 
@@ -55,7 +55,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(volumeField),
-    internalValues_(mesh.nCells(), volumeField),
+    internalField_(mesh.nCells(), volumeField),
     boundaryField_(fieldName, mesh.boundaryMesh())
 {};
 
@@ -68,7 +68,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
-    internalValues_(mesh.nCells()),
+    internalField_(mesh.nCells()),
     boundaryField_(fieldName, mesh.boundaryMesh())
 {};
 
@@ -82,7 +82,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcCellData_(nullptr),
-    internalValues_(mesh.nCells(), value),
+    internalField_(mesh.nCells(), value),
     boundaryField_(fieldName, mesh.boundaryMesh(), value)
 {};
 
@@ -100,7 +100,7 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
-        internalValues_.copyIn(nElements, offset);
+        internalField_.copyIn(nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };
@@ -118,7 +118,7 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcCellData_ != nullptr)
-        internalValues_.copyOut(nElements, offset);
+        internalField_.copyOut(nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };

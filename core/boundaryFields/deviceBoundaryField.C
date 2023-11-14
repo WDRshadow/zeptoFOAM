@@ -135,7 +135,7 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
 {
     for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
     {
-        if (this->patchFields_[patchId].constCast().boundaryValues().srcData() != nullptr)
+        if (this->patchFields_[patchId].constCast().boundaryField().srcData() != nullptr)
         {
             this->patchFields_[patchId].constCast().copyIn();
         }
@@ -149,7 +149,7 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
 {
     for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
     {
-        if (this->patchFields_[patchId].constCast().boundaryValues().srcData() != nullptr)
+        if (this->patchFields_[patchId].constCast().boundaryField().srcData() != nullptr)
         {
             this->patchFields_[patchId].constCast().copyOut();
         }

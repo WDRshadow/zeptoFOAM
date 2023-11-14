@@ -41,7 +41,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField.data()),
-    internalValues_(mesh.nInternalFaces(), (T*) surfaceField.data()),
+    internalField_(mesh.nInternalFaces(), (T*) surfaceField.data()),
     boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false))
 {};
 
@@ -55,7 +55,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_((T*) surfaceField),
-    internalValues_(mesh.nInternalFaces(), (T*) surfaceField),
+    internalField_(mesh.nInternalFaces(), (T*) surfaceField),
     boundaryField_(fieldName, mesh.boundaryMesh())
 {};
 
@@ -68,7 +68,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
-    internalValues_(mesh.nInternalFaces()),
+    internalField_(mesh.nInternalFaces()),
     boundaryField_(fieldName, mesh.boundaryMesh())
 {};
 
@@ -82,7 +82,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
     srcFaceData_(nullptr),
-    internalValues_(mesh.nInternalFaces(), value),
+    internalField_(mesh.nInternalFaces(), value),
     boundaryField_(fieldName, mesh.boundaryMesh(), value)
 {};
 
@@ -100,7 +100,7 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
-        internalValues_.copyIn(nElements, offset);
+        internalField_.copyIn(nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };
@@ -118,7 +118,7 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
 {
     if (this->srcFaceData_ != nullptr)
-        internalValues_.copyOut(nElements, offset);
+        internalField_.copyOut(nElements, offset);
     else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
     return;
 };
