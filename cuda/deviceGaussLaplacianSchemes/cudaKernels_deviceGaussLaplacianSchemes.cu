@@ -1,0 +1,155 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+
+#ifdef have_cuda
+// ************************************************************************* //
+
+#include "cudaKernels_deviceGaussLaplacianSchemes.cuh"
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void fvmLaplacianUncorrected_internalCells_kernel
+(
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const ccDists,
+          double *       diag,
+          double *       lower,
+          double *       upper
+)
+{
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        // Get the indices of the previous and the next cell
+        int iOwn = owners[iFace];
+        int iNgh = neighs[iFace];
+    
+	// Compute contribution
+        double tmp = gamma[iFace]*faceAreas[iFace]/ccDists[iFace];
+
+        // Assembly contributions
+        lower[iFace] += tmp;
+        upper[iFace] += tmp;
+  	diag [iOwn]  -= tmp;
+        diag [iNgh]  -= tmp;
+
+	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n", 
+	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
+    }
+    return;
+}
+
+__global__
+void fvmLaplacianUncorrected_boundaryCells_kernel
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const faceAreas,
+    const double * const ccDists,
+          double *       diag,
+          double *       source
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;	
+    int iFace = beginFace + iLocFace;
+    if (iFace < endFace)
+    {
+    }
+    return;
+}
+
+// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
+void cudaKernels::fvmLaplacianUncorrected_internalCells
+(
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const ccDists,
+          double *       diag,
+          double *       lower,
+          double *       upper
+)
+{
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    fvmLaplacianUncorrected_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        owners,
+        neighs,
+        gamma,
+        faceAreas,
+        ccDists,
+        diag,
+        lower,
+        upper
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+void cudaKernels::fvmLaplacianUncorrected_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const faceAreas,
+    const double * const ccDists,
+          double *       diag,
+          double *       source
+)
+{
+    int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    fvmLaplacianUncorrected_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        owners,
+        faceAreas,
+        ccDists,
+        diag,
+        source
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+// ************************************************************************* //
+#endif
+
+// ************************************************************************* //

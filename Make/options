@@ -22,11 +22,13 @@ EXE_INC = \
     -Icpu/mesh \
     -Icpu/tools \
     -Icpu/deviceSurfaceInterpolationSchemes \
+    -Icpu/deviceGaussLaplacianSchemes \
     -Icuda \
     -Icuda/memoryPool \
     -Icuda/mesh \
     -Icuda/tools \
     -Icuda/deviceSurfaceInterpolationSchemes \
+    -Icuda/deviceGaussLaplacianSchemes \
     -Idebug
 
 

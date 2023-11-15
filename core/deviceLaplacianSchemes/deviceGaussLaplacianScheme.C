@@ -31,9 +31,13 @@ License
 #include "fvcGrad.H"
 #include "deviceFvMatrix.H"
 #include "fvMatrices.H"
-#include "cpuField.H"
+#include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#include "cudaKernels_deviceGaussLaplacianSchemes.cuh"
+#else
+#include "cpuField.H"
+#include "cpuKernels_deviceGaussLaplacianSchemes.H"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -78,6 +82,21 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             dimensionSet(0, 0, -2, 0, 0)
             /*deltaCoeffs.dimensions()*gammaMagSf.dimensions()*vf.dimensions()*/
         )
+    );
+    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+
+    // TODO: missing correction
+    kernels::fvmLaplacianUncorrected_internalCells
+    (
+        vf.mesh().nInternalFaces(),
+	vf.mesh().ownersId().cdata(),
+        vf.mesh().neighsId().cdata(),
+        (const double *) gamma.internalField().cdata(),
+        (const double *) vf.mesh().faceSurfArea().cdata(),
+        (const double *) vf.mesh().cellCentreDist().cdata(),
+        (double *) fvm.diag().data(),
+        (double *) fvm.lower().data(),
+        (double *) fvm.upper().data()
     );
 
     return tfvm;

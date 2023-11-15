@@ -1,3 +1,4 @@
+deviceGaussLaplacianSchemes/cpuKernels_deviceGaussLaplacianSchemes.C
 deviceSurfaceInterpolationSchemes/cpuKernels_deviceSurfaceInterpolationSchemes.C
 memoryPool/cpuKernels_MemoryPool.C
 tools/cpuKernels_TaylorGreen.C

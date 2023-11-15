@@ -1,5 +1,6 @@
 global.cu
 deviceSurfaceInterpolationSchemes/cudaKernels_deviceSurfaceInterpolationSchemes.cu
+deviceGaussLaplacianSchemes/cudaKernels_deviceGaussLaplacianSchemes.cu
 memoryPool/cudaKernels_MemoryPool.cu
 tools/cudaKernels_TaylorGreen.cu
 mesh/cudaKernels_deviceMesh.cu
