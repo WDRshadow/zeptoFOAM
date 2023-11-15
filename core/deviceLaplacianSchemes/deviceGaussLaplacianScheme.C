@@ -99,6 +99,23 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         (double *) fvm.upper().data()
     );
 
+    label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi<numPatches; ++patchi)
+    {
+	kernels::fvmLaplacianUncorrected_boundaryCells
+        (	
+            vf.mesh().boundaryMesh()[patchi].begin(),
+            vf.mesh().boundaryMesh()[patchi].end(),
+            vf.mesh().ownersId().cdata(),
+	    gamma.boundaryField()[patchi].boundaryField().cdata(),
+            vf.mesh().faceSurfArea().cdata(),
+	    vf.mesh().ownerFaceDist().cdata(),
+	    vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),
+	    (double *) fvm.diag().data(),
+            (double *) fvm.source().data()
+	);
+    }
+
     return tfvm;
 }
 

@@ -77,17 +77,34 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
+    const double * const gamma,
     const double * const faceAreas,
-    const double * const ccDists,
+    const double * const cfDists,
+    const double * const gradientInternalCoeffs,
           double *       diag,
           double *       source
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;	
     int iFace = beginFace + iLocFace;
+    if (iLocFace == 0)
+    {
+        printf("endFace %d\n", endFace);
+    }
     if (iFace < endFace)
     {
+        // Extract indices
+        int iOwner = owners[iFace];
+
+	double tmp = gamma[iLocFace]*faceAreas[iFace]/cfDists[iFace];
+
+	diag[iOwner] -= tmp;
+	source[iOwner] -= tmp*gradientInternalCoeffs[iLocFace];
+
+	printf("iFace %d, gamma %f, faceArea %f, cfDist %f, grad %f \n", iFace, gamma[iLocFace], faceAreas[iFace], 
+		cfDists[iFace], gradientInternalCoeffs[iLocFace]);
     }
+
     return;
 }
 
@@ -128,8 +145,10 @@ void cudaKernels::fvmLaplacianUncorrected_boundaryCells
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
+    const double * const gamma,
     const double * const faceAreas,
-    const double * const ccDists,
+    const double * const cfDists,
+    const double * const gradientInternalCoeffs,
           double *       diag,
           double *       source
 )
@@ -140,8 +159,10 @@ void cudaKernels::fvmLaplacianUncorrected_boundaryCells
         beginFace,
         endFace,
         owners,
+	gamma,
         faceAreas,
-        ccDists,
+        cfDists,
+	gradientInternalCoeffs,
         diag,
         source
     );
