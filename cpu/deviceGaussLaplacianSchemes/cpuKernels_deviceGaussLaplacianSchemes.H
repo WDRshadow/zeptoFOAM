@@ -51,8 +51,11 @@ void fvmLaplacianUncorrected_boundaryCells
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
+    const double * const gamma,
     const double * const faceAreas,
-    const double * const ccDists,
+    const double * const cfDists,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
           double *       diag,
           double *       source
 );

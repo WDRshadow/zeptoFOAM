@@ -70,12 +70,31 @@ void cpuKernels::fvmLaplacianUncorrected_boundaryCells
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
+    const double * const gamma,
     const double * const faceAreas,
-    const double * const ccDists,
+    const double * const cfDists,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
           double *       diag,
           double *       source
+
 )
 {
+    for(int iFace=beginFace; iFace<endFace; ++iFace)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+        int iLocFace = iFace - beginFace;
+
+        double gammaMagSf = gamma[iLocFace]*faceAreas[iFace]/cfDists[iFace];
+
+        diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iLocFace];
+        source[iOwner] -= gammaMagSf*gradientBoundaryCoeffs[iLocFace];
+
+        // printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace],
+        //      cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
+    }
+
     return;
 }
 
