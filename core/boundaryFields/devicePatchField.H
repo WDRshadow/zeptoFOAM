@@ -137,6 +137,12 @@ public:
 
     // Member functions
 
+    // Return true if the patch is coupled with other sub-domains
+    bool isCoupled() const
+    {
+        return false;
+    }
+
     // Get the pointer to the data needed
     // to enforce the boundary condition
     const deviceField<T>& boundaryField() const
@@ -223,19 +229,11 @@ public:
 
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the gradient of this patchField
-    virtual tmp<deviceField<T>> gradientInternalCoeffs() const
-    {
-	printf("devicePatchField::gradientInternalCoeffs");
-        tmp<deviceField<T>> tfld
-        (
-            new deviceField<T>(this->size())
-        );
-	return tfld;
-    };
-
+    virtual tmp<deviceField<T>> gradientInternalCoeffs() const = 0;
+    
     //- Return the matrix source coefficients corresponding to the
     //  evaluation of the gradient of this patchField
-    //  virtual tmp<Field<Type>> gradientBoundaryCoeffs() const;
+    virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
 };
 
 

@@ -38,7 +38,8 @@ Foam::devicePatch::devicePatch():
     begin_(0),
     end_  (0),
     size_ (0)
-{};
+{
+};
 
 // Constructor for the class
 Foam::devicePatch::devicePatch
@@ -52,18 +53,8 @@ Foam::devicePatch::devicePatch
     type_ (type),
     begin_(begin),
     end_  (end),
-    size_ (end-begin+1)
-{};
-
-
-// Default destructor for the class
-Foam::devicePatch::~devicePatch()
+    size_ (end-begin)
 {
-    name_  = "uninitialized";
-    type_  = "unknown";
-    begin_ = 0;
-    end_   = 0;
-    size_  = 0;
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //

@@ -91,6 +91,27 @@ public:
     // Default destructor for the class
     ~deviceCalculatedPatchField();
 
+    //- Return the matrix diagonal coefficients corresponding to the
+    //  evaluation of the gradient of this patchField
+    virtual tmp<deviceField<T>> gradientInternalCoeffs() const
+    {
+        tmp<deviceField<T>> tfld
+        (
+            new deviceField<T>(this->size(), Zero)
+        );
+        return tfld;
+    };
+
+    //- Return the matrix diagonal coefficients corresponding to the
+    //  evaluation of the gradient of this patchField
+    virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const
+    {
+        tmp<deviceField<T>> tfld
+        (
+            this->boundaryField()
+        );
+        return tfld;
+    };
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

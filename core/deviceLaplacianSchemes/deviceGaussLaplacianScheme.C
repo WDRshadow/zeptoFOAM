@@ -91,12 +91,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         vf.mesh().nInternalFaces(),
 	vf.mesh().ownersId().cdata(),
         vf.mesh().neighsId().cdata(),
-        (const double *) gamma.internalField().cdata(),
-        (const double *) vf.mesh().faceSurfArea().cdata(),
-        (const double *) vf.mesh().cellCentreDist().cdata(),
-        (double *) fvm.diag().data(),
-        (double *) fvm.lower().data(),
-        (double *) fvm.upper().data()
+        gamma.internalField().cdata(),
+        vf.mesh().faceSurfArea().cdata(),
+        vf.mesh().cellCentreDist().cdata(),
+        fvm.diag().data(),
+        fvm.lower().data(),
+        fvm.upper().data()
     );
 
     label numPatches = vf.mesh().boundaryMesh().size();
@@ -111,8 +111,9 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             vf.mesh().faceSurfArea().cdata(),
 	    vf.mesh().ownerFaceDist().cdata(),
 	    vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),
-	    (double *) fvm.diag().data(),
-            (double *) fvm.source().data()
+	    vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
+	    fvm.diag().data(),
+            fvm.source().data()
 	);
     }
 
