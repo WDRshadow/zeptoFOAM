@@ -110,7 +110,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 
     kernels::interpolateVolumeToSurface_internalCells
     (
-        vf.nComponents(), // nComp
+        vf.nComponents(),
         vf.mesh().nInternalFaces(),
         vf.mesh().ownersId().cdata(),
         vf.mesh().neighsId().cdata(),
@@ -129,7 +129,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
             vf.mesh().boundaryMesh()[patchi].end(),
             vf.mesh().ownersId().cdata(),
             (const double *) vf.internalField().cdata(),
-	    (double *) tsf.ref().boundaryField()[patchi].boundaryField().data()
+	    (double *) tsf.ref().boundaryField()[patchi].data()
         );
     }
 

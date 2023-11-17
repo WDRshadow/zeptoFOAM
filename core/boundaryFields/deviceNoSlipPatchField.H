@@ -107,7 +107,7 @@ public:
     {
         tmp<deviceField<T>> tfld
         (
-            this->boundaryField()
+            *this
         );
         return tfld;
     };

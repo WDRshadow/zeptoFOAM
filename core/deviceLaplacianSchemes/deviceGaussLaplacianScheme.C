@@ -80,7 +80,6 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         (
             vf,
             dimensionSet(0, 0, -2, 0, 0)
-            /*deltaCoeffs.dimensions()*gammaMagSf.dimensions()*vf.dimensions()*/
         )
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
@@ -107,7 +106,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
             vf.mesh().ownersId().cdata(),
-	    gamma.boundaryField()[patchi].boundaryField().cdata(),
+	    gamma.boundaryField()[patchi].cdata(),
             vf.mesh().faceSurfArea().cdata(),
 	    vf.mesh().ownerFaceDist().cdata(),
 	    vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),

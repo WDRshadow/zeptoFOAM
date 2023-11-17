@@ -40,11 +40,11 @@ License
 // Default constructor for the class
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField():
+    deviceField<T>(),
     patch_(nullptr),
-    fieldName_("uninitialized"),
-    type_("unknown"),
-    nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryField_()
+    fieldName_(""),
+    type_(""),
+    nComp_(0)
 {}
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -56,11 +56,11 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     const word&        type,
           T*           srcData
 ):
+    deviceField<T>(patch.size(), srcData),
     patch_((devicePatch*) &patch),
     fieldName_(fieldName),
     type_(type),
-    nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryField_(patch.size(), srcData)
+    nComp_(sizeof(T)/sizeof(scalar))
 {}
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
@@ -72,11 +72,11 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
         const word&        type,
               T            value
 ):
+    deviceField<T>(patch.size(), value),
     patch_((devicePatch*) &patch),
     fieldName_(fieldName),
     type_(type),
-    nComp_(sizeof(T)/sizeof(scalar)),
-    boundaryField_(patch.size(), value)
+    nComp_(sizeof(T)/sizeof(scalar))
 {}
 
 // Field boundary patch copy constructor
@@ -85,11 +85,11 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
     const devicePatchField<deviceField, T>& patchField
 ):
+    deviceField<T>(patchField),
     patch_(patchField.patch_),
     fieldName_(patchField.fieldName_),
     type_(patchField.type_),
-    nComp_(patchField.nComp_),
-    boundaryField_(patchField.boundaryField_)
+    nComp_(patchField.nComp_)
 {}
 
 // Generic patch field constructor

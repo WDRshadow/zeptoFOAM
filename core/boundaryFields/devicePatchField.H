@@ -57,7 +57,7 @@ namespace Foam
 template <template<class> class deviceField, typename T>
 class devicePatchField
 :
-    public refCount
+    public deviceField<T>
 {
 
 private:
@@ -76,9 +76,6 @@ private:
     // Number of field components
     label nComp_;
 
-    // Type of boundary conditions
-    deviceField<T> boundaryField_;
-
 public:
 
     // Constructors
@@ -91,9 +88,9 @@ public:
     devicePatchField
     (
         const devicePatch& patch,
-        const word&        fieldName = "uninitialized",
-        const word&        type = "unknown",
-              T*           srcData = nullptr
+        const word&        fieldName,
+        const word&        type,
+              T*           srcData
     );
 
     // Initialize a field boundary patch. This constructor assumes
@@ -109,7 +106,7 @@ public:
     // Field boundary patch copy constructor
     devicePatchField
     (
-            const devicePatchField<deviceField, T>& patchField
+        const devicePatchField<deviceField, T>& patchField
     );
 
     // Default destructor for the class
@@ -142,20 +139,6 @@ public:
     {
         return false;
     }
-
-    // Get the pointer to the data needed
-    // to enforce the boundary condition
-    const deviceField<T>& boundaryField() const
-    {
-        return boundaryField_;
-    };
-
-    // Get the pointer to the data needed
-    // to enforce the boundary condition
-    deviceField<T>& boundaryField()
-    {
-        return boundaryField_;
-    };
 
     // Returns the number of components in the field
     // where to apply the boundary conditions
@@ -216,14 +199,14 @@ public:
     // Copies boundary patch data from source pointer
     void copyIn(uint64 nElements = 0, uint64 offset = 0)
     {
-        boundaryField_.copyIn(nElements, offset);
+        this->copyIn(nElements, offset);
         return;
     }
 
     // Copies boundary patch data into source pointer
     void copyOut(uint64 nElements = 0, uint64 offset = 0)
     {
-        boundaryField_.copyOut(nElements, offset);
+        this->copyOut(nElements, offset);
         return;
     }
 

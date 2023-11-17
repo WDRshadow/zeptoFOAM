@@ -133,11 +133,11 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryFiel
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
 {
-    for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
-        if (this->patchFields_[patchId].constCast().boundaryField().srcData() != nullptr)
+        if (this->patchFields_[patchi].ref().srcData() != nullptr)
         {
-            this->patchFields_[patchId].constCast().copyIn();
+            this->patchFields_[patchi].ref().copyIn();
         }
     }
     return;
@@ -147,11 +147,11 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
 {
-    for ( int patchId = 0; patchId < this->patchFields_.size(); patchId++ )
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
-        if (this->patchFields_[patchId].constCast().boundaryField().srcData() != nullptr)
+        if (this->patchFields_[patchi].ref().srcData() != nullptr)
         {
-            this->patchFields_[patchId].constCast().copyOut();
+            this->patchFields_[patchi].ref().copyOut();
         }
     }
     return;
