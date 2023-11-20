@@ -65,11 +65,17 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     cd cuda
         wclean
         rm -rf lnInclude
+        rm -rf ${FOAM_USER_LIBBIN}/libofCudaKernels.so
+        # rm -rf ${FOAM_LIBBIN}/libofCudaKernels.so
     cd ../cpu
         wclean
         rm -rf lnInclude
+        rm -rf ${FOAM_USER_LIBBIN}/libofCpuKernels.so
+        # rm -rf ${FOAM_LIBBIN}/libofCpuKernels.so
     cd ../
     wclean
+    rm -rf ${FOAM_USER_APPBIN}/deviceLaplacianFoam
+    # rm -rf ${FOAM_USER_APPBIN}/gpuSimpleFoam
     exit
 fi
 
