@@ -70,7 +70,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const tmp<deviceFvMatrix<deviceField, Type>>& tmat
 )
 :
-    Foam::devicelduMatrix<deviceField>::devicelduMatrix(tmat().psi_.mesh()),
+    Foam::devicelduMatrix<deviceField>::devicelduMatrix(tmat.constCast(), tmat.movable()),
     psi_(tmat().psi_),
     dimensions_(tmat().dimensions_),
     source_(tmat.constCast().source_, tmat.movable())
