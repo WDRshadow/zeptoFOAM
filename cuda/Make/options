@@ -24,6 +24,6 @@ EXE_LIBS = \
     -latmosphericModels
 
 ifneq (,$(findstring true,$(have_cuda)))
-    c++FLAGS += -Dhave_cuda
+    cudaFLAGS += -Dhave_cuda
 endif
 

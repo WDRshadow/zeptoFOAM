@@ -3,7 +3,7 @@
 #------------------------------------------------------------------------------
 SUFFIXES   += .c
 
-cc         := nvc$(COMPILER_VERSION)
+cc         := nvc$(COMPILER_VERSION) -gpu=cc70 -cuda
 
 cARCH      :=
 cDBUG      :=

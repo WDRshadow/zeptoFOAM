@@ -8,6 +8,7 @@ ifneq (,$(findstring ~openmp,$(WM_COMPILE_CONTROL)))
 endif
 
 include $(DEFAULT_RULES)/c
+include $(DEFAULT_RULES)/cuda
 include $(DEFAULT_RULES)/c++
 
 # -----------------------------------------------------------------------------

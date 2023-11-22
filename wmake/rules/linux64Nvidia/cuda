@@ -1,0 +1,26 @@
+#------------------------------------------------------------------------------
+include $(GENERAL_RULES)/Nvidia/cuda
+
+cudaARCH    := -m64
+
+ifneq (,$(strip $(WM_COMPILE_OPTION)))
+    sinclude $(DEFAULT_RULES)/c++$(WM_COMPILE_OPTION)
+endif
+
+LIB_HEADER_DIRS_CUDA = \
+     $(EXE_INC) \
+     -IlnInclude \
+     --compiler-options "-iquote." \
+     $(PROJECT_INC) \
+     $(GINC) \
+     $(SYS_INC)
+
+cudaFLAGS    = \
+    $(cudaARCH) $(GFLAGS) $(cudaWARN) $(cudaOPT) $(cudaDBUG) $(ptFLAGS) \
+    $(FOAM_EXTRA_CXXFLAGS) $(LIB_HEADER_DIRS_CUDA) --compiler-options "-fPIC"
+
+cutoo       = $(WM_SCHEDULER) $(CU) $(cudaFLAGS) -c $< -o $@
+
+include $(GENERAL_RULES)/Nvidia/link-cuda
+
+#------------------------------------------------------------------------------

@@ -1,0 +1,35 @@
+#------------------------------------------------------------------------------
+# Nvidia compiler
+#------------------------------------------------------------------------------
+SUFFIXES   += .cu
+
+CU         := nvcc$(COMPILER_VERSION) -arch=sm_70 -std=c++14
+
+cudaARCH    :=
+cudaDBUG    :=
+cudaOPT     := -O2
+ptFLAGS     := -DNoRepository
+
+cudaWARN     = --compiler-options "-Wall -Wextra"
+
+# Less restrictive warnings (eg, for flex++, CGAL, etc.)
+c++LESSWARN =
+
+# Tuning
+sinclude $(GENERAL_RULES)/common/cuda$(WM_COMPILE_OPTION)
+
+#------------------------------------------------------------------------------
+# Warnings
+# --------
+# Run with --display_error_number to get numbers
+# and --diag_suppress=XXX to suppress
+#
+#111-D: statement is unreachable
+#128-D: loop is not reachable
+#177-D: function was declared but never referenced
+#185-D: dynamic initialization in unreachable code
+#612-D: overloaded virtual function ... is only partially overridden
+#998-D: function XX is hidden by YY -- virtual function override intended?
+#1098-D: unknown attribute "fallthrough"
+#
+#------------------------------------------------------------------------------

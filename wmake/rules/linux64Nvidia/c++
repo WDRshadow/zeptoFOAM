@@ -15,7 +15,6 @@ Ctoo        = $(WM_SCHEDULER) $(CC) $(c++FLAGS) -c $< -o $@
 cctoo       = $(Ctoo)
 cpptoo      = $(Ctoo)
 cxxtoo      = $(Ctoo)
-cutoo       = $(Ctoo)
 
 include $(GENERAL_RULES)/Nvidia/link-c++
 
