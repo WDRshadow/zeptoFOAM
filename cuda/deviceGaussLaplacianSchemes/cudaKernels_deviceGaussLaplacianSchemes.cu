@@ -86,7 +86,7 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
           double *       source
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;	
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
     int iFace = beginFace + iLocFace;
     if (iFace < endFace)
     {
