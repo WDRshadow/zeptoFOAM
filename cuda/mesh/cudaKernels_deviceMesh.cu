@@ -31,7 +31,7 @@ License
 // ************************************************************************* //
 
 #include "cudaKernels_deviceMesh.cuh"
-#include "stdio.h"
+#include <cstdio>
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
