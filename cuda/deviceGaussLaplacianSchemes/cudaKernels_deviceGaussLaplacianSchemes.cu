@@ -62,8 +62,8 @@ void fvmLaplacianUncorrected_internalCells_kernel
         // Assembly contributions
         lower[iFace] += tmp;
         upper[iFace] += tmp;
-        diag [iOwn]  -= tmp;
-        diag [iNgh]  -= tmp;
+        atomicAdd(&diag[iOwn], -tmp);
+        atomicAdd(&diag[iNgh], -tmp);
 
 	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n", 
 	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
