@@ -3,9 +3,9 @@ EXE_INC = \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -Icore \
     -Icore/memoryPool \
-    -Icore/mesh \    
+    -Icore/mesh \
     -Icore/boundaryMesh \
-    -Icore/containers \    
+    -Icore/containers \
     -Icore/containers/Lists \
     -Icore/fields \
     -Icore/boundaryFields \
