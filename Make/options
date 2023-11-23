@@ -38,10 +38,4 @@ EXE_LIBS = \
     -lmeshTools \
     -L$(FOAM_USER_LIBBIN)
 
-ifneq (,$(findstring true,$(have_cuda)))
-    EXE_LIBS += -lofCudaKernels
-    c++FLAGS += -Dhave_cuda
-else
-    EXE_LIBS += -lofCpuKernels
-endif
-
+include $(MAKE_DIR)/../wmake/c++

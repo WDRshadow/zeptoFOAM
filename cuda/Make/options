@@ -24,6 +24,8 @@ EXE_LIBS = \
     -latmosphericModels
 
 ifneq (,$(findstring true,$(have_cuda)))
-    cudaFLAGS += -Dhave_cuda
+    LINKEXE += -lcudart
+    #include $(WM_DIR)/rules/$(WM_ARCH)$(WM_COMPILER)/cuda
+    include $(MAKE_DIR)/wmake/cuda
 endif
 

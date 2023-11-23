@@ -21,8 +21,5 @@ EXE_LIBS = \
     -lincompressibleTransportModels \
     -latmosphericModels
 
-ifneq (,$(findstring true,$(have_cuda)))
-    EXE_LIBS += -lofCudaKernels
-    c++FLAGS += -Dhave_cuda
-endif
+include $(MAKE_DIR)/../../../wmake/c++
 
