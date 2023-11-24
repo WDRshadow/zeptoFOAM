@@ -1,0 +1,104 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2306                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale   0.1;
+
+vertices
+(
+    (0 0 0)     // Point 0
+    (0.5 0 0)   // Point 1
+    (0.5 1 0)   // Point 2
+    (0 1 0)     // Point 3
+    (0 0 0.1)   // Point 4
+    (0.5 0 0.1) // Point 5
+    (0.5 1 0.1) // Point 6
+    (0 1 0.1)   // Point 7
+    (0.5 0 0)   // Point 8
+    (1 0 0)     // Point 9
+    (1 1 0)     // Point 10
+    (0.5 1 0)   // Point 11
+    (0.5 0 0.1) // Point 12
+    (1 0 0.1)   // Point 13
+    (1 1 0.1)   // Point 14
+    (0.5 1 0.1) // Point 15
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)       (10 20 1) simpleGrading (2.5 0.4 1)
+    hex (8 9 10 11 12 13 14 15) (10 20 1) simpleGrading (0.5 0.4 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    movingWall
+    {
+        type wall;
+        faces
+        (
+            (3 7 6 2)
+            (11 15 14 10)
+        );
+    }
+    fixedWalls
+    {
+        type wall;
+        faces
+        (
+            (0 4 7 3)
+            (1 5 4 0)
+            (9 13 12 8)
+            (10 14 13 9)
+        );
+    }
+    frontAndBack
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)
+            (8 11 10 9)
+            (4 5 6 7)
+            (12 13 14 15)
+        );
+    }
+	block0Face
+	{
+		type patch;
+	    faces
+        (
+            (1 5 6 2)
+        );
+	}
+	block1Face
+	{
+		type patch;
+	    faces
+        (
+            (8 12 15 11)
+        );
+	}
+);
+
+mergePatchPairs
+(
+	(block0Face block1Face)
+);
+// ************************************************************************* //
