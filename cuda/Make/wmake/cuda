@@ -4,7 +4,7 @@
 SUFFIXES   += .cu
 
 ifeq (,$(strip $(NVARCH)))
-    NVARCH := 70
+    NVARCH := 80
 endif
 
 NVCC      := nvcc$(COMPILER_VERSION) -std=c++14 --compiler-options '-fPIC'

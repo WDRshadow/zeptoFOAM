@@ -88,6 +88,7 @@ if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
     done
 fi
 if [[ ${have_cuda} == "true" ]]; then :
+    export NVARCH=80
     cd cuda
         wmake
     cd ../

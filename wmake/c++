@@ -2,7 +2,7 @@
 # Additional rules for handling c++ files
 
 ifeq (,$(strip $(NVARCH)))
-    NVARCH := 70
+    NVARCH := 80
 endif
 
 ifneq (,$(findstring true,$(have_cuda)))
