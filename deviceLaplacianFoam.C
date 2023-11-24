@@ -118,8 +118,10 @@ int main(int argc, char *argv[])
     bytesRequired += deviceMeshSize( mesh );
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Pressure
     bytesRequired += deviceVolumeFieldSize <vector>( mesh ); // Velocity
+    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Temperatore
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // nu
+    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // DT
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
 
@@ -133,6 +135,9 @@ int main(int argc, char *argv[])
 
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
+    Info << "Copying Temperature field..." << nl << nl;
+    deviceVolumeField<deviceField, scalar> GPU_T( "T", GPUMesh, T );
+
     Info << "Copying Pressure field..." << nl << nl;
     deviceVolumeField<deviceField, scalar> GPU_p( "p", GPUMesh, p );
 
@@ -141,6 +146,9 @@ int main(int argc, char *argv[])
 
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
     deviceVolumeField<deviceField, scalar> GPU_nu( "nu", GPUMesh, viscosity);
+
+    Info << "Copying Diffusivity field..." << nl << nl;
+    deviceVolumeField<deviceField, scalar> GPU_DT( "DT", GPUMesh, diffusivity);
 
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceField<deviceField, scalar> GPU_phi( "phi", GPUMesh, phi );
@@ -154,7 +162,7 @@ int main(int argc, char *argv[])
         deviceFvMatrix<deviceField, scalar> TEqn
         (
           //   fvm::ddt(T) -
-            devicefvm::laplacian<scalar, scalar, deviceField>(GPU_nu, GPU_p)
+            devicefvm::laplacian<scalar, scalar, deviceField>(GPU_DT, GPU_T)
       // ==
       //   fvOptions(T)
         );

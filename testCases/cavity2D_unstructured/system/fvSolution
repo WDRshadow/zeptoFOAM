@@ -24,6 +24,14 @@ solvers
         relTol          0.05;
     }
 
+    T
+    {
+        solver          PCG;
+        preconditioner  diagonal;
+        tolerance       1e-07;
+        relTol          0.05;
+    }
+
     pFinal
     {
         $p;
@@ -58,8 +66,8 @@ SIMPLE
     residualControl
     {
         p                        1e-2;
-	U                        1e-3;
-	//"(k|epsilon|omega|f|v2)" 1e-3;
+        U                        1e-3;
+    //"(k|epsilon|omega|f|v2)" 1e-3;
     }
     pRefCell        0;
     pRefValue       0;
@@ -70,8 +78,8 @@ relaxationFactors
     equations
     {
         U             0.5;
-	p             0.5;
-	".*"          0.5;
+        p             0.5;
+        ".*"          0.5;
     }
 }
 

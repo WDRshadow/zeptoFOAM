@@ -15,6 +15,7 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 nu              0.01;
+DT              0.01;
 
 transportModel  Newtonian;
 
