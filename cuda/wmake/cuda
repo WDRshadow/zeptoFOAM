@@ -17,7 +17,7 @@ ptFLAGS   := -DNoRepository
 cuWARN     = --compiler-options '-Wall -Wextra'
 
 # Tuning
-sinclude $(MAKE_DIR)/wmake/common/cuda$(WM_COMPILE_OPTION)
+sinclude $(MAKE_DIR)/../wmake/common/cuda$(WM_COMPILE_OPTION)
 
 CU_LIB_HEADER_DIRS = \
      $(EXE_INC) \
@@ -36,6 +36,6 @@ cutoo       = $(WM_SCHEDULER) $(NVCC) $(cuFLAGS) -c $< -o $@
 $(OBJECTS_DIR)/%.o : %.cu
 	$(cutoo)
 
-include $(MAKE_DIR)/wmake/link-cuda
+include $(MAKE_DIR)/../wmake/link-cuda
 
 #------------------------------------------------------------------------------

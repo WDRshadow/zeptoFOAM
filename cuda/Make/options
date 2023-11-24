@@ -25,7 +25,6 @@ EXE_LIBS = \
 
 ifneq (,$(findstring true,$(have_cuda)))
     LINKEXE += -lcudart
-    #include $(WM_DIR)/rules/$(WM_ARCH)$(WM_COMPILER)/cuda
-    include $(MAKE_DIR)/wmake/cuda
+    include $(MAKE_DIR)/../wmake/cuda
 endif
 
