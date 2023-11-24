@@ -1,6 +1,6 @@
-Make/*
-cuda/Make/*
-cpu/Make/*
+Make/linux*
+cuda/Make/linux*
+cpu/Make/linux*
 cuda/lnInclude
 cpu/lnInclude
 .vscode
