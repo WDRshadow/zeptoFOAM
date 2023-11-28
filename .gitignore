@@ -1,6 +1,8 @@
 Make/linux*
+core/Make/linux*
 cuda/Make/linux*
 cpu/Make/linux*
+core/lnInclude
 cuda/lnInclude
 cpu/lnInclude
 .vscode

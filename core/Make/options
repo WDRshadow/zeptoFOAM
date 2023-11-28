@@ -1,0 +1,40 @@
+EXE_INC = \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I. \
+    -ImemoryPool \
+    -Imesh \
+    -IboundaryMesh \
+    -Icontainers \
+    -Icontainers/Lists \
+    -Ifields \
+    -IboundaryFields \
+    -IgeometricFields \
+    -IgeometricFields/surfaceField \
+    -IgeometricFields/volumeField \
+    -IdataTypes \
+    -Idevicefvm \
+    -IdeviceFvMatrices \
+    -IdeviceLaplacianSchemes \
+    -IdeviceSurfaceInterpolationSchemes \
+    -I../cpu \
+    -I../cpu/memoryPool \
+    -I../cpu/mesh \
+    -I../cpu/tools \
+    -I../cpu/deviceSurfaceInterpolationSchemes \
+    -I../cpu/deviceGaussLaplacianSchemes \
+    -I../cuda \
+    -I../cuda/memoryPool \
+    -I../cuda/mesh \
+    -I../cuda/tools \
+    -I../cuda/deviceSurfaceInterpolationSchemes \
+    -I../cuda/deviceGaussLaplacianSchemes \
+    -Idebug
+
+EXE_LIBS = \
+    -lfiniteVolume \
+    -lfvOptions \
+    -lmeshTools \
+    -L$(FOAM_USER_LIBBIN)
+
+include $(MAKE_DIR)/../../wmake/c++

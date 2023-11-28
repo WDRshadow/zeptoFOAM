@@ -1,32 +1,3 @@
-core/memoryPool/cpuMemoryPool.C
-core/memoryPool/cudaMemoryPool.C
-core/mesh/deviceMesh.C
-core/boundaryMesh/deviceBoundaryMesh.C
-core/boundaryMesh/devicePatch.C
-core/containers/Lists/cpuList.C
-core/containers/Lists/cudaList.C
-core/containers/Lists/deviceList.C
-core/fields/cpuField.C
-core/fields/cudaField.C
-core/geometricFields/surfaceField/deviceSurfaceField.C
-core/geometricFields/volumeField/deviceVolumeField.C
-core/boundaryFields/deviceBoundaryField.C
-core/boundaryFields/devicePatchField.C
-core/boundaryFields/deviceFixedValuePatchField.C
-core/boundaryFields/deviceNoSlipPatchField.C
-core/boundaryFields/deviceZeroGradientPatchField.C
-core/boundaryFields/deviceEmptyPatchField.C
-core/boundaryFields/deviceCalculatedPatchField.C
-core/deviceFvMatrices/devicelduMatrix.C
-core/deviceFvMatrices/deviceFvMatrix.C
-core/devicefvm/devicefvmLaplacian.C
-core/deviceLaplacianSchemes/deviceLaplacianScheme.C
-core/deviceLaplacianSchemes/deviceLaplacianSchemes.C
-core/deviceLaplacianSchemes/deviceGaussLaplacianScheme.C
-core/deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
-core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationScheme.C
-core/deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationSchemes.C
-core/deviceSurfaceInterpolationSchemes/deviceLinear.C
 deviceLaplacianFoam.C
 
 EXE = $(FOAM_USER_APPBIN)/deviceLaplacianFoam
