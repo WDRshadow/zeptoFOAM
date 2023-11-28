@@ -46,7 +46,7 @@ namespace Foam
 namespace devicefvm
 {
 
-template<class Type, class GType, template<class> class deviceField>
+template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
@@ -62,7 +62,7 @@ laplacian
     ).ref().fvmLaplacian(gamma, vf);
 }
 
-template<class Type, class GType, template<class> class deviceField>
+template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
@@ -70,7 +70,7 @@ laplacian
     const deviceVolumeField<deviceField, Type>& vf
 )
 {
-    return devicefvm::laplacian<Type, GType, deviceField>
+    return devicefvm::laplacian<deviceField, Type, GType>
     (
         gamma,
         vf,
@@ -84,22 +84,23 @@ laplacian
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
-#define devicefvmLaplacianArgs(Type, GType, deviceField)    \
-        const deviceVolumeField<deviceField, GType>& gamma, \
-        const deviceVolumeField<deviceField, Type>& vf \
+#define devicefvmLaplacianArgs(deviceField, Type, GType)                                                                \
+        const deviceVolumeField<deviceField, GType>& gamma,                                                             \
+        const deviceVolumeField<deviceField, Type>& vf                                                                  
 
-#define makeDevicefvmLaplacian(Type, GType, deviceField)                                                \
-    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
-    (                                                                                                   \
-        devicefvmLaplacianArgs(Type, GType, deviceField),                                            \
-        const word& name                                                                                \
-    );                                                                                                  \
-    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<Type, GType, deviceField> \
-    (                                                                                                   \
-        devicefvmLaplacianArgs(Type, GType, deviceField)                                             \
-    ); \
+#define makeDevicefvmLaplacian(deviceField, Type, GType)                                                                \
+    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<deviceField, Type, GType>    \
+    (                                                                                                                   \
+        devicefvmLaplacianArgs(deviceField, Type, GType),                                                               \
+        const word& name                                                                                                \
+    );                                                                                                                  \
+    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<deviceField, Type, GType>    \
+    (                                                                                                                   \
+        devicefvmLaplacianArgs(deviceField, Type, GType)                                                                \
+    );
 
-makeDevicefvmLaplacian(Foam::scalar, Foam::scalar, Foam::cpuField)
+makeDevicefvmLaplacian(Foam::cpuField, Foam::scalar, Foam::scalar)
 #ifdef have_cuda
-makeDevicefvmLaplacian(Foam::scalar, Foam::scalar, Foam::cudaField)
+makeDevicefvmLaplacian(Foam::cudaField, Foam::scalar, Foam::scalar)
 #endif
+
