@@ -1,5 +1,6 @@
 deviceGaussLaplacianSchemes/cpuGaussLaplacianSchemes.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
+deviceDdtSchemes/cpuDdtSchemes.C
 memoryPool/cpuKernels_MemoryPool.C
 tools/cpuKernels_TaylorGreen.C
 mesh/cpuMesh.C

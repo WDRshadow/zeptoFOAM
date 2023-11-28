@@ -9,6 +9,7 @@ EXE_INC = \
     -I$(CUDA_HOME)/include \
     -IdeviceGaussLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
+    -IdeviceDdtSchemes \
     -ImemoryPool \
     -Itools \
     -Idebug

@@ -85,9 +85,63 @@ Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 {
 }
 
+
+// * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator+
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>& tA,
+    const tmp<deviceFvMatrix<deviceField, Type>>& tB
+)
+{
+    // checkMethod(tA(), tB(), "+");
+    tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
+    // tC.ref() += tB();
+    // tB.clear();
+    return tC;
+}
+
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>& tA,
+    const tmp<deviceFvMatrix<deviceField, Type>>& tB
+)
+{
+    // checkMethod(tA(), tB(), "+");
+    tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
+    // tC.ref() += tB();
+    // tB.clear();
+    return tC;
+}
+
+
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>;
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator+
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator-
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
+);
+
+
 #ifdef have_cuda
 template class Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>;
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>> Foam::operator+
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>> Foam::operator-
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tB
+);
 #endif
 

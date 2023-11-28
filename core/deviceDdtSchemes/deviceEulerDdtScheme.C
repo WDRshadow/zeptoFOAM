@@ -27,9 +27,16 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceEulerDdtScheme.H"
-// #include "surfaceInterpolate.H"
 #include "deviceFvMatrix.H"
 #include "deviceVolumeField.H"
+#include "kernels.H"
+#ifdef have_cuda
+#include "cudaDdtSchemes.cuh"
+#else
+#include "cpuDdtSchemes.H"
+#endif
+
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -59,20 +66,21 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
         )
     );
 
-    /*fvMatrix<Type>& fvm = tfvm.ref();
+    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
     scalar rDeltaT = 1.0/mesh().time().deltaTValue();
 
-    fvm.diag() = rDeltaT*mesh().Vsc();
-
-    if (mesh().moving())
-    {
-        fvm.source() = rDeltaT*vf.oldTime().primitiveField()*mesh().Vsc0();
-    }
-    else
-    {
-        fvm.source() = rDeltaT*vf.oldTime().primitiveField()*mesh().Vsc();
-    }*/
+    // missing old time field
+    // missing old time cell volumes if the mesh is moving
+    kernels::fvmDdt_internalCells
+    (
+        vf.mesh().nCells(),
+        rDeltaT,
+        vf.mesh().cellVolumes().cdata(),
+        vf.internalField().cdata(), // vf_old
+        fvm.diag().data(),
+        fvm.source().data()
+    );
 
     return tfvm;
 }

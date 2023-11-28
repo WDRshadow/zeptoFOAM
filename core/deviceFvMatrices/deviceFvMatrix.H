@@ -125,6 +125,19 @@ public:
 
 };
 
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>> operator+
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>&,
+    const tmp<deviceFvMatrix<deviceField, Type>>&
+);
+
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>> operator-
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>&,
+    const tmp<deviceFvMatrix<deviceField, Type>>&
+);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
