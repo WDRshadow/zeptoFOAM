@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cpuKernels_deviceGaussLaplacianSchemes.H"
+#include "cpuGaussLaplacianSchemes.H"
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * //
 

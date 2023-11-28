@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cpuKernels_deviceMesh.H"
+#include "cpuMesh.H"
 #include <cmath>
 
 #ifndef have_cuda

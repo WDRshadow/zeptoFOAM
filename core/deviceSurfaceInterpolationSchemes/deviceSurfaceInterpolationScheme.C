@@ -34,10 +34,10 @@ License
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#include "cudaKernels_deviceSurfaceInterpolationSchemes.cuh"
+#include "cudaSurfaceInterpolationSchemes.cuh"
 #else
 #include "cpuField.H"
-#include "cpuKernels_deviceSurfaceInterpolationSchemes.H"
+#include "cpuSurfaceInterpolationSchemes.H"
 #endif
 
 

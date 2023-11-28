@@ -31,139 +31,120 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
-#include "cudaKernels_deviceGaussLaplacianSchemes.cuh"
+#include "cudaSurfaceInterpolationSchemes.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void fvmLaplacianUncorrected_internalCells_kernel
+void interpolateVolumeToSurface_internalCells_kernel
 (
+    const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
-    const double * const gamma,
-    const double * const faceAreas,
-    const double * const ccDists,
-          double *       diag,
-          double *       lower,
-          double *       upper
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
 )
 {
     int iFace = blockIdx.x * blockDim.x + threadIdx.x;
     if (iFace < nInternalFaces)
     {
-        // Get the indices of the previous and the next cell
-        int iOwn = owners[iFace];
-        int iNgh = neighs[iFace];
-    
-	// Compute contribution
-        double tmp = gamma[iFace]*faceAreas[iFace]/ccDists[iFace];
+        // Extract indices
+        int iOwner = owners[iFace];
+        int iNeigh = neighs[iFace];
 
-        // Assembly contributions
-        lower[iFace] += tmp;
-        upper[iFace] += tmp;
-        atomicAdd(&diag[iOwn], -tmp);
-        atomicAdd(&diag[iNgh], -tmp);
+        // Get the interpolation coefficient
+        double f1 = interpCoeffs[iFace];
+        double f2 = 1.0 - f1;
 
-	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n", 
-	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
+        for (int iComp = 0; iComp < nComp; ++iComp)
+        {
+            faceValuesTarget[iFace * nComp + iComp] =
+                (f1 * cellValuesSource[iOwner * nComp + iComp] +
+                 f2 * cellValuesSource[iNeigh * nComp + iComp]);
+	}
     }
     return;
 }
 
 __global__
-void fvmLaplacianUncorrected_boundaryCells_kernel
+void interpolateVolumeToSurface_boundaryCells_kernel
 (
+    const int            nComp,
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
-    const double * const gamma,
-    const double * const faceAreas,
-    const double * const cfDists,
-    const double * const gradientInternalCoeffs,
-    const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;	
     int iFace = beginFace + iLocFace;
     if (iFace < endFace)
     {
         // Extract indices
         int iOwner = owners[iFace];
 
-	double gammaMagSf = gamma[iLocFace]*faceAreas[iFace]/cfDists[iFace];
-
-	diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iLocFace];
-	source[iOwner] -= gammaMagSf*gradientBoundaryCoeffs[iLocFace];
-
-	// printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace], 
-	//	cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
+        for (int iComp = 0; iComp < nComp; ++iComp)
+        {
+            faceValuesTarget[iLocFace * nComp + iComp] =
+                cellValuesSource[iOwner * nComp + iComp];
+	    /*printf("iLocFace %d, iFace %d, iOwner %d, iComp %d, faceValues %f, cellValues %f\n", 
+		    iLocFace, iFace, iOwner, iComp, faceValuesTarget[iLocFace * nComp + iComp], 
+		    cellValuesSource[iOwner * nComp + iComp]); */
+        }
     }
-    
     return;
 }
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
-void cudaKernels::fvmLaplacianUncorrected_internalCells
+void cudaKernels::interpolateVolumeToSurface_internalCells
 (
+    const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
-    const double * const gamma,
-    const double * const faceAreas,
-    const double * const ccDists,
-          double *       diag,
-          double *       lower,
-          double *       upper
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrected_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    interpolateVolumeToSurface_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
+        nComp,
         nInternalFaces,
         owners,
         neighs,
-        gamma,
-        faceAreas,
-        ccDists,
-        diag,
-        lower,
-        upper
+        cellValuesSource,
+        interpCoeffs,
+        faceValuesTarget
     );
     CHECK_LAST_CUDA_ERROR();
     return;
 }
 
-void cudaKernels::fvmLaplacianUncorrected_boundaryCells
+void cudaKernels::interpolateVolumeToSurface_boundaryCells
 (
+    const int            nComp,
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
-    const double * const gamma,
-    const double * const faceAreas,
-    const double * const cfDists,
-    const double * const gradientInternalCoeffs,
-    const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
 )
 {
-    int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrected_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    interpolateVolumeToSurface_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
+        nComp,
         beginFace,
         endFace,
         owners,
-	gamma,
-        faceAreas,
-        cfDists,
-	gradientInternalCoeffs,
-	gradientBoundaryCoeffs,
-        diag,
-        source
+        cellValuesSource,
+        faceValuesTarget
     );
     CHECK_LAST_CUDA_ERROR();
     return;

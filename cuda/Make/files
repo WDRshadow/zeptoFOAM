@@ -1,8 +1,8 @@
 global.cu
-deviceSurfaceInterpolationSchemes/cudaKernels_deviceSurfaceInterpolationSchemes.cu
-deviceGaussLaplacianSchemes/cudaKernels_deviceGaussLaplacianSchemes.cu
+deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationSchemes.cu
+deviceGaussLaplacianSchemes/cudaGaussLaplacianSchemes.cu
 memoryPool/cudaKernels_MemoryPool.cu
 tools/cudaKernels_TaylorGreen.cu
-mesh/cudaKernels_deviceMesh.cu
+mesh/cudaMesh.cu
 
 LIB = $(FOAM_USER_LIBBIN)/libofCudaKernels

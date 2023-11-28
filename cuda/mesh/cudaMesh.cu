@@ -30,7 +30,7 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
-#include "cudaKernels_deviceMesh.cuh"
+#include "cudaMesh.cuh"
 #include <cstdio>
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

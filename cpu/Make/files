@@ -1,7 +1,7 @@
-deviceGaussLaplacianSchemes/cpuKernels_deviceGaussLaplacianSchemes.C
-deviceSurfaceInterpolationSchemes/cpuKernels_deviceSurfaceInterpolationSchemes.C
+deviceGaussLaplacianSchemes/cpuGaussLaplacianSchemes.C
+deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
 memoryPool/cpuKernels_MemoryPool.C
 tools/cpuKernels_TaylorGreen.C
-mesh/cpuKernels_deviceMesh.C
+mesh/cpuMesh.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofCpuKernels

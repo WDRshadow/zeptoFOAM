@@ -34,10 +34,10 @@ License
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#include "cudaKernels_deviceGaussLaplacianSchemes.cuh"
+#include "cudaGaussLaplacianSchemes.cuh"
 #else
 #include "cpuField.H"
-#include "cpuKernels_deviceGaussLaplacianSchemes.H"
+#include "cpuGaussLaplacianSchemes.H"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -31,9 +31,9 @@ License
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#include "cudaKernels_deviceMesh.cuh"
+#include "cudaMesh.cuh"
 #else
-#include "cpuKernels_deviceMesh.H"
+#include "cpuMesh.H"
 #endif
 #include "cpuField.H"
 
