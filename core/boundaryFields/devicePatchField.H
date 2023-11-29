@@ -213,7 +213,7 @@ public:
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientInternalCoeffs() const = 0;
-    
+
     //- Return the matrix source coefficients corresponding to the
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;

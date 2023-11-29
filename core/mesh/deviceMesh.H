@@ -167,135 +167,135 @@ public:
     ~deviceMesh();
 
     // This function returns a reference to the mesh built by OpenFOAM
-    const fvMesh& openFoamMesh() const 
-    { 
-	return mesh_; 
+    const fvMesh& openFoamMesh() const
+    {
+	return mesh_;
     };
 
     // This function returns a reference to the boundary mesh object
-    const deviceBoundaryMesh& boundaryMesh() const 
-    { 
-	return boundaryMesh_; 
+    const deviceBoundaryMesh& boundaryMesh() const
+    {
+	return boundaryMesh_;
     };
 
     // This function returns a pointer to the array of the owners
-    const deviceField<label>& ownersId() const 
-    { 
-	return owners_; 
+    const deviceField<label>& ownersId() const
+    {
+	return owners_;
     };
 
     // This function returns a pointer to the array of the neighbours
-    const deviceField<label>& neighsId() const 
-    { 
-	return neighs_; 
+    const deviceField<label>& neighsId() const
+    {
+	return neighs_;
     };
 
     // This function returns a pointer to the array of the cell volumes
-    const deviceField<scalar>& cellVolumes() const 
-    { 
-	return cellVolumes_; 
+    const deviceField<scalar>& cellVolumes() const
+    {
+	return cellVolumes_;
     };
 
     // This function returns a pointer to the array of the cell centres
-    const deviceField<vector>& cellCentres() const 
-    { 
-	return cellCentres_; 
+    const deviceField<vector>& cellCentres() const
+    {
+	return cellCentres_;
     };
 
     // This function returns a pointer to the array of the cell centres
-    const deviceField<vector>& faceCentres() const 
-    { 
-	return faceCentres_; 
+    const deviceField<vector>& faceCentres() const
+    {
+	return faceCentres_;
     };
 
     // This function returns a pointer to the array of the face areas
-    const deviceField<scalar>& faceSurfArea() const 
-    { 
-	return faceSurfArea_; 
+    const deviceField<scalar>& faceSurfArea() const
+    {
+	return faceSurfArea_;
     };
 
     // This function returns a pointer to the array of the face area vectors
-    const deviceField<vector>& faceAreaVectors() const 
-    { 
-	return faceAreaVectors_; 
+    const deviceField<vector>& faceAreaVectors() const
+    {
+	return faceAreaVectors_;
     };
 
     // This function returns a pointer to the array of the temporary face flux buffer
 #ifdef __TEMPFLUXARRAY__
-    const deviceField<scalar>& tempFluxes() const 
-    { 
-        return tempFluxes_; 
+    const deviceField<scalar>& tempFluxes() const
+    {
+        return tempFluxes_;
     };
 #endif
 
     // This function returns a pointer to the array of the distances between the cell centres of the two adjacent cells to a face
-    const deviceField<scalar>& cellCentreDist() const 
-    { 
-	return cellCentreDist_; 
+    const deviceField<scalar>& cellCentreDist() const
+    {
+	return cellCentreDist_;
     };
 
     // This function returns a pointer to the array of the distances between the cell centre of the owner cell and the face centres
-    const deviceField<scalar>& ownerFaceDist() const 
-    { 
-        return ownerFaceDist_; 
+    const deviceField<scalar>& ownerFaceDist() const
+    {
+        return ownerFaceDist_;
     };
 
     // This function returns a pointer to the array of the distances between the cell centre of the neighbour cell and the face centres
-    const deviceField<scalar>& neighFaceDist() const 
-    { 
-        return neighFaceDist_; 
+    const deviceField<scalar>& neighFaceDist() const
+    {
+        return neighFaceDist_;
     };
 
     // This function returns a pointer to the array of the interpolation coefficients that allow to interpolate the values of the owner and neighbour cells to the face
-    const deviceField<scalar>& interpCoeffs() const 
-    { 
-        return interpCoeffs_; 
+    const deviceField<scalar>& interpCoeffs() const
+    {
+        return interpCoeffs_;
     };
 
     // This function returns the number of faces in the grid
-    const label& nFaces() const 
-    { 
-        return nFaces_; 
+    const label& nFaces() const
+    {
+        return nFaces_;
     };
 
     // This function returns the number of cells in the grid
-    const label& nCells() const 
-    { 
-        return nCells_; 
+    const label& nCells() const
+    {
+        return nCells_;
     };
 
     // This function returns the number of internal faces in the grid
-    const label& nInternalFaces() const 
-    { 
-        return nInternalFaces_; 
+    const label& nInternalFaces() const
+    {
+        return nInternalFaces_;
     };
 
     // This function returns the number of boundary faces in the grid
-    const label& nBoundaryFaces() const 
-    { 
-        return nBoundaryFaces_; 
+    const label& nBoundaryFaces() const
+    {
+        return nBoundaryFaces_;
     };
 
     // Additional functions returning addresses to lists for cell loop gradient computation
 #ifdef __CELLLOOPGRADIENT__
-    const deviceField<label>& ownerList() const 
-    { 
-        return ownerList_;    
-    };
-    
-    const deviceField<label>& ownerStart() const 
+    const deviceField<label>& ownerList() const
     {
-        return ownerStart_;    
+        return ownerList_;
     };
 
-    const deviceField<label>& neighList() const 
-    { 
+    const deviceField<label>& ownerStart() const
+    {
+        return ownerStart_;
+    };
+
+    const deviceField<label>& neighList() const
+    {
         return neighList_;
     };
 
-    const deviceField<label>& neighStart() const 
-    { 
-        return neighStart_;    
+    const deviceField<label>& neighStart() const
+    {
+        return neighStart_;
     };
 #endif
 

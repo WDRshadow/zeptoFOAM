@@ -49,7 +49,7 @@ void cpuKernels::fvmLaplacianUncorrected_internalCells
         // Get the indices of the previous and the next cell
         int iOwn = owners[iFace];
         int iNgh = neighs[iFace];
-    
+
 	// Compute contribution
         double tmp = gamma[iFace]*faceAreas[iFace]/ccDists[iFace];
 
@@ -59,7 +59,7 @@ void cpuKernels::fvmLaplacianUncorrected_internalCells
         diag [iOwn]  -= tmp;
         diag [iNgh]  -= tmp;
 
-	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n", 
+	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n",
 	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
     }
     return;

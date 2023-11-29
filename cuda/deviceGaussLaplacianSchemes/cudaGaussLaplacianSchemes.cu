@@ -55,7 +55,7 @@ void fvmLaplacianUncorrected_internalCells_kernel
         // Get the indices of the previous and the next cell
         int iOwn = owners[iFace];
         int iNgh = neighs[iFace];
-    
+
 	// Compute contribution
         double tmp = gamma[iFace]*faceAreas[iFace]/ccDists[iFace];
 
@@ -65,7 +65,7 @@ void fvmLaplacianUncorrected_internalCells_kernel
         atomicAdd(&diag[iOwn], -tmp);
         atomicAdd(&diag[iNgh], -tmp);
 
-	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n", 
+	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n",
 	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
     }
     return;
@@ -98,10 +98,10 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
 	diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iLocFace];
 	source[iOwner] -= gammaMagSf*gradientBoundaryCoeffs[iLocFace];
 
-	// printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace], 
+	// printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace],
 	//	cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
     }
-    
+
     return;
 }
 

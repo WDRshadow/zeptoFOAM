@@ -55,7 +55,7 @@ namespace fv
 /*template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
-    deviceSurfaceField<deviceField, GType> const& gamma, 
+    deviceSurfaceField<deviceField, GType> const& gamma,
     deviceVolumeField<deviceField, Type> const& vf
 )
 {
@@ -102,7 +102,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
 	kernels::fvmLaplacianUncorrected_boundaryCells
-        (	
+        (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
             vf.mesh().ownersId().cdata(),

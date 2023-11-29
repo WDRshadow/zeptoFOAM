@@ -295,7 +295,7 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 	                                                                                                           \
     defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                                 \
     deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField, Type>>          \
-        add##SS##deviceField##Type##MeshConstructorToTable_;                                                      
+        add##SS##deviceField##Type##MeshConstructorToTable_;
 
 #ifdef have_cuda
     #define makeDeviceSurfaceInterpolationScheme(SS)                        \

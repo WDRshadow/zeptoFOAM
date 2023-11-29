@@ -96,7 +96,7 @@ int main(int argc, char *argv[])
     #include "createTime.H"
     #include "createMesh.H"
 
-    simpleControl simple(mesh);    
+    simpleControl simple(mesh);
 
     #include "createFields.H"
 

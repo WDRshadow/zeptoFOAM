@@ -86,7 +86,7 @@ laplacian
 
 #define devicefvmLaplacianArgs(deviceField, Type, GType)                                                                \
         const deviceVolumeField<deviceField, GType>& gamma,                                                             \
-        const deviceVolumeField<deviceField, Type>& vf                                                                  
+        const deviceVolumeField<deviceField, Type>& vf
 
 #define makeDevicefvmLaplacian(deviceField, Type, GType)                                                                \
     template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<deviceField, Type, GType>    \

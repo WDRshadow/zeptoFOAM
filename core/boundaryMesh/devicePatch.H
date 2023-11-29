@@ -91,33 +91,33 @@ public:
     ~devicePatch() = default;
 
     // Name of the boundary patch
-    const word& name() const 
-    { 
-        return name_;  
+    const word& name() const
+    {
+        return name_;
     };
 
     // Kind of the patch
-    const word& type() const 
-    { 
-        return type_;  
+    const word& type() const
+    {
+        return type_;
     };
 
     // Lower index in the patch
-    const label& begin() const 
-    { 
-        return begin_; 
+    const label& begin() const
+    {
+        return begin_;
     };
 
     // Higher index in the patch
-    const label& end() const 
-    { 
-        return end_;   
+    const label& end() const
+    {
+        return end_;
     };
 
     // Number of faces in the current boundary patch
-    label size() const 
-    { 
-        return size_;  
+    label size() const
+    {
+        return size_;
     };
 };
 

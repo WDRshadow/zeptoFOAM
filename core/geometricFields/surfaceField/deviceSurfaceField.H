@@ -70,7 +70,7 @@ protected:
     // Face data
     deviceField<T> internalField_;
 
-    typedef deviceBoundaryField<deviceField, T, 
+    typedef deviceBoundaryField<deviceField, T,
         GeometricBoundaryField<T, fvsPatchField, surfaceMesh>> deviceSurfaceBoundaryField;
 
     // Boundary object
@@ -113,27 +113,27 @@ public:
     ~deviceSurfaceField();
 
     // This function returns a pointer to the corresponding cpu data (if any)
-    T const * srcFaceData() const 
-    { 
-	return srcFaceData_; 
+    T const * srcFaceData() const
+    {
+	return srcFaceData_;
     };
 
     // Get the pointer to the internal face values at current time step
     const deviceField<T>& internalField() const
-    { 
-	return internalField_; 
+    {
+	return internalField_;
     };
 
     // Get the pointer to the internal face values at current time step
-    deviceField<T>& internalField() 
-    { 
-	return internalField_; 
+    deviceField<T>& internalField()
+    {
+	return internalField_;
     };
 
     // This function returns a reference to the boundary object
-    const deviceSurfaceBoundaryField& boundaryField() const 
-    { 
-	return boundaryField_; 
+    const deviceSurfaceBoundaryField& boundaryField() const
+    {
+	return boundaryField_;
     };
 
     // This function returns a reference to the boundary object
@@ -155,9 +155,9 @@ public:
     void bdryValuesCopyOut();
 
     // Return the number of components in the current field
-    label nComponents() const 
-    { 
-        return sizeof(T)/sizeof(scalar); 
+    label nComponents() const
+    {
+        return sizeof(T)/sizeof(scalar);
     };
 
     // Reset to zero the field and the boundary patches

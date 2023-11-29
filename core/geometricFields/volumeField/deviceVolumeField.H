@@ -71,7 +71,7 @@ protected:
     // Internal cell data
     deviceField<T> internalField_;
 
-    typedef deviceBoundaryField<deviceField, T, 
+    typedef deviceBoundaryField<deviceField, T,
         GeometricBoundaryField<T, fvPatchField, volMesh>> deviceVolumeBoundaryField;
 
     // Boundary object
@@ -114,14 +114,14 @@ public:
     ~deviceVolumeField();
 
     // This function returns a pointer to the corresponding cpu data (if any)
-    T const * srcCellData() const 
-    { 
-        return srcCellData_; 
+    T const * srcCellData() const
+    {
+        return srcCellData_;
     };
 
     // This function returns a pointer to the array of the internal cell data
-    const deviceField<T>& internalField() const 
-    { 
+    const deviceField<T>& internalField() const
+    {
         return internalField_;
     };
 
@@ -133,8 +133,8 @@ public:
 
     // This function returns a reference to the boundary object
     const deviceVolumeBoundaryField& boundaryField() const
-    { 
-        return boundaryField_; 
+    {
+        return boundaryField_;
     };
 
     // This function returns a reference to the boundary object
@@ -161,11 +161,11 @@ public:
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut();
 
-    // Set a reference value for the field. This routine works for scalar fields 
+    // Set a reference value for the field. This routine works for scalar fields
     // or for vector field but the refValue is the same for all the components.
     void setRefValue( label refCell, scalar refValue );
 
-    // Function used to update the pointer to the definition 
+    // Function used to update the pointer to the definition
     // of the boundary condition to be applied to the field and then apply them.
     void UpdateBoundaryValues( void ); // fldBnd_t* fbp );
 

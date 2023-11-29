@@ -112,13 +112,13 @@ public:
     virtual ~deviceFvMatrix();
 
     //- Member functions
-    
+
     const deviceField<Type>& source() const
     {
         return source_;
     };
 
-    deviceField<Type>& source() 
+    deviceField<Type>& source()
     {
         return source_;
     };

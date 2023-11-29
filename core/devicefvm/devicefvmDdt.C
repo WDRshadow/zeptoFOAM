@@ -68,13 +68,13 @@ ddt
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
 #define devicefvmDdtArgs(deviceField, Type)                                                                             \
-        const deviceVolumeField<deviceField, Type>& vf                                                                  
+        const deviceVolumeField<deviceField, Type>& vf
 
 #define makedevicefvmDdt(deviceField, Type)                                                                             \
     template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::ddt<deviceField, Type>                 \
     (                                                                                                                   \
         devicefvmDdtArgs(deviceField, Type)                                                                             \
-    );                                                                                                                  
+    );
 
 makedevicefvmDdt(Foam::cpuField, Foam::scalar)
 #ifdef have_cuda

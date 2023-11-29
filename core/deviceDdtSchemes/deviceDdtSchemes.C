@@ -49,10 +49,10 @@ namespace fv
 
 #define makedeviceDdtScheme(deviceField)                                                  \
     makedeviceDdtdeviceFieldTypeScheme(deviceField, scalar);                              \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector);                              
+    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector);
 // makedeviceDdtdeviceFieldTypeScheme(deviceField, sphericalTensor);                      \
 // makedeviceDdtdeviceFieldTypeScheme(deviceField, symmTensor);                           \
-// makedeviceDdtdeviceFieldTypeScheme(deviceField, tensor);                              
+// makedeviceDdtdeviceFieldTypeScheme(deviceField, tensor);
 
 
 makedeviceDdtScheme(cpuField);

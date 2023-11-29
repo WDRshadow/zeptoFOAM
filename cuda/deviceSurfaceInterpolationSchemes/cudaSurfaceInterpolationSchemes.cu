@@ -79,7 +79,7 @@ void interpolateVolumeToSurface_boundaryCells_kernel
           double * const faceValuesTarget
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;	
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
     int iFace = beginFace + iLocFace;
     if (iFace < endFace)
     {
@@ -90,8 +90,8 @@ void interpolateVolumeToSurface_boundaryCells_kernel
         {
             faceValuesTarget[iLocFace * nComp + iComp] =
                 cellValuesSource[iOwner * nComp + iComp];
-	    /*printf("iLocFace %d, iFace %d, iOwner %d, iComp %d, faceValues %f, cellValues %f\n", 
-		    iLocFace, iFace, iOwner, iComp, faceValuesTarget[iLocFace * nComp + iComp], 
+	    /*printf("iLocFace %d, iFace %d, iOwner %d, iComp %d, faceValues %f, cellValues %f\n",
+		    iLocFace, iFace, iOwner, iComp, faceValuesTarget[iLocFace * nComp + iComp],
 		    cellValuesSource[iOwner * nComp + iComp]); */
         }
     }

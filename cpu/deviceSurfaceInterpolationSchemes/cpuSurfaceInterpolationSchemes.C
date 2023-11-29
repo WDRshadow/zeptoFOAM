@@ -65,8 +65,8 @@ void cpuKernels::interpolateVolumeToSurface_internalCells
             faceValuesTarget[iFace*nComp + iComp] =
                 (f1*cellValuesSource[iOwner*nComp + iComp] +
                  f2*cellValuesSource[iNeigh*nComp + iComp]);
-	    // printf("%g %g %g %g %g\n", f1, f2, faceValuesTarget[iFace*nComp + iComp], 
-	    //                            cellValuesSource[iOwner*nComp + iComp], 
+	    // printf("%g %g %g %g %g\n", f1, f2, faceValuesTarget[iFace*nComp + iComp],
+	    //                            cellValuesSource[iOwner*nComp + iComp],
 	    //			          cellValuesSource[iNeigh*nComp + iComp]);
         }
     }
@@ -85,9 +85,9 @@ void cpuKernels::interpolateVolumeToSurface_boundaryCells
 {
     // Computation
     for (int iFace = beginFace; iFace < endFace; ++iFace)
-    { 
+    {
         int iLocFace = iFace - beginFace;
-	
+
         // Extract indices
         int iOwner = owners[iFace];
 
