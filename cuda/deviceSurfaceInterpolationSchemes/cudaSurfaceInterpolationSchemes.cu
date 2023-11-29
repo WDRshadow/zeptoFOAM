@@ -98,6 +98,42 @@ void interpolateVolumeToSurface_boundaryCells_kernel
     return;
 }
 
+__global__
+void computeDeltaCoeffs_internalCells_kernel
+(
+    const int            nInternalFaces,
+    const double * const ccDists,
+          double * const deltaCoeffs
+)
+{
+    // Computation
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        deltaCoeffs[iFace] = 1.0 / ccDists[iFace];
+    }
+    return;
+}
+
+__global__
+void computeDeltaCoeffs_boundaryCells_kernel
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const cfDists,
+          double * const deltaCoeffs
+)
+{
+    // Computation
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int iFace = beginFace + iLocFace;
+    if (iFace < endFace)
+    {
+        deltaCoeffs[iLocFace] = 1.0 / cfDists[iFace];
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 void cudaKernels::interpolateVolumeToSurface_internalCells
@@ -145,6 +181,45 @@ void cudaKernels::interpolateVolumeToSurface_boundaryCells
         owners,
         cellValuesSource,
         faceValuesTarget
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+void cudaKernels::computeDeltaCoeffs_internalCells
+(
+    const int            nInternalFaces,
+    const double * const ccDists,
+          double * const deltaCoeffs
+)
+{
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    computeDeltaCoeffs_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        ccDists,
+        deltaCoeffs
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+void cudaKernels::computeDeltaCoeffs_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const cfDists,
+          double * const deltaCoeffs
+)
+{
+    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    computeDeltaCoeffs_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        cfDists,
+        deltaCoeffs
     );
     CHECK_LAST_CUDA_ERROR();
     return;

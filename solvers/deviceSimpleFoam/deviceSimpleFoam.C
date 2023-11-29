@@ -110,6 +110,7 @@ int main(int argc, char *argv[])
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // DT
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);

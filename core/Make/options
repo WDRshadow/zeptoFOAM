@@ -17,18 +17,21 @@ EXE_INC = \
     -IdeviceFvMatrices \
     -IdeviceLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
+    -IdeviceDdtSchemes \
     -I../cpu \
     -I../cpu/memoryPool \
     -I../cpu/mesh \
     -I../cpu/tools \
     -I../cpu/deviceSurfaceInterpolationSchemes \
     -I../cpu/deviceGaussLaplacianSchemes \
+    -I../cpu/deviceDdtSchemes \
     -I../cuda \
     -I../cuda/memoryPool \
     -I../cuda/mesh \
     -I../cuda/tools \
     -I../cuda/deviceSurfaceInterpolationSchemes \
     -I../cuda/deviceGaussLaplacianSchemes \
+    -I../cuda/deviceDdtSchemes \
     -Idebug
 
 EXE_LIBS = \

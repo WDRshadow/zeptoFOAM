@@ -1,0 +1,118 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Description
+    Cell to face interpolation scheme. Included in fvMesh.
+
+\*---------------------------------------------------------------------------*/
+
+#include "deviceSurfaceInterpolation.H"
+#include "deviceMesh.H"
+#include "deviceSurfaceField.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#include "cudaSurfaceInterpolationSchemes.cuh"
+#else
+#include "cpuSurfaceInterpolationSchemes.H"
+#endif
+#include "cpuField.H"
+#include "kernels.H"
+
+// * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
+
+template <template<class> class deviceField>
+Foam::deviceSurfaceInterpolation<deviceField>::deviceSurfaceInterpolation(const deviceMesh<deviceField>& mesh)
+:
+    mesh_(mesh),
+    weights_(nullptr),
+    deltaCoeffs_(nullptr)
+{}
+
+
+// * * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * //
+
+template <template<class> class deviceField>
+Foam::deviceSurfaceInterpolation<deviceField>::~deviceSurfaceInterpolation()
+{}
+
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+template <template<class> class deviceField>
+const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::weights() const
+{
+    if (!weights_)
+    {
+        // weights_.reset(geometry().weights().ptr());
+    }
+
+    return weights_();
+}
+
+template <template<class> class deviceField>
+const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::deltaCoeffs() const
+{
+    if (!deltaCoeffs_)
+    {
+        this->deltaCoeffs_.reset
+        (
+            new deviceSurfaceField<deviceField, Foam::scalar>
+            (
+                "deltaCoeffs",
+                this->mesh_
+            )
+        );
+        kernels::computeDeltaCoeffs_internalCells
+        (
+            this->mesh_.nInternalFaces(),
+            this->mesh_.cellCentreDist().cdata(),
+            this->deltaCoeffs_.ref().internalField().data()
+        );
+
+        label numPatches = this->mesh_.boundaryMesh().size();
+        for (label patchi = 0; patchi < numPatches; ++patchi)
+        {
+        kernels::computeDeltaCoeffs_boundaryCells
+            (
+                this->mesh_.boundaryMesh()[patchi].begin(),
+                this->mesh_.boundaryMesh()[patchi].end(),
+                this->mesh_.ownerFaceDist().cdata(),
+                this->deltaCoeffs_.ref().boundaryField()[patchi].data()
+            );
+        }
+    }
+
+    return deltaCoeffs_();
+}
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
+template class Foam::deviceSurfaceInterpolation<Foam::cpuField>;
+#ifdef have_cuda
+template class Foam::deviceSurfaceInterpolation<Foam::cudaField>;
+#endif
+
+
+// ************************************************************************* //

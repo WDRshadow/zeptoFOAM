@@ -55,6 +55,21 @@ void interpolateVolumeToSurface_boundaryCells
           double * const faceValuesTarget
 );
 
+void computeDeltaCoeffs_internalCells
+(
+    const int            nInternalFaces,
+    const double * const ccDists,
+          double * const deltaCoeffs
+);
+
+void computeDeltaCoeffs_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const cfDists,
+          double * const deltaCoeffs
+);
+
 }
 
 // ************************************************************************* //

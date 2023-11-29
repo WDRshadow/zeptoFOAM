@@ -100,6 +100,38 @@ void cpuKernels::interpolateVolumeToSurface_boundaryCells
     return;
 }
 
+void cpuKernels::computeDeltaCoeffs_internalCells
+(
+    const int            nInternalFaces,
+    const double * const ccDists,
+          double * const deltaCoeffs
+)
+{
+    // Computation
+     for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    {
+        deltaCoeffs[iFace] = 1.0 / ccDists[iFace];
+    }
+    return;
+}
+
+void cpuKernels::computeDeltaCoeffs_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const cfDists,
+          double * const deltaCoeffs
+)
+{
+    // Computation
+    for (int iFace = beginFace; iFace < endFace; ++iFace)
+    {
+        int iLocFace = iFace - beginFace;
+        deltaCoeffs[iLocFace] = 1.0 / cfDists[iFace];
+    }
+    return;
+}
+
 // ************************************************************************* //
 #endif
 

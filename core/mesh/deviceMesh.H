@@ -42,6 +42,7 @@ SourceFiles
 #include "fvMesh.H"
 #include "MemoryPool.H"
 #include "deviceBoundaryMesh.H"
+#include "deviceSurfaceInterpolation.H"
 
 namespace Foam
 {
@@ -57,7 +58,8 @@ uint64 deviceMeshSize( fvMesh& mesh );
 \*---------------------------------------------------------------------------*/
 
 template <template<class> class deviceField>
-class deviceMesh
+class deviceMesh:
+     public deviceSurfaceInterpolation<deviceField>
 {
   private:
 

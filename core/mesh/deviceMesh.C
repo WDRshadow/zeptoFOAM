@@ -69,7 +69,8 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     neighList_(mesh.nInternalFaces(), nullptr),
     neighStart_((mesh.nCells() + 1), nullptr),
 #endif
-    interpCoeffs_(mesh.nFaces(), nullptr)
+    interpCoeffs_(mesh.nFaces(), nullptr),
+    deviceSurfaceInterpolation<deviceField>(*this)
 {
     // The reason calls to MemPool's template member functions requires the template keyword is given in
     // ISO C++03 14.2/4:
