@@ -89,6 +89,9 @@ public:
         unallocatedSize_(0)
     {};
 
+    // Destructor
+    virtual ~MemoryPool() {};
+
     // new function
     template<typename T>
     T* allocate(uint64 size, T* ptr = nullptr);

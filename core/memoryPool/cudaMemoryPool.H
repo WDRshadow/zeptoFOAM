@@ -68,6 +68,9 @@ private:
 
 public:
 
+    // Class destructor
+    virtual ~cudaMemoryPool();
+
     // new function
     template<typename T>
     T* allocate(uint64 size, T* ptr = nullptr);

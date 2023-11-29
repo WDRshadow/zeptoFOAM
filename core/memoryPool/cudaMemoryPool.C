@@ -75,6 +75,15 @@ Foam::cudaMemoryPool::cudaMemoryPool(uint64 estimatedNumBytes):
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
+// Class destructor
+Foam::cudaMemoryPool::~cudaMemoryPool()
+{
+    if (this->v_)
+    {
+        int err = CHECK_CUDA_ERROR(cudaFree((void*) this->v_));
+    }
+};
+
 // Push function
 template<typename T>
 T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)

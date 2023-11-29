@@ -58,29 +58,15 @@ Description
 #include "fvOptions.H"
 #include <cstdio>
 
+#include "zeptoFoamInit.H"
 #include "deviceMesh.H"
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
-#include "cpuMemoryPool.H"
-// #include "deviceBoundaryMesh.H"
-#ifdef have_cuda
-#include "cudaMemoryPool.H"
-#endif
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-#ifdef have_cuda
-    typedef cudaMemoryPool deviceMemoryPool;
-    // template <class T> using deviceField = cudaField<T>;
-    #define deviceField cudaField
-#else
-    typedef cpuMemoryPool deviceMemoryPool;
-    // template <class T> using deviceField = cpuField<T>;
-    #define deviceField cpuField
-#endif
 
 int main(int argc, char *argv[])
 {
@@ -126,7 +112,8 @@ int main(int argc, char *argv[])
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
 
     Info << "Creating device memory pool" << nl << nl;
-    deviceMemoryPool* device_pool = deviceMemoryPool::getInstance(bytesRequired);
+    zeptoFoamInit zeptoFoamCore(bytesRequired);
+    deviceMemoryPool* device_pool = zeptoFoamCore.device_pool();
 
     Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 

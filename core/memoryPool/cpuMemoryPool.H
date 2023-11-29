@@ -63,7 +63,11 @@ private:
     // Private constructor to prevent instancing
     cpuMemoryPool(uint64 estimatedNumBytes = 134217728);
 
+
 public:
+
+    // Class destructor
+    virtual ~cpuMemoryPool();
 
     // new function
     template<typename T>

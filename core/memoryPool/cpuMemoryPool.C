@@ -66,6 +66,15 @@ Foam::cpuMemoryPool::cpuMemoryPool(uint64 estimatedNumBytes):
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
+// Class destructor
+Foam::cpuMemoryPool::~cpuMemoryPool()
+{
+    if (this->v_)
+    {
+        delete [] this->v_;
+    }
+};
+
 // Push function
 template<typename T>
 T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
