@@ -81,7 +81,7 @@ Foam::cpuList<T>::cpuList():
     Foam::deviceList<T>::deviceList()
 {
     this->v_ = nullptr;
-    memPoolDebug("\tAllocating empty list %llu\n", (uint64) this);
+    memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
 }
 
 //- Construct with given size initializing from array
@@ -96,7 +96,7 @@ Foam::cpuList<T>::cpuList(const label size, T* srcData):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
 }
 
 //- Construct with given size initializing all elements to constant value
@@ -111,7 +111,7 @@ Foam::cpuList<T>::cpuList(const label size, T value):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
@@ -127,7 +127,7 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
@@ -152,7 +152,7 @@ Foam::cpuList<T>::cpuList(cpuList<T>& list, bool reuse):
             << abort(FatalError);
     }
     this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
-    memPoolDebug("\tAllocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+    memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
@@ -162,7 +162,7 @@ Foam::cpuList<T>::~cpuList()
     if (this->v_)
     {
         cpuMemoryPool::getInstance()->template free<T>(this->v_);
-        memPoolDebug("\tDeallocating list %llu at block %llu\n", (uint64) this, (uint64) this->v_);
+        memPoolDebug("\tDeallocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
     else
     {

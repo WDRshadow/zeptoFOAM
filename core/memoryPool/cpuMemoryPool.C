@@ -113,7 +113,7 @@ void Foam::cpuMemoryPool::free(T* ptr)
     if (block == this->usedBlockList_.end())
     {
         memPoolDebug("\t\t");
-            printf("\t\tWARNING: trying to deallocate non-existent block at address %llu\n", (uint64) ptr);
+            printf("\t\tWARNING: trying to deallocate non-existent block at address %llu\n", reinterpret_cast<uint64>(ptr));
         return;
     }
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
@@ -159,7 +159,7 @@ uint64 Foam::cpuMemoryPool::arraySize(T* poolPtr)
     blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
     if (mapElement == this->usedBlockList_.end())
     {
-        printf("ERROR: no allocated block found at address %llu!\n", (uint64) poolPtr);
+        printf("ERROR: no allocated block found at address %llu!\n", reinterpret_cast<uint64>(poolPtr));
         return 0;
     }
     return mapElement->second / sizeof(T);
@@ -219,13 +219,13 @@ void Foam::cpuMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64
     blockList::iterator tgtElement = this->usedBlockList_.find((char*) tgtPtr);
     if (tgtElement == this->usedBlockList_.end())
     {
-        printf("ERROR: no allocated block found at target address %llu!\n", (uint64) tgtPtr);
+        printf("ERROR: no allocated block found at target address %llu!\n", reinterpret_cast<uint64>(tgtPtr));
         return;
     }
     blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
     if (srcElement == this->usedBlockList_.end())
     {
-        printf("ERROR: no allocated block found at source address %llu!\n", (uint64) srcPtr);
+        printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
         return;
     }
     srcPtr += offset;

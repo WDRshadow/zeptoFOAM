@@ -146,9 +146,9 @@ public:
     {
         uint64 offset = 0;
         if (relative)
-            offset = (uint64) this->v_;
+            offset = reinterpret_cast<uint64>(this->v_);
         for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
-            printf("At address: %15llu,   allocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
+            printf("At address: %15llu,   allocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
         return;
     };
 
@@ -157,9 +157,9 @@ public:
     {
         uint64 offset = 0;
         if (relative)
-            offset = (uint64) this->v_;
+            offset = reinterpret_cast<uint64>(this->v_);
         for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
-            printf("At address: %15llu, unallocated block of size %15llu bytes.\n", (uint64) ii->first - offset, ii->second);
+            printf("At address: %15llu, unallocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
 
         return;
     };

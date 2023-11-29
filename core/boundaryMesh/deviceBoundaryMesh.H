@@ -75,7 +75,7 @@ public:
     // Number of boundary patches in the mesh
     label size() const
     {
-        return (label) patches_.size();
+        return static_cast<label>(patches_.size());
     };
 
 };
