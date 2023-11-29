@@ -88,11 +88,11 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     kernels::fvmLaplacianUncorrected_internalCells
     (
         vf.mesh().nInternalFaces(),
-	vf.mesh().ownersId().cdata(),
+        vf.mesh().ownersId().cdata(),
         vf.mesh().neighsId().cdata(),
         gamma.internalField().cdata(),
         vf.mesh().faceSurfArea().cdata(),
-        vf.mesh().cellCentreDist().cdata(),
+        vf.mesh().deltaCoeffs().internalField().cdata(),
         fvm.diag().data(),
         fvm.lower().data(),
         fvm.upper().data()
@@ -101,19 +101,19 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-	kernels::fvmLaplacianUncorrected_boundaryCells
+        kernels::fvmLaplacianUncorrected_boundaryCells
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
             vf.mesh().ownersId().cdata(),
-	    gamma.boundaryField()[patchi].cdata(),
+            gamma.boundaryField()[patchi].cdata(),
             vf.mesh().faceSurfArea().cdata(),
-	    vf.mesh().ownerFaceDist().cdata(),
-	    vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),
-	    vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
-	    fvm.diag().data(),
+            vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
+            vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),
+            vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
+            fvm.diag().data(),
             fvm.source().data()
-	);
+	    );
     }
 
     return tfvm;

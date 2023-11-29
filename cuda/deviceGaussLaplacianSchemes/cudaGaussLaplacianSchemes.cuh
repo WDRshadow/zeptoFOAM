@@ -43,10 +43,10 @@ void fvmLaplacianUncorrected_internalCells
     const int *    const neighs,
     const double * const gamma,
     const double * const faceAreas,
-    const double * const ccDists,
+    const double * const deltaCoeffs,
           double *       diag,
-	  double *       lower,
-	  double *       upper
+          double *       lower,
+          double *       upper
 );
 
 void fvmLaplacianUncorrected_boundaryCells
@@ -56,7 +56,7 @@ void fvmLaplacianUncorrected_boundaryCells
     const int *    const owners,
     const double * const gamma,
     const double * const faceAreas,
-    const double * const cfDists,
+    const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
           double *       diag,
