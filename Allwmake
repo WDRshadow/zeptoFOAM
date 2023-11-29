@@ -54,7 +54,6 @@ done
 # Unit tests list
 unitTestsDir=("memoryPool")
 
-
 # Clean installation (if requested)
 if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     for utDir in ${unitTestsDir[@]}; do :
@@ -78,9 +77,18 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
         rm -rf ${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
         # rm -rf ${FOAM_LIBBIN}/libofZeptoFOAMCore.so
     cd ..
+    cd solvers
+    cd deviceLaplacianFoam
     wclean
     rm -rf ${FOAM_USER_APPBIN}/deviceLaplacianFoam
     # rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
+    cd ..
+    cd deviceSimpleFoam
+    wclean
+    rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
+    # rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
+    cd ..
+    cd ..
     exit
 fi
 
@@ -105,5 +113,11 @@ else :
         wmake
     cd ../
 fi
+cd solvers
+cd deviceLaplacianFoam
 wmake
-
+cd ..
+cd deviceSimpleFoam
+wmake
+cd ..
+cd ..

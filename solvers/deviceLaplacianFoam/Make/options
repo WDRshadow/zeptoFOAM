@@ -1,0 +1,30 @@
+EXE_INC = \
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/meshTools/lnInclude \
+    -I. \
+    -I../../core \
+    -I../../core/memoryPool \
+    -I../../core/mesh \
+    -I../../core/boundaryMesh \
+    -I../../core/containers \
+    -I../../core/containers/Lists \
+    -I../../core/fields \
+    -I../../core/boundaryFields \
+    -I../../core/geometricFields \
+    -I../../core/geometricFields/surfaceField \
+    -I../../core/geometricFields/volumeField \
+    -I../../core/dataTypes \
+    -I../../core/devicefvm \
+    -I../../core/deviceFvMatrices \
+    -I../../core/deviceLaplacianSchemes \
+    -I../../core/deviceSurfaceInterpolationSchemes \
+    -Idebug
+
+EXE_LIBS = \
+    -lfiniteVolume \
+    -lfvOptions \
+    -lmeshTools \
+    -L$(FOAM_USER_LIBBIN)
+
+include $(MAKE_DIR)/../../../wmake/c++
+EXE_LIBS += -lofZeptoFOAMCore
