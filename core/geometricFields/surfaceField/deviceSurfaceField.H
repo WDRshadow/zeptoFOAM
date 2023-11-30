@@ -38,10 +38,14 @@ SourceFiles
     deviceSurfaceField.C
 */
 
+#include "volMesh.H"
+#include "GeometricBoundaryField.H"
+#include "fvPatchField.H"
+#include "GeometricField.H"
+#include "surfaceFields.H"
+
 #include "deviceGeometricField.H"
 #include "deviceBoundaryField.H"
-#include "deviceVolumeField.H"
-#include "surfaceFields.H"
 
 #ifndef device_Surface_Field_H
 #define device_Surface_Field_H
@@ -52,6 +56,12 @@ namespace Foam
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 deviceSurfaceFieldSize( fvMesh& mesh );
+
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceVolumeField;
+template <template<class> class deviceField, typename T>
+class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                         Class deviceSurfaceField Declaration
@@ -64,6 +74,9 @@ class deviceSurfaceField:
 
 protected:
 
+    // Pointer to mirror OpenFOAM field (if any)
+    GeometricField<T, fvsPatchField, surfaceMesh>* surfaceField_;
+
     // Pointers to corresponding cpu data (if any)
     T* srcFaceData_;
 
@@ -75,6 +88,9 @@ protected:
 
     // Boundary object
     deviceSurfaceBoundaryField boundaryField_;
+
+    //- Pointer to old time field
+    mutable deviceSurfaceField<deviceField, T>* field0Ptr_;
 
 public:
 
@@ -111,6 +127,12 @@ public:
 
     // Default destructor (Memory deletion)
     ~deviceSurfaceField();
+
+    // This function returns a pointer to the mirror OpenFOAM field (if any)
+    GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField()
+    {
+        return *surfaceField_;
+    }
 
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcFaceData() const
@@ -154,6 +176,9 @@ public:
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut();
 
+    //- Return non-const old time field
+    const deviceSurfaceField<deviceField, T>& oldTime() const;
+
     // Return the number of components in the current field
     static label nComponents()
     {
@@ -162,16 +187,6 @@ public:
 
     // Reset to zero the field and the boundary patches
     void reset();
-
-    // Interpolate on the faces a field that is defined on the cells (single field)
-    // void flux( deviceVolumeField<deviceField, T>& fld );
-
-    // Interpolate on the faces a field that is defined on the cells (two fields)
-    // void dFlux
-    // (
-    //    deviceVolumeField<deviceField, T>& fld01,
-    //     deviceVolumeField<deviceField, T>& fld02
-    // );
 
 };
 

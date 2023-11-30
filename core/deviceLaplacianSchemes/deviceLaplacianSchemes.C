@@ -51,15 +51,15 @@ namespace fv
 
 makedeviceLaplacianScheme(cpuField, scalar);
 makedeviceLaplacianScheme(cpuField, vector);
-// makeLaplacianScheme(sphericalTensor);
-// makeLaplacianScheme(symmTensor);
-// makeLaplacianScheme(tensor);
+/* makeLaplacianScheme(sphericalTensor);
+makeLaplacianScheme(symmTensor);
+makeLaplacianScheme(tensor); */
 #ifdef have_cuda
 makedeviceLaplacianScheme(cudaField, scalar);
 makedeviceLaplacianScheme(cudaField, vector);
-// makeLaplacianScheme(sphericalTensor);
-// makeLaplacianScheme(symmTensor);
-// makeLaplacianScheme(tensor);
+/* makeLaplacianScheme(sphericalTensor);
+makeLaplacianScheme(symmTensor);
+makeLaplacianScheme(tensor); */
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

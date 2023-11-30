@@ -195,17 +195,18 @@ public:
 #define makedeviceFvDdtScheme(SS, deviceField)                                                           \
                                                                                                          \
 makedeviceFvDdtTypeScheme(SS, deviceField, scalar)                                                       \
-makedeviceFvDdtTypeScheme(SS, deviceField, vector)                                                    \
-// makedeviceFvDdtTypeScheme(SS, deviceField, sphericalTensor)                                           \
-// makedeviceFvDdtTypeScheme(SS, deviceField, symmTensor)                                                \
-// makedeviceFvDdtTypeScheme(SS, deviceField, tensor)                                                    \
+makedeviceFvDdtTypeScheme(SS, deviceField, vector)                                                       /* \
+makedeviceFvDdtTypeScheme(SS, deviceField, sphericalTensor)                                              \
+makedeviceFvDdtTypeScheme(SS, deviceField, symmTensor)                                                   \
+makedeviceFvDdtTypeScheme(SS, deviceField, tensor)                                                       \
                                                                                                          \
+*/
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// #ifdef NoRepository
-//    #include "deviceDdtScheme.C"
-// #endif
+/* #ifdef NoRepository
+   #include "deviceDdtScheme.C"
+#endif */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

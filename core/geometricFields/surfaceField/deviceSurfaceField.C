@@ -28,6 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceSurfaceField.H"
+#include "deviceVolumeField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -39,10 +40,12 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    surfaceField_(&surfaceField),
     srcFaceData_((T*) surfaceField.data()),
     internalField_(mesh.nInternalFaces(), (T*) surfaceField.data()),
-    boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false))
+    boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false)),
+    field0Ptr_(nullptr)
 {};
 
 // Default constructor (providing pointer to data)
@@ -53,10 +56,12 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     T* surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    surfaceField_(nullptr),
     srcFaceData_((T*) surfaceField),
     internalField_(mesh.nInternalFaces(), (T*) surfaceField),
-    boundaryField_(fieldName, mesh.boundaryMesh())
+    boundaryField_(fieldName, mesh.boundaryMesh()),
+    field0Ptr_(nullptr)
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -66,10 +71,12 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const word& fieldName,
     const deviceMesh<deviceField>& mesh
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces()),
-    boundaryField_(fieldName, mesh.boundaryMesh())
+    boundaryField_(fieldName, mesh.boundaryMesh()),
+    field0Ptr_(nullptr)
 {};
 
 // constructor (initialized with a constant value)
@@ -80,10 +87,12 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     T& value
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), value),
-    boundaryField_(fieldName, mesh.boundaryMesh(), value)
+    boundaryField_(fieldName, mesh.boundaryMesh(), value),
+    field0Ptr_(nullptr)
 {};
 
 // Default destructor (Memory deletion)
@@ -131,160 +140,36 @@ void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut()
     return;
 };
 
+//- Return non-const old time field
+template <template<class> class deviceField, typename T>
+const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::oldTime() const
+{
+    if (!field0Ptr_)
+    {
+        Info << "Old time storage not implemented yet!" << endl;
+        /*field0Ptr_ = new deviceSurfaceField<deviceField, T>
+        (
+            this->name_ + "_0",
+            this->mesh_,
+            this->volumeField_->oldTime()
+        );*/
+    }
+    else
+    {
+        Info << "Old time storage not implemented yet!" << endl;
+        // storeOldTimes();
+    }
+
+    return *field0Ptr_;
+}
+
 // Reset to zero the field and the boundary patches
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::reset()
 {
-    /*
-    // Local variables
-    const label& face_lo    = 0
-    const label& face_hi    = this->mesh_.nInternalFaces()-1;
-    const label& bdry_lo    = this->mesh_.nInternalFaces();
-    const label& bdry_hi    = this->mesh_.nFaces()-1;
-    const label& nComp      = nComp_;
-    const label& nFaces     = this->mesh_.nFaces();
-                T* faceValues = this->faceValues();
-    // Computation
-    m_kernels[cpu_KERNELS]->SrfFldInternalFaceSetToZero
-    (
-    face_lo,    // Start index for the cell values
-    face_hi,    // End index for the cell values
-    nComp,      // Number of components in the field
-    nFaces, // Cell stride used to save the cell data
-    faceValues  // Cell values of the field
-    );
-    m_kernels[cpu_KERNELS]->SrfFldBoundaryFaceSetToZero
-    (
-    face_lo,    // Start index for the cell values
-    face_hi,    // End index for the cell values
-    nComp,      // Number of components in the field
-    nFaces, // Cell stride used to save the cell data
-    faceValues  // Cell values of the field
-    );
-    */
+
     return;
 };
-
-// Interpolate on the faces a field that is defined on the cells (single field)
-//template <template<class> class deviceField, typename T>
-//void Foam::deviceSurfaceField<deviceField, T>::flux( deviceVolumeField<deviceField, T>& fld )
-//{
-    /*
-    // Local variables
-    const label& face_lo        = 0
-    const label& face_hi        = this->mesh_.nInternalFaces()-1;
-    const label& bdry_lo        = this->mesh_.nInternalFaces();
-    const label& bdry_hi        = this->mesh_.nFaces()-1;
-    const label& nComp          = fld.nComponents();
-    const label& nInternalFaces = this->mesh_.nInternalFaces();
-    const label& cellStride     = this->mesh_.cellStride();
-    const label& nFaces     = this->mesh_.nFaces();
-    const label& bdryStride     = this->mesh_.bdryStride();
-    const label* owners         = this->mesh_.ownersId();
-    const label* neighs         = this->mesh_.neighsId();
-    const grd_k* FareaVec       = this->mesh_.FareaVec();
-    const grd_k* cfInterp       = this->mesh_.interp();
-    const     T* cellValues     = fld.cellValues();
-    const     T* devCellValues  = fld.devCellValues();
-    const     T* bdryValues     = fld.bdryValues();
-    const     T* devBdryValues  = fld.devBdryValues();
-                T* fluxFld        = this->faceValues();
-    // Interpolate a field that is defined on the cell to the faces using
-    // Interpolation coefficients stored in the mesh object
-    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnInternalFaces
-    (
-    face_lo,        // Start index for the faces loop
-    face_hi,        // End index for the faces loop
-    nComp,          // Number of components of the field to be interpolated
-    nInternalFaces, // Number of internal faces
-    cellStride,     // Cell stride
-    nFaces,     // Faces stride
-    owners,         // Vector of the owners of the faces
-    neighs,         // Vector of the neighbours of the faces
-    cellValues,     // Cell values of the field to be interpolated
-    cfInterp,       // Interpolation coefficients
-    FareaVec,       // Face area vector of the faces
-    fluxFld         // Vector of the interpolated values on the faces
-    );
-    // Interpolate flux on boundary faces
-    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnBdryFaces
-    (
-    bdry_lo,        // Start index for the faces loop
-    bdry_hi,        // End index for the faces loop
-    nComp,          // Number of components of the field to be interpolated
-    nInternalFaces, // Number of internal faces
-    bdryStride,     // Cell stride
-    nFaces,     // Faces stride
-    bdryValues,     // Boundary values for the field
-    FareaVec,       // Faces area vector on the boundaries
-    fluxFld         // Vector of the interpolated values on the faces
-    );
-    */
-//    return;
-//};
-
-// Interpolate on the faces a field that is defined on the cells (two fields)
-//template <template<class> class deviceField, typename T>
-//void Foam::deviceSurfaceField<deviceField, T>::dFlux
-//(
-//   deviceVolumeField<deviceField, T>& fld01,
-//    deviceVolumeField<deviceField, T>& fld02
-//)
-//{
-    /*
-    // Local variables
-    const label& face_lo        = 0
-    const label& face_hi        = this->mesh_.nInternalFaces()-1;
-    const label& bdry_lo        = this->mesh_.nInternalFaces();
-    const label& bdry_hi        = this->mesh_.nFaces()-1;
-    const label& nComp          = fld01.nComponents();
-    const label& nInternalFaces = this->mesh_.nInternalFaces();
-    const label& cellStride     = this->mesh_.cellStride();
-    const label& nFaces         = this->mesh_.nFaces();
-    const label& bdryStride     = this->mesh_.bdryStride();
-    const label* owners         = this->mesh_.ownersId();
-    const label* neighs         = this->mesh_.neighsId();
-    const grd_k* FareaVec       = this->mesh_.FareaVec();
-    const grd_k* cfInterp       = this->mesh_.interp();
-    const T*     cellValues01   = fld01.cellValues();
-    const T*     bdryValues01   = fld01.bdryValues();
-    const T*     cellValues02   = fld02.cellValues();
-    const T*     bdryValues02   = fld02.bdryValues();
-            T*     fluxFld        = this->faceValues();
-    // Interpolate a field that is defined on the cell to the faces using interpolation coefficients stored in the mesh object
-    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnInternalFaces2Flds
-    (
-    face_lo,        // Start index for the faces loop
-    face_hi,        // End index for the faces loop
-    nComp,          // Number of components of the field to be interpolated
-    nInternalFaces, // Number of internal faces
-    cellStride,     // Cell stride
-    nFaces,     // Faces stride
-    owners,         // Vector of the owners of the faces
-    neighs,         // Vector of the neighbours of the faces
-    cellValues01,   // Cell values of the field to be interpolated
-    cellValues02,   // Cell values of the field to be interpolated
-    cfInterp,       // Interpolation coefficients
-    FareaVec,       // Face area vector of the faces
-    fluxFld         // Vector of the interpolated values on the faces
-    );
-    // Interpolate flux on boundary faces
-    m_kernels[cpu_KERNELS]->SrfFldInterpolateCellValuesOnBdryFaces2Flds
-    (
-    bdry_lo,        // Start index for the faces loop
-    bdry_hi,        // End index for the faces loop
-    nComp,          // Number of components of the field to be interpolated
-    nInternalFaces, // Number of internal faces
-    bdryStride,     // Cell stride
-    nFaces,     // Faces stride
-    bdryValues01,   // Boundary values for the field
-    bdryValues02,   // Boundary values for the field
-    FareaVec,       // Faces area vector on the boundaries
-    fluxFld         // Vector of the interpolated values on the faces
-    );
-    */
-//    return;
-//};
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

@@ -50,15 +50,15 @@ SourceFiles
 #ifndef Foam_devicelduMatrix_H
 #define Foam_devicelduMatrix_H
 
-// #include "lduMesh.H"
-// #include "primitiveFieldsFwd.H"
-// #include "FieldField.H"
-// #include "lduInterfaceFieldPtrsList.H"
-// #include "typeInfo.H"
-// #include "autoPtr.H"
-// #include "runTimeSelectionTables.H"
-// #include "solverPerformance.H"
-// #include "InfoProxy.H"
+/* #include "lduMesh.H"
+#include "primitiveFieldsFwd.H"
+#include "FieldField.H"
+#include "lduInterfaceFieldPtrsList.H"
+#include "typeInfo.H"
+#include "autoPtr.H"
+#include "runTimeSelectionTables.H"
+#include "solverPerformance.H"
+#include "InfoProxy.H" */
 #include "Enum.H"
 // #include "profilingTrigger.H"
 #include "scalar.H"
@@ -100,12 +100,12 @@ public:
     // Public Types
 
         //- Enumerated matrix normalisation types
-        // enum class normTypes : char
-        // {
-        //     NO_NORM,            //!< "none" norm (returns 1)
-        //     DEFAULT_NORM,       //!< "default" norm (== L1_scaled)
-        //     L1_SCALED_NORM,     //!< "L1_scaled" norm
-        // };
+        /* enum class normTypes : char
+        {
+            NO_NORM,            //!< "none" norm (returns 1)
+            DEFAULT_NORM,       //!< "default" norm (== L1_scaled)
+            L1_SCALED_NORM,     //!< "L1_scaled" norm
+        }; */
 
         //- Names for the normTypes
         // static const Enum<normTypes> normTypesNames_;
@@ -152,23 +152,23 @@ public:
                 return mesh_;
             }
 
-            //- Set the LDU mesh containing the addressing is obtained
-            // void setLduMesh(const lduMesh& m)
-            // {
-            //     lduMesh_ = m;
-            // }
+            /* //- Set the LDU mesh containing the addressing is obtained
+            void setLduMesh(const lduMesh& m)
+            {
+                lduMesh_ = m;
+            } */
 
-            //- Return the LDU addressing
-            // const lduAddressing& lduAddr() const
-            // {
-            //     return mesh().lduAddr();
-            // }
+            /* //- Return the LDU addressing
+            const lduAddressing& lduAddr() const
+            {
+                return mesh().lduAddr();
+            } */
 
-            //- Return the patch evaluation schedule
-            // const lduSchedule& patchSchedule() const
-            // {
-            //     return lduAddr().patchSchedule();
-            // }
+            /* //- Return the patch evaluation schedule
+            const lduSchedule& patchSchedule() const
+            {
+                return lduAddr().patchSchedule();
+            } */
 
 
         // Access to coefficients
@@ -227,87 +227,87 @@ public:
             // void sumMagOffDiag(scalarField& sumOff) const;
 
             //- Matrix multiplication with updated interfaces.
-            // void Amul
-            // (
-            //     solveScalarField&,
-            //     const tmp<solveScalarField>&,
-            //     const FieldField<Field, scalar>&,
-            //     const lduInterfaceFieldPtrsList&,
-            //     const direction cmpt
-            // ) const;
+            /* void Amul
+            (
+                solveScalarField&,
+                const tmp<solveScalarField>&,
+                const FieldField<Field, scalar>&,
+                const lduInterfaceFieldPtrsList&,
+                const direction cmpt
+            ) const; */
 
             //- Matrix transpose multiplication with updated interfaces.
-            // void Tmul
-            // (
-            //     solveScalarField&,
-            //     const tmp<solveScalarField>&,
-            //     const FieldField<Field, scalar>&,
-            //     const lduInterfaceFieldPtrsList&,
-            //     const direction cmpt
-            // ) const;
+            /* void Tmul
+            (
+                solveScalarField&,
+                const tmp<solveScalarField>&,
+                const FieldField<Field, scalar>&,
+                const lduInterfaceFieldPtrsList&,
+                const direction cmpt
+            ) const; */
 
 
             //- Sum the coefficients on each row of the matrix
-            // void sumA
-            // (
-            //     solveScalarField&,
-            //     const FieldField<Field, scalar>&,
-            //     const lduInterfaceFieldPtrsList&
-            // ) const;
+            /* void sumA
+            (
+                solveScalarField&,
+                const FieldField<Field, scalar>&,
+                const lduInterfaceFieldPtrsList&
+            ) const; */
 
 
-            // void residual
-            // (
-            //     solveScalarField& rA,
-            //     const solveScalarField& psi,
-            //     const scalarField& source,
-            //     const FieldField<Field, scalar>& interfaceBouCoeffs,
-            //     const lduInterfaceFieldPtrsList& interfaces,
-            //     const direction cmpt
-            // ) const;
+            /* void residual
+            (
+                solveScalarField& rA,
+                const solveScalarField& psi,
+                const scalarField& source,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const direction cmpt
+            ) const; */
 
-            // tmp<solveScalarField> residual
-            // (
-            //     const solveScalarField& psi,
-            //     const scalarField& source,
-            //     const FieldField<Field, scalar>& interfaceBouCoeffs,
-            //     const lduInterfaceFieldPtrsList& interfaces,
-            //     const direction cmpt
-            // ) const;
+            /* tmp<solveScalarField> residual
+            (
+                const solveScalarField& psi,
+                const scalarField& source,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const direction cmpt
+            ) const; */
 
 
             //- Initialise the update of interfaced interfaces
             //- for matrix operations
-            // void initMatrixInterfaces
-            // (
-            //     const bool add,
-            //     const FieldField<Field, scalar>& interfaceCoeffs,
-            //     const lduInterfaceFieldPtrsList& interfaces,
-            //     const solveScalarField& psiif,
-            //     solveScalarField& result,
-            //     const direction cmpt
-            // ) const;
+            /* void initMatrixInterfaces
+            (
+                const bool add,
+                const FieldField<Field, scalar>& interfaceCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const solveScalarField& psiif,
+                solveScalarField& result,
+                const direction cmpt
+            ) const; */
 
             //- Update interfaced interfaces for matrix operations
-            // void updateMatrixInterfaces
-            // (
-            //     const bool add,
-            //     const FieldField<Field, scalar>& interfaceCoeffs,
-            //     const lduInterfaceFieldPtrsList& interfaces,
-            //     const solveScalarField& psiif,
-            //     solveScalarField& result,
-            //     const direction cmpt,
-            //     const label startRequest // starting request (for non-blocking)
-            // ) const;
+            /* void updateMatrixInterfaces
+            (
+                const bool add,
+                const FieldField<Field, scalar>& interfaceCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const solveScalarField& psiif,
+                solveScalarField& result,
+                const direction cmpt,
+                const label startRequest // starting request (for non-blocking)
+            ) const; */
 
             //- Set the residual field using an IOField on the object registry
             //- if it exists
-            // void setResidualField
-            // (
-            //     const scalarField& residual,
-            //     const word& fieldName,
-            //     const bool initial
-            // ) const;
+            /* void setResidualField
+            (
+                const scalarField& residual,
+                const word& fieldName,
+                const bool initial
+            ) const; */
 
             // template<class Type>
             // tmp<Field<Type>> H(const Field<Type>&) const;
@@ -356,13 +356,13 @@ public:
     // {
     // protected:
 
-    //     // Protected Data
+        // Protected Data
 
-    //         word fieldName_;
-    //         const devicelduMatrix& matrix_;
-    //         const FieldField<Field, scalar>& interfaceBouCoeffs_;
-    //         const FieldField<Field, scalar>& interfaceIntCoeffs_;
-    //         lduInterfaceFieldPtrsList interfaces_;
+            /* word fieldName_;
+            const devicelduMatrix& matrix_;
+            const FieldField<Field, scalar>& interfaceBouCoeffs_;
+            const FieldField<Field, scalar>& interfaceIntCoeffs_;
+            lduInterfaceFieldPtrsList interfaces_; */
 
     //         //- Dictionary of solution controls
     //         dictionary controlDict_;
@@ -403,90 +403,90 @@ public:
 
     //     // Declare run-time constructor selection tables
 
-    //         declareRunTimeSelectionTable
-    //         (
-    //             autoPtr,
-    //             solver,
-    //             symMatrix,
-    //             (
-    //                 const word& fieldName,
-    //                 const devicelduMatrix& matrix,
-    //                 const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //                 const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //                 const lduInterfaceFieldPtrsList& interfaces,
-    //                 const dictionary& solverControls
-    //             ),
-    //             (
-    //                 fieldName,
-    //                 matrix,
-    //                 interfaceBouCoeffs,
-    //                 interfaceIntCoeffs,
-    //                 interfaces,
-    //                 solverControls
-    //             )
-    //         );
+            /* declareRunTimeSelectionTable
+            (
+                autoPtr,
+                solver,
+                symMatrix,
+                (
+                    const word& fieldName,
+                    const devicelduMatrix& matrix,
+                    const FieldField<Field, scalar>& interfaceBouCoeffs,
+                    const FieldField<Field, scalar>& interfaceIntCoeffs,
+                    const lduInterfaceFieldPtrsList& interfaces,
+                    const dictionary& solverControls
+                ),
+                (
+                    fieldName,
+                    matrix,
+                    interfaceBouCoeffs,
+                    interfaceIntCoeffs,
+                    interfaces,
+                    solverControls
+                )
+            ); */
 
-    //         declareRunTimeSelectionTable
-    //         (
-    //             autoPtr,
-    //             solver,
-    //             asymMatrix,
-    //             (
-    //                 const word& fieldName,
-    //                 const devicelduMatrix& matrix,
-    //                 const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //                 const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //                 const lduInterfaceFieldPtrsList& interfaces,
-    //                 const dictionary& solverControls
-    //             ),
-    //             (
-    //                 fieldName,
-    //                 matrix,
-    //                 interfaceBouCoeffs,
-    //                 interfaceIntCoeffs,
-    //                 interfaces,
-    //                 solverControls
-    //             )
-    //         );
+            /* declareRunTimeSelectionTable
+            (
+                autoPtr,
+                solver,
+                asymMatrix,
+                (
+                    const word& fieldName,
+                    const devicelduMatrix& matrix,
+                    const FieldField<Field, scalar>& interfaceBouCoeffs,
+                    const FieldField<Field, scalar>& interfaceIntCoeffs,
+                    const lduInterfaceFieldPtrsList& interfaces,
+                    const dictionary& solverControls
+                ),
+                (
+                    fieldName,
+                    matrix,
+                    interfaceBouCoeffs,
+                    interfaceIntCoeffs,
+                    interfaces,
+                    solverControls
+                )
+            ); */
 
 
-    //     // Constructors
+        // Constructors
 
-    //         //- Construct solver for given field name, matrix etc
-    //         solver
-    //         (
-    //             const word& fieldName,
-    //             const devicelduMatrix& matrix,
-    //             const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //             const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //             const lduInterfaceFieldPtrsList& interfaces,
-    //             const dictionary& solverControls
-    //         );
+            //- Construct solver for given field name, matrix etc
+            /* solver
+            (
+                const word& fieldName,
+                const devicelduMatrix& matrix,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const FieldField<Field, scalar>& interfaceIntCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const dictionary& solverControls
+            ); */
 
-    //     // Selectors
+        // Selectors
 
-    //         //- Return a new solver of given type
-    //         static autoPtr<solver> New
-    //         (
-    //             const word& solverName,
-    //             const word& fieldName,
-    //             const devicelduMatrix& matrix,
-    //             const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //             const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //             const lduInterfaceFieldPtrsList& interfaces,
-    //             const dictionary& solverControls
-    //         );
+            //- Return a new solver of given type
+            /* static autoPtr<solver> New
+            (
+                const word& solverName,
+                const word& fieldName,
+                const devicelduMatrix& matrix,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const FieldField<Field, scalar>& interfaceIntCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const dictionary& solverControls
+            ); */
 
-    //         //- Return a new solver given dictionary
-    //         static autoPtr<solver> New
-    //         (
-    //             const word& fieldName,
-    //             const devicelduMatrix& matrix,
-    //             const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //             const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //             const lduInterfaceFieldPtrsList& interfaces,
-    //             const dictionary& solverControls
-    //         );
+            //- Return a new solver given dictionary
+            /* static autoPtr<solver> New
+            (
+                const word& fieldName,
+                const devicelduMatrix& matrix,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const FieldField<Field, scalar>& interfaceIntCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const dictionary& solverControls
+            ); */
 
 
 
@@ -496,89 +496,89 @@ public:
 
     //     // Member Functions
 
-    //         const word& fieldName() const noexcept
-    //         {
-    //             return fieldName_;
-    //         }
+            /* const word& fieldName() const noexcept
+            {
+                return fieldName_;
+            } */
 
-    //         const devicelduMatrix& matrix() const noexcept
-    //         {
-    //             return matrix_;
-    //         }
+            /* const devicelduMatrix& matrix() const noexcept
+            {
+                return matrix_;
+            } */
 
-    //         const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
-    //         {
-    //             return interfaceBouCoeffs_;
-    //         }
+            /* const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
+            {
+                return interfaceBouCoeffs_;
+            } */
 
-    //         const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
-    //         {
-    //             return interfaceIntCoeffs_;
-    //         }
+            /* const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
+            {
+                return interfaceIntCoeffs_;
+            } */
 
-    //         const lduInterfaceFieldPtrsList& interfaces() const noexcept
-    //         {
-    //             return interfaces_;
-    //         }
+            /* const lduInterfaceFieldPtrsList& interfaces() const noexcept
+            {
+                return interfaces_;
+            } */
 
 
-    //         //- Read and reset the solver parameters from the given stream
-    //         virtual void read(const dictionary&);
+            //- Read and reset the solver parameters from the given stream
+            // virtual void read(const dictionary&);
 
-    //         //- Solve with given field and rhs
-    //         virtual solverPerformance solve
-    //         (
-    //             scalarField& psi,
-    //             const scalarField& source,
-    //             const direction cmpt=0
-    //         ) const = 0;
+            //- Solve with given field and rhs
+            /* virtual solverPerformance solve
+            (
+                scalarField& psi,
+                const scalarField& source,
+                const direction cmpt=0
+            ) const = 0; */
 
-    //         //- Solve with given field and rhs (in solveScalar precision).
-    //         //  Default is to call solve routine
-    //         virtual solverPerformance scalarSolve
-    //         (
-    //             solveScalarField& psi,
-    //             const solveScalarField& source,
-    //             const direction cmpt=0
-    //         ) const;
+            //- Solve with given field and rhs (in solveScalar precision).
+            //  Default is to call solve routine
+            /* virtual solverPerformance scalarSolve
+            (
+                solveScalarField& psi,
+                const solveScalarField& source,
+                const direction cmpt=0
+            ) const; */
 
-    //         //- Return the matrix norm using the specified norm method
-    //         solveScalarField::cmptType normFactor
-    //         (
-    //             const solveScalarField& psi,
-    //             const solveScalarField& source,
-    //             const solveScalarField& Apsi,
-    //             solveScalarField& tmpField,
-    //             const devicelduMatrix::normTypes normType
-    //         ) const;
+            //- Return the matrix norm using the specified norm method
+             /*solveScalarField::cmptType normFactor
+            (
+                const solveScalarField& psi,
+                const solveScalarField& source,
+                const solveScalarField& Apsi,
+                solveScalarField& tmpField,
+                const devicelduMatrix::normTypes normType
+            ) const; */
 
-    //         //- Return the matrix norm used to normalise the residual for the
-    //         //- stopping criterion
-    //         solveScalarField::cmptType normFactor
-    //         (
-    //             const solveScalarField& psi,
-    //             const solveScalarField& source,
-    //             const solveScalarField& Apsi,
-    //             solveScalarField& tmpField
-    //         ) const
-    //         {
-    //             return this->normFactor(psi, source, Apsi, tmpField, normType_);
-    //         }
+            //- Return the matrix norm used to normalise the residual for the
+            //- stopping criterion
+            /* solveScalarField::cmptType normFactor
+            (
+                const solveScalarField& psi,
+                const solveScalarField& source,
+                const solveScalarField& Apsi,
+                solveScalarField& tmpField
+            ) const
+            {
+                return this->normFactor(psi, source, Apsi, tmpField, normType_);
+            } */
     // };
 
 
-    // //- Abstract base-class for devicelduMatrix smoothers
+    //- Abstract base-class for devicelduMatrix smoothers
     // class smoother
     // {
     // protected:
 
-    //     // Protected Data
+        // Protected Data
 
-    //         word fieldName_;
-    //         const devicelduMatrix& matrix_;
-    //         const FieldField<Field, scalar>& interfaceBouCoeffs_;
-    //         const FieldField<Field, scalar>& interfaceIntCoeffs_;
-    //         const lduInterfaceFieldPtrsList& interfaces_;
+           /* word fieldName_;
+            const devicelduMatrix& matrix_;
+            const FieldField<Field, scalar>& interfaceBouCoeffs_;
+            const FieldField<Field, scalar>& interfaceIntCoeffs_;
+            const lduInterfaceFieldPtrsList& interfaces_; */
 
 
     // public:
@@ -592,74 +592,74 @@ public:
 
     //     // Declare run-time constructor selection tables
 
-    //         declareRunTimeSelectionTable
-    //         (
-    //             autoPtr,
-    //             smoother,
-    //             symMatrix,
-    //             (
-    //                 const word& fieldName,
-    //                 const devicelduMatrix& matrix,
-    //                 const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //                 const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //                 const lduInterfaceFieldPtrsList& interfaces
-    //             ),
-    //             (
-    //                 fieldName,
-    //                 matrix,
-    //                 interfaceBouCoeffs,
-    //                 interfaceIntCoeffs,
-    //                 interfaces
-    //             )
-    //         );
+            /* declareRunTimeSelectionTable
+            (
+                autoPtr,
+                smoother,
+                symMatrix,
+                (
+                    const word& fieldName,
+                    const devicelduMatrix& matrix,
+                    const FieldField<Field, scalar>& interfaceBouCoeffs,
+                    const FieldField<Field, scalar>& interfaceIntCoeffs,
+                    const lduInterfaceFieldPtrsList& interfaces
+                ),
+                (
+                    fieldName,
+                    matrix,
+                    interfaceBouCoeffs,
+                    interfaceIntCoeffs,
+                    interfaces
+                )
+            ); */
 
-    //         declareRunTimeSelectionTable
-    //         (
-    //             autoPtr,
-    //             smoother,
-    //             asymMatrix,
-    //             (
-    //                 const word& fieldName,
-    //                 const devicelduMatrix& matrix,
-    //                 const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //                 const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //                 const lduInterfaceFieldPtrsList& interfaces
-    //             ),
-    //             (
-    //                 fieldName,
-    //                 matrix,
-    //                 interfaceBouCoeffs,
-    //                 interfaceIntCoeffs,
-    //                 interfaces
-    //             )
-    //         );
+            /* declareRunTimeSelectionTable
+            (
+                autoPtr,
+                smoother,
+                asymMatrix,
+                (
+                    const word& fieldName,
+                    const devicelduMatrix& matrix,
+                    const FieldField<Field, scalar>& interfaceBouCoeffs,
+                    const FieldField<Field, scalar>& interfaceIntCoeffs,
+                    const lduInterfaceFieldPtrsList& interfaces
+                ),
+                (
+                    fieldName,
+                    matrix,
+                    interfaceBouCoeffs,
+                    interfaceIntCoeffs,
+                    interfaces
+                )
+            ); */
 
 
     //     // Constructors
 
     //         //- Construct for given field name, matrix etc
-    //         smoother
-    //         (
-    //             const word& fieldName,
-    //             const devicelduMatrix& matrix,
-    //             const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //             const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //             const lduInterfaceFieldPtrsList& interfaces
-    //         );
+            /* smoother
+            (
+                const word& fieldName,
+                const devicelduMatrix& matrix,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const FieldField<Field, scalar>& interfaceIntCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces
+            ); */
 
 
     //     // Selectors
 
     //         //- Return a new smoother
-    //         static autoPtr<smoother> New
-    //         (
-    //             const word& fieldName,
-    //             const devicelduMatrix& matrix,
-    //             const FieldField<Field, scalar>& interfaceBouCoeffs,
-    //             const FieldField<Field, scalar>& interfaceIntCoeffs,
-    //             const lduInterfaceFieldPtrsList& interfaces,
-    //             const dictionary& solverControls
-    //         );
+            /* static autoPtr<smoother> New
+            (
+                const word& fieldName,
+                const devicelduMatrix& matrix,
+                const FieldField<Field, scalar>& interfaceBouCoeffs,
+                const FieldField<Field, scalar>& interfaceIntCoeffs,
+                const lduInterfaceFieldPtrsList& interfaces,
+                const dictionary& solverControls
+            ); */
 
 
     //     //- Destructor
@@ -668,49 +668,49 @@ public:
 
     //     // Member Functions
 
-    //         const word& fieldName() const noexcept
-    //         {
-    //             return fieldName_;
-    //         }
+            /* const word& fieldName() const noexcept
+            {
+                return fieldName_;
+            } */
 
-    //         const devicelduMatrix& matrix() const noexcept
-    //         {
-    //             return matrix_;
-    //         }
+            /* const devicelduMatrix& matrix() const noexcept
+            {
+                return matrix_;
+            } */
 
-    //         const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
-    //         {
-    //             return interfaceBouCoeffs_;
-    //         }
+            /* const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
+            {
+                return interfaceBouCoeffs_;
+            } */
 
-    //         const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
-    //         {
-    //             return interfaceIntCoeffs_;
-    //         }
+            /* const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
+            {
+                return interfaceIntCoeffs_;
+            } */
 
-    //         const lduInterfaceFieldPtrsList& interfaces() const noexcept
-    //         {
-    //             return interfaces_;
-    //         }
+            /* const lduInterfaceFieldPtrsList& interfaces() const noexcept
+            {
+                return interfaces_;
+            } */
 
+
+            //- Smooth the solution for a given number of sweeps
+            /* virtual void smooth
+            (
+                solveScalarField& psi,
+                const scalarField& source,
+                const direction cmpt,
+                const label nSweeps
+            ) const = 0; */
 
     //         //- Smooth the solution for a given number of sweeps
-    //         virtual void smooth
-    //         (
-    //             solveScalarField& psi,
-    //             const scalarField& source,
-    //             const direction cmpt,
-    //             const label nSweeps
-    //         ) const = 0;
-
-    //         //- Smooth the solution for a given number of sweeps
-    //         virtual void scalarSmooth
-    //         (
-    //             solveScalarField& psi,
-    //             const solveScalarField& source,
-    //             const direction cmpt,
-    //             const label nSweeps
-    //         ) const = 0;
+            /* virtual void scalarSmooth
+            (
+                solveScalarField& psi,
+                const solveScalarField& source,
+                const direction cmpt,
+                const label nSweeps
+            ) const = 0; */
     // };
 
 
@@ -736,48 +736,48 @@ public:
 
         // Declare run-time constructor selection tables
 
-            // declareRunTimeSelectionTable
-            // (
-            //     autoPtr,
-            //     preconditioner,
-            //     symMatrix,
-            //     (
-            //         const solver& sol,
-            //         const dictionary& solverControls
-            //     ),
-            //     (sol, solverControls)
-            // );
+            /* declareRunTimeSelectionTable
+            (
+                autoPtr,
+                preconditioner,
+                symMatrix,
+                (
+                    const solver& sol,
+                    const dictionary& solverControls
+                ),
+                (sol, solverControls)
+            ); */
 
-            // declareRunTimeSelectionTable
-            // (
-            //     autoPtr,
-            //     preconditioner,
-            //     asymMatrix,
-            //     (
-            //         const solver& sol,
-            //         const dictionary& solverControls
-            //     ),
-            //     (sol, solverControls)
-            // );
+            /* declareRunTimeSelectionTable
+            (
+                autoPtr,
+                preconditioner,
+                asymMatrix,
+                (
+                    const solver& sol,
+                    const dictionary& solverControls
+                ),
+                (sol, solverControls)
+            ); */
 
 
         // Constructors
 
             //- Construct for given solver
-            // explicit preconditioner(const solver& sol)
-            // :
-            //     solver_(sol)
-            // {}
+            /* explicit preconditioner(const solver& sol)
+            :
+                solver_(sol)
+            {} */
 
 
         // Selectors
 
             //- Return a new preconditioner
-            // static autoPtr<preconditioner> New
-            // (
-            //     const solver& sol,
-            //     const dictionary& solverControls
-            // );
+            /* static autoPtr<preconditioner> New
+            (
+                const solver& sol,
+                const dictionary& solverControls
+            ); */
 
 
         //- Destructor
@@ -788,29 +788,29 @@ public:
 
             //- Read and reset the preconditioner parameters
             //- from the given stream
-            // virtual void read(const dictionary&)
-            // {}
+            /* virtual void read(const dictionary&)
+            {}
 
-            //- Return wA the preconditioned form of residual rA
-            // virtual void precondition
-            // (
-            //     solveScalarField& wA,
-            //     const solveScalarField& rA,
-            //     const direction cmpt=0
-            // ) const = 0;
+            - Return wA the preconditioned form of residual rA
+            virtual void precondition
+            (
+                solveScalarField& wA,
+                const solveScalarField& rA,
+                const direction cmpt=0
+            ) const = 0; */
 
             //- Return wT the transpose-matrix preconditioned form of
             //- residual rT.
             //  This is only required for preconditioning asymmetric matrices.
-            // virtual void preconditionT
-            // (
-            //     solveScalarField& wT,
-            //     const solveScalarField& rT,
-            //     const direction cmpt=0
-            // ) const
-            // {
-            //     NotImplemented;
-            // }
+            /* virtual void preconditionT
+            (
+                solveScalarField& wT,
+                const solveScalarField& rT,
+                const direction cmpt=0
+            ) const
+            {
+                NotImplemented;
+            } */
 
             //- Signal end of solver
             // virtual void setFinished(const solverPerformance& perf) const
@@ -826,9 +826,9 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// #ifdef NoRepository
-//     #include "lduMatrixTemplates.C"
-// #endif
+/* #ifdef NoRepository
+    #include "lduMatrixTemplates.C"
+#endif */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

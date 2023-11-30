@@ -52,9 +52,9 @@ namespace Foam
 
 makeBaseDeviceSurfaceInterpolationScheme(cpuField, scalar)
 makeBaseDeviceSurfaceInterpolationScheme(cpuField, vector)
-// makeBaseDeviceSurfaceInterpolationScheme(sphericalTensor)
-// makeBaseDeviceSurfaceInterpolationScheme(symmTensor)
-// makeBaseDeviceSurfaceInterpolationScheme(tensor)
+/* makeBaseDeviceSurfaceInterpolationScheme(sphericalTensor)
+makeBaseDeviceSurfaceInterpolationScheme(symmTensor)
+makeBaseDeviceSurfaceInterpolationScheme(tensor) */
 
 #ifdef have_cuda
 makeBaseDeviceSurfaceInterpolationScheme(cudaField, scalar)
