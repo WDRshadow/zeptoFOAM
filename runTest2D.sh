@@ -10,7 +10,8 @@ printHelp()
   echo "  -h  | -help              : show help"
   echo "  -nu | -nonUniform        : run non-uniform mesh test"
   echo "  -us | -unstructured      : run unstructured mesh test"
-  echo "  -cs | -compute-sanitizer : run with compute-sanitizer"
+  echo "  -vg | -valgrind          : run with valgrind"
+  echo "  -cs | -compute-sanitizer : run with compute-sanitizer (cuda)"
   echo ""
 };
 
@@ -37,6 +38,10 @@ do
         -us | -unstructured*)
 			testCaseFolder="${testCaseFolder}_unstructured"
 			preProcess=""
+            ;;
+
+        -vg | -valgrind*)
+            executable="valgrind ${executable}"
             ;;
 
         -cs | -compute-sanitizer*)
