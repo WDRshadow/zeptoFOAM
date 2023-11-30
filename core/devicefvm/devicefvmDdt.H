@@ -66,9 +66,9 @@ namespace devicefvm
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-//#ifdef NoRepository
-//    #include "devicefvmDdt.C"
-//#endif
+/* #ifdef NoRepository
+   #include "devicefvmDdt.C"
+#endif */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

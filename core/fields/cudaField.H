@@ -169,30 +169,30 @@ public:
 
         //- Construct from lookup of a dictionary (primitive) entry.
         //  Uses REGEX lookup for legacy compatibility.
-        // Field
-        // (
-        //    const word& keyword,
-        //    const dictionary& dict,
-        //    const label len,
-        //    enum keyType::option matchOpt = keyType::REGEX
-        // );
+        /* Field
+        (
+           const word& keyword,
+           const dictionary& dict,
+           const label len,
+           enum keyType::option matchOpt = keyType::REGEX
+        ); */
 
         //- Clone
         // inline tmp<Field<Type>> clone() const;
 
         //- Return a pointer to a new Field created on freestore
-        // static autoPtr<Field<Type>> New(Istream& is)
-        // {
-        //    return autoPtr<Field<Type>>(new Field<Type>(is));
-        // }
+        /* static autoPtr<Field<Type>> New(Istream& is)
+        {
+           return autoPtr<Field<Type>>(new Field<Type>(is));
+        } */
 
         //- Return a pointer to a new calculatedFvPatchFieldField created on
         //- freestore without setting patchField values
-        // template<class Type2>
-        // static tmp<Field<Type>> NewCalculatedType(const Field<Type2>& f)
-        // {
-        //    return tmp<Field<Type>>::New(f.size());
-        // }
+        /* template<class Type2>
+        static tmp<Field<Type>> NewCalculatedType(const Field<Type2>& f)
+        {
+           return tmp<Field<Type>>::New(f.size());
+        } */
 
 
     // Member Functions
@@ -202,13 +202,13 @@ public:
 
         //- Assign from lookup of a dictionary (primitive) entry
         //  Uses REGEX lookup for legacy compatibility.
-        // void assign
-        // (
-        //    const word& keyword,
-        //    const dictionary& dict,
-        //    const label len,
-        //    enum keyType::option matchOpt = keyType::REGEX
-        // );
+        /* void assign
+        (
+           const word& keyword,
+           const dictionary& dict,
+           const label len,
+           enum keyType::option matchOpt = keyType::REGEX
+        ); */
 
         //- Inplace negate this field (negative).
         //  Inverts the state for a bool field.

@@ -93,7 +93,7 @@ public:
         {}
 
         //- Construct from mesh, interpolation and snGradScheme schemes
-        /*deviceGaussLaplacianScheme
+        /* deviceGaussLaplacianScheme
         (
             const fvMesh& mesh,
             const tmp<surfaceInterpolationScheme<GType>>& igs,
@@ -101,7 +101,7 @@ public:
         )
         :
             deviceLaplacianScheme<Type, GType>(mesh, igs, sngs)
-        {}*/
+        {} */
 
 
     //- Destructor
@@ -110,17 +110,17 @@ public:
 
     // Member Functions
 
-        /*static tmp<fvMatrix<Type>> fvmLaplacianUncorrected
+        /* static tmp<fvMatrix<Type>> fvmLaplacianUncorrected
         (
             const surfaceScalarField& gammaMagSf,
             const surfaceScalarField& deltaCoeffs,
             const GeometricField<Type, fvPatchField, volMesh>&
-        );*/
+        ); */
 
-        /*tmp<GeometricField<Type, fvPatchField, volMesh>> fvcLaplacian
+        /* tmp<GeometricField<Type, fvPatchField, volMesh>> fvcLaplacian
         (
             const GeometricField<Type, fvPatchField, volMesh>&
-        );*/
+        ); */
 
         tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
         (
@@ -128,11 +128,11 @@ public:
             const deviceVolumeField<deviceField, Type>& vf
         );
 
-        /*tmp<GeometricField<Type, fvPatchField, volMesh>> fvcLaplacian
+        /* tmp<GeometricField<Type, fvPatchField, volMesh>> fvcLaplacian
         (
             const GeometricField<GType, fvsPatchField, surfaceMesh>&,
             const GeometricField<Type, fvPatchField, volMesh>&
-        );*/
+        ); */
 };
 
 
@@ -148,20 +148,20 @@ tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, T
     const deviceVolumeField<deviceField, Type>& vf                                                            \
 );
 
-// template<>                                                                    \
-// tmp<GeometricField<Type, fvPatchField, volMesh>>                              \
-// deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvcLaplacian                        \
-// (                                                                             \
-//    const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                 \
-//    const GeometricField<Type, fvPatchField, volMesh>&                         \
-// );
+/* template<>                                                                   \
+tmp<GeometricField<Type, fvPatchField, volMesh>>                              \
+deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvcLaplacian           \
+(                                                                             \
+   const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                 \
+   const GeometricField<Type, fvPatchField, volMesh>&                         \
+); */
 
 
-// definedeviceFvmLaplacianScalarGamma(cpuField, scalar);
-// defineFvmLaplacianScalarGamma(vector);
-// defineFvmLaplacianScalarGamma(sphericalTensor);
-// defineFvmLaplacianScalarGamma(symmTensor);
-// defineFvmLaplacianScalarGamma(tensor);
+/* definedeviceFvmLaplacianScalarGamma(cpuField, scalar);
+defineFvmLaplacianScalarGamma(vector);
+defineFvmLaplacianScalarGamma(sphericalTensor);
+defineFvmLaplacianScalarGamma(symmTensor);
+defineFvmLaplacianScalarGamma(tensor); */
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

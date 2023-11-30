@@ -27,11 +27,11 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "devicelduMatrix.H"
-// #include "IOstreams.H"
-// #include "Switch.H"
-// #include "objectRegistry.H"
-// #include "scalarIOField.H"
-// #include "Time.H"
+/* #include "IOstreams.H"
+#include "Switch.H"
+#include "objectRegistry.H"
+#include "scalarIOField.H"
+#include "Time.H" */
 #include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -39,24 +39,24 @@ License
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
-// namespace Foam
-// {
-//     defineTypeNameAndDebug(devicelduMatrix, 1);
-// }
+/* namespace Foam
+{
+    defineTypeNameAndDebug(devicelduMatrix, 1);
+} */
 
 
-// const Foam::scalar Foam::devicelduMatrix::defaultTolerance = 1e-6;
+/* // const Foam::scalar Foam::devicelduMatrix::defaultTolerance = 1e-6;
 // template<template<class> class deviceField>
-// const Foam::Enum
-// <
-//     Foam::devicelduMatrix<deviceField>::normTypes
-// >
-// Foam::devicelduMatrix<deviceField>normTypesNames_
-// ({
-//     { normTypes::NO_NORM, "none" },
-//     { normTypes::DEFAULT_NORM, "default" },
-//     { normTypes::L1_SCALED_NORM, "L1_scaled" },
-// });
+const Foam::Enum
+<
+    Foam::devicelduMatrix<deviceField>::normTypes
+>
+Foam::devicelduMatrix<deviceField>normTypesNames_
+({
+    { normTypes::NO_NORM, "none" },
+    { normTypes::DEFAULT_NORM, "default" },
+    { normTypes::L1_SCALED_NORM, "L1_scaled" },
+}); */
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -144,30 +144,30 @@ Foam::devicelduMatrix<deviceField>::devicelduMatrix(devicelduMatrix<deviceField>
 }
 
 
-// Foam::devicelduMatrix::devicelduMatrix(const lduMesh& mesh, Istream& is)
-// :
-//     lduMesh_(mesh),
-//     lowerPtr_(nullptr),
-//     diagPtr_(nullptr),
-//     upperPtr_(nullptr)
-// {
-//     Switch hasLow(is);
-//     Switch hasDiag(is);
-//     Switch hasUp(is);
+/* Foam::devicelduMatrix::devicelduMatrix(const lduMesh& mesh, Istream& is)
+:
+    lduMesh_(mesh),
+    lowerPtr_(nullptr),
+    diagPtr_(nullptr),
+    upperPtr_(nullptr)
+{
+    Switch hasLow(is);
+    Switch hasDiag(is);
+    Switch hasUp(is);
 
-//     if (hasLow)
-//     {
-//         lowerPtr_ = new scalarField(is);
-//     }
-//     if (hasDiag)
-//     {
-//         diagPtr_ = new scalarField(is);
-//     }
-//     if (hasUp)
-//     {
-//         upperPtr_ = new scalarField(is);
-//     }
-// }
+    if (hasLow)
+    {
+        lowerPtr_ = new scalarField(is);
+    }
+    if (hasDiag)
+    {
+        diagPtr_ = new scalarField(is);
+    }
+    if (hasUp)
+    {
+        upperPtr_ = new scalarField(is);
+    }
+} */
 
 
 template<template<class> class deviceField>
@@ -345,146 +345,146 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() con
 }
 
 
-// void Foam::devicelduMatrix::setResidualField
-// (
-//     const scalarField& residual,
-//     const word& fieldName,
-//     const bool initial
-// ) const
-// {
-//     if (!mesh().hasDb())
-//     {
-//         return;
-//     }
+/* void Foam::devicelduMatrix::setResidualField
+(
+    const scalarField& residual,
+    const word& fieldName,
+    const bool initial
+) const
+{
+    if (!mesh().hasDb())
+    {
+        return;
+    }
 
-//     scalarIOField* residualPtr =
-//         mesh().thisDb().getObjectPtr<scalarIOField>
-//         (
-//             initial
-//           ? IOobject::scopedName("initialResidual", fieldName)
-//           : IOobject::scopedName("residual", fieldName)
-//         );
+    scalarIOField* residualPtr =
+        mesh().thisDb().getObjectPtr<scalarIOField>
+        (
+            initial
+          ? IOobject::scopedName("initialResidual", fieldName)
+          : IOobject::scopedName("residual", fieldName)
+        );
 
-//     if (residualPtr)
-//     {
-//         const IOdictionary* dataPtr =
-//             mesh().thisDb().findObject<IOdictionary>("data");
+    if (residualPtr)
+    {
+        const IOdictionary* dataPtr =
+            mesh().thisDb().findObject<IOdictionary>("data");
 
-//         if (dataPtr)
-//         {
-//             if (initial && dataPtr->found("firstIteration"))
-//             {
-//                 *residualPtr = residual;
-//                 DebugInfo
-//                     << "Setting residual field for first solver iteration "
-//                     << "for solver field: " << fieldName << endl;
-//             }
-//         }
-//         else
-//         {
-//             *residualPtr = residual;
-//             DebugInfo
-//                 << "Setting residual field for solver field "
-//                 << fieldName << endl;
-//         }
-//     }
-// }
+        if (dataPtr)
+        {
+            if (initial && dataPtr->found("firstIteration"))
+            {
+                *residualPtr = residual;
+                DebugInfo
+                    << "Setting residual field for first solver iteration "
+                    << "for solver field: " << fieldName << endl;
+            }
+        }
+        else
+        {
+            *residualPtr = residual;
+            DebugInfo
+                << "Setting residual field for solver field "
+                << fieldName << endl;
+        }
+    }
+} */
 
 
 // // * * * * * * * * * * * * * * * Friend Operators  * * * * * * * * * * * * * //
 
-// Foam::Ostream& Foam::operator<<(Ostream& os, const devicelduMatrix& ldum)
-// {
-//     Switch hasLow = ldum.hasLower();
-//     Switch hasDiag = ldum.hasDiag();
-//     Switch hasUp = ldum.hasUpper();
+/* Foam::Ostream& Foam::operator<<(Ostream& os, const devicelduMatrix& ldum)
+{
+    Switch hasLow = ldum.hasLower();
+    Switch hasDiag = ldum.hasDiag();
+    Switch hasUp = ldum.hasUpper();
 
-//     os  << hasLow << token::SPACE << hasDiag << token::SPACE
-//         << hasUp << token::SPACE;
+    os  << hasLow << token::SPACE << hasDiag << token::SPACE
+        << hasUp << token::SPACE;
 
-//     if (hasLow)
-//     {
-//         os  << ldum.lower();
-//     }
+    if (hasLow)
+    {
+        os  << ldum.lower();
+    }
 
-//     if (hasDiag)
-//     {
-//         os  << ldum.diag();
-//     }
+    if (hasDiag)
+    {
+        os  << ldum.diag();
+    }
 
-//     if (hasUp)
-//     {
-//         os  << ldum.upper();
-//     }
+    if (hasUp)
+    {
+        os  << ldum.upper();
+    }
 
-//     os.check(FUNCTION_NAME);
+    os.check(FUNCTION_NAME);
 
-//     return os;
-// }
-
-
-// Foam::Ostream& Foam::operator<<
-// (
-//     Ostream& os,
-//     const InfoProxy<devicelduMatrix>& iproxy
-// )
-// {
-//     const auto& ldum = *iproxy;
-
-//     Switch hasLow = ldum.hasLower();
-//     Switch hasDiag = ldum.hasDiag();
-//     Switch hasUp = ldum.hasUpper();
-
-//     os  << "Lower:" << hasLow
-//         << " Diag:" << hasDiag
-//         << " Upper:" << hasUp << endl;
-
-//     if (hasLow)
-//     {
-//         os  << "lower:" << ldum.lower().size() << endl;
-//     }
-//     if (hasDiag)
-//     {
-//         os  << "diag :" << ldum.diag().size() << endl;
-//     }
-//     if (hasUp)
-//     {
-//         os  << "upper:" << ldum.upper().size() << endl;
-//     }
+    return os;
+} */
 
 
-    // if (hasLow)
-    // {
-    //    os  << "lower contents:" << endl;
-    //    forAll(ldum.lower(), i)
-    //    {
-    //        os  << "i:" << i << "\t" << ldum.lower()[i] << endl;
-    //    }
-    //    os  << endl;
-    // }
-    // if (hasDiag)
-    // {
-    //    os  << "diag contents:" << endl;
-    //    forAll(ldum.diag(), i)
-    //    {
-    //        os  << "i:" << i << "\t" << ldum.diag()[i] << endl;
-    //    }
-    //    os  << endl;
-    // }
-    // if (hasUp)
-    // {
-    //    os  << "upper contents:" << endl;
-    //    forAll(ldum.upper(), i)
-    //    {
-    //        os  << "i:" << i << "\t" << ldum.upper()[i] << endl;
-    //    }
-    //    os  << endl;
-    // }
+/* Foam::Ostream& Foam::operator<<
+(
+    Ostream& os,
+    const InfoProxy<devicelduMatrix>& iproxy
+)
+{
+    const auto& ldum = *iproxy;
 
-    // os.check(FUNCTION_NAME);
+    Switch hasLow = ldum.hasLower();
+    Switch hasDiag = ldum.hasDiag();
+    Switch hasUp = ldum.hasUpper();
 
-    // return os;
-// }
+    os  << "Lower:" << hasLow
+        << " Diag:" << hasDiag
+        << " Upper:" << hasUp << endl;
+
+    if (hasLow)
+    {
+        os  << "lower:" << ldum.lower().size() << endl;
+    }
+    if (hasDiag)
+    {
+        os  << "diag :" << ldum.diag().size() << endl;
+    }
+    if (hasUp)
+    {
+        os  << "upper:" << ldum.upper().size() << endl;
+    }
+
+
+    if (hasLow)
+    {
+       os  << "lower contents:" << endl;
+       forAll(ldum.lower(), i)
+       {
+           os  << "i:" << i << "\t" << ldum.lower()[i] << endl;
+       }
+       os  << endl;
+    }
+    if (hasDiag)
+    {
+       os  << "diag contents:" << endl;
+       forAll(ldum.diag(), i)
+       {
+           os  << "i:" << i << "\t" << ldum.diag()[i] << endl;
+       }
+       os  << endl;
+    }
+    if (hasUp)
+    {
+       os  << "upper contents:" << endl;
+       forAll(ldum.upper(), i)
+       {
+           os  << "i:" << i << "\t" << ldum.upper()[i] << endl;
+       }
+       os  << endl;
+    }
+
+    os.check(FUNCTION_NAME);
+
+    return os;
+} */
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 

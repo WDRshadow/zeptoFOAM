@@ -62,9 +62,8 @@ class devicePatchField
 
 private:
 
-    // Pointer to the geometric description of the patch
-    // It has to be a pointer, in this way
-    // it can change if the boundary geometry changes
+    // Pointer to the geometric description of the patch.
+    // It has to be a pointer, in this way it can change if the boundary geometry changes
     devicePatch* patch_;
 
     // Name of the field
