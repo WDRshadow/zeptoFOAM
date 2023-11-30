@@ -44,7 +44,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(&volumeField),
     srcCellData_((T*) volumeField.data()),
     internalField_(mesh.nCells(), (T*) volumeField.data()),
-    boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false))
+    boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
+    field0Ptr_(nullptr)
 {};
 
 // Default constructor (providing pointer to data)
@@ -59,7 +60,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(volumeField),
     internalField_(mesh.nCells(), volumeField),
-    boundaryField_(fieldName, mesh.boundaryMesh())
+    boundaryField_(fieldName, mesh.boundaryMesh()),
+    field0Ptr_(nullptr)
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -73,7 +75,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(mesh.nCells()),
-    boundaryField_(fieldName, mesh.boundaryMesh())
+    boundaryField_(fieldName, mesh.boundaryMesh()),
+    field0Ptr_(nullptr)
 {};
 
 // constructor (initialized with a constant value)
@@ -88,7 +91,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(mesh.nCells(), value),
-    boundaryField_(fieldName, mesh.boundaryMesh(), value)
+    boundaryField_(fieldName, mesh.boundaryMesh(), value),
+    field0Ptr_(nullptr)
 {};
 
 // Destructor of the class (clear memory)
@@ -135,6 +139,29 @@ void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyOut()
     boundaryField_.copyOut();
     return;
 };
+
+//- Return non-const old time field
+template <template<class> class deviceField, typename T>
+const Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::oldTime() const
+{
+    if (!field0Ptr_)
+    {
+        Info << "Old time storage not implemented yet!" << endl;
+        /*field0Ptr_ = new deviceVolumeField<deviceField, T>
+        (
+            this->name_ + "_0",
+            this->mesh_,
+            this->volumeField_->oldTime()
+        );*/
+    }
+    else
+    {
+        Info << "Old time storage not implemented yet!" << endl;
+        // storeOldTimes();
+    }
+
+    return *field0Ptr_;
+}
 
 // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
 template <template<class> class deviceField, typename T>

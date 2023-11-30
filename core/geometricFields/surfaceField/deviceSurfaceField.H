@@ -89,6 +89,9 @@ protected:
     // Boundary object
     deviceSurfaceBoundaryField boundaryField_;
 
+    //- Pointer to old time field
+    mutable deviceSurfaceField<deviceField, T>* field0Ptr_;
+
 public:
 
     // Default constructor (providing geometric field)
@@ -172,6 +175,9 @@ public:
 
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut();
+
+    //- Return non-const old time field
+    const deviceSurfaceField<deviceField, T>& oldTime() const;
 
     // Return the number of components in the current field
     label nComponents() const

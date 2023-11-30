@@ -59,6 +59,8 @@ template <template<class> class deviceField, typename T>
 class deviceVolumeField;
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField;
+
+
 /*---------------------------------------------------------------------------*\
                 Class deviceVolumeFieldSize Declaration
 \*---------------------------------------------------------------------------*/
@@ -84,6 +86,9 @@ protected:
 
     // Boundary object
     deviceVolumeBoundaryField boundaryField_;
+
+    //- Pointer to old time field
+    mutable deviceVolumeField<deviceField, T>* field0Ptr_;
 
 public:
 
@@ -174,6 +179,9 @@ public:
 
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut();
+
+    //- Return non-const old time field
+    const deviceVolumeField<deviceField, T>& oldTime() const;
 
     // Set a reference value for the field. This routine works for scalar fields
     // or for vector field but the refValue is the same for all the components.

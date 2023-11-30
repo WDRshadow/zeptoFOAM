@@ -77,7 +77,7 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
         vf.mesh().nCells(),
         rDeltaT,
         vf.mesh().cellVolumes().cdata(),
-        vf.internalField().cdata(), // vf_old
+        vf.internalField().cdata(), // vf.oldTime().internalField().cdata(), // vf_old
         fvm.diag().data(),
         fvm.source().data()
     );
