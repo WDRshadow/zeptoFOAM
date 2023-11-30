@@ -39,13 +39,13 @@ SourceFiles
 #ifndef device_Volume_Field_H
 #define device_Volume_Field_H
 
-#include "deviceGeometricField.H"
 #include "volMesh.H"
 #include "GeometricBoundaryField.H"
 #include "fvPatchField.H"
-#include "deviceBoundaryField.H"
 #include "GeometricField.H"
 
+#include "deviceGeometricField.H"
+#include "deviceBoundaryField.H"
 
 namespace Foam
 {
@@ -54,6 +54,11 @@ namespace Foam
 template <typename T>
 uint64 deviceVolumeFieldSize( fvMesh& mesh );
 
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceVolumeField;
+template <template<class> class deviceField, typename T>
+class deviceSurfaceField;
 /*---------------------------------------------------------------------------*\
                 Class deviceVolumeFieldSize Declaration
 \*---------------------------------------------------------------------------*/

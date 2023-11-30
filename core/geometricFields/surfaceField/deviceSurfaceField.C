@@ -28,6 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceSurfaceField.H"
+#include "deviceVolumeField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 

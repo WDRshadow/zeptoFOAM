@@ -38,10 +38,14 @@ SourceFiles
     deviceSurfaceField.C
 */
 
+#include "volMesh.H"
+#include "GeometricBoundaryField.H"
+#include "fvPatchField.H"
+#include "GeometricField.H"
+#include "surfaceFields.H"
+
 #include "deviceGeometricField.H"
 #include "deviceBoundaryField.H"
-#include "deviceVolumeField.H"
-#include "surfaceFields.H"
 
 #ifndef device_Surface_Field_H
 #define device_Surface_Field_H
@@ -52,6 +56,12 @@ namespace Foam
 // Estimates the memory occupancy of the volume field arrays in bytes
 template <typename T>
 uint64 deviceSurfaceFieldSize( fvMesh& mesh );
+
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceVolumeField;
+template <template<class> class deviceField, typename T>
+class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                         Class deviceSurfaceField Declaration
