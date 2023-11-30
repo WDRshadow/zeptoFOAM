@@ -34,7 +34,7 @@ License
 #include "cudaMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
-#include "cudaKernels_MemoryPool.cuh"
+#include "cudaMemoryPool.cuh"
 #include "global.cuh"
 
 /* Null, because instance will be initialized on demand. */

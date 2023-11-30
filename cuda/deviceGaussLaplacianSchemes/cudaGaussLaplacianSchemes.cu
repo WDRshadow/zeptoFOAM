@@ -96,7 +96,7 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[iFace] * deltaCoeffs[iLocFace];
 
-        for(int iComp=0; i<nComps; ++iComp)
+        for(int iComp=0; iComp<nComps; ++iComp)
         {
 	    // Error: a single matrix cannot be used with vector fields
             diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iComp + iLocFace*nComps];
@@ -206,30 +206,32 @@ template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<3>
           double *       source
 );
 
-template __global__ void fvmLaplacianUncorrected_internalCells_kernel<1>
+template __global__ void fvmLaplacianUncorrected_boundaryCells_kernel<1>
 (
-    const int            nInternalFaces,
+    const int            beginFace,
+    const int            endFace,
     const int *    const owners,
-    const int *    const neighs,
     const double * const gamma,
     const double * const faceAreas,
     const double * const deltaCoeffs,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
           double *       diag,
-          double *       lower,
-          double *       upper
+          double *       source
 );
 
-template __global__ void fvmLaplacianUncorrected_internalCells_kernel<3>
+template __global__ void fvmLaplacianUncorrected_boundaryCells_kernel<3>
 (
-    const int            nInternalFaces,
+    const int            beginFace,
+    const int            endFace,
     const int *    const owners,
-    const int *    const neighs,
     const double * const gamma,
     const double * const faceAreas,
     const double * const deltaCoeffs,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
           double *       diag,
-          double *       lower,
-          double *       upper
+          double *       source
 );
 
 // ************************************************************************* //

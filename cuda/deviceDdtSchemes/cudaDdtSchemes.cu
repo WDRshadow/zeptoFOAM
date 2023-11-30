@@ -74,7 +74,7 @@ void cudaKernels::fvmDdt_internalCells
           double *       source
 )
 {
-    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks       = nCells / NUM_THREADS_PER_BLOCK + 1;
     fvmDdt_internalCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,

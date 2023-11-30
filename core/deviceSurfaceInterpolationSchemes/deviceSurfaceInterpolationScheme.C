@@ -123,14 +123,14 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-	kernels::interpolateVolumeToSurface_boundaryCells<nComps>
+        kernels::interpolateVolumeToSurface_boundaryCells<nComps>
         (
             vf.nComponents(),
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
             vf.mesh().ownersId().cdata(),
             (const double *) vf.internalField().cdata(),
-	    (double *) tsf.ref().boundaryField()[patchi].data()
+            (double *) tsf.ref().boundaryField()[patchi].data()
         );
     }
 
