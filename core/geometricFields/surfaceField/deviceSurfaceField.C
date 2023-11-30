@@ -39,7 +39,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     srcFaceData_((T*) surfaceField.data()),
     internalField_(mesh.nInternalFaces(), (T*) surfaceField.data()),
     boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false))
@@ -53,7 +53,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     T* surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     srcFaceData_((T*) surfaceField),
     internalField_(mesh.nInternalFaces(), (T*) surfaceField),
     boundaryField_(fieldName, mesh.boundaryMesh())
@@ -66,7 +66,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const word& fieldName,
     const deviceMesh<deviceField>& mesh
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces()),
     boundaryField_(fieldName, mesh.boundaryMesh())
@@ -80,7 +80,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     T& value
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField( fieldName, mesh ),
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), value),
     boundaryField_(fieldName, mesh.boundaryMesh(), value)
