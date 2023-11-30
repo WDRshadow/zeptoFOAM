@@ -144,7 +144,7 @@ public:
     };
 
     // Return the number of components in the current field
-    label nComponents() const
+    static label nComponents()
     {
         return sizeof(T)/sizeof(scalar);
     };

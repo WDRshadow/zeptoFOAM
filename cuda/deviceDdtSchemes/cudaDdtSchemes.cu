@@ -35,6 +35,7 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
+template <int nComps>
 __global__
 void fvmDdt_internalCells_kernel
 (
@@ -52,13 +53,17 @@ void fvmDdt_internalCells_kernel
     {
 	const double rDeltaTxVsc = rDeltaT * Vsc[iCell];
 	diag[iCell] = rDeltaTxVsc;
-	source[iCell] = rDeltaTxVsc * vfold[iCell];
+	for (int iComp=0; iComp<nComps; ++iComp)
+	{
+	    source[iComp + iCell*nComps] = rDeltaTxVsc * vfold[iComp + iCell*nComps];
+	}
     }
     return;
 }
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
+template <int nComps>
 void cudaKernels::fvmDdt_internalCells
 (
     const int            nCells,
@@ -70,7 +75,7 @@ void cudaKernels::fvmDdt_internalCells
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    fvmDdt_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    fvmDdt_internalCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
         rDeltaT,
@@ -82,6 +87,51 @@ void cudaKernels::fvmDdt_internalCells
     CHECK_LAST_CUDA_ERROR();
     return;
 }
+
+// ************************************************************************* //
+// Explicit instantation
+
+template void cudaKernels::fvmDdt_internalCells<1>
+(
+    const int            nCells,
+    const double         rDeltaT,
+    const double * const Vsc,
+    const double * const vfold,
+          double *       diag,
+          double *       source
+);
+
+template void cudaKernels::fvmDdt_internalCells<3>
+(
+    const int            nCells,
+    const double         rDeltaT,
+    const double * const Vsc,
+    const double * const vfold,
+          double *       diag,
+          double *       source
+);
+
+template __global__ void fvmDdt_internalCells_kernel<1>
+(
+    const int            nCells,
+    const double         rDeltaT,
+    const double * const Vsc,
+    const double * const vfold,
+          double *       diag,
+          double *       source
+
+);
+
+template __global__ void fvmDdt_internalCells_kernel<3>
+(
+    const int            nCells,
+    const double         rDeltaT,
+    const double * const Vsc,
+    const double * const vfold,
+          double *       diag,
+          double *       source
+
+);
 
 // ************************************************************************* //
 #endif

@@ -98,10 +98,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         fvm.upper().data()
     );
 
-    label numPatches = vf.mesh().boundaryMesh().size();
+    const label nComps = sizeof(Type)/sizeof(scalar);
+    const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-        kernels::fvmLaplacianUncorrected_boundaryCells
+	// template only on Type, missing GType
+        kernels::fvmLaplacianUncorrected_boundaryCells<nComps>
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
@@ -109,11 +111,11 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             gamma.boundaryField()[patchi].cdata(),
             vf.mesh().faceSurfArea().cdata(),
             vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
-            vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),
-            vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
+            (const double*) vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata(),
+            (const double*) vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
             fvm.diag().data(),
-            fvm.source().data()
-	    );
+            (double*) fvm.source().data()
+	);
     }
 
     return tfvm;
@@ -129,8 +131,10 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::fv::deviceGaussLaplacianScheme<Foam::cpuField, Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceGaussLaplacianScheme<Foam::cpuField, Foam::vector, Foam::scalar>;
 #ifdef have_cuda
 template class Foam::fv::deviceGaussLaplacianScheme<Foam::cudaField, Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceGaussLaplacianScheme<Foam::cudaField, Foam::vector, Foam::scalar>;
 #endif
 
 // ************************************************************************* //

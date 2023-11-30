@@ -119,6 +119,8 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>;
+
 template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator+
 (
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
@@ -129,10 +131,23 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::ope
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
 );
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::operator+
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::operator-
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
+);
+
 
 
 #ifdef have_cuda
 template class Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>;
+template class Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>;
+
 template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>> Foam::operator+
 (
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tA,
@@ -142,6 +157,17 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>> Foam::op
 (
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tA,
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>>& tB
+);
+
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>> Foam::operator+
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>> Foam::operator-
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>>& tB
 );
 #endif
 

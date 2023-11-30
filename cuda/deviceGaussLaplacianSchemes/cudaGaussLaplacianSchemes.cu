@@ -57,13 +57,13 @@ void fvmLaplacianUncorrected_internalCells_kernel
         int iNgh = neighs[iFace];
 
         // Compute contribution
-        double tmp = gamma[iFace]*faceAreas[iFace] * deltaCoeffs[iFace];
+        double gammaMagSfDeltaCoeffs = gamma[iFace]*faceAreas[iFace] * deltaCoeffs[iFace];
 
         // Assembly contributions
-        lower[iFace] += tmp;
-        upper[iFace] += tmp;
-        atomicAdd(&diag[iOwn], -tmp);
-        atomicAdd(&diag[iNgh], -tmp);
+        lower[iFace] += gammaMagSfDeltaCoeffs;
+        upper[iFace] += gammaMagSfDeltaCoeffs;
+        atomicAdd(&diag[iOwn], -gammaMagSfDeltaCoeffs);
+        atomicAdd(&diag[iNgh], -gammaMagSfDeltaCoeffs);
 
     // printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n",
     //    iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
@@ -71,6 +71,7 @@ void fvmLaplacianUncorrected_internalCells_kernel
     return;
 }
 
+template <int nComps>
 __global__
 void fvmLaplacianUncorrected_boundaryCells_kernel
 (
@@ -93,10 +94,14 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
         // Extract indices
         int iOwner = owners[iFace];
 
-    double gammaMagSf = gamma[iLocFace]*faceAreas[iFace] * deltaCoeffs[iLocFace];
+        double gammaMagSf = gamma[iLocFace]*faceAreas[iFace] * deltaCoeffs[iLocFace];
 
-    diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iLocFace];
-    source[iOwner] -= gammaMagSf*gradientBoundaryCoeffs[iLocFace];
+        for(int iComp=0; i<nComps; ++iComp)
+        {
+	    // Error: a single matrix cannot be used with vector fields
+            diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iComp + iLocFace*nComps];
+            source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
+        }
 
     // printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace],
     //    cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
@@ -137,6 +142,7 @@ void cudaKernels::fvmLaplacianUncorrected_internalCells
     return;
 }
 
+template <int nComps>
 void cudaKernels::fvmLaplacianUncorrected_boundaryCells
 (
     const int            beginFace,
@@ -152,7 +158,7 @@ void cudaKernels::fvmLaplacianUncorrected_boundaryCells
 )
 {
     int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrected_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    fvmLaplacianUncorrected_boundaryCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,
@@ -168,6 +174,63 @@ void cudaKernels::fvmLaplacianUncorrected_boundaryCells
     CHECK_LAST_CUDA_ERROR();
     return;
 }
+
+// ************************************************************************* //
+// Explicit instantation
+
+template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const deltaCoeffs,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
+          double *       diag,
+          double *       source
+);
+
+template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const deltaCoeffs,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
+          double *       diag,
+          double *       source
+);
+
+template __global__ void fvmLaplacianUncorrected_internalCells_kernel<1>
+(
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const deltaCoeffs,
+          double *       diag,
+          double *       lower,
+          double *       upper
+);
+
+template __global__ void fvmLaplacianUncorrected_internalCells_kernel<3>
+(
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const deltaCoeffs,
+          double *       diag,
+          double *       lower,
+          double *       upper
+);
 
 // ************************************************************************* //
 #endif

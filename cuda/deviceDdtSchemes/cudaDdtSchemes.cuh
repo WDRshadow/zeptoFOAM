@@ -36,6 +36,7 @@ License
 namespace cudaKernels
 {
 
+template <int nComps>
 void fvmDdt_internalCells
 (
     const int            nCells,

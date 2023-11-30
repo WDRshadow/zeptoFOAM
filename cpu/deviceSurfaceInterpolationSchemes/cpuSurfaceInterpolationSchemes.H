@@ -34,6 +34,7 @@ License
 namespace cpuKernels
 {
 
+template <int nComps>
 void interpolateVolumeToSurface_internalCells
 (
     const int            nComp,
@@ -45,6 +46,7 @@ void interpolateVolumeToSurface_internalCells
           double * const faceValuesTarget
 );
 
+template <int nComps>
 void interpolateVolumeToSurface_boundaryCells
 (
     const int            nComp,

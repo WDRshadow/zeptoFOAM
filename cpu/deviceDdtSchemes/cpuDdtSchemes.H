@@ -33,6 +33,7 @@ License
 namespace cpuKernels
 {
 
+template<int nComps>
 void fvmDdt_internalCells
 (
     const int            nCells,

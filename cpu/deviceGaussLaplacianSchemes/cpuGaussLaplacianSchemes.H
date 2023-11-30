@@ -46,6 +46,7 @@ void fvmLaplacianUncorrected_internalCells
 	  double *       upper
 );
 
+template <int nComps>
 void fvmLaplacianUncorrected_boundaryCells
 (
     const int            beginFace,

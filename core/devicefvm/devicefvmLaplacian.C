@@ -100,7 +100,9 @@ laplacian
     );
 
 makeDevicefvmLaplacian(Foam::cpuField, Foam::scalar, Foam::scalar)
+makeDevicefvmLaplacian(Foam::cpuField, Foam::vector, Foam::scalar)
 #ifdef have_cuda
 makeDevicefvmLaplacian(Foam::cudaField, Foam::scalar, Foam::scalar)
+makeDevicefvmLaplacian(Foam::cudaField, Foam::vector, Foam::scalar)
 #endif
 

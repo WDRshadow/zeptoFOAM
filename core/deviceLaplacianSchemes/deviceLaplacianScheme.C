@@ -125,8 +125,10 @@ laplacianScheme<Type, GType>::fvcLaplacian
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::fv::deviceLaplacianScheme<Foam::cpuField, Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceLaplacianScheme<Foam::cpuField, Foam::vector, Foam::scalar>;
 #ifdef have_cuda
 template class Foam::fv::deviceLaplacianScheme<Foam::cudaField, Foam::scalar, Foam::scalar>;
+template class Foam::fv::deviceLaplacianScheme<Foam::cudaField, Foam::vector, Foam::scalar>;
 #endif
 
 

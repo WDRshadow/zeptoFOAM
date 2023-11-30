@@ -36,6 +36,7 @@ License
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
+template <int nComps>
 void cpuKernels::interpolateVolumeToSurface_internalCells
 (
     const int            nComp,
@@ -60,11 +61,11 @@ void cpuKernels::interpolateVolumeToSurface_internalCells
         double f1 = interpCoeffs[iFace];
         double f2 = 1.0 - f1;
 
-        for (int iComp = 0; iComp<nComp; ++iComp)
+        for (int iComp = 0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iFace*nComp + iComp] =
-                (f1*cellValuesSource[iOwner*nComp + iComp] +
-                 f2*cellValuesSource[iNeigh*nComp + iComp]);
+            faceValuesTarget[iComp + iFace*nComps] =
+                (f1*cellValuesSource[iComp + iOwner*nComps] +
+                 f2*cellValuesSource[iComp + iNeigh*nComps]);
 	    // printf("%g %g %g %g %g\n", f1, f2, faceValuesTarget[iFace*nComp + iComp],
 	    //                            cellValuesSource[iOwner*nComp + iComp],
 	    //			          cellValuesSource[iNeigh*nComp + iComp]);
@@ -73,6 +74,7 @@ void cpuKernels::interpolateVolumeToSurface_internalCells
     return;
 }
 
+template <int nComps>
 void cpuKernels::interpolateVolumeToSurface_boundaryCells
 (
     const int            nComp,
@@ -84,17 +86,17 @@ void cpuKernels::interpolateVolumeToSurface_boundaryCells
 )
 {
     // Computation
-    for (int iFace = beginFace; iFace < endFace; ++iFace)
+    for (int iFace=beginFace; iFace<endFace; ++iFace)
     {
         int iLocFace = iFace - beginFace;
 
         // Extract indices
         int iOwner = owners[iFace];
 
-        for (int iComp = 0; iComp < nComp; iComp++)
+        for (int iComp=0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iLocFace * nComp + iComp] =
-                cellValuesSource[iOwner * nComp + iComp];
+            faceValuesTarget[iComp + iLocFace*nComps] =
+                cellValuesSource[iComp + iOwner*nComps];
         }
     }
     return;
@@ -131,6 +133,51 @@ void cpuKernels::computeDeltaCoeffs_boundaryCells
     }
     return;
 }
+
+// ************************************************************************* //
+// explicit instantation
+
+template void cpuKernels::interpolateVolumeToSurface_internalCells<1>
+(
+    const int            nComp,
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
+);
+
+template void cpuKernels::interpolateVolumeToSurface_internalCells<3>
+(
+    const int            nComp,
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
+);
+
+template void cpuKernels::interpolateVolumeToSurface_boundaryCells<1>
+(
+    const int            nComp,
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
+);
+
+template void cpuKernels::interpolateVolumeToSurface_boundaryCells<3>
+(
+    const int            nComp,
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
+);
 
 // ************************************************************************* //
 #endif

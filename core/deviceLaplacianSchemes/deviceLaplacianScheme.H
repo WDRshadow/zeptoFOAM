@@ -186,7 +186,7 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceFvLaplacianTypeScheme(SS, deviceField, GType, Type)                                          \
+#define makedeviceFvLaplacianTypeScheme(SS, deviceField, Type, GType)                                          \
     typedef Foam::fv::SS<Foam::deviceField, Foam::Type, Foam::GType> SS##deviceField##Type##GType;             \
     defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type##GType, 0);                                      \
                                                                                                                \
@@ -206,7 +206,7 @@ public:
 #define makedeviceFvLaplacianScheme_dev(SS, deviceField)                   \
                                                                            \
 makedeviceFvLaplacianTypeScheme(SS, deviceField, scalar, scalar)           \
-// makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, scalar)          \
+makedeviceFvLaplacianTypeScheme(SS, deviceField, vector, scalar)           \
 // makeFvLaplacianTypeScheme(SS, deviceField, tensor, scalar)              \
 // makeFvLaplacianTypeScheme(SS, deviceField, scalar, vector)              \
 // makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, vector)          \

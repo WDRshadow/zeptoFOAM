@@ -31,6 +31,7 @@ License
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * //
 
+template<int nComps>
 void cpuKernels::fvmDdt_internalCells
 (
     const int            nCells,
@@ -45,10 +46,33 @@ void cpuKernels::fvmDdt_internalCells
     {
         const double rDeltaTxVsc = rDeltaT * Vsc[iCell];
         diag[iCell] = rDeltaTxVsc;
-        source[iCell] = rDeltaTxVsc * vfold[iCell];
+	for(int iComp=0; iComp<nComps; ++iComp)
+	{
+            source[iComp + iCell*nComps] = rDeltaTxVsc * vfold[iComp + iCell*nComps];
+	}
     }
     return;
 }
+
+template void cpuKernels::fvmDdt_internalCells<1>
+(
+    const int            nCells,
+    const double         rDeltaT,
+    const double * const Vsc,
+    const double * const vfold,
+          double *       diag,
+          double *       source
+);
+
+template void cpuKernels::fvmDdt_internalCells<3>
+(
+    const int            nCells,
+    const double         rDeltaT,
+    const double * const Vsc,
+    const double * const vfold,
+          double *       diag,
+          double *       source
+);
 
 
 // ************************************************************************* //

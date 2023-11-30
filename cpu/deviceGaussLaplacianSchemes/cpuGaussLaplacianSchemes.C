@@ -51,13 +51,13 @@ void cpuKernels::fvmLaplacianUncorrected_internalCells
         int iNgh = neighs[iFace];
 
 	// Compute contribution
-        double tmp = gamma[iFace]*faceAreas[iFace]*deltaCoeffs[iFace];
+        double gammaMagSfDeltaCoeffs = gamma[iFace]*faceAreas[iFace]*deltaCoeffs[iFace];
 
         // Assembly contributions
-        lower[iFace] += tmp;
-        upper[iFace] += tmp;
-        diag [iOwn]  -= tmp;
-        diag [iNgh]  -= tmp;
+        lower[iFace] += gammaMagSfDeltaCoeffs;
+        upper[iFace] += gammaMagSfDeltaCoeffs;
+        diag [iOwn]  -= gammaMagSfDeltaCoeffs;
+        diag [iNgh]  -= gammaMagSfDeltaCoeffs;
 
 	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n",
 	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
@@ -65,6 +65,7 @@ void cpuKernels::fvmLaplacianUncorrected_internalCells
     return;
 }
 
+template <int nComps>
 void cpuKernels::fvmLaplacianUncorrected_boundaryCells
 (
     const int            beginFace,
@@ -88,8 +89,12 @@ void cpuKernels::fvmLaplacianUncorrected_boundaryCells
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[iFace]*deltaCoeffs[iLocFace];
 
-        diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iLocFace];
-        source[iOwner] -= gammaMagSf*gradientBoundaryCoeffs[iLocFace];
+	for(int iComp=0; iComp<nComps; ++iComp)
+	{
+	    // Error: if we use a single diag array, the contribution needs to be stored in a separate field
+            diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iComp + iLocFace*nComps];
+            source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
+	}
 
         // printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace],
         //      cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
@@ -97,5 +102,41 @@ void cpuKernels::fvmLaplacianUncorrected_boundaryCells
 
     return;
 }
+
+// ************************************************************************* //
+// Explicit instantation
+
+// scalar
+template void cpuKernels::fvmLaplacianUncorrected_boundaryCells<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const deltaCoeffs,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
+          double *       diag,
+          double *       source
+
+);
+
+// vector
+template void cpuKernels::fvmLaplacianUncorrected_boundaryCells<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const gamma,
+    const double * const faceAreas,
+    const double * const deltaCoeffs,
+    const double * const gradientInternalCoeffs,
+    const double * const gradientBoundaryCoeffs,
+          double *       diag,
+          double *       source
+
+);
+
 
 // ************************************************************************* //

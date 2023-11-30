@@ -35,6 +35,7 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
+template <int nComps>
 __global__
 void interpolateVolumeToSurface_internalCells_kernel
 (
@@ -58,16 +59,17 @@ void interpolateVolumeToSurface_internalCells_kernel
         double f1 = interpCoeffs[iFace];
         double f2 = 1.0 - f1;
 
-        for (int iComp = 0; iComp < nComp; ++iComp)
+        for (int iComp=0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iFace * nComp + iComp] =
-                (f1 * cellValuesSource[iOwner * nComp + iComp] +
-                 f2 * cellValuesSource[iNeigh * nComp + iComp]);
+            faceValuesTarget[iComp + iFace*nComps] =
+                (f1 * cellValuesSource[iComp + iOwner*nComps] +
+                 f2 * cellValuesSource[iComp + iNeigh*nComps]);
 	}
     }
     return;
 }
 
+template <int nComps>
 __global__
 void interpolateVolumeToSurface_boundaryCells_kernel
 (
@@ -86,10 +88,10 @@ void interpolateVolumeToSurface_boundaryCells_kernel
         // Extract indices
         int iOwner = owners[iFace];
 
-        for (int iComp = 0; iComp < nComp; ++iComp)
+        for (int iComp=0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iLocFace * nComp + iComp] =
-                cellValuesSource[iOwner * nComp + iComp];
+            faceValuesTarget[iComp + iLocFace*nComps] =
+                cellValuesSource[iComp + iOwner*nComps];
 	    /*printf("iLocFace %d, iFace %d, iOwner %d, iComp %d, faceValues %f, cellValues %f\n",
 		    iLocFace, iFace, iOwner, iComp, faceValuesTarget[iLocFace * nComp + iComp],
 		    cellValuesSource[iOwner * nComp + iComp]); */
@@ -136,6 +138,7 @@ void computeDeltaCoeffs_boundaryCells_kernel
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
+template <int nComps>
 void cudaKernels::interpolateVolumeToSurface_internalCells
 (
     const int            nComp,
@@ -148,7 +151,7 @@ void cudaKernels::interpolateVolumeToSurface_internalCells
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    interpolateVolumeToSurface_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    interpolateVolumeToSurface_internalCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nComp,
         nInternalFaces,
@@ -162,6 +165,7 @@ void cudaKernels::interpolateVolumeToSurface_internalCells
     return;
 }
 
+template <int nComps>
 void cudaKernels::interpolateVolumeToSurface_boundaryCells
 (
     const int            nComp,
@@ -173,7 +177,7 @@ void cudaKernels::interpolateVolumeToSurface_boundaryCells
 )
 {
     int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    interpolateVolumeToSurface_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    interpolateVolumeToSurface_boundaryCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nComp,
         beginFace,
@@ -224,6 +228,93 @@ void cudaKernels::computeDeltaCoeffs_boundaryCells
     CHECK_LAST_CUDA_ERROR();
     return;
 }
+
+// ************************************************************************* //
+// Explicit instantation
+
+template void cudaKernels::interpolateVolumeToSurface_internalCells<1>
+(
+    const int            nComp,
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
+);
+
+template void cudaKernels::interpolateVolumeToSurface_internalCells<3>
+(
+    const int            nComp,
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
+);
+
+template void cudaKernels::interpolateVolumeToSurface_boundaryCells<1>
+(
+    const int            nComp,
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
+);
+
+template void cudaKernels::interpolateVolumeToSurface_boundaryCells<3>
+(
+    const int            nComp,
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
+);
+
+template __global__ void interpolateVolumeToSurface_internalCells_kernel<1>
+(
+    const int            nComp,
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
+);
+
+template __global__ void interpolateVolumeToSurface_internalCells_kernel<3>
+(
+    const int            nComp,
+    const int            nInternalFaces,
+    const int *    const owners,
+    const int *    const neighs,
+    const double * const cellValuesSource,
+    const double * const interpCoeffs,
+          double * const faceValuesTarget
+);
+
+template __global__ void interpolateVolumeToSurface_boundaryCells_kernel<1>
+(
+    const int            nComp,
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
+);
+
+template __global__ void interpolateVolumeToSurface_boundaryCells_kernel<3>
+(
+    const int            nComp,
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owners,
+    const double * const cellValuesSource,
+          double * const faceValuesTarget
+);
 
 // ************************************************************************* //
 #endif

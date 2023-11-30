@@ -108,9 +108,9 @@ int main(int argc, char *argv[])
     bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // nu
     bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // DT
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    bytesRequired += 3*deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    bytesRequired += 3*deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    bytesRequired += 3*deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
@@ -154,6 +154,15 @@ int main(int argc, char *argv[])
       // ==
       //   fvOptions(T)
         );
+
+        deviceFvMatrix<deviceField, vector> UEqn
+        (
+            devicefvm::ddt<deviceField, vector>(GPU_U)
+            - devicefvm::laplacian<deviceField, vector, scalar>(GPU_DT, GPU_U)
+      // ==
+      //   fvOptions(T)
+        );
+
 
         runTime.write();
 

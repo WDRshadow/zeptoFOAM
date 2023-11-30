@@ -70,16 +70,18 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 
     scalar rDeltaT = 1.0/mesh().time().deltaTValue();
 
+    const label nComps = sizeof(Type)/sizeof(scalar);
+
     // missing old time field
     // missing old time cell volumes if the mesh is moving
-    kernels::fvmDdt_internalCells
+    kernels::fvmDdt_internalCells<nComps>
     (
         vf.mesh().nCells(),
         rDeltaT,
         vf.mesh().cellVolumes().cdata(),
-        vf.internalField().cdata(), // vf_old
+        (const double*)vf.internalField().cdata(), // vf_old
         fvm.diag().data(),
-        fvm.source().data()
+        (double*)fvm.source().data()
     );
 
     return tfvm;
@@ -98,11 +100,11 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
 template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::scalar>;
-// template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::vector>;
+template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::vector>;
 
 #ifdef have_cuda
 template class Foam::fv::deviceEulerDdtScheme<Foam::cudaField, Foam::scalar>;
-// template class Foam::fv::deviceEulerDdtScheme<Foam::cudaField, Foam::vector>;
+template class Foam::fv::deviceEulerDdtScheme<Foam::cudaField, Foam::vector>;
 #endif
 
 
