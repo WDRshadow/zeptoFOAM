@@ -163,16 +163,6 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
-    // Interpolate on the faces a field that is defined on the cells (single field)
-    // void flux( deviceVolumeField<deviceField, T>& fld );
-
-    // Interpolate on the faces a field that is defined on the cells (two fields)
-    // void dFlux
-    // (
-    //    deviceVolumeField<deviceField, T>& fld01,
-    //     deviceVolumeField<deviceField, T>& fld02
-    // );
-
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
