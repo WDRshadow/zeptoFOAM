@@ -31,7 +31,7 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
-#include "cudaKernels_TaylorGreen.cuh"
+#include "cudaTaylorGreen.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

@@ -31,24 +31,26 @@ License
 #ifndef have_cuda
 // ************************************************************************* //
 
-#include "cpuKernels_MemoryPool.H"
+#include <cmath>
+#include "cpuTaylorGreen.H"
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
-void cpuKernels::memSet(int n, int dataSize, char *target, const char *source)
+void cpuKernels::TaylorGreen(int n, const double *x, double *p, double *U)
 {
-    int ii, jj;
-    for (ii = 0; ii < n; ii++)
+    const double om = 62.8318530717958623199592693708837032318115234375; // (2 * pi / 0.1)
+    double xx, yy;
+    for (int ii = 0; ii < n; ii++)
     {
-        for (jj = 0; jj < dataSize; jj++)
-        {
-            target[ii*dataSize+jj] = source[jj];
-        }
+        xx = x[3*ii+0];
+        yy = x[3*ii+1];
+        U[3*ii]   =   cos(om * xx) * sin(om * yy);
+        U[3*ii+1] = - sin(om * xx) * cos(om * yy);
+        U[3*ii+2] =   0.0;
+        p[ii]    = - 0.25 * (cos(2.0 * om * xx) + cos(2.0 * om * yy));
     }
     return;
 }
 
 // ************************************************************************* //
 #endif
-
-// ************************************************************************* //
