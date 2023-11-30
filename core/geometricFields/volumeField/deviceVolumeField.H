@@ -65,6 +65,9 @@ class deviceVolumeField:
 
 protected:
 
+    // Pointer to mirror OpenFOAM field (if any)
+    GeometricField<T, fvPatchField, volMesh>* volumeField_;
+
     // Pointers to corresponding cpu data (if any)
     T* srcCellData_;
 
@@ -112,6 +115,12 @@ public:
 
     // Default destructor.
     ~deviceVolumeField();
+
+    // This function returns a pointer to the mirror OpenFOAM field (if any)
+    GeometricField<T, fvPatchField, volMesh>& volumeField()
+    {
+        return *volumeField_;
+    }
 
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcCellData() const

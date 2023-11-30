@@ -64,6 +64,9 @@ class deviceSurfaceField:
 
 protected:
 
+    // Pointer to mirror OpenFOAM field (if any)
+    GeometricField<T, fvsPatchField, surfaceMesh>* surfaceField_;
+
     // Pointers to corresponding cpu data (if any)
     T* srcFaceData_;
 
@@ -111,6 +114,12 @@ public:
 
     // Default destructor (Memory deletion)
     ~deviceSurfaceField();
+
+    // This function returns a pointer to the mirror OpenFOAM field (if any)
+    GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField()
+    {
+        return *surfaceField_;
+    }
 
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcFaceData() const
