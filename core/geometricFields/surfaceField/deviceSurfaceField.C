@@ -192,17 +192,14 @@ uint64 Foam::deviceSurfaceFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceSurfaceField<Foam::cpuField, Foam::label>;
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::vector>;
 
 #ifdef have_cuda
-template class Foam::deviceSurfaceField<Foam::cudaField, Foam::label>;
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::vector>;
 #endif
 
-template uint64 Foam::deviceSurfaceFieldSize<Foam::label> ( fvMesh& mesh );
 template uint64 Foam::deviceSurfaceFieldSize<Foam::scalar>( fvMesh& mesh );
 template uint64 Foam::deviceSurfaceFieldSize<Foam::vector>( fvMesh& mesh );
 
