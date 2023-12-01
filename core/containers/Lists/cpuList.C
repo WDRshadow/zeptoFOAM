@@ -174,6 +174,22 @@ Foam::cpuList<T>::~cpuList()
 
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+
+//- Copies data from one list to another already initialized
+template<class T>
+void Foam::cpuList<T>::operator=(const cpuList<T>& list)
+{
+    if (this == &list)
+    {
+        return;  // Self-assignment is a no-op
+    }
+
+    // Only assign field contents not ID
+    cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
+
+}
+
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::label>;

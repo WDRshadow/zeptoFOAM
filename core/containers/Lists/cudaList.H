@@ -109,6 +109,11 @@ public:
 
     // STL type definitions
 
+    // Member Operators
+
+        //- Copies data from one list to another already initialized
+        void operator=(const cudaList<T>& );
+
 private:
     // Private Data
 

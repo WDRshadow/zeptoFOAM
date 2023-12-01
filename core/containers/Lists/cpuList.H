@@ -106,6 +106,11 @@ public:
 
     // STL type definitions
 
+    // Member Operators
+
+        //- Copies data from one list to another already initialized
+        void operator=(const cpuList<T>& list);
+
 private:
     // Private Data
 

@@ -178,7 +178,23 @@ Foam::cudaList<T>::~cudaList()
 
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+
+//- Copies data from one list to another already initialized
+template<class T>
+void Foam::cudaList<T>::operator=(const cudaList<T>& list)
+{
+    if (this == &list)
+    {
+        return;  // Self-assignment is a no-op
+    }
+
+    // Only assign field contents not ID
+    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
+}
+
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
+
 template class Foam::cudaList<Foam::scalar>;
 template class Foam::cudaList<Foam::label>;
 template class Foam::cudaList<Foam::vector>;
