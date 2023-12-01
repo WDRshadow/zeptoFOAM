@@ -45,7 +45,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     srcFaceData_((T*) surfaceField.data()),
     internalField_(mesh.nInternalFaces(), (T*) surfaceField.data()),
     boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false)),
-    field0Ptr_(nullptr)
+    field0Ptr_(nullptr),
+    timeIndex_(surfaceField.timeIndex())
 {};
 
 // Default constructor (providing pointer to data)
@@ -61,7 +62,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     srcFaceData_((T*) surfaceField),
     internalField_(mesh.nInternalFaces(), (T*) surfaceField),
     boundaryField_(fieldName, mesh.boundaryMesh()),
-    field0Ptr_(nullptr)
+    field0Ptr_(nullptr),
+    timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -76,7 +78,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces()),
     boundaryField_(fieldName, mesh.boundaryMesh()),
-    field0Ptr_(nullptr)
+    field0Ptr_(nullptr),
+    timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
 
 // constructor (initialized with a constant value)
@@ -92,7 +95,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), value),
     boundaryField_(fieldName, mesh.boundaryMesh(), value),
-    field0Ptr_(nullptr)
+    field0Ptr_(nullptr),
+    timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
 
 // Default destructor (Memory deletion)
@@ -140,24 +144,49 @@ void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut()
     return;
 };
 
+//- Store the old-time field
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const
+{
+    if (field0Ptr_->timeIndex_ < this->timeIndex_)
+    {
+        field0Ptr_->internalField_ = this->internalField_;
+        label numPatches = this->mesh_.boundaryMesh().size();
+        for (label patchi = 0; patchi < numPatches; ++patchi)
+        {
+            field0Ptr_->boundaryField_[patchi] = this->boundaryField_[patchi];
+        }
+        field0Ptr_->timeIndex_ = this->timeIndex_;
+    }
+}
+
 //- Return non-const old time field
 template <template<class> class deviceField, typename T>
 const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::oldTime() const
 {
     if (!field0Ptr_)
     {
-        Info << "Old time storage not implemented yet!" << endl;
-        /*field0Ptr_ = new deviceSurfaceField<deviceField, T>
-        (
-            this->name_ + "_0",
-            this->mesh_,
-            this->volumeField_->oldTime()
-        );*/
+        if (surfaceField_)
+        {
+            field0Ptr_ = new deviceSurfaceField<deviceField, T>
+            (
+                this->name_ + "_0",
+                this->mesh_,
+                this->surfaceField_->oldTime()
+            );
+        }
+        else
+        {
+            field0Ptr_ = new deviceSurfaceField<deviceField, T>
+            (
+                this->name_ + "_0",
+                this->mesh_
+            );
+        }
     }
     else
     {
-        Info << "Old time storage not implemented yet!" << endl;
-        // storeOldTimes();
+        storeOldTimes();
     }
 
     return *field0Ptr_;

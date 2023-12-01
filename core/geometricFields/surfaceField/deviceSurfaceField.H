@@ -92,6 +92,10 @@ protected:
     //- Pointer to old time field
     mutable deviceSurfaceField<deviceField, T>* field0Ptr_;
 
+    //- Current time index.
+    //  Used to trigger the storing of the old-time value
+    mutable label timeIndex_;
+
 public:
 
     // Default constructor (providing geometric field)
@@ -164,6 +168,18 @@ public:
         return boundaryField_;
     };
 
+    //- Return the time index of the field
+    inline label timeIndex() const noexcept
+    {
+        return timeIndex_;
+    };
+
+    //- Write-access to the time index of the field
+    inline label& timeIndex() noexcept
+    {
+        return timeIndex_;
+    };
+
     // Copies source data into memory pool (face values)
     void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
 
@@ -175,6 +191,9 @@ public:
 
     // Copies memory pool data back into source (boundary values)
     void bdryValuesCopyOut();
+
+    //- Store the old-time field
+    void storeOldTimes() const;
 
     //- Return non-const old time field
     const deviceSurfaceField<deviceField, T>& oldTime() const;
