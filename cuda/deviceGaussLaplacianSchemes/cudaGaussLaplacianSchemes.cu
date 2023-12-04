@@ -96,10 +96,11 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[iFace] * deltaCoeffs[iLocFace];
 
+        // Error: a single matrix cannot be used with vector fields
+        diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
+
         for(int iComp=0; iComp<nComps; ++iComp)
         {
-	    // Error: a single matrix cannot be used with vector fields
-            diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[iComp + iLocFace*nComps];
             source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
         }
 
