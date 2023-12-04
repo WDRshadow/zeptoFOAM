@@ -83,10 +83,12 @@ template<class Type> class cudaField;
 template<class Type>
 class cudaField
 :
-    public FieldBase,
+    public refCount,
     public cudaList<Type>
 {
 public:
+
+    static const char* const typeName;
 
     //- Component type
     typedef typename pTraits<Type>::cmptType cmptType;

@@ -113,16 +113,31 @@ public:
 
     //- Member functions
 
-    const deviceField<Type>& source() const
-    {
-        return source_;
-    };
+        const deviceVolumeField<deviceField, Type>& psi() const
+        {
+            return psi_;
+        };
 
-    deviceField<Type>& source()
-    {
-        return source_;
-    };
+        const deviceField<Type>& source() const
+        {
+            return source_;
+        };
 
+        deviceField<Type>& source()
+        {
+            return source_;
+        };
+
+        //- Solve returning the solution statistics.
+        //  Solver controls read from dictionary
+        SolverPerformance<Type> solve(const dictionary& solverControls);
+
+        //- Solve returning the solution statistics.
+        //  Solver controls read from fvSolution
+        SolverPerformance<Type> solve();
+
+        //- Return the solver dictionary taking into account finalIteration
+        const dictionary& solverDict() const;
 };
 
 template<template<class> class deviceField, class Type>

@@ -18,7 +18,9 @@ boundaryFields/deviceZeroGradientPatchField.C
 boundaryFields/deviceEmptyPatchField.C
 boundaryFields/deviceCalculatedPatchField.C
 deviceFvMatrices/devicelduMatrix.C
+deviceFvMatrices/devicelduMatrixSolver.C
 deviceFvMatrices/deviceFvMatrix.C
+deviceFvMatrices/devicePCG.C
 devicefvm/devicefvmLaplacian.C
 deviceLaplacianSchemes/deviceLaplacianScheme.C
 deviceLaplacianSchemes/deviceLaplacianSchemes.C

@@ -26,6 +26,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+// * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+
+template <typename Type>
+const char* const Foam::cpuField<Type>::typeName("cpuField");
+
+
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //

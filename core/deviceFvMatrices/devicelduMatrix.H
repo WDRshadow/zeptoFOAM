@@ -352,58 +352,56 @@ public:
 
 
     //- Abstract base-class for devicelduMatrix solvers
-    // class solver
-    // {
-    // protected:
+    class solver
+    {
+        protected:
 
         // Protected Data
 
-            /* word fieldName_;
-            const devicelduMatrix& matrix_;
-            const FieldField<Field, scalar>& interfaceBouCoeffs_;
-            const FieldField<Field, scalar>& interfaceIntCoeffs_;
-            lduInterfaceFieldPtrsList interfaces_; */
+            word fieldName_;
+            const devicelduMatrix<deviceField>& matrix_;
+    //         const FieldField<Field, scalar>& interfaceBouCoeffs_;
+    //         const FieldField<Field, scalar>& interfaceIntCoeffs_;
+    //         lduInterfaceFieldPtrsList interfaces_;
 
-    //         //- Dictionary of solution controls
-    //         dictionary controlDict_;
+            //- Dictionary of solution controls
+            dictionary controlDict_;
 
-    //         //- Verbosity level for solver output statements
-    //         int log_;
+            //- Verbosity level for solver output statements
+            int log_;
 
-    //         //- Minimum number of iterations in the solver
-    //         label minIter_;
+            //- Minimum number of iterations in the solver
+            label minIter_;
 
-    //         //- Maximum number of iterations in the solver
-    //         label maxIter_;
+            //- Maximum number of iterations in the solver
+            label maxIter_;
 
-    //         //- The normalisation type
-    //         devicelduMatrix::normTypes normType_;
+            //- The normalisation type
+            // devicelduMatrix::normTypes normType_;
 
-    //         //- Final convergence tolerance
-    //         scalar tolerance_;
+            //- Final convergence tolerance
+            scalar tolerance_;
 
-    //         //- Convergence tolerance relative to the initial
-    //         scalar relTol_;
+            //- Convergence tolerance relative to the initial
+            scalar relTol_;
 
-    //         //- Profiling instrumentation
+            //- Profiling instrumentation
     //         profilingTrigger profiling_;
 
+        // Protected Member Functions
 
-    //     // Protected Member Functions
-
-    //         //- Read the control parameters from controlDict_
-    //         virtual void readControls();
-
-
-    // public:
-
-    //     //- Runtime type information
-    //     virtual const word& type() const = 0;
+            //- Read the control parameters from controlDict_
+            virtual void readControls();
 
 
-    //     // Declare run-time constructor selection tables
+    public:
 
-            /* declareRunTimeSelectionTable
+        //- Runtime type information
+        virtual const word& type() const = 0;
+
+        // Declare run-time constructor selection tables
+
+            declareRunTimeSelectionTable
             (
                 autoPtr,
                 solver,
@@ -411,22 +409,22 @@ public:
                 (
                     const word& fieldName,
                     const devicelduMatrix& matrix,
-                    const FieldField<Field, scalar>& interfaceBouCoeffs,
-                    const FieldField<Field, scalar>& interfaceIntCoeffs,
-                    const lduInterfaceFieldPtrsList& interfaces,
+                    // const FieldField<Field, scalar>& interfaceBouCoeffs,
+                    // const FieldField<Field, scalar>& interfaceIntCoeffs,
+                    // const lduInterfaceFieldPtrsList& interfaces,
                     const dictionary& solverControls
                 ),
                 (
                     fieldName,
                     matrix,
-                    interfaceBouCoeffs,
-                    interfaceIntCoeffs,
-                    interfaces,
+                    // interfaceBouCoeffs,
+                    // interfaceIntCoeffs,
+                    // interfaces,
                     solverControls
                 )
-            ); */
+	   );
 
-            /* declareRunTimeSelectionTable
+            declareRunTimeSelectionTable
             (
                 autoPtr,
                 solver,
@@ -434,138 +432,141 @@ public:
                 (
                     const word& fieldName,
                     const devicelduMatrix& matrix,
-                    const FieldField<Field, scalar>& interfaceBouCoeffs,
-                    const FieldField<Field, scalar>& interfaceIntCoeffs,
-                    const lduInterfaceFieldPtrsList& interfaces,
+                    // const FieldField<Field, scalar>& interfaceBouCoeffs,
+                    // const FieldField<Field, scalar>& interfaceIntCoeffs,
+                    // const lduInterfaceFieldPtrsList& interfaces,
                     const dictionary& solverControls
                 ),
                 (
                     fieldName,
                     matrix,
-                    interfaceBouCoeffs,
-                    interfaceIntCoeffs,
-                    interfaces,
+                    // interfaceBouCoeffs,
+                    // interfaceIntCoeffs,
+                    // interfaces,
                     solverControls
                 )
-            ); */
-
+            );
 
         // Constructors
 
             //- Construct solver for given field name, matrix etc
-            /* solver
+            solver
             (
                 const word& fieldName,
-                const devicelduMatrix& matrix,
-                const FieldField<Field, scalar>& interfaceBouCoeffs,
-                const FieldField<Field, scalar>& interfaceIntCoeffs,
-                const lduInterfaceFieldPtrsList& interfaces,
+                const devicelduMatrix<deviceField>& matrix,
+                // const FieldField<Field, scalar>& interfaceBouCoeffs,
+                // const FieldField<Field, scalar>& interfaceIntCoeffs,
+                // const lduInterfaceFieldPtrsList& interfaces,
                 const dictionary& solverControls
-            ); */
+            );
 
-        // Selectors
+         // Selectors
 
             //- Return a new solver of given type
-            /* static autoPtr<solver> New
+            static autoPtr<devicelduMatrix<deviceField>::solver> New
             (
                 const word& solverName,
                 const word& fieldName,
-                const devicelduMatrix& matrix,
-                const FieldField<Field, scalar>& interfaceBouCoeffs,
-                const FieldField<Field, scalar>& interfaceIntCoeffs,
-                const lduInterfaceFieldPtrsList& interfaces,
+                const devicelduMatrix<deviceField>& matrix,
+                // const FieldField<Field, scalar>& interfaceBouCoeffs,
+                // const FieldField<Field, scalar>& interfaceIntCoeffs,
+                // const lduInterfaceFieldPtrsList& interfaces,
                 const dictionary& solverControls
-            ); */
+            );
 
             //- Return a new solver given dictionary
-            /* static autoPtr<solver> New
+            static autoPtr<devicelduMatrix<deviceField>::solver> New
             (
                 const word& fieldName,
-                const devicelduMatrix& matrix,
-                const FieldField<Field, scalar>& interfaceBouCoeffs,
-                const FieldField<Field, scalar>& interfaceIntCoeffs,
-                const lduInterfaceFieldPtrsList& interfaces,
+                const devicelduMatrix<deviceField>& matrix,
+                // const FieldField<Field, scalar>& interfaceBouCoeffs,
+                // const FieldField<Field, scalar>& interfaceIntCoeffs,
+                // const lduInterfaceFieldPtrsList& interfaces,
                 const dictionary& solverControls
-            ); */
+            );
+
+        //- Destructor
+        virtual ~solver() = default;
 
 
-
-    //     //- Destructor
-    //     virtual ~solver() = default;
-
-
-    //     // Member Functions
-
-            /* const word& fieldName() const noexcept
+        // Member Functions
+   
+            const word& fieldName() const noexcept
             {
                 return fieldName_;
-            } */
+            }
 
-            /* const devicelduMatrix& matrix() const noexcept
+            const devicelduMatrix& matrix() const noexcept
             {
                 return matrix_;
-            } */
+            }
 
-            /* const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
-            {
-                return interfaceBouCoeffs_;
-            } */
+    //         const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
+    //         {
+    //             return interfaceBouCoeffs_;
+    //         }
 
-            /* const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
-            {
-                return interfaceIntCoeffs_;
-            } */
+    //         const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
+    //         {
+    //             return interfaceIntCoeffs_;
+    //         }
 
-            /* const lduInterfaceFieldPtrsList& interfaces() const noexcept
-            {
-                return interfaces_;
-            } */
+    //         const lduInterfaceFieldPtrsList& interfaces() const noexcept
+    //         {
+    //             return interfaces_;
+    //         }
 
 
-            //- Read and reset the solver parameters from the given stream
-            // virtual void read(const dictionary&);
+             //- Read and reset the solver parameters from the given stream
+             virtual void read(const dictionary&);
 
-            //- Solve with given field and rhs
-            /* virtual solverPerformance solve
-            (
-                scalarField& psi,
-                const scalarField& source,
-                const direction cmpt=0
-            ) const = 0; */
+    //         //- Solve with given field and rhs
+             virtual solverPerformance solve
+             (
+                 deviceField<Foam::scalar>& psi,
+                 const deviceField<Foam::scalar>& source,
+                 const direction cmpt=0
+             ) const = 0;
 
-            //- Solve with given field and rhs (in solveScalar precision).
-            //  Default is to call solve routine
-            /* virtual solverPerformance scalarSolve
-            (
-                solveScalarField& psi,
-                const solveScalarField& source,
-                const direction cmpt=0
-            ) const; */
+             //- Solve with nothing
+             virtual solverPerformance solve
+             (
+                 const direction cmpt=0
+             ) const = 0;
 
-            //- Return the matrix norm using the specified norm method
-             /*solveScalarField::cmptType normFactor
-            (
-                const solveScalarField& psi,
-                const solveScalarField& source,
-                const solveScalarField& Apsi,
-                solveScalarField& tmpField,
-                const devicelduMatrix::normTypes normType
-            ) const; */
 
-            //- Return the matrix norm used to normalise the residual for the
-            //- stopping criterion
-            /* solveScalarField::cmptType normFactor
-            (
-                const solveScalarField& psi,
-                const solveScalarField& source,
-                const solveScalarField& Apsi,
-                solveScalarField& tmpField
-            ) const
-            {
-                return this->normFactor(psi, source, Apsi, tmpField, normType_);
-            } */
-    // };
+    //         //- Solve with given field and rhs (in solveScalar precision).
+    //         //  Default is to call solve routine
+    //         virtual solverPerformance scalarSolve
+    //         (
+    //             solveScalarField& psi,
+    //             const solveScalarField& source,
+    //             const direction cmpt=0
+    //         ) const;
 
+    //         //- Return the matrix norm using the specified norm method
+    //         solveScalarField::cmptType normFactor
+    //         (
+    //             const solveScalarField& psi,
+    //             const solveScalarField& source,
+    //             const solveScalarField& Apsi,
+    //             solveScalarField& tmpField,
+    //             const devicelduMatrix::normTypes normType
+    //         ) const;
+
+    //         //- Return the matrix norm used to normalise the residual for the
+    //         //- stopping criterion
+    //         solveScalarField::cmptType normFactor
+    //         (
+    //             const solveScalarField& psi,
+    //             const solveScalarField& source,
+    //             const solveScalarField& Apsi,
+    //             solveScalarField& tmpField
+    //         ) const
+    //         {
+    //             return this->normFactor(psi, source, Apsi, tmpField, normType_);
+    //         }
+    };
 
     //- Abstract base-class for devicelduMatrix smoothers
     // class smoother

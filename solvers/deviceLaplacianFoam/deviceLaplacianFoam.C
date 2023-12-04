@@ -154,6 +154,7 @@ int main(int argc, char *argv[])
       // ==
       //   fvOptions(T)
         );
+	TEqn.solve();
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
@@ -162,7 +163,7 @@ int main(int argc, char *argv[])
       // ==
       //   fvOptions(T)
         );
-
+	UEqn.solve();
 
         runTime.write();
 

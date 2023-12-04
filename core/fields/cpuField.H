@@ -80,10 +80,12 @@ template<class Type> class cpuField;
 template<class Type>
 class cpuField
 :
-    public FieldBase,
+    public refCount,
     public cpuList<Type>
 {
 public:
+
+    static const char* const typeName;
 
     //- Component type
     typedef typename pTraits<Type>::cmptType cmptType;

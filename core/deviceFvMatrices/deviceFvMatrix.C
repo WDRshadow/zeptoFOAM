@@ -85,6 +85,55 @@ Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 {
 }
 
+// * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
+
+template<template<class> class deviceField, class Type>
+Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const dictionary& solverControls)
+{
+    Info << "Running segregated solver..." << nl;
+    
+    SolverPerformance<Type> solverPerfVec
+    (
+        "fvMatrix<Type>::solveSegregated",
+        psi_.name()
+    );
+
+    for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; ++cmpt)
+    {
+        solverPerformance solverPerf;
+
+        // Solver call
+        solverPerf = devicelduMatrix<deviceField>::solver::New
+        (
+            psi_.name() + pTraits<Type>::componentNames[cmpt],
+            *this,
+            solverControls
+        )->solve(cmpt); // psiCmpt, sourceCmpt, cmpt
+    }
+
+    return solverPerfVec;
+}
+
+template<template<class> class deviceField, class Type>
+Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve()
+{
+    return this->solve(solverDict());
+}
+
+
+template<template<class> class deviceField, class Type>
+const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() const
+{
+    return psi_.volumeField().mesh().solverDict
+    (
+        psi_.volumeField().select
+        (
+            psi_.volumeField().mesh().data::template getOrDefault<bool>
+            ("finalIteration", false)
+        )
+    );
+}
+
 
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
@@ -141,8 +190,6 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::ope
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
 );
-
-
 
 #ifdef have_cuda
 template class Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>;

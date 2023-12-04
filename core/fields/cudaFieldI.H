@@ -26,6 +26,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+// * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
+
+template <typename Type>
+const char* const Foam::cudaField<Type>::typeName("cudaField");
+
+
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //

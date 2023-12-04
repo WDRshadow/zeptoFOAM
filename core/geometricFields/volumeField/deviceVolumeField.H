@@ -136,6 +136,12 @@ public:
         return *volumeField_;
     }
 
+    // This function returns a pointer to the mirror OpenFOAM field (if any)
+    const GeometricField<T, fvPatchField, volMesh>& volumeField() const
+    {
+        return *volumeField_;
+    }
+
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcCellData() const
     {
