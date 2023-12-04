@@ -93,16 +93,6 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 fi
 
 # Launch installation
-if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
-    for utDir in ${unitTestsDir[@]}; do :
-        cd unitTests/${utDir}
-        ./build
-        cd ../../
-    done
-fi
-cd core
-    wmake
-cd ../
 if [[ ${have_cuda} == "true" ]]; then :
     export NVARCH=80
     cd cuda
@@ -113,6 +103,9 @@ else :
         wmake
     cd ../
 fi
+cd core
+    wmake
+cd ../
 cd solvers
 cd deviceLaplacianFoam
 wmake
@@ -121,3 +114,10 @@ cd deviceSimpleFoam
 wmake
 cd ..
 cd ..
+if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
+    for utDir in ${unitTestsDir[@]}; do :
+        cd unitTests/${utDir}
+        ./build
+        cd ../../
+    done
+fi
