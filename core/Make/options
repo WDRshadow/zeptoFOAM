@@ -19,6 +19,7 @@ EXE_INC = \
     -IdeviceSurfaceInterpolationSchemes \
     -IdeviceDdtSchemes \
     -I../cpu \
+    -I../cpu/fields \
     -I../cpu/memoryPool \
     -I../cpu/mesh \
     -I../cpu/tools \
@@ -26,6 +27,7 @@ EXE_INC = \
     -I../cpu/deviceGaussLaplacianSchemes \
     -I../cpu/deviceDdtSchemes \
     -I../cuda \
+    -I../cuda/fields \
     -I../cuda/memoryPool \
     -I../cuda/mesh \
     -I../cuda/tools \

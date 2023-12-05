@@ -219,8 +219,12 @@ public:
         //  Small vectors (mag less than ROOTVSMALL) are set to zero.
         // void normalise();
 
+#ifndef have_cuda
+
         //- Return a component field of the field
-        // tmp<Field<cmptType>> component(const direction) const;
+        tmp<cpuField<cmptType>> component(const label direction) const;
+
+#endif
 
         //- Replace a component field of the field
         // void replace(const direction, const UList<cmptType>&);

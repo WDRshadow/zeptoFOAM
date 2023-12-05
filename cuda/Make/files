@@ -2,6 +2,7 @@ global.cu
 deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationSchemes.cu
 deviceGaussLaplacianSchemes/cudaGaussLaplacianSchemes.cu
 deviceDdtSchemes/cudaDdtSchemes.cu
+fields/cudaFields.cu
 memoryPool/cudaMemoryPool.cu
 tools/cudaTaylorGreen.cu
 mesh/cudaMesh.cu

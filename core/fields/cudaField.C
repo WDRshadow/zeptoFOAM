@@ -36,12 +36,34 @@ License
 // #include "contiguous.H"
 // #include "mapDistributeBase.H"
 #include "cudaField.H"
+#include "cudaFields.cuh"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+#ifdef have_cuda
+
+//- Return a component field of the field
+template<class Type>
+Foam::tmp<Foam::cudaField<typename Foam::cudaField<Type>::cmptType>>
+Foam::cudaField<Type>::component(const label direction) const
+{
+    auto tres = tmp<cudaField<cmptType>>::New(this->size());
+    kernels::cudaComponent<pTraits<Type>::nComponents>
+    (
+        direction,
+        this->size(),
+        (const double*) this->cdata(),
+        (double*) tres.ref().data()
+    );
+    return tres;
+}
+
+#endif
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
@@ -50,6 +72,11 @@ License
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // #include "FieldFunctions.C"
+
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template class Foam::cudaField<Foam::scalar>;
+template class Foam::cudaField<Foam::vector>;
 
 // ************************************************************************* //
 

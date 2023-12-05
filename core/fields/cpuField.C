@@ -33,11 +33,32 @@ License
 // #include "contiguous.H"
 // #include "mapDistributeBase.H"
 #include "cpuField.H"
-
+#include "cpuFields.H"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+#ifndef have_cuda
+
+//- Return a component field of the field
+template<class Type>
+Foam::tmp<Foam::cpuField<typename Foam::cpuField<Type>::cmptType>>
+Foam::cpuField<Type>::component(const label direction) const
+{
+    auto tres = tmp<cpuField<cmptType>>::New(this->size());
+    kernels::cpuComponent<pTraits<Type>::nComponents>
+    (
+        direction,
+        this->size(),
+        (const double*) this->cdata(),
+        (double*) tres.ref().data()
+    );
+    return tres;
+}
+
+#endif
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
@@ -46,5 +67,10 @@ License
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // #include "FieldFunctions.C"
+
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template class Foam::cpuField<Foam::scalar>;
+template class Foam::cpuField<Foam::vector>;
 
 // ************************************************************************* //

@@ -1,0 +1,99 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+
+#ifdef have_cuda
+// ************************************************************************* //
+
+#include "cudaFields.cuh"
+#include <cstdio>
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+template<int nComps>
+__global__
+void cudaComponent_kernel
+(
+    const int direction,
+    const int size,
+    const double* src,
+    double* dest
+)
+{
+    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        dest[iCell] = src[nComps*iCell+direction];
+    }
+}
+
+// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
+template<int nComps>
+void cudaKernels::cudaComponent
+(
+    const int direction,
+    const int size,
+    const double* src,
+    double* dest
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComponent_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        direction,
+        size,
+        src,
+        dest
+    );
+    return;
+}
+
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template void cudaKernels::cudaComponent<1>
+(
+    const int direction,
+    const int size,
+    const double* src,
+    double* dest
+);
+
+template void cudaKernels::cudaComponent<3>
+(
+    const int direction,
+    const int size,
+    const double* src,
+    double* dest
+);
+
+// ************************************************************************* //
+#endif
+
+// ************************************************************************* //

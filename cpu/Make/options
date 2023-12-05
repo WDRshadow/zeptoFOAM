@@ -10,6 +10,7 @@ EXE_INC = \
     -IdeviceGaussLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
     -IdeviceDdtSchemes \
+    -Ifields \
     -ImemoryPool \
     -Itools \
     -Idebug

@@ -200,7 +200,7 @@ public:
     // Member Functions
 
         //- Assign from a dictionary (primitive) entry
-        // void assign(const entry& e, const label len);
+        // void assign(const entry& e, const label size);
 
         //- Assign from lookup of a dictionary (primitive) entry
         //  Uses REGEX lookup for legacy compatibility.
@@ -208,7 +208,7 @@ public:
         (
            const word& keyword,
            const dictionary& dict,
-           const label len,
+           const label size,
            enum keyType::option matchOpt = keyType::REGEX
         ); */
 
@@ -222,8 +222,12 @@ public:
         //  Small vectors (mag less than ROOTVSMALL) are set to zero.
         // void normalise();
 
+#ifdef have_cuda
+
         //- Return a component field of the field
-        // tmp<Field<cmptType>> component(const direction) const;
+        tmp<cudaField<cmptType>> component(const label direction) const;
+
+#endif
 
         //- Replace a component field of the field
         // void replace(const direction, const UList<cmptType>&);
