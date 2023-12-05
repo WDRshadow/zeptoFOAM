@@ -92,7 +92,7 @@ template<template<class> class deviceField, class Type>
 Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const dictionary& solverControls)
 {
     Info << "Running segregated solver..." << nl;
-    
+
     SolverPerformance<Type> solverPerfVec
     (
         "fvMatrix<Type>::solveSegregated",
@@ -103,13 +103,16 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
     {
         solverPerformance solverPerf;
 
+        deviceField<scalar> psiCmpt(psi_.internalField().component(cmpt).ref());
+        deviceField<scalar> sourceCmpt(source_.component(cmpt).ref());
+
         // Solver call
         solverPerf = devicelduMatrix<deviceField>::solver::New
         (
             psi_.name() + pTraits<Type>::componentNames[cmpt],
             *this,
             solverControls
-        )->solve(cmpt); // psiCmpt, sourceCmpt, cmpt
+        )->solve(psiCmpt, sourceCmpt, cmpt);
     }
 
     return solverPerfVec;

@@ -94,17 +94,6 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     return solverPerf;
 }
 
-template<template<class> class deviceField>
-Foam::solverPerformance Foam::devicePCG<deviceField>::solve
-(
-    const direction cmpt
-) const
-{
-    solverPerformance solverPerf;
-    Info << "Running fake PCG (I) solver on Eqn " << this->fieldName() << " ..." << nl;
-    return solverPerf;
-}
-
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #ifdef have_cuda

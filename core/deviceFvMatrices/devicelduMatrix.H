@@ -490,7 +490,7 @@ public:
 
 
         // Member Functions
-   
+
             const word& fieldName() const noexcept
             {
                 return fieldName_;
@@ -527,13 +527,6 @@ public:
                  const deviceField<Foam::scalar>& source,
                  const direction cmpt=0
              ) const = 0;
-
-             //- Solve with nothing
-             virtual solverPerformance solve
-             (
-                 const direction cmpt=0
-             ) const = 0;
-
 
     //         //- Solve with given field and rhs (in solveScalar precision).
     //         //  Default is to call solve routine

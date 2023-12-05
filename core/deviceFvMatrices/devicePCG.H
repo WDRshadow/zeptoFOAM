@@ -116,11 +116,6 @@ public:
              const direction cmpt=0
         ) const;
 
-	//- Solve with nothing
-        virtual solverPerformance solve
-        (
-             const direction cmpt=0
-        ) const;
 };
 
 
