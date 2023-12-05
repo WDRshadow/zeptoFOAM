@@ -33,6 +33,13 @@ License
 
 namespace cpuKernels
 {
+    template<int nComps>
+    double cpuDot
+    (
+        const int size,
+        const double* fldX,
+        const double* fldY
+    );
 
     template<int nComps>
     void cpuComponent

@@ -38,6 +38,37 @@ License
 
 template<int nComps>
 __global__
+void cudaDot_kernel
+(
+    const int size,
+    const double* fldX,
+    const double* fldY,
+    double* result
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
+    int iCellLoc = threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        temp[iCellLoc] = fldX[iCell]*fldY[iCell];
+
+        __syncthreads();
+
+        if (iCellLoc == 0)
+        {
+            double sum = 0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                sum += temp[iThread];
+            }
+            atomicAdd(result, sum);
+        }
+    }
+}
+
+template<int nComps>
+__global__
 void cudaComponent_kernel
 (
     const int direction,
@@ -54,6 +85,25 @@ void cudaComponent_kernel
 }
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
+template<int nComps>
+void cudaKernels::cudaDot
+(
+    const int size,
+    const double* fldX,
+    const double* fldY,
+          double* result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaDot_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fldX,
+        fldY,
+        result
+    );
+}
 
 template<int nComps>
 void cudaKernels::cudaComponent
@@ -76,6 +126,22 @@ void cudaKernels::cudaComponent
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template void cudaKernels::cudaDot<1>
+(
+    const int size,
+    const double* fldX,
+    const double* fldY,
+          double* result
+);
+
+template void cudaKernels::cudaDot<3>
+(
+    const int size,
+    const double* fldX,
+    const double* fldY,
+          double* result
+);
 
 template void cudaKernels::cudaComponent<1>
 (

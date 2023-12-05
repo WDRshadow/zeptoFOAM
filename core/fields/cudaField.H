@@ -199,6 +199,13 @@ public:
 
     // Member Functions
 
+#ifdef have_cuda
+
+        //- Perform dot product between two fields
+        double dot(const cudaField<Type>& fld) const;
+
+#endif
+
         //- Assign from a dictionary (primitive) entry
         // void assign(const entry& e, const label size);
 

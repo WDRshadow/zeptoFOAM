@@ -37,6 +37,26 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template<int nComps>
+double cpuKernels::cpuDot
+(
+    const int size,
+    const double* fldX,
+    const double* fldY
+)
+{
+    double result = 0;
+    for (int iCell = 0; iCell < size; ++iCell)
+    {
+        for (int iComp = 0; iComp < nComps; ++iComp)
+        {
+            result +=  fldX[iCell*nComps + iComp]
+                   *  fldY[iCell*nComps + iComp];
+        }
+    }
+    return result;
+}
+
+template<int nComps>
 void cpuKernels::cpuComponent
 (
     const int direction,
@@ -53,6 +73,20 @@ void cpuKernels::cpuComponent
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template double cpuKernels::cpuDot<1>
+(
+    const int size,
+    const double* fldX,
+    const double* fldY
+);
+
+template double cpuKernels::cpuDot<3>
+(
+    const int size,
+    const double* fldX,
+    const double* fldY
+);
 
 template void cpuKernels::cpuComponent<1>
 (

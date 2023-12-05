@@ -42,6 +42,18 @@ License
 
 #ifndef have_cuda
 
+//- Perform dot product between two fields
+template<class Type>
+double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
+{
+    return kernels::cpuDot<pTraits<Type>::nComponents>
+    (
+        fld.size(),
+        (const double*) this->cdata(),
+        (const double*) fld.cdata()
+    );
+}
+
 //- Return a component field of the field
 template<class Type>
 Foam::tmp<Foam::cpuField<typename Foam::cpuField<Type>::cmptType>>

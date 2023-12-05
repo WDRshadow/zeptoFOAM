@@ -34,6 +34,14 @@ License
 
 namespace cudaKernels
 {
+    template<int nComps>
+    void cudaDot
+    (
+        const int size,
+        const double* fldX,
+        const double* fldY,
+              double* result
+    );
 
     template<int nComps>
     void cudaComponent
