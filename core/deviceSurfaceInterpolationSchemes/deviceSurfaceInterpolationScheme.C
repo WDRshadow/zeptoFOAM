@@ -144,12 +144,13 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::vector>;
 
 #ifdef have_cuda
 template class Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::vector>;
+#else
+template class Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::vector>;
 #endif
 
 // ************************************************************************* //

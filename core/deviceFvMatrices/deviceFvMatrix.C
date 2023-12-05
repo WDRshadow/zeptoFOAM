@@ -28,8 +28,9 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceFvMatrix.H"
+#ifndef have_cuda
 #include "cpuField.H"
-#ifdef have_cuda
+#else
 #include "cudaField.H"
 #endif
 
@@ -167,29 +168,6 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
 
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>;
-
-template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator+
-(
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
-);
-template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator-
-(
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
-);
-template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::operator+
-(
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
-);
-template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::operator-
-(
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
-    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
-);
 
 #ifdef have_cuda
 template class Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>;
@@ -215,6 +193,30 @@ template Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>> Foam::op
 (
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>>& tA,
     const Foam::tmp<Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>>& tB
+);
+#else
+template class Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>;
+
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator+
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>> Foam::operator-
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::operator+
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
+);
+template Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>> Foam::operator-
+(
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tA,
+    const Foam::tmp<Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>>& tB
 );
 #endif
 

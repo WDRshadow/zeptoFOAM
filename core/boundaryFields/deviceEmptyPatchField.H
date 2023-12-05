@@ -42,8 +42,9 @@ SourceFiles
 #include "devicePatchField.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#endif
+#else
 #include "cpuField.H"
+#endif
 
 #ifndef device_Empty_Patch_Field_H
 #define device_Empty_Patch_Field_H

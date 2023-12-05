@@ -32,9 +32,10 @@ Description
 #define Foam_deviceFvMatricesFwd_H
 
 #include "fieldTypes.H"
-#include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -46,13 +47,13 @@ namespace Foam
 
 template<template<class> class deviceField, class Type> class deviceFvMatrix;
 
+#ifndef have_cuda
 typedef deviceFvMatrix<cpuField, scalar> cpuFvScalarMatrix;
 typedef deviceFvMatrix<cpuField, vector> cpuFvVectorMatrix;
 typedef deviceFvMatrix<cpuField, sphericalTensor> cpuFvSphericalTensorMatrix;
 typedef deviceFvMatrix<cpuField, symmTensor> cpuFvSymmTensorMatrix;
 typedef deviceFvMatrix<cpuField, tensor> cpuFvTensorMatrix;
-
-#ifdef have_cuda
+#else
 typedef deviceFvMatrix<cudaField, scalar> cudaFvScalarMatrix;
 typedef deviceFvMatrix<cudaField, vector> cudaFvVectorMatrix;
 typedef deviceFvMatrix<cudaField, sphericalTensor> cudaFvSphericalTensorMatrix;

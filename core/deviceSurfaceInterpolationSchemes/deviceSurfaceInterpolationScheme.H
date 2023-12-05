@@ -38,9 +38,10 @@ SourceFiles
 #define deviceSurfaceInterpolationScheme_H
 
 #include "tmp.H"
-#include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
@@ -299,8 +300,6 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 
 #ifdef have_cuda
     #define makeDeviceSurfaceInterpolationScheme(SS)                        \
-	makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, scalar)      \
-        makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, vector)      \
         makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, scalar)     \
         makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, vector)
 #else

@@ -48,9 +48,10 @@ SourceFiles
 #include "correctedSnGrad.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
-#include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
@@ -222,13 +223,12 @@ makeFvLaplacianTypeScheme(SS, deviceField, scalar, tensor)              \
 makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, tensor)          \
 makeFvLaplacianTypeScheme(SS, deviceField, tensor, tensor) */
 
-#ifndef have_cuda
+#ifdef have_cuda
 #define makedeviceFvLaplacianScheme(SS)                \
-        makedeviceFvLaplacianScheme_dev(SS, cpuField)
+        makedeviceFvLaplacianScheme_dev(SS, cudaField)
 #else
 #define makedeviceFvLaplacianScheme(SS)                \
-        makedeviceFvLaplacianScheme_dev(SS, cpuField)  \
-        makedeviceFvLaplacianScheme_dev(SS, cudaField)
+        makedeviceFvLaplacianScheme_dev(SS, cpuField)
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

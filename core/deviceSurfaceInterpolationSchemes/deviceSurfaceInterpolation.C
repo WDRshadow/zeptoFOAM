@@ -36,9 +36,9 @@ Description
 #include "cudaField.H"
 #include "cudaSurfaceInterpolationSchemes.cuh"
 #else
+#include "cpuField.H"
 #include "cpuSurfaceInterpolationSchemes.H"
 #endif
-#include "cpuField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
@@ -109,9 +109,10 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceSurfaceInterpolation<Foam::cpuField>;
 #ifdef have_cuda
 template class Foam::deviceSurfaceInterpolation<Foam::cudaField>;
+#else
+template class Foam::deviceSurfaceInterpolation<Foam::cpuField>;
 #endif
 
 

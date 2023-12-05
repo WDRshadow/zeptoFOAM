@@ -264,12 +264,12 @@ uint64 Foam::deviceVolumeFieldSize( fvMesh& mesh )
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
-
 #ifdef have_cuda
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
+#else
+template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
 #endif
 
 template uint64 Foam::deviceVolumeFieldSize<Foam::scalar>( fvMesh& mesh );

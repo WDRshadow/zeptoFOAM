@@ -76,11 +76,12 @@ ddt
         devicefvmDdtArgs(deviceField, Type)                                                                             \
     );
 
-makedevicefvmDdt(Foam::cpuField, Foam::scalar)
-makedevicefvmDdt(Foam::cpuField, Foam::vector)
 #ifdef have_cuda
 makedevicefvmDdt(Foam::cudaField, Foam::scalar)
 makedevicefvmDdt(Foam::cudaField, Foam::vector)
+#else
+makedevicefvmDdt(Foam::cpuField, Foam::scalar)
+makedevicefvmDdt(Foam::cpuField, Foam::vector)
 #endif
 
 

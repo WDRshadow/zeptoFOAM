@@ -49,16 +49,13 @@ namespace fv
 
 #define makedeviceDdtScheme(deviceField)                                                  \
     makedeviceDdtdeviceFieldTypeScheme(deviceField, scalar);                              \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector);                              /* \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, sphericalTensor);                     \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, symmTensor);                          \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, tensor); */
+    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector);
 
-
-makedeviceDdtScheme(cpuField);
 
 #ifdef have_cuda
 makedeviceDdtScheme(cudaField);
+#else
+makedeviceDdtScheme(cpuField);
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

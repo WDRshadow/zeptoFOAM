@@ -92,14 +92,14 @@ Foam::deviceCalculatedPatchField<deviceField, T>::~deviceCalculatedPatchField()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::label>;
-template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::vector>;
-
 #ifdef have_cuda
 template class Foam::deviceCalculatedPatchField<Foam::cudaField, Foam::label>;
 template class Foam::deviceCalculatedPatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceCalculatedPatchField<Foam::cudaField, Foam::vector>;
+#else
+template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::label>;
+template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::scalar>;
+template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::vector>;
 #endif
 
 // ************************************************************************* //

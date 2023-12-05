@@ -99,12 +99,12 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
-template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::scalar>;
-template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::vector>;
-
 #ifdef have_cuda
 template class Foam::fv::deviceEulerDdtScheme<Foam::cudaField, Foam::scalar>;
 template class Foam::fv::deviceEulerDdtScheme<Foam::cudaField, Foam::vector>;
+#else
+template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::scalar>;
+template class Foam::fv::deviceEulerDdtScheme<Foam::cpuField, Foam::vector>;
 #endif
 
 

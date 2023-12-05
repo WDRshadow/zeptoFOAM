@@ -32,9 +32,10 @@ License
 #include "objectRegistry.H"
 #include "scalarIOField.H"
 #include "Time.H" */
-#include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -488,9 +489,10 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() con
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::devicelduMatrix<Foam::cpuField>;
 #ifdef have_cuda
 template class Foam::devicelduMatrix<Foam::cudaField>;
+#else
+template class Foam::devicelduMatrix<Foam::cpuField>;
 #endif
 
 // ************************************************************************* //

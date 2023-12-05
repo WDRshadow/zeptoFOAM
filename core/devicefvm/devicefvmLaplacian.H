@@ -37,10 +37,7 @@ SourceFiles
 #ifndef devicefvmLaplacian_H
 #define devicefvmLaplacian_H
 
-#include "cpuMemoryPool.H"
-#ifdef have_cuda
-#include "cudaMemoryPool.H"
-#endif
+
 #include "deviceVolumeField.H"
 #include "deviceGeometricField.H"
 #include "volFieldsFwd.H"
@@ -48,10 +45,13 @@ SourceFiles
 #include "deviceFvMatrix.H"
 #include "zero.H"
 #include "one.H"
+#include "cpuMemoryPool.H"
 #ifdef have_cuda
+#include "cudaMemoryPool.H"
 #include "cudaField.H"
-#endif
+#else
 #include "cpuField.H"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

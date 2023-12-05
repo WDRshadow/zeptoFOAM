@@ -28,9 +28,10 @@ License
 
 #include "devicelduMatrix.H"
 #include "lduMatrix.H"
-#include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 
 
@@ -47,10 +48,11 @@ namespace Foam
     typedef devicelduMatrix<deviceField>::solver devicelduMatrix##deviceField##solver;         \
     defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##solver, asymMatrix);
 
+#ifndef have_cuda
 makedeviceSymSolver(cpuField);
 makedeviceAsymSolver(cpuField);
 
-#ifdef have_cuda
+#else
 makedeviceSymSolver(cudaField);
 makedeviceAsymSolver(cudaField);
 #endif
@@ -239,9 +241,10 @@ void Foam::devicelduMatrix<deviceField>::solver::read(const dictionary& solverCo
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::devicelduMatrix<Foam::cpuField>::solver;
 #ifdef have_cuda
 template class Foam::devicelduMatrix<Foam::cudaField>::solver;
+#else
+template class Foam::devicelduMatrix<Foam::cpuField>::solver;
 #endif
 
 

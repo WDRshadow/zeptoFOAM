@@ -41,8 +41,9 @@ SourceFiles
 #include "deviceMesh.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#endif
+#else
 #include "cpuField.H"
+#endif
 
 namespace Foam
 {

@@ -29,21 +29,23 @@ License
 #include "devicePCG.H"
 #include "direction.H"
 #include "devicelduMatrix.H"
-#include "cpuField.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
+#ifndef have_cuda
     defineTemplateTypeNameAndDebug(devicePCG<cpuField>, 0);
 
     devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<devicePCG<cpuField>>
         addcpudevicePCGSymMatrixConstructorToTable_;
 
-#ifdef have_cuda
+#else
     defineTemplateTypeNameAndDebug(devicePCG<cudaField>, 0);
 
     devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<devicePCG<cudaField>>
@@ -105,9 +107,10 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template class Foam::devicePCG<Foam::cpuField>;
 #ifdef have_cuda
 template class Foam::devicePCG<Foam::cudaField>;
+#else
+template class Foam::devicePCG<Foam::cpuField>;
 #endif
 
 // ************************************************************************* //
