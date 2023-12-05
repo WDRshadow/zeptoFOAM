@@ -40,7 +40,7 @@ solvers
 
     U
     {
-        solver          PBiCG;
+        solver          PCG; // PBiCG;
         preconditioner  diagonal;
         tolerance       1e-10;
         relTol          0;
