@@ -37,6 +37,28 @@ printHelp()
     echo ""
 };
 
+# Return argument timestamp in seconds since Epoch if it exists, zero otherwise
+timeStamp()
+{
+    local fileName=$1
+    local returnValue=0
+    if [ -f ${fileName} ]; then :
+        returnValue=$(stat -c %Y ${fileName} 2> /dev/null)
+    fi
+    echo ${returnValue}
+};
+
+# Force linker by updating timestamps of object files if first argument is older
+forceLinker()
+{
+    if [ $(timeStamp $2) -ge $(timeStamp $1) ] && [ -d Make/${WM_OPTIONS} ]
+    then :
+        for file in $(find Make/${WM_OPTIONS}/ -type f | grep "\.o"); do :
+            touch ${file}
+        done
+    fi
+};
+
 #------------------------------------------------------------------------------
 # Initialize variables
 #------------------------------------------------------------------------------
@@ -162,7 +184,6 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
         wclean
         rm -rf lnInclude
         rm -rf ${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
-        # rm -rf ${FOAM_LIBBIN}/libofZeptoFOAMCore.so
     cd ..
 
     # Clean solvers
@@ -193,16 +214,20 @@ fi
 # Build numerical kernel libraries
 if [[ ${have_cuda} == "true" ]]; then :
     cd cuda
+        export ZF_KERNEL_LIBRARY=${FOAM_USER_LIBBIN}/libofCudaKernels.so
         wmake ${WM_ARGUMENTS}
     cd ..
 else :
     cd cpu
+        export ZF_KERNEL_LIBRARY=${FOAM_USER_LIBBIN}/libofCpuKernels.so
         wmake ${WM_ARGUMENTS}
     cd ..
 fi
 
 # Build core library
 cd core
+    export ZF_CORE_LIBRARY=${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
+    forceLinker ${ZF_CORE_LIBRARY} ${ZF_KERNEL_LIBRARY}
     wmake ${WM_ARGUMENTS}
 cd ..
 
@@ -210,6 +235,7 @@ cd ..
 cd solvers
 for solver in ${SOLVER_LIST}; do :
     cd ${solver}
+    forceLinker "${FOAM_USER_APPBIN}/${solver}" ${ZF_CORE_LIBRARY}
     wmake ${WM_ARGUMENTS}
     cd ..
 done
