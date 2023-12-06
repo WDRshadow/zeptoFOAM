@@ -28,10 +28,12 @@ printHelp()
     echo " Usage: ./Allwmake [option]"
     echo ""
     echo "options:"
-    echo "  -h  | -help     : Show help"
-    echo "  -cu | -cuda     : Compile with cuda enabled"
-    echo "  -cl | -clean    : Launch wclean script in all subfolders"
-    echo "  -jN | -j N | -j : Compile using all or specified N cores/hyperthreads"
+    echo "  -h      | -help        : Show help"
+    echo "  -cu     | -cuda        : Compile with cuda enabled"
+    echo "  -cl     | -clean       : Launch wclean script in all subfolders"
+    echo "  -jN     | -j N | -j    : Compile using all or specified N"
+    echo "                           cores/hyperthreads"
+    echo "  -s LIST | -solver LIST : Specify which solvers to compile"
     echo ""
 };
 
@@ -48,6 +50,8 @@ export LAUNCH_WCLEAN=false
 export BUILD_UNITTESTS=false
 export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 export WM_ARGUMENTS=""
+export SOLVER_FULL_LIST="$(cat wmake/solverList)"
+export SOLVER_LIST="${SOLVER_FULL_LIST}"
 
 #------------------------------------------------------------------------------
 # Parse arguments and options
@@ -92,6 +96,23 @@ do
         -j[1-9]*)
             export WM_NCOMPPROCS="${1#-j}"
             echo "Compiling enabled on $WM_NCOMPPROCS cores" 1>&2
+            ;;
+
+         # Specify which solvers to compile
+        -s | -solver*)
+            export SOLVER_LIST=""
+	    iterate=true
+            while ${iterate}; do :
+		iterate=false
+                for solver in ${SOLVER_FULL_LIST}; do :
+                    if [ "$2" == "${solver}" ]; then :
+                        SOLVER_LIST+=" $2"
+                        shift
+			iterate=true
+                        break
+                    fi
+                done
+            done
             ;;
 
         # Compile unit tests
@@ -146,14 +167,12 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 
     # Clean solvers
     cd solvers
-    cd deviceLaplacianFoam
-    wclean
-    rm -rf ${FOAM_USER_APPBIN}/deviceLaplacianFoam
-    cd ..
-    cd deviceSimpleFoam
-    wclean
-    rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
-    cd ..
+    for solver in ${SOLVER_FULL_LIST}; do
+        cd ${solver}
+        wclean
+        rm -rf ${FOAM_USER_APPBIN}/${solver}
+        cd ..
+    done
     cd ..
 
     # Clean unit tests
@@ -185,14 +204,15 @@ fi
 # Build core library
 cd core
     wmake ${WM_ARGUMENTS}
-cd ../
+cd ..
+
+# Build solvers
 cd solvers
-cd deviceLaplacianFoam
-wmake ${WM_ARGUMENTS}
-cd ..
-cd deviceSimpleFoam
-wmake ${WM_ARGUMENTS}
-cd ..
+for solver in ${SOLVER_LIST}; do :
+    cd ${solver}
+    wmake ${WM_ARGUMENTS}
+    cd ..
+done
 cd ..
 
 # Build unit tests
