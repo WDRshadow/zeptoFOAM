@@ -82,9 +82,6 @@ private:
         //  Converted into a non-const reference at the point of solution.
         const deviceVolumeField<deviceField, Type>& psi_;
 
-        //- Dimension set
-        dimensionSet dimensions_;
-
     //- Source term
         deviceField<Type> source_;
 
@@ -98,8 +95,7 @@ public:
         //- Construct given a field to solve for
         deviceFvMatrix
         (
-            const deviceVolumeField<deviceField, Type>&  psi,
-            const dimensionSet& ds
+            const deviceVolumeField<deviceField, Type>&  psi
         );
 
         //- Copy construct

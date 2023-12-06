@@ -61,8 +61,7 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
     (
         new deviceFvMatrix<deviceField, Type>
         (
-            vf,
-            dimensionSet(0, 0, -2, 0, 0)
+            vf
         )
     );
 
@@ -72,7 +71,6 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 
     const label nComps = sizeof(Type)/sizeof(scalar);
 
-    // missing old time field
     // missing old time cell volumes if the mesh is moving
     kernels::fvmDdt_internalCells<nComps>
     (

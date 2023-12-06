@@ -74,8 +74,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     (
         new deviceFvMatrix<deviceField, Type>
         (
-            vf,
-            dimensionSet(0, 0, -2, 0, 0)
+            vf
         )
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
