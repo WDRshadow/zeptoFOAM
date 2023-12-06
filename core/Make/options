@@ -36,7 +36,7 @@ EXE_INC = \
     -I../cuda/deviceDdtSchemes \
     -Idebug
 
-EXE_LIBS = \
+LIB_LIBS = \
     -lfiniteVolume \
     -lfvOptions \
     -lmeshTools \

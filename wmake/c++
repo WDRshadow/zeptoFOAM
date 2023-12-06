@@ -6,12 +6,12 @@ ifeq (,$(strip $(NVARCH)))
 endif
 
 ifneq (,$(findstring true,$(have_cuda)))
-    EXE_LIBS += -lofCudaKernels
+    LIB_LIBS += -lofCudaKernels
     c++FLAGS += -Dhave_cuda
     CC += -gpu=cc$(NVARCH) -cuda
     LINKEXE += -lcudart
 else
-    EXE_LIBS += -lofCpuKernels
+    LIB_LIBS += -lofCpuKernels
 endif
 
 #------------------------------------------------------------------------------

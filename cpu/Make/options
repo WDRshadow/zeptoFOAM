@@ -15,14 +15,5 @@ EXE_INC = \
     -Itools \
     -Idebug
 
-EXE_LIBS = \
-    -lfiniteVolume \
-    -lfvOptions \
-    -lmeshTools \
-    -lsampling \
-    -lturbulenceModels \
-    -lincompressibleTurbulenceModels \
-    -lincompressibleTransportModels \
-    -latmosphericModels
 
 

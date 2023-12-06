@@ -24,6 +24,11 @@ EXE_LIBS = \
     -lfiniteVolume \
     -lfvOptions \
     -lmeshTools \
+    -lsampling \
+    -lturbulenceModels \
+    -lincompressibleTurbulenceModels \
+    -lincompressibleTransportModels \
+    -latmosphericModels \
     -L$(FOAM_USER_LIBBIN)
 
 include $(MAKE_DIR)/../../../wmake/c++
