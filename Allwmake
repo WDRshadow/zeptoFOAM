@@ -1,4 +1,25 @@
 #!/bin/bash
+#------------------------------------------------------------------------------
+# =========                 |
+# \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+#  \\    /   O peration     |
+#   \\  /    A nd           | www.openfoam.com
+#    \\/     M anipulation  |
+#------------------------------------------------------------------------------
+#     Copyright (C) 2011-2016 OpenFOAM Foundation
+#     Copyright (C) 2017-2022 OpenCFD Ltd.
+#     Copyright (C) 2022-2023 Cineca
+#------------------------------------------------------------------------------
+# License
+#     This file is part of OpenFOAM, distributed under GPL-3.0-or-later.
+#
+# Script
+#     Allwmake
+#
+# Description
+#     Bash script to automate building zeptoFOAM
+#
+#------------------------------------------------------------------------------
 
 # Help message
 printHelp()
@@ -14,6 +35,10 @@ printHelp()
     echo ""
 };
 
+#------------------------------------------------------------------------------
+# Initialize variables
+#------------------------------------------------------------------------------
+
 # Default options
 export have_cuda=false
 export LAUNCH_WCLEAN=false
@@ -21,7 +46,10 @@ export BUILD_UNITTESTS=false
 export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 export WM_ARGUMENTS=""
 
+#------------------------------------------------------------------------------
 # Parse arguments and options
+#------------------------------------------------------------------------------
+
 while [ "$#" -gt 0 ]
 do
     case "$1" in
@@ -87,8 +115,13 @@ fi
 # Unit tests list
 unitTestsDir=("memoryPool")
 
-# Clean installation (if requested)
+#------------------------------------------------------------------------------
+# Clean installation
+#------------------------------------------------------------------------------
+
 if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
+
+    # Clean numerical kernel libraries
     for utDir in ${unitTestsDir[@]}; do :
         cd unitTests/${utDir}
             ./clear
@@ -98,44 +131,53 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
         wclean
         rm -rf lnInclude
         rm -rf ${FOAM_USER_LIBBIN}/libofCudaKernels.so
-        # rm -rf ${FOAM_LIBBIN}/libofCudaKernels.so
-    cd ../cpu
+    cd ..
+    cd cpu
         wclean
         rm -rf lnInclude
         rm -rf ${FOAM_USER_LIBBIN}/libofCpuKernels.so
-        # rm -rf ${FOAM_LIBBIN}/libofCpuKernels.so
-    cd ../core
+    cd ..
+
+    # Clean core library
+    cd core
         wclean
         rm -rf lnInclude
         rm -rf ${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
         # rm -rf ${FOAM_LIBBIN}/libofZeptoFOAMCore.so
     cd ..
+
+    # Clean solvers
     cd solvers
     cd deviceLaplacianFoam
     wclean
     rm -rf ${FOAM_USER_APPBIN}/deviceLaplacianFoam
-    # rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
     cd ..
     cd deviceSimpleFoam
     wclean
     rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
-    # rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
     cd ..
     cd ..
+    # Exit script without compiling
     exit
 fi
 
+#------------------------------------------------------------------------------
 # Launch installation
+#------------------------------------------------------------------------------
+
+# Build numerical kernel libraries
 if [[ ${have_cuda} == "true" ]]; then :
     export NVARCH=80
     cd cuda
         wmake ${WM_ARGUMENTS}
-    cd ../
+    cd ..
 else :
     cd cpu
         wmake ${WM_ARGUMENTS}
-    cd ../
+    cd ..
 fi
+
+# Build core library
 cd core
     wmake ${WM_ARGUMENTS}
 cd ../
@@ -147,6 +189,8 @@ cd deviceSimpleFoam
 wmake ${WM_ARGUMENTS}
 cd ..
 cd ..
+
+# Build unit tests
 if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
     for utDir in ${unitTestsDir[@]}; do :
         cd unitTests/${utDir}
