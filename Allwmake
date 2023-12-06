@@ -39,6 +39,9 @@ printHelp()
 # Initialize variables
 #------------------------------------------------------------------------------
 
+# Nvidia GPU compute capacity
+export NVARCH=80
+
 # Default options
 export have_cuda=false
 export LAUNCH_WCLEAN=false
@@ -167,7 +170,6 @@ fi
 
 # Build numerical kernel libraries
 if [[ ${have_cuda} == "true" ]]; then :
-    export NVARCH=80
     cd cuda
         wmake ${WM_ARGUMENTS}
     cd ..
