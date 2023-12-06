@@ -12,4 +12,4 @@ solvers/deviceLaplacianFoam/Make/linux*
 solvers/deviceSimpleFoam/lnInclude
 solvers/deviceSimpleFoam/Make/linux*
 .vscode
-
+*.foam
