@@ -3,14 +3,14 @@
 # Help message
 printHelp()
 {
-  echo " "
-  echo " Usage: ./Allwmake [option]"
-  echo ""
-  echo "options:"
-  echo "  -h  | -help  : show help"
-  echo "  -cu | -cuda  : compile with cuda enabled"
-  echo "  -cl | -clean : launch wclean script in all subfolders"
-  echo ""
+    echo " "
+    echo " Usage: ./Allwmake [option]"
+    echo ""
+    echo "options:"
+    echo "  -h  | -help     : Show help"
+    echo "  -cu | -cuda     : Compile with cuda enabled"
+    echo "  -cl | -clean    : Launch wclean script in all subfolders"
+    echo ""
 };
 
 # Default options
@@ -26,23 +26,27 @@ do
         ('') ;;
         (- | --) shift; break ;;  # Stop option parsing
 
+        # Show help
         -h | -help*)
             printHelp
             exit
             ;;
 
+        # Compile cuda version
         -cu | -cuda*)
             export have_cuda=true
             ;;
 
+        # Clean all subdirectories
         -cl | -clean*)
             export LAUNCH_WCLEAN=true
             ;;
 
         -ut | -unittests*)
-	    export BUILD_UNITTESTS=true
-	    ;;
+            export BUILD_UNITTESTS=true
+            ;;
 
+        # Default
         *)
             break
             ;;

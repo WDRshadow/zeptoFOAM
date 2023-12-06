@@ -3,16 +3,16 @@
 # Help message
 printHelp()
 {
-  echo " "
-  echo " Usage: ./runTest2D.sh [option]"
-  echo ""
-  echo "options:"
-  echo "  -h  | -help              : show help"
-  echo "  -nu | -nonUniform        : run non-uniform mesh test"
-  echo "  -us | -unstructured      : run unstructured mesh test"
-  echo "  -vg | -valgrind          : run with valgrind"
-  echo "  -cs | -compute-sanitizer : run with compute-sanitizer (cuda)"
-  echo ""
+    echo " "
+    echo " Usage: ./runTest2D.sh [option]"
+    echo ""
+    echo "options:"
+    echo "  -h  | -help              : show help"
+    echo "  -nu | -nonUniform        : run non-uniform mesh test"
+    echo "  -us | -unstructured      : run unstructured mesh test"
+    echo "  -vg | -valgrind          : run with valgrind"
+    echo "  -cs | -compute-sanitizer : run with compute-sanitizer (cuda)"
+    echo ""
 };
 
 testCaseFolder="testCases/cavity2D"
@@ -32,12 +32,12 @@ do
             ;;
 
         -nu | -nonUniform*)
-			testCaseFolder="${testCaseFolder}_nonUniform"
+            testCaseFolder="${testCaseFolder}_nonUniform"
             ;;
 
         -us | -unstructured*)
-			testCaseFolder="${testCaseFolder}_unstructured"
-			preProcess=""
+            testCaseFolder="${testCaseFolder}_unstructured"
+            preProcess=""
             ;;
 
         -vg | -valgrind*)
@@ -58,7 +58,7 @@ done
 
 cd ${testCaseFolder}
 if [[ ! -d constant/polyMesh ]]; then :
-        ${preProcess}
+    ${preProcess}
 fi
 ${executable}
 cd ../..
