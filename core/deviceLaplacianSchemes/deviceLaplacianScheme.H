@@ -41,11 +41,10 @@ SourceFiles
 #define deviceLaplacianScheme_H
 
 #include "tmp.H"
-#include "volFieldsFwd.H"
-#include "surfaceFieldsFwd.H"
 #include "deviceLinear.H"
 #include "deviceSurfaceInterpolationScheme.H"
-#include "correctedSnGrad.H"
+#include "deviceSnGradScheme.H"
+#include "deviceOrthogonalSnGrad.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
 #ifdef have_cuda
@@ -87,7 +86,7 @@ protected:
 
         const fvMesh& mesh_;
         tmp<deviceSurfaceInterpolationScheme<deviceField, GType>> tinterpGammaScheme_;
-        // tmp<snGradScheme<Type>> tsnGradScheme_;
+        tmp<deviceSnGradScheme<deviceField, Type>> tsnGradScheme_;
 
 
 private:
@@ -124,22 +123,27 @@ public:
         deviceLaplacianScheme(const fvMesh& mesh)
         :
             mesh_(mesh),
-            tinterpGammaScheme_(new deviceLinear<deviceField, GType>(mesh))
-            // tsnGradScheme_(new correctedSnGrad<Type>(mesh))
+            tinterpGammaScheme_(new deviceLinear<deviceField, GType>(mesh)),
+            tsnGradScheme_(new deviceOrthogonalSnGrad<deviceField, Type>(mesh))  // default should be deviceCorrectedSnGrad
         {}
 
         //- Construct from mesh and Istream
         deviceLaplacianScheme(const fvMesh& mesh, Istream& is)
         :
             mesh_(mesh),
-            tinterpGammaScheme_(nullptr)
-            // tsnGradScheme_(nullptr)
-    {
+            tinterpGammaScheme_(nullptr),
+            tsnGradScheme_(nullptr)
+        {
             tinterpGammaScheme_ = tmp<deviceSurfaceInterpolationScheme<deviceField, GType>>
             (
                 deviceSurfaceInterpolationScheme<deviceField, GType>::New(mesh, is)
             );
-    }
+
+	    tsnGradScheme_ = tmp<deviceSnGradScheme<deviceField, Type>>
+            (
+                deviceSnGradScheme<deviceField, Type>::New(mesh, is)
+            );
+        }
 
         //- Return a pointer to a new laplacianScheme created on freestore
         static tmp<deviceLaplacianScheme<deviceField, Type, GType>> New

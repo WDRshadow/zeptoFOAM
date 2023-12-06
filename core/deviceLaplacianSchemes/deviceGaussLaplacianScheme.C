@@ -26,11 +26,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussLaplacianScheme.H"
-#include "surfaceInterpolate.H"
-#include "fvcDiv.H"
-#include "fvcGrad.H"
 #include "deviceFvMatrix.H"
-#include "fvMatrices.H"
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -84,7 +80,6 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
-    // TODO: missing correction
     kernels::fvmLaplacianUncorrected_internalCells
     (
         vf.mesh().nInternalFaces(),
@@ -116,6 +111,11 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             fvm.diag().data(),
             (double*) fvm.source().data()
 	);
+    }
+
+    if (this->tsnGradScheme_().corrected())
+    {
+        Info << "Missing correction implementation" << nl;
     }
 
     return tfvm;

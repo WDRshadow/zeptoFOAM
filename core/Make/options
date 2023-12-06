@@ -23,6 +23,7 @@ EXE_INC = \
     -I../cpu/memoryPool \
     -I../cpu/mesh \
     -I../cpu/tools \
+    -I../cpu/deviceSnGradSchemes \
     -I../cpu/deviceSurfaceInterpolationSchemes \
     -I../cpu/deviceGaussLaplacianSchemes \
     -I../cpu/deviceDdtSchemes \
