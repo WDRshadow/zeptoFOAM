@@ -125,11 +125,6 @@ unitTestsDir=("memoryPool")
 if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 
     # Clean numerical kernel libraries
-    for utDir in ${unitTestsDir[@]}; do :
-        cd unitTests/${utDir}
-            ./clear
-        cd ../../
-    done
     cd cuda
         wclean
         rm -rf lnInclude
@@ -160,6 +155,14 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     rm -rf ${FOAM_USER_APPBIN}/deviceSimpleFoam
     cd ..
     cd ..
+
+    # Clean unit tests
+    for utDir in ${unitTestsDir[@]}; do :
+        cd unitTests/${utDir}
+            ./clear
+        cd ../..
+    done
+
     # Exit script without compiling
     exit
 fi
