@@ -227,14 +227,14 @@ public:
             // void sumMagOffDiag(scalarField& sumOff) const;
 
             //- Matrix multiplication with updated interfaces.
-            /* void Amul
+            void Amul
             (
-                solveScalarField&,
-                const tmp<solveScalarField>&,
-                const FieldField<Field, scalar>&,
+                deviceField<scalar>&,
+                const deviceField<scalar>&
+                /* const FieldField<Field, scalar>&,
                 const lduInterfaceFieldPtrsList&,
-                const direction cmpt
-            ) const; */
+                const direction cmpt */
+            ) const;
 
             //- Matrix transpose multiplication with updated interfaces.
             /* void Tmul

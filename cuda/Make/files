@@ -1,4 +1,5 @@
 global.cu
+deviceFvMatrices/cudalduMatrix.cu
 deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationSchemes.cu
 deviceGaussLaplacianSchemes/cudaGaussLaplacianSchemes.cu
 deviceDdtSchemes/cudaDdtSchemes.cu

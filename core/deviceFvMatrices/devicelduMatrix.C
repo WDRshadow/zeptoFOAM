@@ -34,9 +34,12 @@ License
 #include "Time.H" */
 #ifdef have_cuda
 #include "cudaField.H"
+#include "cudalduMatrix.cuh"
 #else
 #include "cpuField.H"
+#include "cpulduMatrix.H"
 #endif
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -345,6 +348,33 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() con
     }
 }
 
+// Operations
+
+//- Matrix multiplication with updated interfaces.
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::Amul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi
+    /* const FieldField<Field, scalar>&,
+    const lduInterfaceFieldPtrsList&,
+    const direction cmpt */
+) const
+{
+    kernels::Amul
+    (
+        this->mesh_.nCells(),
+        this->mesh_.nInternalFaces(),
+        this->mesh_.owner().cdata(),
+        this->mesh_.neighbour().cdata(),
+        this->diagPtr_->cdata(),
+        this->upperPtr_->cdata(),
+        this->lowerPtr_->cdata(),
+        psi.cdata(),
+        Apsi.data()
+    );
+    return;
+}
 
 /* void Foam::devicelduMatrix::setResidualField
 (
