@@ -74,6 +74,29 @@ void computeDeltaCoeffs_boundaryCells
           double * const deltaCoeffs
 );
 
+void computeNonOrthoDeltaCoeffs_internalCells
+(
+    const int            nInternalFaces,
+    const int *          owners,
+    const int *          neighs,
+    const double * const C,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+);
+
+void computeNonOrthoDeltaCoeffs_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *          owners,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+);
+
 }
 
 // ************************************************************************* //
