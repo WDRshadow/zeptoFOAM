@@ -124,8 +124,8 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
         kernels::computeNonOrthoDeltaCoeffs_internalCells
         (
             this->mesh_.nInternalFaces(),
-            this->mesh_.ownersId().cdata(),
-            this->mesh_.neighsId().cdata(),
+            this->mesh_.owner().cdata(),
+            this->mesh_.neighbour().cdata(),
             (const double *) this->mesh_.C().cdata(),
             (const double *) this->mesh_.Sf().cdata(),
             this->mesh_.magSf().cdata(),
@@ -139,7 +139,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             (
                 this->mesh_.boundaryMesh()[patchi].begin(),
                 this->mesh_.boundaryMesh()[patchi].end(),
-                this->mesh_.ownersId().cdata(),
+                this->mesh_.owner().cdata(),
                 (const double *) this->mesh_.C().cdata(),
                 (const double *) this->mesh_.Cf().cdata(),
                 (const double *) this->mesh_.Sf().cdata(),
