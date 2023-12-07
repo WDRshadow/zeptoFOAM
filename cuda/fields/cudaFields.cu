@@ -67,6 +67,42 @@ void cudaDot_kernel
     }
 }
 
+
+template<int nComps>
+__global__
+void cudaAxpy_kernel
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        y[iCell] += alpha * x[iCell];
+    }
+}
+
+template<int nComps>
+__global__
+void cudaAypx_kernel
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        y[iCell] *= beta;
+        y[iCell] += x[iCell];
+    }
+}
+
 template<int nComps>
 __global__
 void cudaComponent_kernel
@@ -106,6 +142,46 @@ void cudaKernels::cudaDot
 }
 
 template<int nComps>
+void cudaKernels::cudaAxpy
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaAxpy_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        alpha,
+        x,
+        y
+    );
+    return;
+}
+
+template<int nComps>
+void cudaKernels::cudaAypx
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaAypx_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        beta,
+        x,
+        y
+    );
+    return;
+}
+
+template<int nComps>
 void cudaKernels::cudaComponent
 (
     const int direction,
@@ -141,6 +217,38 @@ template void cudaKernels::cudaDot<3>
     const double* fldX,
     const double* fldY,
           double* result
+);
+
+template void cudaKernels::cudaAxpy<1>
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+);
+
+template void cudaKernels::cudaAxpy<3>
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+);
+
+template void cudaKernels::cudaAypx<1>
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
+);
+
+template void cudaKernels::cudaAypx<3>
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
 );
 
 template void cudaKernels::cudaComponent<1>

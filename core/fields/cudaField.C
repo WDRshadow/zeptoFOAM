@@ -64,6 +64,34 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
     return result;
 }
 
+// y = alpha * x + y
+template<class Type>
+void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
+{
+    kernels::cudaAxpy<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        alpha,
+        (const double*) x.cdata(),
+        (double*) this->data()
+    );
+    return;
+}
+
+// y = x + beta * y
+template<class Type>
+void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
+{
+    kernels::cudaAypx<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        beta,
+        (const double*) x.cdata(),
+        (double*) this->data()
+    );
+    return;
+}
+
 //- Return a component field of the field
 template<class Type>
 Foam::tmp<Foam::cudaField<typename Foam::cudaField<Type>::cmptType>>

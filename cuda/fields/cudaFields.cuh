@@ -44,6 +44,24 @@ namespace cudaKernels
     );
 
     template<int nComps>
+    void cudaAxpy
+    (
+        const int size,
+        const double alpha,
+        const double * const x,
+        double * const y
+    );
+
+    template<int nComps>
+    void cudaAypx
+    (
+        const int size,
+        const double beta,
+        const double * const x,
+        double * const y
+    );
+
+    template<int nComps>
     void cudaComponent
     (
         const int direction,

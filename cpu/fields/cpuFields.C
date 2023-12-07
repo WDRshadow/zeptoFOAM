@@ -57,6 +57,39 @@ double cpuKernels::cpuDot
 }
 
 template<int nComps>
+void cpuKernels::cpuAxpy
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        y[iCell] += alpha * x[iCell];
+    }
+    return;
+}
+
+template<int nComps>
+void cpuKernels::cpuAypx
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        y[iCell] *= beta;
+        y[iCell] += x[iCell];
+    }
+    return;
+}
+
+template<int nComps>
 void cpuKernels::cpuComponent
 (
     const int direction,
@@ -86,6 +119,38 @@ template double cpuKernels::cpuDot<3>
     const int size,
     const double* fldX,
     const double* fldY
+);
+
+template void cpuKernels::cpuAxpy<1>
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+);
+
+template void cpuKernels::cpuAxpy<3>
+(
+    const int size,
+    const double alpha,
+    const double * const x,
+    double * const y
+);
+
+template void cpuKernels::cpuAypx<1>
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
+);
+
+template void cpuKernels::cpuAypx<3>
+(
+    const int size,
+    const double beta,
+    const double * const x,
+    double * const y
 );
 
 template void cpuKernels::cpuComponent<1>

@@ -42,6 +42,24 @@ namespace cpuKernels
     );
 
     template<int nComps>
+    void cpuAxpy
+    (
+        const int size,
+        const double alpha,
+        const double * const x,
+        double * const y
+    );
+
+    template<int nComps>
+    void cpuAypx
+    (
+        const int size,
+        const double beta,
+        const double * const x,
+        double * const y
+    );
+
+    template<int nComps>
     void cpuComponent
     (
         const int direction,

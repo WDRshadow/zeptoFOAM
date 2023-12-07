@@ -123,6 +123,12 @@ public:
         //- Perform dot product between two fields
         double dot(const cudaField<Type>& fld) const;
 
+        // y = alpha * x + y
+        void axpy(const scalar alpha, const cudaField<Type>& x);
+
+        // y = x + beta * y
+        void aypx(const scalar beta, const cudaField<Type>& x);
+
         //- Return a component field of the field
         tmp<cudaField<cmptType>> component(const label direction) const;
 

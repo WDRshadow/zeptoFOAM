@@ -54,6 +54,34 @@ double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
     );
 }
 
+// y = alpha * x + y
+template<class Type>
+void Foam::cpuField<Type>::axpy(const scalar alpha, const cpuField<Type>& x)
+{
+    kernels::cpuAxpy<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        alpha,
+        (const double*) x.cdata(),
+        (double*) this->data()
+    );
+    return;
+}
+
+// y = x + beta * y
+template<class Type>
+void Foam::cpuField<Type>::aypx(const scalar beta, const cpuField<Type>& x)
+{
+    kernels::cpuAypx<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        beta,
+        (const double*) x.cdata(),
+        (double*) this->data()
+    );
+    return;
+}
+
 //- Return a component field of the field
 template<class Type>
 Foam::tmp<Foam::cpuField<typename Foam::cpuField<Type>::cmptType>>

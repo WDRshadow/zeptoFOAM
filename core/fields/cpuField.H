@@ -120,6 +120,12 @@ public:
         //- Perform dot product between two fields
         double dot(const cpuField<Type>& fld) const;
 
+        // y = alpha * x + y
+        void axpy(const scalar alpha, const cpuField<Type>& x);
+
+        // y = x + beta * y
+        void aypx(const scalar beta, const cpuField<Type>& x);
+
         //- Return a component field of the field
         tmp<cpuField<cmptType>> component(const label direction) const;
 
