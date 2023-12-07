@@ -190,6 +190,13 @@ void Foam::cpuList<T>::operator=(const cpuList<T>& list)
 
 }
 
+//- Copies a constant value to the whole list
+template<class T>
+void Foam::cpuList<T>::operator=(T& value)
+{
+    cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+}
+
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::label>;

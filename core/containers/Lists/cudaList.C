@@ -193,6 +193,13 @@ void Foam::cudaList<T>::operator=(const cudaList<T>& list)
     cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, (T*) list.cdata());
 }
 
+//- Copies a constant value to the whole list
+template<class T>
+void Foam::cudaList<T>::operator=(T& value)
+{
+    cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+}
+
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
 template class Foam::cudaList<Foam::scalar>;
