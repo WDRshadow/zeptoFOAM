@@ -88,7 +88,7 @@ Foam::cudaField<Type>::component(const label direction) const
 template<class Type>
 void Foam::cudaField<Type>::operator=(Type& value)
 {
-    this->operator=(value);
+    cudaList<Type>::operator=(value);
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //

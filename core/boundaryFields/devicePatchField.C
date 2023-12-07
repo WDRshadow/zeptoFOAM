@@ -202,7 +202,7 @@ Foam::devicePatchField<deviceField, T>::~devicePatchField()
 template <template<class> class deviceField, typename T>
 void Foam::devicePatchField<deviceField, T>::operator=(T& value)
 {
-    this->operator=(value);
+    deviceField<T>::operator=(value);
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //

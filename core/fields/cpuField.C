@@ -78,7 +78,7 @@ Foam::cpuField<Type>::component(const label direction) const
 template<class Type>
 void Foam::cpuField<Type>::operator=(Type& value)
 {
-    this->operator=(value);
+    cpuList<Type>::operator=(value);
 }
 
 
