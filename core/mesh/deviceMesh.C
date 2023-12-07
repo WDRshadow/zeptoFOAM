@@ -58,8 +58,8 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
 #endif
     faceCentres_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
     faceAreaVectors_(mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
-    owners_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
-    neighs_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
+    owner_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
+    neighbour_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
     ownerFaceDist_(mesh.nFaces(), nullptr),
     neighFaceDist_(mesh.nInternalFaces(), nullptr),
@@ -109,8 +109,8 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
     kernels::meshComputeDistances_internalCells
     (
         nInternalFaces_,
-        owners_.cdata(),
-        neighs_.cdata(),
+        owner_.cdata(),
+        neighbour_.cdata(),
         (const double*) faceCentres_.cdata(),
         (const double*) cellCentres_.cdata(),
         cellCentreDist_.data(),
@@ -130,7 +130,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         (
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),
-            owners_.cdata(),
+            owner_.cdata(),
             (const double*) faceCentres_.cdata(),
             (const double*) cellCentres_.cdata(),
             ownerFaceDist_.data()
@@ -156,8 +156,8 @@ void Foam::deviceMesh<deviceField>::computeCellLoopLists()
     (
     nCells_,
     nInternalFaces_,
-    owners_,
-    neighs_,
+    owner_,
+    neighbour_,
     ownerList_,
     neighList_
     );
@@ -165,8 +165,8 @@ void Foam::deviceMesh<deviceField>::computeCellLoopLists()
     (
     nCells_,
     nInternalFaces_,
-    owners_,
-    neighs_,
+    owner_,
+    neighbour_,
     ownerList_,
     neighList_,
     ownerStart_,
@@ -226,10 +226,10 @@ uint64 Foam::deviceMeshSize( fvMesh& mesh )
     // interpCoeffs_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
-    // owners_ memory occupancy
+    // owner_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(label);
 
-    // neighs_ memory occupancy
+    // neighbour_ memory occupancy
     bytesOccupancy += mesh.nInternalFaces()*sizeof(label);
 
     // Additional lists for cell loop gradient computation

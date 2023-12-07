@@ -88,8 +88,8 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     kernels::fvmLaplacianUncorrected_internalCells
     (
         vf.mesh().nInternalFaces(),
-        vf.mesh().ownersId().cdata(),
-        vf.mesh().neighsId().cdata(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
         gamma.internalField().cdata(),
         vf.mesh().faceSurfArea().cdata(),
         vf.mesh().deltaCoeffs().internalField().cdata(),
@@ -107,7 +107,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
-            vf.mesh().ownersId().cdata(),
+            vf.mesh().owner().cdata(),
             gamma.boundaryField()[patchi].cdata(),
             vf.mesh().faceSurfArea().cdata(),
             vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),

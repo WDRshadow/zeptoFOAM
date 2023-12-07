@@ -86,12 +86,12 @@ class deviceMesh:
     // Array used for indirect access to the "owner" cell of a face. Since
     // every face (internal and boundary) has owners its
     // dimension is equal to the number of faces
-    deviceField<label> owners_;
+    deviceField<label> owner_;
 
     // Array used for indirect access to the "neighbour" cell of a face. Since
     // only internal faces have neighbours its
     // dimension is equal to the number of internal faces
-    deviceField<label> neighs_;
+    deviceField<label> neighbour_;
 
     // Cells volumes, it is an array that contains the volume of each cell,
     // and its (nominal) dimension is equal to the number of cells in  the grid.
@@ -181,15 +181,15 @@ public:
     };
 
     // This function returns a pointer to the array of the owners
-    const deviceField<label>& ownersId() const
+    const deviceField<label>& owner() const
     {
-	return owners_;
+	return owner_;
     };
 
     // This function returns a pointer to the array of the neighbours
-    const deviceField<label>& neighsId() const
+    const deviceField<label>& neighbour() const
     {
-	return neighs_;
+	return neighbour_;
     };
 
     // This function returns a pointer to the array of the cell volumes
