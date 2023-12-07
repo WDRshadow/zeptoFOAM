@@ -27,8 +27,15 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifndef kernels_H
+#define kernels_H
+
+void deviceSynchronize();
+
 #ifdef have_cuda
 #define kernels cudaKernels
 #else
 #define kernels cpuKernels
+#endif
+
 #endif

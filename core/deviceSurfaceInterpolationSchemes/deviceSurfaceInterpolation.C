@@ -82,13 +82,13 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             (const double*) this->mesh_.Sf().cdata(),
             this->weights_.ref().internalField().data()
         );
-
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi < numPatches; ++patchi)
         {
             scalar one(1.0);
             this->weights_.ref().boundaryField()[patchi] = one;
         }
+        deviceSynchronize();
     }
 
     return weights_();
@@ -125,6 +125,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->deltaCoeffs_.ref().boundaryField()[patchi].data()
             );
         }
+        deviceSynchronize();
     }
 
     return deltaCoeffs_();
@@ -170,6 +171,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
             );
         }
+        deviceSynchronize();
 
     }
     return nonOrthoDeltaCoeffs_();

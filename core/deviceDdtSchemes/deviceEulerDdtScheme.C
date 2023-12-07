@@ -81,6 +81,7 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
         fvm.diag().data(),
         (double*) fvm.source().data()
     );
+    deviceSynchronize();
 
     return tfvm;
 }

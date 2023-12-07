@@ -91,6 +91,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         fvm.lower().data(),
         fvm.upper().data()
     );
+    deviceSynchronize();
 
     const label nComps = sizeof(Type)/sizeof(scalar);
     const label numPatches = vf.mesh().boundaryMesh().size();
@@ -110,8 +111,8 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             fvm.diag().data(),
             (double*) fvm.source().data()
 	    );
+        deviceSynchronize();
     }
-
     if (this->tsnGradScheme_().corrected())
     {
         Info << "Missing correction implementation" << nl;

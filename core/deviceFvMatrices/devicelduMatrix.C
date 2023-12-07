@@ -373,6 +373,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
         psi.cdata(),
         Apsi.data()
     );
+    deviceSynchronize();
     return;
 }
 

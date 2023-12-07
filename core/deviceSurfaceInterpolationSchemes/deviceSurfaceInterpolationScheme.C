@@ -133,6 +133,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
             (double *) tsf.ref().boundaryField()[patchi].data()
         );
     }
+    deviceSynchronize();
 
     // if (corrected())
     // {

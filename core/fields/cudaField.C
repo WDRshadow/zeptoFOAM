@@ -60,6 +60,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
         (const double*) fld.cdata(),
         (double*) temp.data()
     );
+    deviceSynchronize();
     temp.copyOut(&result);
     return result;
 }
@@ -75,6 +76,7 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
         (const double*) x.cdata(),
         (double*) this->data()
     );
+    deviceSynchronize();
     return;
 }
 
@@ -89,6 +91,7 @@ void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
         (const double*) x.cdata(),
         (double*) this->data()
     );
+    deviceSynchronize();
     return;
 }
 
@@ -105,6 +108,7 @@ Foam::cudaField<Type>::component(const label direction) const
         (const double*) this->cdata(),
         (double*) tres.ref().data()
     );
+    deviceSynchronize();
     return tres;
 }
 

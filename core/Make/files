@@ -1,3 +1,4 @@
+kernels.C
 memoryPool/cpuMemoryPool.C
 memoryPool/cudaMemoryPool.C
 mesh/deviceMesh.C

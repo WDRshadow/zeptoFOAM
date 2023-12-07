@@ -36,6 +36,7 @@ License
 #include <cuda_runtime_api.h>
 #include "cudaMemoryPool.cuh"
 #include "global.cuh"
+#include "kernels.H"
 
 /* Null, because instance will be initialized on demand. */
 Foam::cudaMemoryPool* Foam::cudaMemoryPool::instance = 0;
@@ -232,6 +233,7 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
         cudaKernels::memSet((size - 1), (int) sizeof(T), (char*) (poolPtr + 1), (const char*) poolPtr);
+        deviceSynchronize();
     }
     return;
 }

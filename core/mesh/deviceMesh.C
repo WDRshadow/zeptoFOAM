@@ -122,6 +122,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         (const double*) Sf_.cdata(),
         magSf_.data()
     );
+
     for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
     {
         kernels::meshComputeDistances_boundaryCells
@@ -140,6 +141,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
             (const double*) Sf_.cdata(),
             magSf_.data()
         );
+        deviceSynchronize();
     }
     return;
 };
