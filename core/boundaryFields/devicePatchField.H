@@ -217,6 +217,12 @@ public:
     //- Return the matrix source coefficients corresponding to the
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
+
+    // Member Operators
+
+    //- Copies a constant value to the whole patch
+    void operator=(T& value);
+
 };
 
 

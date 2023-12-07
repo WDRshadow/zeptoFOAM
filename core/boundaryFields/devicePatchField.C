@@ -196,6 +196,15 @@ Foam::devicePatchField<deviceField, T>::~devicePatchField()
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+
+//- Copies a constant value to the whole patch
+template <template<class> class deviceField, typename T>
+void Foam::devicePatchField<deviceField, T>::operator=(T& value)
+{
+    this->operator=(value);
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda

@@ -316,6 +316,7 @@ public:
         // void operator*=(const scalar&);
         // void operator/=(const scalar&);
 
+        void operator=(Type& value);
 
     // IOstream operators
 

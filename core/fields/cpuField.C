@@ -74,6 +74,14 @@ Foam::cpuField<Type>::component(const label direction) const
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
+//- Copies a constant value to the whole field
+template<class Type>
+void Foam::cpuField<Type>::operator=(Type& value)
+{
+    this->operator=(value);
+}
+
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
