@@ -168,7 +168,6 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
 
 // Instantiate explicitly for all data types
 #define makeDeviceBoundaryField(Field, bdryField)                                           \
-    template class Foam::deviceBoundaryField<Field, Foam::label,  bdryField(Foam::label)>;  \
     template class Foam::deviceBoundaryField<Field, Foam::scalar, bdryField(Foam::scalar)>; \
     template class Foam::deviceBoundaryField<Field, Foam::vector, bdryField(Foam::vector)>; \
 

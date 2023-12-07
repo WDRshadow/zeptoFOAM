@@ -92,11 +92,9 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::~deviceZeroGradientPatchFiel
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda
-template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::label>;
 template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::vector>;
 #else
-template class Foam::deviceZeroGradientPatchField<Foam::cpuField, Foam::label>;
 template class Foam::deviceZeroGradientPatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceZeroGradientPatchField<Foam::cpuField, Foam::vector>;
 #endif

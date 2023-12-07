@@ -92,11 +92,9 @@ Foam::deviceFixedValuePatchField<deviceField, T>::~deviceFixedValuePatchField()
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda
-template class Foam::deviceFixedValuePatchField<Foam::cudaField, Foam::label>;
 template class Foam::deviceFixedValuePatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceFixedValuePatchField<Foam::cudaField, Foam::vector>;
 #else
-template class Foam::deviceFixedValuePatchField<Foam::cpuField, Foam::label>;
 template class Foam::deviceFixedValuePatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceFixedValuePatchField<Foam::cpuField, Foam::vector>;
 #endif

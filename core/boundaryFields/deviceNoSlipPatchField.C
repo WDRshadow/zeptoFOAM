@@ -91,11 +91,9 @@ Foam::deviceNoSlipPatchField<deviceField, T>::~deviceNoSlipPatchField()
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda
-template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::label>;
 template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::vector>;
 #else
-template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::label>;
 template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::vector>;
 #endif
