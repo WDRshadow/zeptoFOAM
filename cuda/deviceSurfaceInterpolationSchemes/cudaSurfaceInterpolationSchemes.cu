@@ -44,7 +44,7 @@ void interpolateVolumeToSurface_internalCells_kernel
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 )
 {
@@ -56,7 +56,7 @@ void interpolateVolumeToSurface_internalCells_kernel
         int iNeigh = neighs[iFace];
 
         // Get the interpolation coefficient
-        double f1 = interpCoeffs[iFace];
+        double f1 = weights[iFace];
         double f2 = 1.0 - f1;
 
         for (int iComp=0; iComp<nComps; ++iComp)
@@ -64,7 +64,7 @@ void interpolateVolumeToSurface_internalCells_kernel
             faceValuesTarget[iComp + iFace*nComps] =
                 (f1 * cellValuesSource[iComp + iOwner*nComps] +
                  f2 * cellValuesSource[iComp + iNeigh*nComps]);
-	}
+	    }
     }
     return;
 }
@@ -146,7 +146,7 @@ void cudaKernels::interpolateVolumeToSurface_internalCells
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 )
 {
@@ -158,7 +158,7 @@ void cudaKernels::interpolateVolumeToSurface_internalCells
         owners,
         neighs,
         cellValuesSource,
-        interpCoeffs,
+        weights,
         faceValuesTarget
     );
     CHECK_LAST_CUDA_ERROR();
@@ -314,7 +314,7 @@ template void cudaKernels::interpolateVolumeToSurface_internalCells<1>
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 
@@ -325,7 +325,7 @@ template void cudaKernels::interpolateVolumeToSurface_internalCells<3>
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 
@@ -356,7 +356,7 @@ template __global__ void interpolateVolumeToSurface_internalCells_kernel<1>
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 
@@ -367,7 +367,7 @@ template __global__ void interpolateVolumeToSurface_internalCells_kernel<3>
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 

@@ -45,7 +45,7 @@ void cpuKernels::interpolateVolumeToSurface_internalCells
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 )
 {
@@ -59,7 +59,7 @@ void cpuKernels::interpolateVolumeToSurface_internalCells
         int iNeigh = neighs[iFace];
 
         // Get the interpolation coefficient
-        double f1 = interpCoeffs[iFace];
+        double f1 = weights[iFace];
         double f2 = 1.0 - f1;
 
         for (int iComp = 0; iComp<nComps; ++iComp)
@@ -157,7 +157,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffs_internalCells
         double magDelta = 0;
         double unitSf;
         double unitSfDelta = 0;
-        
+
         for(int i=0; i<3; ++i)
         {
             delta = C[iNeighs*3+i] - C[iOwner*3+i];
@@ -165,7 +165,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffs_internalCells
             unitSf = Sf[iFace*3+i]/magSf[iFace];
             unitSfDelta += delta * unitSf;
         }
-        
+
         magDelta = sqrt(magDelta);
         nonOrthoDeltaCoeffs[iFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
     }
@@ -195,7 +195,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffs_boundaryCells
         double magDelta = 0;
         double unitSf;
         double unitSfDelta = 0;
-        
+
         for(int i=0; i<3; ++i)
         {
             delta = Cf[iFace*3+i] - C[iOwner*3+i];
@@ -203,7 +203,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffs_boundaryCells
             unitSf = Sf[iFace*3+i]/magSf[iFace];
             unitSfDelta += delta * unitSf;
         }
-        
+
         magDelta = sqrt(magDelta);
         nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
     }
@@ -220,7 +220,7 @@ template void cpuKernels::interpolateVolumeToSurface_internalCells<1>
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 
@@ -231,7 +231,7 @@ template void cpuKernels::interpolateVolumeToSurface_internalCells<3>
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 

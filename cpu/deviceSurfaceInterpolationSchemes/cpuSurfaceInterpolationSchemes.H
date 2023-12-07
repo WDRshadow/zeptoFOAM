@@ -42,7 +42,7 @@ void interpolateVolumeToSurface_internalCells
     const int *    const owners,
     const int *    const neighs,
     const double * const cellValuesSource,
-    const double * const interpCoeffs,
+    const double * const weights,
           double * const faceValuesTarget
 );
 
