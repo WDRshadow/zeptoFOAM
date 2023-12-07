@@ -101,6 +101,45 @@ void interpolateVolumeToSurface_boundaryCells_kernel
 }
 
 __global__
+void computeWeights_internalCells_kernel
+(
+    const int            nInternalFaces,
+    const int    * const owner,
+    const int    * const neighbour,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+          double * const w
+)
+{
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        // Extract indices
+        int iOwner = owner[iFace];
+        int iNeigh = neighbour[iFace];
+
+        double SfdOwn  = Sf[3*iFace+0] * (Cf[3*iFace+0] - C[3*iOwner+0]);
+               SfdOwn += Sf[3*iFace+1] * (Cf[3*iFace+1] - C[3*iOwner+1]);
+               SfdOwn += Sf[3*iFace+2] * (Cf[3*iFace+2] - C[3*iOwner+2]);
+        double SfdNei  = Sf[3*iFace+0] * (C[3*iNeigh+0] - Cf[3*iFace+0]);
+               SfdNei += Sf[3*iFace+1] * (C[3*iNeigh+1] - Cf[3*iFace+1]);
+               SfdNei += Sf[3*iFace+2] * (C[3*iNeigh+2] - Cf[3*iFace+2]);
+        SfdOwn = std::abs(SfdOwn);
+        SfdNei = std::abs(SfdNei);
+        if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
+        {
+            w[iFace] = SfdNei/(SfdOwn + SfdNei);
+        }
+        else
+        {
+            w[iFace] = 0.5;
+        }
+    }
+    return;
+}
+
+__global__
 void computeDeltaCoeffs_internalCells_kernel
 (
     const int            nInternalFaces,
@@ -190,6 +229,31 @@ void cudaKernels::interpolateVolumeToSurface_boundaryCells
     return;
 }
 
+void cudaKernels::computeWeights_internalCells
+(
+    const int            nInternalFaces,
+    const int    * const owner,
+    const int    * const neighbour,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+          double * const w
+)
+{
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    computeWeights_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        owner,
+        neighbour,
+        C,
+        Cf,
+        Sf,
+        w
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
 
 void cudaKernels::computeDeltaCoeffs_internalCells
 (

@@ -47,8 +47,7 @@ void meshComputeDistances_internalCells
     const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
-          double * const neighFaceDist,
-          double * const interpCoeffs
+          double * const neighFaceDist
 );
 
 void meshComputeDistances_boundaryCells

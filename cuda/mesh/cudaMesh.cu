@@ -45,8 +45,7 @@ void meshComputeDistances_internalCells_kernel
     const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
-          double * const neighFaceDist,
-          double * const interpCoeffs
+          double * const neighFaceDist
 )
 {
     // Computation
@@ -76,7 +75,6 @@ void meshComputeDistances_internalCells_kernel
         ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
         neighFaceDist[iFace]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
         cellCentreDist[iFace] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
-        interpCoeffs[iFace]   = neighFaceDist[iFace] / (neighFaceDist[iFace] + ownerFaceDist[iFace]);
     }
 
     return;
@@ -163,8 +161,7 @@ void cudaKernels::meshComputeDistances_internalCells
     const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
-          double * const neighFaceDist,
-          double * const interpCoeffs
+          double * const neighFaceDist
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
@@ -177,8 +174,7 @@ void cudaKernels::meshComputeDistances_internalCells
         C,
         cellCentreDist,
         ownerFaceDist,
-        neighFaceDist,
-        interpCoeffs
+        neighFaceDist
     );
     CHECK_LAST_CUDA_ERROR();
     return;

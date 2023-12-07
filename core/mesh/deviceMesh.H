@@ -146,12 +146,6 @@ class deviceMesh:
     // grid since the neighbour is needed.
     deviceField<scalar> neighFaceDist_;
 
-    // This array contains the interpolation coefficient that allows to map
-    // the cell values of the owner and neighbour cell to the face.
-    // Its (nominal) dimension is equal to the number of internal faces in the
-    // grid since the neighbour is needed.
-    deviceField<scalar> interpCoeffs_;
-
     // Additional lists for cell loop gradient computation
 #ifdef __CELLLOOPGRADIENT__
     deviceField<label> ownerList_;
@@ -246,12 +240,6 @@ public:
     const deviceField<scalar>& neighFaceDist() const
     {
         return neighFaceDist_;
-    };
-
-    // This function returns a pointer to the array of the interpolation coefficients that allow to interpolate the values of the owner and neighbour cells to the face
-    const deviceField<scalar>& interpCoeffs() const
-    {
-        return interpCoeffs_;
     };
 
     // This function returns the number of faces in the grid

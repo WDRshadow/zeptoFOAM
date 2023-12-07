@@ -69,7 +69,6 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     neighList_(mesh.nInternalFaces(), nullptr),
     neighStart_((mesh.nCells() + 1), nullptr),
 #endif
-    interpCoeffs_(mesh.nFaces(), nullptr),
     deviceSurfaceInterpolation<deviceField>(*this)
 {
 /*----------------------------------------------------------------------------------------------------------------*\
@@ -115,8 +114,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         (const double*) C_.cdata(),
         cellCentreDist_.data(),
         ownerFaceDist_.data(),
-        neighFaceDist_.data(),
-        interpCoeffs_.data()
+        neighFaceDist_.data()
     );
     kernels::meshComputeFaceAreas_internalCells
     (
@@ -222,9 +220,6 @@ uint64 Foam::deviceMeshSize( fvMesh& mesh )
 
     // neighFaceDist_ memory occupancy
     bytesOccupancy += mesh.nInternalFaces()*sizeof(scalar);
-
-    // interpCoeffs_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
     // owner_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(label);

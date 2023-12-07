@@ -42,8 +42,7 @@ void cpuKernels::meshComputeDistances_internalCells
     const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
-          double * const neighFaceDist,
-          double * const interpCoeffs
+          double * const neighFaceDist
 )
 {
     // Computation
@@ -72,7 +71,6 @@ void cpuKernels::meshComputeDistances_internalCells
         ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
         neighFaceDist[iFace]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
         cellCentreDist[iFace] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
-        interpCoeffs[iFace]   = neighFaceDist[iFace] / (neighFaceDist[iFace] + ownerFaceDist[iFace]);
     }
 
     return;

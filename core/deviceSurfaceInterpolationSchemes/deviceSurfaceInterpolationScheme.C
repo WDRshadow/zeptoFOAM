@@ -116,7 +116,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
         (const double *) vf.internalField().cdata(),
-        (const double *) vf.mesh().interpCoeffs().cdata(),
+        (const double *) vf.mesh().weights().internalField().cdata(),
         (double *) tsf.ref().internalField().data()
     );
 

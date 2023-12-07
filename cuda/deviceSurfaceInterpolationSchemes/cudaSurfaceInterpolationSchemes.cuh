@@ -59,6 +59,17 @@ void interpolateVolumeToSurface_boundaryCells
           double * const faceValuesTarget
 );
 
+void computeWeights_internalCells
+(
+    const int            nInternalFaces,
+    const int    * const owner,
+    const int    * const neighbour,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+          double * const w
+);
+
 void computeDeltaCoeffs_internalCells
 (
     const int            nInternalFaces,

@@ -40,7 +40,6 @@ Description
 #include "cpuSurfaceInterpolationSchemes.H"
 #endif
 #include "kernels.H"
-
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
 
 template <template<class> class deviceField>
@@ -65,7 +64,34 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!weights_)
     {
-        // weights_.reset(geometry().weights().ptr());
+        this->weights_.reset
+        (
+            new deviceSurfaceField<deviceField, Foam::scalar>
+            (
+                "weights",
+                this->mesh_
+            )
+        );
+        Info << "\tWeights field created" << endl;
+        kernels::computeWeights_internalCells
+        (
+            this->mesh_.nInternalFaces(),
+            this->mesh_.owner().cdata(),
+            this->mesh_.neighbour().cdata(),
+            (const double*) this->mesh_.C().cdata(),
+            (const double*) this->mesh_.Cf().cdata(),
+            (const double*) this->mesh_.Sf().cdata(),
+            this->weights_.ref().internalField().data()
+        );
+
+        Info << "\tWeights assigned for internal faces" << endl;
+        label numPatches = this->mesh_.boundaryMesh().size();
+        for (label patchi = 0; patchi < numPatches; ++patchi)
+        {
+            scalar one(1.0);
+            this->weights_.ref().boundaryField()[patchi] = one;
+        }
+        Info << "\tWeights assigned for boundary faces" << endl;
     }
 
     return weights_();

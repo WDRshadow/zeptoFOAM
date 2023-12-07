@@ -103,6 +103,44 @@ void cpuKernels::interpolateVolumeToSurface_boundaryCells
     return;
 }
 
+void cpuKernels::computeWeights_internalCells
+(
+    const int            nInternalFaces,
+    const int    * const owner,
+    const int    * const neighbour,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+          double * const w
+)
+{
+    // Computation
+    for (int iFace = 0; iFace < nInternalFaces; ++iFace)
+    {
+        // Extract indices
+        int iOwner = owner[iFace];
+        int iNeigh = neighbour[iFace];
+
+        double SfdOwn  = Sf[3*iFace+0] * (Cf[3*iFace+0] - C[3*iOwner+0]);
+               SfdOwn += Sf[3*iFace+1] * (Cf[3*iFace+1] - C[3*iOwner+1]);
+               SfdOwn += Sf[3*iFace+2] * (Cf[3*iFace+2] - C[3*iOwner+2]);
+        double SfdNei  = Sf[3*iFace+0] * (C[3*iNeigh+0] - Cf[3*iFace+0]);
+               SfdNei += Sf[3*iFace+1] * (C[3*iNeigh+1] - Cf[3*iFace+1]);
+               SfdNei += Sf[3*iFace+2] * (C[3*iNeigh+2] - Cf[3*iFace+2]);
+        SfdOwn = std::abs(SfdOwn);
+        SfdNei = std::abs(SfdNei);
+        if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
+        {
+            w[iFace] = SfdNei/(SfdOwn + SfdNei);
+        }
+        else
+        {
+            w[iFace] = 0.5;
+        }
+    }
+    return;
+};
+
 void cpuKernels::computeDeltaCoeffs_internalCells
 (
     const int            nInternalFaces,
