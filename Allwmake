@@ -51,11 +51,7 @@ timeStamp()
 # Force linker by updating timestamps of object files if first argument is older
 forceLinker()
 {
-<<<<<<< HEAD
     if [ $(timeStamp $2) -ge $(timeStamp $1) ] && [ -d Make/${WM_OPTIONS} ]
-=======
-    if [ $(timeStamp $2) -ge $(timeStamp $1) ]
->>>>>>> c507835... Force linker to rebuild executable/library if linked libraries are newer.
     then :
         for file in $(find Make/${WM_OPTIONS}/ -type f | grep "\.o"); do :
             touch ${file}
