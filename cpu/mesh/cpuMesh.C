@@ -33,7 +33,7 @@ License
 #ifndef have_cuda
 // ************************************************************************* //
 
-void cpuKernels::meshComputeDistances_internalCells
+void cpuKernels::meshComputeDistancesInternal
 (
     const int            nInternalFaces,
     const int    * const owners,
@@ -76,7 +76,7 @@ void cpuKernels::meshComputeDistances_internalCells
     return;
 }
 
-void cpuKernels::meshComputeDistances_boundaryCells
+void cpuKernels::meshComputeDistancesBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -104,7 +104,7 @@ void cpuKernels::meshComputeDistances_boundaryCells
     return;
 }
 
-void cpuKernels::meshComputeFaceAreas_internalCells
+void cpuKernels::meshComputeFaceAreasInternal
 (
     const int            nInternalFaces,
     const double * const Sf,
@@ -121,7 +121,7 @@ void cpuKernels::meshComputeFaceAreas_internalCells
     return;
 }
 
-void cpuKernels::meshComputeFaceAreas_boundaryCells
+void cpuKernels::meshComputeFaceAreasBoundary
 (
     const int            beginFace,
     const int            endFace,

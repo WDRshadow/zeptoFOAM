@@ -72,7 +72,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_
             )
         );
-        kernels::computeWeights_internalCells
+        kernels::computeWeightsInternal
         (
             this->mesh_.nInternalFaces(),
             this->mesh_.owner().cdata(),
@@ -107,7 +107,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_
             )
         );
-        kernels::computeDeltaCoeffs_internalCells
+        kernels::computeDeltaCoeffsInternal
         (
             this->mesh_.nInternalFaces(),
             this->mesh_.cellCentreDist().cdata(),
@@ -117,7 +117,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi < numPatches; ++patchi)
         {
-        kernels::computeDeltaCoeffs_boundaryCells
+        kernels::computeDeltaCoeffsBoundary
             (
                 this->mesh_.boundaryMesh()[patchi].begin(),
                 this->mesh_.boundaryMesh()[patchi].end(),
@@ -145,7 +145,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             )
         );
 
-        kernels::computeNonOrthoDeltaCoeffs_internalCells
+        kernels::computeNonOrthoDeltaCoeffsInternal
         (
             this->mesh_.nInternalFaces(),
             this->mesh_.owner().cdata(),
@@ -159,7 +159,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi < numPatches; ++patchi)
         {
-        kernels::computeNonOrthoDeltaCoeffs_boundaryCells
+        kernels::computeNonOrthoDeltaCoeffsBoundary
             (
                 this->mesh_.boundaryMesh()[patchi].begin(),
                 this->mesh_.boundaryMesh()[patchi].end(),

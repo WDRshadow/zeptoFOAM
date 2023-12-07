@@ -105,7 +105,7 @@ Foam::deviceMesh<deviceField>::~deviceMesh()
 template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
 {
-    kernels::meshComputeDistances_internalCells
+    kernels::meshComputeDistancesInternal
     (
         nInternalFaces_,
         owner_.cdata(),
@@ -116,7 +116,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         ownerFaceDist_.data(),
         neighFaceDist_.data()
     );
-    kernels::meshComputeFaceAreas_internalCells
+    kernels::meshComputeFaceAreasInternal
     (
         nInternalFaces_,
         (const double*) Sf_.cdata(),
@@ -125,7 +125,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
 
     for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
     {
-        kernels::meshComputeDistances_boundaryCells
+        kernels::meshComputeDistancesBoundary
         (
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),
@@ -134,7 +134,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
             (const double*) C_.cdata(),
             ownerFaceDist_.data()
         );
-        kernels::meshComputeFaceAreas_boundaryCells
+        kernels::meshComputeFaceAreasBoundary
         (
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),

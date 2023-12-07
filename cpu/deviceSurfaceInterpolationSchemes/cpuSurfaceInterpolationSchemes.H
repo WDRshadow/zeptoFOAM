@@ -35,7 +35,7 @@ namespace cpuKernels
 {
 
 template <int nComps>
-void interpolateVolumeToSurface_internalCells
+void interpolateVolumeToSurfaceInternal
 (
     const int            nComp,
     const int            nInternalFaces,
@@ -47,7 +47,7 @@ void interpolateVolumeToSurface_internalCells
 );
 
 template <int nComps>
-void interpolateVolumeToSurface_boundaryCells
+void interpolateVolumeToSurfaceBoundary
 (
     const int            nComp,
     const int            beginFace,
@@ -57,7 +57,7 @@ void interpolateVolumeToSurface_boundaryCells
           double * const faceValuesTarget
 );
 
-void computeWeights_internalCells
+void computeWeightsInternal
 (
     const int            nInternalFaces,
     const int    * const owner,
@@ -68,14 +68,14 @@ void computeWeights_internalCells
           double * const w
 );
 
-void computeDeltaCoeffs_internalCells
+void computeDeltaCoeffsInternal
 (
     const int            nInternalFaces,
     const double * const ccDists,
           double * const deltaCoeffs
 );
 
-void computeDeltaCoeffs_boundaryCells
+void computeDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -83,7 +83,7 @@ void computeDeltaCoeffs_boundaryCells
           double * const deltaCoeffs
 );
 
-void computeNonOrthoDeltaCoeffs_internalCells
+void computeNonOrthoDeltaCoeffsInternal
 (
     const int            nInternalFaces,
     const int *          owners,
@@ -94,7 +94,7 @@ void computeNonOrthoDeltaCoeffs_internalCells
           double * const nonOrthoDeltaCoeffs
 );
 
-void computeNonOrthoDeltaCoeffs_boundaryCells
+void computeNonOrthoDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,

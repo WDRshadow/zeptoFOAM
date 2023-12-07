@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void fvmLaplacianUncorrected_internalCells_kernel
+void fvmLaplacianUncorrectedInternal_kernel
 (
     const int            nInternalFaces,
     const int *    const owners,
@@ -71,7 +71,7 @@ void fvmLaplacianUncorrected_internalCells_kernel
 
 template <int nComps>
 __global__
-void fvmLaplacianUncorrected_boundaryCells_kernel
+void fvmLaplacianUncorrectedBoundary_kernel
 (
     const int            beginFace,
     const int            endFace,
@@ -109,7 +109,7 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
-void cudaKernels::fvmLaplacianUncorrected_internalCells
+void cudaKernels::fvmLaplacianUncorrectedInternal
 (
     const int            nInternalFaces,
     const int *    const owners,
@@ -123,7 +123,7 @@ void cudaKernels::fvmLaplacianUncorrected_internalCells
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrected_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    fvmLaplacianUncorrectedInternal_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owners,
@@ -140,7 +140,7 @@ void cudaKernels::fvmLaplacianUncorrected_internalCells
 }
 
 template <int nComps>
-void cudaKernels::fvmLaplacianUncorrected_boundaryCells
+void cudaKernels::fvmLaplacianUncorrectedBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -155,7 +155,7 @@ void cudaKernels::fvmLaplacianUncorrected_boundaryCells
 )
 {
     int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrected_boundaryCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    fvmLaplacianUncorrectedBoundary_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,
@@ -175,7 +175,7 @@ void cudaKernels::fvmLaplacianUncorrected_boundaryCells
 // ************************************************************************* //
 // Explicit instantation
 
-template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<1>
+template void cudaKernels::fvmLaplacianUncorrectedBoundary<1>
 (
     const int            beginFace,
     const int            endFace,
@@ -189,7 +189,7 @@ template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<1>
           double *       source
 );
 
-template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<3>
+template void cudaKernels::fvmLaplacianUncorrectedBoundary<3>
 (
     const int            beginFace,
     const int            endFace,
@@ -203,7 +203,7 @@ template void cudaKernels::fvmLaplacianUncorrected_boundaryCells<3>
           double *       source
 );
 
-template __global__ void fvmLaplacianUncorrected_boundaryCells_kernel<1>
+template __global__ void fvmLaplacianUncorrectedBoundary_kernel<1>
 (
     const int            beginFace,
     const int            endFace,
@@ -217,7 +217,7 @@ template __global__ void fvmLaplacianUncorrected_boundaryCells_kernel<1>
           double *       source
 );
 
-template __global__ void fvmLaplacianUncorrected_boundaryCells_kernel<3>
+template __global__ void fvmLaplacianUncorrectedBoundary_kernel<3>
 (
     const int            beginFace,
     const int            endFace,

@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void meshComputeDistances_internalCells_kernel
+void meshComputeDistancesInternal_kernel
 (
     const int            nInternalFaces,
     const int    * const owners,
@@ -81,7 +81,7 @@ void meshComputeDistances_internalCells_kernel
 }
 
 __global__
-void meshComputeDistances_boundaryCells_kernel
+void meshComputeDistancesBoundary_kernel
 (
     const int            beginFace,
     const int            endFace,
@@ -111,7 +111,7 @@ void meshComputeDistances_boundaryCells_kernel
 }
 
 __global__
-void meshComputeFaceAreas_internalCells_kernel
+void meshComputeFaceAreasInternal_kernel
 (
     const int            nInternalFaces,
     const double * const Sf,
@@ -131,7 +131,7 @@ void meshComputeFaceAreas_internalCells_kernel
 }
 
 __global__
-void meshComputeFaceAreas_boundaryCells_kernel
+void meshComputeFaceAreasBoundary_kernel
 (
     const int            beginFace,
     const int            endFace,
@@ -152,7 +152,7 @@ void meshComputeFaceAreas_boundaryCells_kernel
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
-void cudaKernels::meshComputeDistances_internalCells
+void cudaKernels::meshComputeDistancesInternal
 (
     const int            nInternalFaces,
     const int    * const owners,
@@ -165,7 +165,7 @@ void cudaKernels::meshComputeDistances_internalCells
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    meshComputeDistances_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    meshComputeDistancesInternal_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owners,
@@ -180,7 +180,7 @@ void cudaKernels::meshComputeDistances_internalCells
     return;
 }
 
-void cudaKernels::meshComputeDistances_boundaryCells
+void cudaKernels::meshComputeDistancesBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -191,7 +191,7 @@ void cudaKernels::meshComputeDistances_boundaryCells
 )
 {
     int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    meshComputeDistances_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    meshComputeDistancesBoundary_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,
@@ -204,7 +204,7 @@ void cudaKernels::meshComputeDistances_boundaryCells
     return;
 }
 
-void cudaKernels::meshComputeFaceAreas_internalCells
+void cudaKernels::meshComputeFaceAreasInternal
 (
     const int            nInternalFaces,
     const double * const Sf,
@@ -212,7 +212,7 @@ void cudaKernels::meshComputeFaceAreas_internalCells
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    meshComputeFaceAreas_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    meshComputeFaceAreasInternal_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         Sf,
@@ -222,7 +222,7 @@ void cudaKernels::meshComputeFaceAreas_internalCells
     return;
 }
 
-void cudaKernels::meshComputeFaceAreas_boundaryCells
+void cudaKernels::meshComputeFaceAreasBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -231,7 +231,7 @@ void cudaKernels::meshComputeFaceAreas_boundaryCells
 )
 {
     int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    meshComputeFaceAreas_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    meshComputeFaceAreasBoundary_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,

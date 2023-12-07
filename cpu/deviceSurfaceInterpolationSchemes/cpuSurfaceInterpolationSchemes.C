@@ -38,7 +38,7 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template <int nComps>
-void cpuKernels::interpolateVolumeToSurface_internalCells
+void cpuKernels::interpolateVolumeToSurfaceInternal
 (
     const int            nComp,
     const int            nInternalFaces,
@@ -76,7 +76,7 @@ void cpuKernels::interpolateVolumeToSurface_internalCells
 }
 
 template <int nComps>
-void cpuKernels::interpolateVolumeToSurface_boundaryCells
+void cpuKernels::interpolateVolumeToSurfaceBoundary
 (
     const int            nComp,
     const int            beginFace,
@@ -103,7 +103,7 @@ void cpuKernels::interpolateVolumeToSurface_boundaryCells
     return;
 }
 
-void cpuKernels::computeWeights_internalCells
+void cpuKernels::computeWeightsInternal
 (
     const int            nInternalFaces,
     const int    * const owner,
@@ -141,7 +141,7 @@ void cpuKernels::computeWeights_internalCells
     return;
 };
 
-void cpuKernels::computeDeltaCoeffs_internalCells
+void cpuKernels::computeDeltaCoeffsInternal
 (
     const int            nInternalFaces,
     const double * const ccDists,
@@ -156,7 +156,7 @@ void cpuKernels::computeDeltaCoeffs_internalCells
     return;
 }
 
-void cpuKernels::computeDeltaCoeffs_boundaryCells
+void cpuKernels::computeDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -173,7 +173,7 @@ void cpuKernels::computeDeltaCoeffs_boundaryCells
     return;
 }
 
-void cpuKernels::computeNonOrthoDeltaCoeffs_internalCells
+void cpuKernels::computeNonOrthoDeltaCoeffsInternal
 (
     const int            nInternalFaces,
     const int *          owners,
@@ -210,7 +210,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffs_internalCells
     return;
 }
 
-void cpuKernels::computeNonOrthoDeltaCoeffs_boundaryCells
+void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -251,7 +251,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffs_boundaryCells
 // ************************************************************************* //
 // explicit instantation
 
-template void cpuKernels::interpolateVolumeToSurface_internalCells<1>
+template void cpuKernels::interpolateVolumeToSurfaceInternal<1>
 (
     const int            nComp,
     const int            nInternalFaces,
@@ -262,7 +262,7 @@ template void cpuKernels::interpolateVolumeToSurface_internalCells<1>
           double * const faceValuesTarget
 );
 
-template void cpuKernels::interpolateVolumeToSurface_internalCells<3>
+template void cpuKernels::interpolateVolumeToSurfaceInternal<3>
 (
     const int            nComp,
     const int            nInternalFaces,
@@ -273,7 +273,7 @@ template void cpuKernels::interpolateVolumeToSurface_internalCells<3>
           double * const faceValuesTarget
 );
 
-template void cpuKernels::interpolateVolumeToSurface_boundaryCells<1>
+template void cpuKernels::interpolateVolumeToSurfaceBoundary<1>
 (
     const int            nComp,
     const int            beginFace,
@@ -283,7 +283,7 @@ template void cpuKernels::interpolateVolumeToSurface_boundaryCells<1>
           double * const faceValuesTarget
 );
 
-template void cpuKernels::interpolateVolumeToSurface_boundaryCells<3>
+template void cpuKernels::interpolateVolumeToSurfaceBoundary<3>
 (
     const int            nComp,
     const int            beginFace,

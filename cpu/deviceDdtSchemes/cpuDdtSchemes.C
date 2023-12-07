@@ -32,7 +32,7 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * //
 
 template<int nComps>
-void cpuKernels::fvmDdt_internalCells
+void cpuKernels::fvmDdtInternal
 (
     const int            nCells,
     const double         rDeltaT,
@@ -54,7 +54,7 @@ void cpuKernels::fvmDdt_internalCells
     return;
 }
 
-template void cpuKernels::fvmDdt_internalCells<1>
+template void cpuKernels::fvmDdtInternal<1>
 (
     const int            nCells,
     const double         rDeltaT,
@@ -64,7 +64,7 @@ template void cpuKernels::fvmDdt_internalCells<1>
           double *       source
 );
 
-template void cpuKernels::fvmDdt_internalCells<3>
+template void cpuKernels::fvmDdtInternal<3>
 (
     const int            nCells,
     const double         rDeltaT,

@@ -37,7 +37,7 @@ License
 
 template <int nComps>
 __global__
-void fvmDdt_internalCells_kernel
+void fvmDdtInternal_kernel
 (
     const int            nCells,
     const double         rDeltaT,
@@ -64,7 +64,7 @@ void fvmDdt_internalCells_kernel
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 template <int nComps>
-void cudaKernels::fvmDdt_internalCells
+void cudaKernels::fvmDdtInternal
 (
     const int            nCells,
     const double         rDeltaT,
@@ -75,7 +75,7 @@ void cudaKernels::fvmDdt_internalCells
 )
 {
     int numBlocks       = nCells / NUM_THREADS_PER_BLOCK + 1;
-    fvmDdt_internalCells_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    fvmDdtInternal_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
         rDeltaT,
@@ -91,7 +91,7 @@ void cudaKernels::fvmDdt_internalCells
 // ************************************************************************* //
 // Explicit instantation
 
-template void cudaKernels::fvmDdt_internalCells<1>
+template void cudaKernels::fvmDdtInternal<1>
 (
     const int            nCells,
     const double         rDeltaT,
@@ -101,7 +101,7 @@ template void cudaKernels::fvmDdt_internalCells<1>
           double *       source
 );
 
-template void cudaKernels::fvmDdt_internalCells<3>
+template void cudaKernels::fvmDdtInternal<3>
 (
     const int            nCells,
     const double         rDeltaT,
@@ -111,7 +111,7 @@ template void cudaKernels::fvmDdt_internalCells<3>
           double *       source
 );
 
-template __global__ void fvmDdt_internalCells_kernel<1>
+template __global__ void fvmDdtInternal_kernel<1>
 (
     const int            nCells,
     const double         rDeltaT,
@@ -122,7 +122,7 @@ template __global__ void fvmDdt_internalCells_kernel<1>
 
 );
 
-template __global__ void fvmDdt_internalCells_kernel<3>
+template __global__ void fvmDdtInternal_kernel<3>
 (
     const int            nCells,
     const double         rDeltaT,

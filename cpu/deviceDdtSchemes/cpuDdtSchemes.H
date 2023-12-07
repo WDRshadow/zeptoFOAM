@@ -34,7 +34,7 @@ namespace cpuKernels
 {
 
 template<int nComps>
-void fvmDdt_internalCells
+void fvmDdtInternal
 (
     const int            nCells,
     const double         rDeltaT,

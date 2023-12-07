@@ -33,7 +33,7 @@ License
 namespace cpuKernels
 {
 
-void fvmLaplacianUncorrected_internalCells
+void fvmLaplacianUncorrectedInternal
 (
     const int            nInternalFaces,
     const int *    const owners,
@@ -47,7 +47,7 @@ void fvmLaplacianUncorrected_internalCells
 );
 
 template <int nComps>
-void fvmLaplacianUncorrected_boundaryCells
+void fvmLaplacianUncorrectedBoundary
 (
     const int            beginFace,
     const int            endFace,

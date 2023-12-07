@@ -79,7 +79,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
-    kernels::fvmLaplacianUncorrected_internalCells
+    kernels::fvmLaplacianUncorrectedInternal
     (
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
@@ -98,7 +98,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
 	// template only on Type, missing GType
-        kernels::fvmLaplacianUncorrected_boundaryCells<nComps>
+        kernels::fvmLaplacianUncorrectedBoundary<nComps>
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),

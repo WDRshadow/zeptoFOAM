@@ -31,7 +31,7 @@ License
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * //
 
-void cpuKernels::fvmLaplacianUncorrected_internalCells
+void cpuKernels::fvmLaplacianUncorrectedInternal
 (
     const int            nInternalFaces,
     const int *    const owners,
@@ -66,7 +66,7 @@ void cpuKernels::fvmLaplacianUncorrected_internalCells
 }
 
 template <int nComps>
-void cpuKernels::fvmLaplacianUncorrected_boundaryCells
+void cpuKernels::fvmLaplacianUncorrectedBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -108,7 +108,7 @@ void cpuKernels::fvmLaplacianUncorrected_boundaryCells
 // Explicit instantation
 
 // scalar
-template void cpuKernels::fvmLaplacianUncorrected_boundaryCells<1>
+template void cpuKernels::fvmLaplacianUncorrectedBoundary<1>
 (
     const int            beginFace,
     const int            endFace,
@@ -124,7 +124,7 @@ template void cpuKernels::fvmLaplacianUncorrected_boundaryCells<1>
 );
 
 // vector
-template void cpuKernels::fvmLaplacianUncorrected_boundaryCells<3>
+template void cpuKernels::fvmLaplacianUncorrectedBoundary<3>
 (
     const int            beginFace,
     const int            endFace,

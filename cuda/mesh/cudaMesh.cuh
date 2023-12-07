@@ -38,7 +38,7 @@ License
 namespace cudaKernels
 {
 
-void meshComputeDistances_internalCells
+void meshComputeDistancesInternal
 (
     const int            nInternalFaces,
     const int    * const owners,
@@ -50,7 +50,7 @@ void meshComputeDistances_internalCells
           double * const neighFaceDist
 );
 
-void meshComputeDistances_boundaryCells
+void meshComputeDistancesBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -60,14 +60,14 @@ void meshComputeDistances_boundaryCells
           double * const ownerFaceDist
 );
 
-void meshComputeFaceAreas_internalCells
+void meshComputeFaceAreasInternal
 (
     const int            nInternalFaces,
     const double * const Sf,
           double * const magSf
 );
 
-void meshComputeFaceAreas_boundaryCells
+void meshComputeFaceAreasBoundary
 (
     const int            beginFace,
     const int            endFace,
