@@ -93,28 +93,13 @@ public:
     //- Component type
     typedef typename pTraits<Type>::cmptType cmptType;
 
-    //- Declare type of subField
-    // typedef SubField<Type> subField;
-
-
     // Static Member Functions
-
-        //- Return nullObject reference Field
-        // inline static const Field<Type>& null();
-
 
     // Constructors
 
         //- Default construct
         //  For temporary fields that are initialised after construction
         inline constexpr cudaField() noexcept;
-
-        //- Construct given size
-        //  For temporary fields that are initialised after construction
-        // inline explicit Field(const label len);
-
-        //- Construct given size and initial value
-        // inline Field(const label len, const Type& val);
 
         //- Construct given size and initial values of zero
         inline cudaField(const label size, const Foam::zero);
@@ -125,77 +110,11 @@ public:
         //- Construct given size and initial values from array
         inline cudaField(const label size, Type* srcData = nullptr);
 
-        //- Construct with length=1, copying the value as the only content
-        // inline Field(const Foam::one, const Type& val);
-
-        //- Construct with length=1, moving the value as the only content
-        // inline Field(const Foam::one, Type&& val);
-
-        //- Construct with length=1, initializing content to zero
-        // inline Field(const Foam::one, const Foam::zero);
-
         //- Copy construct
         inline cudaField(const cudaField<Type>& fld);
 
         //- Copy construct, reuse
         inline cudaField(cudaField<Type>& fld, bool reuse);
-
-        //- Copy construct from UList\<Type\>
-        // inline explicit Field(const UList<Type>& list);
-
-        //- Copy construct from IndirectList
-        // template<class Addr>
-        // inline explicit Field(const IndirectListBase<Type, Addr>& list);
-
-        //- Move construct from Field
-        // inline Field(Field<Type>&& fld);
-
-        //- Move construct from List
-        // inline Field(List<Type>&& list);
-
-        //- Move construct from DynamicList
-        // template<int SizeMin>
-        // inline Field(DynamicList<Type, SizeMin>&& list);
-
-        //- Copy construct or re-use as specified.
-        // inline Field(Field<Type>& fld, bool reuse);
-
-        //- Copy or move construct from tmp
-        // inline Field(const tmp<Field<Type>>& tfld);
-
-        //- Construct from Istream
-        // inline Field(Istream& is);
-
-        //- Construct from a dictionary (primitive) entry
-        // Field(const entry& e, const label len);
-
-        //- Construct from lookup of a dictionary (primitive) entry.
-        //  Uses REGEX lookup for legacy compatibility.
-        /* Field
-        (
-           const word& keyword,
-           const dictionary& dict,
-           const label len,
-           enum keyType::option matchOpt = keyType::REGEX
-        ); */
-
-        //- Clone
-        // inline tmp<Field<Type>> clone() const;
-
-        //- Return a pointer to a new Field created on freestore
-        /* static autoPtr<Field<Type>> New(Istream& is)
-        {
-           return autoPtr<Field<Type>>(new Field<Type>(is));
-        } */
-
-        //- Return a pointer to a new calculatedFvPatchFieldField created on
-        //- freestore without setting patchField values
-        /* template<class Type2>
-        static tmp<Field<Type>> NewCalculatedType(const Field<Type2>& f)
-        {
-           return tmp<Field<Type>>::New(f.size());
-        } */
-
 
     // Member Functions
 
@@ -204,127 +123,17 @@ public:
         //- Perform dot product between two fields
         double dot(const cudaField<Type>& fld) const;
 
-#endif
-
-        //- Assign from a dictionary (primitive) entry
-        // void assign(const entry& e, const label size);
-
-        //- Assign from lookup of a dictionary (primitive) entry
-        //  Uses REGEX lookup for legacy compatibility.
-        /* void assign
-        (
-           const word& keyword,
-           const dictionary& dict,
-           const label size,
-           enum keyType::option matchOpt = keyType::REGEX
-        ); */
-
-        //- Inplace negate this field (negative).
-        //  Inverts the state for a bool field.
-        // void negate();
-
-        //- Inplace normalise this field.
-        //- Generally a no-op except for vector fields.
-        //  Vector fields are normalised by their magnitude.
-        //  Small vectors (mag less than ROOTVSMALL) are set to zero.
-        // void normalise();
-
-#ifdef have_cuda
-
         //- Return a component field of the field
         tmp<cudaField<cmptType>> component(const label direction) const;
 
 #endif
 
-        //- Replace a component field of the field
-        // void replace(const direction, const UList<cmptType>&);
-
-        //- Replace a component field of the field
-        // void replace(const direction, const tmp<Field<cmptType>>&);
-
-        //- Replace a component field of the field
-        // void replace(const direction, const cmptType&);
-
-        // template<class VSForm>
-        // VSForm block(const label start) const;
-
-        //- Return the field transpose (only defined for second rank tensors)
-        // tmp<Field<Type>> T() const;
-
-        //- Write the field as a dictionary entry
-        // void writeEntry(const word& keyword, Ostream& os) const;
-
-
-    // Other Access
-
-        //- Return SubField slice (non-const access) - no range checking
-        // SubField<Type> slice(const label pos, label len = -1);
-
-        //- Return SubField slice (const access) - no range checking
-        // const SubField<Type> slice(const label pos, label len = -1) const;
-
-        //- Return SubField slice (non-const access) - with range checking
-        // SubField<Type> slice(const labelRange& range);
-
-        //- Return SubField slice (const access) - with range checking
-        // const SubField<Type> slice(const labelRange& range) const;
-
-
     // Member Operators
-
-        //- Copy assignment
-        // void operator=(const Field<Type>&);
-        // void operator=(const tmp<Field<Type>>&);
-
-        // inline void operator=(const UList<Type>& rhs);
-        // inline void operator=(const SubField<Type>& rhs);
-
-        //- Copy assign from IndirectList
-        // template<class Addr>
-        // inline void operator=(const IndirectListBase<Type, Addr>& rhs);
-
-        //- Move assignment
-        // inline void operator=(Field<Type>&& rhs);
-        // inline void operator=(List<Type>&& rhs);
-
-        // template<int SizeMin>
-        // inline void operator=(DynamicList<Type, SizeMin>&& rhs);
-
-
-        //- Value assignment
-        // inline void operator=(const Type& val);
-        // inline void operator=(const Foam::zero);
-
-        // template<class Form, class Cmpt, direction nCmpt>
-        // void operator=(const VectorSpace<Form,Cmpt,nCmpt>&);
-
-        // void operator+=(const UList<Type>&);
-        // void operator+=(const tmp<Field<Type>>&);
-
-        // void operator-=(const UList<Type>&);
-        // void operator-=(const tmp<Field<Type>>&);
-
-        // void operator*=(const UList<scalar>&);
-        // void operator*=(const tmp<Field<scalar>>&);
-
-        // void operator/=(const UList<scalar>&);
-        // void operator/=(const tmp<Field<scalar>>&);
-
-        // void operator+=(const Type&);
-        // void operator-=(const Type&);
-
-        // void operator*=(const scalar&);
-        // void operator/=(const scalar&);
 
         void operator=(Type& value);
 
     // IOstream operators
 
-        // friend Ostream& operator<< <Type>
-        // (Ostream&, const Field<Type>&);
-
-        // friend Ostream& operator<< <Type>
-        // (Ostream&, const tmp<Field<Type>>&);
 };
 
 
