@@ -41,8 +41,8 @@ void meshComputeDistances_internalCells_kernel
     const int            nInternalFaces,
     const int    * const owners,
     const int    * const neighs,
-    const double * const faceCentres,
-    const double * const cellCentres,
+    const double * const Cf,
+    const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
           double * const neighFaceDist,
@@ -58,19 +58,19 @@ void meshComputeDistances_internalCells_kernel
         int iNeigh = neighs[iFace];
 
         // Compute distance along x direction
-        double xofDist = faceCentres[3*iFace  + 0] - cellCentres[3*iOwner + 0];
-        double xnfDist = faceCentres[3*iFace  + 0] - cellCentres[3*iNeigh + 0];
-        double xccDist = cellCentres[3*iOwner + 0] - cellCentres[3*iNeigh + 0];
+        double xofDist = Cf[3*iFace  + 0] - C[3*iOwner + 0];
+        double xnfDist = Cf[3*iFace  + 0] - C[3*iNeigh + 0];
+        double xccDist = C[3*iOwner + 0] - C[3*iNeigh + 0];
 
         // Compute distance along y direction
-        double yofDist = faceCentres[3*iFace  + 1] - cellCentres[3*iOwner + 1];
-        double ynfDist = faceCentres[3*iFace  + 1] - cellCentres[3*iNeigh + 1];
-        double yccDist = cellCentres[3*iOwner + 1] - cellCentres[3*iNeigh + 1];
+        double yofDist = Cf[3*iFace  + 1] - C[3*iOwner + 1];
+        double ynfDist = Cf[3*iFace  + 1] - C[3*iNeigh + 1];
+        double yccDist = C[3*iOwner + 1] - C[3*iNeigh + 1];
 
         // Compute distance along z direction
-        double zofDist = faceCentres[3*iFace  + 2] - cellCentres[3*iOwner + 2];
-        double znfDist = faceCentres[3*iFace  + 2] - cellCentres[3*iNeigh + 2];
-        double zccDist = cellCentres[3*iOwner + 2] - cellCentres[3*iNeigh + 2];
+        double zofDist = Cf[3*iFace  + 2] - C[3*iOwner + 2];
+        double znfDist = Cf[3*iFace  + 2] - C[3*iNeigh + 2];
+        double zccDist = C[3*iOwner + 2] - C[3*iNeigh + 2];
 
         // Store the distance
         ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
@@ -88,8 +88,8 @@ void meshComputeDistances_boundaryCells_kernel
     const int            beginFace,
     const int            endFace,
     const int    * const owners,
-    const double * const faceCentres,
-    const double * const cellCentres,
+    const double * const Cf,
+    const double * const C,
           double * const ownerFaceDist
 )
 {
@@ -101,9 +101,9 @@ void meshComputeDistances_boundaryCells_kernel
         int iOwner = owners[iFace];
 
         // Compute distance component by component
-        double xofDist = faceCentres[3*iFace  + 0] - cellCentres[3*iOwner + 0];
-        double yofDist = faceCentres[3*iFace  + 1] - cellCentres[3*iOwner + 1];
-        double zofDist = faceCentres[3*iFace  + 2] - cellCentres[3*iOwner + 2];
+        double xofDist = Cf[3*iFace  + 0] - C[3*iOwner + 0];
+        double yofDist = Cf[3*iFace  + 1] - C[3*iOwner + 1];
+        double zofDist = Cf[3*iFace  + 2] - C[3*iOwner + 2];
 
         // Store the distances
         ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
@@ -116,17 +116,17 @@ __global__
 void meshComputeFaceAreas_internalCells_kernel
 (
     const int            nInternalFaces,
-    const double * const faceAreaVectors,
-          double * const faceSurfArea
+    const double * const Sf,
+          double * const magSf
 )
 {
     // Computation
     int iFace = blockIdx.x * blockDim.x + threadIdx.x;
     if (iFace < nInternalFaces)
     {
-        faceSurfArea[iFace] = sqrt(faceAreaVectors[3 * iFace]     * faceAreaVectors[3 * iFace]     +
-                                   faceAreaVectors[3 * iFace + 1] * faceAreaVectors[3 * iFace + 1] +
-                                   faceAreaVectors[3 * iFace + 2] * faceAreaVectors[3 * iFace + 2]);
+        magSf[iFace] = sqrt(Sf[3 * iFace]     * Sf[3 * iFace]     +
+                                   Sf[3 * iFace + 1] * Sf[3 * iFace + 1] +
+                                   Sf[3 * iFace + 2] * Sf[3 * iFace + 2]);
     }
 
     return;
@@ -137,16 +137,16 @@ void meshComputeFaceAreas_boundaryCells_kernel
 (
     const int            beginFace,
     const int            endFace,
-    const double * const faceAreaVectors,
-          double * const faceSurfArea
+    const double * const Sf,
+          double * const magSf
 )
 {
     int iFace = beginFace + blockIdx.x * blockDim.x + threadIdx.x;
     if (iFace <= endFace)
     {
-        faceSurfArea[iFace] = sqrt(faceAreaVectors[3 * iFace]     * faceAreaVectors[3 * iFace]     +
-                                   faceAreaVectors[3 * iFace + 1] * faceAreaVectors[3 * iFace + 1] +
-                                   faceAreaVectors[3 * iFace + 2] * faceAreaVectors[3 * iFace + 2]);;
+        magSf[iFace] = sqrt(Sf[3 * iFace]     * Sf[3 * iFace]     +
+                                   Sf[3 * iFace + 1] * Sf[3 * iFace + 1] +
+                                   Sf[3 * iFace + 2] * Sf[3 * iFace + 2]);;
     }
 
     return;
@@ -159,8 +159,8 @@ void cudaKernels::meshComputeDistances_internalCells
     const int            nInternalFaces,
     const int    * const owners,
     const int    * const neighs,
-    const double * const faceCentres,
-    const double * const cellCentres,
+    const double * const Cf,
+    const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
           double * const neighFaceDist,
@@ -173,8 +173,8 @@ void cudaKernels::meshComputeDistances_internalCells
         nInternalFaces,
         owners,
         neighs,
-        faceCentres,
-        cellCentres,
+        Cf,
+        C,
         cellCentreDist,
         ownerFaceDist,
         neighFaceDist,
@@ -189,8 +189,8 @@ void cudaKernels::meshComputeDistances_boundaryCells
     const int            beginFace,
     const int            endFace,
     const int    * const owners,
-    const double * const faceCentres,
-    const double * const cellCentres,
+    const double * const Cf,
+    const double * const C,
           double * const ownerFaceDist
 )
 {
@@ -200,8 +200,8 @@ void cudaKernels::meshComputeDistances_boundaryCells
         beginFace,
         endFace,
         owners,
-        faceCentres,
-        cellCentres,
+        Cf,
+        C,
         ownerFaceDist
     );
     CHECK_LAST_CUDA_ERROR();
@@ -211,16 +211,16 @@ void cudaKernels::meshComputeDistances_boundaryCells
 void cudaKernels::meshComputeFaceAreas_internalCells
 (
     const int            nInternalFaces,
-    const double * const faceAreaVectors,
-          double * const faceSurfArea
+    const double * const Sf,
+          double * const magSf
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
     meshComputeFaceAreas_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
-        faceAreaVectors,
-        faceSurfArea
+        Sf,
+        magSf
     );
     CHECK_LAST_CUDA_ERROR();
     return;
@@ -230,8 +230,8 @@ void cudaKernels::meshComputeFaceAreas_boundaryCells
 (
     const int            beginFace,
     const int            endFace,
-    const double * const faceAreaVectors,
-          double * const faceSurfArea
+    const double * const Sf,
+          double * const magSf
 )
 {
     int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
@@ -239,8 +239,8 @@ void cudaKernels::meshComputeFaceAreas_boundaryCells
     (
         beginFace,
         endFace,
-        faceAreaVectors,
-        faceSurfArea
+        Sf,
+        magSf
     );
     CHECK_LAST_CUDA_ERROR();
     return;

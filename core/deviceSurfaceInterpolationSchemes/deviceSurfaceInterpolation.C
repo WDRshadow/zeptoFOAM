@@ -107,6 +107,51 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
     return deltaCoeffs_();
 }
 
+template <template<class> class deviceField>
+const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::nonOrthoDeltaCoeffs() const
+{
+    if (!nonOrthoDeltaCoeffs_)
+    {
+        this->nonOrthoDeltaCoeffs_.reset
+        (
+            new deviceSurfaceField<deviceField, Foam::scalar>
+            (
+                "nonOrthoDeltaCoeffs",
+                this->mesh_
+            )
+        );
+
+        kernels::computeNonOrthoDeltaCoeffs_internalCells
+        (
+            this->mesh_.nInternalFaces(),
+            this->mesh_.ownersId().cdata(),
+            this->mesh_.neighsId().cdata(),
+            (const double *) this->mesh_.C().cdata(),
+            (const double *) this->mesh_.Sf().cdata(),
+            this->mesh_.magSf().cdata(),
+            this->nonOrthoDeltaCoeffs_.ref().internalField().data()
+        );
+
+        label numPatches = this->mesh_.boundaryMesh().size();
+        for (label patchi = 0; patchi < numPatches; ++patchi)
+        {
+        kernels::computeNonOrthoDeltaCoeffs_boundaryCells
+            (
+                this->mesh_.boundaryMesh()[patchi].begin(),
+                this->mesh_.boundaryMesh()[patchi].end(),
+                this->mesh_.ownersId().cdata(),
+                (const double *) this->mesh_.C().cdata(),
+                (const double *) this->mesh_.Cf().cdata(),
+                (const double *) this->mesh_.Sf().cdata(),
+                this->mesh_.magSf().cdata(),
+                this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
+            );
+        }
+
+    }
+    return nonOrthoDeltaCoeffs_();
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #ifdef have_cuda

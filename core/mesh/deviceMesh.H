@@ -95,19 +95,19 @@ class deviceMesh:
 
     // Cells volumes, it is an array that contains the volume of each cell,
     // and its (nominal) dimension is equal to the number of cells in  the grid.
-    deviceField<scalar>  cellVolumes_;
+    deviceField<scalar>  V_;
 
     // Cells centres, it is an array that contains the coordinates of the
     // centre of each cell.
     // Its (nominal) dimension is equal to the number of cells in  the grid
     // multiplied by the number of spatial dimensions, which is assumed to be
     // always 3.
-    deviceField<vector>  cellCentres_;
+    deviceField<vector>  C_;
 
     // Face surface area, it is an array that contains the area of the surface
     // of each face (internal and boundary) in the grid.
     // Its (nominal) dimension is equal to the number of faces in  the grid.
-    deviceField<scalar>  faceSurfArea_;
+    deviceField<scalar>  magSf_;
 
     // Temporary buffer for fluxes and reconstructed values at cell faces
 #ifdef __TEMPFLUXARRAY__
@@ -119,14 +119,14 @@ class deviceMesh:
     // Its (nominal) dimension is equal to the number of faces in the grid
     // multiplied by the number of spatial dimensions, which is assumed to be
     // always 3.
-    deviceField<vector>  faceCentres_;
+    deviceField<vector>  Cf_;
 
     // Face area vectors, it is an array that contains the normal vectors,
     // scaled by the area, each face (internal and boundary) in the grid.
     // Its (nominal) dimension is equal to the number of faces in the grid
     // multiplied by the number of spatial dimensions, which is assumed to be
     // always 3.
-    deviceField<vector>  faceAreaVectors_;
+    deviceField<vector>  Sf_;
 
     // This array contains the distance between the cells centres of the owner
     // and the cell centre of the neighbour given a face.
@@ -193,33 +193,33 @@ public:
     };
 
     // This function returns a pointer to the array of the cell volumes
-    const deviceField<scalar>& cellVolumes() const
+    const deviceField<scalar>& V() const
     {
-	return cellVolumes_;
+	return V_;
     };
 
     // This function returns a pointer to the array of the cell centres
-    const deviceField<vector>& cellCentres() const
+    const deviceField<vector>& C() const
     {
-	return cellCentres_;
+	return C_;
     };
 
     // This function returns a pointer to the array of the cell centres
-    const deviceField<vector>& faceCentres() const
+    const deviceField<vector>& Cf() const
     {
-	return faceCentres_;
+	return Cf_;
     };
 
     // This function returns a pointer to the array of the face areas
-    const deviceField<scalar>& faceSurfArea() const
+    const deviceField<scalar>& magSf() const
     {
-	return faceSurfArea_;
+	return magSf_;
     };
 
     // This function returns a pointer to the array of the face area vectors
-    const deviceField<vector>& faceAreaVectors() const
+    const deviceField<vector>& Sf() const
     {
-	return faceAreaVectors_;
+	return Sf_;
     };
 
     // This function returns a pointer to the array of the temporary face flux buffer

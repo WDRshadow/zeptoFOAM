@@ -33,6 +33,7 @@ License
 
 #include "cpuSurfaceInterpolationSchemes.H"
 #include <cstdio>
+#include <cmath>
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
@@ -130,6 +131,81 @@ void cpuKernels::computeDeltaCoeffs_boundaryCells
     {
         int iLocFace = iFace - beginFace;
         deltaCoeffs[iLocFace] = 1.0 / cfDists[iFace];
+    }
+    return;
+}
+
+void cpuKernels::computeNonOrthoDeltaCoeffs_internalCells
+(
+    const int            nInternalFaces,
+    const int *          owners,
+    const int *          neighs,
+    const double * const C,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+)
+{
+    // Computation
+    for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+        int iNeighs = neighs[iFace];
+
+        double delta;
+        double magDelta = 0;
+        double unitSf;
+        double unitSfDelta = 0;
+        
+        for(int i=0; i<3; ++i)
+        {
+            delta = C[iNeighs*3+i] - C[iOwner*3+i];
+            magDelta += delta * delta;
+            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSfDelta += delta * unitSf;
+        }
+        
+        magDelta = sqrt(magDelta);
+        nonOrthoDeltaCoeffs[iFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+    }
+    return;
+}
+
+void cpuKernels::computeNonOrthoDeltaCoeffs_boundaryCells
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *          owners,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+)
+{
+    // Computation
+    for (int iFace = beginFace; iFace < endFace; ++iFace)
+    {
+        int iLocFace = iFace - beginFace;
+        // Extract indices
+        int iOwner = owners[iFace];
+
+        double delta;
+        double magDelta = 0;
+        double unitSf;
+        double unitSfDelta = 0;
+        
+        for(int i=0; i<3; ++i)
+        {
+            delta = Cf[iFace*3+i] - C[iOwner*3+i];
+            magDelta += delta * delta;
+            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSfDelta += delta * unitSf;
+        }
+        
+        magDelta = sqrt(magDelta);
+        nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
     }
     return;
 }

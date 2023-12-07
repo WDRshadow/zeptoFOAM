@@ -75,6 +75,9 @@ class deviceSurfaceInterpolation
             //- Cell-centre difference coefficients
             mutable autoPtr<deviceSurfaceField<deviceField, scalar>> deltaCoeffs_;
 
+            //- Cell-centre non-orthogonal difference coefficients
+            mutable autoPtr<deviceSurfaceField<deviceField, scalar>> nonOrthoDeltaCoeffs_;
+
 protected:
 
     // Protected Member Functions
@@ -104,6 +107,9 @@ public:
 
         //- Return reference to cell-centre difference coefficients
         virtual const deviceSurfaceField<deviceField, scalar>& deltaCoeffs() const;
+
+        //- Return reference to cell-centre non-orthogonal difference coefficients
+        virtual const deviceSurfaceField<deviceField, scalar>& nonOrthoDeltaCoeffs() const;
 
     // Storage Management
 

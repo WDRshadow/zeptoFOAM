@@ -43,8 +43,8 @@ void meshComputeDistances_internalCells
     const int            nInternalFaces,
     const int    * const owners,
     const int    * const neighs,
-    const double * const faceCentres,
-    const double * const cellCentres,
+    const double * const Cf,
+    const double * const C,
           double * const cellCentreDist,
           double * const ownerFaceDist,
           double * const neighFaceDist,
@@ -56,24 +56,24 @@ void meshComputeDistances_boundaryCells
     const int            beginFace,
     const int            endFace,
     const int    * const owners,
-    const double * const faceCentres,
-    const double * const cellCentres,
+    const double * const Cf,
+    const double * const C,
           double * const ownerFaceDist
 );
 
 void meshComputeFaceAreas_internalCells
 (
     const int            nInternalFaces,
-    const double * const faceAreaVectors,
-          double * const faceSurfArea
+    const double * const Sf,
+          double * const magSf
 );
 
 void meshComputeFaceAreas_boundaryCells
 (
     const int            beginFace,
     const int            endFace,
-    const double * const faceAreaVectors,
-          double * const faceSurfArea
+    const double * const Sf,
+          double * const magSf
 );
 
 }

@@ -50,14 +50,14 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     nFaces_(mesh.nFaces()),
     nInternalFaces_(mesh.nInternalFaces()),
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
-    cellVolumes_(mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
-    cellCentres_(mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
-    faceSurfArea_(mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
+    V_(mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
+    C_(mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
+    magSf_(mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
 #ifdef __TEMPFLUXARRAY__
     tempFluxes_(mesh.nFaces(), nullptr),
 #endif
-    faceCentres_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
-    faceAreaVectors_(mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
+    Cf_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
+    Sf_(mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
     owners_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
     neighs_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
@@ -111,8 +111,8 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         nInternalFaces_,
         owners_.cdata(),
         neighs_.cdata(),
-        (const double*) faceCentres_.cdata(),
-        (const double*) cellCentres_.cdata(),
+        (const double*) Cf_.cdata(),
+        (const double*) C_.cdata(),
         cellCentreDist_.data(),
         ownerFaceDist_.data(),
         neighFaceDist_.data(),
@@ -121,8 +121,8 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
     kernels::meshComputeFaceAreas_internalCells
     (
         nInternalFaces_,
-        (const double*) faceAreaVectors_.cdata(),
-        faceSurfArea_.data()
+        (const double*) Sf_.cdata(),
+        magSf_.data()
     );
     for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
     {
@@ -131,16 +131,16 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),
             owners_.cdata(),
-            (const double*) faceCentres_.cdata(),
-            (const double*) cellCentres_.cdata(),
+            (const double*) Cf_.cdata(),
+            (const double*) C_.cdata(),
             ownerFaceDist_.data()
         );
         kernels::meshComputeFaceAreas_boundaryCells
         (
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),
-            (const double*) faceAreaVectors_.cdata(),
-            faceSurfArea_.data()
+            (const double*) Sf_.cdata(),
+            magSf_.data()
         );
     }
     return;
@@ -194,19 +194,19 @@ uint64 Foam::deviceMeshSize( fvMesh& mesh )
 {
     uint64 bytesOccupancy = 0;
 
-    // cellCentres_ memory occupancy
+    // C_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(vector);
 
-    // cellVolumes_ memory occupancy
+    // V_ memory occupancy
     bytesOccupancy += mesh.nCells()*sizeof(scalar);
 
-    // faceCentres_ memory occupancy
+    // Cf_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(vector);
 
-    // faceAreaVectors_ memory occupancy
+    // Sf_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(vector);
 
-    // faceSurfArea_ memory occupancy
+    // magSf_ memory occupancy
     bytesOccupancy += mesh.nFaces()*sizeof(scalar);
 
     // tempFluxes_ memory occupancy
