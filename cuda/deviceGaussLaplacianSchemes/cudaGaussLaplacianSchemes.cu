@@ -65,8 +65,6 @@ void fvmLaplacianUncorrected_internalCells_kernel
         atomicAdd(&diag[iOwn], -gammaMagSfDeltaCoeffs);
         atomicAdd(&diag[iNgh], -gammaMagSfDeltaCoeffs);
 
-    // printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n",
-    //    iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
     }
     return;
 }
@@ -104,8 +102,6 @@ void fvmLaplacianUncorrected_boundaryCells_kernel
             source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
         }
 
-    // printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace],
-    //    cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
     }
 
     return;

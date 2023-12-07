@@ -109,7 +109,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             (const double*) vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
             fvm.diag().data(),
             (double*) fvm.source().data()
-	);
+	    );
     }
 
     if (this->tsnGradScheme_().corrected())
