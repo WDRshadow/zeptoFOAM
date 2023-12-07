@@ -242,6 +242,160 @@ void cudaComputeDeltaCoeffsBoundary
     return;
 }
 
+__global__
+void computeNonOrthoDeltaCoeffs_internalCells_kernel
+(
+    const int            nInternalFaces,
+    const int *          owners,
+    const int *          neighs,
+    const double * const C,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+)
+{
+    // Computation
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+        int iNeighs = neighs[iFace];
+
+        double delta;
+        double magDelta = 0;
+        double unitSf;
+        double unitSfDelta = 0;
+        
+        for(int i=0; i<3; ++i)
+        {
+            delta = C[iNeighs*3+i] - C[iOwner*3+i];
+            magDelta += delta * delta;
+            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSfDelta += delta * unitSf;
+        }
+        
+        magDelta = sqrt(magDelta);
+        nonOrthoDeltaCoeffs[iFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+    }
+    return;
+}
+
+__global__
+void computeDeltaCoeffs_boundaryCells_kernel
+(
+    const int            beginFace,
+    const int *          owners,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+)
+{
+    // Computation
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int iFace = beginFace + iLocFace;
+    if (iFace < endFace)
+    {
+        int iOwner = owners[iFace];
+
+        double delta;
+        double magDelta = 0;
+        double unitSf;
+        double unitSfDelta = 0;
+        
+        for(int i=0; i<3; ++i)
+        {
+            delta = Cf[iFace*3+i] - C[iOwner*3+i];
+            magDelta += delta * delta;
+            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSfDelta += delta * unitSf;
+        }
+        
+        magDelta = sqrt(magDelta);
+        nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+    }
+    return;
+}
+
+__global__
+void computeNonOrthoDeltaCoeffs_internalCells_kernel
+(
+    const int            nInternalFaces,
+    const int *          owners,
+    const int *          neighs,
+    const double * const C,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+)
+{
+    // Computation
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        // Extract indices
+        int iOwner = owners[iFace];
+        int iNeighs = neighs[iFace];
+
+        double delta;
+        double magDelta = 0;
+        double unitSf;
+        double unitSfDelta = 0;
+        
+        for(int i=0; i<3; ++i)
+        {
+            delta = C[iNeighs*3+i] - C[iOwner*3+i];
+            magDelta += delta * delta;
+            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSfDelta += delta * unitSf;
+        }
+        
+        magDelta = sqrt(magDelta);
+        nonOrthoDeltaCoeffs[iFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+    }
+    return;
+}
+
+__global__
+void computeDeltaCoeffs_boundaryCells_kernel
+(
+    const int            beginFace,
+    const int *          owners,
+    const double * const C,
+    const double * const Cf,
+    const double * const Sf,
+    const double * const magSf,
+          double * const nonOrthoDeltaCoeffs
+)
+{
+    // Computation
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int iFace = beginFace + iLocFace;
+    if (iFace < endFace)
+    {
+        int iOwner = owners[iFace];
+
+        double delta;
+        double magDelta = 0;
+        double unitSf;
+        double unitSfDelta = 0;
+        
+        for(int i=0; i<3; ++i)
+        {
+            delta = Cf[iFace*3+i] - C[iOwner*3+i];
+            magDelta += delta * delta;
+            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSfDelta += delta * unitSf;
+        }
+        
+        magDelta = sqrt(magDelta);
+        nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 template <int nComps>
@@ -438,29 +592,18 @@ void cudaKernels::computeNonOrthoDeltaCoeffsInternal
           double * const nonOrthoDeltaCoeffs
 )
 {
-/*     // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        // Extract indices
-        int own = owners[facei];
-        int neis = neighs[facei];
-
-        double delta;
-        double magDelta = 0;
-        double unitSf;
-        double unitSfDelta = 0;
-
-        for(int i=0; i<3; ++i)
-        {
-            delta = C[neis*3+i] - C[own*3+i];
-            magDelta += delta * delta;
-            unitSf = Sf[facei*3+i]/magSf[facei];
-            unitSfDelta += delta * unitSf;
-        }
-
-        magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[facei] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
-    } */
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    computeNonOrthoDeltaCoeffs_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        owners,
+        neighs,
+        C,
+        Sf,
+        magSf,
+        nonOrthoDeltaCoeffs
+    );
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 
@@ -476,29 +619,19 @@ void cudaKernels::computeNonOrthoDeltaCoeffsBoundary
           double * const nonOrthoDeltaCoeffs
 )
 {
-/*     // Computation
-    for (int facei = beginFace; facei < endFace; ++facei)
-    {
-        int iLocFace = facei - beginFace;
-        // Extract indices
-        int own = owners[facei];
-
-        double delta;
-        double magDelta = 0;
-        double unitSf;
-        double unitSfDelta = 0;
-
-        for(int i=0; i<3; ++i)
-        {
-            delta = Cf[facei*3+i] - C[own*3+i];
-            magDelta += delta * delta;
-            unitSf = Sf[facei*3+i]/magSf[facei];
-            unitSfDelta += delta * unitSf;
-        }
-
-        magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
-    } */
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    computeNonOrthoDeltaCoeffs_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        owners,
+        C,
+        Cf,
+        Sf,
+        magSf,
+        nonOrthoDeltaCoeffs
+    );
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 
