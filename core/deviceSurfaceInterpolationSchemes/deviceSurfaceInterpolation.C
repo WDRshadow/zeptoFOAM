@@ -72,7 +72,6 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_
             )
         );
-        Info << "\tWeights field created" << endl;
         kernels::computeWeights_internalCells
         (
             this->mesh_.nInternalFaces(),
@@ -84,14 +83,12 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             this->weights_.ref().internalField().data()
         );
 
-        Info << "\tWeights assigned for internal faces" << endl;
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi < numPatches; ++patchi)
         {
             scalar one(1.0);
             this->weights_.ref().boundaryField()[patchi] = one;
         }
-        Info << "\tWeights assigned for boundary faces" << endl;
     }
 
     return weights_();
