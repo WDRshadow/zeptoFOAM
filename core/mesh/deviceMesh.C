@@ -151,28 +151,26 @@ template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::computeCellLoopLists()
 {
 #ifdef __CELLLOOPGRADIENT__
-    /*
-    kernels_[cpu_KERNELS]->LDUSYSComputeCellLoopLists
+    /* kernels::ComputeCellLoopLists
     (
-    nCells_,
-    nInternalFaces_,
-    owner_,
-    neighbour_,
-    ownerList_,
-    neighList_
+        nCells_,
+        nInternalFaces_,
+        owner_,
+        neighbour_,
+        ownerList_,
+        neighList_
     );
-    kernels_[cpu_KERNELS]->LDUSYSComputeCellLoopStarts
+    kernels::LDUSYSComputeCellLoopStarts
     (
-    nCells_,
-    nInternalFaces_,
-    owner_,
-    neighbour_,
-    ownerList_,
-    neighList_,
-    ownerStart_,
-    neighStart_
-    );
-    */
+        nCells_,
+        nInternalFaces_,
+        owner_,
+        neighbour_,
+        ownerList_,
+        neighList_,
+        ownerStart_,
+        neighStart_
+    ); */
 #endif
     return;
 };
