@@ -34,7 +34,7 @@ License
 namespace cpuKernels
 {
     template<int nComps>
-    double cpuDot
+    double dot
     (
         const int size,
         const double* fldX,
@@ -42,7 +42,7 @@ namespace cpuKernels
     );
 
     template<int nComps>
-    void cpuAxpy
+    void axpy
     (
         const int size,
         const double alpha,
@@ -51,7 +51,7 @@ namespace cpuKernels
     );
 
     template<int nComps>
-    void cpuAypx
+    void aypx
     (
         const int size,
         const double beta,
@@ -60,7 +60,7 @@ namespace cpuKernels
     );
 
     template<int nComps>
-    void cpuComponent
+    void component
     (
         const int direction,
         const int size,

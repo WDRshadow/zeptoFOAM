@@ -37,7 +37,7 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template<int nComps>
-double cpuKernels::cpuDot
+double cpuKernels::dot
 (
     const int size,
     const double* fldX,
@@ -57,7 +57,7 @@ double cpuKernels::cpuDot
 }
 
 template<int nComps>
-void cpuKernels::cpuAxpy
+void cpuKernels::axpy
 (
     const int size,
     const double alpha,
@@ -73,7 +73,7 @@ void cpuKernels::cpuAxpy
 }
 
 template<int nComps>
-void cpuKernels::cpuAypx
+void cpuKernels::aypx
 (
     const int size,
     const double beta,
@@ -90,7 +90,7 @@ void cpuKernels::cpuAypx
 }
 
 template<int nComps>
-void cpuKernels::cpuComponent
+void cpuKernels::component
 (
     const int direction,
     const int size,
@@ -107,21 +107,21 @@ void cpuKernels::cpuComponent
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template double cpuKernels::cpuDot<1>
+template double cpuKernels::dot<1>
 (
     const int size,
     const double* fldX,
     const double* fldY
 );
 
-template double cpuKernels::cpuDot<3>
+template double cpuKernels::dot<3>
 (
     const int size,
     const double* fldX,
     const double* fldY
 );
 
-template void cpuKernels::cpuAxpy<1>
+template void cpuKernels::axpy<1>
 (
     const int size,
     const double alpha,
@@ -129,7 +129,7 @@ template void cpuKernels::cpuAxpy<1>
     double * const y
 );
 
-template void cpuKernels::cpuAxpy<3>
+template void cpuKernels::axpy<3>
 (
     const int size,
     const double alpha,
@@ -137,7 +137,7 @@ template void cpuKernels::cpuAxpy<3>
     double * const y
 );
 
-template void cpuKernels::cpuAypx<1>
+template void cpuKernels::aypx<1>
 (
     const int size,
     const double beta,
@@ -145,7 +145,7 @@ template void cpuKernels::cpuAypx<1>
     double * const y
 );
 
-template void cpuKernels::cpuAypx<3>
+template void cpuKernels::aypx<3>
 (
     const int size,
     const double beta,
@@ -153,7 +153,7 @@ template void cpuKernels::cpuAypx<3>
     double * const y
 );
 
-template void cpuKernels::cpuComponent<1>
+template void cpuKernels::component<1>
 (
     const int direction,
     const int size,
@@ -161,7 +161,7 @@ template void cpuKernels::cpuComponent<1>
     double* dest
 );
 
-template void cpuKernels::cpuComponent<3>
+template void cpuKernels::component<3>
 (
     const int direction,
     const int size,

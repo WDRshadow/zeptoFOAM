@@ -35,7 +35,7 @@ License
 namespace cudaKernels
 {
     template<int nComps>
-    void cudaDot
+    void dot
     (
         const int size,
         const double* fldX,
@@ -44,7 +44,7 @@ namespace cudaKernels
     );
 
     template<int nComps>
-    void cudaAxpy
+    void axpy
     (
         const int size,
         const double alpha,
@@ -53,7 +53,7 @@ namespace cudaKernels
     );
 
     template<int nComps>
-    void cudaAypx
+    void aypx
     (
         const int size,
         const double beta,
@@ -62,7 +62,7 @@ namespace cudaKernels
     );
 
     template<int nComps>
-    void cudaComponent
+    void component
     (
         const int direction,
         const int size,

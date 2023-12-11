@@ -46,7 +46,7 @@ License
 template<class Type>
 double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
 {
-    return kernels::cpuDot<pTraits<Type>::nComponents>
+    return kernels::dot<pTraits<Type>::nComponents>
     (
         fld.size(),
         (const double*) this->cdata(),
@@ -58,7 +58,7 @@ double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
 template<class Type>
 void Foam::cpuField<Type>::axpy(const scalar alpha, const cpuField<Type>& x)
 {
-    kernels::cpuAxpy<pTraits<Type>::nComponents>
+    kernels::axpy<pTraits<Type>::nComponents>
     (
         this->size(),
         alpha,
@@ -72,7 +72,7 @@ void Foam::cpuField<Type>::axpy(const scalar alpha, const cpuField<Type>& x)
 template<class Type>
 void Foam::cpuField<Type>::aypx(const scalar beta, const cpuField<Type>& x)
 {
-    kernels::cpuAypx<pTraits<Type>::nComponents>
+    kernels::aypx<pTraits<Type>::nComponents>
     (
         this->size(),
         beta,
@@ -88,7 +88,7 @@ Foam::tmp<Foam::cpuField<typename Foam::cpuField<Type>::cmptType>>
 Foam::cpuField<Type>::component(const label direction) const
 {
     auto tres = tmp<cpuField<cmptType>>::New(this->size());
-    kernels::cpuComponent<pTraits<Type>::nComponents>
+    kernels::component<pTraits<Type>::nComponents>
     (
         direction,
         this->size(),

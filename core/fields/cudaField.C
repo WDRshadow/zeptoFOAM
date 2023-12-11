@@ -53,7 +53,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 {
     scalar result = 0;
     cudaField<scalar> temp(1);
-    kernels::cudaDot<pTraits<Type>::nComponents>
+    kernels::dot<pTraits<Type>::nComponents>
     (
         fld.size(),
         (const double*) this->cdata(),
@@ -69,7 +69,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 template<class Type>
 void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 {
-    kernels::cudaAxpy<pTraits<Type>::nComponents>
+    kernels::axpy<pTraits<Type>::nComponents>
     (
         this->size(),
         alpha,
@@ -84,7 +84,7 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 template<class Type>
 void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
-    kernels::cudaAypx<pTraits<Type>::nComponents>
+    kernels::aypx<pTraits<Type>::nComponents>
     (
         this->size(),
         beta,
@@ -101,7 +101,7 @@ Foam::tmp<Foam::cudaField<typename Foam::cudaField<Type>::cmptType>>
 Foam::cudaField<Type>::component(const label direction) const
 {
     auto tres = tmp<cudaField<cmptType>>::New(this->size());
-    kernels::cudaComponent<pTraits<Type>::nComponents>
+    kernels::component<pTraits<Type>::nComponents>
     (
         direction,
         this->size(),
