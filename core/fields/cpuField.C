@@ -98,7 +98,6 @@ Foam::cpuField<Type>::component(const label direction) const
     return tres;
 }
 
-#endif
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
@@ -120,5 +119,7 @@ void Foam::cpuField<Type>::operator=(Type& value)
 
 template class Foam::cpuField<Foam::scalar>;
 template class Foam::cpuField<Foam::vector>;
+
+#endif
 
 // ************************************************************************* //

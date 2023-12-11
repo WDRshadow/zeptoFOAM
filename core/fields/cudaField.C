@@ -45,8 +45,6 @@ License
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-#ifdef have_cuda
-
 //- Perform dot product between two fields
 template<class Type>
 double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
@@ -112,7 +110,6 @@ Foam::cudaField<Type>::component(const label direction) const
     return tres;
 }
 
-#endif
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
