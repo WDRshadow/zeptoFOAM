@@ -98,6 +98,16 @@ Foam::cpuField<Type>::component(const label direction) const
     return tres;
 }
 
+// Return the L1 norm of the field
+template<class Type>
+Foam::scalar Foam::cpuField<Type>::normL1() const
+{
+    return kernels::normL1<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) this->cdata()
+    );
+}
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 

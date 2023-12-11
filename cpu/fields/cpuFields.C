@@ -33,6 +33,7 @@ License
 
 #include "cpuFields.H"
 #include <cstdio>
+#include <cmath>
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
@@ -105,6 +106,24 @@ void cpuKernels::component
     return;
 }
 
+template<int nComps>
+double cpuKernels::normL1
+(
+    const int size,
+    const double * const fld
+)
+{
+    double result = 0;
+    for (int iCell = 0; iCell < size; ++iCell)
+    {
+        for (int iComp = 0; iComp < nComps; ++iComp)
+        {
+            result +=  std::abs(fld[iCell*nComps + iComp]);
+        }
+    }
+    return result;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template double cpuKernels::dot<1>
@@ -167,6 +186,18 @@ template void cpuKernels::component<3>
     const int size,
     const double* src,
     double* dest
+);
+
+template double cpuKernels::normL1<1>
+(
+    const int size,
+    const double * const fld
+);
+
+template double cpuKernels::normL1<3>
+(
+    const int size,
+    const double * const fld
 );
 
 // ************************************************************************* //

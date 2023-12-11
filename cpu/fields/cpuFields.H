@@ -68,6 +68,13 @@ namespace cpuKernels
         double* dest
     );
 
+    template<int nComps>
+    double normL1
+    (
+        const int size,
+        const double * const fld
+    );
+
 }
 
 // ************************************************************************* //

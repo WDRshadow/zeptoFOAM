@@ -129,6 +129,9 @@ public:
         //- Return a component field of the field
         tmp<cpuField<cmptType>> component(const label direction) const;
 
+        // Return the L1 norm of the field
+        scalar normL1() const;
+
 #endif
 
     // Member Operators

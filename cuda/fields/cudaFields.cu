@@ -120,6 +120,36 @@ void cudaComponent
     }
 }
 
+template<int nComps>
+__global__
+void cudaNormL1
+(
+    const int size,
+    const double * const fld,
+    double * const result
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
+    int iCellLoc = threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        temp[iCellLoc] = std::abs(fld[iCell]);
+
+        __syncthreads();
+
+        if (iCellLoc == 0)
+        {
+            double sum = 0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                sum += temp[iThread];
+            }
+            atomicAdd(result, sum);
+        }
+    }
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 template<int nComps>
@@ -201,6 +231,24 @@ void cudaKernels::component
     return;
 }
 
+template<int nComps>
+void cudaKernels::normL1
+(
+    const int size,
+    const double * const fld,
+    double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaNormL1<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template void cudaKernels::dot<1>
@@ -265,6 +313,20 @@ template void cudaKernels::component<3>
     const int size,
     const double* src,
     double* dest
+);
+
+template void cudaKernels::normL1<1>
+(
+    const int size,
+    const double * const fld,
+    double * const result
+);
+
+template void cudaKernels::normL1<3>
+(
+    const int size,
+    const double * const fld,
+    double * const result
 );
 
 // ************************************************************************* //

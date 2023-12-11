@@ -70,6 +70,14 @@ namespace cudaKernels
         double* dest
     );
 
+    template<int nComps>
+    void normL1
+    (
+        const int size,
+        const double * const fld,
+        double * const result
+    );
+
 }
 
 // ************************************************************************* //
