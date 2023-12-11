@@ -38,8 +38,8 @@ void cpuKernels::fvmDdtInternal
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-	  double *       source
+          double * const diag,
+	   double * const source
 )
 {
     for(int iCell=0; iCell<nCells; ++iCell)
@@ -60,8 +60,8 @@ template void cpuKernels::fvmDdtInternal<1>
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 template void cpuKernels::fvmDdtInternal<3>
@@ -70,8 +70,8 @@ template void cpuKernels::fvmDdtInternal<3>
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 

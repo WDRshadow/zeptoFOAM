@@ -39,9 +39,9 @@ void cpuKernels::fvmLaplacianUncorrectedInternal
     const double * const gamma,
     const double * const faceAreas,
     const double * const deltaCoeffs,
-          double *       diag,
-          double *       lower,
-          double *       upper
+          double * const diag,
+          double * const lower,
+          double * const upper
 )
 {
     for(int iFace=0; iFace<nInternalFaces; ++iFace)
@@ -76,8 +76,8 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 )
 {
@@ -118,8 +118,8 @@ template void cpuKernels::fvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 );
 
@@ -134,8 +134,8 @@ template void cpuKernels::fvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 );
 

@@ -41,9 +41,9 @@ __global__
 void cudaDot
 (
     const int size,
-    const double* fldX,
-    const double* fldY,
-    double* result
+    const double * const fldX,
+    const double * const fldY,
+    double * const result
 )
 {
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
@@ -109,8 +109,8 @@ void cudaComponent
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 )
 {
     int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
@@ -156,9 +156,9 @@ template<int nComps>
 void cudaKernels::dot
 (
     const int size,
-    const double* fldX,
-    const double* fldY,
-          double* result
+    const double * const fldX,
+    const double * const fldY,
+    double * const result
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -216,8 +216,8 @@ void cudaKernels::component
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -254,17 +254,17 @@ void cudaKernels::normL1
 template void cudaKernels::dot<1>
 (
     const int size,
-    const double* fldX,
-    const double* fldY,
-          double* result
+    const double * const fldX,
+    const double * const fldY,
+          double * const result
 );
 
 template void cudaKernels::dot<3>
 (
     const int size,
-    const double* fldX,
-    const double* fldY,
-          double* result
+    const double * const fldX,
+    const double * const fldY,
+          double * const result
 );
 
 template void cudaKernels::axpy<1>
@@ -303,16 +303,16 @@ template void cudaKernels::component<1>
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 );
 
 template void cudaKernels::component<3>
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 );
 
 template void cudaKernels::normL1<1>

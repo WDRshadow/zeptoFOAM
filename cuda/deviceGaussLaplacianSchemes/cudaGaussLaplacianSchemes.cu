@@ -44,9 +44,9 @@ void cudaFvmLaplacianUncorrectedInternal
     const double * const gamma,
     const double * const faceAreas,
     const double * const deltaCoeffs,
-          double *       diag,
-          double *       lower,
-          double *       upper
+          double * const diag,
+          double * const lower,
+          double * const upper
 )
 {
     int iFace = blockIdx.x * blockDim.x + threadIdx.x;
@@ -81,8 +81,8 @@ void cudaFvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
@@ -117,9 +117,9 @@ void cudaKernels::fvmLaplacianUncorrectedInternal
     const double * const gamma,
     const double * const faceAreas,
     const double * const deltaCoeffs,
-          double *       diag,
-          double *       lower,
-          double *       upper
+          double * const diag,
+          double * const lower,
+          double * const upper
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
@@ -150,8 +150,8 @@ void cudaKernels::fvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 )
 {
     int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
@@ -185,8 +185,8 @@ template void cudaKernels::fvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 template void cudaKernels::fvmLaplacianUncorrectedBoundary<3>
@@ -199,8 +199,8 @@ template void cudaKernels::fvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 template __global__ void cudaFvmLaplacianUncorrectedBoundary<1>
@@ -213,8 +213,8 @@ template __global__ void cudaFvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 template __global__ void cudaFvmLaplacianUncorrectedBoundary<3>
@@ -227,8 +227,8 @@ template __global__ void cudaFvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 // ************************************************************************* //

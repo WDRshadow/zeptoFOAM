@@ -43,8 +43,8 @@ void cudaFvmDdtInternal
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 )
 {
@@ -70,8 +70,8 @@ void cudaKernels::fvmDdtInternal
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 )
 {
     int numBlocks       = nCells / NUM_THREADS_PER_BLOCK + 1;
@@ -97,8 +97,8 @@ template void cudaKernels::fvmDdtInternal<1>
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 template void cudaKernels::fvmDdtInternal<3>
@@ -107,8 +107,8 @@ template void cudaKernels::fvmDdtInternal<3>
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 template __global__ void cudaFvmDdtInternal<1>
@@ -117,8 +117,8 @@ template __global__ void cudaFvmDdtInternal<1>
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 );
 
@@ -128,8 +128,8 @@ template __global__ void cudaFvmDdtInternal<3>
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 );
 

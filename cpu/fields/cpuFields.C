@@ -41,8 +41,8 @@ template<int nComps>
 double cpuKernels::dot
 (
     const int size,
-    const double* fldX,
-    const double* fldY
+    const double * const fldX,
+    const double * const fldY
 )
 {
     double result = 0;
@@ -95,8 +95,8 @@ void cpuKernels::component
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 )
 {
     for (int iCell = 0; iCell < size; ++iCell)
@@ -129,15 +129,15 @@ double cpuKernels::normL1
 template double cpuKernels::dot<1>
 (
     const int size,
-    const double* fldX,
-    const double* fldY
+    const double * const fldX,
+    const double * const fldY
 );
 
 template double cpuKernels::dot<3>
 (
     const int size,
-    const double* fldX,
-    const double* fldY
+    const double * const fldX,
+    const double * const fldY
 );
 
 template void cpuKernels::axpy<1>
@@ -176,16 +176,16 @@ template void cpuKernels::component<1>
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 );
 
 template void cpuKernels::component<3>
 (
     const int direction,
     const int size,
-    const double* src,
-    double* dest
+    const double * const src,
+    double * const dest
 );
 
 template double cpuKernels::normL1<1>

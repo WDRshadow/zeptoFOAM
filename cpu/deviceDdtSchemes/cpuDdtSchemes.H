@@ -40,8 +40,8 @@ void fvmDdtInternal
     const double         rDeltaT,
     const double * const Vsc,
     const double * const vfold,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 
 );
 

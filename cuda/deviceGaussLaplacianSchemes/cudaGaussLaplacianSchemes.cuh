@@ -44,9 +44,9 @@ void fvmLaplacianUncorrectedInternal
     const double * const gamma,
     const double * const faceAreas,
     const double * const deltaCoeffs,
-          double *       diag,
-          double *       lower,
-          double *       upper
+          double * const diag,
+          double * const lower,
+          double * const upper
 );
 
 template <int nComps>
@@ -60,8 +60,8 @@ void fvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
-          double *       diag,
-          double *       source
+          double * const diag,
+          double * const source
 );
 
 }

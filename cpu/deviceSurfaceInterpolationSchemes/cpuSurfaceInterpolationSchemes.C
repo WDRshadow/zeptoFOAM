@@ -46,7 +46,7 @@ void cpuKernels::interpolateVolumeToSurfaceInternal
     const int *    const neighs,
     const double * const cellValuesSource,
     const double * const weights,
-          double * const faceValuesTarget
+    double * const faceValuesTarget
 )
 {
     // Computation
@@ -149,7 +149,7 @@ void cpuKernels::computeDeltaCoeffsInternal
 )
 {
     // Computation
-     for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    for (int iFace = 0; iFace<nInternalFaces; ++iFace)
     {
         deltaCoeffs[iFace] = 1.0 / ccDists[iFace];
     }
@@ -176,8 +176,8 @@ void cpuKernels::computeDeltaCoeffsBoundary
 void cpuKernels::computeNonOrthoDeltaCoeffsInternal
 (
     const int            nInternalFaces,
-    const int *          owners,
-    const int *          neighs,
+    const int * const owners,
+    const int * const neighs,
     const double * const C,
     const double * const Sf,
     const double * const magSf,
@@ -214,7 +214,7 @@ void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,
-    const int *          owners,
+    const int * const owners,
     const double * const C,
     const double * const Cf,
     const double * const Sf,

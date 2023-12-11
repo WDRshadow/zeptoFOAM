@@ -36,12 +36,21 @@ License
 
 #define NUM_THREADS_PER_BLOCK 128
 
-int checkLastCudaError(const char* const file, const int line);
+int checkLastCudaError
+(
+    const char* const file,
+    const int line
+);
 #define CHECK_LAST_CUDA_ERROR() checkLastCudaError(__FILE__, __LINE__)
 
 template <typename T>
-int checkCudaError(T err, const char* const func, const char* const file,
-           const int line);
+int checkCudaError
+(
+    T err,
+    const char* const func,
+    const char* const file,
+    const int line
+);
 #define CHECK_CUDA_ERROR(val) checkCudaError((val), #val, __FILE__, __LINE__)
 
 #endif

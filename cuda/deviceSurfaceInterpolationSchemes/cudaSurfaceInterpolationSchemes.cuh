@@ -88,8 +88,8 @@ void computeDeltaCoeffsBoundary
 void computeNonOrthoDeltaCoeffsInternal
 (
     const int            nInternalFaces,
-    const int *          owners,
-    const int *          neighs,
+    const int * const owners,
+    const int * const neighs,
     const double * const C,
     const double * const Sf,
     const double * const magSf,
@@ -100,7 +100,7 @@ void computeNonOrthoDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,
-    const int *          owners,
+    const int * const owners,
     const double * const C,
     const double * const Cf,
     const double * const Sf,

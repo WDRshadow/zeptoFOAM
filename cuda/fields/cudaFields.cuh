@@ -38,9 +38,9 @@ namespace cudaKernels
     void dot
     (
         const int size,
-        const double* fldX,
-        const double* fldY,
-              double* result
+        const double * const fldX,
+        const double * const fldY,
+               double * const result
     );
 
     template<int nComps>
@@ -66,8 +66,8 @@ namespace cudaKernels
     (
         const int direction,
         const int size,
-        const double* src,
-        double* dest
+        const double * const src,
+        double * const dest
     );
 
     template<int nComps>

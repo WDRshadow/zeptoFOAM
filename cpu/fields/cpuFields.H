@@ -37,8 +37,8 @@ namespace cpuKernels
     double dot
     (
         const int size,
-        const double* fldX,
-        const double* fldY
+        const double * const fldX,
+        const double * const fldY
     );
 
     template<int nComps>
@@ -64,8 +64,8 @@ namespace cpuKernels
     (
         const int direction,
         const int size,
-        const double* src,
-        double* dest
+        const double * const src,
+        double * const dest
     );
 
     template<int nComps>
