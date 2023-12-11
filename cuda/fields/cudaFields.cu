@@ -40,10 +40,10 @@ template<int nComps>
 __global__
 void cudaDot
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY,
-    double * const result
+          double * const result
 )
 {
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
@@ -72,16 +72,16 @@ template<int nComps>
 __global__
 void cudaAxpy
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 )
 {
     int iCell = blockIdx.x * blockDim.x + threadIdx.x;
     if (iCell < size*nComps)
     {
-        y[iCell] += alpha * x[iCell];
+        fldY[iCell] += alpha * fldX[iCell];
     }
 }
 
@@ -89,17 +89,17 @@ template<int nComps>
 __global__
 void cudaAypx
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 )
 {
     int iCell = blockIdx.x * blockDim.x + threadIdx.x;
     if (iCell < size*nComps)
     {
-        y[iCell] *= beta;
-        y[iCell] += x[iCell];
+        fldY[iCell] *= beta;
+        fldY[iCell] += fldX[iCell];
     }
 }
 
@@ -107,10 +107,10 @@ template<int nComps>
 __global__
 void cudaComponent
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 )
 {
     int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
@@ -124,9 +124,9 @@ template<int nComps>
 __global__
 void cudaNormL1
 (
-    const int size,
+    const int            size,
     const double * const fld,
-    double * const result
+          double * const result
 )
 {
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
@@ -155,10 +155,10 @@ void cudaNormL1
 template<int nComps>
 void cudaKernels::dot
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY,
-    double * const result
+          double * const result
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -174,10 +174,10 @@ void cudaKernels::dot
 template<int nComps>
 void cudaKernels::axpy
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -185,8 +185,8 @@ void cudaKernels::axpy
     (
         size,
         alpha,
-        x,
-        y
+        fldX,
+        fldY
     );
     return;
 }
@@ -194,10 +194,10 @@ void cudaKernels::axpy
 template<int nComps>
 void cudaKernels::aypx
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -205,8 +205,8 @@ void cudaKernels::aypx
     (
         size,
         beta,
-        x,
-        y
+        fldX,
+        fldY
     );
     return;
 }
@@ -214,10 +214,10 @@ void cudaKernels::aypx
 template<int nComps>
 void cudaKernels::component
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -234,9 +234,9 @@ void cudaKernels::component
 template<int nComps>
 void cudaKernels::normL1
 (
-    const int size,
+    const int            size,
     const double * const fld,
-    double * const result
+          double * const result
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
@@ -253,7 +253,7 @@ void cudaKernels::normL1
 
 template void cudaKernels::dot<1>
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY,
           double * const result
@@ -261,7 +261,7 @@ template void cudaKernels::dot<1>
 
 template void cudaKernels::dot<3>
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY,
           double * const result
@@ -269,64 +269,64 @@ template void cudaKernels::dot<3>
 
 template void cudaKernels::axpy<1>
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cudaKernels::axpy<3>
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cudaKernels::aypx<1>
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cudaKernels::aypx<3>
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cudaKernels::component<1>
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 );
 
 template void cudaKernels::component<3>
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 );
 
 template void cudaKernels::normL1<1>
 (
-    const int size,
+    const int            size,
     const double * const fld,
-    double * const result
+          double * const result
 );
 
 template void cudaKernels::normL1<3>
 (
-    const int size,
+    const int            size,
     const double * const fld,
-    double * const result
+          double * const result
 );
 
 // ************************************************************************* //

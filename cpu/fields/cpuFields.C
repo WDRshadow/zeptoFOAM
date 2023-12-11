@@ -40,7 +40,7 @@ License
 template<int nComps>
 double cpuKernels::dot
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY
 )
@@ -60,15 +60,15 @@ double cpuKernels::dot
 template<int nComps>
 void cpuKernels::axpy
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 )
 {
     for (int iCell = 0; iCell < nComps*size; ++iCell)
     {
-        y[iCell] += alpha * x[iCell];
+        fldY[iCell] += alpha * fldX[iCell];
     }
     return;
 }
@@ -76,16 +76,16 @@ void cpuKernels::axpy
 template<int nComps>
 void cpuKernels::aypx
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 )
 {
     for (int iCell = 0; iCell < nComps*size; ++iCell)
     {
-        y[iCell] *= beta;
-        y[iCell] += x[iCell];
+        fldY[iCell] *= beta;
+        fldY[iCell] += fldX[iCell];
     }
     return;
 }
@@ -93,10 +93,10 @@ void cpuKernels::aypx
 template<int nComps>
 void cpuKernels::component
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 )
 {
     for (int iCell = 0; iCell < size; ++iCell)
@@ -109,7 +109,7 @@ void cpuKernels::component
 template<int nComps>
 double cpuKernels::normL1
 (
-    const int size,
+    const int            size,
     const double * const fld
 )
 {
@@ -128,75 +128,75 @@ double cpuKernels::normL1
 
 template double cpuKernels::dot<1>
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY
 );
 
 template double cpuKernels::dot<3>
 (
-    const int size,
+    const int            size,
     const double * const fldX,
     const double * const fldY
 );
 
 template void cpuKernels::axpy<1>
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cpuKernels::axpy<3>
 (
-    const int size,
-    const double alpha,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cpuKernels::aypx<1>
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cpuKernels::aypx<3>
 (
-    const int size,
-    const double beta,
-    const double * const x,
-    double * const y
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
 );
 
 template void cpuKernels::component<1>
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 );
 
 template void cpuKernels::component<3>
 (
-    const int direction,
-    const int size,
+    const int            direction,
+    const int            size,
     const double * const src,
-    double * const dest
+          double * const dest
 );
 
 template double cpuKernels::normL1<1>
 (
-    const int size,
+    const int            size,
     const double * const fld
 );
 
 template double cpuKernels::normL1<3>
 (
-    const int size,
+    const int            size,
     const double * const fld
 );
 

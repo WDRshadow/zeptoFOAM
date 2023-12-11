@@ -37,45 +37,45 @@ namespace cudaKernels
     template<int nComps>
     void dot
     (
-        const int size,
+        const int            size,
         const double * const fldX,
         const double * const fldY,
-               double * const result
+              double * const result
     );
 
     template<int nComps>
     void axpy
     (
-        const int size,
-        const double alpha,
-        const double * const x,
-        double * const y
+        const int            size,
+        const double         alpha,
+        const double * const fldX,
+              double * const fldY
     );
 
     template<int nComps>
     void aypx
     (
-        const int size,
-        const double beta,
-        const double * const x,
-        double * const y
+        const int            size,
+        const double         beta,
+        const double * const fldX,
+              double * const fldY
     );
 
     template<int nComps>
     void component
     (
-        const int direction,
-        const int size,
+        const int            direction,
+        const int            size,
         const double * const src,
-        double * const dest
+              double * const dest
     );
 
     template<int nComps>
     void normL1
     (
-        const int size,
+        const int            size,
         const double * const fld,
-        double * const result
+              double * const result
     );
 
 }
