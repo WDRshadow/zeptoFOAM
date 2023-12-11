@@ -65,6 +65,7 @@ Description
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
+#include "devicefvc.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -169,6 +170,15 @@ int main(int argc, char *argv[])
 
         runTime.printExecutionTime(Info);
     }
+
+    tmp
+    <
+        deviceVolumeField
+        <deviceField, typename outerProduct<vector, scalar>::type>
+    > gradField = devicefvc::grad
+    (
+        GPU_T
+    );
 
     Info << "End\n" << endl;
 

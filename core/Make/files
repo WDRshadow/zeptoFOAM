@@ -31,6 +31,10 @@ deviceSnGradSchemes/deviceSnGradScheme.C
 deviceSnGradSchemes/deviceSnGradSchemes.C
 deviceSnGradSchemes/deviceOrthogonalSnGrad.C
 deviceSnGradSchemes/deviceOrthogonalSnGrads.C
+deviceGradSchemes/deviceGradScheme.C
+deviceGradSchemes/deviceGradSchemes.C
+deviceGradSchemes/deviceGaussGrad.C
+deviceGradSchemes/deviceGaussGrads.C
 deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationScheme.C
 deviceSurfaceInterpolationSchemes/deviceSurfaceInterpolationSchemes.C
 deviceSurfaceInterpolationSchemes/deviceLinear.C

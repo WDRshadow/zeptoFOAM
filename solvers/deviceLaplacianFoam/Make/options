@@ -15,8 +15,10 @@ EXE_INC = \
     -I../../core/geometricFields/volumeField \
     -I../../core/dataTypes \
     -I../../core/devicefvm \
+    -I../../core/devicefvc \
     -I../../core/deviceFvMatrices \
     -I../../core/deviceLaplacianSchemes \
+    -I../../core/deviceGradSchemes \
     -I../../core/deviceSurfaceInterpolationSchemes \
     -Idebug
 
