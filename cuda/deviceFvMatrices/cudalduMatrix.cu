@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void AmulDiag_kernel
+void cudaAmulDiag
 (
     const int nCells,
     const double * const diag,
@@ -52,7 +52,7 @@ void AmulDiag_kernel
 }
 
 __global__
-void AmulOffDiag_kernel
+void cudaAmulOffDiag
 (
     const int nInternalFaces,
     const int * const owner,
@@ -89,7 +89,7 @@ void cudaKernels::Amul
 )
 {
     int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
-    AmulDiag_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
         diag,
@@ -98,7 +98,7 @@ void cudaKernels::Amul
     );
 
     numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    AmulOffDiag_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owner,

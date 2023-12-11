@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void memSet_kernel(int n, int dataSize, char *target, const char *source)
+void cudaMemSet(int n, int dataSize, char *target, const char *source)
 {
     int ii = blockIdx.x * blockDim.x + threadIdx.x;
     int jj = ii % dataSize;
@@ -49,7 +49,7 @@ void memSet_kernel(int n, int dataSize, char *target, const char *source)
 void cudaKernels::memSet(int n, int dataSize, char *target, const char *source)
 {
     int numBlocks       = n*dataSize / NUM_THREADS_PER_BLOCK + 1;
-    memSet_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, dataSize, target, source);
+    cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, dataSize, target, source);
     CHECK_LAST_CUDA_ERROR();
     return;
 }

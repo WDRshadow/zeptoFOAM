@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void fvmLaplacianUncorrectedInternal_kernel
+void cudaFvmLaplacianUncorrectedInternal
 (
     const int            nInternalFaces,
     const int *    const owners,
@@ -71,7 +71,7 @@ void fvmLaplacianUncorrectedInternal_kernel
 
 template <int nComps>
 __global__
-void fvmLaplacianUncorrectedBoundary_kernel
+void cudaFvmLaplacianUncorrectedBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -123,7 +123,7 @@ void cudaKernels::fvmLaplacianUncorrectedInternal
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrectedInternal_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaFvmLaplacianUncorrectedInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owners,
@@ -155,7 +155,7 @@ void cudaKernels::fvmLaplacianUncorrectedBoundary
 )
 {
     int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    fvmLaplacianUncorrectedBoundary_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,
@@ -203,7 +203,7 @@ template void cudaKernels::fvmLaplacianUncorrectedBoundary<3>
           double *       source
 );
 
-template __global__ void fvmLaplacianUncorrectedBoundary_kernel<1>
+template __global__ void cudaFvmLaplacianUncorrectedBoundary<1>
 (
     const int            beginFace,
     const int            endFace,
@@ -217,7 +217,7 @@ template __global__ void fvmLaplacianUncorrectedBoundary_kernel<1>
           double *       source
 );
 
-template __global__ void fvmLaplacianUncorrectedBoundary_kernel<3>
+template __global__ void cudaFvmLaplacianUncorrectedBoundary<3>
 (
     const int            beginFace,
     const int            endFace,

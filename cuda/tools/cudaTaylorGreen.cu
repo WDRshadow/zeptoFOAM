@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void TaylorGreen_kernel(int n, const double *x, double *p, double *U)
+void cudaTaylorGreen(int n, const double *x, double *p, double *U)
 {
     const double om = 62.8318530717958623199592693708837032318115234375; // (2 * pi / 0.1)
     double xx, yy;
@@ -58,7 +58,7 @@ void TaylorGreen_kernel(int n, const double *x, double *p, double *U)
 void cudaKernels::TaylorGreen(int n, const double *x, double *p, double *U)
 {
     int numBlocks       = n / NUM_THREADS_PER_BLOCK + 1;
-    TaylorGreen_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, x, p, U);
+    cudaTaylorGreen<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, x, p, U);
     CHECK_LAST_CUDA_ERROR();
     return;
 }

@@ -37,7 +37,7 @@ License
 
 template <int nComps>
 __global__
-void fvmDdtInternal_kernel
+void cudaFvmDdtInternal
 (
     const int            nCells,
     const double         rDeltaT,
@@ -75,7 +75,7 @@ void cudaKernels::fvmDdtInternal
 )
 {
     int numBlocks       = nCells / NUM_THREADS_PER_BLOCK + 1;
-    fvmDdtInternal_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaFvmDdtInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
         rDeltaT,
@@ -111,7 +111,7 @@ template void cudaKernels::fvmDdtInternal<3>
           double *       source
 );
 
-template __global__ void fvmDdtInternal_kernel<1>
+template __global__ void cudaFvmDdtInternal<1>
 (
     const int            nCells,
     const double         rDeltaT,
@@ -122,7 +122,7 @@ template __global__ void fvmDdtInternal_kernel<1>
 
 );
 
-template __global__ void fvmDdtInternal_kernel<3>
+template __global__ void cudaFvmDdtInternal<3>
 (
     const int            nCells,
     const double         rDeltaT,

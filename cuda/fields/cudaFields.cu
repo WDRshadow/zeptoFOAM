@@ -38,7 +38,7 @@ License
 
 template<int nComps>
 __global__
-void dot_kernel
+void cudaDot
 (
     const int size,
     const double* fldX,
@@ -70,7 +70,7 @@ void dot_kernel
 
 template<int nComps>
 __global__
-void axpy_kernel
+void cudaAxpy
 (
     const int size,
     const double alpha,
@@ -87,7 +87,7 @@ void axpy_kernel
 
 template<int nComps>
 __global__
-void aypx_kernel
+void cudaAypx
 (
     const int size,
     const double beta,
@@ -105,7 +105,7 @@ void aypx_kernel
 
 template<int nComps>
 __global__
-void component_kernel
+void cudaComponent
 (
     const int direction,
     const int size,
@@ -132,7 +132,7 @@ void cudaKernels::dot
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    dot_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaDot<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         size,
         fldX,
@@ -151,7 +151,7 @@ void cudaKernels::axpy
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    axpy_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaAxpy<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         size,
         alpha,
@@ -171,7 +171,7 @@ void cudaKernels::aypx
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    aypx_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaAypx<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         size,
         beta,
@@ -191,7 +191,7 @@ void cudaKernels::component
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    component_kernel<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
         size,
