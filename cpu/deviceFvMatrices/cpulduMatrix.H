@@ -46,6 +46,18 @@ void Amul
     double * const Apsi
 );
 
+void sumA
+(
+    const int nCells,
+    const int nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const diag,
+    const double * const upper,
+    const double * const lower,
+    double * const sumA
+);
+
 }
 
 // ************************************************************************* //

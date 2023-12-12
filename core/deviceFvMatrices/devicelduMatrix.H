@@ -246,14 +246,11 @@ public:
                 const direction cmpt
             ) const; */
 
-
             //- Sum the coefficients on each row of the matrix
-            /* void sumA
+            void sumA
             (
-                solveScalarField&,
-                const FieldField<Field, scalar>&,
-                const lduInterfaceFieldPtrsList&
-            ) const; */
+                deviceField<scalar>& sumA
+            ) const;
 
 
             /* void residual

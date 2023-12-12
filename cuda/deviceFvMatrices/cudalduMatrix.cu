@@ -73,6 +73,40 @@ void cudaAmulOffDiag
     }
 }
 
+void cudaSumADiag
+(
+    const int nCells,
+    const double * const diag,
+    double * const sumA
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < nCells)
+    {
+        sumA[iCell] = diag[iCell];
+    }
+}
+
+void cudaSumAOffDiag
+(
+    const int nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const upper,
+    const double * const lower,
+    double * const sumA
+)
+{
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        int iOwner = owner[iFace];
+        int iNeigh = neighbour[iFace];
+        atomicAdd(&sumA[iOwner], upper[iFace]);
+        atomicAdd(&sumA[iNeigh], lower[iFace]);
+    }
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 void cudaKernels::Amul
@@ -107,6 +141,41 @@ void cudaKernels::Amul
         lower,
         psi,
         Apsi
+    );
+
+    return;
+}
+
+void cudaKernels::sumA
+(
+    const int nCells,
+    const int nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const diag,
+    const double * const upper,
+    const double * const lower,
+    double * const sumA
+)
+{
+
+    int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+    cudaSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nCells,
+        diag,
+        sumA
+    );
+    cudaDeviceSynchronize();
+    numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    cudaSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        owner,
+        neighbour,
+        upper,
+        lower,
+        sumA
     );
 
     return;

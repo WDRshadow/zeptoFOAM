@@ -63,6 +63,34 @@ void cpuKernels::Amul
     return;
 }
 
+void sumA
+(
+    const int nCells,
+    const int nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const diag,
+    const double * const upper,
+    const double * const lower,
+    double * const sumA
+)
+{
+    for (int iCell = 0; iCell < nCells; ++iCell)
+    {
+        sumA[iCell] = diag[iCell];
+    }
+
+    for (int iFace = 0; iFace < nInternalFaces; ++iFace)
+    {
+        int iOwner = owner[iFace];
+        int iNeigh = neighbour[iFace];
+        sumA[iOwner] += upper[iFace];
+        sumA[iNeigh] += lower[iFace];
+    }
+
+    return;
+}
+
 // ************************************************************************* //
 // Explicit instantation
 
