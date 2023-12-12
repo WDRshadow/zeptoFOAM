@@ -81,7 +81,7 @@ Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        deviceField, 
+        deviceField,
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
