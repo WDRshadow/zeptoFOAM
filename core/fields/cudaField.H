@@ -159,8 +159,8 @@ public:
         // void operator+=(const Type& value);
         // void operator-=(const Type& value);
 
-        // void operator*=(const scalar& value);
-        // void operator/=(const scalar& value);
+        void operator*=(const scalar& value);
+        void operator/=(const scalar& value);
 
     // IOstream operators
 

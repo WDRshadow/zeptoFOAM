@@ -160,6 +160,19 @@ void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
     this->axpy(scalar(-1.0), fld.ref());
 }
 
+//- Multiplies field by a scalar value
+template<class Type>
+void Foam::cpuField<Type>::operator*=(const scalar& value)
+{
+    this->aypx(value-1, *this);
+}
+
+//- Divides field by a scalar value
+template<class Type>
+void Foam::cpuField<Type>::operator/=(const scalar& value)
+{
+    this->aypx(1/value-1, *this);
+}
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
