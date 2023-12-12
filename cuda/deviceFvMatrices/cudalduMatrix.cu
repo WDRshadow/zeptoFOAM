@@ -96,7 +96,7 @@ void cudaKernels::Amul
         psi,
         Apsi
     );
-
+    cudaDeviceSynchronize();
     numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
     cudaAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
