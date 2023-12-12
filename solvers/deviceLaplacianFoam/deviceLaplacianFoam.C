@@ -150,8 +150,8 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, scalar> TEqn
         (
-            devicefvm::ddt<deviceField, scalar>(GPU_T)
-            - devicefvm::laplacian<deviceField, scalar, scalar>(GPU_DT, GPU_T)
+            // devicefvm::ddt<deviceField, scalar>(GPU_T) -
+            devicefvm::laplacian<deviceField, scalar, scalar>(GPU_DT, GPU_T)
       // ==
       //   fvOptions(T)
         );
@@ -159,8 +159,8 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
-            devicefvm::ddt<deviceField, vector>(GPU_U)
-            - devicefvm::laplacian<deviceField, vector, scalar>(GPU_DT, GPU_U)
+            //devicefvm::ddt<deviceField, vector>(GPU_U) -
+                devicefvm::laplacian<deviceField, vector, scalar>(GPU_DT, GPU_U)
       // ==
       //   fvOptions(T)
         );

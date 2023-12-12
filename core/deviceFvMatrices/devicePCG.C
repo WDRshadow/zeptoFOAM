@@ -89,8 +89,139 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     const direction cmpt
 ) const
 {
+    scalar tolerance_ = 1.0e-6;
+    scalar relTol_ = 1.0e-3;
+    label log_ = 0;
+    label minIter_ = 1;
+    label maxIter_ = 1000;
+
+
     solverPerformance solverPerf;
-    Info << "Running fake PCG solver..." << nl;
+
+    label nCells = psi.size();
+
+    // scalar* __restrict__ psiPtr = psi.begin();
+
+    deviceField<Foam::scalar> pA(nCells);
+    // scalar* __restrict__ pAPtr = pA.begin();
+
+    deviceField<Foam::scalar> wA(nCells);
+    // scalar* __restrict__ wAPtr = wA.begin();
+
+    scalar wArA = solverPerf.great_;
+    scalar wArAold = wArA;
+
+    // --- Calculate A.psi
+    this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
+
+    // --- Calculate initial residual field
+    deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
+    // scalar* __restrict__ rAPtr = rA.begin();
+
+    // matrix().setResidualField
+    // (
+    //     ConstPrecisionAdaptor<scalar, solveScalar>(rA)(),
+    //     fieldName_,
+    //     true
+    // );
+
+    // --- Calculate normalisation factor
+    scalar normFactor = this->normFactor(psi, source, wA, pA);
+
+    // if ((log_ >= 2) || (lduMatrix::debug >= 2))
+    // {
+    //     Info<< "   Normalisation factor = " << normFactor << endl;
+    // }
+
+    // --- Calculate normalised residual norm
+    solverPerf.initialResidual() =
+        rA.normL1()/normFactor;
+    solverPerf.finalResidual() = solverPerf.initialResidual();
+
+    // --- Check convergence, solve if not converged
+    if
+    (
+        minIter_ > 0
+     || !solverPerf.checkConvergence(tolerance_, relTol_, log_)
+    )
+    {
+        // --- Select and construct the preconditioner
+        // if (!preconPtr_)
+        // {
+        //     preconPtr_ = lduMatrix::preconditioner::New
+        //     (
+        //         *this,
+        //         controlDict_
+        //     );
+        // }
+
+        // --- Solver iteration
+        do
+        {
+            // --- Store previous wArA
+            wArAold = wArA;
+
+            // --- Precondition residual
+            // preconPtr_->precondition(wA, rA, cmpt);
+
+            // --- Update search directions:
+            wArA = wA.dot(rA);
+
+            if (solverPerf.nIterations() == 0)
+            {
+                pA = wA;
+            }
+            else
+            {
+                const scalar beta = wArA/wArAold;
+                pA.aypx(beta, wA);
+            }
+
+
+            // --- Update preconditioned residual
+            this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
+
+            solveScalar wApA = wA.dot(pA);
+
+            // --- Test for singularity
+            if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;
+
+
+            // --- Update solution and residual:
+
+            const solveScalar alpha = wArA/wApA;
+
+            psi.axpy(alpha, pA);
+            rA.axpy(-alpha, wA);
+
+            solverPerf.finalResidual() =
+                rA.normL1()
+               /normFactor;
+
+        } while
+        (
+            (
+              ++solverPerf.nIterations() < maxIter_
+            && !solverPerf.checkConvergence(tolerance_, relTol_, log_)
+            )
+         || solverPerf.nIterations() < minIter_
+        );
+    }
+
+    // if (preconPtr_)
+    // {
+    //     preconPtr_->setFinished(solverPerf);
+    // }
+
+    // matrix().setResidualField
+    // (
+    //     ConstPrecisionAdaptor<scalar, solveScalar>(rA)(),
+    //     fieldName_,
+    //     false
+    // );
+
+
+
     return solverPerf;
 }
 
