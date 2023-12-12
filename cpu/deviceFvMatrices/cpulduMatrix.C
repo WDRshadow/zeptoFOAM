@@ -63,7 +63,7 @@ void cpuKernels::Amul
     return;
 }
 
-void sumA
+void cpuKernels::sumA
 (
     const int nCells,
     const int nInternalFaces,

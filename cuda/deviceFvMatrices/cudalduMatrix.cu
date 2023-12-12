@@ -73,6 +73,7 @@ void cudaAmulOffDiag
     }
 }
 
+__global__
 void cudaSumADiag
 (
     const int nCells,
@@ -87,6 +88,7 @@ void cudaSumADiag
     }
 }
 
+__global__
 void cudaSumAOffDiag
 (
     const int nInternalFaces,
