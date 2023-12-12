@@ -52,6 +52,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 {
     scalar result = 0;
     cudaField<scalar> temp(1);
+    temp.copyIn(&result);
     kernels::computeDot<pTraits<Type>::nComponents>
     (
         fld.size(),
@@ -117,6 +118,7 @@ Foam::scalar Foam::cudaField<Type>::normL1() const
 {
     scalar result = 0;
     cudaField<scalar> temp(1);
+    temp.copyIn(&result);
     kernels::computeNormL1<pTraits<Type>::nComponents>
     (
         this->size(),
@@ -134,6 +136,7 @@ Type Foam::cudaField<Type>::average() const
 {
     Type result = Zero;
     cudaField<Type> temp(1);
+    temp.copyIn(&result);
     kernels::computeAverage<pTraits<Type>::nComponents>
     (
         this->size(),
