@@ -132,6 +132,9 @@ public:
         // Return the L1 norm of the field
         scalar normL1() const;
 
+        // Return the average of the field elements
+        Type average() const;
+
 #endif
 
     // Member Operators

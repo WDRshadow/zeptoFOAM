@@ -124,6 +124,29 @@ double cpuKernels::normL1
     return result;
 }
 
+template<int nComps>
+void cpuKernels::average
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    double nMinusOne = 1.0 / ((double) size);
+    for (int iCell = 0; iCell < size; ++iCell)
+    {
+        for (int iComp = 0; iComp < nComps; ++iComp)
+        {
+            result[iComp] += fld[iCell*nComps + iComp];
+        }
+    }
+    for (int iComp = 0; iComp < nComps; ++iComp)
+    {
+        result[iComp] *= nMinusOne;
+    }
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template double cpuKernels::dot<1>
@@ -198,6 +221,20 @@ template double cpuKernels::normL1<3>
 (
     const int            size,
     const double * const fld
+);
+
+template void cpuKernels::average<1>
+(
+    const int            size,
+    const double * const fld,
+            double * const result
+);
+
+template void cpuKernels::average<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
 );
 
 // ************************************************************************* //

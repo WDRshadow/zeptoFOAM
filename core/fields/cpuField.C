@@ -109,6 +109,20 @@ Foam::scalar Foam::cpuField<Type>::normL1() const
     );
 }
 
+// Return the average of the field elements
+template<class Type>
+Type Foam::cpuField<Type>::average() const
+{
+    Type result = Zero;
+    kernels::average<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) this->cdata(),
+        (double*) &result
+    );
+    return result;
+}
+
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 //- Copies a constant value to the whole field

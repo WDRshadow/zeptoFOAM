@@ -75,6 +75,14 @@ namespace cpuKernels
         const double * const fld
     );
 
+    template<int nComps>
+    void average
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
 }
 
 // ************************************************************************* //

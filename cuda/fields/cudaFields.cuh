@@ -78,6 +78,14 @@ namespace cudaKernels
               double * const result
     );
 
+    template<int nComps>
+    void average
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
 }
 
 // ************************************************************************* //

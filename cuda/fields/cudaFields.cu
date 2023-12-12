@@ -150,6 +150,49 @@ void cudaNormL1
     }
 }
 
+template<int nComps>
+__global__
+void cudaAverage
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    double nMinusOne = 1.0 / ((double) size);
+    __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
+    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
+    int iCellLoc = threadIdx.x;
+    if (iCell < size)
+    {
+        for (int iComp = 0; iComp < nComps; ++iComp)
+        {
+            temp[nComps*iCellLoc+iComp] = fld[nComps*iCell+iComp];
+            __syncthreads();
+        }
+        if (iCellLoc == 0)
+        {
+            double sum[nComps];
+            for (int iComp = 0; iComp < nComps; ++iComp)
+            {
+                sum[iComp] = 0.0;
+            }
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                for (int iComp = 0; iComp < nComps; ++iComp)
+                {
+                    sum[iComp] += temp[nComps*iThread+iComp];
+                }
+            }
+            for (int iComp = 0; iComp < nComps; ++iComp)
+            {
+                atomicAdd(&result[iComp], sum[iComp]);
+                result[iComp] *= nMinusOne;
+            }
+        }
+    }
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 template<int nComps>
@@ -249,6 +292,24 @@ void cudaKernels::normL1
     return;
 }
 
+template<int nComps>
+void cudaKernels::average
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int numBlocks = size / NUM_THREADS_PER_BLOCK + 1;
+    cudaAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template void cudaKernels::dot<1>
@@ -323,6 +384,20 @@ template void cudaKernels::normL1<1>
 );
 
 template void cudaKernels::normL1<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::average<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::average<3>
 (
     const int            size,
     const double * const fld,

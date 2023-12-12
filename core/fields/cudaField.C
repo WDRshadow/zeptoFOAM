@@ -38,6 +38,7 @@ License
 #include "cudaField.H"
 #include "cudaFields.cuh"
 #include "kernels.H"
+#include "zero.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -117,6 +118,23 @@ Foam::scalar Foam::cudaField<Type>::normL1() const
     scalar result = 0;
     cudaField<scalar> temp(1);
     kernels::normL1<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) this->cdata(),
+        (double*) temp.data()
+    );
+    deviceSynchronize();
+    temp.copyOut(&result);
+    return result;
+}
+
+// Return the average of the field elements
+template<class Type>
+Type Foam::cudaField<Type>::average() const
+{
+    Type result = Zero;
+    cudaField<Type> temp(1);
+    kernels::average<pTraits<Type>::nComponents>
     (
         this->size(),
         (const double*) this->cdata(),
