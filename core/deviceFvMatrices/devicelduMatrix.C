@@ -361,7 +361,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
     const direction cmpt */
 ) const
 {
-    kernels::Amul
+    kernels::computeAmul
     (
         this->mesh_.nCells(),
         this->mesh_.nInternalFaces(),
@@ -384,7 +384,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     deviceField<scalar>& sumA
 ) const
 {
-    kernels::sumA
+    kernels::computeSumA
     (
         this->mesh_.nCells(),
         this->mesh_.nInternalFaces(),

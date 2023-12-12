@@ -38,7 +38,7 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template<int nComps>
-double cpuKernels::dot
+double cpuKernels::computeDot
 (
     const int            size,
     const double * const fldX,
@@ -58,7 +58,7 @@ double cpuKernels::dot
 }
 
 template<int nComps>
-void cpuKernels::axpy
+void cpuKernels::computeAxpy
 (
     const int            size,
     const double         alpha,
@@ -74,7 +74,7 @@ void cpuKernels::axpy
 }
 
 template<int nComps>
-void cpuKernels::aypx
+void cpuKernels::computeAypx
 (
     const int            size,
     const double         beta,
@@ -91,7 +91,7 @@ void cpuKernels::aypx
 }
 
 template<int nComps>
-void cpuKernels::component
+void cpuKernels::extractComponent
 (
     const int            direction,
     const int            size,
@@ -107,7 +107,7 @@ void cpuKernels::component
 }
 
 template<int nComps>
-double cpuKernels::normL1
+double cpuKernels::computeNormL1
 (
     const int            size,
     const double * const fld
@@ -125,7 +125,7 @@ double cpuKernels::normL1
 }
 
 template<int nComps>
-void cpuKernels::average
+void cpuKernels::computeAverage
 (
     const int            size,
     const double * const fld,
@@ -149,21 +149,21 @@ void cpuKernels::average
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template double cpuKernels::dot<1>
+template double cpuKernels::computeDot<1>
 (
     const int            size,
     const double * const fldX,
     const double * const fldY
 );
 
-template double cpuKernels::dot<3>
+template double cpuKernels::computeDot<3>
 (
     const int            size,
     const double * const fldX,
     const double * const fldY
 );
 
-template void cpuKernels::axpy<1>
+template void cpuKernels::computeAxpy<1>
 (
     const int            size,
     const double         alpha,
@@ -171,7 +171,7 @@ template void cpuKernels::axpy<1>
           double * const fldY
 );
 
-template void cpuKernels::axpy<3>
+template void cpuKernels::computeAxpy<3>
 (
     const int            size,
     const double         alpha,
@@ -179,7 +179,7 @@ template void cpuKernels::axpy<3>
           double * const fldY
 );
 
-template void cpuKernels::aypx<1>
+template void cpuKernels::computeAypx<1>
 (
     const int            size,
     const double         beta,
@@ -187,7 +187,7 @@ template void cpuKernels::aypx<1>
           double * const fldY
 );
 
-template void cpuKernels::aypx<3>
+template void cpuKernels::computeAypx<3>
 (
     const int            size,
     const double         beta,
@@ -195,7 +195,7 @@ template void cpuKernels::aypx<3>
           double * const fldY
 );
 
-template void cpuKernels::component<1>
+template void cpuKernels::extractComponent<1>
 (
     const int            direction,
     const int            size,
@@ -203,7 +203,7 @@ template void cpuKernels::component<1>
           double * const dest
 );
 
-template void cpuKernels::component<3>
+template void cpuKernels::extractComponent<3>
 (
     const int            direction,
     const int            size,
@@ -211,26 +211,26 @@ template void cpuKernels::component<3>
           double * const dest
 );
 
-template double cpuKernels::normL1<1>
+template double cpuKernels::computeNormL1<1>
 (
     const int            size,
     const double * const fld
 );
 
-template double cpuKernels::normL1<3>
+template double cpuKernels::computeNormL1<3>
 (
     const int            size,
     const double * const fld
 );
 
-template void cpuKernels::average<1>
+template void cpuKernels::computeAverage<1>
 (
     const int            size,
     const double * const fld,
             double * const result
 );
 
-template void cpuKernels::average<3>
+template void cpuKernels::computeAverage<3>
 (
     const int            size,
     const double * const fld,

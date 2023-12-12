@@ -36,7 +36,7 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void cudaAmulDiag
+void cudaComputeAmulDiag
 (
     const int nCells,
     const double * const diag,
@@ -52,7 +52,7 @@ void cudaAmulDiag
 }
 
 __global__
-void cudaAmulOffDiag
+void cudaComputeAmulOffDiag
 (
     const int nInternalFaces,
     const int * const owner,
@@ -74,7 +74,7 @@ void cudaAmulOffDiag
 }
 
 __global__
-void cudaSumADiag
+void cudaComputeSumADiag
 (
     const int nCells,
     const double * const diag,
@@ -89,7 +89,7 @@ void cudaSumADiag
 }
 
 __global__
-void cudaSumAOffDiag
+void cudaComputeSumAOffDiag
 (
     const int nInternalFaces,
     const int * const owner,
@@ -143,7 +143,7 @@ void cudaComputeNormFactor
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
-void cudaKernels::Amul
+void cudaKernels::computeAmul
 (
     const int nCells,
     const int nInternalFaces,
@@ -157,7 +157,7 @@ void cudaKernels::Amul
 )
 {
     int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
-    cudaAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
         diag,
@@ -166,7 +166,7 @@ void cudaKernels::Amul
     );
     cudaDeviceSynchronize();
     numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    cudaAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owner,
@@ -180,7 +180,7 @@ void cudaKernels::Amul
     return;
 }
 
-void cudaKernels::sumA
+void cudaKernels::computeSumA
 (
     const int nCells,
     const int nInternalFaces,
@@ -194,7 +194,7 @@ void cudaKernels::sumA
 {
 
     int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
-    cudaSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
         diag,
@@ -202,7 +202,7 @@ void cudaKernels::sumA
     );
     cudaDeviceSynchronize();
     numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    cudaSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owner,

@@ -33,7 +33,7 @@ License
 namespace cudaKernels
 {
 
-void Amul
+void computeAmul
 (
     const int nCells,
     const int nInternalFaces,
@@ -46,7 +46,7 @@ void Amul
     double * const Apsi
 );
 
-void sumA
+void computeSumA
 (
     const int nCells,
     const int nInternalFaces,

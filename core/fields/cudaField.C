@@ -52,7 +52,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 {
     scalar result = 0;
     cudaField<scalar> temp(1);
-    kernels::dot<pTraits<Type>::nComponents>
+    kernels::computeDot<pTraits<Type>::nComponents>
     (
         fld.size(),
         (const double*) this->cdata(),
@@ -68,7 +68,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 template<class Type>
 void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 {
-    kernels::axpy<pTraits<Type>::nComponents>
+    kernels::computeAxpy<pTraits<Type>::nComponents>
     (
         this->size(),
         alpha,
@@ -83,7 +83,7 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 template<class Type>
 void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
-    kernels::aypx<pTraits<Type>::nComponents>
+    kernels::computeAypx<pTraits<Type>::nComponents>
     (
         this->size(),
         beta,
@@ -100,7 +100,7 @@ Foam::tmp<Foam::cudaField<typename Foam::cudaField<Type>::cmptType>>
 Foam::cudaField<Type>::component(const label direction) const
 {
     auto tres = tmp<cudaField<cmptType>>::New(this->size());
-    kernels::component<pTraits<Type>::nComponents>
+    kernels::extractComponent<pTraits<Type>::nComponents>
     (
         direction,
         this->size(),
@@ -117,7 +117,7 @@ Foam::scalar Foam::cudaField<Type>::normL1() const
 {
     scalar result = 0;
     cudaField<scalar> temp(1);
-    kernels::normL1<pTraits<Type>::nComponents>
+    kernels::computeNormL1<pTraits<Type>::nComponents>
     (
         this->size(),
         (const double*) this->cdata(),
@@ -134,7 +134,7 @@ Type Foam::cudaField<Type>::average() const
 {
     Type result = Zero;
     cudaField<Type> temp(1);
-    kernels::average<pTraits<Type>::nComponents>
+    kernels::computeAverage<pTraits<Type>::nComponents>
     (
         this->size(),
         (const double*) this->cdata(),

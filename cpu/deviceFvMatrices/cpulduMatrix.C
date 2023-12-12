@@ -35,7 +35,7 @@ License
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * //
 
-void cpuKernels::Amul
+void cpuKernels::computeAmul
 (
     const int nCells,
     const int nInternalFaces,
@@ -64,7 +64,7 @@ void cpuKernels::Amul
     return;
 }
 
-void cpuKernels::sumA
+void cpuKernels::computeSumA
 (
     const int nCells,
     const int nInternalFaces,
