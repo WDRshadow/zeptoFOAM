@@ -31,6 +31,7 @@ License
 // ************************************************************************* //
 
 #include "cpulduMatrix.H"
+#include <cmath>
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * //
 
@@ -86,6 +87,25 @@ void cpuKernels::sumA
         int iNeigh = neighbour[iFace];
         sumA[iOwner] += upper[iFace];
         sumA[iNeigh] += lower[iFace];
+    }
+
+    return;
+}
+
+
+void cpuKernels::computeNormFactor
+(
+    const int size,
+    const double * const Apsi,
+    const double * const avgPsiSumA,
+    const double * const source,
+    double * const normFactor
+)
+{
+    for (int iCell = 0; iCell < size; ++iCell)
+    {
+        *normFactor += std::abs(Apsi[iCell]   - avgPsiSumA[iCell]);
+        *normFactor += std::abs(source[iCell] - avgPsiSumA[iCell]);
     }
 
     return;

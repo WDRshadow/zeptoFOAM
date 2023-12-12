@@ -30,9 +30,12 @@ License
 #include "lduMatrix.H"
 #ifdef have_cuda
 #include "cudaField.H"
+#include "cudalduMatrix.cuh"
 #else
 #include "cpuField.H"
+#include "cpulduMatrix.H"
 #endif
+#include "kernels.H"
 
 
 
@@ -238,6 +241,41 @@ void Foam::devicelduMatrix<deviceField>::solver::read(const dictionary& solverCo
     readControls();
 }
 
+//- Return the matrix norm used to normalise the residual for the
+//- stopping criterion
+template<template<class> class deviceField>
+Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
+(
+    const deviceField<scalar>& psi,
+    const deviceField<scalar>& source,
+    const deviceField<scalar>& Apsi,
+    deviceField<scalar>& tmpField
+) const
+{
+    // --- Calculate A dot reference value of psi
+    matrix_.sumA(tmpField);
+
+    tmpField *= psi.average();
+
+    scalar result = 0;
+    deviceField<scalar> temp(1);
+    temp.copyIn(&result);
+    kernels::computeNormFactor // |Apsi - tmpField| - |source - tmpField|
+    (
+        psi.size(),
+        Apsi.cdata(),
+        tmpField.cdata(),
+        source.cdata(),
+        temp.data()
+    );
+    deviceSynchronize();
+    temp.copyOut(&result);
+    return result + solverPerformance::small_;
+
+    // Equivalent at convergence:
+    // return 2*gSumMag(source) + solverPerformance::small_;
+
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 

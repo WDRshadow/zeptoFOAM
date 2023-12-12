@@ -57,8 +57,8 @@ SourceFiles
 #include "typeInfo.H"
 #include "autoPtr.H"
 #include "runTimeSelectionTables.H"
-#include "solverPerformance.H"
 #include "InfoProxy.H" */
+#include "solverPerformance.H"
 #include "Enum.H"
 // #include "profilingTrigger.H"
 #include "scalar.H"
@@ -544,18 +544,16 @@ public:
     //             const devicelduMatrix::normTypes normType
     //         ) const;
 
-    //         //- Return the matrix norm used to normalise the residual for the
-    //         //- stopping criterion
-    //         solveScalarField::cmptType normFactor
-    //         (
-    //             const solveScalarField& psi,
-    //             const solveScalarField& source,
-    //             const solveScalarField& Apsi,
-    //             solveScalarField& tmpField
-    //         ) const
-    //         {
-    //             return this->normFactor(psi, source, Apsi, tmpField, normType_);
-    //         }
+            //- Return the matrix norm used to normalise the residual for the
+            //- stopping criterion
+            scalar normFactor
+            (
+                const deviceField<scalar>& psi,
+                const deviceField<scalar>& source,
+                const deviceField<scalar>& Apsi,
+                deviceField<scalar>& tmpField
+            ) const;
+
     };
 
     //- Abstract base-class for devicelduMatrix smoothers

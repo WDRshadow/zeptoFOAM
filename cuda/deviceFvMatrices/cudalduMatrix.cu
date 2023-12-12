@@ -109,6 +109,38 @@ void cudaSumAOffDiag
     }
 }
 
+__global__
+void cudaComputeNormFactor
+(
+    const int size,
+    const double * const Apsi,
+    const double * const avgPsiSumA,
+    const double * const source,
+    double * const normFactor
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
+    int iCellLoc = threadIdx.x;
+    if (iCell < size)
+    {
+        temp[iCellLoc] =  std::abs(Apsi[iCell]   - avgPsiSumA[iCell]) +
+                          std::abs(source[iCell] - avgPsiSumA[iCell]);
+
+        __syncthreads();
+
+        if (iCellLoc == 0)
+        {
+            double sum = 0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                sum += temp[iThread];
+            }
+            atomicAdd(normFactor, sum);
+        }
+    }
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 void cudaKernels::Amul
@@ -180,6 +212,27 @@ void cudaKernels::sumA
         sumA
     );
 
+    return;
+}
+
+void cudaKernels::computeNormFactor
+(
+    const int size,
+    const double * const Apsi,
+    const double * const avgPsiSumA,
+    const double * const source,
+    double * const normFactor
+)
+{
+    int numBlocks = size / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeNormFactor<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        Apsi,
+        avgPsiSumA,
+        source,
+        normFactor
+    );
     return;
 }
 

@@ -58,6 +58,15 @@ void sumA
     double * const sumA
 );
 
+void computeNormFactor
+(
+    const int size,
+    const double * const Apsi,
+    const double * const avgPsiSumA,
+    const double * const source,
+    double * const normFactor
+);
+
 }
 
 // ************************************************************************* //
