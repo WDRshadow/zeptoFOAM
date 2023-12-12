@@ -138,6 +138,24 @@ public:
 
         void operator=(Type& value);
 
+        void operator+=(const cpuField<Type>& fld);
+        void operator+=(const tmp<cpuField<Type>>& fld);
+
+        void operator-=(const cpuField<Type>& fld);
+        void operator-=(const tmp<cpuField<Type>>& fld);
+
+        // void operator*=(const cpuField<scalar>& fld);
+        // void operator*=(const tmp<cpuField<scalar>>& fld);
+
+        // void operator/=(const cpuField<scalar>& fld);
+        // void operator/=(const tmp<cpuField<scalar>>& fld);
+
+        // void operator+=(const Type& value);
+        // void operator-=(const Type& value);
+
+        // void operator*=(const scalar& value);
+        // void operator/=(const scalar& value);
+
     // IOstream operators
 
 };
