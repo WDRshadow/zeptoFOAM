@@ -132,28 +132,28 @@ void Foam::cpuField<Type>::operator=(Type& value)
     cpuList<Type>::operator=(value);
 }
 
-//- Sums a field
+//- Sums a field to field
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 {
     this->axpy(scalar(1.0), fld);
 }
 
-//- Sums a tmp field
+//- Sums a tmp field to field
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
 {
     this->axpy(scalar(1.0), fld.ref());
 }
 
-//- Subtracts a field
+//- Subtracts a field from field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 {
     this->axpy(scalar(-1.0), fld);
 }
 
-//- Subtracts a tmp field
+//- Subtracts a tmp field from field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 {

@@ -154,28 +154,28 @@ void Foam::cudaField<Type>::operator=(Type& value)
     cudaList<Type>::operator=(value);
 }
 
-//- Sums a field
+//- Sums a field to field
 template<class Type>
 void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
 {
     this->axpy(scalar(1.0), fld);
 }
 
-//- Sums a tmp field
+//- Sums a tmp field to field
 template<class Type>
 void Foam::cudaField<Type>::operator+=(const tmp<cudaField<Type>>& fld)
 {
     this->axpy(scalar(1.0), fld.ref());
 }
 
-//- Subtracts a field
+//- Subtracts a field from field
 template<class Type>
 void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
 {
     this->axpy(scalar(-1.0), fld);
 }
 
-//- Subtracts a tmp field
+//- Subtracts a tmp field from field
 template<class Type>
 void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
 {
