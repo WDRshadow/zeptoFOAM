@@ -122,6 +122,24 @@ void cudaextractComponent
 
 template<int nComps>
 __global__
+void cudaReplaceComponent
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+)
+{
+    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        dest[nComps*iCell+direction] = src[iCell];
+    }
+    return;
+}
+
+template<int nComps>
+__global__
 void cudaComputeNormL1
 (
     const int            size,
@@ -275,6 +293,26 @@ void cudaKernels::extractComponent
 }
 
 template<int nComps>
+void cudaKernels::replaceComponent
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        direction,
+        size,
+        src,
+        dest
+    );
+    return;
+}
+
+template<int nComps>
 void cudaKernels::computeNormL1
 (
     const int            size,
@@ -369,6 +407,22 @@ template void cudaKernels::extractComponent<1>
 );
 
 template void cudaKernels::extractComponent<3>
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+);
+
+template void cudaKernels::replaceComponent<1>
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+);
+
+template void cudaKernels::replaceComponent<3>
 (
     const int            direction,
     const int            size,

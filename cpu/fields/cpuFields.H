@@ -69,6 +69,15 @@ namespace cpuKernels
     );
 
     template<int nComps>
+    void replaceComponent
+    (
+        const int            direction,
+        const int            size,
+        const double * const src,
+              double * const dest
+    );
+
+    template<int nComps>
     double computeNormL1
     (
         const int            size,

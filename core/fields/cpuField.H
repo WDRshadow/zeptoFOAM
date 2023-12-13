@@ -129,6 +129,14 @@ public:
         //- Return a component field of the field
         tmp<cpuField<cmptType>> component(const label direction) const;
 
+        //- Replace a component of the field with field
+        void replace
+        (
+            const label direction,
+            const cpuField<cmptType>&fldCmpt
+        );
+
+
         // Return the L1 norm of the field
         scalar normL1() const;
 

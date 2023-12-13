@@ -107,6 +107,22 @@ void cpuKernels::extractComponent
 }
 
 template<int nComps>
+void cpuKernels::replaceComponent
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+)
+{
+    for (int iCell = 0; iCell < size; ++iCell)
+    {
+        dest[nComps*iCell+direction] = src[iCell];
+    }
+    return;
+}
+
+template<int nComps>
 double cpuKernels::computeNormL1
 (
     const int            size,
@@ -204,6 +220,22 @@ template void cpuKernels::extractComponent<1>
 );
 
 template void cpuKernels::extractComponent<3>
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+);
+
+template void cpuKernels::replaceComponent<1>
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+);
+
+template void cpuKernels::replaceComponent<3>
 (
     const int            direction,
     const int            size,

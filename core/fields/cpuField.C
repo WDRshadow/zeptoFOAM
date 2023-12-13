@@ -98,6 +98,24 @@ Foam::cpuField<Type>::component(const label direction) const
     return tres;
 }
 
+//- Replace a component of the field with field
+template<class Type>
+void Foam::cpuField<Type>::replace
+(
+    const label direction,
+    const cpuField<typename Foam::cpuField<Type>::cmptType>&fldCmpt
+)
+{
+    kernels::replaceComponent<pTraits<Type>::nComponents>
+    (
+        direction,
+        this->size(),
+        (const double*) fldCmpt.cdata(),
+        (double*) this->data()
+    );
+    return;
+}
+
 // Return the L1 norm of the field
 template<class Type>
 Foam::scalar Foam::cpuField<Type>::normL1() const

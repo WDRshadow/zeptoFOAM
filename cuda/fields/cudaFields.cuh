@@ -71,6 +71,15 @@ namespace cudaKernels
     );
 
     template<int nComps>
+    void replaceComponent
+    (
+        const int            direction,
+        const int            size,
+        const double * const src,
+              double * const dest
+    );
+
+    template<int nComps>
     void computeNormL1
     (
         const int            size,
