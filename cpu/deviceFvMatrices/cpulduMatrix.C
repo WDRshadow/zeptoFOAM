@@ -57,8 +57,8 @@ void cpuKernels::computeAmul
     {
         int iOwner = owner[iFace];
         int iNeigh = neighbour[iFace];
-        Apsi[iOwner] += upper[iFace]*psi[iOwner];
-        Apsi[iNeigh] += lower[iFace]*psi[iNeigh];
+        Apsi[iOwner] += upper[iFace]*psi[iNeigh];
+        Apsi[iNeigh] += lower[iFace]*psi[iOwner];
     }
 
     return;

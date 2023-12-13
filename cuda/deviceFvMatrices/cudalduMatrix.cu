@@ -68,8 +68,8 @@ void cudaComputeAmulOffDiag
     {
         int iOwner = owner[iFace];
         int iNeigh = neighbour[iFace];
-        atomicAdd(&Apsi[iOwner], upper[iFace]*psi[iOwner]);
-        atomicAdd(&Apsi[iNeigh], lower[iFace]*psi[iNeigh]);
+        atomicAdd(&Apsi[iOwner], upper[iFace]*psi[iNeigh]);
+        atomicAdd(&Apsi[iNeigh], lower[iFace]*psi[iOwner]);
     }
 }
 
