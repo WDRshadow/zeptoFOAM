@@ -220,9 +220,9 @@ makedeviceFvGradTypeScheme(SS, cpuField, scalar)                                
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// #ifdef NoRepository
-//    #include "gradScheme.C"
-// #endif
+#ifdef NoRepository
+    #include "deviceGradScheme.C"
+ #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

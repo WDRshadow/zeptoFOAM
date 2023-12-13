@@ -178,15 +178,4 @@ Foam::fv::deviceGradScheme<deviceField, Type>::grad
     return tgrad;
 }
 
-
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::fv::deviceGradScheme<Foam::cudaField, Foam::scalar>;
-// template class Foam::fv::deviceGradScheme<Foam::cudaField, Foam::vector>;
-#else
-template class Foam::fv::deviceGradScheme<Foam::cpuField, Foam::scalar>;
-// template class Foam::fv::deviceGradScheme<Foam::cpuField, Foam::vector>;
-#endif
-
 // ************************************************************************* //

@@ -311,9 +311,9 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-/* #ifdef NoRepository
+#ifdef NoRepository
    #include "deviceSurfaceInterpolationScheme.C"
-#endif */
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

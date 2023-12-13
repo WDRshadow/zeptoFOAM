@@ -209,14 +209,4 @@ deviceSnGradScheme<deviceField, Type>::snGrad
 } // End namespace Foam
 
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::fv::deviceSnGradScheme<Foam::cudaField, Foam::scalar>;
-template class Foam::fv::deviceSnGradScheme<Foam::cudaField, Foam::vector>;
-#else
-template class Foam::fv::deviceSnGradScheme<Foam::cpuField, Foam::scalar>;
-template class Foam::fv::deviceSnGradScheme<Foam::cpuField, Foam::vector>;
-#endif
-
 // ************************************************************************* //

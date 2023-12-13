@@ -26,7 +26,6 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "devicelduMatrix.H"
 #include "lduMatrix.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -36,7 +35,6 @@ License
 #include "cpulduMatrix.H"
 #endif
 #include "kernels.H"
-
 
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -50,15 +48,6 @@ namespace Foam
 #define makedeviceAsymSolver(deviceField)                                                      \
     typedef devicelduMatrix<deviceField>::solver devicelduMatrix##deviceField##solver;         \
     defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##solver, asymMatrix);
-
-#ifndef have_cuda
-makedeviceSymSolver(cpuField);
-makedeviceAsymSolver(cpuField);
-
-#else
-makedeviceSymSolver(cudaField);
-makedeviceAsymSolver(cudaField);
-#endif
 }
 
 
@@ -276,14 +265,5 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
     // return 2*gSumMag(source) + solverPerformance::small_;
 
 }
-
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::devicelduMatrix<Foam::cudaField>::solver;
-#else
-template class Foam::devicelduMatrix<Foam::cpuField>::solver;
-#endif
-
 
 // ************************************************************************* //

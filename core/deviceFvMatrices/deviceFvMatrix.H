@@ -42,16 +42,11 @@ SourceFiles
 #ifndef Foam_deviceFvMatrix_H
 #define Foam_deviceFvMatrix_H
 
-#include "volFields.H"
-#include "surfaceFields.H"
-#include "lduMatrix.H"
 #include "tmp.H"
 #include "autoPtr.H"
 #include "dimensionedTypes.H"
 #include "zero.H"
 #include "className.H"
-#include "lduPrimitiveMeshAssembly.H"
-#include "lduMesh.H"
 #include "deviceVolumeField.H"
 #include "devicelduMatrix.H"
 
@@ -156,7 +151,9 @@ tmp<deviceFvMatrix<deviceField, Type>> operator-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// #include "fvScalarMatrix.H"
+#ifdef NoRepository
+    #include "deviceFvMatrix.C"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

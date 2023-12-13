@@ -164,15 +164,4 @@ void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
      }*/
 }
 
-
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::scalar>;
-// template class Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::vector>;
-#else
-template class Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::scalar>;
-// template class Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::vector>;
-#endif
-
 // ************************************************************************* //

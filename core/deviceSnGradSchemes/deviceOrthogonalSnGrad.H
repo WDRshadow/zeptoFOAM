@@ -141,9 +141,9 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-//#ifdef NoRepository
-//    #include "deviceOrthogonalSnGrad.C"
-//#endif
+#ifdef NoRepository
+    #include "deviceOrthogonalSnGrad.C"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

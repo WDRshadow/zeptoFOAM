@@ -83,28 +83,6 @@ laplacian
 
 }
 
-// * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
+// ************************************************************************* //
 
-#define devicefvmLaplacianArgs(deviceField, Type, GType)                                                                \
-        const deviceVolumeField<deviceField, GType>& gamma,                                                             \
-        const deviceVolumeField<deviceField, Type>& vf
-
-#define makeDevicefvmLaplacian(deviceField, Type, GType)                                                                \
-    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<deviceField, Type, GType>    \
-    (                                                                                                                   \
-        devicefvmLaplacianArgs(deviceField, Type, GType),                                                               \
-        const word& name                                                                                                \
-    );                                                                                                                  \
-    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::laplacian<deviceField, Type, GType>    \
-    (                                                                                                                   \
-        devicefvmLaplacianArgs(deviceField, Type, GType)                                                                \
-    );
-
-#ifdef have_cuda
-makeDevicefvmLaplacian(Foam::cudaField, Foam::scalar, Foam::scalar)
-makeDevicefvmLaplacian(Foam::cudaField, Foam::vector, Foam::scalar)
-#else
-makeDevicefvmLaplacian(Foam::cpuField, Foam::scalar, Foam::scalar)
-makeDevicefvmLaplacian(Foam::cpuField, Foam::vector, Foam::scalar)
-#endif
 

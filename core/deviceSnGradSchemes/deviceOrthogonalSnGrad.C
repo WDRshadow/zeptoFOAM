@@ -62,14 +62,5 @@ deviceOrthogonalSnGrad<deviceField, Type>::correction
 
 } // End namespace Foam
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::fv::deviceOrthogonalSnGrad<Foam::cudaField, Foam::scalar>;
-template class Foam::fv::deviceOrthogonalSnGrad<Foam::cudaField, Foam::vector>;
-#else
-template class Foam::fv::deviceOrthogonalSnGrad<Foam::cpuField, Foam::scalar>;
-template class Foam::fv::deviceOrthogonalSnGrad<Foam::cpuField, Foam::vector>;
-#endif
 
 // ************************************************************************* //

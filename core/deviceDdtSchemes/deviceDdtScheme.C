@@ -100,12 +100,5 @@ tmp<deviceDdtScheme<deviceField, Type>> deviceDdtScheme<deviceField, Type>::New
 
 } // End namespace Foam
 
-#ifdef have_cuda
-template class Foam::fv::deviceDdtScheme<Foam::cudaField, Foam::scalar>;
-template class Foam::fv::deviceDdtScheme<Foam::cudaField, Foam::vector>;
-#else
-template class Foam::fv::deviceDdtScheme<Foam::cpuField, Foam::scalar>;
-template class Foam::fv::deviceDdtScheme<Foam::cpuField, Foam::vector>;
-#endif
 
 // ************************************************************************* //

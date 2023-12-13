@@ -168,9 +168,9 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// #ifdef NoRepository
-//    #include "gaussGrad.C"
-// #endif
+#ifdef NoRepository
+    #include "deviceGaussGrad.C"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

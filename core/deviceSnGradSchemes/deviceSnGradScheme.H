@@ -234,9 +234,9 @@ makedeviceSnGradTypeScheme(SS, cpuField, vector)
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// #ifdef NoRepository
-//    #include "deviceSnGradScheme.C"
-// #endif
+#ifdef NoRepository
+    #include "deviceSnGradScheme.C"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

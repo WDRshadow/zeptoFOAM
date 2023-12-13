@@ -65,24 +65,4 @@ ddt
 } // End namespace Foam
 
 
-// * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-
-#define devicefvmDdtArgs(deviceField, Type)                                                                             \
-        const deviceVolumeField<deviceField, Type>& vf
-
-#define makedevicefvmDdt(deviceField, Type)                                                                             \
-    template Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::devicefvm::ddt<deviceField, Type>                 \
-    (                                                                                                                   \
-        devicefvmDdtArgs(deviceField, Type)                                                                             \
-    );
-
-#ifdef have_cuda
-makedevicefvmDdt(Foam::cudaField, Foam::scalar)
-makedevicefvmDdt(Foam::cudaField, Foam::vector)
-#else
-makedevicefvmDdt(Foam::cpuField, Foam::scalar)
-makedevicefvmDdt(Foam::cpuField, Foam::vector)
-#endif
-
-
 // ************************************************************************* //

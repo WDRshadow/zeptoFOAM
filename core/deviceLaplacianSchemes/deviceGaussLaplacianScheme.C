@@ -129,14 +129,5 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 
 } // End namespace Foam
 
-// * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::fv::deviceGaussLaplacianScheme<Foam::cudaField, Foam::scalar, Foam::scalar>;
-template class Foam::fv::deviceGaussLaplacianScheme<Foam::cudaField, Foam::vector, Foam::scalar>;
-#else
-template class Foam::fv::deviceGaussLaplacianScheme<Foam::cpuField, Foam::scalar, Foam::scalar>;
-template class Foam::fv::deviceGaussLaplacianScheme<Foam::cpuField, Foam::vector, Foam::scalar>;
-#endif
 
 // ************************************************************************* //

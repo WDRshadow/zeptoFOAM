@@ -26,12 +26,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "devicelduMatrix.H"
-/* #include "IOstreams.H"
-#include "Switch.H"
-#include "objectRegistry.H"
-#include "scalarIOField.H"
-#include "Time.H" */
+// #include "devicelduMatrix.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #include "cudalduMatrix.cuh"
@@ -539,12 +534,8 @@ void Foam::devicelduMatrix<deviceField>::sumA
     return os;
 } */
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+// ************************************************************************* //
 
-#ifdef have_cuda
-template class Foam::devicelduMatrix<Foam::cudaField>;
-#else
-template class Foam::devicelduMatrix<Foam::cpuField>;
-#endif
+#include "devicelduMatrixSolver.C"
 
 // ************************************************************************* //

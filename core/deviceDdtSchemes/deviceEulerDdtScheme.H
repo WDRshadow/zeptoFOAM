@@ -117,9 +117,9 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-/* #ifdef NoRepository
+#ifdef NoRepository
    #include "deviceEulerDdtScheme.C"
-#endif */
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

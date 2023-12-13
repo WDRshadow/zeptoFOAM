@@ -205,9 +205,9 @@ makedeviceFvDdtTypeScheme(SS, deviceField, tensor)                              
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-/* #ifdef NoRepository
+#ifdef NoRepository
    #include "deviceDdtScheme.C"
-#endif */
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
