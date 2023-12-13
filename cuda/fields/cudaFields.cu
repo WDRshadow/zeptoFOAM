@@ -105,7 +105,7 @@ void cudaComputeAypx
 
 template<int nComps>
 __global__
-void cudaextractComponent
+void cudaExtractComponent
 (
     const int            direction,
     const int            size,
@@ -282,7 +282,7 @@ void cudaKernels::extractComponent
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    cudaextractComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaExtractComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
         size,
