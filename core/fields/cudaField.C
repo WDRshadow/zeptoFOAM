@@ -207,14 +207,16 @@ void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator*=(const scalar& value)
 {
-    this->aypx(value-1, *this);
+    cudaField<Type> temp(this->size(), Zero);
+    this->aypx(value, temp);
 }
 
 //- Divides field by a scalar value
 template<class Type>
 void Foam::cudaField<Type>::operator/=(const scalar& value)
 {
-    this->aypx(1/value-1, *this);
+    cudaField<Type> temp(this->size(), Zero);
+    this->aypx(1/value, temp);
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
