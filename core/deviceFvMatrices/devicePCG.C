@@ -89,12 +89,6 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     const direction cmpt
 ) const
 {
-    scalar tolerance_ = 1.0e-6;
-    scalar relTol_ = 1.0e-3;
-    label log_ = 0;
-    label minIter_ = 1;
-    label maxIter_ = 1000;
-
 
     solverPerformance solverPerf;
 
@@ -116,6 +110,8 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
     // --- Calculate initial residual field
     deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
+    rA = source;
+    rA -= wA;
     // scalar* __restrict__ rAPtr = rA.begin();
 
     // matrix().setResidualField
@@ -128,7 +124,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     // --- Calculate normalisation factor
     scalar normFactor = this->normFactor(psi, source, wA, pA);
 
-    // if ((log_ >= 2) || (lduMatrix::debug >= 2))
+    // if ((this->log_ >= 2) || (lduMatrix::debug >= 2))
     // {
     //     Info<< "   Normalisation factor = " << normFactor << endl;
     // }
@@ -141,8 +137,8 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     // --- Check convergence, solve if not converged
     if
     (
-        minIter_ > 0
-     || !solverPerf.checkConvergence(tolerance_, relTol_, log_)
+        this->minIter_ > 0
+     || !solverPerf.checkConvergence(this->tolerance_, this->relTol_, this->log_)
     )
     {
         // --- Select and construct the preconditioner
@@ -163,6 +159,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
             // --- Precondition residual
             // preconPtr_->precondition(wA, rA, cmpt);
+            wA = rA;
 
             // --- Update search directions:
             wArA = wA.dot(rA);
@@ -181,7 +178,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
             // --- Update preconditioned residual
             this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
 
-            solveScalar wApA = wA.dot(pA);
+            scalar wApA = wA.dot(pA);
 
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;
@@ -189,7 +186,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
             // --- Update solution and residual:
 
-            const solveScalar alpha = wArA/wApA;
+            const scalar alpha = wArA/wApA;
 
             psi.axpy(alpha, pA);
             rA.axpy(-alpha, wA);
@@ -201,10 +198,10 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
         } while
         (
             (
-              ++solverPerf.nIterations() < maxIter_
-            && !solverPerf.checkConvergence(tolerance_, relTol_, log_)
+              ++solverPerf.nIterations() < this->maxIter_
+            && !solverPerf.checkConvergence(this->tolerance_, this->relTol_, this->log_)
             )
-         || solverPerf.nIterations() < minIter_
+         || solverPerf.nIterations() < this->minIter_
         );
     }
 
