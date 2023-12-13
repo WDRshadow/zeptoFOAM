@@ -17,6 +17,7 @@ FoamFile
 ddtSchemes
 {
     default         Euler;
+    ddt(T)          steadyState; // Euler;
 }
 
 gradSchemes

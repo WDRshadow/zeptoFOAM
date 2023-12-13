@@ -164,8 +164,7 @@ int main(int argc, char *argv[])
       // ==
       //   fvOptions(T)
         );
-	UEqn.solve();
-
+	// UEqn.solve();
         runTime.write();
 
         runTime.printExecutionTime(Info);
