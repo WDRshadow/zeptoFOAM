@@ -90,7 +90,7 @@ public:
         //- Construct given a field to solve for
         deviceFvMatrix
         (
-            const deviceVolumeField<deviceField, Type>&  psi
+            const deviceVolumeField<deviceField, Type>& psi
         );
 
         //- Copy construct

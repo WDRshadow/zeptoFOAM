@@ -88,26 +88,44 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
 {
     Info << "Running segregated solver..." << nl;
 
+    const int logLevel =
+        solverControls.getOrDefault<int>
+        (
+            "log",
+            SolverPerformance<Type>::debug
+        );
+
+    auto& psi = const_cast<deviceVolumeField<deviceField, Type>&>(psi_);
+
+
     SolverPerformance<Type> solverPerfVec
     (
         "fvMatrix<Type>::solveSegregated",
-        psi_.name()
+        psi.name()
     );
 
     for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; ++cmpt)
     {
         solverPerformance solverPerf;
 
-        deviceField<scalar> psiCmpt(psi_.internalField().component(cmpt).ref());
+        deviceField<scalar> psiCmpt(psi.internalField().component(cmpt).ref());
         deviceField<scalar> sourceCmpt(source_.component(cmpt).ref());
 
         // Solver call
         solverPerf = devicelduMatrix<deviceField>::solver::New
         (
-            psi_.name() + pTraits<Type>::componentNames[cmpt],
+            psi.name() + pTraits<Type>::componentNames[cmpt],
             *this,
             solverControls
         )->solve(psiCmpt, sourceCmpt, cmpt);
+
+        psi.internalField().replace(cmpt, psiCmpt);
+
+        if (logLevel)
+        {
+            Info << psi_.name() + pTraits<Type>::componentNames[cmpt];
+            solverPerf.print(Info.masterStream(this->psi_.mesh().openFoamMesh().comm()));
+        }
     }
 
     return solverPerfVec;
