@@ -27,6 +27,15 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussGrad.H"
+#include "kernels.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#include "cudaGaussGradSchemes.cuh"
+#else
+#include "cpuField.H"
+#include "cpuGaussGradSchemes.H"
+#endif
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -60,42 +69,36 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 	    mesh
         )
     );
-    /*GradFieldType& gGrad = tgGrad.ref();
 
-    const labelUList& owner = mesh.owner();
-    const labelUList& neighbour = mesh.neighbour();
-    const vectorField& Sf = mesh.Sf();
+    GradFieldType& gGrad = tgGrad.ref();
 
-    Field<GradType>& igGrad = gGrad;
-    const Field<Type>& issf = ssf;
+    kernels::computeGaussGradInternal<pTraits<Type>::nComponents>
+    (
+        ssf.mesh().nInternalFaces(),
+        ssf.mesh().owner().cdata(),
+        ssf.mesh().neighbour().cdata(),
+        (const double *) ssf.mesh().Sf().cdata(),
+        (const double *) ssf.internalField().cdata(),
+        (double *) gGrad.internalField().data()
+    );
+    deviceSynchronize();
 
-    forAll(owner, facei)
+    const label numPatches = ssf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-        const GradType Sfssf = Sf[facei]*issf[facei];
-
-        igGrad[owner[facei]] += Sfssf;
-        igGrad[neighbour[facei]] -= Sfssf;
+        kernels::computeGaussGradBoundary<pTraits<Type>::nComponents>
+        (
+            ssf.mesh().boundaryMesh()[patchi].begin(),
+            ssf.mesh().boundaryMesh()[patchi].end(),
+            ssf.mesh().owner().cdata(),
+            (const double *) ssf.mesh().Sf().cdata(),
+	    (const double*) ssf.boundaryField()[patchi].cdata(),
+            (double *) gGrad.internalField().data()
+        );
     }
+    deviceSynchronize();
 
-    forAll(mesh.boundary(), patchi)
-    {
-        const labelUList& pFaceCells =
-            mesh.boundary()[patchi].faceCells();
-
-        const vectorField& pSf = mesh.Sf().boundaryField()[patchi];
-
-        const fvsPatchField<Type>& pssf = ssf.boundaryField()[patchi];
-
-        forAll(mesh.boundary()[patchi], facei)
-        {
-            igGrad[pFaceCells[facei]] += pSf[facei]*pssf[facei];
-        }
-    }
-
-    igGrad /= mesh.V();
-
-    gGrad.correctBoundaryConditions();*/
-
+    // TODO: missing volume scaling and boundary conditions corrections
     return tgGrad;
 }
 
@@ -126,6 +129,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::calcGrad
     );
     GradFieldType& gGrad = tgGrad.ref();
 
+    // TODO missing implementation
     correctBoundaryConditions(vsf, gGrad);
 
     return tgGrad;

@@ -18,6 +18,8 @@ EXE_INC = \
     -IdeviceLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
     -IdeviceDdtSchemes \
+    -IdeviceSnGradSchemes \
+    -IdeviceGradSchemes \
     -I../cpu \
     -I../cpu/deviceFvMatrices \
     -I../cpu/fields \
@@ -28,15 +30,18 @@ EXE_INC = \
     -I../cpu/deviceSurfaceInterpolationSchemes \
     -I../cpu/deviceGaussLaplacianSchemes \
     -I../cpu/deviceDdtSchemes \
+    -I../cpu/deviceGradSchemes \
     -I../cuda \
     -I../cuda/deviceFvMatrices \
     -I../cuda/fields \
     -I../cuda/memoryPool \
     -I../cuda/mesh \
     -I../cuda/tools \
+    -I../cuda/deviceSnGradSchemes \
     -I../cuda/deviceSurfaceInterpolationSchemes \
     -I../cuda/deviceGaussLaplacianSchemes \
     -I../cuda/deviceDdtSchemes \
+    -I../cuda/deviceGradSchemes \
     -Idebug
 
 LIB_LIBS = \
