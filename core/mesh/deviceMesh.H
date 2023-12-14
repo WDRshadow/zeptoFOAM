@@ -165,55 +165,55 @@ public:
     // This function returns a reference to the mesh built by OpenFOAM
     const fvMesh& openFoamMesh() const
     {
-	return mesh_;
+        return mesh_;
     };
 
     // This function returns a reference to the boundary mesh object
     const deviceBoundaryMesh& boundaryMesh() const
     {
-	return boundaryMesh_;
+        return boundaryMesh_;
     };
 
     // This function returns a pointer to the array of the owners
     const deviceField<label>& owner() const
     {
-	return owner_;
+        return owner_;
     };
 
     // This function returns a pointer to the array of the neighbours
     const deviceField<label>& neighbour() const
     {
-	return neighbour_;
+        return neighbour_;
     };
 
     // This function returns a pointer to the array of the cell volumes
     const deviceField<scalar>& V() const
     {
-	return V_;
+        return V_;
     };
 
     // This function returns a pointer to the array of the cell centres
     const deviceField<vector>& C() const
     {
-	return C_;
+        return C_;
     };
 
     // This function returns a pointer to the array of the cell centres
     const deviceField<vector>& Cf() const
     {
-	return Cf_;
+        return Cf_;
     };
 
     // This function returns a pointer to the array of the face areas
     const deviceField<scalar>& magSf() const
     {
-	return magSf_;
+        return magSf_;
     };
 
     // This function returns a pointer to the array of the face area vectors
     const deviceField<vector>& Sf() const
     {
-	return Sf_;
+        return Sf_;
     };
 
     // This function returns a pointer to the array of the temporary face flux buffer
@@ -227,7 +227,7 @@ public:
     // This function returns a pointer to the array of the distances between the cell centres of the two adjacent cells to a face
     const deviceField<scalar>& cellCentreDist() const
     {
-	return cellCentreDist_;
+        return cellCentreDist_;
     };
 
     // This function returns a pointer to the array of the distances between the cell centre of the owner cell and the face centres

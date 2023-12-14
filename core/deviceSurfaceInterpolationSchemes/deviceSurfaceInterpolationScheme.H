@@ -289,13 +289,13 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 
 // Add the patch constructor functions to the hash tables
 
-#define makeDeviceSurfaceInterpolationTypeScheme(SS, deviceField, Type)                                            \
-	                                                                                                           \
-    typedef SS<deviceField, Type>                                                                                  \
-        SS##deviceField##Type;                                                                                     \
-	                                                                                                           \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                                 \
-    deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField, Type>>          \
+#define makeDeviceSurfaceInterpolationTypeScheme(SS, deviceField, Type)                                     \
+                                                                                                            \
+    typedef SS<deviceField, Type>                                                                           \
+        SS##deviceField##Type;                                                                              \
+                                                                                                            \
+    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                          \
+    deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField, Type>>   \
         add##SS##deviceField##Type##MeshConstructorToTable_;
 
 #ifdef have_cuda

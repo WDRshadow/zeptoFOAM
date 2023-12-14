@@ -51,12 +51,12 @@ void cudaFvmDdtInternal
     int iCell = blockIdx.x * blockDim.x + threadIdx.x;
     if (iCell < nCells)
     {
-	const double rDeltaTxVsc = rDeltaT * Vsc[iCell];
-	diag[iCell] = rDeltaTxVsc;
-	for (int iComp=0; iComp<nComps; ++iComp)
-	{
-	    source[iComp + iCell*nComps] = rDeltaTxVsc * vfold[iComp + iCell*nComps];
-	}
+        const double rDeltaTxVsc = rDeltaT * Vsc[iCell];
+        diag[iCell] = rDeltaTxVsc;
+        for (int iComp=0; iComp<nComps; ++iComp)
+        {
+            source[iComp + iCell*nComps] = rDeltaTxVsc * vfold[iComp + iCell*nComps];
+        }
     }
     return;
 }

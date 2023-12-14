@@ -98,7 +98,7 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientInternalCoeffs() const
     {
-	tmp<deviceField<T>> tfld
+        tmp<deviceField<T>> tfld
         (
             new deviceField<T>(this->size(), pTraits<T>::one)
         );

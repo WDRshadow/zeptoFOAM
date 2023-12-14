@@ -139,7 +139,7 @@ public:
                 deviceSurfaceInterpolationScheme<deviceField, GType>::New(mesh, is)
             );
 
-	    tsnGradScheme_ = tmp<deviceSnGradScheme<deviceField, Type>>
+            tsnGradScheme_ = tmp<deviceSnGradScheme<deviceField, Type>>
             (
                 deviceSnGradScheme<deviceField, Type>::New(mesh, is)
             );

@@ -133,8 +133,8 @@ public:
         //  out of date with respect to the field or when it is not cached.
         virtual tmp
         <
-	    deviceVolumeField
-	    <deviceField, typename outerProduct<vector, Type>::type>
+            deviceVolumeField
+            <deviceField, typename outerProduct<vector, Type>::type>
         > calcGrad
         (
             const deviceVolumeField<deviceField, Type>&,
@@ -145,7 +145,7 @@ public:
         //- which may have been cached
         tmp
         <
-	    deviceVolumeField
+            deviceVolumeField
             <deviceField, typename outerProduct<vector, Type>::type>
         > grad
         (
@@ -158,7 +158,7 @@ public:
         //- which may have been cached
         tmp
         <
-	    deviceVolumeField
+            deviceVolumeField
             <deviceField, typename outerProduct<vector, Type>::type>
         > grad
         (
@@ -170,7 +170,7 @@ public:
         //- which may have been cached
         tmp
         <
-	    deviceVolumeField
+            deviceVolumeField
             <deviceField, typename outerProduct<vector, Type>::type>
         > grad
         (

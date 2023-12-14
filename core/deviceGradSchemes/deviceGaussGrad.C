@@ -65,8 +65,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     (
         new GradFieldType
         (
-	    name,
-	    mesh
+            name,
+            mesh
         )
     );
 

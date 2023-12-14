@@ -36,14 +36,14 @@ namespace cpuKernels
 void fvmLaplacianUncorrectedInternal
 (
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
+    const int    * const owners,
+    const int    * const neighs,
     const double * const gamma,
     const double * const faceAreas,
     const double * const ccDists,
           double * const diag,
-	      double * const lower,
-	      double * const upper
+          double * const lower,
+          double * const upper
 );
 
 template <int nComps>
@@ -51,7 +51,7 @@ void fvmLaplacianUncorrectedBoundary
 (
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
+    const int    * const owners,
     const double * const gamma,
     const double * const faceAreas,
     const double * const cfDists,

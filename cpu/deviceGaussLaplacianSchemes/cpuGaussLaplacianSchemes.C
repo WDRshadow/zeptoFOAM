@@ -50,7 +50,7 @@ void cpuKernels::fvmLaplacianUncorrectedInternal
         int iOwn = owners[iFace];
         int iNgh = neighs[iFace];
 
-	// Compute contribution
+        // Compute contribution
         double gammaMagSfDeltaCoeffs = gamma[iFace]*faceAreas[iFace]*deltaCoeffs[iFace];
 
         // Assembly contributions
@@ -88,13 +88,13 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[iFace]*deltaCoeffs[iLocFace];
 
-	// Error: if we use a single diag array, the contribution needs to be stored in a separate field
+        // Error: if we use a single diag array, the contribution needs to be stored in a separate field
         diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
 
-	for(int iComp=0; iComp<nComps; ++iComp)
-	{
+        for(int iComp=0; iComp<nComps; ++iComp)
+        {
             source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
-	}
+        }
 
     }
 

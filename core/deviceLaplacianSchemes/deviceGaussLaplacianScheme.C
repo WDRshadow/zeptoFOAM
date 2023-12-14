@@ -96,7 +96,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-	// template only on Type, missing GType
+        // template only on Type, missing GType
         kernels::fvmLaplacianUncorrectedBoundary<pTraits<Type>::nComponents>
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
@@ -109,7 +109,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             (const double*) vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata(),
             fvm.diag().data(),
             (double*) fvm.source().data()
-	    );
+        );
         deviceSynchronize();
     }
     if (this->tsnGradScheme_().corrected())

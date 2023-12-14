@@ -76,14 +76,14 @@ public:
         :
             deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
         {
-	}
+        }
 
         //- Construct from Istream
         deviceLinear(const fvMesh& mesh, Istream&)
         :
             deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
         {
-	}
+        }
 
     // Member Functions
 

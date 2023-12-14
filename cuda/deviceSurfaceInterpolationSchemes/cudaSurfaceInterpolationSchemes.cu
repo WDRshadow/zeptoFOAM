@@ -64,7 +64,7 @@ void cudaInterpolateVolumeToSurfaceInternal
             faceValuesTarget[iComp + iFace*nComps] =
                 (f1 * cellValuesSource[iComp + iOwner*nComps] +
                  f2 * cellValuesSource[iComp + iNeigh*nComps]);
-	    }
+        }
     }
     return;
 }

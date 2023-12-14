@@ -141,25 +141,25 @@ public:
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcFaceData() const
     {
-	return srcFaceData_;
+        return srcFaceData_;
     };
 
     // Get the pointer to the internal face values at current time step
     const deviceField<T>& internalField() const
     {
-	return internalField_;
+        return internalField_;
     };
 
     // Get the pointer to the internal face values at current time step
     deviceField<T>& internalField()
     {
-	return internalField_;
+        return internalField_;
     };
 
     // This function returns a reference to the boundary object
     const deviceSurfaceBoundaryField& boundaryField() const
     {
-	return boundaryField_;
+     return boundaryField_;
     };
 
     // This function returns a reference to the boundary object

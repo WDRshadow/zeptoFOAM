@@ -114,7 +114,7 @@ Foam::fv::deviceGradScheme<deviceField, Type>::grad
     {
         // solution::cachePrintMessage("Calculating and caching", name, vsf);
 
-	return calcGrad(vsf, name);
+        return calcGrad(vsf, name);
         // calcGrad(vsf, name).ptr();
         // regIOobject::store(pgGrad);
     }
