@@ -92,6 +92,38 @@ namespace cpuKernels
               double * const result
     );
 
+    template<int nComps>
+    void computeUnarySumField
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
+    template<int nComps>
+    void computeUnarySubtractionField
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
+    template<int nComps>
+    void computeUnaryProductValue
+    (
+        const int            size,
+        const double         value,
+              double * const result
+    );
+
+    template<int nComps>
+    void computeUnaryDivisionValue
+    (
+        const int            size,
+        const double         value,
+              double * const result
+    );
+
 }
 
 // ************************************************************************* //

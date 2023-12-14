@@ -163,6 +163,68 @@ void cpuKernels::computeAverage
     return;
 }
 
+
+template<int nComps>
+void cpuKernels::computeUnarySumField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        result[iCell] += fld[iCell];
+    }
+    return;
+}
+
+template<int nComps>
+void cpuKernels::computeUnarySubtractionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        result[iCell] -= fld[iCell];
+    }
+    return;
+}
+
+template<int nComps>
+void cpuKernels::computeUnaryProductValue
+(
+    const int            size,
+    const double         value,
+          double * const result
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        result[iCell] *= value;
+    }
+    return;
+}
+
+template<int nComps>
+void cpuKernels::computeUnaryDivisionValue
+(
+    const int            size,
+    const double         value,
+          double * const result
+)
+{
+    double valueInverse = 1.0/value;
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        result[iCell] *= valueInverse;
+    }
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template double cpuKernels::computeDot<1>
@@ -259,13 +321,69 @@ template void cpuKernels::computeAverage<1>
 (
     const int            size,
     const double * const fld,
-            double * const result
+          double * const result
 );
 
 template void cpuKernels::computeAverage<3>
 (
     const int            size,
     const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnarySumField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnarySumField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnarySubtractionField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnarySubtractionField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryProductValue<1>
+(
+    const int            size,
+    const double         value,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryProductValue<3>
+(
+    const int            size,
+    const double         value,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryDivisionValue<1>
+(
+    const int            size,
+    const double         value,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryDivisionValue<3>
+(
+    const int            size,
+    const double         value,
           double * const result
 );
 

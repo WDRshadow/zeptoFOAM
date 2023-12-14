@@ -211,6 +211,54 @@ void cudaComputeAverage
     }
 }
 
+template <int nComps>
+__global__
+void cudaComputeUnarySumField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        result[iCell] += fld[iCell];
+    }
+}
+
+template <int nComps>
+__global__
+void cudaComputeUnarySubtractionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        result[iCell] -= fld[iCell];
+    }
+}
+
+template <int nComps>
+__global__
+void cudaComputeUnaryProductValue
+(
+    const int            size,
+    const double         value,
+          double * const result
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        result[iCell] *= value;
+    }
+}
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 template<int nComps>
@@ -348,6 +396,80 @@ void cudaKernels::computeAverage
     return;
 }
 
+
+template <int nComps>
+void cudaKernels::computeUnarySumField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnarySumField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
+    return;
+}
+
+template <int nComps>
+void cudaKernels::computeUnarySubtractionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnarySubtractionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
+    return;
+}
+
+template <int nComps>
+void cudaKernels::computeUnaryProductValue
+(
+    const int            size,
+    const double         value,
+          double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnaryProductValue<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        value,
+        result
+    );
+    return;
+}
+
+template <int nComps>
+void cudaKernels::computeUnaryDivisionValue
+(
+    const int            size,
+    const double         value,
+          double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    double valueInverse = 1.0/value;
+    cudaComputeUnaryProductValue<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        valueInverse,
+        result
+    );
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template void cudaKernels::computeDot<1>
@@ -455,6 +577,62 @@ template void cudaKernels::computeAverage<3>
 (
     const int            size,
     const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnarySumField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnarySumField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnarySubtractionField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnarySubtractionField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnaryProductValue<1>
+(
+    const int            size,
+    const double         value,
+            double * const result
+);
+
+template void cudaKernels::computeUnaryProductValue<3>
+(
+    const int            size,
+    const double         value,
+          double * const result
+);
+
+template void cudaKernels::computeUnaryDivisionValue<1>
+(
+    const int            size,
+    const double         value,
+          double * const result
+);
+
+template void cudaKernels::computeUnaryDivisionValue<3>
+(
+    const int            size,
+    const double         value,
           double * const result
 );
 

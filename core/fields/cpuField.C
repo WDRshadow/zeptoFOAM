@@ -154,44 +154,72 @@ void Foam::cpuField<Type>::operator=(Type& value)
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 {
-    this->axpy(scalar(1.0), fld);
+    kernels::computeUnarySumField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.cdata(),
+        (double*) this->data()
+    );
 }
 
 //- Sums a tmp field to field
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
 {
-    this->axpy(scalar(1.0), fld.ref());
+    kernels::computeUnarySumField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.ref().cdata(),
+        (double*) this->data()
+    );
 }
 
 //- Subtracts a field from field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 {
-    this->axpy(scalar(-1.0), fld);
+    kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.cdata(),
+        (double*) this->data()
+    );
 }
 
 //- Subtracts a tmp field from field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 {
-    this->axpy(scalar(-1.0), fld.ref());
+    kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.ref().cdata(),
+        (double*) this->data()
+    );
 }
 
 //- Multiplies field by a scalar value
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const scalar& value)
 {
-    cpuField<Type> temp(this->size(), Zero);
-    this->aypx(value, temp);
+    kernels::computeUnaryProductValue<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double) value,
+        (double*) this->data()
+    );
 }
 
 //- Divides field by a scalar value
 template<class Type>
 void Foam::cpuField<Type>::operator/=(const scalar& value)
 {
-    cpuField<Type> temp(this->size(), Zero);
-    this->aypx(1/value, temp);
+    kernels::computeUnaryDivisionValue<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double) value,
+        (double*) this->data()
+    );
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
