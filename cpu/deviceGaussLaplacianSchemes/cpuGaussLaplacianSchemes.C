@@ -59,9 +59,8 @@ void cpuKernels::fvmLaplacianUncorrectedInternal
         diag [iOwn]  -= gammaMagSfDeltaCoeffs;
         diag [iNgh]  -= gammaMagSfDeltaCoeffs;
 
-	// printf("iface %d, gamma %f, area %f, ccDist %f, lower %f, upper %f\n",
-	//	iFace, gamma[iFace], faceAreas[iFace], ccDists[iFace], lower[iFace], upper[iFace]);
     }
+
     return;
 }
 
@@ -97,8 +96,6 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
             source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
 	}
 
-        // printf("iLocFace %d, gamma %f, faceArea %f, cfDist %f, gradInternal %f, gradientBoundary %f \n", iLocFace, gamma[iLocFace], faceAreas[iFace],
-        //      cfDists[iFace], gradientInternalCoeffs[iLocFace], gradientBoundaryCoeffs[iLocFace]);
     }
 
     return;

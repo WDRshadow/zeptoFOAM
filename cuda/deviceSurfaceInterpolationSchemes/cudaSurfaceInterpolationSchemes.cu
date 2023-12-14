@@ -92,9 +92,6 @@ void cudaInterpolateVolumeToSurfaceBoundary
         {
             faceValuesTarget[iComp + iLocFace*nComps] =
                 cellValuesSource[iComp + iOwner*nComps];
-	    /*printf("iLocFace %d, iFace %d, iOwner %d, iComp %d, faceValues %f, cellValues %f\n",
-		    iLocFace, iFace, iOwner, iComp, faceValuesTarget[iLocFace * nComp + iComp],
-		    cellValuesSource[iOwner * nComp + iComp]); */
         }
     }
     return;
