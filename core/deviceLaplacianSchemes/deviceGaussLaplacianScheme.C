@@ -93,12 +93,11 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     );
     deviceSynchronize();
 
-    const label nComps = sizeof(Type)/sizeof(scalar);
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
 	// template only on Type, missing GType
-        kernels::fvmLaplacianUncorrectedBoundary<nComps>
+        kernels::fvmLaplacianUncorrectedBoundary<pTraits<Type>::nComponents>
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),

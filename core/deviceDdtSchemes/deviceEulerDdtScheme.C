@@ -69,10 +69,8 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 
     scalar rDeltaT = 1.0/mesh().time().deltaTValue();
 
-    const label nComps = sizeof(Type)/sizeof(scalar);
-
     // missing old time cell volumes if the mesh is moving
-    kernels::fvmDdtInternal<nComps>
+    kernels::fvmDdtInternal<pTraits<Type>::nComponents>
     (
         vf.mesh().nCells(),
         rDeltaT,

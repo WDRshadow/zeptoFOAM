@@ -108,8 +108,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         )
     );
 
-    const label nComps = sizeof(Type)/sizeof(scalar);
-    kernels::interpolateVolumeToSurfaceInternal<nComps>
+    kernels::interpolateVolumeToSurfaceInternal<pTraits<Type>::nComponents>
     (
         vf.nComponents(),
         vf.mesh().nInternalFaces(),
@@ -123,7 +122,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        kernels::interpolateVolumeToSurfaceBoundary<nComps>
+        kernels::interpolateVolumeToSurfaceBoundary<pTraits<Type>::nComponents>
         (
             vf.nComponents(),
             vf.mesh().boundaryMesh()[patchi].begin(),
