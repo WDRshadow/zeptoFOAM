@@ -84,6 +84,80 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+(
+    const deviceField<Foam::vector>& Sf,
+    const deviceVolumeField<deviceField, Type>& vf
+) const
+{
+    /*if (surfaceInterpolation::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }*/
+
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
+
+    tmp
+    <
+        deviceSurfaceField
+        <
+	    deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tsf; // = dotInterpolate(Sf, vf, weights(vf));
+
+    // tsf.ref().oriented() = Sf.oriented();
+
+    if (corrected())
+    {
+        // tsf.ref() += Sf & correction(vf);
+    }
+
+    return tsf;
+}
+
+template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+(
+    const deviceField<Foam::vector>& Sf,
+    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+) const
+{
+    tmp
+    <
+        deviceSurfaceField
+        <
+	    deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tSfDotinterpVf = dotInterpolate(Sf, tvf());
+
+    tvf.clear();
+    return tSfDotinterpVf;
+}
+
+template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
