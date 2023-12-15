@@ -215,7 +215,7 @@ void Foam::cpuMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 
         poolPtr += offset;
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         int size = mapElement->second / sizeof(T) - offset;
-        if (nElements != 0 && nElements <= size) size = nElements;
+        if (nElements != 0 && nElements <= static_cast<uint64>(size)) size = nElements;
         std::fill_n(poolPtr, size, value);
     }
     return;

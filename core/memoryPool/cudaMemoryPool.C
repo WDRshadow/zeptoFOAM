@@ -228,7 +228,7 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
         poolPtr += offset;
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         int size = mapElement->second / sizeof(T) - offset;
-        if (nElements != 0 && nElements <= size) size = nElements;
+        if (nElements != 0 && nElements <= static_cast<uint64>(size)) size = nElements;
         int err = CHECK_CUDA_ERROR(cudaMemcpy(static_cast<void*>(poolPtr), static_cast<const void*>(&value), static_cast<size_t>(sizeof(T)), cudaMemcpyHostToDevice));
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
