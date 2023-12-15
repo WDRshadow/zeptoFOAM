@@ -48,24 +48,23 @@ void cpuKernels::computeGaussGradInternal
         int iOwner = owner[iFace];
         int iNeighbour = neighbour[iFace];
 
-	double Sfssf[3*nComps];    
-        for(int iComp=0; iComp<nComps; ++iComp)
-	{
-	    Sfssf[3*iComp + 0] = sf[iFace + iComp] * Sf[iFace];
-	    Sfssf[3*iComp + 1] = sf[iFace + iComp] * Sf[iFace + 1];
-	    Sfssf[3*iComp + 2] = sf[iFace + iComp] * Sf[iFace + 2];
-	}
+    double Sfssf[3*nComps];        for(int iComp=0; iComp<nComps; ++iComp)
+    {
+        Sfssf[3*iComp + 0] = sf[iFace + iComp] * Sf[iFace];
+        Sfssf[3*iComp + 1] = sf[iFace + iComp] * Sf[iFace + 1];
+        Sfssf[3*iComp + 2] = sf[iFace + iComp] * Sf[iFace + 2];
+    }
 
-	for(int iComp=0; iComp<nComps; ++iComp)
-	{
+    for(int iComp=0; iComp<nComps; ++iComp)
+    {
             gGrad[3*iComp +     3*nComps*iOwner] += Sfssf[3*iComp + 0];
-	    gGrad[3*iComp + 1 + 3*nComps*iOwner] += Sfssf[3*iComp + 1];
-	    gGrad[3*iComp + 2 + 3*nComps*iOwner] += Sfssf[3*iComp + 2];
+        gGrad[3*iComp + 1 + 3*nComps*iOwner] += Sfssf[3*iComp + 1];
+        gGrad[3*iComp + 2 + 3*nComps*iOwner] += Sfssf[3*iComp + 2];
 
-	    gGrad[3*iComp +     3*nComps*iNeighbour] -= Sfssf[3*iComp + 0];
+        gGrad[3*iComp +     3*nComps*iNeighbour] -= Sfssf[3*iComp + 0];
             gGrad[3*iComp + 1 + 3*nComps*iNeighbour] -= Sfssf[3*iComp + 1];
             gGrad[3*iComp + 2 + 3*nComps*iNeighbour] -= Sfssf[3*iComp + 2];
-	}
+    }
     }
 }
 

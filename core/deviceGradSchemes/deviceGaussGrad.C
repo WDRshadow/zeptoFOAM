@@ -92,7 +92,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
             ssf.mesh().boundaryMesh()[patchi].end(),
             ssf.mesh().owner().cdata(),
             (const double *) ssf.mesh().Sf().cdata(),
-	    (const double*) ssf.boundaryField()[patchi].cdata(),
+        (const double*) ssf.boundaryField()[patchi].cdata(),
             (double *) gGrad.internalField().data()
         );
     }

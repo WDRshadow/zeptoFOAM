@@ -123,14 +123,14 @@ do
          # Specify which solvers to compile
         -s | -solver*)
             export SOLVER_LIST=""
-	    iterate=true
+            iterate=true
             while ${iterate}; do :
-		iterate=false
+                iterate=false
                 for solver in ${SOLVER_FULL_LIST}; do :
                     if [ "$2" == "${solver}" ]; then :
                         SOLVER_LIST+=" $2"
                         shift
-			iterate=true
+                        iterate=true
                         break
                     fi
                 done
