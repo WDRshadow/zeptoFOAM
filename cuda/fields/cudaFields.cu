@@ -245,17 +245,17 @@ void cudaComputeUnarySubtractionField
 
 template <int nComps>
 __global__
-void cudaComputeUnaryProductValue
+void cudacomputeScaling
 (
     const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 )
 {
     int iCell = blockIdx.x * blockDim.x + threadIdx.x;
     if (iCell < size*nComps)
     {
-        result[iCell] *= value;
+        result[iCell] *= scalingFactor;
     }
 }
 
@@ -434,37 +434,18 @@ void cudaKernels::computeUnarySubtractionField
 }
 
 template <int nComps>
-void cudaKernels::computeUnaryProductValue
+void cudaKernels::computeScaling
 (
     const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 )
 {
     int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeUnaryProductValue<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudacomputeScaling<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         size,
-        value,
-        result
-    );
-    return;
-}
-
-template <int nComps>
-void cudaKernels::computeUnaryDivisionValue
-(
-    const int            size,
-    const double         value,
-          double * const result
-)
-{
-    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
-    double valueInverse = 1.0/value;
-    cudaComputeUnaryProductValue<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        valueInverse,
+        scalingFactor,
         result
     );
     return;
@@ -608,31 +589,17 @@ template void cudaKernels::computeUnarySubtractionField<3>
           double * const result
 );
 
-template void cudaKernels::computeUnaryProductValue<1>
+template void cudaKernels::computeScaling<1>
 (
     const int            size,
-    const double         value,
-            double * const result
-);
-
-template void cudaKernels::computeUnaryProductValue<3>
-(
-    const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 );
 
-template void cudaKernels::computeUnaryDivisionValue<1>
+template void cudaKernels::computeScaling<3>
 (
     const int            size,
-    const double         value,
-          double * const result
-);
-
-template void cudaKernels::computeUnaryDivisionValue<3>
-(
-    const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 );
 

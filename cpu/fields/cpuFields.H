@@ -109,18 +109,10 @@ namespace cpuKernels
     );
 
     template<int nComps>
-    void computeUnaryProductValue
+    void computeScaling
     (
         const int            size,
-        const double         value,
-              double * const result
-    );
-
-    template<int nComps>
-    void computeUnaryDivisionValue
-    (
-        const int            size,
-        const double         value,
+        const double         scalingFactor,
               double * const result
     );
 

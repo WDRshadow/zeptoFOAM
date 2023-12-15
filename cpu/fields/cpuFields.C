@@ -195,32 +195,16 @@ void cpuKernels::computeUnarySubtractionField
 }
 
 template<int nComps>
-void cpuKernels::computeUnaryProductValue
+void cpuKernels::computeScaling
 (
     const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 )
 {
     for (int iCell = 0; iCell < nComps*size; ++iCell)
     {
-        result[iCell] *= value;
-    }
-    return;
-}
-
-template<int nComps>
-void cpuKernels::computeUnaryDivisionValue
-(
-    const int            size,
-    const double         value,
-          double * const result
-)
-{
-    double valueInverse = 1.0/value;
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
-    {
-        result[iCell] *= valueInverse;
+        result[iCell] *= scalingFactor;
     }
     return;
 }
@@ -359,31 +343,17 @@ template void cpuKernels::computeUnarySubtractionField<3>
           double * const result
 );
 
-template void cpuKernels::computeUnaryProductValue<1>
+template void cpuKernels::computeScaling<1>
 (
     const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 );
 
-template void cpuKernels::computeUnaryProductValue<3>
+template void cpuKernels::computeScaling<3>
 (
     const int            size,
-    const double         value,
-          double * const result
-);
-
-template void cpuKernels::computeUnaryDivisionValue<1>
-(
-    const int            size,
-    const double         value,
-          double * const result
-);
-
-template void cpuKernels::computeUnaryDivisionValue<3>
-(
-    const int            size,
-    const double         value,
+    const double         scalingFactor,
           double * const result
 );
 

@@ -202,7 +202,7 @@ void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const scalar& value)
 {
-    kernels::computeUnaryProductValue<pTraits<Type>::nComponents>
+    kernels::computeScaling<pTraits<Type>::nComponents>
     (
         this->size(),
         (const double) value,
@@ -214,10 +214,11 @@ void Foam::cpuField<Type>::operator*=(const scalar& value)
 template<class Type>
 void Foam::cpuField<Type>::operator/=(const scalar& value)
 {
-    kernels::computeUnaryDivisionValue<pTraits<Type>::nComponents>
+    const double valueInverse = 1.0/((const double) value);
+    kernels::computeScaling<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double) value,
+        valueInverse,
         (double*) this->data()
     );
 }
