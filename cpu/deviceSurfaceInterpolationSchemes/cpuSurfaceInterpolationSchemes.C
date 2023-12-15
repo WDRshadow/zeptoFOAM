@@ -40,7 +40,6 @@ License
 template <int nComps>
 void cpuKernels::interpolateVolumeToSurfaceInternal
 (
-    const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
@@ -75,7 +74,6 @@ void cpuKernels::interpolateVolumeToSurfaceInternal
 template <int nComps>
 void cpuKernels::interpolateVolumeToSurfaceBoundary
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
     const int *    const owners,

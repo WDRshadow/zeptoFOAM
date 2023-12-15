@@ -92,13 +92,15 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
             ssf.mesh().boundaryMesh()[patchi].end(),
             ssf.mesh().owner().cdata(),
             (const double *) ssf.mesh().Sf().cdata(),
-        (const double*) ssf.boundaryField()[patchi].cdata(),
+            (const double*) ssf.boundaryField()[patchi].cdata(),
             (double *) gGrad.internalField().data()
         );
     }
     deviceSynchronize();
 
     // TODO: missing volume scaling and boundary conditions corrections
+    // gGrad.internalField() /= ssf.mesh().V();
+
     return tgGrad;
 }
 

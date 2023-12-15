@@ -110,7 +110,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 
     kernels::interpolateVolumeToSurfaceInternal<pTraits<Type>::nComponents>
     (
-        vf.nComponents(),
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
@@ -124,7 +123,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     {
         kernels::interpolateVolumeToSurfaceBoundary<pTraits<Type>::nComponents>
         (
-            vf.nComponents(),
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
             vf.mesh().owner().cdata(),

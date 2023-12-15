@@ -37,7 +37,6 @@ namespace cpuKernels
 template <int nComps>
 void interpolateVolumeToSurfaceInternal
 (
-    const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
@@ -49,7 +48,6 @@ void interpolateVolumeToSurfaceInternal
 template <int nComps>
 void interpolateVolumeToSurfaceBoundary
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
