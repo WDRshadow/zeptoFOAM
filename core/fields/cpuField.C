@@ -198,6 +198,79 @@ void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
     );
 }
 
+//- Multiplies a field with field
+template<class Type>
+void Foam::cpuField<Type>::operator*=(const cpuField<Type>& fld)
+{
+    kernels::computeUnaryProductField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.cdata(),
+        (double*) this->data()
+    );
+}
+
+//- Multiplies a tmp field with field
+template<class Type>
+void Foam::cpuField<Type>::operator*=(const tmp<cpuField<Type>>& fld)
+{
+    kernels::computeUnaryProductField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.ref().cdata(),
+        (double*) this->data()
+    );
+}
+
+//- Divides field by a field
+template<class Type>
+void Foam::cpuField<Type>::operator/=(const cpuField<Type>& fld)
+{
+    kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.cdata(),
+        (double*) this->data()
+    );
+}
+
+//- Divides field by a tmp field
+template<class Type>
+void Foam::cpuField<Type>::operator/=(const tmp<cpuField<Type>>& fld)
+{
+    kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) fld.ref().cdata(),
+        (double*) this->data()
+    );
+}
+
+//- Sums a scalar value to field
+template<class Type>
+void Foam::cpuField<Type>::operator+=(const Type& value)
+{
+    kernels::computeOffset<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) &value,
+        (double*) this->data()
+    );
+}
+
+//- Subtracts a scalar value to field
+template<class Type>
+void Foam::cpuField<Type>::operator-=(const Type& value)
+{
+    Type valueReciprocal = -value;
+    kernels::computeOffset<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        (const double*) &valueReciprocal,
+        (double*) this->data()
+    );
+}
+
 //- Multiplies field by a scalar value
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const scalar& value)

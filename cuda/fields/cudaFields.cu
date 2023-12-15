@@ -243,6 +243,58 @@ void cudaComputeUnarySubtractionField
     }
 }
 
+template<int nComps>
+__global__
+void cudaKernels::cudaComputeUnaryProductField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        result[iCell] *= fld[iCell];
+    }
+}
+
+template<int nComps>
+__global__
+void cudaKernels::cudaComputeUnaryDivisionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size*nComps)
+    {
+        result[iCell] /= fld[iCell];
+    }
+
+}
+
+template<int nComps>
+__global__
+void cudaKernels::cudaComputeOffset
+(
+    const int            size,
+    const double * const offset,
+          double * const result
+)
+{
+    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iCell < size)
+    {
+        for (int iComp = 0; iComp < nComps; ++iComp)
+        {
+            result[iComp + nComps*iCell] += offset[iComp];
+        }
+    }
+}
+
 template <int nComps>
 __global__
 void cudacomputeScaling
@@ -433,6 +485,60 @@ void cudaKernels::computeUnarySubtractionField
     return;
 }
 
+template<int nComps>
+void cudaKernels::computeUnaryProductField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnaryProductField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
+    return;
+}
+
+template<int nComps>
+void cudaKernels::computeUnaryDivisionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnaryDivisionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
+    return;
+}
+
+template<int nComps>
+void cudaKernels::computeOffset
+(
+    const int            size,
+    const double * const offset,
+          double * const result
+)
+{
+    int numBlocks = size / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeOffset<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        offset,
+        result
+    );
+    return;
+}
+
 template <int nComps>
 void cudaKernels::computeScaling
 (
@@ -587,6 +693,48 @@ template void cudaKernels::computeUnarySubtractionField<3>
     const int            size,
     const double * const fld,
           double * const result
+);
+
+template void cudaKernels::computeUnaryProductField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnaryProductField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnaryDivisionField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeUnaryDivisionField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeOffset<1>
+(
+    const int            size,
+    const double * const offset,
+            double * const result
+);
+
+template void cudaKernels::computeOffset<3>
+(
+    const int            size,
+    const double * const offset,
+            double * const result
 );
 
 template void cudaKernels::computeScaling<1>

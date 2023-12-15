@@ -104,10 +104,34 @@ namespace cudaKernels
     );
 
     template<int nComps>
+    void computeUnaryProductField
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
+    template<int nComps>
+    void computeUnaryDivisionField
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
+    template<int nComps>
     void computeUnarySubtractionField
     (
         const int            size,
         const double * const fld,
+              double * const result
+    );
+
+    template<int nComps>
+    void computeOffset
+    (
+        const int            size,
+        const double * const offset,
               double * const result
     );
 

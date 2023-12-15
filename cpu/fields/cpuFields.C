@@ -195,6 +195,54 @@ void cpuKernels::computeUnarySubtractionField
 }
 
 template<int nComps>
+void cpuKernels::computeUnaryProductField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        result[iCell] *= fld[iCell];
+    }
+    return;
+}
+
+template<int nComps>
+void cpuKernels::computeUnaryDivisionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    {
+        result[iCell] /= fld[iCell];
+    }
+    return;
+}
+
+template<int nComps>
+void cpuKernels::computeOffset
+(
+    const int            size,
+    const double * const offset,
+          double * const result
+)
+{
+    for (int iCell = 0; iCell < size; ++iCell)
+    {
+        for (int iComp = 0; iComp < nComps; ++iComp)
+        {
+            result[iComp + nComps*iCell] += offset[iComp];
+        }
+    }
+    return;
+}
+
+template<int nComps>
 void cpuKernels::computeScaling
 (
     const int            size,
@@ -341,6 +389,48 @@ template void cpuKernels::computeUnarySubtractionField<3>
     const int            size,
     const double * const fld,
           double * const result
+);
+
+template void cpuKernels::computeUnaryProductField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryProductField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryDivisionField<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeUnaryDivisionField<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeOffset<1>
+(
+    const int            size,
+    const double * const offset,
+            double * const result
+);
+
+template void cpuKernels::computeOffset<3>
+(
+    const int            size,
+    const double * const offset,
+            double * const result
 );
 
 template void cpuKernels::computeScaling<1>
