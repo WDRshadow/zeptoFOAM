@@ -68,7 +68,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 {
     Info << "deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
-    const fvMesh& mesh = this->mesh();
+    // const fvMesh& mesh = this->mesh();
 
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
     (
