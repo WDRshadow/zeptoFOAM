@@ -48,17 +48,17 @@ void cpuKernels::computeAmul
     double * const Apsi
 )
 {
-    for (int iCell = 0; iCell < nCells; ++iCell)
+    for (int celli = 0; celli < nCells; ++celli)
     {
-        Apsi[iCell] = diag[iCell]*psi[iCell];
+        Apsi[celli] = diag[celli]*psi[celli];
     }
 
-    for (int iFace = 0; iFace < nInternalFaces; ++iFace)
+    for (int facei = 0; facei < nInternalFaces; ++facei)
     {
-        int iOwner = owner[iFace];
-        int iNeigh = neighbour[iFace];
-        Apsi[iOwner] += upper[iFace]*psi[iNeigh];
-        Apsi[iNeigh] += lower[iFace]*psi[iOwner];
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        Apsi[own] += upper[facei]*psi[nei];
+        Apsi[nei] += lower[facei]*psi[own];
     }
 
     return;
@@ -76,17 +76,17 @@ void cpuKernels::computeSumA
     double * const sumA
 )
 {
-    for (int iCell = 0; iCell < nCells; ++iCell)
+    for (int celli = 0; celli < nCells; ++celli)
     {
-        sumA[iCell] = diag[iCell];
+        sumA[celli] = diag[celli];
     }
 
-    for (int iFace = 0; iFace < nInternalFaces; ++iFace)
+    for (int facei = 0; facei < nInternalFaces; ++facei)
     {
-        int iOwner = owner[iFace];
-        int iNeigh = neighbour[iFace];
-        sumA[iOwner] += upper[iFace];
-        sumA[iNeigh] += lower[iFace];
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        sumA[own] += upper[facei];
+        sumA[nei] += lower[facei];
     }
 
     return;
@@ -102,10 +102,10 @@ void cpuKernels::computeNormFactor
     double * const normFactor
 )
 {
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        *normFactor += std::abs(Apsi[iCell]   - avgPsiSumA[iCell]);
-        *normFactor += std::abs(source[iCell] - avgPsiSumA[iCell]);
+        *normFactor += std::abs(Apsi[celli]   - avgPsiSumA[celli]);
+        *normFactor += std::abs(source[celli] - avgPsiSumA[celli]);
     }
 
     return;

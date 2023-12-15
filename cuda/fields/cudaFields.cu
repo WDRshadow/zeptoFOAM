@@ -47,15 +47,15 @@ void cudaComputeDot
 )
 {
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
-    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
-    int iCellLoc = threadIdx.x;
-    if (iCell < size*nComps)
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    if (celli < size*nComps)
     {
-        temp[iCellLoc] = fldX[iCell]*fldY[iCell];
+        temp[celliLoc] = fldX[celli]*fldY[celli];
 
         __syncthreads();
 
-        if (iCellLoc == 0)
+        if (celliLoc == 0)
         {
             double sum = 0;
             for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
@@ -78,10 +78,10 @@ void cudaComputeAxpy
           double * const fldY
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        fldY[iCell] += alpha * fldX[iCell];
+        fldY[celli] += alpha*fldX[celli];
     }
 }
 
@@ -95,11 +95,11 @@ void cudaComputeAypx
           double * const fldY
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        fldY[iCell] *= beta;
-        fldY[iCell] += fldX[iCell];
+        fldY[celli] *= beta;
+        fldY[celli] += fldX[celli];
     }
 }
 
@@ -113,10 +113,10 @@ void cudaExtractComponent
           double * const dest
 )
 {
-    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        dest[iCell] = src[nComps*iCell+direction];
+        dest[celli] = src[nComps*celli + direction];
     }
 }
 
@@ -130,10 +130,10 @@ void cudaReplaceComponent
           double * const dest
 )
 {
-    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        dest[nComps*iCell+direction] = src[iCell];
+        dest[nComps*celli + direction] = src[celli];
     }
     return;
 }
@@ -148,15 +148,15 @@ void cudaComputeNormL1
 )
 {
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
-    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
-    int iCellLoc = threadIdx.x;
-    if (iCell < size*nComps)
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    if (celli < size*nComps)
     {
-        temp[iCellLoc] = std::abs(fld[iCell]);
+        temp[celliLoc] = std::abs(fld[celli]);
 
         __syncthreads();
 
-        if (iCellLoc == 0)
+        if (celliLoc == 0)
         {
             double sum = 0;
             for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
@@ -179,33 +179,33 @@ void cudaComputeAverage
 {
     double nMinusOne = 1.0 / ((double) size);
     __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
-    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
-    int iCellLoc = threadIdx.x;
-    if (iCell < size)
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    if (celli < size)
     {
-        for (int iComp = 0; iComp < nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            temp[nComps*iCellLoc+iComp] = fld[nComps*iCell+iComp];
+            temp[nComps*celliLoc + cmpt] = fld[nComps*celli + cmpt];
             __syncthreads();
         }
-        if (iCellLoc == 0)
+        if (celliLoc == 0)
         {
             double sum[nComps];
-            for (int iComp = 0; iComp < nComps; ++iComp)
+            for (int cmpt = 0; cmpt < nComps; ++cmpt)
             {
-                sum[iComp] = 0.0;
+                sum[cmpt] = 0.0;
             }
             for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
             {
-                for (int iComp = 0; iComp < nComps; ++iComp)
+                for (int cmpt = 0; cmpt < nComps; ++cmpt)
                 {
-                    sum[iComp] += temp[nComps*iThread+iComp];
+                    sum[cmpt] += temp[nComps*iThread + cmpt];
                 }
             }
-            for (int iComp = 0; iComp < nComps; ++iComp)
+            for (int cmpt = 0; cmpt < nComps; ++cmpt)
             {
-                atomicAdd(&result[iComp], sum[iComp]);
-                result[iComp] *= nMinusOne;
+                atomicAdd(&result[cmpt], sum[cmpt]);
+                result[cmpt] *= nMinusOne;
             }
         }
     }
@@ -220,10 +220,10 @@ void cudaComputeUnarySumField
           double * const result
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        result[iCell] += fld[iCell];
+        result[celli] += fld[celli];
     }
 }
 
@@ -236,10 +236,10 @@ void cudaComputeUnarySubtractionField
           double * const result
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        result[iCell] -= fld[iCell];
+        result[celli] -= fld[celli];
     }
 }
 
@@ -252,10 +252,10 @@ void cudaKernels::cudaComputeUnaryProductField
           double * const result
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        result[iCell] *= fld[iCell];
+        result[celli] *= fld[celli];
     }
 }
 
@@ -268,10 +268,10 @@ void cudaKernels::cudaComputeUnaryDivisionField
           double * const result
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        result[iCell] /= fld[iCell];
+        result[celli] /= fld[celli];
     }
 
 }
@@ -285,12 +285,12 @@ void cudaKernels::cudaComputeOffset
           double * const result
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size)
     {
-        for (int iComp = 0; iComp < nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            result[iComp + nComps*iCell] += offset[iComp];
+            result[cmpt + nComps*celli] += offset[cmpt];
         }
     }
 }
@@ -304,10 +304,10 @@ void cudacomputeScaling
           double * const result
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < size*nComps)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
     {
-        result[iCell] *= scalingFactor;
+        result[celli] *= scalingFactor;
     }
 }
 

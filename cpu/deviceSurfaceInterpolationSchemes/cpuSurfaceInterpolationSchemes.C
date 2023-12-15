@@ -52,21 +52,21 @@ void cpuKernels::interpolateVolumeToSurfaceInternal
     // Computation
     // printf("nInternalFaces: %d\n", nInternalFaces);
     // printf("nComp: %d\n", nComp);
-    for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    for (int facei = 0; facei < nInternalFaces; ++facei)
     {
         // Extract indices
-        int iOwner = owners[iFace];
-        int iNeigh = neighs[iFace];
+        int own = owners[facei];
+        int nei = neighs[facei];
 
         // Get the interpolation coefficient
-        double f1 = weights[iFace];
+        double f1 = weights[facei];
         double f2 = 1.0 - f1;
 
-        for (int iComp = 0; iComp<nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            faceValuesTarget[iComp + iFace*nComps] =
-                (f1*cellValuesSource[iComp + iOwner*nComps] +
-                 f2*cellValuesSource[iComp + iNeigh*nComps]);
+            faceValuesTarget[cmpt + facei*nComps] =
+                (f1*cellValuesSource[cmpt + own*nComps] +
+                 f2*cellValuesSource[cmpt + nei*nComps]);
         }
     }
     return;
@@ -84,17 +84,17 @@ void cpuKernels::interpolateVolumeToSurfaceBoundary
 )
 {
     // Computation
-    for (int iFace=beginFace; iFace<endFace; ++iFace)
+    for (int facei=beginFace; facei < endFace; ++facei)
     {
-        int iLocFace = iFace - beginFace;
+        int iLocFace = facei - beginFace;
 
         // Extract indices
-        int iOwner = owners[iFace];
+        int own = owners[facei];
 
-        for (int iComp=0; iComp<nComps; ++iComp)
+        for (int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            faceValuesTarget[iComp + iLocFace*nComps] =
-                cellValuesSource[iComp + iOwner*nComps];
+            faceValuesTarget[cmpt + iLocFace*nComps] =
+                cellValuesSource[cmpt + own*nComps];
         }
     }
     return;
@@ -112,27 +112,27 @@ void cpuKernels::computeWeightsInternal
 )
 {
     // Computation
-    for (int iFace = 0; iFace < nInternalFaces; ++iFace)
+    for (int facei = 0; facei < nInternalFaces; ++facei)
     {
         // Extract indices
-        int iOwner = owner[iFace];
-        int iNeigh = neighbour[iFace];
+        int own = owner[facei];
+        int nei = neighbour[facei];
 
-        double SfdOwn  = Sf[3*iFace+0] * (Cf[3*iFace+0] - C[3*iOwner+0]);
-               SfdOwn += Sf[3*iFace+1] * (Cf[3*iFace+1] - C[3*iOwner+1]);
-               SfdOwn += Sf[3*iFace+2] * (Cf[3*iFace+2] - C[3*iOwner+2]);
-        double SfdNei  = Sf[3*iFace+0] * (C[3*iNeigh+0] - Cf[3*iFace+0]);
-               SfdNei += Sf[3*iFace+1] * (C[3*iNeigh+1] - Cf[3*iFace+1]);
-               SfdNei += Sf[3*iFace+2] * (C[3*iNeigh+2] - Cf[3*iFace+2]);
+        double SfdOwn  = Sf[3*facei + 0] * (Cf[3*facei + 0] - C[3*own + 0]);
+               SfdOwn += Sf[3*facei + 1] * (Cf[3*facei + 1] - C[3*own + 1]);
+               SfdOwn += Sf[3*facei + 2] * (Cf[3*facei + 2] - C[3*own + 2]);
+        double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
+               SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
+               SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
         SfdOwn = std::abs(SfdOwn);
         SfdNei = std::abs(SfdNei);
         if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
         {
-            w[iFace] = SfdNei/(SfdOwn + SfdNei);
+            w[facei] = SfdNei/(SfdOwn + SfdNei);
         }
         else
         {
-            w[iFace] = 0.5;
+            w[facei] = 0.5;
         }
     }
     return;
@@ -146,9 +146,9 @@ void cpuKernels::computeDeltaCoeffsInternal
 )
 {
     // Computation
-    for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    for (int facei = 0; facei < nInternalFaces; ++facei)
     {
-        deltaCoeffs[iFace] = 1.0 / ccDists[iFace];
+        deltaCoeffs[facei] = 1.0/ccDists[facei];
     }
     return;
 }
@@ -162,10 +162,10 @@ void cpuKernels::computeDeltaCoeffsBoundary
 )
 {
     // Computation
-    for (int iFace = beginFace; iFace < endFace; ++iFace)
+    for (int facei = beginFace; facei < endFace; ++facei)
     {
-        int iLocFace = iFace - beginFace;
-        deltaCoeffs[iLocFace] = 1.0 / cfDists[iFace];
+        int iLocFace = facei - beginFace;
+        deltaCoeffs[iLocFace] = 1.0/cfDists[facei];
     }
     return;
 }
@@ -182,11 +182,11 @@ void cpuKernels::computeNonOrthoDeltaCoeffsInternal
 )
 {
     // Computation
-    for (int iFace = 0; iFace<nInternalFaces; ++iFace)
+    for (int facei = 0; facei < nInternalFaces; ++facei)
     {
         // Extract indices
-        int iOwner = owners[iFace];
-        int iNeighs = neighs[iFace];
+        int own = owners[facei];
+        int nei = neighs[facei];
 
         double delta;
         double magDelta = 0;
@@ -195,14 +195,14 @@ void cpuKernels::computeNonOrthoDeltaCoeffsInternal
 
         for(int i=0; i<3; ++i)
         {
-            delta = C[iNeighs*3+i] - C[iOwner*3+i];
+            delta = C[nei*3 + i] - C[own*3 + i];
             magDelta += delta * delta;
-            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSf = Sf[facei*3 + i]/magSf[facei];
             unitSfDelta += delta * unitSf;
         }
 
         magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[iFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+        nonOrthoDeltaCoeffs[facei] = 1.0/fmax(unitSfDelta, 0.05*magDelta);
     }
     return;
 }
@@ -220,11 +220,11 @@ void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 )
 {
     // Computation
-    for (int iFace = beginFace; iFace < endFace; ++iFace)
+    for (int facei = beginFace; facei < endFace; ++facei)
     {
-        int iLocFace = iFace - beginFace;
+        int iLocFace = facei - beginFace;
         // Extract indices
-        int iOwner = owners[iFace];
+        int own = owners[facei];
 
         double delta;
         double magDelta = 0;
@@ -233,9 +233,9 @@ void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 
         for(int i=0; i<3; ++i)
         {
-            delta = Cf[iFace*3+i] - C[iOwner*3+i];
+            delta = Cf[facei*3+i] - C[own*3+i];
             magDelta += delta * delta;
-            unitSf = Sf[iFace*3+i]/magSf[iFace];
+            unitSf = Sf[facei*3+i]/magSf[facei];
             unitSfDelta += delta * unitSf;
         }
 

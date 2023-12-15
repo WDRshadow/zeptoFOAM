@@ -42,13 +42,13 @@ void cpuKernels::fvmDdtInternal
           double * const source
 )
 {
-    for(int iCell=0; iCell<nCells; ++iCell)
+    for(int celli=0; celli < nCells; ++celli)
     {
-        const double rDeltaTxVsc = rDeltaT * Vsc[iCell];
-        diag[iCell] = rDeltaTxVsc;
-        for(int iComp=0; iComp<nComps; ++iComp)
+        const double rDeltaTxVsc = rDeltaT * Vsc[celli];
+        diag[celli] = rDeltaTxVsc;
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-                source[iComp + iCell*nComps] = rDeltaTxVsc * vfold[iComp + iCell*nComps];
+                source[cmpt + celli*nComps] = rDeltaTxVsc * vfold[cmpt + celli*nComps];
         }
     }
     return;

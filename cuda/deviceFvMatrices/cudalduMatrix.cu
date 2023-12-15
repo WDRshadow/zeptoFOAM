@@ -44,10 +44,10 @@ void cudaComputeAmulDiag
     double * const Apsi
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < nCells)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < nCells)
     {
-        Apsi[iCell] = diag[iCell]*psi[iCell];
+        Apsi[celli] = diag[celli]*psi[celli];
     }
 }
 
@@ -63,13 +63,13 @@ void cudaComputeAmulOffDiag
     double * const Apsi
 )
 {
-    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iFace < nInternalFaces)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
     {
-        int iOwner = owner[iFace];
-        int iNeigh = neighbour[iFace];
-        atomicAdd(&Apsi[iOwner], upper[iFace]*psi[iNeigh]);
-        atomicAdd(&Apsi[iNeigh], lower[iFace]*psi[iOwner]);
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        atomicAdd(&Apsi[own], upper[facei]*psi[nei]);
+        atomicAdd(&Apsi[nei], lower[facei]*psi[own]);
     }
 }
 
@@ -81,10 +81,10 @@ void cudaComputeSumADiag
     double * const sumA
 )
 {
-    int iCell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iCell < nCells)
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < nCells)
     {
-        sumA[iCell] = diag[iCell];
+        sumA[celli] = diag[celli];
     }
 }
 
@@ -99,13 +99,13 @@ void cudaComputeSumAOffDiag
     double * const sumA
 )
 {
-    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iFace < nInternalFaces)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
     {
-        int iOwner = owner[iFace];
-        int iNeigh = neighbour[iFace];
-        atomicAdd(&sumA[iOwner], upper[iFace]);
-        atomicAdd(&sumA[iNeigh], lower[iFace]);
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        atomicAdd(&sumA[own], upper[facei]);
+        atomicAdd(&sumA[nei], lower[facei]);
     }
 }
 
@@ -120,16 +120,16 @@ void cudaComputeNormFactor
 )
 {
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
-    int iCell    = blockIdx.x * blockDim.x + threadIdx.x;
-    int iCellLoc = threadIdx.x;
-    if (iCell < size)
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    if (celli < size)
     {
-        temp[iCellLoc] =  std::abs(Apsi[iCell]   - avgPsiSumA[iCell]) +
-                          std::abs(source[iCell] - avgPsiSumA[iCell]);
+        temp[celliLoc] =  std::abs(Apsi[celli]   - avgPsiSumA[celli]) +
+                          std::abs(source[celli] - avgPsiSumA[celli]);
 
         __syncthreads();
 
-        if (iCellLoc == 0)
+        if (celliLoc == 0)
         {
             double sum = 0;
             for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)

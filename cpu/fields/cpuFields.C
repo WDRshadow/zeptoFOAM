@@ -46,12 +46,12 @@ double cpuKernels::computeDot
 )
 {
     double result = 0;
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        for (int iComp = 0; iComp < nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            result +=  fldX[iCell*nComps + iComp]
-                   *  fldY[iCell*nComps + iComp];
+            result += fldX[celli*nComps + cmpt]
+                    * fldY[celli*nComps + cmpt];
         }
     }
     return result;
@@ -66,9 +66,9 @@ void cpuKernels::computeAxpy
           double * const fldY
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        fldY[iCell] += alpha * fldX[iCell];
+        fldY[celli] += alpha*fldX[celli];
     }
     return;
 }
@@ -82,10 +82,10 @@ void cpuKernels::computeAypx
           double * const fldY
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        fldY[iCell] *= beta;
-        fldY[iCell] += fldX[iCell];
+        fldY[celli] *= beta;
+        fldY[celli] += fldX[celli];
     }
     return;
 }
@@ -99,9 +99,9 @@ void cpuKernels::extractComponent
           double * const dest
 )
 {
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        dest[iCell] = src[nComps*iCell+direction];
+        dest[celli] = src[nComps*celli + direction];
     }
     return;
 }
@@ -115,9 +115,9 @@ void cpuKernels::replaceComponent
           double * const dest
 )
 {
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        dest[nComps*iCell+direction] = src[iCell];
+        dest[nComps*celli + direction] = src[celli];
     }
     return;
 }
@@ -130,11 +130,11 @@ double cpuKernels::computeNormL1
 )
 {
     double result = 0;
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        for (int iComp = 0; iComp < nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            result +=  std::abs(fld[iCell*nComps + iComp]);
+            result += std::abs(fld[celli*nComps + cmpt]);
         }
     }
     return result;
@@ -149,16 +149,16 @@ void cpuKernels::computeAverage
 )
 {
     double nMinusOne = 1.0 / ((double) size);
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        for (int iComp = 0; iComp < nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            result[iComp] += fld[iCell*nComps + iComp];
+            result[cmpt] += fld[celli*nComps + cmpt];
         }
     }
-    for (int iComp = 0; iComp < nComps; ++iComp)
+    for (int cmpt = 0; cmpt < nComps; ++cmpt)
     {
-        result[iComp] *= nMinusOne;
+        result[cmpt] *= nMinusOne;
     }
     return;
 }
@@ -172,9 +172,9 @@ void cpuKernels::computeUnarySumField
           double * const result
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        result[iCell] += fld[iCell];
+        result[celli] += fld[celli];
     }
     return;
 }
@@ -187,9 +187,9 @@ void cpuKernels::computeUnarySubtractionField
           double * const result
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        result[iCell] -= fld[iCell];
+        result[celli] -= fld[celli];
     }
     return;
 }
@@ -202,9 +202,9 @@ void cpuKernels::computeUnaryProductField
           double * const result
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        result[iCell] *= fld[iCell];
+        result[celli] *= fld[celli];
     }
     return;
 }
@@ -217,9 +217,9 @@ void cpuKernels::computeUnaryDivisionField
           double * const result
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        result[iCell] /= fld[iCell];
+        result[celli] /= fld[celli];
     }
     return;
 }
@@ -232,11 +232,11 @@ void cpuKernels::computeOffset
           double * const result
 )
 {
-    for (int iCell = 0; iCell < size; ++iCell)
+    for (int celli = 0; celli < size; ++celli)
     {
-        for (int iComp = 0; iComp < nComps; ++iComp)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            result[iComp + nComps*iCell] += offset[iComp];
+            result[cmpt + nComps*celli] += offset[cmpt];
         }
     }
     return;
@@ -250,9 +250,9 @@ void cpuKernels::computeScaling
           double * const result
 )
 {
-    for (int iCell = 0; iCell < nComps*size; ++iCell)
+    for (int celli = 0; celli < nComps*size; ++celli)
     {
-        result[iCell] *= scalingFactor;
+        result[celli] *= scalingFactor;
     }
     return;
 }

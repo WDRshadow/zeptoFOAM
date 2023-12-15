@@ -42,28 +42,29 @@ void cpuKernels::computeGaussGradInternal
           double * const gGrad
 )
 {
-    for(int iFace=0; iFace<nInternalFaces; ++iFace)
+    for(int facei=0; facei < nInternalFaces; ++facei)
     {
         // Get the indices of the previous and the next cell
-        int iOwner = owner[iFace];
-        int iNeighbour = neighbour[iFace];
+        int own = owner[facei];
+        int nei = neighbour[facei];
 
-    double Sfssf[3*nComps];        for(int iComp=0; iComp<nComps; ++iComp)
+    double Sfssf[3*nComps];
+    for(int cmpt=0; cmpt < nComps; ++cmpt)
     {
-        Sfssf[3*iComp + 0] = sf[iFace + iComp] * Sf[iFace];
-        Sfssf[3*iComp + 1] = sf[iFace + iComp] * Sf[iFace + 1];
-        Sfssf[3*iComp + 2] = sf[iFace + iComp] * Sf[iFace + 2];
+        Sfssf[3*cmpt + 0] = sf[facei + cmpt] * Sf[facei];
+        Sfssf[3*cmpt + 1] = sf[facei + cmpt] * Sf[facei + 1];
+        Sfssf[3*cmpt + 2] = sf[facei + cmpt] * Sf[facei + 2];
     }
 
-    for(int iComp=0; iComp<nComps; ++iComp)
+    for(int cmpt=0; cmpt < nComps; ++cmpt)
     {
-            gGrad[3*iComp +     3*nComps*iOwner] += Sfssf[3*iComp + 0];
-        gGrad[3*iComp + 1 + 3*nComps*iOwner] += Sfssf[3*iComp + 1];
-        gGrad[3*iComp + 2 + 3*nComps*iOwner] += Sfssf[3*iComp + 2];
+        gGrad[3*cmpt +     3*nComps*own] += Sfssf[3*cmpt + 0];
+        gGrad[3*cmpt + 1 + 3*nComps*own] += Sfssf[3*cmpt + 1];
+        gGrad[3*cmpt + 2 + 3*nComps*own] += Sfssf[3*cmpt + 2];
 
-        gGrad[3*iComp +     3*nComps*iNeighbour] -= Sfssf[3*iComp + 0];
-            gGrad[3*iComp + 1 + 3*nComps*iNeighbour] -= Sfssf[3*iComp + 1];
-            gGrad[3*iComp + 2 + 3*nComps*iNeighbour] -= Sfssf[3*iComp + 2];
+        gGrad[3*cmpt +     3*nComps*nei] -= Sfssf[3*cmpt + 0];
+        gGrad[3*cmpt + 1 + 3*nComps*nei] -= Sfssf[3*cmpt + 1];
+        gGrad[3*cmpt + 2 + 3*nComps*nei] -= Sfssf[3*cmpt + 2];
     }
     }
 }
@@ -80,25 +81,25 @@ void cpuKernels::computeGaussGradBoundary
           double * const gGrad
 )
 {
-    for(int iFace=beginFace; iFace<endFace; ++iFace)
+    for(int facei=beginFace; facei < endFace; ++facei)
     {
         // Extract indices
-        int iOwner = owner[iFace];
-        int iLocFace = iFace - beginFace;
+        int own = owner[facei];
+        int iLocFace = facei - beginFace;
 
         double Sfssf[3*nComps];
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*iComp + 0] = sf[iLocFace + iComp] * Sf[iFace];
-            Sfssf[3*iComp + 1] = sf[iLocFace + iComp] * Sf[iFace + 1];
-            Sfssf[3*iComp + 2] = sf[iLocFace + iComp] * Sf[iFace + 2];
+            Sfssf[3*cmpt + 0] = sf[iLocFace + cmpt] * Sf[facei];
+            Sfssf[3*cmpt + 1] = sf[iLocFace + cmpt] * Sf[facei + 1];
+            Sfssf[3*cmpt + 2] = sf[iLocFace + cmpt] * Sf[facei + 2];
         }
 
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            gGrad[3*iComp +     3*nComps*iOwner] += Sfssf[3*iComp + 0];
-            gGrad[3*iComp + 1 + 3*nComps*iOwner] += Sfssf[3*iComp + 1];
-            gGrad[3*iComp + 2 + 3*nComps*iOwner] += Sfssf[3*iComp + 2];
+            gGrad[3*cmpt +     3*nComps*own] += Sfssf[3*cmpt + 0];
+            gGrad[3*cmpt + 1 + 3*nComps*own] += Sfssf[3*cmpt + 1];
+            gGrad[3*cmpt + 2 + 3*nComps*own] += Sfssf[3*cmpt + 2];
         }
     }
 }

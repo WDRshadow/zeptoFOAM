@@ -47,30 +47,30 @@ void cudaComputeGaussGradInternal
           double * const gGrad
 )
 {
-    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iFace < nInternalFaces)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
     {
         // Get the indices of the previous and the next cell
-        int iOwner = owner[iFace];
-        int iNeighbour = neighbour[iFace];
+        int own = owner[facei];
+        int nei = neighbour[facei];
 
         double Sfssf[3*nComps];
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
     {
-        Sfssf[3*iComp + 0] = sf[iFace + iComp] * Sf[iFace];
-        Sfssf[3*iComp + 1] = sf[iFace + iComp] * Sf[iFace + 1];
-        Sfssf[3*iComp + 2] = sf[iFace + iComp] * Sf[iFace + 2];
+        Sfssf[3*cmpt + 0] = sf[facei + cmpt] * Sf[facei];
+        Sfssf[3*cmpt + 1] = sf[facei + cmpt] * Sf[facei + 1];
+        Sfssf[3*cmpt + 2] = sf[facei + cmpt] * Sf[facei + 2];
     }
 
-    for(int iComp=0; iComp<nComps; ++iComp)
+    for(int cmpt=0; cmpt < nComps; ++cmpt)
     {
-            atomicAdd(&gGrad[3*iComp +     3*nComps*iOwner], Sfssf[3*iComp + 0]);
-        atomicAdd(&gGrad[3*iComp + 1 + 3*nComps*iOwner], Sfssf[3*iComp + 1]);
-        atomicAdd(&gGrad[3*iComp + 2 + 3*nComps*iOwner], Sfssf[3*iComp + 2]);
+        atomicAdd(&gGrad[3*cmpt +     3*nComps*own], Sfssf[3*cmpt + 0]);
+        atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*own], Sfssf[3*cmpt + 1]);
+        atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*own], Sfssf[3*cmpt + 2]);
 
-        atomicAdd(&gGrad[3*iComp +     3*nComps*iNeighbour], -Sfssf[3*iComp + 0]);
-            atomicAdd(&gGrad[3*iComp + 1 + 3*nComps*iNeighbour], -Sfssf[3*iComp + 1]);
-            atomicAdd(&gGrad[3*iComp + 2 + 3*nComps*iNeighbour], -Sfssf[3*iComp + 2]);
+        atomicAdd(&gGrad[3*cmpt +     3*nComps*nei], -Sfssf[3*cmpt + 0]);
+        atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*nei], -Sfssf[3*cmpt + 1]);
+        atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*nei], -Sfssf[3*cmpt + 2]);
     }
     }
 }
@@ -89,25 +89,25 @@ void cudaComputeGaussGradBoundary
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
-    int iFace = beginFace + iLocFace;
-    if (iFace < endFace)
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
     {
         // Extract indices
-        int iOwner = owner[iFace];
+        int own = owner[facei];
 
         double Sfssf[3*nComps];
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*iComp + 0] = sf[iLocFace + iComp] * Sf[iFace];
-            Sfssf[3*iComp + 1] = sf[iLocFace + iComp] * Sf[iFace + 1];
-            Sfssf[3*iComp + 2] = sf[iLocFace + iComp] * Sf[iFace + 2];
+            Sfssf[3*cmpt + 0] = sf[iLocFace + cmpt] * Sf[facei];
+            Sfssf[3*cmpt + 1] = sf[iLocFace + cmpt] * Sf[facei + 1];
+            Sfssf[3*cmpt + 2] = sf[iLocFace + cmpt] * Sf[facei + 2];
         }
 
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            atomicAdd(&gGrad[3*iComp +     3*nComps*iOwner], Sfssf[3*iComp + 0]);
-            atomicAdd(&gGrad[3*iComp + 1 + 3*nComps*iOwner], Sfssf[3*iComp + 1]);
-            atomicAdd(&gGrad[3*iComp + 2 + 3*nComps*iOwner], Sfssf[3*iComp + 2]);
+            atomicAdd(&gGrad[3*cmpt +     3*nComps*own], Sfssf[3*cmpt + 0]);
+            atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*own], Sfssf[3*cmpt + 1]);
+            atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*own], Sfssf[3*cmpt + 2]);
         }
     }
 }

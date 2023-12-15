@@ -46,31 +46,31 @@ void cpuKernels::meshComputeDistancesInternal
 )
 {
     // Computation
-    for (int iFace = 0; iFace < nInternalFaces; iFace++)
+    for (int facei = 0; facei < nInternalFaces; facei++)
     {
         // Extract indices
-        int iOwner = owners[iFace];
-        int iNeigh = neighs[iFace];
+        int own = owners[facei];
+        int nei = neighs[facei];
 
         // Compute distance along x direction
-        double xofDist = Cf[3*iFace  + 0] - C[3*iOwner + 0];
-        double xnfDist = Cf[3*iFace  + 0] - C[3*iNeigh + 0];
-        double xccDist = C[3*iOwner + 0] - C[3*iNeigh + 0];
+        double xofDist = Cf[3*facei  + 0] - C[3*own + 0];
+        double xnfDist = Cf[3*facei  + 0] - C[3*nei + 0];
+        double xccDist = C[3*own + 0] - C[3*nei + 0];
 
         // Compute distance along y direction
-        double yofDist = Cf[3*iFace  + 1] - C[3*iOwner + 1];
-        double ynfDist = Cf[3*iFace  + 1] - C[3*iNeigh + 1];
-        double yccDist = C[3*iOwner + 1] - C[3*iNeigh + 1];
+        double yofDist = Cf[3*facei  + 1] - C[3*own + 1];
+        double ynfDist = Cf[3*facei  + 1] - C[3*nei + 1];
+        double yccDist = C[3*own + 1] - C[3*nei + 1];
 
         // Compute distance along z direction
-        double zofDist = Cf[3*iFace  + 2] - C[3*iOwner + 2];
-        double znfDist = Cf[3*iFace  + 2] - C[3*iNeigh + 2];
-        double zccDist = C[3*iOwner + 2] - C[3*iNeigh + 2];
+        double zofDist = Cf[3*facei  + 2] - C[3*own + 2];
+        double znfDist = Cf[3*facei  + 2] - C[3*nei + 2];
+        double zccDist = C[3*own + 2] - C[3*nei + 2];
 
         // Store the distances
-        ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
-        neighFaceDist[iFace]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
-        cellCentreDist[iFace] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
+        ownerFaceDist[facei]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
+        neighFaceDist[facei]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
+        cellCentreDist[facei] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
     }
 
     return;
@@ -87,18 +87,18 @@ void cpuKernels::meshComputeDistancesBoundary
 )
 {
     // Computation
-    for (int iFace = beginFace; iFace <= endFace; iFace++)
+    for (int facei = beginFace; facei <= endFace; facei++)
     {
         // Extract indices
-        int iOwner = owners[iFace];
+        int own = owners[facei];
 
         // Compute distance component by component
-        double xofDist = Cf[3*iFace  + 0] - C[3*iOwner + 0];
-        double yofDist = Cf[3*iFace  + 1] - C[3*iOwner + 1];
-        double zofDist = Cf[3*iFace  + 2] - C[3*iOwner + 2];
+        double xofDist = Cf[3*facei  + 0] - C[3*own + 0];
+        double yofDist = Cf[3*facei  + 1] - C[3*own + 1];
+        double zofDist = Cf[3*facei  + 2] - C[3*own + 2];
 
         // Store the distances
-        ownerFaceDist[iFace]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
+        ownerFaceDist[facei]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
     }
 
     return;
@@ -112,11 +112,11 @@ void cpuKernels::meshComputeFaceAreasInternal
 )
 {
     // Computation
-    for (int iFace = 0; iFace < nInternalFaces; iFace++)
+    for (int facei = 0; facei < nInternalFaces; facei++)
     {
-        magSf[iFace] = sqrt(Sf[3 * iFace]     * Sf[3 * iFace]     +
-                                   Sf[3 * iFace + 1] * Sf[3 * iFace + 1] +
-                                   Sf[3 * iFace + 2] * Sf[3 * iFace + 2]);
+        magSf[facei] = sqrt(Sf[3*facei + 0]*Sf[3*facei + 0] +
+                            Sf[3*facei + 1]*Sf[3*facei + 1] +
+                            Sf[3*facei + 2]*Sf[3*facei + 2]);
     }
     return;
 }
@@ -130,11 +130,11 @@ void cpuKernels::meshComputeFaceAreasBoundary
 )
 {
     // Computation
-    for (int iFace = beginFace; iFace <= endFace; iFace++)
+    for (int facei = beginFace; facei <= endFace; facei++)
     {
-        magSf[iFace] = sqrt(Sf[3 * iFace]     * Sf[3 * iFace]     +
-                                   Sf[3 * iFace + 1] * Sf[3 * iFace + 1] +
-                                   Sf[3 * iFace + 2] * Sf[3 * iFace + 2]);;
+        magSf[facei] = sqrt(Sf[3*facei + 0]*Sf[3*facei + 0] +
+                            Sf[3*facei + 1]*Sf[3*facei + 1] +
+                            Sf[3*facei + 2]*Sf[3*facei + 2]);;
     }
     return;
 }

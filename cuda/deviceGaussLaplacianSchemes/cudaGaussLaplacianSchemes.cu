@@ -49,21 +49,21 @@ void cudaFvmLaplacianUncorrectedInternal
           double * const upper
 )
 {
-    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
-    if (iFace < nInternalFaces)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
     {
         // Get the indices of the previous and the next cell
-        int iOwn = owners[iFace];
-        int iNgh = neighs[iFace];
+        int own = owners[facei];
+        int nei = neighs[facei];
 
         // Compute contribution
-        double gammaMagSfDeltaCoeffs = gamma[iFace]*faceAreas[iFace] * deltaCoeffs[iFace];
+        double gammaMagSfDeltaCoeffs = gamma[facei]*faceAreas[facei]*deltaCoeffs[facei];
 
         // Assembly contributions
-        lower[iFace] += gammaMagSfDeltaCoeffs;
-        upper[iFace] += gammaMagSfDeltaCoeffs;
-        atomicAdd(&diag[iOwn], -gammaMagSfDeltaCoeffs);
-        atomicAdd(&diag[iNgh], -gammaMagSfDeltaCoeffs);
+        lower[facei] += gammaMagSfDeltaCoeffs;
+        upper[facei] += gammaMagSfDeltaCoeffs;
+        atomicAdd(&diag[own], -gammaMagSfDeltaCoeffs);
+        atomicAdd(&diag[nei], -gammaMagSfDeltaCoeffs);
 
     }
     return;
@@ -86,20 +86,20 @@ void cudaFvmLaplacianUncorrectedBoundary
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
-    int iFace = beginFace + iLocFace;
-    if (iFace < endFace)
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
     {
         // Extract indices
-        int iOwner = owners[iFace];
+        int own = owners[facei];
 
-        double gammaMagSf = gamma[iLocFace]*faceAreas[iFace] * deltaCoeffs[iLocFace];
+        double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
 
         // Error: a single matrix cannot be used with vector fields
-        diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
+        diag[own] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
 
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
+            source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
         }
 
     }

@@ -44,20 +44,20 @@ void cpuKernels::fvmLaplacianUncorrectedInternal
           double * const upper
 )
 {
-    for(int iFace=0; iFace<nInternalFaces; ++iFace)
+    for(int facei=0; facei < nInternalFaces; ++facei)
     {
         // Get the indices of the previous and the next cell
-        int iOwn = owners[iFace];
-        int iNgh = neighs[iFace];
+        int own = owners[facei];
+        int nei = neighs[facei];
 
         // Compute contribution
-        double gammaMagSfDeltaCoeffs = gamma[iFace]*faceAreas[iFace]*deltaCoeffs[iFace];
+        double gammaMagSfDeltaCoeffs = gamma[facei]*faceAreas[facei]*deltaCoeffs[facei];
 
         // Assembly contributions
-        lower[iFace] += gammaMagSfDeltaCoeffs;
-        upper[iFace] += gammaMagSfDeltaCoeffs;
-        diag [iOwn]  -= gammaMagSfDeltaCoeffs;
-        diag [iNgh]  -= gammaMagSfDeltaCoeffs;
+        lower[facei] += gammaMagSfDeltaCoeffs;
+        upper[facei] += gammaMagSfDeltaCoeffs;
+        diag[own]    -= gammaMagSfDeltaCoeffs;
+        diag[nei]    -= gammaMagSfDeltaCoeffs;
 
     }
 
@@ -80,20 +80,20 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
 
 )
 {
-    for(int iFace=beginFace; iFace<endFace; ++iFace)
+    for(int facei=beginFace; facei < endFace; ++facei)
     {
         // Extract indices
-        int iOwner = owners[iFace];
-        int iLocFace = iFace - beginFace;
+        int own = owners[facei];
+        int iLocFace = facei - beginFace;
 
-        double gammaMagSf = gamma[iLocFace]*faceAreas[iFace]*deltaCoeffs[iLocFace];
+        double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
 
         // Error: if we use a single diag array, the contribution needs to be stored in a separate field
-        diag[iOwner] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
+        diag[own] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
 
-        for(int iComp=0; iComp<nComps; ++iComp)
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            source[iComp + iOwner*nComps] -= gammaMagSf*gradientBoundaryCoeffs[iComp + iLocFace*nComps];
+            source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
         }
 
     }
