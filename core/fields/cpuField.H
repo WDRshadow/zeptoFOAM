@@ -147,7 +147,13 @@ public:
 
     // Member Operators
 
+        //- Copies data from one field to another already initialized
+        void operator=(const cpuField<Type>& fld);
+
+        //- Copies a constant value to the whole field
         void operator=(Type& value);
+
+        //- Unary operators
 
         void operator+=(const cpuField<Type>& fld);
         void operator+=(const tmp<cpuField<Type>>& fld);

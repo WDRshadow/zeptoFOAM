@@ -149,7 +149,13 @@ public:
 
     // Member Operators
 
+        //- Copies data from one field to another already initialized
+        void operator=(const cudaField<Type>& fld);
+
+        //- Copies a constant value to the whole field
         void operator=(Type& value);
+
+        //- Unary operators
 
         void operator+=(const cudaField<Type>& fld);
         void operator+=(const tmp<cudaField<Type>>& fld);

@@ -168,6 +168,13 @@ Type Foam::cudaField<Type>::average() const
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
+//- Copies data from one field to another already initialized
+template<class Type>
+void Foam::cudaField<Type>::operator=(const cudaField<Type>& fld)
+{
+    cudaList<Type>::operator=(fld);
+}
+
 //- Copies a constant value to the whole field
 template<class Type>
 void Foam::cudaField<Type>::operator=(Type& value)
