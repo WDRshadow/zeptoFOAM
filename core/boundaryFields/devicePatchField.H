@@ -220,6 +220,9 @@ public:
 
     // Member Operators
 
+    //- Copies data from one patch to another already initialized
+    void operator=(const devicePatchField<deviceField, T>& patch);
+
     //- Copies a constant value to the whole patch
     void operator=(T& value);
 

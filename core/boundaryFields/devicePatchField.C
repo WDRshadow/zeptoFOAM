@@ -198,6 +198,17 @@ Foam::devicePatchField<deviceField, T>::~devicePatchField()
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
+//- Copies data from one patch to another already initialized
+template <template<class> class deviceField, typename T>
+void Foam::devicePatchField<deviceField, T>::operator=(const devicePatchField<deviceField, T>& patchFld)
+{
+    deviceField<T>::operator=(patchFld);
+    this->patch_     = const_cast<devicePatch*>(&patchFld.patch());
+    this->fieldName_ = patchFld.fieldName();
+    this->type_      = patchFld.type();
+    this->nComp_     = patchFld.nComp();
+}
+
 //- Copies a constant value to the whole patch
 template <template<class> class deviceField, typename T>
 void Foam::devicePatchField<deviceField, T>::operator=(T& value)
