@@ -110,7 +110,7 @@ public:
     );
 
     // Default destructor for the class
-    ~devicePatchField();
+    virtual ~devicePatchField();
 
     // Selectors
 
