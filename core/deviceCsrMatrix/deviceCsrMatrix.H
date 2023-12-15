@@ -1,0 +1,188 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2023 OpenCFD Ltd.
+    Copyright (C) 2023      Cineca
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    Foam::deviceCsrMatrix
+
+Description
+    deviceCsrMatrix is a general matrix class in which the coefficients are
+    stored in a single array.
+
+    Addressing arrays must be supplied for the number of values per row and
+    for teh values column index.
+
+SourceFiles
+    deviceCsrMatrix.H
+    deviceCsrMatrix.C
+
+\*---------------------------------------------------------------------------*/
+
+#ifndef Foam_deviceCsrMatrix_H
+#define Foam_deviceCsrMatrix_H
+
+/* #include "lduMesh.H"
+#include "primitiveFieldsFwd.H"
+#include "FieldField.H"
+#include "lduInterfaceFieldPtrsList.H"
+#include "typeInfo.H"
+#include "autoPtr.H"
+#include "runTimeSelectionTables.H"
+#include "solverPerformance.H"
+#include "InfoProxy.H" */
+#include "Enum.H"
+// #include "profilingTrigger.H"
+#include "scalar.H"
+#include "devicelduMatrix.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+// Forward Declarations
+template<template<class> class deviceField>
+class deviceCsrMatrix;
+
+// Ostream& operator<<(Ostream&, const devicelduMatrix&);
+// Ostream& operator<<(Ostream&, const InfoProxy<devicelduMatrix>&);
+
+
+/*---------------------------------------------------------------------------*\
+                           Class deviceCsrMatrix Declaration
+\*---------------------------------------------------------------------------*/
+
+template<template<class> class deviceField>
+class deviceCsrMatrix
+{
+    // Private Data
+
+        //- LDU matrix reference
+        const devicelduMatrix<deviceField>& lduMatrix_;
+
+        //- Coefficients (not including interfaces)
+        deviceField<Foam::scalar> *valuesPtr_;
+
+        //- Numbers of non-zeros per row
+        deviceField<Foam::label> *ownerStartPtr_;
+
+        //- Column indices array
+        deviceField<Foam::label> *colIndicesPtr_;
+
+        //- Permutation ldu2csr array
+        deviceField<Foam::label> *ldu2csrPerm_;
+
+    // Private methods
+        
+        //- Computation of the permutatrion array
+            void computePermutation();
+
+public:
+
+    // Public Types
+
+    // Static Data
+
+        // Declare name of the class and its debug switch
+        ClassName("deviceCsrMatrix");
+
+    // Constructors
+
+        //- Construct given an LDU matrix.
+        //  The coefficients are initially empty for subsequent setting.
+        deviceCsrMatrix(const devicelduMatrix<deviceField>& lduMatrix);
+
+        //- Construct as copy
+        deviceCsrMatrix(const deviceCsrMatrix& A);
+
+        //- Construct as copy or re-use as specified.
+        deviceCsrMatrix(deviceCsrMatrix& A, bool reuse);
+
+        //- Construct given an LDU addressed mesh and an Istream
+        //- from which the coefficients are read
+        // devicelduMatrix(const lduMesh&, Istream&);
+
+
+    //- Destructor
+        ~deviceCsrMatrix();
+
+
+    // Member Functions
+
+        // Access to addressing
+
+            //- Return the LDU matrix
+            const devicelduMatrix<deviceField>& lduMatrix() const noexcept
+            {
+                return lduMatrix_;
+            }
+
+            //- Return vector of the ownerStart
+            const deviceField<label>& ownerStart() const noexcept
+            {
+                return *ownerStartPtr_;
+            }
+
+            //- Return the column index
+            const deviceField<label>& colIndices() const noexcept
+            {
+                return *colIndicesPtr_;
+            }
+
+        // Access to coefficients
+
+            deviceField<Foam::scalar>& values();
+
+            const deviceField<Foam::scalar>& values() const;
+
+            bool hasValues() const noexcept
+            {
+                return (valuesPtr_);
+            }
+
+        // Operations
+
+            //- Apply permutation from LDU to CSR
+            void applyPermutation();
+            
+};
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+/* #ifdef NoRepository
+    #include "lduMatrixTemplates.C"
+#endif */
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
+
+// ************************************************************************* //

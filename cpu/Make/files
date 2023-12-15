@@ -1,3 +1,5 @@
+deviceFvMatrices/cpulduMatrix.C
+deviceFvMatrices/cpuCsrMatrix.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
 deviceGradSchemes/cpuGaussGradSchemes.C
 

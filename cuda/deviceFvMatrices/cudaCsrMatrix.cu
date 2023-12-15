@@ -1,0 +1,349 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#ifdef have_cuda
+// ************************************************************************* //
+
+#include "global.cuh"
+#include "cudaCsrMatrix.cuh"
+#include <cub/cub.cuh>
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void cudaInitializeSequence
+(
+    const int   totNnz,
+          int * tmpPerm
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    // Initialize tmpPerm = [0, 1, ... totNnz-1]
+    if(iNnz < totNnz)
+    {
+        tmpPerm[iNnz] = iNnz;
+    }
+}
+
+__global__
+void cudaInitializeSequencePair
+(
+    const int   nnz,
+          int * rowInd,
+          int * colInd
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(iNnz < nnz)
+    {
+        rowInd[iNnz] = iNnz;
+        colInd[iNnz] = iNnz;
+    }
+}
+
+__global__
+void cudaInitializeAddr
+(
+    const int   nCells,
+    const int   nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+          int * rowIndTmp,
+          int * colIndTmp
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(iNnz < nInternalFaces)
+    {
+        rowIndTmp[nCells + iNnz] = owner[iNnz];
+        colIndTmp[nCells + iNnz] = neighbour[iNnz];
+
+        rowIndTmp[nCells + nInternalFaces + iNnz] = neighbour[iNnz];
+        colIndTmp[nCells + nInternalFaces + iNnz] = owner[iNnz];
+    }
+}
+
+
+__global__
+void cudaComputeNNZ
+(
+    const int   totNnz,
+    const int * const rowInd,
+          int * nnz
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(iNnz<totNnz)
+    {
+        atomicAdd(&nnz[rowInd[iNnz]], 1);
+    }
+}
+
+template<typename T>
+__global__
+void cudaApplyPermutation
+(
+    const int   length,
+    const int * const permArray,
+    const T   * const srcArray,
+          T   *       dstArray
+)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    
+    if(i < length)
+    {
+        dstArray[i] = srcArray[permArray[i]];
+    }
+}
+
+__global__
+void cudaInitializeValueD
+(
+    const int   nCells,
+    const double * const diag,
+          double * valuesTmp
+)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(i < nCells)
+    {
+        valuesTmp[i] = diag[i];
+    }
+}
+
+__global__
+void cudaInitializeValueUL
+(
+    const int   nIntFaces,
+    const double * const upper,
+    const double * const lower,
+          double * valuesTmp
+)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(i < nIntFaces)
+    {
+        valuesTmp[nIntFaces + i] = upper[i];
+        valuesTmp[nIntFaces*2 + i] = lower[i];
+    }
+}
+
+
+// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
+void cudaKernels::initializeAddressing
+(
+    const int   nCells,
+    const int   nInternalFaces,
+    const int   totNnz,
+    const int * const owner,
+    const int * const neighbour,
+          int * tmpPerm,
+          int * rowIndTmp,
+          int * colIndTmp
+)
+{
+    // Initialize tmpPerm = [0, 1, ... totNnz-1]
+    int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
+    cudaInitializeSequence<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        totNnz,
+        tmpPerm
+    );
+
+    // Initialize: rowIndecesTmp = [0, ... totNnz-1, (owner), (neighbour)]
+    //             colIndecesTmp = [0, ... totNnz-1, (neighbour), (owner)]
+    //             valuesTmp = [(diag), (upper), (lower)]
+    numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+    cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nCells,
+        rowIndTmp,
+        colIndTmp
+    );
+
+    numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    cudaInitializeAddr<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nCells,
+        nInternalFaces,
+        owner,
+        neighbour,
+        rowIndTmp,
+        colIndTmp
+    );
+
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+void cudaKernels::computeSorting
+(
+    const int   totNnz,
+          int * tmpPerm,
+          int * rowIndTmp,
+          int * rowInd,
+          int * ldu2csr
+)
+{
+    cub::DoubleBuffer<int> d_keys(rowIndTmp, rowInd);
+    cub::DoubleBuffer<int> d_values(tmpPerm, ldu2csr);
+
+    // Determine temporary device storage requirements for sort pairs
+    void * tempStorage = NULL;
+    size_t tempStorageBytes = 0;
+    cub::DeviceRadixSort::SortPairs(tempStorage, tempStorageBytes, d_keys, d_values, totNnz);
+    // Allocate temporary storage for exclusive sort pairs
+    cudaMalloc(&tempStorage, tempStorageBytes);
+    // Run radix sort pairs
+    cub::DeviceRadixSort::SortPairs(tempStorage, tempStorageBytes, d_keys, d_values, totNnz);
+
+    rowInd = d_keys.Current();
+    ldu2csr = d_values.Current();
+    
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+void cudaKernels::applyAddressingPermutation
+(
+    const int   nCells, // NOTA: va modificato il core e cpu per aggiungere questo argomento ai kernel
+    const int   totNnz,
+    const int * const ldu2csr,
+    const int * const colIndTmp,
+    const int * const rowInd,
+          int * colInd,
+          int * ownStart
+)
+{
+    int * nnz;
+
+    cudaMalloc((void **)&nnz, nCells);
+
+    int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeNNZ<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        totNnz,
+        rowInd,
+        nnz
+    );
+    cudaDeviceSynchronize();
+
+    // Determine temporary device storage requirements for exclusive prefix scan
+	void     *d_temp_storage = NULL;
+	size_t   temp_storage_bytes = 0;
+	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells);
+
+	// Allocate temporary storage for exclusive prefix scan
+	cudaMalloc(&d_temp_storage, temp_storage_bytes);
+
+	// Run exclusive prefix min-scan
+	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells);
+
+    cudaApplyPermutation<int><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        totNnz,
+        ldu2csr,
+        colIndTmp,
+        colInd
+    );
+
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+void cudaKernels::initializeValue
+(
+    const int   nCells,
+    const int   nIntFaces,
+    const double * const diag,
+    const double * const upper,
+    const double * const lower,
+          double * valuesTmp
+)
+{    
+    int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+    cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nCells,
+        diag,
+        valuesTmp
+    );
+
+    numBlocks = nIntFaces / NUM_THREADS_PER_BLOCK + 1;
+    cudaInitializeValueUL<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nIntFaces,
+        upper,
+        lower,
+        valuesTmp
+    );
+
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+void cudaKernels::applyValuePermutation
+(
+    const int   totNnz,
+    const int * const ldu2csr,
+    const double * const valuesTmp,
+          double * values
+)
+{
+    int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
+    cudaApplyPermutation<double><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        totNnz,
+        ldu2csr,
+        valuesTmp,
+        values
+    );
+
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+// ************************************************************************* //
+// Explicit instantation
+
+
+// ************************************************************************* //
+#endif

@@ -76,6 +76,7 @@ Description
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
 #include "devicefvc.H"
+#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -133,6 +134,75 @@ int main(int argc, char *argv[])
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
         runTime.printExecutionTime(Info);
+
+        Info << "Test conversion LDU2CSR" << nl;
+
+        
+        deviceCsrMatrix<deviceField> testCsrMatrix(TEqn);
+        testCsrMatrix.applyPermutation();
+
+        label* tmp = new label[testCsrMatrix.colIndices().size()];
+        Info << endl << "================================================================================================" << endl;
+        Info << endl << "Owner:" << endl << endl;
+        TEqn.mesh().owner().copyOut(tmp, TEqn.mesh().owner().size());
+        for (int ii = 0; ii < TEqn.mesh().owner().size(); ii++)
+        {
+            printf("%d ", tmp[ii]);
+        }
+        Info <<endl;
+        Info << endl << "Neighbour:" << endl << endl;
+        TEqn.mesh().neighbour().copyOut(tmp, TEqn.mesh().neighbour().size());
+        for (int ii = 0; ii < TEqn.mesh().neighbour().size(); ii++)
+        {
+            printf("%d ", tmp[ii]);
+        }
+        Info << endl << "Collumn indices:" << endl << endl;
+        testCsrMatrix.colIndices().copyOut(tmp, testCsrMatrix.colIndices().size());
+        for (int ii = 0; ii < testCsrMatrix.colIndices().size(); ii++)
+        {
+            printf("%d ", tmp[ii]);
+        }
+        Info <<endl;
+        Info << endl << "Owner start vector:" << endl << endl;
+        testCsrMatrix.ownerStart().copyOut(tmp, testCsrMatrix.ownerStart().size());
+        for (int ii = 0; ii < testCsrMatrix.ownerStart().size(); ii++)
+        {
+            printf("%d ", tmp[ii]);
+        }
+        delete [] tmp;
+        Info << endl << "================================================================================================" << endl;
+
+        scalar* tmp2 = new scalar[testCsrMatrix.colIndices().size()];
+        Info << endl << "Diag:" << endl << endl;
+        TEqn.diag().copyOut(tmp2, TEqn.diag().size());
+        for (int ii = 0; ii < TEqn.diag().size(); ii++)
+        {
+            printf("%1.10e ", tmp2[ii]);
+        }
+        Info <<endl;
+        Info << endl << "Upper:" << endl << endl;
+        TEqn.upper().copyOut(tmp2, TEqn.upper().size());
+        for (int ii = 0; ii < TEqn.upper().size(); ii++)
+        {
+            printf("%1.10e ", tmp2[ii]);
+        }
+        Info <<endl;
+        Info << endl << "Lower:" << endl << endl;
+        TEqn.lower().copyOut(tmp2, TEqn.lower().size());
+        for (int ii = 0; ii < TEqn.lower().size(); ii++)
+        {
+            printf("%1.10e ", tmp2[ii]);
+        }
+        Info <<endl;
+        Info << endl << "CSR values:" << endl << endl;
+        testCsrMatrix.values().copyOut(tmp2, testCsrMatrix.values().size());
+        for (int ii = 0; ii < testCsrMatrix.values().size(); ii++)
+        {
+            printf("%1.10e ", tmp2[ii]);
+        }
+        delete [] tmp2;
+        Info << endl << "================================================================================================" << endl;
+        
     }
 
     Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
