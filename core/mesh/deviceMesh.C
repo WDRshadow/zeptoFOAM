@@ -44,12 +44,21 @@ License
 // Constructor of the class
 template <template<class> class deviceField>
 Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
+    deviceSurfaceInterpolation<deviceField>(*this),
     mesh_(mesh),
     boundaryMesh_(mesh),
     nCells_(mesh.nCells()),
     nFaces_(mesh.nFaces()),
     nInternalFaces_(mesh.nInternalFaces()),
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
+    owner_(mesh.nFaces(), const_cast<label*>( mesh.owner().cdata())),
+    neighbour_(mesh.nInternalFaces(), const_cast<label*>(mesh.neighbour().cdata())),
+#ifdef __CELLLOOPGRADIENT__
+    ownerList_(mesh.nInternalFaces(), nullptr),
+    ownerStart_((mesh.nCells() + 1), nullptr),
+    neighList_(mesh.nInternalFaces(), nullptr),
+    neighStart_((mesh.nCells() + 1), nullptr),
+#endif
     V_(mesh.nCells(), const_cast<scalar*>(mesh.cellVolumes().cdata())),
     C_(mesh.nCells(), const_cast<vector*>(mesh.cellCentres().cdata())),
     magSf_(mesh.nFaces(), nullptr), // const_cast<scalar*>(mesh.magSf().cdata())),
@@ -58,18 +67,9 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
 #endif
     Cf_(mesh.nFaces(), const_cast<vector*>(mesh.faceCentres().cdata())),
     Sf_(mesh.nFaces(), const_cast<vector*>(mesh.faceAreas().cdata())),
-    owner_(mesh.nFaces(), const_cast<label*>( mesh.owner().cdata())),
-    neighbour_(mesh.nInternalFaces(), const_cast<label*>(mesh.neighbour().cdata())),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
     ownerFaceDist_(mesh.nFaces(), nullptr),
-    neighFaceDist_(mesh.nInternalFaces(), nullptr),
-#ifdef __CELLLOOPGRADIENT__
-    ownerList_(mesh.nInternalFaces(), nullptr),
-    ownerStart_((mesh.nCells() + 1), nullptr),
-    neighList_(mesh.nInternalFaces(), nullptr),
-    neighStart_((mesh.nCells() + 1), nullptr),
-#endif
-    deviceSurfaceInterpolation<deviceField>(*this)
+    neighFaceDist_(mesh.nInternalFaces(), nullptr)
 {
 /*----------------------------------------------------------------------------------------------------------------*\
         The reason calls to MemPool's template member functions requires the template keyword is given in

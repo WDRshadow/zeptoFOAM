@@ -93,6 +93,14 @@ class deviceMesh:
     // dimension is equal to the number of internal faces
     deviceField<label> neighbour_;
 
+    // Additional lists for cell loop gradient computation
+#ifdef __CELLLOOPGRADIENT__
+    deviceField<label> ownerList_;
+    deviceField<label> neighList_;
+    deviceField<label> ownerStart_;
+    deviceField<label> neighStart_;
+#endif
+
     // Cells volumes, it is an array that contains the volume of each cell,
     // and its (nominal) dimension is equal to the number of cells in  the grid.
     deviceField<scalar>  V_;
@@ -145,14 +153,6 @@ class deviceMesh:
     // Its (nominal) dimension is equal to the number of internal faces in the
     // grid since the neighbour is needed.
     deviceField<scalar> neighFaceDist_;
-
-    // Additional lists for cell loop gradient computation
-#ifdef __CELLLOOPGRADIENT__
-    deviceField<label> ownerList_;
-    deviceField<label> neighList_;
-    deviceField<label> ownerStart_;
-    deviceField<label> neighStart_;
-#endif
 
 public:
 
