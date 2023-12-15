@@ -57,7 +57,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
           T*           srcData
 ):
     deviceField<T>(patch.size(), srcData),
-    patch_((devicePatch*) &patch),
+    patch_(const_cast<devicePatch*>(&patch)),
     fieldName_(fieldName),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar))
@@ -73,7 +73,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
               T            value
 ):
     deviceField<T>(patch.size(), value),
-    patch_((devicePatch*) &patch),
+    patch_(const_cast<devicePatch*>(&patch)),
     fieldName_(fieldName),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar))

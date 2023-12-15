@@ -99,15 +99,15 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
         {
             char* head = ii->first;
             this->usedBlockList_.insert(blockPair(head, size));
-            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", size, head);
+            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", reinterpret_cast<uint64>(size), reinterpret_cast<uint64>(head));
             this->unusedBlockList_.erase(head);
             if (sizeAvailable - size > 0)
                 this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
             if (ptr != nullptr)
-                memcpy( (void*) head, (const void*) ptr, (size_t) size );
+                memcpy(static_cast<void*>(head), static_cast<const void*>(ptr), static_cast<size_t>(size));
             this->allocatedSize_   += size;
             this->unallocatedSize_ -= size;
-            return (T*) head;
+            return reinterpret_cast<T*>(head);
         }
     }
     Info << "ERROR: no large enough block in memory in pool!" << nl;
@@ -118,7 +118,7 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
 template<typename T>
 void Foam::cpuMemoryPool::free(T* ptr)
 {
-    blockList::iterator block = this->usedBlockList_.find((char*) ptr);
+    blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
     if (block == this->usedBlockList_.end())
     {
         memPoolDebug("\t\t");
@@ -126,11 +126,11 @@ void Foam::cpuMemoryPool::free(T* ptr)
         return;
     }
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
-    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", block->second, ptr);
+    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", reinterpret_cast<uint64>(block->second), reinterpret_cast<uint64>(ptr));
     this->allocatedSize_   -= block->second;
     this->unallocatedSize_ += block->second;
-    this->usedBlockList_.erase((char*) ptr);
-    block = this->unusedBlockList_.find((char*) ptr);
+    this->usedBlockList_.erase(reinterpret_cast<char*>(ptr));
+    block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
     // Check if previous empty block is contiguous
     if (block != this->unusedBlockList_.begin())
     {
@@ -165,7 +165,7 @@ void Foam::cpuMemoryPool::free(T* ptr)
 template<typename T>
 uint64 Foam::cpuMemoryPool::arraySize(T* poolPtr)
 {
-    blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     if (mapElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at address %llu!\n", reinterpret_cast<uint64>(poolPtr));
@@ -182,10 +182,10 @@ void Foam::cpuMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 of
     {
         poolPtr += offset;
         nElements *= sizeof(T);
-        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        memcpy( (void*) poolPtr, (const void*) ptr, (size_t) sizeInBytes );
+        memcpy(static_cast<void*>(poolPtr), static_cast<const void*>(ptr), static_cast<size_t>(sizeInBytes));
     }
     return;
 };
@@ -198,10 +198,10 @@ void Foam::cpuMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 o
     {
         poolPtr += offset;
         nElements *= sizeof(T);
-        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        memcpy( (void*) ptr, (const void*) poolPtr, (size_t) sizeInBytes );
+        memcpy(static_cast<void*>(ptr), static_cast<const void*>(poolPtr), static_cast<size_t>(sizeInBytes));
     }
     return;
 };
@@ -213,7 +213,7 @@ void Foam::cpuMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 
     if (poolPtr != nullptr)
     {
         poolPtr += offset;
-        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         int size = mapElement->second / sizeof(T) - offset;
         if (nElements != 0 && nElements <= size) size = nElements;
         std::fill_n(poolPtr, size, value);
@@ -225,13 +225,13 @@ void Foam::cpuMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 
 template<typename T>
 void Foam::cpuMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset)
 {
-    blockList::iterator tgtElement = this->usedBlockList_.find((char*) tgtPtr);
+    blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
     if (tgtElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at target address %llu!\n", reinterpret_cast<uint64>(tgtPtr));
         return;
     }
-    blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
+    blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
     if (srcElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
@@ -247,7 +247,7 @@ void Foam::cpuMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64
         printf("ERROR: not enough space in target block!\n");
         return;
     }
-    memcpy((void*) tgtPtr, (const void*) srcPtr, (size_t) srcSizeInBytes);
+    memcpy(static_cast<void*>(tgtPtr), static_cast<const void*>(srcPtr), static_cast<size_t>(srcSizeInBytes));
     return;
 }
 

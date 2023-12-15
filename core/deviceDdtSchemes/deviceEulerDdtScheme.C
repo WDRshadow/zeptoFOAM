@@ -75,9 +75,9 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
         vf.mesh().nCells(),
         rDeltaT,
         vf.mesh().V().cdata(),
-        (const double*) vf.oldTime().internalField().cdata(),
+        reinterpret_cast<const double*>(vf.oldTime().internalField().cdata()),
         fvm.diag().data(),
-        (double*) fvm.source().data()
+        reinterpret_cast<double*>(fvm.source().data())
     );
     deviceSynchronize();
 

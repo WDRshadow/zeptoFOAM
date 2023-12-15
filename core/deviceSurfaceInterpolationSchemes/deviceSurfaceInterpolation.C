@@ -77,9 +77,9 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             this->mesh_.nInternalFaces(),
             this->mesh_.owner().cdata(),
             this->mesh_.neighbour().cdata(),
-            (const double*) this->mesh_.C().cdata(),
-            (const double*) this->mesh_.Cf().cdata(),
-            (const double*) this->mesh_.Sf().cdata(),
+            reinterpret_cast<const double*>(this->mesh_.C().cdata()),
+            reinterpret_cast<const double*>(this->mesh_.Cf().cdata()),
+            reinterpret_cast<const double*>(this->mesh_.Sf().cdata()),
             this->weights_.ref().internalField().data()
         );
     label numPatches = this->mesh_.boundaryMesh().size();
@@ -150,8 +150,8 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             this->mesh_.nInternalFaces(),
             this->mesh_.owner().cdata(),
             this->mesh_.neighbour().cdata(),
-            (const double *) this->mesh_.C().cdata(),
-            (const double *) this->mesh_.Sf().cdata(),
+            reinterpret_cast<const double *>(this->mesh_.C().cdata()),
+            reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
             this->mesh_.magSf().cdata(),
             this->nonOrthoDeltaCoeffs_.ref().internalField().data()
         );
@@ -164,9 +164,9 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_.boundaryMesh()[patchi].begin(),
                 this->mesh_.boundaryMesh()[patchi].end(),
                 this->mesh_.owner().cdata(),
-                (const double *) this->mesh_.C().cdata(),
-                (const double *) this->mesh_.Cf().cdata(),
-                (const double *) this->mesh_.Sf().cdata(),
+                reinterpret_cast<const double *>(this->mesh_.C().cdata()),
+                reinterpret_cast<const double *>(this->mesh_.Cf().cdata()),
+                reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
                 this->mesh_.magSf().cdata(),
                 this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
             );

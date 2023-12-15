@@ -90,7 +90,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
             boundaryField[patchId].type(),
             fieldName,
             boundaryMesh[patchId],
-            (T*) boundaryField[patchId].data()
+            static_cast<T*>(boundaryField[patchId].data())
         );
     }
 }

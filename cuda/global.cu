@@ -44,7 +44,7 @@ int checkCudaError
                   << std::endl;
         std::cerr << cudaGetErrorString(err) << " " << func << std::endl;
     }
-    return (int) err;
+    return static_cast<int>(err);
 }
 
 int checkLastCudaError
@@ -60,7 +60,7 @@ int checkLastCudaError
                   << std::endl;
         std::cerr << cudaGetErrorString(err) << std::endl;
     }
-    return (int) err;
+    return static_cast<int>(err);
 }
 
 template int checkCudaError<cudaError_t>(cudaError_t err, const char* const func,

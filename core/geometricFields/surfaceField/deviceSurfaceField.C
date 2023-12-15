@@ -42,8 +42,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     surfaceField_(&surfaceField),
-    srcFaceData_((T*) surfaceField.data()),
-    internalField_(mesh.nInternalFaces(), (T*) surfaceField.data()),
+    srcFaceData_(reinterpret_cast<T*>(surfaceField.data())),
+    internalField_(mesh.nInternalFaces(), reinterpret_cast<T*>(surfaceField.data())),
     boundaryField_(fieldName, mesh.boundaryMesh(), surfaceField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
     timeIndex_(surfaceField.timeIndex())
@@ -59,8 +59,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
-    srcFaceData_((T*) surfaceField),
-    internalField_(mesh.nInternalFaces(), (T*) surfaceField),
+    srcFaceData_(reinterpret_cast<T*>(surfaceField)),
+    internalField_(mesh.nInternalFaces(), reinterpret_cast<T*>(surfaceField)),
     boundaryField_(fieldName, mesh.boundaryMesh()),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation

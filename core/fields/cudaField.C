@@ -56,9 +56,9 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
     kernels::computeDot<pTraits<Type>::nComponents>
     (
         fld.size(),
-        (const double*) this->cdata(),
-        (const double*) fld.cdata(),
-        (double*) temp.data()
+        reinterpret_cast<const double*>(this->cdata()),
+        reinterpret_cast<const double*>(fld.cdata()),
+        reinterpret_cast<double*>(temp.data())
     );
     deviceSynchronize();
     temp.copyOut(&result);
@@ -73,8 +73,8 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
     (
         this->size(),
         alpha,
-        (const double*) x.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(x.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
     deviceSynchronize();
     return;
@@ -88,8 +88,8 @@ void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
     (
         this->size(),
         beta,
-        (const double*) x.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(x.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
     deviceSynchronize();
     return;
@@ -105,8 +105,8 @@ Foam::cudaField<Type>::component(const label direction) const
     (
         direction,
         this->size(),
-        (const double*) this->cdata(),
-        (double*) tres.ref().data()
+        reinterpret_cast<const double*>(this->cdata()),
+        reinterpret_cast<double*>(tres.ref().data())
     );
     deviceSynchronize();
     return tres;
@@ -124,8 +124,8 @@ void Foam::cudaField<Type>::replace
     (
         direction,
         this->size(),
-        (const double*) fldCmpt.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fldCmpt.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
     return;
 }
@@ -140,8 +140,8 @@ Foam::scalar Foam::cudaField<Type>::normL1() const
     kernels::computeNormL1<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) this->cdata(),
-        (double*) temp.data()
+        reinterpret_cast<const double*>(this->cdata()),
+        reinterpret_cast<double*>(temp.data())
     );
     deviceSynchronize();
     temp.copyOut(&result);
@@ -158,8 +158,8 @@ Type Foam::cudaField<Type>::average() const
     kernels::computeAverage<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) this->cdata(),
-        (double*) temp.data()
+        reinterpret_cast<const double*>(this->cdata()),
+        reinterpret_cast<double*>(temp.data())
     );
     deviceSynchronize();
     temp.copyOut(&result);
@@ -182,8 +182,8 @@ void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
     kernels::computeUnarySumField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -194,8 +194,8 @@ void Foam::cudaField<Type>::operator+=(const tmp<cudaField<Type>>& fld)
     kernels::computeUnarySumField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.ref().cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.ref().cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -206,8 +206,8 @@ void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
     kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -218,8 +218,8 @@ void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
     kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.ref().cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.ref().cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -230,8 +230,8 @@ void Foam::cudaField<Type>::operator*=(const cudaField<Type>& fld)
     kernels::computeUnaryProductField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -242,8 +242,8 @@ void Foam::cudaField<Type>::operator*=(const tmp<cudaField<Type>>& fld)
     kernels::computeUnaryProductField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.ref().cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.ref().cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -254,8 +254,8 @@ void Foam::cudaField<Type>::operator/=(const cudaField<Type>& fld)
     kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -266,8 +266,8 @@ void Foam::cudaField<Type>::operator/=(const tmp<cudaField<Type>>& fld)
     kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) fld.ref().cdata(),
-        (double*) this->data()
+        reinterpret_cast<const double*>(fld.ref().cdata()),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -278,8 +278,8 @@ void Foam::cudaField<Type>::operator+=(const Type& value)
     kernels::computeOffset<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) &value,
-        (double*) this->data()
+        reinterpret_cast<const double*>(&value),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -291,8 +291,8 @@ void Foam::cudaField<Type>::operator-=(const Type& value)
     kernels::computeOffset<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double*) &valueReciprocal,
-        (double*) this->data()
+        reinterpret_cast<const double*>(&valueReciprocal),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -303,8 +303,8 @@ void Foam::cudaField<Type>::operator*=(const scalar& value)
     kernels::computeScaling<pTraits<Type>::nComponents>
     (
         this->size(),
-        (const double) value,
-        (double*) this->data()
+        static_cast<double>(value),
+        reinterpret_cast<double*>(this->data())
     );
 }
 
@@ -312,12 +312,12 @@ void Foam::cudaField<Type>::operator*=(const scalar& value)
 template<class Type>
 void Foam::cudaField<Type>::operator/=(const scalar& value)
 {
-    const double valueInverse = 1.0/((const double) value);
+    const double valueInverse = 1.0/(static_cast<double>(value));
     kernels::computeScaling<pTraits<Type>::nComponents>
     (
         this->size(),
         valueInverse,
-        (double*) this->data()
+        reinterpret_cast<double*>(this->data())
     );
 }
 

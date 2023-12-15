@@ -50,16 +50,16 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     nFaces_(mesh.nFaces()),
     nInternalFaces_(mesh.nInternalFaces()),
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
-    V_(mesh.nCells(), (scalar*) mesh.cellVolumes().cdata()),
-    C_(mesh.nCells(), (vector*) mesh.cellCentres().cdata()),
-    magSf_(mesh.nFaces(), nullptr), // (scalar*) mesh.magSf().cdata()),
+    V_(mesh.nCells(), const_cast<scalar*>(mesh.cellVolumes().cdata())),
+    C_(mesh.nCells(), const_cast<vector*>(mesh.cellCentres().cdata())),
+    magSf_(mesh.nFaces(), nullptr), // const_cast<scalar*>(mesh.magSf().cdata())),
 #ifdef __TEMPFLUXARRAY__
     tempFluxes_(mesh.nFaces(), nullptr),
 #endif
-    Cf_(mesh.nFaces(), (vector*) mesh.faceCentres().cdata()),
-    Sf_(mesh.nFaces(), (vector*) mesh.faceAreas().cdata()),
-    owner_(mesh.nFaces(), (label*)  mesh.owner().cdata()),
-    neighbour_(mesh.nInternalFaces(), (label*)  mesh.neighbour().cdata()),
+    Cf_(mesh.nFaces(), const_cast<vector*>(mesh.faceCentres().cdata())),
+    Sf_(mesh.nFaces(), const_cast<vector*>(mesh.faceAreas().cdata())),
+    owner_(mesh.nFaces(), const_cast<label*>( mesh.owner().cdata())),
+    neighbour_(mesh.nInternalFaces(), const_cast<label*>(mesh.neighbour().cdata())),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
     ownerFaceDist_(mesh.nFaces(), nullptr),
     neighFaceDist_(mesh.nInternalFaces(), nullptr),
@@ -110,8 +110,8 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         nInternalFaces_,
         owner_.cdata(),
         neighbour_.cdata(),
-        (const double*) Cf_.cdata(),
-        (const double*) C_.cdata(),
+        reinterpret_cast<const double*>(Cf_.cdata()),
+        reinterpret_cast<const double*>(C_.cdata()),
         cellCentreDist_.data(),
         ownerFaceDist_.data(),
         neighFaceDist_.data()
@@ -119,7 +119,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
     kernels::meshComputeFaceAreasInternal
     (
         nInternalFaces_,
-        (const double*) Sf_.cdata(),
+        reinterpret_cast<const double*>(Sf_.cdata()),
         magSf_.data()
     );
 
@@ -130,15 +130,15 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),
             owner_.cdata(),
-            (const double*) Cf_.cdata(),
-            (const double*) C_.cdata(),
+            reinterpret_cast<const double*>(Cf_.cdata()),
+            reinterpret_cast<const double*>(C_.cdata()),
             ownerFaceDist_.data()
         );
         kernels::meshComputeFaceAreasBoundary
         (
             boundaryMesh_[patchId].begin(),
             boundaryMesh_[patchId].end(),
-            (const double*) Sf_.cdata(),
+            reinterpret_cast<const double*>(Sf_.cdata()),
             magSf_.data()
         );
         deviceSynchronize();

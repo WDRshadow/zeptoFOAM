@@ -42,8 +42,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     volumeField_(&volumeField),
-    srcCellData_((T*) volumeField.data()),
-    internalField_(mesh.nCells(), (T*) volumeField.data()),
+    srcCellData_(reinterpret_cast<T*>(volumeField.data())),
+    internalField_(mesh.nCells(), reinterpret_cast<T*>(volumeField.data())),
     boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
     timeIndex_(volumeField.timeIndex())

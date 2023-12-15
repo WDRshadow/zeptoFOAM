@@ -77,9 +77,9 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
         ssf.mesh().nInternalFaces(),
         ssf.mesh().owner().cdata(),
         ssf.mesh().neighbour().cdata(),
-        (const double *) ssf.mesh().Sf().cdata(),
-        (const double *) ssf.internalField().cdata(),
-        (double *) gGrad.internalField().data()
+        reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
+        reinterpret_cast<const double *>(ssf.internalField().cdata()),
+        reinterpret_cast<double *>(gGrad.internalField().data())
     );
     deviceSynchronize();
 
@@ -91,9 +91,9 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
             ssf.mesh().boundaryMesh()[patchi].begin(),
             ssf.mesh().boundaryMesh()[patchi].end(),
             ssf.mesh().owner().cdata(),
-            (const double *) ssf.mesh().Sf().cdata(),
-        (const double*) ssf.boundaryField()[patchi].cdata(),
-            (double *) gGrad.internalField().data()
+            reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
+            reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double *>(gGrad.internalField().data())
         );
     }
     deviceSynchronize();

@@ -177,7 +177,7 @@ void cudaComputeAverage
           double * const result
 )
 {
-    double nMinusOne = 1.0 / ((double) size);
+    double nMinusOne = 1.0 / (static_cast<double>(size));
     __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;

@@ -94,7 +94,7 @@ public:
         // Return const pointer to list data
         inline const T* cdata() const
         {
-           return (const T*) v_;
+           return const_cast<const T*>(v_);
         }
 
         // Return pointer to list data
