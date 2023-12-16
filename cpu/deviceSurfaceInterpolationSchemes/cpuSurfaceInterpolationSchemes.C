@@ -38,66 +38,58 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template <int nComps>
-void cpuKernels::interpolateVolumeToSurfaceInternal
+void cpuKernels::interpolateInternal
 (
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-    double * const faceValuesTarget
+          double * const sf
 )
 {
     // Computation
     for (int iFace = 0; iFace<nInternalFaces; ++iFace)
     {
         // Extract indices
-        int iOwner = owners[iFace];
-        int iNeigh = neighs[iFace];
+        int iOwner = owner[iFace];
+        int iNeighbour = neighbour[iFace];
 
         // Get the interpolation coefficient
-        double f1 = weights[iFace];
-        double f2 = 1.0 - f1;
+        double weight = weights[iFace];
 
         for (int iComp = 0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iComp + iFace*nComps] =
-                (f1*cellValuesSource[iComp + iOwner*nComps] +
-                 f2*cellValuesSource[iComp + iNeigh*nComps]);
+            sf[iComp + iFace*nComps] = weight * (vf[iComp + iOwner*nComps] - vf[iComp + iNeighbour*nComps]) 
+		                     + vf[iComp + iNeighbour*nComps];
         }
     }
     return;
 }
 
 template <int nComps>
-void cpuKernels::interpolateVolumeToSurfaceBoundary
+void cpuKernels::interpolateBoundary
 (
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 )
 {
     // Computation
-    for (int iFace=beginFace; iFace<endFace; ++iFace)
+    int nBoundaryFaces = endFace - beginFace;
+    for (int iFace=0; iFace<nBoundaryFaces; ++iFace)
     {
-        int iLocFace = iFace - beginFace;
-
-        // Extract indices
-        int iOwner = owners[iFace];
-
         for (int iComp=0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iComp + iLocFace*nComps] =
-                cellValuesSource[iComp + iOwner*nComps];
+            sf[iComp + iFace*nComps] = vf[iComp + iFace*nComps];
         }
     }
     return;
 }
 
 template <int nComps>
-void cpuKernels::computeDotInterpolateInternal
+void cpuKernels::dotInterpolateInternal
 (
     const int            nInternalFaces,
     const int *    const owner,
@@ -124,7 +116,7 @@ void cpuKernels::computeDotInterpolateInternal
 }
 
 template <int nComps>
-void cpuKernels::computeDotInterpolateBoundary
+void cpuKernels::dotInterpolateBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -293,45 +285,43 @@ void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 // ************************************************************************* //
 // explicit instantation
 
-template void cpuKernels::interpolateVolumeToSurfaceInternal<1>
+template void cpuKernels::interpolateInternal<1>
 (
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template void cpuKernels::interpolateVolumeToSurfaceInternal<3>
+template void cpuKernels::interpolateInternal<3>
 (
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template void cpuKernels::interpolateVolumeToSurfaceBoundary<1>
+template void cpuKernels::interpolateBoundary<1>
 (
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 );
 
-template void cpuKernels::interpolateVolumeToSurfaceBoundary<3>
+template void cpuKernels::interpolateBoundary<3>
 (
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 );
 
-template void cpuKernels::computeDotInterpolateInternal<1>
+template void cpuKernels::dotInterpolateInternal<1>
 (
     const int            nInternalFaces,
     const int *    const owner,
@@ -342,7 +332,7 @@ template void cpuKernels::computeDotInterpolateInternal<1>
           double * const sf
 );
 
-template void cpuKernels::computeDotInterpolateInternal<3>
+template void cpuKernels::dotInterpolateInternal<3>
 (
     const int            nInternalFaces,
     const int *    const owner,
@@ -353,7 +343,7 @@ template void cpuKernels::computeDotInterpolateInternal<3>
           double * const sf
 );
 
-template void cpuKernels::computeDotInterpolateBoundary<1>
+template void cpuKernels::dotInterpolateBoundary<1>
 (
     const int            beginFace,
     const int            endFace,
@@ -362,7 +352,7 @@ template void cpuKernels::computeDotInterpolateBoundary<1>
           double * const sf
 );
 
-template void cpuKernels::computeDotInterpolateBoundary<3>
+template void cpuKernels::dotInterpolateBoundary<3>
 (
     const int            beginFace,
     const int            endFace,

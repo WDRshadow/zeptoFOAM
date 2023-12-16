@@ -130,7 +130,10 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         )
     );
 
-    kernels::computeDotInterpolateInternal<pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents>
+    kernels::dotInterpolateInternal
+    <
+        pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+    >
     (
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
@@ -144,7 +147,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        kernels::computeDotInterpolateBoundary
+        kernels::dotInterpolateBoundary
 	<
 	    pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
 	>
@@ -222,7 +225,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         )
     );
 
-    kernels::interpolateVolumeToSurfaceInternal<pTraits<Type>::nComponents>
+    kernels::interpolateInternal<pTraits<Type>::nComponents>
     (
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
@@ -235,11 +238,10 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        kernels::interpolateVolumeToSurfaceBoundary<pTraits<Type>::nComponents>
+        kernels::interpolateBoundary<pTraits<Type>::nComponents>
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
-            vf.mesh().owner().cdata(),
             (const double *) vf.internalField().cdata(),
             (double *) tsf.ref().boundaryField()[patchi].data()
         );
