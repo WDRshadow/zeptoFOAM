@@ -336,7 +336,7 @@ Foam::devicefvc::dotInterpolate
     return scheme<deviceField, Type>
     (
         vf.mesh().openFoamMesh(),
-        "dotInterpolate(" + 'S' + ',' + vf.name() + ')'
+        "dotInterpolate(" + vf.name() + ',' + vf.name() + ')'
     )().dotInterpolate(Sf, vf);
 }
 

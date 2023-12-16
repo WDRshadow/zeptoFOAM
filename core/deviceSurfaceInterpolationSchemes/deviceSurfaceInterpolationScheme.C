@@ -113,16 +113,56 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     tmp
     <
         deviceSurfaceField
-        <
-	    deviceField,
-            typename Foam::innerProduct<Foam::vector, Type>::type
+	<
+	    deviceField, 
+	    typename Foam::innerProduct<Foam::vector, Type>::type
         >
-    > tsf; // = dotInterpolate(Sf, vf, weights(vf));
+    > tsf
+    (
+        new deviceSurfaceField
+	<
+	    deviceField, 
+	    typename Foam::innerProduct<Foam::vector, Type>::type
+	>
+        (
+            vf.name(),
+            vf.mesh()
+        )
+    );
+
+    kernels::computeDotInterpolateInternal<pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents>
+    (
+        vf.mesh().nInternalFaces(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
+        (const double *) vf.mesh().Sf().cdata(),
+        (const double *) vf.internalField().cdata(),
+        (const double *) vf.mesh().weights().internalField().cdata(),
+        (double *) tsf.ref().internalField().data()
+    );
+
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        kernels::computeDotInterpolateBoundary
+	<
+	    pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+	>
+        (
+            vf.mesh().boundaryMesh()[patchi].begin(),
+            vf.mesh().boundaryMesh()[patchi].end(),
+	    (const double *) vf.mesh().Sf().cdata(),
+            (const double *) vf.boundaryField()[patchi].cdata(),
+            (double *) tsf.ref().boundaryField()[patchi].data()
+        );
+    }
+    deviceSynchronize();
 
     // tsf.ref().oriented() = Sf.oriented();
 
     if (corrected())
     {
+	Info << "Missing explicit correction implementation" << nl;
         // tsf.ref() += Sf & correction(vf);
     }
 
@@ -206,10 +246,11 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     }
     deviceSynchronize();
 
-    // if (corrected())
-    // {
-    //    tsf.ref() += correction(vf);
-    // }
+    if (corrected())
+    {
+        Info << "Missing explicit correction implementation" << nl;
+	// tsf.ref() += correction(vf);
+    }
 
     return tsf;
 }

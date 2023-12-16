@@ -49,8 +49,6 @@ void cpuKernels::interpolateVolumeToSurfaceInternal
 )
 {
     // Computation
-    // printf("nInternalFaces: %d\n", nInternalFaces);
-    // printf("nComp: %d\n", nComp);
     for (int iFace = 0; iFace<nInternalFaces; ++iFace)
     {
         // Extract indices
@@ -98,6 +96,55 @@ void cpuKernels::interpolateVolumeToSurfaceBoundary
     return;
 }
 
+template <int nComps>
+void cpuKernels::computeDotInterpolateInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+)
+{
+    for (int iFace=0; iFace<nInternalFaces; ++iFace)
+    {
+        // Extract indices
+        int iOwner = owner[iFace];
+	int iNeighbour = neighbour[iFace];
+
+	sf[iFace] = 0.;
+        for (int iComp=0; iComp<nComps; ++iComp)
+        {
+            sf[iFace] += Sf[iComp + iFace*3] * (weights[iFace]*(vf[iComp + iOwner*nComps] - vf[iComp + iNeighbour*nComps]) 
+	               + vf[iComp + iNeighbour*nComps]);
+        }
+    }
+}
+
+template <int nComps>
+void cpuKernels::computeDotInterpolateBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+)
+{
+    for (int iFace = beginFace; iFace<endFace; ++iFace)
+    {
+        int iLocFace = iFace - beginFace;
+	sf[iLocFace] = 0.;
+        for (int iComp=0; iComp<nComps; ++iComp)
+        {
+            sf[iLocFace] += Sf[iComp + iFace*3] * vf[iComp + iLocFace*nComps];
+        }
+    }
+}
+
+
 void cpuKernels::computeWeightsInternal
 (
     const int            nInternalFaces,
@@ -134,7 +181,7 @@ void cpuKernels::computeWeightsInternal
         }
     }
     return;
-};
+}
 
 void cpuKernels::computeDeltaCoeffsInternal
 (
@@ -248,7 +295,6 @@ void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 
 template void cpuKernels::interpolateVolumeToSurfaceInternal<1>
 (
-    const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
@@ -259,7 +305,6 @@ template void cpuKernels::interpolateVolumeToSurfaceInternal<1>
 
 template void cpuKernels::interpolateVolumeToSurfaceInternal<3>
 (
-    const int            nComp,
     const int            nInternalFaces,
     const int *    const owners,
     const int *    const neighs,
@@ -270,7 +315,6 @@ template void cpuKernels::interpolateVolumeToSurfaceInternal<3>
 
 template void cpuKernels::interpolateVolumeToSurfaceBoundary<1>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
@@ -280,12 +324,51 @@ template void cpuKernels::interpolateVolumeToSurfaceBoundary<1>
 
 template void cpuKernels::interpolateVolumeToSurfaceBoundary<3>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
     const int *    const owners,
     const double * const cellValuesSource,
           double * const faceValuesTarget
+);
+
+template void cpuKernels::computeDotInterpolateInternal<1>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template void cpuKernels::computeDotInterpolateInternal<3>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template void cpuKernels::computeDotInterpolateBoundary<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+);
+
+template void cpuKernels::computeDotInterpolateBoundary<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
 );
 
 // ************************************************************************* //

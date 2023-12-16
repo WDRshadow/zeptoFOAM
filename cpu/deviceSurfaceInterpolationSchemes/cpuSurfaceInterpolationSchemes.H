@@ -55,6 +55,28 @@ void interpolateVolumeToSurfaceBoundary
           double * const faceValuesTarget
 );
 
+template <int nComps>
+void computeDotInterpolateInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template <int nComps>
+void computeDotInterpolateBoundary
+(
+    const int            beginFace,
+    const int            endFace,   
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+);
+
 void computeWeightsInternal
 (
     const int            nInternalFaces,
