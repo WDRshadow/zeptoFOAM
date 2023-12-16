@@ -195,10 +195,10 @@ public:
         );*/
 
         //- Return the interpolation weighting factors for the given field
-        /*virtual tmp<surfaceScalarField> weights
+        virtual const deviceSurfaceField<deviceField, scalar>& weights
         (
-            const GeometricField<Type, fvPatchField, volMesh>&
-        ) const = 0; */
+            const deviceVolumeField<deviceField, Type>& vf
+        ) const = 0;
 
         //- Return true if this scheme uses an explicit correction
         virtual bool corrected() const

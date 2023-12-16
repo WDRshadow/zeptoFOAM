@@ -137,7 +137,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         vf.mesh().neighbour().cdata(),
         (const double *) vf.mesh().Sf().cdata(),
         (const double *) vf.internalField().cdata(),
-        (const double *) vf.mesh().weights().internalField().cdata(),
+        (const double *) this->weights(vf).internalField().cdata(),
         (double *) tsf.ref().internalField().data()
     );
 
@@ -228,7 +228,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
         (const double *) vf.internalField().cdata(),
-        (const double *) vf.mesh().weights().internalField().cdata(),
+        (const double *) this->weights(vf).internalField().cdata(),
         (double *) tsf.ref().internalField().data()
     );
 

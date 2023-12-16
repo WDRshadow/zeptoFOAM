@@ -88,13 +88,13 @@ public:
     // Member Functions
 
         //- Return the interpolation weighting factors
-        /*tmp<surfaceScalarField> weights
+        const deviceSurfaceField<deviceField, scalar>& weights
         (
-            const GeometricField<Type, fvPatchField, volMesh>&
-        ) const
+            const deviceVolumeField<deviceField, Type>& vf
+        ) const 
         {
-            return this->mesh().surfaceInterpolation::weights();
-        }*/
+            return vf.mesh().deviceSurfaceInterpolation<deviceField>::weights();
+        }
 };
 
 
