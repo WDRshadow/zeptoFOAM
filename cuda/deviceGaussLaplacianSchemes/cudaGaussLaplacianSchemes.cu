@@ -116,7 +116,6 @@ void cudaKernels::fvmLaplacianUncorrectedInternal
     const double * const faceAreas,
     const double * const deltaCoeffs,
           double * const diag,
-          double * const lower,
           double * const upper
 )
 {
@@ -130,7 +129,6 @@ void cudaKernels::fvmLaplacianUncorrectedInternal
         faceAreas,
         deltaCoeffs,
         diag,
-        lower,
         upper
     );
     CHECK_LAST_CUDA_ERROR();
