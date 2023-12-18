@@ -37,33 +37,30 @@ License
 
 template <int nComps>
 __global__
-void cudaInterpolateVolumeToSurfaceInternal
+void cudaInterpolateInternal
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 )
 {
     int iFace = blockIdx.x * blockDim.x + threadIdx.x;
     if (iFace < nInternalFaces)
     {
         // Extract indices
-        int iOwner = owners[iFace];
-        int iNeigh = neighs[iFace];
+        int iOwner = owner[iFace];
+        int iNeighbour = neighbour[iFace];
 
         // Get the interpolation coefficient
-        double f1 = weights[iFace];
-        double f2 = 1.0 - f1;
+        double weight = weights[iFace];
 
         for (int iComp=0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iComp + iFace*nComps] =
-                (f1 * cellValuesSource[iComp + iOwner*nComps] +
-                 f2 * cellValuesSource[iComp + iNeigh*nComps]);
+	    sf[iComp + iFace*nComps] = weight * (vf[iComp + iOwner*nComps] - vf[iComp + iNeighbour*nComps]) 
+		                     + vf[iComp + iNeighbour*nComps];
         }
     }
     return;
@@ -71,30 +68,79 @@ void cudaInterpolateVolumeToSurfaceInternal
 
 template <int nComps>
 __global__
-void cudaInterpolateVolumeToSurfaceBoundary
+void cudaInterpolateBoundary
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
+)
+{
+    int nBoundaryFaces = endFace - beginFace;
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nBoundaryFaces)
+    {
+        for (int iComp=0; iComp<nComps; ++iComp)
+        {
+            sf[iComp + iFace*nComps] = vf[iComp + iFace*nComps];
+        }
+    }
+    return;
+}
+
+template <int nComps>
+__global__
+void cudaDotInterpolateInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+)
+{
+    int iFace = blockIdx.x * blockDim.x + threadIdx.x;
+    if (iFace < nInternalFaces)
+    {
+        for (int iFace=0; iFace<nInternalFaces; ++iFace)
+        {
+            // Extract indices
+            int iOwner = owner[iFace];
+	    int iNeighbour = neighbour[iFace];
+
+	    sf[iFace] = 0.;
+            for (int iComp=0; iComp<nComps; ++iComp)
+            {
+                sf[iFace] += Sf[iComp + iFace*3] * (weights[iFace]*(vf[iComp + iOwner*nComps] - vf[iComp + iNeighbour*nComps])
+	                   + vf[iComp + iNeighbour*nComps]);
+            }
+	}
+    }
+}
+
+template <int nComps>
+__global__
+void cudaDotInterpolateBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
     int iFace = beginFace + iLocFace;
     if (iFace < endFace)
     {
-        // Extract indices
-        int iOwner = owners[iFace];
-
+	sf[iLocFace] = 0.;
         for (int iComp=0; iComp<nComps; ++iComp)
         {
-            faceValuesTarget[iComp + iLocFace*nComps] =
-                cellValuesSource[iComp + iOwner*nComps];
+            sf[iLocFace] += Sf[iComp + iFace*3] * vf[iComp + iLocFace*nComps];
         }
     }
-    return;
 }
 
 __global__
@@ -175,52 +221,96 @@ void cudaComputeDeltaCoeffsBoundary
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 template <int nComps>
-void cudaKernels::interpolateVolumeToSurfaceInternal
+void cudaKernels::interpolateInternal
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    cudaInterpolateVolumeToSurfaceInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nComp,
         nInternalFaces,
-        owners,
-        neighs,
-        cellValuesSource,
+        owner,
+        neighbour,
+        vf,
         weights,
-        faceValuesTarget
+        sf
     );
     CHECK_LAST_CUDA_ERROR();
     return;
 }
 
 template <int nComps>
-void cudaKernels::interpolateVolumeToSurfaceBoundary
+void cudaKernels::interpolateBoundary
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 )
 {
     int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaInterpolateVolumeToSurfaceBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nComp,
         beginFace,
         endFace,
-        owners,
-        cellValuesSource,
-        faceValuesTarget
+        vf,
+        sf
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+template <int nComps>
+void cudaKernels::dotInterpolateInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+)
+{
+    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    cudaDotInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        owner,
+        neighbour,
+	Sf,
+        vf,
+        weights,
+        sf
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+template <int nComps>
+void cudaKernels::dotInterpolateBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+)
+{
+    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+	Sf,
+        vf,
+        sf
     );
     CHECK_LAST_CUDA_ERROR();
     return;
@@ -366,90 +456,164 @@ void cudaKernels::computeNonOrthoDeltaCoeffsBoundary
 }
 
 // ************************************************************************* //
-// Explicit instantation
+// Explicit instantations
 
-template void cudaKernels::interpolateVolumeToSurfaceInternal<1>
+template void cudaKernels::interpolateInternal<1>
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template void cudaKernels::interpolateVolumeToSurfaceInternal<3>
+template void cudaKernels::interpolateInternal<3>
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template void cudaKernels::interpolateVolumeToSurfaceBoundary<1>
+template void cudaKernels::interpolateBoundary<1>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 );
 
-template void cudaKernels::interpolateVolumeToSurfaceBoundary<3>
+template void cudaKernels::interpolateBoundary<3>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 );
 
-template __global__ void cudaInterpolateVolumeToSurfaceInternal<1>
+// -----
+
+template void cudaKernels::dotInterpolateInternal<1>
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template __global__ void cudaInterpolateVolumeToSurfaceInternal<3>
+template void cudaKernels::dotInterpolateInternal<3>
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template __global__ void cudaInterpolateVolumeToSurfaceBoundary<1>
+template void cudaKernels::dotInterpolateBoundary<1>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
 );
 
-template __global__ void cudaInterpolateVolumeToSurfaceBoundary<3>
+template void cudaKernels::dotInterpolateBoundary<3>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+);
+
+// -----
+
+template __global__ void cudaInterpolateInternal<1>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template __global__ void cudaInterpolateInternal<3>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template __global__ void cudaInterpolateBoundary<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const vf,
+          double * const sf
+);
+
+template __global__ void cudaInterpolateBoundary<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const vf,
+          double * const sf
+);
+
+// -----
+
+template __global__ void cudaDotInterpolateInternal<1>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template __global__ void cudaDotInterpolateInternal<3>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template __global__ void cudaDotInterpolateBoundary<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+);
+
+template __global__ void cudaDotInterpolateBoundary<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
 );
 
 // ************************************************************************* //

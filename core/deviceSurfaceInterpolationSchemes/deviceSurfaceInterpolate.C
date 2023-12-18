@@ -322,7 +322,7 @@ Foam::tmp
 Foam::devicefvc::dotInterpolate
 (
     const deviceField<Foam::vector>& Sf,
-    const deviceVolumeField<deviceField, Type>& vf
+    const Foam::deviceVolumeField<deviceField, Type>& vf
 )
 {
     /*if (surfaceInterpolation::debug)
@@ -367,6 +367,5 @@ Foam::devicefvc::dotInterpolate
     tvf.clear();
     return tsf;
 }
-
 
 // ************************************************************************* //

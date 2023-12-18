@@ -38,6 +38,12 @@ SourceFiles
 #define deviceSurfaceInterpolate_H
 
 #include "tmp.H"
+// #include "kernels.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#else
+#include "cpuField.H"
+#endif
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
 #include "deviceSurfaceInterpolationScheme.H"
