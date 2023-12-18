@@ -40,7 +40,6 @@ void cpuKernels::fvmLaplacianUncorrectedInternal
     const double * const faceAreas,
     const double * const deltaCoeffs,
           double * const diag,
-          double * const lower,
           double * const upper
 )
 {
@@ -54,11 +53,9 @@ void cpuKernels::fvmLaplacianUncorrectedInternal
         double gammaMagSfDeltaCoeffs = gamma[iFace]*faceAreas[iFace]*deltaCoeffs[iFace];
 
         // Assembly contributions
-        lower[iFace] += gammaMagSfDeltaCoeffs;
         upper[iFace] += gammaMagSfDeltaCoeffs;
         diag [iOwn]  -= gammaMagSfDeltaCoeffs;
         diag [iNgh]  -= gammaMagSfDeltaCoeffs;
-
     }
 
     return;

@@ -89,7 +89,6 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         vf.mesh().magSf().cdata(),
         vf.mesh().deltaCoeffs().internalField().cdata(),
         fvm.diag().data(),
-        fvm.lower().data(),
         fvm.upper().data()
     );
     deviceSynchronize();

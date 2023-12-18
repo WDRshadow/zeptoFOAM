@@ -364,7 +364,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
         this->mesh_.neighbour().cdata(),
         this->diagPtr_->cdata(),
         this->upperPtr_->cdata(),
-        this->lowerPtr_->cdata(),
+        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
         psi.cdata(),
         Apsi.data()
     );
@@ -387,8 +387,8 @@ void Foam::devicelduMatrix<deviceField>::sumA
         this->mesh_.neighbour().cdata(),
         this->diagPtr_->cdata(),
         this->upperPtr_->cdata(),
-        this->lowerPtr_->cdata(),
-        sumA.data()
+        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
+	sumA.data()
     );
     return;
 }
@@ -537,5 +537,6 @@ void Foam::devicelduMatrix<deviceField>::sumA
 // ************************************************************************* //
 
 #include "devicelduMatrixSolver.C"
+#include "devicelduMatrixOperations.C"
 
 // ************************************************************************* //
