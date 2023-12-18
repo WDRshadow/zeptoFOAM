@@ -245,7 +245,7 @@ void cudaComputeUnarySubtractionField
 
 template<int nComps>
 __global__
-void cudaKernels::cudaComputeUnaryProductField
+void cudaComputeUnaryProductField
 (
     const int            size,
     const double * const fld,
@@ -261,7 +261,7 @@ void cudaKernels::cudaComputeUnaryProductField
 
 template<int nComps>
 __global__
-void cudaKernels::cudaComputeUnaryDivisionField
+void cudaComputeUnaryDivisionField
 (
     const int            size,
     const double * const fld,
@@ -278,7 +278,7 @@ void cudaKernels::cudaComputeUnaryDivisionField
 
 template<int nComps>
 __global__
-void cudaKernels::cudaComputeOffset
+void cudaComputeOffset
 (
     const int            size,
     const double * const offset,
