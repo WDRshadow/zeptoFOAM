@@ -26,6 +26,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussLaplacianScheme.H"
+#include "deviceSurfaceInterpolate.H"
 #include "deviceFvMatrix.H"
 #include "kernels.H"
 #ifdef have_cuda
@@ -112,6 +113,9 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         );
         deviceSynchronize();
     }
+
+    devicefvc::dotInterpolate<deviceField, Type>(vf.mesh().Sf(), vf);
+
     if (this->tsnGradScheme_().corrected())
     {
         Info << "Missing correction implementation" << nl;

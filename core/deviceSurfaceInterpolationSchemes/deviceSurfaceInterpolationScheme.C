@@ -84,6 +84,123 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+(
+    const deviceField<Foam::vector>& Sf,
+    const deviceVolumeField<deviceField, Type>& vf
+) const
+{
+    /*if (surfaceInterpolation::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }*/
+
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
+
+    tmp
+    <
+        deviceSurfaceField
+	<
+	    deviceField,
+	    typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tsf
+    (
+        new deviceSurfaceField
+	<
+	    deviceField,
+	    typename Foam::innerProduct<Foam::vector, Type>::type
+	>
+        (
+            vf.name(),
+            vf.mesh()
+        )
+    );
+
+    kernels::dotInterpolateInternal
+    <
+        pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+    >
+    (
+        vf.mesh().nInternalFaces(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
+        (const double *) vf.mesh().Sf().cdata(),
+        (const double *) vf.internalField().cdata(),
+        (const double *) this->weights(vf).internalField().cdata(),
+        (double *) tsf.ref().internalField().data()
+    );
+
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        kernels::dotInterpolateBoundary
+	<
+	    pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+	>
+        (
+            vf.mesh().boundaryMesh()[patchi].begin(),
+            vf.mesh().boundaryMesh()[patchi].end(),
+	    (const double *) vf.mesh().Sf().cdata(),
+            (const double *) vf.boundaryField()[patchi].cdata(),
+            (double *) tsf.ref().boundaryField()[patchi].data()
+        );
+    }
+    deviceSynchronize();
+
+    // tsf.ref().oriented() = Sf.oriented();
+
+    if (corrected())
+    {
+	Info << "Missing explicit correction implementation" << nl;
+        // tsf.ref() += Sf & correction(vf);
+    }
+
+    return tsf;
+}
+
+template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+(
+    const deviceField<Foam::vector>& Sf,
+    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+) const
+{
+    tmp
+    <
+        deviceSurfaceField
+        <
+	    deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tSfDotinterpVf = dotInterpolate(Sf, tvf());
+
+    tvf.clear();
+    return tSfDotinterpVf;
+}
+
+template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
@@ -108,9 +225,8 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         )
     );
 
-    kernels::interpolateVolumeToSurfaceInternal<pTraits<Type>::nComponents>
+    kernels::interpolateInternal<pTraits<Type>::nComponents>
     (
-        vf.nComponents(),
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
@@ -122,22 +238,21 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        kernels::interpolateVolumeToSurfaceBoundary<pTraits<Type>::nComponents>
+        kernels::interpolateBoundary<pTraits<Type>::nComponents>
         (
-            vf.nComponents(),
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
-            vf.mesh().owner().cdata(),
             reinterpret_cast<const double *>(vf.internalField().cdata()),
             reinterpret_cast<double *>(tsf.ref().boundaryField()[patchi].data())
         );
     }
     deviceSynchronize();
 
-    // if (corrected())
-    // {
-    //    tsf.ref() += correction(vf);
-    // }
+    if (corrected())
+    {
+        Info << "Missing explicit correction implementation" << nl;
+	// tsf.ref() += correction(vf);
+    }
 
     return tsf;
 }

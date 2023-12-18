@@ -99,6 +99,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     deviceSynchronize();
 
     // TODO: missing volume scaling and boundary conditions corrections
+    // gGrad.internalField() /= ssf.mesh().V();
+
     return tgGrad;
 }
 

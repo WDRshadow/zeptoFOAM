@@ -38,67 +38,104 @@ License
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template <int nComps>
-void cpuKernels::interpolateVolumeToSurfaceInternal
+void cpuKernels::interpolateInternal
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-    double * const faceValuesTarget
+          double * const sf
 )
 {
     // Computation
-    // printf("nInternalFaces: %d\n", nInternalFaces);
-    // printf("nComp: %d\n", nComp);
     for (int facei = 0; facei < nInternalFaces; ++facei)
     {
         // Extract indices
-        int own = owners[facei];
-        int nei = neighs[facei];
+        int own = owner[facei];
+        int nei = neighbour[facei];
 
         // Get the interpolation coefficient
-        double f1 = weights[facei];
-        double f2 = 1.0 - f1;
+        double weight = weights[facei];
 
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            faceValuesTarget[cmpt + facei*nComps] =
-                (f1*cellValuesSource[cmpt + own*nComps] +
-                 f2*cellValuesSource[cmpt + nei*nComps]);
+            sf[cmpt + facei*nComps] = weight * (vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
+		                            + vf[cmpt + nei*nComps];
         }
     }
     return;
 }
 
 template <int nComps>
-void cpuKernels::interpolateVolumeToSurfaceBoundary
+void cpuKernels::interpolateBoundary
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 )
 {
     // Computation
-    for (int facei=beginFace; facei < endFace; ++facei)
+    int nBoundaryFaces = endFace - beginFace;
+    for (int facei = 0; facei < nBoundaryFaces; ++facei)
     {
-        int iLocFace = facei - beginFace;
-
-        // Extract indices
-        int own = owners[facei];
-
-        for (int cmpt=0; cmpt < nComps; ++cmpt)
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            faceValuesTarget[cmpt + iLocFace*nComps] =
-                cellValuesSource[cmpt + own*nComps];
+            sf[cmpt + facei*nComps] = vf[cmpt + facei*nComps];
         }
     }
     return;
 }
+
+template <int nComps>
+void cpuKernels::dotInterpolateInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+)
+{
+    for (int facei = 0; facei < nInternalFaces; ++facei)
+    {
+        // Extract indices
+        int own = owner[facei];
+	int nei = neighbour[facei];
+
+	sf[facei] = 0.;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            sf[facei] += Sf[cmpt + facei*3] * (weights[facei]*(vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
+	                    + vf[cmpt + nei*nComps]);
+        }
+    }
+}
+
+template <int nComps>
+void cpuKernels::dotInterpolateBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+)
+{
+    for (int facei = beginFace; facei < endFace; ++facei)
+    {
+        int iLocFace = facei - beginFace;
+	sf[iLocFace] = 0.;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            sf[iLocFace] += Sf[cmpt + facei*3] * vf[cmpt + iLocFace*nComps];
+        }
+    }
+}
+
 
 void cpuKernels::computeWeightsInternal
 (
@@ -136,7 +173,7 @@ void cpuKernels::computeWeightsInternal
         }
     }
     return;
-};
+}
 
 void cpuKernels::computeDeltaCoeffsInternal
 (
@@ -248,46 +285,80 @@ void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
 // ************************************************************************* //
 // explicit instantation
 
-template void cpuKernels::interpolateVolumeToSurfaceInternal<1>
+template void cpuKernels::interpolateInternal<1>
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template void cpuKernels::interpolateVolumeToSurfaceInternal<3>
+template void cpuKernels::interpolateInternal<3>
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
-template void cpuKernels::interpolateVolumeToSurfaceBoundary<1>
+template void cpuKernels::interpolateBoundary<1>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
 );
 
-template void cpuKernels::interpolateVolumeToSurfaceBoundary<3>
+template void cpuKernels::interpolateBoundary<3>
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
+);
+
+template void cpuKernels::dotInterpolateInternal<1>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template void cpuKernels::dotInterpolateInternal<3>
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template void cpuKernels::dotInterpolateBoundary<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
+);
+
+template void cpuKernels::dotInterpolateBoundary<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
 );
 
 // ************************************************************************* //

@@ -35,26 +35,45 @@ namespace cpuKernels
 {
 
 template <int nComps>
-void interpolateVolumeToSurfaceInternal
+void interpolateInternal
 (
-    const int            nComp,
     const int            nInternalFaces,
-    const int *    const owners,
-    const int *    const neighs,
-    const double * const cellValuesSource,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const vf,
     const double * const weights,
-          double * const faceValuesTarget
+          double * const sf
 );
 
 template <int nComps>
-void interpolateVolumeToSurfaceBoundary
+void interpolateBoundary
 (
-    const int            nComp,
     const int            beginFace,
     const int            endFace,
-    const int *    const owners,
-    const double * const cellValuesSource,
-          double * const faceValuesTarget
+    const double * const vf,
+          double * const sf
+);
+
+template <int nComps>
+void dotInterpolateInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const Sf,
+    const double * const vf,
+    const double * const weights,
+          double * const sf
+);
+
+template <int nComps>
+void dotInterpolateBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const double * const Sf,
+    const double * const vf,
+          double * const sf
 );
 
 void computeWeightsInternal
