@@ -121,7 +121,7 @@ Foam::cudaList<T>::cudaList(const label size, T value):
 //- Copy constructor
 template<class T>
 Foam::cudaList<T>::cudaList(const cudaList<T>& list):
-    Foam::deviceList<T>::deviceList(list.size(), const_cast<T>(list.srcData()))
+    Foam::deviceList<T>::deviceList(list.size(), const_cast<T*>(list.srcData()))
 {
     if (this->size_ < 0)
     {
@@ -131,13 +131,13 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
     }
     this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
-    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T>(list.cdata()));
+    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }
 
 //- Copy constructor
 template<class T>
 Foam::cudaList<T>::cudaList(cudaList<T>& list, bool reuse):
-    Foam::deviceList<T>::deviceList(list.size(), const_cast<T>(list.srcData()))
+    Foam::deviceList<T>::deviceList(list.size(), const_cast<T*>(list.srcData()))
 {
     if (reuse)
     {
@@ -156,7 +156,7 @@ Foam::cudaList<T>::cudaList(cudaList<T>& list, bool reuse):
     }
     this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
-    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T>(list.cdata()));
+    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }
 
 //- Destructor
@@ -190,7 +190,7 @@ void Foam::cudaList<T>::operator=(const cudaList<T>& list)
     }
 
     // Only assign field contents not ID
-    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T>(list.cdata()));
+    cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }
 
 //- Copies a constant value to the whole list

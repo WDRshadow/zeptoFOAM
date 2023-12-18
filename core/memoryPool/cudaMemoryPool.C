@@ -63,7 +63,7 @@ Foam::cudaMemoryPool::cudaMemoryPool(uint64 estimatedNumBytes):
     if (estimatedNumBytes > 0)
     {
         // Allocates memory pool
-        int err = CHECK_CUDA_ERROR(cudaMalloc(static_cast<void **>(&this->v_), estimatedNumBytes));
+        int err = CHECK_CUDA_ERROR(cudaMalloc(reinterpret_cast<void **>(&this->v_), estimatedNumBytes));
         if (err != 0)
         {
             FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
