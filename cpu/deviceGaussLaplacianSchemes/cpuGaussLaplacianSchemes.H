@@ -42,7 +42,6 @@ void fvmLaplacianUncorrectedInternal
     const double * const faceAreas,
     const double * const ccDists,
           double * const diag,
-          double * const lower,
           double * const upper
 );
 

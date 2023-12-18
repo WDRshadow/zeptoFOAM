@@ -99,21 +99,22 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
 {
     /*if (matrix.diagonal())
     {
-        return autoPtr<lduMatrix::solver>
+        return autoPtr<devcelduMatrix<deviceField>::solver>
         (
-            new diagonalSolver
+            new deviceDiagonalSolver
             (
                 fieldName,
                 matrix,
-                interfaceBouCoeffs,
-                interfaceIntCoeffs,
-                interfaces,
+                // interfaceBouCoeffs,
+                // interfaceIntCoeffs,
+                // interfaces,
                 solverControls
             )
         );
     }*/
-    // else if (matrix.symmetric())
-    // {
+    /*else*/ if (matrix.symmetric())
+    {
+	Info << "Symmetric solver" << nl;
         word deviceSolverName = "device" + solverName + "<" + deviceField<scalar>::typeName + ">";
 
         auto* ctorPtr = symMatrixConstructorTable(deviceSolverName);
@@ -141,9 +142,10 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
                 solverControls
             )
         );
-    // }
-    /* else if (matrix.asymmetric())
+    }
+    else if (matrix.asymmetric())
     {
+	Info << "Asymmetric solver" << nl;
         auto* ctorPtr = asymMatrixConstructorTable(solverName);
 
         if (!ctorPtr)
@@ -157,19 +159,19 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
             ) << exit(FatalIOError);
         }
 
-        return autoPtr<lduMatrix::solver>
+        return autoPtr<devicelduMatrix<deviceField>::solver>
         (
             ctorPtr
             (
                 fieldName,
                 matrix,
-                interfaceBouCoeffs,
-                interfaceIntCoeffs,
-                interfaces,
+                // interfaceBouCoeffs,
+                // interfaceIntCoeffs,
+                // interfaces,
                 solverControls
             )
         );
-    }*/
+    }
 
     FatalIOErrorInFunction(solverControls)
         << "cannot solve incomplete matrix, "

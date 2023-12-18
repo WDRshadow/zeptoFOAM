@@ -151,6 +151,35 @@ const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() co
     );
 }
 
+// * * * * * * * * * * * * * * * Members Operators  * * * * * * * * * * * * * //
+
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const deviceFvMatrix<deviceField, Type>& fvmv)
+{
+    source_ += fvmv.source_;
+    devicelduMatrix<deviceField>::operator+=(fvmv);
+}
+
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const tmp<deviceFvMatrix<deviceField, Type>>& tfvmv)
+{
+    operator+=(tfvmv());
+    tfvmv.clear();
+}
+
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const deviceFvMatrix<deviceField, Type>& fvmv)
+{
+    source_ -= fvmv.source_;
+    devicelduMatrix<deviceField>::operator-=(fvmv);
+}
+
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const tmp<deviceFvMatrix<deviceField, Type>>& tfvmv)
+{
+    operator-=(tfvmv());
+    tfvmv.clear();
+}
 
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
@@ -163,8 +192,8 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator+
 {
     // checkMethod(tA(), tB(), "+");
     tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
-    // tC.ref() += tB();
-    // tB.clear();
+    tC.ref() += tB();
+    tB.clear();
     return tC;
 }
 
@@ -177,8 +206,8 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
 {
     // checkMethod(tA(), tB(), "+");
     tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
-    // tC.ref() += tB();
-    // tB.clear();
+    tC.ref() -= tB();
+    tB.clear();
     return tC;
 }
 

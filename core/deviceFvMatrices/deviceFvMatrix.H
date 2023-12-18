@@ -100,7 +100,7 @@ public:
         deviceFvMatrix(const tmp<deviceFvMatrix<deviceField, Type>>&);
 
     //- Destructor
-    virtual ~deviceFvMatrix();
+        virtual ~deviceFvMatrix();
 
     //- Member functions
 
@@ -129,6 +129,14 @@ public:
 
         //- Return the solver dictionary taking into account finalIteration
         const dictionary& solverDict() const;
+
+     // Member Operators
+
+	void operator+=(const deviceFvMatrix<deviceField, Type>&);
+        void operator+=(const tmp<deviceFvMatrix<deviceField, Type>>&);
+
+        void operator-=(const deviceFvMatrix<deviceField, Type>&);
+        void operator-=(const tmp<deviceFvMatrix<deviceField, Type>>&);
 };
 
 template<template<class> class deviceField, class Type>

@@ -325,8 +325,8 @@ public:
 
         // void negate();
 
-        // void operator+=(const devicelduMatrix&);
-        // void operator-=(const devicelduMatrix&);
+        void operator+=(const devicelduMatrix&);
+        void operator-=(const devicelduMatrix&);
 
         // void operator*=(const scalarField&);
         // void operator*=(scalar);

@@ -45,7 +45,6 @@ void cudaFvmLaplacianUncorrectedInternal
     const double * const faceAreas,
     const double * const deltaCoeffs,
           double * const diag,
-          double * const lower,
           double * const upper
 )
 {
@@ -60,12 +59,11 @@ void cudaFvmLaplacianUncorrectedInternal
         double gammaMagSfDeltaCoeffs = gamma[facei]*faceAreas[facei]*deltaCoeffs[facei];
 
         // Assembly contributions
-        lower[facei] += gammaMagSfDeltaCoeffs;
         upper[facei] += gammaMagSfDeltaCoeffs;
         atomicAdd(&diag[own], -gammaMagSfDeltaCoeffs);
         atomicAdd(&diag[nei], -gammaMagSfDeltaCoeffs);
-
     }
+
     return;
 }
 
@@ -118,7 +116,6 @@ void cudaKernels::fvmLaplacianUncorrectedInternal
     const double * const faceAreas,
     const double * const deltaCoeffs,
           double * const diag,
-          double * const lower,
           double * const upper
 )
 {
@@ -132,7 +129,6 @@ void cudaKernels::fvmLaplacianUncorrectedInternal
         faceAreas,
         deltaCoeffs,
         diag,
-        lower,
         upper
     );
     CHECK_LAST_CUDA_ERROR();
