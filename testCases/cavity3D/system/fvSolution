@@ -24,6 +24,15 @@ solvers
         relTol          0.05;
     }
 
+    T
+    {
+        solver          PCG;
+        preconditioner  none; // diagonal;
+        tolerance       1e-09;
+        relTol          1e-09;
+        log             2;
+    }
+
     pFinal
     {
         $p;
@@ -32,7 +41,7 @@ solvers
 
     U
     {
-        solver          PBiCG;
+        solver          PCG; // PBiCG;
         preconditioner  diagonal;
         tolerance       1e-10;
         relTol          0;
@@ -59,7 +68,7 @@ SIMPLE
     {
         p                        1e-2;
         U                        1e-3;
-        //"(k|epsilon|omega|f|v2)" 1e-3;
+    //"(k|epsilon|omega|f|v2)" 1e-3;
     }
     pRefCell        0;
     pRefValue       0;
