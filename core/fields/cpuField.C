@@ -231,7 +231,7 @@ void Foam::cpuField<Type>::operator*=(const tmp<cpuField<Type>>& fld)
 
 //- Divides field by a field
 template<class Type>
-void Foam::cpuField<Type>::operator/=(const cpuField<Type>& fld)
+void Foam::cpuField<Type>::operator/=(const cpuField<scalar>& fld)
 {
     kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
     (
@@ -243,7 +243,7 @@ void Foam::cpuField<Type>::operator/=(const cpuField<Type>& fld)
 
 //- Divides field by a tmp field
 template<class Type>
-void Foam::cpuField<Type>::operator/=(const tmp<cpuField<Type>>& fld)
+void Foam::cpuField<Type>::operator/=(const tmp<cpuField<scalar>>& fld)
 {
     kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
     (

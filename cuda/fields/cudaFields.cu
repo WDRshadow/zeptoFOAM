@@ -269,9 +269,12 @@ void cudaComputeUnaryDivisionField
 )
 {
     int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    if (celli < size)
     {
-        result[celli] /= fld[celli];
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[nComps*celli + cmpt] /= fld[celli];
+        }
     }
 
 }
@@ -511,7 +514,7 @@ void cudaKernels::computeUnaryDivisionField
           double * const result
 )
 {
-    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = size / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeUnaryDivisionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         size,

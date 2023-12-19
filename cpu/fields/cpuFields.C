@@ -217,9 +217,12 @@ void cpuKernels::computeUnaryDivisionField
           double * const result
 )
 {
-    for (int celli = 0; celli < nComps*size; ++celli)
+    for (int celli = 0; celli < size; ++celli)
     {
-        result[celli] /= fld[celli];
+        for (int cmpt = 0; cmpt < nComps; ++ cmpt)
+        {
+            result[nComps*celli + cmpt] /= fld[celli];
+        }
     }
     return;
 }
