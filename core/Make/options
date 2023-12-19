@@ -18,6 +18,8 @@ EXE_INC = \
     -IdeviceLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
     -IdeviceDdtSchemes \
+    -IdeviceDdtSchemes/deviceEulerDdtScheme \
+    -IdeviceDdtSchemes/deviceSteadyStateDdtScheme \
     -IdeviceSnGradSchemes \
     -IdeviceGradSchemes \
     -I../cpu \
