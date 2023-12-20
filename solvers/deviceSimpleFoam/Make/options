@@ -25,10 +25,11 @@ EXE_INC = \
     -I../../cpu/deviceSurfaceInterpolationSchemes \
     -I../../cpu/deviceFvMatrices \
     -I../../cpu/deviceGradSchemes \
+    -I../../cpu/deviceGradSchemes \
     -I../../cuda \
     -I../../cuda/deviceSurfaceInterpolationSchemes \
     -I../../cuda/deviceFvMatrices \
-    -I../../cpu/deviceGradSchemes \
+    -I../../cuda/deviceGradSchemes \
     -Idebug
 
 EXE_LIBS = \

@@ -146,7 +146,7 @@ public:
         Type average() const;
 
         //- Returns reciprocal of the field
-        tmp<cpuField<Type>> reciprocal() const;
+        tmp<cudaField<Type>> reciprocal() const;
 
 #endif
 
