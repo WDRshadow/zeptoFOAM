@@ -138,10 +138,10 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
-        (const double *) vf.mesh().Sf().cdata(),
-        (const double *) vf.internalField().cdata(),
-        (const double *) this->weights(vf).internalField().cdata(),
-        (double *) tsf.ref().internalField().data()
+        reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+        reinterpret_cast<const double*>(vf.internalField().cdata()),
+        reinterpret_cast<const double*>(this->weights(vf).internalField().cdata()),
+        reinterpret_cast<double*>(tsf.ref().internalField().data())
     );
 
     const label numPatches = vf.mesh().boundaryMesh().size();
@@ -154,9 +154,9 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
-	    (const double *) vf.mesh().Sf().cdata(),
-            (const double *) vf.boundaryField()[patchi].cdata(),
-            (double *) tsf.ref().boundaryField()[patchi].data()
+	    reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+            reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
         );
     }
     deviceSynchronize();
