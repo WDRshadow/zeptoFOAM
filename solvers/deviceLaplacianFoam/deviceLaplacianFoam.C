@@ -24,31 +24,41 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Application
-    deviceLaplacianFoam
+    deviceSimpleFoam
 
 Group
-    grpBasicSolvers
+    grpIncompressibleSolvers
 
 Description
-    Laplace equation solver for a scalar quantity solve on a device.
+    Steady-state solver for incompressible, turbulent flows.
 
     \heading Solver details
-    The solver is applicable to, e.g. for thermal diffusion in a solid.  The
-    equation is given by:
+    The solver uses the SIMPLE algorithm to solve the continuity equation:
 
-    \f[
-        \ddt{T}  = \div \left( D_T \grad T \right)
-    \f]
+        \f[
+            \div \vec{U} = 0
+        \f]
+
+    and momentum equation:
+
+        \f[
+            \div \left( \vec{U} \vec{U} \right) - \div \gvec{R}
+          = - \grad p + \vec{S}_U
+        \f]
 
     Where:
     \vartable
-        T     | Scalar field which is solved for, e.g. temperature
-        D_T   | Diffusion coefficient
+        \vec{U} | Velocity
+        p       | Pressure
+        \vec{R} | Stress tensor
+        \vec{S}_U | Momentum source
     \endvartable
 
     \heading Required fields
     \plaintable
-        T     | Scalar field which is solved for, e.g. temperature
+        U       | Velocity [m/s]
+        p       | Kinematic pressure, p/rho [m2/s2]
+        \<turbulence fields\> | As required by user selection
     \endplaintable
 
 \*---------------------------------------------------------------------------*/
@@ -73,7 +83,7 @@ int main(int argc, char *argv[])
 {
     argList::addNote
     (
-        "Laplace equation solver for a scalar quantity."
+        "Steady-state solver for incompressible, turbulent flows."
     );
 
     // #include "postProcess.H"
@@ -94,28 +104,16 @@ int main(int argc, char *argv[])
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
-    deviceMemoryPool* device_pool = zeptoFoamCore.device_pool();
+    deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
 
     Info << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceField> GPUMesh( mesh );
+    deviceMesh<deviceField> devMesh(mesh);
 
     Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_T( "T", GPUMesh, T );
-
-    Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_p( "p", GPUMesh, p );
-
-    Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceField, vector> GPU_U( "U", GPUMesh, U );
-
-    Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_nu( "nu", GPUMesh, viscosity);
+    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
 
     Info << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_DT( "DT", GPUMesh, diffusivity);
-
-    Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceField, scalar> GPU_phi( "phi", GPUMesh, phi );
+    deviceVolumeField<deviceField, scalar> devDT("DT", devMesh, diffusivity);
 
     Info<< "\nStarting time loop\n" << endl;
 
@@ -125,37 +123,20 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, scalar> TEqn
         (
-            devicefvm::ddt<deviceField, scalar>(GPU_T) -
-            devicefvm::laplacian<deviceField, scalar, scalar>(GPU_DT, GPU_T)
-      // ==
-      //   fvOptions(T)
+            devicefvm::ddt<deviceField, scalar>(devT) -
+            devicefvm::laplacian<deviceField, scalar, scalar>(devDT, devT)
         );
         TEqn.solve();
 
-        // deviceFvMatrix<deviceField, vector> UEqn
-        // (
-        //    //devicefvm::ddt<deviceField, vector>(GPU_U) -
-        //        devicefvm::laplacian<deviceField, vector, scalar>(GPU_DT, GPU_U)
-      // ==
-      //   fvOptions(T)
-        // );
-        // UEqn.solve();
         runTime.write();
 
-        Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
+        Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
         runTime.printExecutionTime(Info);
     }
-    tmp
-    <
-        deviceVolumeField
-        <deviceField, typename outerProduct<vector, scalar>::type>
-    > gradField = devicefvc::grad
-    (
-        GPU_T
-    );
 
-    Info << "device Pool Max Occupancy: " << static_cast<label>(device_pool->maxOccupancy()) << " / " << static_cast<label>(device_pool->size()) << " [bytes]" << nl << nl;
+    Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy()) 
+	 << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;
     Info << "End\n" << endl;
 
     return 0;

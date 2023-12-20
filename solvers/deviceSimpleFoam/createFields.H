@@ -1,17 +1,3 @@
-Info<< "Reading field T\n" << endl;
-volScalarField T
-(
-    IOobject
-    (
-        "T",
-        runTime.timeName(),
-        mesh,
-        IOobject::MUST_READ,
-        IOobject::AUTO_WRITE
-    ),
-    mesh
-);
-
 Info<< "Reading field p\n" << endl;
 volScalarField p
 (
@@ -56,22 +42,6 @@ volScalarField nu
     dimensionedScalar(dimViscosity, Zero)
 );
 
-Info<< "Reading diffusivity DT\n" << endl;
-
-volScalarField DT
-(
-    IOobject
-    (
-        "DT",
-        runTime.timeName(),
-        mesh,
-        IOobject::READ_IF_PRESENT,
-        IOobject::AUTO_WRITE
-    ),
-    mesh,
-    dimensionedScalar(dimViscosity, Zero)
-);
-
 IOdictionary transportProperties
 (
     IOobject
@@ -86,9 +56,6 @@ IOdictionary transportProperties
 
 nu = dimensionedScalar("nu", dimViscosity, transportProperties);
 scalar viscosity(readScalar(transportProperties.lookup("nu")));
-
-DT = dimensionedScalar("DT", dimViscosity, transportProperties);
-scalar diffusivity(readScalar(transportProperties.lookup("DT")));
 
 #include "createPhi.H"
 

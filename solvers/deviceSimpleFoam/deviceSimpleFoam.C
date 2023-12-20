@@ -73,7 +73,7 @@ int main(int argc, char *argv[])
 {
     argList::addNote
     (
-        "Laplace equation solver for a scalar quantity."
+        "Navier-Stokes."
     );
 
     // #include "postProcess.H"
@@ -94,32 +94,22 @@ int main(int argc, char *argv[])
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
-    deviceMemoryPool* device_pool = zeptoFoamCore.device_pool();
-
-    Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
+    deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
 
     Info << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceField> GPUMesh( mesh );
-
-    Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
-
-    Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_T( "T", GPUMesh, T );
+    deviceMesh<deviceField> devMesh(mesh);
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_p( "p", GPUMesh, p );
+    deviceVolumeField<deviceField, scalar> devp( "p", devMesh, p);
 
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceField, vector> GPU_U( "U", GPUMesh, U );
+    deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
 
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_nu( "nu", GPUMesh, viscosity);
-
-    Info << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> GPU_DT( "DT", GPUMesh, diffusivity);
+    deviceVolumeField<deviceField, scalar> devnu("nu", devMesh, viscosity);
 
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceField, scalar> GPU_phi( "phi", GPUMesh, phi );
+    deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
 
     Info<< "\nStarting time loop\n" << endl;
 
@@ -129,13 +119,12 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
-            devicefvm::ddt<deviceField, vector>(GPU_U) -
-            devicefvm::laplacian<deviceField, vector, scalar>(GPU_nu, GPU_U)
+            devicefvm::ddt<deviceField, vector>(devU) -
+            devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
          ==
-            devicefvc::grad(GPU_p)
+            devicefvc::grad(devp)
         );
         UEqn.solve();
-
 
         runTime.write();
 
