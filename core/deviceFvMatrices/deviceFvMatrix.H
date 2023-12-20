@@ -99,6 +99,13 @@ public:
         //- Copy/move construct from tmp<fvMatrix<Type>>
         deviceFvMatrix(const tmp<deviceFvMatrix<deviceField, Type>>&);
 
+        //- Construct and return a clone
+        tmp<deviceFvMatrix<deviceField, Type>> clone() const
+        {
+            return tmp<deviceFvMatrix<deviceField, Type>>::New(*this);
+        }
+
+
     //- Destructor
         virtual ~deviceFvMatrix();
 
@@ -137,9 +144,6 @@ public:
 
         void operator-=(const deviceFvMatrix<deviceField, Type>&);
         void operator-=(const tmp<deviceFvMatrix<deviceField, Type>>&);
-
-	void operator==(const deviceVolumeField<deviceField, Type>&);
-        void operator==(const tmp<deviceVolumeField<deviceField, Type>>&);
 };
 
 template<template<class> class deviceField, class Type>

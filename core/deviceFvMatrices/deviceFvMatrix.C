@@ -181,19 +181,6 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const tmp<deviceFvMatri
     tfvmv.clear();
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::operator==(const deviceVolumeField<deviceField, Type>& vf)
-{
-    source_ += vf.internalField();
-}
-
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::operator==(const tmp<deviceVolumeField<deviceField, Type>>& tvf)
-{
-    operator==(tvf());
-    tvf.clear();
-}
-
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
@@ -204,7 +191,7 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator+
 )
 {
     // checkMethod(tA(), tB(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
+    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
     tC.ref() += tB();
     tB.clear();
     return tC;
@@ -217,8 +204,9 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
     const tmp<deviceFvMatrix<deviceField, Type>>& tB
 )
 {
+    Info << "tA -= tB" << nl;
     // checkMethod(tA(), tB(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
+    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
     tC.ref() -= tB();
     tB.clear();
     return tC;
@@ -231,9 +219,10 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
     const tmp<deviceVolumeField<deviceField, Type>>& tb
 )
 {
+    Info << "tA == tb" << nl;
     // checkMethod(tA(), tb(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA);
-    tC.ref() -= tb();
+    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
+    tC.ref().source() += tb().internalField();
     tb.clear();
     return tC;
 }
