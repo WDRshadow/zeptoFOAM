@@ -116,6 +116,13 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
             }
             this->allocatedSize_   += size;
             this->unallocatedSize_ -= size;
+
+            uint64 totOccupancy = head + size - this->v_;
+            if (totOccupancy > this->maxOccupancy_)
+            {
+                this->maxOccupancy_ = totOccupancy;
+            } 
+
             return reinterpret_cast<T*>(head);
         }
     }

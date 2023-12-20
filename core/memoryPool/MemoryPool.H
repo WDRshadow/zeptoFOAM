@@ -72,6 +72,7 @@ protected:
     uint64 size_;
     uint64 allocatedSize_;
     uint64 unallocatedSize_;
+    uint64 maxOccupancy_;
 
     typedef std::map<char*, uint64> blockList;
     typedef std::pair<char*, uint64> blockPair;
@@ -86,7 +87,8 @@ public:
         v_(nullptr),
         size_(0),
         allocatedSize_(0),
-        unallocatedSize_(0)
+        unallocatedSize_(0),
+        maxOccupancy_(0)
     {};
 
     // Destructor
@@ -142,6 +144,12 @@ public:
     scalar occupancy()
     {
         return 100 * scalar(this->allocatedSize()) / scalar(size_);
+    };
+
+    // Returns max occupancy reached
+    uint64 maxOccupancy()
+    {
+        return maxOccupancy_;
     };
 
     // Prints list of allocated blocks

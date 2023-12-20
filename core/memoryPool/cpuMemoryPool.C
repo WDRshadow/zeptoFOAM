@@ -107,6 +107,13 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
                 memcpy(static_cast<void*>(head), static_cast<const void*>(ptr), static_cast<size_t>(size));
             this->allocatedSize_   += size;
             this->unallocatedSize_ -= size;
+
+            uint64 totOccupancy = head + size - this->v_;
+            if (totOccupancy > this->maxOccupancy_)
+            {
+                this->maxOccupancy_ = totOccupancy;
+            } 
+
             return reinterpret_cast<T*>(head);
         }
     }
