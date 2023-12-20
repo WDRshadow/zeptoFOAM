@@ -163,6 +163,17 @@ void cpuKernels::computeAverage
     return;
 }
 
+template<int nComps>
+void cpuKernels::computeReciprocal
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+
+    return;
+}
 
 template<int nComps>
 void cpuKernels::computeUnarySumField
@@ -360,6 +371,20 @@ template void cpuKernels::computeAverage<1>
 );
 
 template void cpuKernels::computeAverage<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeReciprocal<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cpuKernels::computeReciprocal<3>
 (
     const int            size,
     const double * const fld,

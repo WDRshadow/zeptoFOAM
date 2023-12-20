@@ -96,6 +96,14 @@ namespace cudaKernels
     );
 
     template<int nComps>
+    void computeReciprocal
+    (
+        const int            size,
+        const double * const fld,
+              double * const result
+    );
+
+    template<int nComps>
     void computeUnarySumField
     (
         const int            size,

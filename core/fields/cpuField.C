@@ -141,6 +141,20 @@ Type Foam::cpuField<Type>::average() const
     return result;
 }
 
+//- Returns reciprocal of the field
+template<class Type>
+Foam::tmp<Foam::cpuField<Type>> Foam::cpuField<Type>::reciprocal() const
+{
+    tmp<cpuField<Type>> tempFld(this->size());
+    kernels::computeReciprocal<pTraits<Type>::nComponents>
+    (
+        this->size(),
+        reinterpret_cast<const double*>(this->cdata()),
+        reinterpret_cast<double*>(tempFld.ref().data())
+    );
+    return tempFld;
+}
+
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 //- Copies data from one field to another already initialized

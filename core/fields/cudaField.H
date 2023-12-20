@@ -145,6 +145,9 @@ public:
         // Return the average of the field elements
         Type average() const;
 
+        //- Returns reciprocal of the field
+        tmp<cpuField<Type>> reciprocal() const;
+
 #endif
 
     // Member Operators

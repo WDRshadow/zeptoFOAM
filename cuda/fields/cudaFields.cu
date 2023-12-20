@@ -451,6 +451,17 @@ void cudaKernels::computeAverage
     return;
 }
 
+template<int nComps>
+void cudaKernels::computeReciprocal
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+
+    return;
+}
 
 template <int nComps>
 void cudaKernels::computeUnarySumField
@@ -664,6 +675,20 @@ template void cudaKernels::computeAverage<1>
 );
 
 template void cudaKernels::computeAverage<3>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeReciprocal<1>
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+);
+
+template void cudaKernels::computeReciprocal<3>
 (
     const int            size,
     const double * const fld,
