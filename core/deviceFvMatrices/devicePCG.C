@@ -39,17 +39,17 @@ License
 
 namespace Foam
 {
-#ifndef have_cuda
-    defineTemplateTypeNameAndDebug(devicePCG<cpuField>, 0);
-
-    devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<devicePCG<cpuField>>
-        addcpudevicePCGSymMatrixConstructorToTable_;
-
-#else
+#ifdef have_cuda
     defineTemplateTypeNameAndDebug(devicePCG<cudaField>, 0);
 
     devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<devicePCG<cudaField>>
         addcudadevicePCGSymMatrixConstructorToTable_;
+
+#else
+    defineTemplateTypeNameAndDebug(devicePCG<cpuField>, 0);
+
+    devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<devicePCG<cpuField>>
+        addcpudevicePCGSymMatrixConstructorToTable_;
 #endif
 }
 
@@ -94,13 +94,9 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
     label nCells = psi.size();
 
-    // scalar* __restrict__ psiPtr = psi.begin();
-
     deviceField<Foam::scalar> pA(nCells);
-    // scalar* __restrict__ pAPtr = pA.begin();
 
     deviceField<Foam::scalar> wA(nCells);
-    // scalar* __restrict__ wAPtr = wA.begin();
 
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;
@@ -112,7 +108,6 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
     rA = source;
     rA -= wA;
-    // scalar* __restrict__ rAPtr = rA.begin();
 
     // matrix().setResidualField
     // (
@@ -124,10 +119,10 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     // --- Calculate normalisation factor
     scalar normFactor = this->normFactor(psi, source, wA, pA);
 
-    // if ((this->log_ >= 2) || (lduMatrix::debug >= 2))
-    // {
-    //     Info<< "   Normalisation factor = " << normFactor << endl;
-    // }
+    if ((this->log_ >= 2) || (lduMatrix::debug >= 2))
+    {
+        Info<< "   Normalisation factor = " << normFactor << endl;
+    }
 
     // --- Calculate normalised residual norm
     solverPerf.initialResidual() =
