@@ -189,7 +189,7 @@ const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceF
         storeOldTimes();
     }
 
-    this->timeIndex_ = this->volumeField_->time().timeIndex();
+    this->timeIndex_ = this->surfaceField_->time().timeIndex();
 
     return *field0Ptr_;
 }
