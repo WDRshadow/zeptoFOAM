@@ -189,6 +189,8 @@ const Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceFie
         storeOldTimes();
     }
 
+    this->timeIndex_ = this->volumeField_->time().timeIndex();
+
     return *field0Ptr_;
 }
 
