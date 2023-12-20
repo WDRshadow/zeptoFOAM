@@ -112,7 +112,7 @@ T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
             if (totOccupancy > this->maxOccupancy_)
             {
                 this->maxOccupancy_ = totOccupancy;
-            } 
+            }
 
             return reinterpret_cast<T*>(head);
         }
