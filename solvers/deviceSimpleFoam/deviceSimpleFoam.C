@@ -88,29 +88,8 @@ int main(int argc, char *argv[])
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-    Info << "Number of mesh points. " << mesh.nPoints() << nl;
-    Info << "Number of mesh edges. " << mesh.nEdges() << nl;
-    Info << "Number of mesh faces. " << mesh.nFaces() << nl;
-    Info << "Number of mesh cells. " << mesh.nCells() << nl;
-    Info << "Number of internal faces. " << mesh.nInternalFaces() << nl;
-    Info << "Number of boundary faces (== nFaces - nInternalFaces) " << mesh.nBoundaryFaces() << nl;
-    Info << "Points not on boundary. " << mesh.nInternalPoints() << nl;
-    Info << "Internal edges (whatever) " << mesh.nInternal0Edges() << nl;
-    Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
-    mesh.printAllocated();
-
     // Compute memory pool required size
-    uint64 bytesRequired = 0;
-    bytesRequired += deviceMeshSize( mesh );
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Pressure
-    bytesRequired += deviceVolumeFieldSize <vector>( mesh ); // Velocity
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Temperatore
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // nu
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // DT
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    uint64 bytesRequired = 131072 + 1024 * mesh.nCells();
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);

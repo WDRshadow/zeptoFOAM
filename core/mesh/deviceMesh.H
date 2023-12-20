@@ -47,11 +47,7 @@ SourceFiles
 namespace Foam
 {
 
-// Estimates the memory occupancy of the mesh arrays in bytes
-uint64 deviceMeshSize( fvMesh& mesh );
-
 #undef __CELLLOOPGRADIENT__ //#define
-#undef __TEMPFLUXARRAY__ //#define
 
 /*---------------------------------------------------------------------------*\
                            Class deviceMesh Declaration
@@ -116,11 +112,6 @@ class deviceMesh:
     // of each face (internal and boundary) in the grid.
     // Its (nominal) dimension is equal to the number of faces in  the grid.
     deviceField<scalar>  magSf_;
-
-    // Temporary buffer for fluxes and reconstructed values at cell faces
-#ifdef __TEMPFLUXARRAY__
-    deviceField<scalar>  tempFluxes_;
-#endif
 
     // Face centres, it is an array that contains the coordinates of the
     // centre of each face (internal and boundary) in the grid.
@@ -215,14 +206,6 @@ public:
     {
         return Sf_;
     };
-
-    // This function returns a pointer to the array of the temporary face flux buffer
-#ifdef __TEMPFLUXARRAY__
-    const deviceField<scalar>& tempFluxes() const
-    {
-        return tempFluxes_;
-    };
-#endif
 
     // This function returns a pointer to the array of the distances between the cell centres of the two adjacent cells to a face
     const deviceField<scalar>& cellCentreDist() const

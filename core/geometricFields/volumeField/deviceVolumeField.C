@@ -249,21 +249,6 @@ Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
-// Estimates the memory occupancy of the volume field arrays in bytes
-template <typename T>
-uint64 Foam::deviceVolumeFieldSize( fvMesh& mesh )
-{
-    uint64 bytesOccupancy = 0;
-
-    // cellValues_ memory occupancy
-    bytesOccupancy += mesh.nCells()*sizeof(T);
-
-    // Boundary values memory occupancy
-    bytesOccupancy += mesh.nBoundaryFaces()*sizeof(T);
-
-    return bytesOccupancy;
-}
-
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #ifdef have_cuda
@@ -273,8 +258,5 @@ template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
 #endif
-
-template uint64 Foam::deviceVolumeFieldSize<Foam::scalar>( fvMesh& mesh );
-template uint64 Foam::deviceVolumeFieldSize<Foam::vector>( fvMesh& mesh );
 
 // ************************************************************************* //

@@ -62,9 +62,6 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     V_(mesh.nCells(), const_cast<scalar*>(mesh.cellVolumes().cdata())),
     C_(mesh.nCells(), const_cast<vector*>(mesh.cellCentres().cdata())),
     magSf_(mesh.nFaces(), nullptr), // const_cast<scalar*>(mesh.magSf().cdata())),
-#ifdef __TEMPFLUXARRAY__
-    tempFluxes_(mesh.nFaces(), nullptr),
-#endif
     Cf_(mesh.nFaces(), const_cast<vector*>(mesh.faceCentres().cdata())),
     Sf_(mesh.nFaces(), const_cast<vector*>(mesh.faceAreas().cdata())),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
@@ -186,62 +183,5 @@ template class Foam::deviceMesh<Foam::cpuField>;
 #endif
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
-
-// Estimates the memory occupancy of the mesh arrays in bytes
-uint64 Foam::deviceMeshSize( fvMesh& mesh )
-{
-    uint64 bytesOccupancy = 0;
-
-    // C_ memory occupancy
-    bytesOccupancy += mesh.nCells()*sizeof(vector);
-
-    // V_ memory occupancy
-    bytesOccupancy += mesh.nCells()*sizeof(scalar);
-
-    // Cf_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(vector);
-
-    // Sf_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(vector);
-
-    // magSf_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(scalar);
-
-    // tempFluxes_ memory occupancy
-#ifdef __TEMPFLUXARRAY__
-    bytesOccupancy += mesh.nFaces()*sizeof(scalar);
-#endif
-
-    // cellCentreDist_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(scalar);
-
-    // ownerFaceDist_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(scalar);
-
-    // neighFaceDist_ memory occupancy
-    bytesOccupancy += mesh.nInternalFaces()*sizeof(scalar);
-
-    // owner_ memory occupancy
-    bytesOccupancy += mesh.nFaces()*sizeof(label);
-
-    // neighbour_ memory occupancy
-    bytesOccupancy += mesh.nInternalFaces()*sizeof(label);
-
-    // Additional lists for cell loop gradient computation
-#ifdef __CELLLOOPGRADIENT__
-    // ownerList_ memory occupancy
-    bytesOccupancy +=  mesh.nInternalFaces()*sizeof(label);
-
-    // ownerStart_ memory occupancy
-    bytesOccupancy +=  (mesh.nCells()+1)*sizeof(label);
-
-    // neighList_ memory occupancy
-    bytesOccupancy +=  mesh.nInternalFaces()*sizeof(label);
-
-    // neighStart_ memory occupancy
-    bytesOccupancy +=  (mesh.nCells()+1)*sizeof(label);
-#endif
-    return bytesOccupancy;
-}
 
 // ************************************************************************* //

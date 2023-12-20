@@ -89,40 +89,15 @@ int main(int argc, char *argv[])
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-    Info << "Number of mesh points. " << mesh.nPoints() << nl;
-    Info << "Number of mesh edges. " << mesh.nEdges() << nl;
-    Info << "Number of mesh faces. " << mesh.nFaces() << nl;
-    Info << "Number of mesh cells. " << mesh.nCells() << nl;
-    Info << "Number of internal faces. " << mesh.nInternalFaces() << nl;
-    Info << "Number of boundary faces (== nFaces - nInternalFaces) " << mesh.nBoundaryFaces() << nl;
-    Info << "Points not on boundary. " << mesh.nInternalPoints() << nl;
-    Info << "Internal edges (whatever) " << mesh.nInternal0Edges() << nl;
-    Info << "Internal edges using 0 or 1 boundary point. " << mesh.nInternal1Edges() << nl;
-    mesh.printAllocated();
-
     // Compute memory pool required size
-    uint64 bytesRequired = 0;
-    bytesRequired += deviceMeshSize( mesh );
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Pressure
-    bytesRequired += deviceVolumeFieldSize <vector>( mesh ); // Velocity
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // Temperatore
-    bytesRequired += deviceSurfaceFieldSize<scalar>( mesh ); // phi
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // nu
-    bytesRequired += deviceVolumeFieldSize <scalar>( mesh ); // DT
-    bytesRequired += 3*deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
-    bytesRequired += 3*deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
-    bytesRequired += 3*deviceSurfaceFieldSize<scalar>( mesh ); // temp (matrix construction)
+    uint64 bytesRequired = 131072 + 1024 * mesh.nCells();
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
     deviceMemoryPool* device_pool = zeptoFoamCore.device_pool();
 
-    Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
-
     Info << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> GPUMesh( mesh );
-
-    Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
 
     Info << "Copying Temperature field..." << nl << nl;
     deviceVolumeField<deviceField, scalar> GPU_T( "T", GPUMesh, T );
@@ -157,19 +132,20 @@ int main(int argc, char *argv[])
         );
         TEqn.solve();
 
-        deviceFvMatrix<deviceField, vector> UEqn
-        (
-            //devicefvm::ddt<deviceField, vector>(GPU_U) -
-                devicefvm::laplacian<deviceField, vector, scalar>(GPU_DT, GPU_U)
+        // deviceFvMatrix<deviceField, vector> UEqn
+        // (
+        //    //devicefvm::ddt<deviceField, vector>(GPU_U) -
+        //        devicefvm::laplacian<deviceField, vector, scalar>(GPU_DT, GPU_U)
       // ==
       //   fvOptions(T)
-        );
+        // );
         // UEqn.solve();
         runTime.write();
 
+        Info << "device Pool occupancy: " << device_pool->occupancy() << nl << nl;
+
         runTime.printExecutionTime(Info);
     }
-
     tmp
     <
         deviceVolumeField
@@ -179,6 +155,7 @@ int main(int argc, char *argv[])
         GPU_T
     );
 
+    Info << "device Pool Max Occupancy: " << static_cast<label>(device_pool->maxOccupancy()) << " / " << static_cast<label>(device_pool->size()) << " [bytes]" << nl << nl;
     Info << "End\n" << endl;
 
     return 0;

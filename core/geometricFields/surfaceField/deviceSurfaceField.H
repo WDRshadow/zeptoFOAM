@@ -53,10 +53,6 @@ SourceFiles
 namespace Foam
 {
 
-// Estimates the memory occupancy of the volume field arrays in bytes
-template <typename T>
-uint64 deviceSurfaceFieldSize( fvMesh& mesh );
-
 // Forward Declarations
 template <template<class> class deviceField, typename T>
 class deviceVolumeField;
