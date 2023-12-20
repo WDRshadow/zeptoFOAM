@@ -175,13 +175,17 @@ public:
     //- Return the time index of the field
     inline label timeIndex() const noexcept
     {
+        Info << "(I) before time index" << nl;
         return timeIndex_;
+        Info << "(I) after time index" << nl;
     };
 
     //- Write-access to the time index of the field
     inline label& timeIndex() noexcept
     {
+        Info << "before time index" << nl;
         return timeIndex_;
+        Info << "after time index" << nl;
     };
 
     // Return the number of components in the current field
