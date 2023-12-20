@@ -65,6 +65,7 @@ Description
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
+#include "devicefvc.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -126,13 +127,15 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        deviceFvMatrix<deviceField, scalar> TEqn
+        deviceFvMatrix<deviceField, vector> UEqn
         (
-          //   fvm::ddt(T) -
-            devicefvm::laplacian<deviceField, scalar, scalar>(GPU_DT, GPU_T)
-      // ==
-      //   fvOptions(T)
+            devicefvm::ddt<deviceField, vector>(GPU_U) -
+            devicefvm::laplacian<deviceField, vector, scalar>(GPU_nu, GPU_U)
+         ==
+            devicefvc::grad(GPU_p)
         );
+        UEqn.solve();
+
 
         runTime.write();
 
