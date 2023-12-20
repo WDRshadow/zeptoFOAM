@@ -25,6 +25,7 @@ deviceFvMatrices/deviceAmgX.C
 deviceFvMatrices/linearSolverContextTable.C
 deviceFvMatrices/AmgXLinearSolverContext.C
 deviceFvMatrices/AmgXSolver.C
+deviceFvMatrices/deviceDiagonalSolver.C
 deviceLaplacianSchemes/deviceLaplacianSchemes.C
 deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 deviceSnGradSchemes/deviceSnGradSchemes.C

@@ -27,6 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "lduMatrix.H"
+#include "deviceDiagonalSolver.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #include "cudalduMatrix.cuh"
@@ -97,11 +98,11 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
     const dictionary& solverControls
 )
 {
-    /*if (matrix.diagonal())
+    if (matrix.diagonal())
     {
-        return autoPtr<devcelduMatrix<deviceField>::solver>
+        return autoPtr<devicelduMatrix<deviceField>::solver>
         (
-            new deviceDiagonalSolver
+            new deviceDiagonalSolver<deviceField>
             (
                 fieldName,
                 matrix,
@@ -111,8 +112,8 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
                 solverControls
             )
         );
-    }*/
-    /*else*/ if (matrix.symmetric())
+    }
+    else if (matrix.symmetric())
     {
 	Info << "Selected symmetric solver" << nl;
         word deviceSolverName = "device" + solverName + "<" + deviceField<scalar>::typeName + ">";
