@@ -122,8 +122,6 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::calcGrad
     typedef typename outerProduct<vector, Type>::type GradType;
     typedef deviceVolumeField<deviceField, GradType> GradFieldType;
 
-    Info << "Foam::fv::deviceGaussGrad<deviceField, Type>::calcGrad" << nl;
-
     tmp<GradFieldType> tgGrad
     (
         gradf(tinterpScheme_().interpolate(vsf), name)

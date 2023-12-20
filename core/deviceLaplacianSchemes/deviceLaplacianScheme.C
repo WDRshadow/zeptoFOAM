@@ -81,8 +81,6 @@ tmp<deviceLaplacianScheme<deviceField, Type, GType>> deviceLaplacianScheme<devic
         ) << exit(FatalIOError);
     }
 
-    Info << "deviceLaplacianScheme::" << schemeName << " constructed" << nl;
-
     return ctorPtr(mesh, schemeData);
 }
 
@@ -97,7 +95,6 @@ deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     const deviceVolumeField<deviceField, Type>& vf
 )
 {
-    Info << "deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
     return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);
 }
 

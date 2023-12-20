@@ -27,10 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceSurfaceInterpolationScheme.H"
-#include "volFields.H"
-#include "surfaceFields.H"
-#include "geometricOneField.H"
-// #include "coupledFvPatchField.H"
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -62,7 +58,10 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 
     const word schemeName(schemeData);
 
-    // InfoInFunction << "Discretisation scheme = " << schemeName << endl;
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction << "Discretisation scheme = " << schemeName << endl;
+    }
 
     auto* ctorPtr = MeshConstructorTable(schemeName);
 
@@ -98,15 +97,15 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
-    /*if (surfaceInterpolation::debug)
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
     {
         InfoInFunction
             << "Interpolating "
-            << vf.type() << " "
+            // << vf.type() << " "
             << vf.name()
             << " from cells to faces"
             << endl;
-    }*/
+    }
 
     Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
 
@@ -207,14 +206,17 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
-    /*{
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
         InfoInFunction
             << "Interpolating "
             // << vf.type() << " "
             << vf.name()
             << " from cells to faces"
             << endl;
-    }*/
+    }
+
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate" << nl;
 
     tmp<deviceSurfaceField<deviceField, Type>> tsf
     (

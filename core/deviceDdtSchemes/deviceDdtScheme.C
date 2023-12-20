@@ -74,7 +74,6 @@ tmp<deviceDdtScheme<deviceField, Type>> deviceDdtScheme<deviceField, Type>::New
     }
 
     const word schemeName(schemeData);
-    Info << schemeName << endl;
 
     auto* ctorPtr = IstreamConstructorTable(schemeName);
 

@@ -67,7 +67,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     const deviceVolumeField<deviceField, Type>&  vf
 )
 {
-    Info << "deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
+    Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
     // const fvMesh& mesh = this->mesh();
 

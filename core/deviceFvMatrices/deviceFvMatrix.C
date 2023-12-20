@@ -86,8 +86,6 @@ Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 template<template<class> class deviceField, class Type>
 Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const dictionary& solverControls)
 {
-    Info << "Running segregated solver..." << nl;
-
     const int logLevel =
         solverControls.getOrDefault<int>
         (
@@ -204,7 +202,6 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
     const tmp<deviceFvMatrix<deviceField, Type>>& tB
 )
 {
-    Info << "tA -= tB" << nl;
     // checkMethod(tA(), tB(), "+");
     tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
     tC.ref() -= tB();
@@ -219,7 +216,6 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
     const tmp<deviceVolumeField<deviceField, Type>>& tb
 )
 {
-    Info << "tA == tb" << nl;
     // checkMethod(tA(), tb(), "+");
     tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
     tC.ref().source() += tb().internalField();
