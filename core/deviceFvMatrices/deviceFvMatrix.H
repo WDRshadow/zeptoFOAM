@@ -137,6 +137,9 @@ public:
 
         void operator-=(const deviceFvMatrix<deviceField, Type>&);
         void operator-=(const tmp<deviceFvMatrix<deviceField, Type>>&);
+
+	void operator==(const deviceVolumeField<deviceField, Type>&);
+        void operator==(const tmp<deviceVolumeField<deviceField, Type>>&);
 };
 
 template<template<class> class deviceField, class Type>
@@ -151,6 +154,13 @@ tmp<deviceFvMatrix<deviceField, Type>> operator-
 (
     const tmp<deviceFvMatrix<deviceField, Type>>&,
     const tmp<deviceFvMatrix<deviceField, Type>>&
+);
+
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>> operator==
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>&,
+    const tmp<deviceVolumeField<deviceField, Type>>&
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
