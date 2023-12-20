@@ -30,7 +30,7 @@ solvers
         preconditioner  none; // diagonal;
         tolerance       1e-09;
         relTol          1e-09;
-        log             2;
+        // log             2;
     }
 
     pFinal
