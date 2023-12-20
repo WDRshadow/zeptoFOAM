@@ -17,6 +17,10 @@ EXE_INC = \
     -I../../core/devicefvm \
     -I../../core/devicefvc \
     -I../../core/deviceFvMatrices \
+    -I../../core/deviceFvMatrices/solvers \
+    -I../../core/deviceFvMatrices/solvers/diagonalSolver \
+    -I../../core/deviceFvMatrices/solvers/AmgX \
+    -I../../core/deviceFvMatrices/solvers/PCG \
     -I../../core/deviceLaplacianSchemes \
     -I../../core/deviceGradSchemes \
     -I../../core/deviceSnGradSchemes \

@@ -24,6 +24,10 @@ EXE_INC = \
     -I../../core/deviceSurfaceInterpolationSchemes \
     -I../../cpu/deviceSurfaceInterpolationSchemes \
     -I../../cpu/deviceFvMatrices \
+    -I../../core/deviceFvMatrices/solvers \
+    -I../../core/deviceFvMatrices/solvers/diagonalSolver \
+    -I../../core/deviceFvMatrices/solvers/AmgX \
+    -I../../core/deviceFvMatrices/solvers/PCG \
     -I../../cpu/deviceGradSchemes \
     -I../../cpu/deviceGradSchemes \
     -I../../cuda \

@@ -15,6 +15,10 @@ EXE_INC = \
     -IdataTypes \
     -Idevicefvm \
     -IdeviceFvMatrices \
+    -IdeviceFvMatrices/solvers \
+    -IdeviceFvMatrices/solvers/diagonalSolver \
+    -IdeviceFvMatrices/solvers/AmgX \
+    -IdeviceFvMatrices/solvers/PCG \
     -IdeviceLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
     -IdeviceDdtSchemes \
