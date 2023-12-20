@@ -21,6 +21,10 @@ boundaryFields/deviceCalculatedPatchField.C
 deviceFvMatrices/devicelduMatrices.C
 deviceFvMatrices/deviceFvMatrices.C
 deviceFvMatrices/devicePCG.C
+deviceFvMatrices/deviceAmgX.C
+deviceFvMatrices/linearSolverContextTable.C
+deviceFvMatrices/AmgXLinearSolverContext.C
+deviceFvMatrices/AmgXSolver.C
 deviceLaplacianSchemes/deviceLaplacianSchemes.C
 deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 deviceSnGradSchemes/deviceSnGradSchemes.C

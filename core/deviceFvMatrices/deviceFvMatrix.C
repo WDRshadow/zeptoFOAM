@@ -218,7 +218,7 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
 {
     // checkMethod(tA(), tb(), "+");
     tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
-    tC.ref().source() += tb().internalField();
+    tC.ref().source() += /*tb().mesh().V() * */ tb().internalField();
     tb.clear();
     return tC;
 }
