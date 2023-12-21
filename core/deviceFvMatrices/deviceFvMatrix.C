@@ -117,14 +117,22 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
             solverControls
         )->solve(psiCmpt, sourceCmpt, cmpt);
 
-        psi.internalField().replace(cmpt, psiCmpt);
-
         if (logLevel)
         {
-            Info << psi_.name() + pTraits<Type>::componentNames[cmpt];
             solverPerf.print(Info.masterStream(this->psi_.mesh().openFoamMesh().comm()));
         }
+
+        // TODO: Fix solverPerformance vector
+        // solverPerfVec.replace(cmpt, solverPerf);
+        solverPerfVec.solverName() = solverPerf.solverName();
+
+        psi.internalField().replace(cmpt, psiCmpt);
+
+        // psi_.correctBoundaryConditions();
+
     }
+
+
 
     return solverPerfVec;
 }

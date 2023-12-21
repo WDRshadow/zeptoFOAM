@@ -93,7 +93,7 @@ Foam::solverPerformance Foam::deviceDiagonalSolver<deviceField>::solve
 
     return solverPerformance
     (
-        this->typeName,
+        "diagonal", // this->typeName,
         this->fieldName_,
         0,
         0,

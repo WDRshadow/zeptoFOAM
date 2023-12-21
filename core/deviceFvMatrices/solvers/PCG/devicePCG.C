@@ -90,7 +90,11 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 ) const
 {
 
-    solverPerformance solverPerf;
+    solverPerformance solverPerf
+    (
+        "nonePCG", //lduMatrix::preconditioner::getName(controlDict_) + typeName,
+        this->fieldName_
+    );
 
     label nCells = psi.size();
 

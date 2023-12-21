@@ -92,7 +92,11 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
     const direction cmpt
 ) const
 {
-    solverPerformance solverPerf;
+    solverPerformance solverPerf
+    (
+        "AmgX", //lduMatrix::preconditioner::getName(controlDict_) + typeName,
+        this->fieldName_
+    );
 
     label nCells = psi.size();
 
