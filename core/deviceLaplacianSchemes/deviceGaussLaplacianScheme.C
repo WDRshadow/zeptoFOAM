@@ -113,10 +113,9 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         deviceSynchronize();
     }
 
-    devicefvc::dotInterpolate<deviceField, Type>(vf.mesh().Sf(), vf);
-
     if (this->tsnGradScheme_().corrected())
     {
+        devicefvc::dotInterpolate<deviceField, Type>(vf.mesh().Sf(), vf);
         Info << "Missing correction implementation" << nl;
     }
 
