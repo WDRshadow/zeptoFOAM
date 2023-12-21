@@ -63,7 +63,7 @@ Foam::cudaMemoryPool::cudaMemoryPool(uint64 estimatedNumBytes):
     if (estimatedNumBytes > 0)
     {
         // Allocates memory pool
-        int err = CHECK_CUDA_ERROR(cudaMalloc(reinterpret_cast<void **>(&this->v_), estimatedNumBytes));
+        int err = CHECK_CUDA_ERROR(cudaMalloc((void **) &this->v_, estimatedNumBytes));
         if (err != 0)
         {
             FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
@@ -81,7 +81,7 @@ Foam::cudaMemoryPool::~cudaMemoryPool()
 {
     if (this->v_)
     {
-        int err = CHECK_CUDA_ERROR(cudaFree(static_cast<void*>(this->v_)));
+        int err = CHECK_CUDA_ERROR(cudaFree((void*) this->v_));
     }
 };
 
@@ -104,13 +104,13 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
         {
             char* head = ii->first;
             this->usedBlockList_.insert(blockPair(head, size));
-            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", reinterpret_cast<uint64>(size), reinterpret_cast<uint64>(head));
+            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", size, head);
             this->unusedBlockList_.erase(head);
             if (sizeAvailable - size > 0)
                 this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
             if (ptr != nullptr)
             {
-                int err = CHECK_CUDA_ERROR(cudaMemcpy(static_cast<void*>(head), static_cast<const void*>(ptr),  static_cast<size_t>(size), cudaMemcpyHostToDevice));
+                int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) head, (const void*) ptr, (size_t) size, cudaMemcpyHostToDevice));
                 if (err != 0)
                     FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
             }
@@ -123,7 +123,7 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
                 this->maxOccupancy_ = totOccupancy;
             }
 
-            return reinterpret_cast<T*>(head);
+            return (T*) head;
         }
     }
     Info << "ERROR: no large enough block in memory in pool!" << nl;
@@ -134,7 +134,7 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
 template<typename T>
 void Foam::cudaMemoryPool::free(T* ptr)
 {
-    blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
+    blockList::iterator block = this->usedBlockList_.find((char*) ptr);
     if (block == this->usedBlockList_.end())
     {
         memPoolDebug("\t\t");
@@ -144,9 +144,9 @@ void Foam::cudaMemoryPool::free(T* ptr)
     this->unusedBlockList_.insert(blockPair(block->first, block->second));
     this->allocatedSize_   -= block->second;
     this->unallocatedSize_ += block->second;
-    this->usedBlockList_.erase(reinterpret_cast<char*>(ptr));
-    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", reinterpret_cast<uint64>(block->second), reinterpret_cast<uint64>(ptr));
-    block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
+    this->usedBlockList_.erase((char*) ptr);
+    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", block->second, ptr);
+    block = this->unusedBlockList_.find((char*) ptr);
     // Check if previous empty block is contiguous
     if (block != this->unusedBlockList_.begin())
     {
@@ -181,7 +181,7 @@ void Foam::cudaMemoryPool::free(T* ptr)
 template<typename T>
 uint64 Foam::cudaMemoryPool::arraySize(T* poolPtr)
 {
-    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+    blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
     if (mapElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at address %llu!\n", reinterpret_cast<uint64>(poolPtr));
@@ -198,10 +198,10 @@ void Foam::cudaMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 o
     {
         poolPtr += offset;
         nElements *= sizeof(T);
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        int err = CHECK_CUDA_ERROR(cudaMemcpy(static_cast<void*>(poolPtr), static_cast<const void*>(ptr), static_cast<size_t>(sizeInBytes), cudaMemcpyHostToDevice));
+	int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) poolPtr, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice));
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -216,10 +216,10 @@ void Foam::cudaMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 
     {
         poolPtr += offset;
         nElements *= sizeof(T);
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        int err = CHECK_CUDA_ERROR(cudaMemcpy(static_cast<void*>(poolPtr), static_cast<const void*>(poolPtr), static_cast<size_t>(sizeInBytes), cudaMemcpyDeviceToHost));
+	int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) ptr, (const void*) poolPtr, (size_t) sizeInBytes, cudaMemcpyDeviceToHost));
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -233,13 +233,13 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
     if (poolPtr != nullptr)
     {
         poolPtr += offset;
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+        blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         int size = mapElement->second / sizeof(T) - offset;
         if (nElements != 0 && nElements <= static_cast<uint64>(size)) size = nElements;
-        int err = CHECK_CUDA_ERROR(cudaMemcpy(static_cast<void*>(poolPtr), static_cast<const void*>(&value), static_cast<size_t>(sizeof(T)), cudaMemcpyHostToDevice));
+        int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) poolPtr, (const void*) &value, (size_t) sizeof(T), cudaMemcpyHostToDevice));
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
-        cudaKernels::memSet(size - 1, static_cast<int>(sizeof(T)), reinterpret_cast<char*>(poolPtr + 1), reinterpret_cast<const char*>(poolPtr));
+        cudaKernels::memSet((size - 1), (int) sizeof(T), (char*) (poolPtr + 1), (const char*) poolPtr);
         deviceSynchronize();
     }
     return;
@@ -249,13 +249,13 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
 template<typename T>
 void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset)
 {
-    blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
+    blockList::iterator tgtElement = this->usedBlockList_.find((char*) tgtPtr);
     if (tgtElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at target address %llu!\n", reinterpret_cast<uint64>(tgtPtr));
         return;
     }
-    blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
+    blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
     if (srcElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
@@ -271,7 +271,7 @@ void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint6
         printf("ERROR: not enough space in target block!\n");
         return;
     }
-    int err = CHECK_CUDA_ERROR(cudaMemcpy(static_cast<void*>(tgtPtr), static_cast<const void*>(srcPtr), static_cast<size_t>(srcSizeInBytes), cudaMemcpyDeviceToDevice));
+    int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) tgtPtr, (const void*) srcPtr, (size_t) srcSizeInBytes, cudaMemcpyDeviceToDevice));
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     return;
