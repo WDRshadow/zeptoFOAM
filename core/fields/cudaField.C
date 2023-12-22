@@ -127,6 +127,7 @@ void Foam::cudaField<Type>::replace
         reinterpret_cast<const double*>(fldCmpt.cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
     return;
 }
 
@@ -177,6 +178,7 @@ Foam::tmp<Foam::cudaField<Type>> Foam::cudaField<Type>::reciprocal() const
         reinterpret_cast<const double*>(this->cdata()),
         reinterpret_cast<double*>(tempFld.ref().data())
     );
+    deviceSynchronize();
     return tempFld;
 }
 
@@ -206,6 +208,7 @@ void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
         reinterpret_cast<const double*>(fld.cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Sums a tmp field to field
@@ -218,6 +221,7 @@ void Foam::cudaField<Type>::operator+=(const tmp<cudaField<Type>>& fld)
         reinterpret_cast<const double*>(fld.ref().cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Subtracts a field from field
@@ -230,6 +234,7 @@ void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
         reinterpret_cast<const double*>(fld.cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Subtracts a tmp field from field
@@ -242,6 +247,7 @@ void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
         reinterpret_cast<const double*>(fld.ref().cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Multiplies a field with field
@@ -254,6 +260,7 @@ void Foam::cudaField<Type>::operator*=(const cudaField<Type>& fld)
         reinterpret_cast<const double*>(fld.cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Multiplies a tmp field with field
@@ -266,6 +273,7 @@ void Foam::cudaField<Type>::operator*=(const tmp<cudaField<Type>>& fld)
         reinterpret_cast<const double*>(fld.ref().cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Divides field by a field
@@ -278,6 +286,7 @@ void Foam::cudaField<Type>::operator/=(const cudaField<scalar>& fld)
         reinterpret_cast<const double*>(fld.cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Divides field by a tmp field
@@ -290,6 +299,7 @@ void Foam::cudaField<Type>::operator/=(const tmp<cudaField<scalar>>& fld)
         reinterpret_cast<const double*>(fld.ref().cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Sums a scalar value to field
@@ -302,6 +312,7 @@ void Foam::cudaField<Type>::operator+=(const Type& value)
         reinterpret_cast<const double*>(&value),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Subtracts a scalar value to field
@@ -315,6 +326,7 @@ void Foam::cudaField<Type>::operator-=(const Type& value)
         reinterpret_cast<const double*>(&valueReciprocal),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Multiplies field by a scalar value
@@ -327,6 +339,7 @@ void Foam::cudaField<Type>::operator*=(const scalar& value)
         static_cast<double>(value),
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 //- Divides field by a scalar value
@@ -340,6 +353,7 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
         valueInverse,
         reinterpret_cast<double*>(this->data())
     );
+    deviceSynchronize();
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
