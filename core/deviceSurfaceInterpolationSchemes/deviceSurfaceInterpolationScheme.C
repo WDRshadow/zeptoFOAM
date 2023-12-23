@@ -112,17 +112,17 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     tmp
     <
         deviceSurfaceField
-	<
-	    deviceField,
-	    typename Foam::innerProduct<Foam::vector, Type>::type
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tsf
     (
         new deviceSurfaceField
-	<
-	    deviceField,
-	    typename Foam::innerProduct<Foam::vector, Type>::type
-	>
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
         (
             vf.name(),
             vf.mesh()
@@ -147,13 +147,13 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
         kernels::dotInterpolateBoundary
-	<
-	    pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
-	>
+        <
+            pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+        >
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
-	    reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+            reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
             reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
             reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
         );
@@ -164,7 +164,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 
     if (corrected())
     {
-	Info << "Missing explicit correction implementation" << nl;
+        Info << "Missing explicit correction implementation" << nl;
         // tsf.ref() += Sf & correction(vf);
     }
 
@@ -190,7 +190,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     <
         deviceSurfaceField
         <
-	    deviceField,
+            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tSfDotinterpVf = dotInterpolate(Sf, tvf());
@@ -253,7 +253,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     if (corrected())
     {
         Info << "Missing explicit correction implementation" << nl;
-	// tsf.ref() += correction(vf);
+        // tsf.ref() += correction(vf);
     }
 
     return tsf;

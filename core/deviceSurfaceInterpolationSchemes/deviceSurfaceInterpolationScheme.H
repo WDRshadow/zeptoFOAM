@@ -221,7 +221,7 @@ public:
         <
             deviceSurfaceField
             <
-	        deviceField,
+                deviceField,
                 typename innerProduct<vector, Type>::type
             >
         >
@@ -229,15 +229,15 @@ public:
         (
             const deviceField<Foam::vector>& Sf,
             const deviceVolumeField<deviceField, Type>& vf
-	) const;
+        ) const;
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction dotted with given field Sf
-	tmp
+        tmp
         <
             deviceSurfaceField
             <
-	        deviceField,
+                deviceField,
                 typename innerProduct<vector, Type>::type
             >
         >

@@ -201,7 +201,7 @@ void Foam::cudaMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 o
         blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-	int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) poolPtr, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice));
+        int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) poolPtr, (const void*) ptr, (size_t) sizeInBytes, cudaMemcpyHostToDevice));
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }
@@ -219,7 +219,7 @@ void Foam::cudaMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 
         blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-	int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) ptr, (const void*) poolPtr, (size_t) sizeInBytes, cudaMemcpyDeviceToHost));
+        int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) ptr, (const void*) poolPtr, (size_t) sizeInBytes, cudaMemcpyDeviceToHost));
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
     }

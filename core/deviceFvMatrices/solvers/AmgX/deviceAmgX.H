@@ -59,7 +59,7 @@ class deviceAmgX
     public devicelduMatrix<deviceField>::solver
 {
     // Private Data
- 
+
         //- Equation name for solver context
         word eqName_;
 

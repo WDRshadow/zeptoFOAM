@@ -59,8 +59,8 @@ void cudaInterpolateInternal
 
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-	    sf[cmpt + facei*nComps] = weight * (vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
-		                        + vf[cmpt + nei*nComps];
+            sf[cmpt + facei*nComps] = weight * (vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
+                                    + vf[cmpt + nei*nComps];
         }
     }
     return;
@@ -108,15 +108,15 @@ void cudaDotInterpolateInternal
         {
             // Extract indices
             int own = owner[facei];
-	    int nei = neighbour[facei];
+            int nei = neighbour[facei];
 
-	    sf[facei] = 0.;
+            sf[facei] = 0.;
             for (int cmpt = 0; cmpt < nComps; ++cmpt)
             {
                 sf[facei] += Sf[cmpt + facei*3] * (weights[facei]*(vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
-	                        + vf[cmpt + nei*nComps]);
+                            + vf[cmpt + nei*nComps]);
             }
-	}
+        }
     }
 }
 
@@ -135,7 +135,7 @@ void cudaDotInterpolateBoundary
     int facei = beginFace + iLocFace;
     if (facei < endFace)
     {
-	sf[iLocFace] = 0.;
+        sf[iLocFace] = 0.;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
             sf[iLocFace] += Sf[cmpt + facei*3] * vf[cmpt + iLocFace*nComps];
@@ -284,7 +284,7 @@ void cudaKernels::dotInterpolateInternal
         nInternalFaces,
         owner,
         neighbour,
-	Sf,
+        Sf,
         vf,
         weights,
         sf
@@ -308,7 +308,7 @@ void cudaKernels::dotInterpolateBoundary
     (
         beginFace,
         endFace,
-	Sf,
+        Sf,
         vf,
         sf
     );

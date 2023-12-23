@@ -207,7 +207,7 @@ namespace devicefvc
     <
         deviceSurfaceField
         <
-	    deviceField,
+            deviceField,
             typename innerProduct<vector, Type>::type
         >
     > dotInterpolate
@@ -224,7 +224,7 @@ namespace devicefvc
     <
         deviceSurfaceField
         <
-	    deviceField,
+            deviceField,
             typename innerProduct<vector, Type>::type
         >
     > dotInterpolate

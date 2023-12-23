@@ -50,8 +50,8 @@ namespace Foam
                      Class AmgXLinearSolverContext Declaration
 \*---------------------------------------------------------------------------*/
 
-class AmgXLinearSolverContext 
-: 
+class AmgXLinearSolverContext
+:
     public linearSolverContext
 {
     // Private Data
@@ -66,7 +66,7 @@ public:
     // Public Members
 
         AmgXSolver amgx;
-        // AmgXCSRMatrix Amat; 
+        // AmgXCSRMatrix Amat;
 
         static const word packageName;
 

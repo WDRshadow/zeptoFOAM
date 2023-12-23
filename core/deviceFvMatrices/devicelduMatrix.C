@@ -388,7 +388,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
         this->diagPtr_->cdata(),
         this->upperPtr_->cdata(),
         (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
-	sumA.data()
+        sumA.data()
     );
     deviceSynchronize();
     return;

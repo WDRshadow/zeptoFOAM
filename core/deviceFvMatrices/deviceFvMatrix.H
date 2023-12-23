@@ -139,7 +139,7 @@ public:
 
      // Member Operators
 
-	void operator+=(const deviceFvMatrix<deviceField, Type>&);
+        void operator+=(const deviceFvMatrix<deviceField, Type>&);
         void operator+=(const tmp<deviceFvMatrix<deviceField, Type>>&);
 
         void operator-=(const deviceFvMatrix<deviceField, Type>&);

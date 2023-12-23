@@ -42,7 +42,7 @@ int Foam::AmgXSolver::count = 0;
 /*Foam::AmgXSolver::AmgXSolver
 (
     const MPI_Comm &comm,
-    const std::string &modeStr, 
+    const std::string &modeStr,
     const std::string &cfgFile
 )
 {
@@ -54,7 +54,7 @@ int Foam::AmgXSolver::count = 0;
 /* \implements AmgXSolver::~AmgXSolver */
 Foam::AmgXSolver::~AmgXSolver()
 {
-    if (isInitialised) 
+    if (isInitialised)
         finalize();
 }
 
@@ -63,7 +63,7 @@ Foam::AmgXSolver::~AmgXSolver()
 /* \implements AmgXSolver::initialize */
 void Foam::AmgXSolver::initialize(
     /*const MPI_Comm &comm,
-    const std::string &modeStr, 
+    const std::string &modeStr,
     const std::string &cfgFile*/
 )
 {
@@ -210,7 +210,7 @@ void Foam::AmgXSolver::finalize()
     ierr = MPI_Comm_free(&localCpuWorld); CHK;
     ierr = MPI_Comm_free(&devWorld); CHK;
     */
-    
+
     // decrease the number of instances
     count -= 1;
 
@@ -322,9 +322,9 @@ void Foam::AmgXSolver::updateOperator
 /* \implements AmgXSolver::solve */
 void Foam::AmgXSolver::solve
 (
-    /*int nLocalRows, 
-    PetscScalar* pscalar, 
-    PetscScalar* bscalar, 
+    /*int nLocalRows,
+    PetscScalar* pscalar,
+    PetscScalar* bscalar,
     AmgXCSRMatrix& matrix*/
 )
 {

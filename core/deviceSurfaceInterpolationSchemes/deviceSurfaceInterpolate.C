@@ -360,7 +360,7 @@ Foam::devicefvc::dotInterpolate
     <
         deviceSurfaceField
         <
-	    deviceField,
+            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tsf = dotInterpolate(Sf, tvf());

@@ -61,7 +61,7 @@ void cpuKernels::interpolateInternal
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
             sf[cmpt + facei*nComps] = weight * (vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
-		                            + vf[cmpt + nei*nComps];
+                                    + vf[cmpt + nei*nComps];
         }
     }
     return;
@@ -104,13 +104,13 @@ void cpuKernels::dotInterpolateInternal
     {
         // Extract indices
         int own = owner[facei];
-	int nei = neighbour[facei];
+        int nei = neighbour[facei];
 
-	sf[facei] = 0.;
+        sf[facei] = 0.;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
             sf[facei] += Sf[cmpt + facei*3] * (weights[facei]*(vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
-	                    + vf[cmpt + nei*nComps]);
+                        + vf[cmpt + nei*nComps]);
         }
     }
 }
@@ -128,7 +128,7 @@ void cpuKernels::dotInterpolateBoundary
     for (int facei = beginFace; facei < endFace; ++facei)
     {
         int iLocFace = facei - beginFace;
-	sf[iLocFace] = 0.;
+        sf[iLocFace] = 0.;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
             sf[iLocFace] += Sf[cmpt + facei*3] * vf[cmpt + iLocFace*nComps];
