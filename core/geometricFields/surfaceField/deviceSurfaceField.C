@@ -148,15 +148,18 @@ void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut()
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const
 {
-    if (field0Ptr_->timeIndex_ < this->timeIndex_)
+    if (field0Ptr_)
     {
-        field0Ptr_->internalField_ = this->internalField_;
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
+        if (field0Ptr_->timeIndex_ < this->timeIndex_)
         {
-            field0Ptr_->boundaryField_[patchi] = this->boundaryField_[patchi];
+            field0Ptr_->internalField_ = this->internalField_;
+            label numPatches = this->mesh_.boundaryMesh().size();
+            for (label patchi = 0; patchi < numPatches; ++patchi)
+            {
+                field0Ptr_->boundaryField_[patchi] = this->boundaryField_[patchi];
+            }
+            field0Ptr_->timeIndex_ = this->timeIndex_;
         }
-        field0Ptr_->timeIndex_ = this->timeIndex_;
     }
 }
 
