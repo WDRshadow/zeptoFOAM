@@ -192,9 +192,9 @@ void cudaComputeWeightsInternal
         double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
                SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
                SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
-        SfdOwn = std::abs(SfdOwn);
-        SfdNei = std::abs(SfdNei);
-        if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
+        SfdOwn = fabs(SfdOwn);
+        SfdNei = fabs(SfdNei);
+        if (fabs(SfdOwn + SfdNei) > 1.0e-12)
         {
             w[facei] = SfdNei/(SfdOwn + SfdNei);
         }

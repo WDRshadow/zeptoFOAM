@@ -154,7 +154,7 @@ void cudaComputeNormL1
     temp[celliLoc] = 0.0;
     if (celli < size*nComps)
     {
-        temp[celliLoc] = std::abs(fld[celli]);
+        temp[celliLoc] = fabs(fld[celli]);
 
         __syncthreads();
 
