@@ -49,6 +49,7 @@ void cudaComputeDot
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
     if (celli < size*nComps)
     {
         temp[celliLoc] = fldX[celli]*fldY[celli];
@@ -150,6 +151,7 @@ void cudaComputeNormL1
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
     if (celli < size*nComps)
     {
         temp[celliLoc] = std::abs(fld[celli]);
@@ -181,6 +183,7 @@ void cudaComputeAverage
     __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
     if (celli < size)
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)

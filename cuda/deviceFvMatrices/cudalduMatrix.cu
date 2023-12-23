@@ -122,6 +122,7 @@ void cudaComputeNormFactor
     __shared__ double temp[NUM_THREADS_PER_BLOCK];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
     if (celli < size)
     {
         temp[celliLoc] =  std::abs(Apsi[celli]   - avgPsiSumA[celli]) +
