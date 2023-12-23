@@ -36,15 +36,15 @@ License
 template <template<class> class deviceField, typename T>
 Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 (
-    const devicePatch& boundaryMeshPatch,
-    const word&        fieldName,
-    const word&        type,
-          T*           srcData
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const word&           type,
+          T*              srcData
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (
         boundaryMeshPatch,
-        fieldName,
+        internalField,
         type,
         srcData
     )
@@ -56,15 +56,15 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 template <template<class> class deviceField, typename T>
 Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 (
-        const devicePatch& boundaryMeshPatch,
-        const word&        fieldName,
-        const word&        type,
-              T            value
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const word&           type,
+              T               value
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (
         boundaryMeshPatch,
-        fieldName,
+        internalField,
         type,
         value
     )

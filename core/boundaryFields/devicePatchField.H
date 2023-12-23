@@ -68,7 +68,7 @@ private:
     devicePatch* patch_;
 
     // Name of the field
-    word fieldName_;
+    const deviceField<T>& internalField_;
 
     // Type of the boundary condition
     word type_;
@@ -84,20 +84,20 @@ public:
     // by explicitly passing all the needed data.
     devicePatchField
     (
-        const devicePatch& patch,
-        const word&        fieldName,
-        const word&        type,
-              T*           srcData
+        const devicePatch&    patch,
+        const deviceField<T>& internalField,
+        const word&           type,
+              T*              srcData
     );
 
     // Initialize a field boundary patch. This constructor assumes
     // that the boundary condition does not need internal states.
     devicePatchField
     (
-        const devicePatch& patch,
-        const word&        fieldName,
-        const word&        type,
-              T            value
+        const devicePatch&    patch,
+        const deviceField<T>& internalField,
+        const word&           type,
+              T               value
     );
 
     // Field boundary patch copy constructor
@@ -114,19 +114,19 @@ public:
     //- Return a pointer to a new devicePatchField with data source
     static tmp<devicePatchField<deviceField,T>> New
     (
-        const word& patchFieldType,
-        const word& fieldName,
-        const devicePatch& patch,
-              T* srcData
+        const word&           patchFieldType,
+        const deviceField<T>& internalField,
+        const devicePatch&    patch,
+              T*              srcData
     );
 
     //- Return a pointer to a new devicePatchField with constant value
     static tmp<devicePatchField<deviceField,T>> New
     (
-        const word& patchFieldType,
-        const word& fieldName,
-        const devicePatch& patch,
-              T value
+        const word&           patchFieldType,
+        const deviceField<T>& internalField,
+        const devicePatch&    patch,
+              T               value
     );
 
     // Member functions
@@ -144,10 +144,16 @@ public:
         return nComp_;
     };
 
-    // Name of the field
-    const word& fieldName() const
+    // Return reference to internal field
+    const deviceField<T>& internalField() const
     {
-        return fieldName_;
+        return internalField_;
+    }
+
+    // Return reference to the mesh
+    const deviceMesh<deviceField>& mesh() const
+    {
+        return *mesh_;
     }
 
     // Name of the boundary patch

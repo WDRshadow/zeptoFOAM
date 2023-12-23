@@ -70,19 +70,19 @@ public:
     // Construct a specific field boundary definition by explicitly passing all the needed data.
     deviceNoSlipPatchField
     (
-        const devicePatch& boundaryMeshPatch,
-        const word&        fieldName = "uninitialized",
-        const word&        type = "unknown",
-              T*           srcData = nullptr
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const word&           type = "unknown",
+              T*              srcData = nullptr
     );
 
     // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
     deviceNoSlipPatchField
     (
-        const devicePatch& boundaryMeshPatch,
-        const word&        fieldName,
-        const word&        type,
-              T            value
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const word&           type,
+              T               value
     );
 
     // Default destructor for the class

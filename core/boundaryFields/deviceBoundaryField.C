@@ -41,7 +41,7 @@ License
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const word&               fieldName,
+    const deviceField<T>&     internalField,
     const deviceBoundaryMesh& boundaryMesh
 )
 {
@@ -54,7 +54,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
         (
             "calculated",
-            fieldName,
+            internalField,
             boundaryMesh[patchId],
             nullptr
         );
@@ -65,7 +65,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const word&               fieldName,
+    const deviceField<T>&     internalField,
     const deviceBoundaryMesh& boundaryMesh,
           boundarySrcField&   boundaryField
 )
@@ -79,7 +79,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
         (
             boundaryField[patchId].type(),
-            fieldName,
+            internalField,
             boundaryMesh[patchId],
             static_cast<T*>(boundaryField[patchId].data())
         );
@@ -90,7 +90,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const word&               fieldName,
+    const deviceField<T>&     internalField,
     const deviceBoundaryMesh& boundaryMesh,
           T                   value
 )
@@ -104,7 +104,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
         (
             "calculated",
-            fieldName,
+            internalField,
             boundaryMesh[patchId],
             value
         );

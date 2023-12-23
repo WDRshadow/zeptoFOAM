@@ -31,21 +31,20 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-
 // Construct a specific field boundary definition by explicitly
 // passing all the needed data.
 template <template<class> class deviceField, typename T>
 Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
-    const devicePatch& boundaryMeshPatch,
-    const word&        fieldName,
-    const word&        type,
-          T*           srcData
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const word&           type,
+          T*              srcData
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (
         boundaryMeshPatch,
-        fieldName,
+        internalField,
         type,
         srcData
     )
@@ -57,15 +56,15 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 template <template<class> class deviceField, typename T>
 Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
-        const devicePatch& boundaryMeshPatch,
-        const word&        fieldName,
-        const word&        type,
-              T            value
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const word&           type,
+              T               value
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (
         boundaryMeshPatch,
-        fieldName,
+        internalField,
         type,
         value
     )

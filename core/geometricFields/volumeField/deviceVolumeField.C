@@ -44,7 +44,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(&volumeField),
     srcCellData_(reinterpret_cast<T*>(volumeField.data())),
     internalField_(mesh.nCells(), reinterpret_cast<T*>(volumeField.data())),
-    boundaryField_(fieldName, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
+    boundaryField_(internalField_, mesh.boundaryMesh(), volumeField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
     timeIndex_(volumeField.timeIndex())
 {};
@@ -61,7 +61,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(volumeField),
     internalField_(mesh.nCells(), volumeField),
-    boundaryField_(fieldName, mesh.boundaryMesh()),
+    boundaryField_(internalField_, mesh.boundaryMesh()),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
@@ -77,7 +77,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(mesh.nCells()),
-    boundaryField_(fieldName, mesh.boundaryMesh()),
+    boundaryField_(internalField_, mesh.boundaryMesh()),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
@@ -94,7 +94,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(mesh.nCells(), value),
-    boundaryField_(fieldName, mesh.boundaryMesh(), value),
+    boundaryField_(internalField_, mesh.boundaryMesh(), value),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};

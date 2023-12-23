@@ -41,14 +41,14 @@ License
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField
 (
-    const devicePatch& patch,
-    const word&        fieldName,
-    const word&        type,
-          T*           srcData
+    const devicePatch&    patch,
+    const deviceField<T>& internalField,
+    const word&           type,
+          T*              srcData
 ):
     deviceField<T>(patch.size(), srcData),
     patch_(const_cast<devicePatch*>(&patch)),
-    fieldName_(fieldName),
+    internalField_(internalField),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar))
 {}
@@ -57,14 +57,14 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField
 (
-        const devicePatch& patch,
-        const word&        fieldName,
-        const word&        type,
-              T            value
+        const devicePatch&    patch,
+        const deviceField<T>& internalField,
+        const word&           type,
+              T               value
 ):
     deviceField<T>(patch.size(), value),
     patch_(const_cast<devicePatch*>(&patch)),
-    fieldName_(fieldName),
+    internalField_(internalField),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar))
 {}
@@ -77,7 +77,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 ):
     deviceField<T>(patchField),
     patch_(patchField.patch_),
-    fieldName_(patchField.fieldName_),
+    internalField_(patchField.internalField()),
     type_(patchField.type_),
     nComp_(patchField.nComp_)
 {}
@@ -89,7 +89,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
             new patchType<deviceField, T>          \
             (                                      \
                 patch,                             \
-                fieldName,                         \
+                internalField,                     \
                 patchFieldType,                    \
                 source                             \
             )                                      \
@@ -102,7 +102,7 @@ Foam::tmp<Foam::devicePatchField<deviceField,T>>
 Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
-    const word& fieldName,
+    const deviceField<T>& internalField,
     const devicePatch& patch,
           T* srcData
 )
@@ -140,10 +140,10 @@ template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::devicePatchField<deviceField,T>>
 Foam::devicePatchField<deviceField, T>::New
 (
-    const word& patchFieldType,
-    const word& fieldName,
-    const devicePatch& patch,
-          T value
+    const word&           patchFieldType,
+    const deviceField<T>& internalField,
+    const devicePatch&    patch,
+          T               value
 )
 {
     if (patchFieldType == "fixedValue")

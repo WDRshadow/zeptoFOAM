@@ -67,14 +67,14 @@ public:
     // Constructor from mesh only
     deviceBoundaryField
     (
-        const word&               fieldName,
+        const deviceField<T>&     internalField,
         const deviceBoundaryMesh& boundaryMesh
     );
 
     // Constructor from OpenFOAM field
     deviceBoundaryField
     (
-        const word&               fieldName,
+        const deviceField<T>&     internalField,
         const deviceBoundaryMesh& boundaryMesh,
               boundarySrcField&   boundaryField
     );
@@ -82,7 +82,7 @@ public:
     // Constructor from reference value
     deviceBoundaryField
     (
-        const word&               fieldName,
+        const deviceField<T>&     internalField,
         const deviceBoundaryMesh& boundaryMesh,
               T                   value
     );
