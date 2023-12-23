@@ -32,6 +32,9 @@ License
 
 void deviceSynchronize();
 
+void devicePrint(int* value);
+void devicePrint(double* value);
+
 #ifdef have_cuda
 #define kernels cudaKernels
 #else

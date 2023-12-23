@@ -28,6 +28,11 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "kernels.H"
+#ifdef have_cuda
+#include "global.cu"
+#else
+#include <cstdio>
+#endif
 
 void deviceSynchronize()
 {
@@ -36,3 +41,22 @@ void deviceSynchronize()
 #endif
     return;
 }
+
+void devicePrint(int* value){
+#ifdef have_cuda
+    cudaKernels::printDeviceInteger(value);
+#else
+    printf("%d", *value);
+#endif
+    return;
+}
+
+void devicePrint(double* value){
+#ifdef have_cuda
+    cudaKernels::printDeviceDouble(value);
+#else
+    printf("%23.16e", *value);
+#endif
+    return;
+}
+
