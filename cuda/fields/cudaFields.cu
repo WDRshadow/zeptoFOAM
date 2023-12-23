@@ -179,37 +179,23 @@ void cudaComputeAverage
           double * const result
 )
 {
-    double nMinusOne = 1.0 / (static_cast<double>(size));
-    __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
     temp[celliLoc] = 0.0;
     if (celli < size)
     {
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
-        {
-            temp[nComps*celliLoc + cmpt] = fld[nComps*celli + cmpt];
-            __syncthreads();
-        }
+        temp[celliLoc] = fld[celli];
+        __syncthreads();
         if (celliLoc == 0)
         {
-            double sum[nComps];
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
-            {
-                sum[cmpt] = 0.0;
-            }
+            double sum = 0.0;
             for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
             {
-                for (int cmpt = 0; cmpt < nComps; ++cmpt)
-                {
-                    sum[cmpt] += temp[nComps*iThread + cmpt];
-                }
+                sum += temp[iThread];
             }
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
-            {
-                atomicAdd(&result[cmpt], sum[cmpt]);
-                result[cmpt] *= nMinusOne;
-            }
+            sum /= size;
+            atomicAdd(result, sum);
         }
     }
 }
@@ -444,7 +430,7 @@ void cudaKernels::computeAverage
           double * const result
 )
 {
-    int numBlocks = size / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         size,
