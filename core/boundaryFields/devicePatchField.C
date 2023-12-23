@@ -37,16 +37,6 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Default constructor for the class
-template <template<class> class deviceField, typename T>
-Foam::devicePatchField<deviceField, T>::devicePatchField():
-    deviceField<T>(),
-    patch_(nullptr),
-    fieldName_(""),
-    type_(""),
-    nComp_(0)
-{}
-
 // Construct a specific field boundary definition by explicitly passing all the needed data.
 template <template<class> class deviceField, typename T>
 Foam::devicePatchField<deviceField, T>::devicePatchField
@@ -203,10 +193,6 @@ template <template<class> class deviceField, typename T>
 void Foam::devicePatchField<deviceField, T>::operator=(const devicePatchField<deviceField, T>& patchFld)
 {
     deviceField<T>::operator=(patchFld);
-    this->patch_     = const_cast<devicePatch*>(&patchFld.patch());
-    this->fieldName_ = patchFld.fieldName();
-    this->type_      = patchFld.type();
-    this->nComp_     = patchFld.nComp();
 }
 
 //- Copies a constant value to the whole patch

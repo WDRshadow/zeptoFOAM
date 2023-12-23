@@ -80,9 +80,6 @@ public:
 
     // Constructors
 
-    // Default constructor for the class
-    devicePatchField();
-
     // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     devicePatchField

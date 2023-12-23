@@ -31,13 +31,6 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Default constructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField():
-    Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField()
-{
-}
-
 // Construct a specific field boundary definition by explicitly passing all the needed data.
 template <template<class> class deviceField, typename T>
 Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField

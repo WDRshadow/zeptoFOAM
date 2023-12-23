@@ -67,9 +67,6 @@ private:
 
 public:
 
-    // Default constructor for the class
-    deviceEmptyPatchField();
-
     // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     deviceEmptyPatchField

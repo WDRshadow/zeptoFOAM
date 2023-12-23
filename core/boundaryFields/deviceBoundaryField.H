@@ -64,9 +64,6 @@ private:
 
 public:
 
-    // Default empty constructor
-    deviceBoundaryField();
-
     // Constructor from mesh only
     deviceBoundaryField
     (

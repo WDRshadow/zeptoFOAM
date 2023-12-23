@@ -68,9 +68,6 @@ private:
 
 public:
 
-    // Default constructor for the class
-    deviceFixedValuePatchField();
-
     // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     deviceFixedValuePatchField

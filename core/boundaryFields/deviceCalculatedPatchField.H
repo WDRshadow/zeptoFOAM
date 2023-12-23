@@ -66,9 +66,6 @@ private:
 
 public:
 
-    // Default constructor for the class
-    deviceCalculatedPatchField();
-
     // Construct a specific field boundary definition by explicitly
     // passing all the needed data.
     deviceCalculatedPatchField

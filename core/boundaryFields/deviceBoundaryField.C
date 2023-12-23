@@ -37,15 +37,6 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Default empty constructor
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
-(
-):
-    patchFields_(0)
-{
-}
-
 // Constructor from mesh only
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
