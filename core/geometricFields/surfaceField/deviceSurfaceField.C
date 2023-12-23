@@ -197,6 +197,15 @@ const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceF
     return *field0Ptr_;
 }
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::correctBoundaryConditions()
+{
+    // this->setUpToDate();
+    storeOldTimes();
+    boundaryField_.evaluate();
+}
+
+
 // Reset to zero the field and the boundary patches
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::reset()

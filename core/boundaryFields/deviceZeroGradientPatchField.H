@@ -112,6 +112,14 @@ public:
         );
         return tfld;
     };
+
+    //- Evaluate the patch field, sets updated() to false
+    virtual void evaluate
+    (
+        // const Pstream::commsTypes commsType =
+        //     Pstream::commsTypes::blocking
+    );
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

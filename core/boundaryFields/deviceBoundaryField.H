@@ -108,6 +108,13 @@ public:
         return patchFields_[patchi].ref();
     };
 
+    //- Evaluate the patch field, sets updated() to false
+    void evaluate
+    (
+        // const Pstream::commsTypes commsType =
+        //     Pstream::commsTypes::blocking
+    );
+
     // For each patch, copies boundary patch data from source pointer
     void copyIn();
 

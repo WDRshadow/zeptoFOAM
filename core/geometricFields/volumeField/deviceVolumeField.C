@@ -198,18 +198,19 @@ const Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceFie
     return *field0Ptr_;
 }
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::correctBoundaryConditions()
+{
+    // this->setUpToDate();
+    storeOldTimes();
+    boundaryField_.evaluate();
+}
+
 // Set a reference value for the field. This routine works for scalar fields or for vector field but the refValue is the same for all the components.
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::setRefValue( label refCell, scalar refValue )
 {
   return;
-};
-
-// Function used to update the pointer to the definition of the boundary condition to be applied to the field and then apply them.
-template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::UpdateBoundaryValues( void ) // fldBnd_t* fbp )
-{
-    return;
 };
 
 // Reset to zero the field and the boundary patches

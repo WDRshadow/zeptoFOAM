@@ -28,6 +28,14 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceZeroGradientPatchField.H"
+#include "kernels.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#include "cudaSurfaceInterpolationSchemes.cuh"
+#else
+#include "cpuField.H"
+#include "cpuSurfaceInterpolationSchemes.H"
+#endif
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -77,6 +85,25 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::~deviceZeroGradientPatchFiel
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+
+//- Evaluate the patch field, sets updated() to false
+template <template<class> class deviceField, typename T>
+void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
+(
+    // const Pstream::commsTypes commsType =
+    //     Pstream::commsTypes::blocking
+)
+{
+    kernels::copyInternalToBoundary<sizeof(T)/sizeof(scalar)>
+    (
+        this->patch().begin(),
+        this->patch().end(),
+        nullptr, // mesh().owner().cdata(),
+        reinterpret_cast<const double *>(this->internalField().cdata()),
+        reinterpret_cast<double *>(this->data())
+    );
+    return;
+}
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 

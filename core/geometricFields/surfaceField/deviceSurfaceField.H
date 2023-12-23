@@ -191,6 +191,9 @@ public:
     //- Store the old-time field
     void storeOldTimes() const;
 
+    //- Correct boundary field
+    void correctBoundaryConditions();
+
     //- Return non-const old time field
     const deviceSurfaceField<deviceField, T>& oldTime() const;
 

@@ -57,6 +57,16 @@ void interpolateBoundary
 );
 
 template <int nComps>
+void copyInternalToBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+);
+
+template <int nComps>
 void dotInterpolateInternal
 (
     const int            nInternalFaces,

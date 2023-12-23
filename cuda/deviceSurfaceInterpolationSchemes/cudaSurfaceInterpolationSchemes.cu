@@ -90,6 +90,30 @@ void cudaInterpolateBoundary
 
 template <int nComps>
 __global__
+void cudaCopyInternalToBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+)
+{
+    // Computation
+    int nBoundaryFaces = endFace - beginFace;
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nBoundaryFaces)
+    {
+        int globFacei = facei + beginFace;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            sf[cmpt + facei*nComps] = vf[cmpt + owner[globFacei]*nComps];
+        }
+    }
+}
+
+template <int nComps>
+__global__
 void cudaDotInterpolateInternal
 (
     const int            nInternalFaces,
@@ -259,6 +283,29 @@ void cudaKernels::interpolateBoundary
     (
         beginFace,
         endFace,
+        vf,
+        sf
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+template <int nComps>
+void cudaKernels::copyInternalToBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+)
+{
+    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    cudaCopyInternalToBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        owner,
         vf,
         sf
     );
@@ -490,6 +537,24 @@ template void cudaKernels::interpolateBoundary<3>
 (
     const int            beginFace,
     const int            endFace,
+    const double * const vf,
+          double * const sf
+);
+
+template void cudaKernels::copyInternalToBoundary<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+);
+
+template void cudaKernels::copyInternalToBoundary<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
     const double * const vf,
           double * const sf
 );

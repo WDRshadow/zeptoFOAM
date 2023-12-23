@@ -205,16 +205,15 @@ public:
     //- Store the old-time field
     void storeOldTimes() const;
 
+    //- Correct boundary field
+    void correctBoundaryConditions();
+
     //- Return non-const old time field
     const deviceVolumeField<deviceField, T>& oldTime() const;
 
     // Set a reference value for the field. This routine works for scalar fields
     // or for vector field but the refValue is the same for all the components.
     void setRefValue( label refCell, scalar refValue );
-
-    // Function used to update the pointer to the definition
-    // of the boundary condition to be applied to the field and then apply them.
-    void UpdateBoundaryValues( void ); // fldBnd_t* fbp );
 
     // Reset to zero the field and the boundary patches
     void reset();

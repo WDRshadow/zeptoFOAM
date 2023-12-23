@@ -50,6 +50,8 @@ SourceFiles
 namespace Foam
 {
 
+// Forward Declarations
+template <template<class> class deviceField> class deviceMesh;
 
 /*---------------------------------------------------------------------------*\
               Class devicePatchField Declaration
@@ -69,6 +71,9 @@ private:
 
     // Name of the field
     const deviceField<T>& internalField_;
+
+    // Reference to the mesh
+    const deviceMesh<deviceField>* mesh_;
 
     // Type of the boundary condition
     word type_;
@@ -220,6 +225,16 @@ public:
     //- Return the matrix source coefficients corresponding to the
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
+
+    //- Evaluate the patch field, sets updated() to false
+    virtual void evaluate
+    (
+        // const Pstream::commsTypes commsType =
+        //     Pstream::commsTypes::blocking
+    )
+    {
+        return;
+    };
 
     // Member Operators
 

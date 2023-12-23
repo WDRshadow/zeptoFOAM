@@ -120,6 +120,21 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryFiel
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+//- Evaluate the patch field, sets updated() to false
+template <template<class> class deviceField, typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
+(
+    // const Pstream::commsTypes commsType =
+    //     Pstream::commsTypes::blocking
+)
+{
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        this->patchFields_[patchi].ref().evaluate();
+    }
+    return;
+}
+
 // For each patch, copies boundary patch data from source pointer
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()

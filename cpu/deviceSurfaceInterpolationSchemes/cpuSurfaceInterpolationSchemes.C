@@ -89,6 +89,29 @@ void cpuKernels::interpolateBoundary
 }
 
 template <int nComps>
+void cpuKernels::copyInternalToBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+)
+{
+    // Computation
+    int nBoundaryFaces = endFace - beginFace;
+    for (int facei = 0; facei < nBoundaryFaces; ++facei)
+    {
+        int globFacei = facei + beginFace;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            sf[cmpt + facei*nComps] = vf[cmpt + owner[globFacei]*nComps];
+        }
+    }
+    return;
+}
+
+template <int nComps>
 void cpuKernels::dotInterpolateInternal
 (
     const int            nInternalFaces,
@@ -317,6 +340,26 @@ template void cpuKernels::interpolateBoundary<3>
 (
     const int            beginFace,
     const int            endFace,
+    const double * const vf,
+          double * const sf
+);
+
+
+template void cpuKernels::copyInternalToBoundary<1>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+);
+
+
+template void cpuKernels::copyInternalToBoundary<3>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
     const double * const vf,
           double * const sf
 );
