@@ -171,7 +171,10 @@ void cpuKernels::computeReciprocal
           double * const result
 )
 {
-
+    for (int celli = 0; celli < nComps*size; ++celli)
+    {
+        result[celli] = 1.0 / fld[celli];
+    }
     return;
 }
 

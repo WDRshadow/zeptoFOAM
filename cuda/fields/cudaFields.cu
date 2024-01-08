@@ -200,6 +200,23 @@ void cudaComputeAverage
     }
 }
 
+template<int nComps>
+__global__
+void cudaComputeReciprocal
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        result[celli] = 1.0 / fld[celli];
+    }
+    return;
+}
+
 template <int nComps>
 __global__
 void cudaComputeUnarySumField
@@ -448,7 +465,13 @@ void cudaKernels::computeReciprocal
           double * const result
 )
 {
-
+    int numBlocks = size*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeReciprocal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        fld,
+        result
+    );
     return;
 }
 
