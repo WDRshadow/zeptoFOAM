@@ -183,7 +183,7 @@ void cudaComputeAverage
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
     temp[celliLoc] = 0.0;
-    if (celli < size)
+    if (celli < size*nComps)
     {
         temp[celliLoc] = fld[celli];
         __syncthreads();
@@ -194,7 +194,7 @@ void cudaComputeAverage
             {
                 sum += temp[iThread];
             }
-            sum /= size;
+            sum /= (size*nComps);
             atomicAdd(result, sum);
         }
     }

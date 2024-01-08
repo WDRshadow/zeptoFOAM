@@ -148,18 +148,11 @@ void cpuKernels::computeAverage
           double * const result
 )
 {
-    double nMinusOne = 1.0 / (static_cast<double>(size));
-    for (int celli = 0; celli < size; ++celli)
+    for (int celli = 0; celli < size*nComps; ++celli)
     {
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
-        {
-            result[cmpt] += fld[celli*nComps + cmpt];
-        }
+        *result += fld[celli];
     }
-    for (int cmpt = 0; cmpt < nComps; ++cmpt)
-    {
-        result[cmpt] *= nMinusOne;
-    }
+    *result /= (size*nComps);
     return;
 }
 
