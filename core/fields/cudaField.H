@@ -116,6 +116,9 @@ public:
         //- Copy construct, reuse
         inline cudaField(cudaField<Type>& fld, bool reuse);
 
+        //- Clone
+        inline tmp<cudaField<Type>> clone() const;
+
     // Member Functions
 
 #ifdef have_cuda
