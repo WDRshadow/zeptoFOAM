@@ -102,10 +102,10 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 
     const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
 
-    const linearSolverContextTable<AmgXLinearSolverContext>& contexts =
-        linearSolverContextTable<AmgXLinearSolverContext>::New(fvm);
+    const linearSolverContextTable<AmgXLinearSolverContext<deviceField>, deviceField>& contexts =
+        linearSolverContextTable<AmgXLinearSolverContext<deviceField>, deviceField>::New(fvm);
 
-    AmgXLinearSolverContext& ctx = contexts.getContext(eqName_);
+    AmgXLinearSolverContext<deviceField>& ctx = contexts.getContext(eqName_, this->matrix_);
 
     if (!ctx.loaded())
     {

@@ -100,7 +100,7 @@ public:
 
 
     //- Destructor
-    virtual ~deviceAmgX() = default;
+        virtual ~deviceAmgX() = default;
 
 
     // Member Functions

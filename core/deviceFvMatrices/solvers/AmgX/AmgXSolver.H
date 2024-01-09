@@ -45,8 +45,9 @@ SourceFiles
 // #include <cuda_runtime.h>
 
 // AmgX
-// # include <amgx_c.h>
+#include <amgx_c.h>
 
+#include "deviceCsrMatrix.H"
 #include "word.H"
 #include "scalar.H"
 #include "label.H"
@@ -96,9 +97,9 @@ class AmgXSolver
          */
         void initialize
         (
-            /*const MPI_Comm &comm,
+            //const MPI_Comm &comm,
             const std::string &modeStr,
-            const std::string &cfgFile*/
+            const std::string &cfgFile
         );
 
         /** \brief Finalize this instance.
@@ -266,22 +267,22 @@ class AmgXSolver
         label                     ring;
 
         /** \brief AmgX solver mode. */
-        // AMGX_Mode               mode;
+        AMGX_Mode               mode;
 
         /** \brief AmgX config object. */
-        // AMGX_config_handle      cfg = nullptr;
+        AMGX_config_handle      cfg = nullptr;
 
         /** \brief AmgX matrix object. */
-        // AMGX_matrix_handle      AmgXA = nullptr;
+        AMGX_matrix_handle      AmgXA = nullptr;
 
         /** \brief AmgX vector object representing unknowns. */
-        // AMGX_vector_handle      AmgXP = nullptr;
+        AMGX_vector_handle      AmgXP = nullptr;
 
         /** \brief AmgX vector object representing RHS. */
-        // AMGX_vector_handle      AmgXRHS = nullptr;
+        AMGX_vector_handle      AmgXRHS = nullptr;
 
         /** \brief AmgX solver object. */
-        // AMGX_solver_handle      solver = nullptr;
+        AMGX_solver_handle      solver = nullptr;
 
         /** \brief AmgX resource object.
          *
@@ -289,7 +290,7 @@ class AmgXSolver
          * instance may cause some problems. So we make the resource instance
          * as a static member to keep only one instance.
          */
-        // static AMGX_resources_handle   rsrc;
+        static AMGX_resources_handle   rsrc;
 
         /** \brief Set AmgX solver mode based on the user-provided string.
          *

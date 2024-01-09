@@ -31,9 +31,13 @@ License
 
 namespace Foam
 {
-    defineTypeNameAndDebug(AmgXLinearSolverContext, 0);
+    #ifdef have_cuda
+    /*defineTypeNameAndDebug(AmgXLinearSolverContext<cudaField>, 0);
 
-    const word AmgXLinearSolverContext::packageName = "AmgX";
+    const word AmgXLinearSolverContext<cudaField>::packageName = "AmgX";*/
+
+    template class Foam::AmgXLinearSolverContext<Foam::cudaField>;
+    #endif
 }
 
 

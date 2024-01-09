@@ -135,9 +135,8 @@ int main(int argc, char *argv[])
 
         runTime.printExecutionTime(Info);
 
-        Info << "Test conversion LDU2CSR" << nl;
+        /*Info << "Test conversion LDU2CSR" << nl;
 
-        
         deviceCsrMatrix<deviceField> testCsrMatrix(TEqn);
         testCsrMatrix.applyPermutation();
 
@@ -201,7 +200,7 @@ int main(int argc, char *argv[])
             printf("%1.10e ", tmp2[ii]);
         }
         delete [] tmp2;
-        Info << endl << "================================================================================================" << endl;
+        Info << endl << "================================================================================================" << endl;*/
         
     }
 

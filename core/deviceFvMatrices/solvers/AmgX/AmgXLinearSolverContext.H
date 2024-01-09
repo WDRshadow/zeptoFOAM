@@ -39,19 +39,26 @@ SourceFiles
 
 #include "linearSolverContext.H"
 #include "uncollatedFileOperation.H"
-#include "AmgXSolver.H"
+#include "deviceCsrMatrix.H"
+#include "devicelduMatrix.H"
+// #include "AmgXSolver.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
 
+// Forward Declarations
+template<template<class> class deviceField>
+class AmgXLinearSolverContext;
+
 /*---------------------------------------------------------------------------*\
                      Class AmgXLinearSolverContext Declaration
 \*---------------------------------------------------------------------------*/
 
-class AmgXLinearSolverContext
-:
+template<template<class> class deviceField>
+class AmgXLinearSolverContext 
+: 
     public linearSolverContext
 {
     // Private Data
@@ -66,7 +73,7 @@ public:
     // Public Members
 
         AmgXSolver amgx;
-        // AmgXCSRMatrix Amat;
+        // AmgXCSRMatrix Amat; 
 
         static const word packageName;
 
@@ -74,18 +81,22 @@ public:
     // Constructors
 
         //- Default construct
-        AmgXLinearSolverContext(const word eqName, const fileName& optionsFile)
+        AmgXLinearSolverContext(const word eqName, const devicelduMatrix<deviceField>& lduMatrix, const fileName& optionsFile)
         :
             linearSolverContext(eqName),
-            loaded_(false)
+            loaded_(false),
+            Amat(lduMatrix)
         {
             int err = 0;
+
+            //std::string optionsFile = "system/" + eqName + "_AmgXconfig";
+            std::string mode = "dDDI";
 
             if (!isFile(optionsFile))
             {
                 // AMGx initialize
-                amgx.initialize(/*PETSC_COMM_WORLD, "dDDI", optionsFile*/);
-                // MPI_Barrier(PETSC_COMM_WORLD);
+                amgx.initialize(&mode, &optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+                MPI_Barrier(PETSC_COMM_WORLD);
             }
             else
             {
@@ -113,7 +124,7 @@ public:
         if (loaded_ > 0)
         {
             Info<< "Finalizing AmgX-" << eqName << nl;
-            amgx.finalize();
+            // amgx.finalize();
             // Amat.finalise();
             loaded_ = 0;
         }

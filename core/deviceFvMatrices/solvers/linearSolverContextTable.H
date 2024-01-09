@@ -40,6 +40,7 @@ SourceFiles
 #include "fvMesh.H"
 #include "MeshObject.H"
 #include "HashPtrTable.H"
+#include "devicelduMatrix.H"
 // #include "petscLinearSolverContext.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -51,14 +52,14 @@ namespace Foam
                   Class linearSolverContextTable Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class T>
+template <class T, template<class> class deviceField>
 class linearSolverContextTable
 :
     public MeshObject
     <
         fvMesh,
         TopologicalMeshObject,
-        linearSolverContextTable<T>
+        linearSolverContextTable<T, deviceField>
     >
 {
     // Private Data
@@ -82,7 +83,7 @@ public:
             <
                 fvMesh,
                 Foam::TopologicalMeshObject,
-                linearSolverContextTable<T>
+                linearSolverContextTable<T, deviceField>
             >(mesh),
             contexts_()
         {}
@@ -108,8 +109,8 @@ public:
         }
 
 
-        //- Get existing or a new context by name
-        T& getContext(const word& name) const
+        //- Get existing or a new context by name and matrix
+        T& getContext(const word& name, const devicelduMatrix<deviceField>& lduMatrix) const
         {
             auto iter = contexts().find(name);
 
@@ -117,7 +118,7 @@ public:
 
             if (!iter.found())
             {
-                contexts().set(name, new T{name, this->mesh().thisDb().time().system()/T::packageName + name + "Options"});
+                contexts().set(name, new T{name, lduMatrix, this->mesh().thisDb().time().system()/T::packageName + name + "Options"});
                 iter = contexts().find(name);
             }
 

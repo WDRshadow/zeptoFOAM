@@ -62,36 +62,37 @@ Foam::AmgXSolver::~AmgXSolver()
 
 /* \implements AmgXSolver::initialize */
 void Foam::AmgXSolver::initialize(
-    /*const MPI_Comm &comm,
-    const std::string &modeStr,
-    const std::string &cfgFile*/
+    //const MPI_Comm &comm,
+    const std::string &modeStr, 
+    const std::string &cfgFile
 )
 {
     // if this instance has already been initialized, skip
-    /*if (isInitialised) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_ARG_WRONGSTATE,
-            "This AmgXSolver instance has been initialized on this process.");
+    //if (isInitialised) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_ARG_WRONGSTATE,
+    //        "This AmgXSolver instance has been initialized on this process.");
 
     // increase the number of AmgXSolver instances
     count += 1;
 
     // get the name of this node
-    int     len;
+    /*int     len;
     char    name[MPI_MAX_PROCESSOR_NAME];
     ierr = MPI_Get_processor_name(name, &len); CHK;
-    nodeName = name;
+    nodeName = name;*/
 
     // get the mode of AmgX solver
-    ierr = setMode(modeStr); CHK;
+    setMode(modeStr); //CHK;
 
     // initialize communicators and corresponding information
-    ierr = initMPIcomms(comm); CHK;
+    //ierr = initMPIcomms(comm); CHK;
 
     // only processes in gpuWorld are required to initialize AmgX
-    if (gpuProc == 0)
+    /*if (gpuProc == 0)
     {
         ierr = initAmgX(cfgFile); CHK;
-    }
-    */
+    }*/
+
+    initAmgX(cfgFile); //CHK;
 
     isInitialised = true;
 }
@@ -99,13 +100,15 @@ void Foam::AmgXSolver::initialize(
 /* \implements AmgXSolver::setMode */
 void Foam::AmgXSolver::setMode(const word &modeStr)
 {
-    /*if (modeStr == "dDDI")
+    if (modeStr == "dDDI")
         mode = AMGX_mode_dDDI;
     else if (modeStr == "dDFI")
         mode = AMGX_mode_dDFI;
     else if (modeStr == "dFFI")
         mode = AMGX_mode_dFFI;
-    else if (modeStr[0] == 'h')
+    else // NOTA: non ho usato la funzione SETERRQ perchè non ho capito dove è implementata e non ho MPI in questo caso
+        Info << modeStr.c_str() << " is not an available mode! Available modes are: dDDI, dDFI, dFFI." <<  nl;
+    /*else if (modeStr[0] == 'h')
         SETERRQ1(MPI_COMM_WORLD, PETSC_ERR_ARG_WRONG,
                 "CPU mode, %s, is not supported in this wrapper!",
                 modeStr.c_str());
@@ -119,7 +122,7 @@ void Foam::AmgXSolver::setMode(const word &modeStr)
 /* \implements AmgXSolver::initAmgX */
 void Foam::AmgXSolver::initAmgX(const word &cfgFile)
 {
-    /*// only the first instance (AmgX solver) is in charge of initializing AmgX
+    // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
     {
         // initialize AmgX
@@ -129,9 +132,9 @@ void Foam::AmgXSolver::initAmgX(const word &cfgFile)
         AMGX_SAFE_CALL(AMGX_initialize_plugins());
 
         // only the master process can output something on the screen
-        AMGX_SAFE_CALL(AMGX_register_print_callback(
+        /*AMGX_SAFE_CALL(AMGX_register_print_callback(
                     [](const char *msg, int length)->void
-                    {PetscPrintf(PETSC_COMM_WORLD, "%s", msg);}));
+                    {PetscPrintf(PETSC_COMM_WORLD, "%s", msg);}));*/
 
         // let AmgX to handle errors returned
         AMGX_SAFE_CALL(AMGX_install_signal_handler());
@@ -144,7 +147,7 @@ void Foam::AmgXSolver::initAmgX(const word &cfgFile)
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));
 
     // create an AmgX resource object, only the first instance is in charge
-    if (count == 1) AMGX_resources_create(&rsrc, cfg, &gpuWorld, 1, &devID);
+    if (count == 1) AMGX_resources_create_simple(&rsrc, cfg);
 
     // create AmgX vector object for unknowns and RHS
     AMGX_vector_create(&AmgXP, rsrc, mode);
@@ -157,7 +160,7 @@ void Foam::AmgXSolver::initAmgX(const word &cfgFile)
     AMGX_solver_create(&solver, rsrc, mode, cfg);
 
     // obtain the default number of rings based on current configuration
-    AMGX_config_get_default_number_of_rings(cfg, &ring);*/
+    AMGX_config_get_default_number_of_rings(cfg, &ring);
 }
 
 /* \implements AmgXSolver::finalize */
