@@ -72,6 +72,7 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 
@@ -90,6 +91,7 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
+	    internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
             source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
         }
 
@@ -112,6 +114,7 @@ template void cpuKernels::fvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 
@@ -128,6 +131,7 @@ template void cpuKernels::fvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 
