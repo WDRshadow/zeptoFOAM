@@ -49,6 +49,7 @@ SourceFiles
 #include "className.H"
 #include "deviceVolumeField.H"
 #include "devicelduMatrix.H"
+#include "FieldField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -77,8 +78,13 @@ private:
         //  Converted into a non-const reference at the point of solution.
         const deviceVolumeField<deviceField, Type>& psi_;
 
-    //- Source term
+        //- Source term
         deviceField<Type> source_;
+
+        //- Boundary scalar field containing pseudo-matrix coeffs
+        //- for internal cells
+        FieldField<deviceField, Type> internalCoeffs_;
+
 
 public:
 
@@ -125,6 +131,20 @@ public:
         {
             return source_;
         };
+
+        //- fvBoundary scalar field containing pseudo-matrix coeffs
+        //- for internal cells
+        const FieldField<deviceField, Type>& internalCoeffs() const noexcept
+        {
+            return internalCoeffs_;
+        }
+        
+	//- fvBoundary scalar field containing pseudo-matrix coeffs
+        //- for internal cells
+        FieldField<deviceField, Type>& internalCoeffs() noexcept
+        {
+            return internalCoeffs_;
+        }
 
         //- Solve returning the solution statistics.
         //  Solver controls read from dictionary
