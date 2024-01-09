@@ -79,10 +79,7 @@ template<template<class> class deviceField>
 class deviceCsrMatrix
 {
     // Private Data
-
-        //- LDU matrix reference
-        const devicelduMatrix<deviceField>& lduMatrix_;
-
+       
         //- Coefficients (not including interfaces)
         deviceField<Foam::scalar> *valuesPtr_;
 
@@ -96,9 +93,9 @@ class deviceCsrMatrix
         deviceField<Foam::label> *ldu2csrPerm_;
 
     // Private methods
-        
+       
         //- Computation of the permutatrion array
-            void computePermutation();
+            void computePermutation(const devicelduMatrix<deviceField>& lduMatrix);
 
 public:
 
@@ -111,9 +108,9 @@ public:
 
     // Constructors
 
-        //- Construct given an LDU matrix.
-        //  The coefficients are initially empty for subsequent setting.
-        deviceCsrMatrix(const devicelduMatrix<deviceField>& lduMatrix);
+        //- Construct default.
+        //  The coefficients are initialized empty.
+        deviceCsrMatrix();
 
         //- Construct as copy
         deviceCsrMatrix(const deviceCsrMatrix& A);
@@ -134,12 +131,6 @@ public:
 
         // Access to addressing
 
-            //- Return the LDU matrix
-            const devicelduMatrix<deviceField>& lduMatrix() const noexcept
-            {
-                return lduMatrix_;
-            }
-
             //- Return vector of the ownerStart
             const deviceField<label>& ownerStart() const noexcept
             {
@@ -154,7 +145,7 @@ public:
 
         // Access to coefficients
 
-            deviceField<Foam::scalar>& values();
+            deviceField<Foam::scalar>& values(const devicelduMatrix<deviceField>& lduMatrix);
 
             const deviceField<Foam::scalar>& values() const;
 
@@ -166,7 +157,7 @@ public:
         // Operations
 
             //- Apply permutation from LDU to CSR
-            void applyPermutation();
+            void applyPermutation(const devicelduMatrix<deviceField>& lduMatrix);
             
 };
 

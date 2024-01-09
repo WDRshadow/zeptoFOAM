@@ -66,9 +66,8 @@ Foam::deviceCsrMatrix<deviceField>normTypesNames_
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField>
-Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(const devicelduMatrix<deviceField>& lduMatrix)
+Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix()
 :
-    lduMatrix_(lduMatrix),
     valuesPtr_(nullptr),
     ownerStartPtr_(nullptr),
     colIndicesPtr_(nullptr),
@@ -79,7 +78,6 @@ Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(const devicelduMatrix<device
 template<template<class> class deviceField>
 Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(const deviceCsrMatrix<deviceField>& A)
 :
-    lduMatrix_(A.lduMatrix_),
     valuesPtr_(nullptr),
     ownerStartPtr_(nullptr),
     colIndicesPtr_(nullptr),
@@ -110,7 +108,6 @@ Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(const deviceCsrMatrix<device
 template<template<class> class deviceField>
 Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(deviceCsrMatrix<deviceField>& A, bool reuse)
 :
-    lduMatrix_(A.lduMatrix_),
     valuesPtr_(nullptr),
     ownerStartPtr_(nullptr),
     colIndicesPtr_(nullptr),
@@ -219,12 +216,12 @@ Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
 
 
 template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values()
+deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values(const devicelduMatrix<deviceField>& lduMatrix)
 {
     if (!valuesPtr_)
     {
-        label nIntFaces = this->lduMatrix_.mesh().nInternalFaces();
-        label nCells = this->lduMatrix_.mesh().nCells();
+        label nIntFaces = lduMatrix.mesh().nInternalFaces();
+        label nCells = lduMatrix.mesh().nCells();
         valuesPtr_ = new deviceField<Foam::scalar>(nCells + 2*nIntFaces, Zero);
     }
 
@@ -250,14 +247,14 @@ const deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values() co
 
 //- Find permutation array and new addressing vectors
 template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::computePermutation()
+void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {   
-    const label nCells = this->lduMatrix_.mesh().nCells();
-    const label nIntFaces = this->lduMatrix_.mesh().nInternalFaces();
+    const label nCells = lduMatrix.mesh().nCells();
+    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
     const label totNnz = nCells + 2*nIntFaces;
     
-    const deviceField<Foam::label>& own = this->lduMatrix_.mesh().owner();
-    const deviceField<Foam::label>& neigh = this->lduMatrix_.mesh().neighbour();
+    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
+    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
     
     ownerStartPtr_ = new deviceField<Foam::label>(nCells, Zero);
     ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
@@ -309,21 +306,21 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation()
 
 //- Apply permutation to LDU values 
 template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::applyPermutation()
+void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {
     // Verify that the permutation has already been computed
     if(!ldu2csrPerm_)
     {
-        computePermutation();
+        computePermutation(lduMatrix);
     }
     
-    label nIntFaces = this->lduMatrix_.mesh().nInternalFaces();
-    label nCells = this->lduMatrix_.mesh().nCells();
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nCells = lduMatrix.mesh().nCells();
     label totNnz = nCells + 2*nIntFaces;
 
-    const deviceField<Foam::scalar>& diag = this->lduMatrix_.diag();
-    const deviceField<Foam::scalar>& upper = this->lduMatrix_.upper();
-    const deviceField<Foam::scalar>& lower = this->lduMatrix_.lower();
+    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
     
     valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
 
