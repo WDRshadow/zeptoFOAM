@@ -49,6 +49,10 @@ namespace Foam
 #define makedeviceAsymSolver(deviceField)                                                      \
     typedef devicelduMatrix<deviceField>::solver devicelduMatrix##deviceField##solver;         \
     defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##solver, asymMatrix);
+
+// Forward Declarations
+template<template<class> class deviceField> class deviceDiagonalSolver;
+
 }
 
 
