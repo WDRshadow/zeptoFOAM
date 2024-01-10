@@ -47,10 +47,10 @@ SourceFiles
 // AmgX
 #include <amgx_c.h>
 
-#include "deviceCsrMatrix.H"
 #include "word.H"
 #include "scalar.H"
 #include "label.H"
+#include "IOstreams.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

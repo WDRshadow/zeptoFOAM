@@ -17,6 +17,7 @@ deviceFvMatrices/devicelduMatrices.C
 deviceFvMatrices/deviceFvMatrices.C
 deviceFvMatrices/solvers/PCG/devicePCG.C
 deviceFvMatrices/solvers/AmgX/deviceAmgX.C
+deviceFvMatrices/solvers/AmgX/AmgXSolver.C
 deviceFvMatrices/solvers/linearSolverContextTable.C
 deviceFvMatrices/solvers/AmgX/AmgXLinearSolverContext.C
 deviceFvMatrices/solvers/diagonalSolver/deviceDiagonalSolver.C

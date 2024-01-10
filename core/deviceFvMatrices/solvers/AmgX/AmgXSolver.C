@@ -33,7 +33,7 @@ License
 int Foam::AmgXSolver::count = 0;
 
 // initialize AmgXSolver::rsrc to nullptr;
-// AMGX_resources_handle AmgXSolver::rsrc = nullptr;
+AMGX_resources_handle Foam::AmgXSolver::rsrc = nullptr;
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //

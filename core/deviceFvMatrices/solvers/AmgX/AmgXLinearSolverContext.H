@@ -41,7 +41,7 @@ SourceFiles
 #include "uncollatedFileOperation.H"
 #include "deviceCsrMatrix.H"
 #include "devicelduMatrix.H"
-// #include "AmgXSolver.H"
+#include "AmgXSolver.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -73,7 +73,7 @@ public:
     // Public Members
 
         AmgXSolver amgx;
-        // AmgXCSRMatrix Amat; 
+        deviceCsrMatrix<deviceField> Amat; 
 
         static const word packageName;
 
