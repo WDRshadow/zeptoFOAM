@@ -151,8 +151,15 @@ const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() co
     (
         psi_.volumeField().select
         (
+#if OPENFOAM >= 2312
+            psi_.volumeField().mesh().data().isFinalIteration()
+#else
             psi_.volumeField().mesh().data::template getOrDefault<bool>
-            ("finalIteration", false)
+            (
+                "finalIteration",
+                false
+            )
+#endif
         )
     );
 }
