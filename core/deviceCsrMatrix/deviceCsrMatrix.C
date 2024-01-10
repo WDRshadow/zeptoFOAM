@@ -216,20 +216,6 @@ Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
 
 
 template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values(const devicelduMatrix<deviceField>& lduMatrix)
-{
-    if (!valuesPtr_)
-    {
-        label nIntFaces = lduMatrix.mesh().nInternalFaces();
-        label nCells = lduMatrix.mesh().nCells();
-        valuesPtr_ = new deviceField<Foam::scalar>(nCells + 2*nIntFaces, Zero);
-    }
-
-    return *valuesPtr_;
-}
-
-
-template<template<class> class deviceField>
 const deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values() const
 {
     if (!valuesPtr_)

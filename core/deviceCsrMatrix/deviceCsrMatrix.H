@@ -144,9 +144,6 @@ public:
             }
 
         // Access to coefficients
-
-            deviceField<Foam::scalar>& values(const devicelduMatrix<deviceField>& lduMatrix);
-
             const deviceField<Foam::scalar>& values() const;
 
             bool hasValues() const noexcept
