@@ -52,14 +52,14 @@ namespace Foam
                   Class linearSolverContextTable Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class T, template<class> class deviceField>
+template <class T>
 class linearSolverContextTable
 :
     public MeshObject
     <
         fvMesh,
         TopologicalMeshObject,
-        linearSolverContextTable<T, deviceField>
+        linearSolverContextTable<T>
     >
 {
     // Private Data
@@ -83,7 +83,7 @@ public:
             <
                 fvMesh,
                 Foam::TopologicalMeshObject,
-                linearSolverContextTable<T, deviceField>
+                linearSolverContextTable<T>
             >(mesh),
             contexts_()
         {}
@@ -110,7 +110,7 @@ public:
 
 
         //- Get existing or a new context by name and matrix
-        T& getContext(const word& name, const devicelduMatrix<deviceField>& lduMatrix) const
+        T& getContext(const word& name) const
         {
             auto iter = contexts().find(name);
 
@@ -118,7 +118,7 @@ public:
 
             if (!iter.found())
             {
-                contexts().set(name, new T{name, lduMatrix, this->mesh().thisDb().time().system()/T::packageName + name + "Options"});
+                contexts().set(name, new T{name, this->mesh().thisDb().time().system()/T::packageName + name + "Options"});
                 iter = contexts().find(name);
             }
 

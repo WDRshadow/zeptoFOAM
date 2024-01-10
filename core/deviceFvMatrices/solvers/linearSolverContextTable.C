@@ -34,12 +34,10 @@ namespace Foam
 {
     defineTemplateTypeNameAndDebugWithName
     (
-        linearSolverContextTable<AmgXLinearSolverContext<cudaField>> //, cudaField>,
+        linearSolverContextTable<AmgXLinearSolverContext<cudaField>>,
         "AmgXLinearSolverContextTable",
         0
     );
-
-    //template class linearSolverContextTable<AmgXLinearSolverContext<cudaField>, cudaField>;
 
 } // End namespace Foam
 

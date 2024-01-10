@@ -81,11 +81,10 @@ public:
     // Constructors
 
         //- Default construct
-        AmgXLinearSolverContext(const word eqName, const devicelduMatrix<deviceField>& lduMatrix, const fileName& optionsFile)
+        AmgXLinearSolverContext(const word eqName, const fileName& optionsFile)
         :
             linearSolverContext(eqName),
-            loaded_(false),
-            Amat(lduMatrix)
+            loaded_(false)
         {
             int err = 0;
 
