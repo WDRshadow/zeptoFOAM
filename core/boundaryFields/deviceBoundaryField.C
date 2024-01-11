@@ -49,13 +49,13 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     patchFields_.resize(numPatches);
 
      // Initialization loop for the boundary patches
-     for (label patchId = 0; patchId < numPatches; patchId++)
+     for (label patchi=0; patchi<numPatches; patchi++)
      {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
             "calculated",
             internalField,
-            boundaryMesh[patchId],
+            boundaryMesh[patchi],
             nullptr
         );
     }
@@ -74,14 +74,14 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
-    for (label patchId = 0; patchId < numPatches; patchId++)
+    for (label patchi=0; patchi<numPatches; patchi++)
     {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
-            boundaryField[patchId].type(),
+            boundaryField[patchi].type(),
             internalField,
-            boundaryMesh[patchId],
-            static_cast<T*>(boundaryField[patchId].data())
+            boundaryMesh[patchi],
+            static_cast<T*>(boundaryField[patchi].data())
         );
     }
 }
@@ -99,13 +99,13 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
-    for (label patchId = 0; patchId < numPatches; patchId++)
+    for (label patchi = 0; patchi < numPatches; patchi++)
     {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
             "calculated",
             internalField,
-            boundaryMesh[patchId],
+            boundaryMesh[patchi],
             value
         );
     }

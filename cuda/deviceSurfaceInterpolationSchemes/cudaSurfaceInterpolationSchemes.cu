@@ -57,7 +57,7 @@ void cudaInterpolateInternal
         // Get the interpolation coefficient
         double weight = weights[facei];
 
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        for (int cmpt = 0; cmpt<nComps; ++cmpt)
         {
             sf[cmpt + facei*nComps] = weight * (vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
                                     + vf[cmpt + nei*nComps];
