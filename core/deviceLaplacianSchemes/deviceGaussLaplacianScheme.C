@@ -107,11 +107,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
             vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
             reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
             reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),
+            reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
             fvm.diag().data(),
             reinterpret_cast<double*>(fvm.source().data())
         );
-        deviceSynchronize();
     }
+    deviceSynchronize();
 
     if (this->tsnGradScheme_().corrected())
     {

@@ -56,6 +56,7 @@ void fvmLaplacianUncorrectedBoundary
     const double * const cfDists,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 );

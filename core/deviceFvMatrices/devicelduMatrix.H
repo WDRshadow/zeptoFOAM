@@ -54,6 +54,7 @@ SourceFiles
 #include "Enum.H"
 #include "scalar.H"
 #include "deviceMesh.H"
+#include "FieldField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -349,7 +350,7 @@ public:
             word fieldName_;
             const devicelduMatrix<deviceField>& matrix_;
     //         const FieldField<Field, scalar>& interfaceBouCoeffs_;
-    //         const FieldField<Field, scalar>& interfaceIntCoeffs_;
+            FieldField<deviceField, scalar> interfaceIntCoeffs_;
     //         lduInterfaceFieldPtrsList interfaces_;
 
             //- Dictionary of solution controls

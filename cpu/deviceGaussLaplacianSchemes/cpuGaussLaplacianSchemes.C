@@ -72,6 +72,7 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 
@@ -85,11 +86,9 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
 
-        // Error: if we use a single diag array, the contribution needs to be stored in a separate field
-        diag[own] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
-
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
+            internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
             source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
         }
 
@@ -112,6 +111,7 @@ template void cpuKernels::fvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 
@@ -128,6 +128,7 @@ template void cpuKernels::fvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 

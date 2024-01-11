@@ -73,6 +73,16 @@ inline Foam::cudaField<Type>::cudaField(cudaField<Type>& fld, bool reuse)
     cudaList<Type>(fld, reuse)
 {}
 
+template<class Type>
+inline Foam::tmp<Foam::cudaField<Type>> Foam::cudaField<Type>::clone() const
+{
+    tmp<cudaField<Type>> fld
+    (
+        new cudaField<Type>(*this)
+    );
+    return fld;
+}
+
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 // ************************************************************************* //

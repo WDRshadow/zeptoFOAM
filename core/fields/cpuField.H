@@ -113,6 +113,9 @@ public:
         //- Copy construct, reuse
         inline cpuField(cpuField<Type>& fld, bool reuse);
 
+        //- Clone
+        inline tmp<cpuField<Type>> clone() const;
+
         //- Returns reciprocal of the field
         tmp<cpuField<Type>> reciprocal() const;
 

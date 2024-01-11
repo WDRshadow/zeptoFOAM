@@ -79,6 +79,7 @@ void cudaFvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 )
@@ -92,14 +93,11 @@ void cudaFvmLaplacianUncorrectedBoundary
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
 
-        // Error: a single matrix cannot be used with vector fields
-        diag[own] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
-
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+            internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+            atomicAdd(&source[cmpt + own*nComps], -gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps]);
         }
-
     }
 
     return;
@@ -146,6 +144,7 @@ void cudaKernels::fvmLaplacianUncorrectedBoundary
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 )
@@ -161,6 +160,7 @@ void cudaKernels::fvmLaplacianUncorrectedBoundary
         deltaCoeffs,
         gradientInternalCoeffs,
         gradientBoundaryCoeffs,
+        internalCoeffs,
         diag,
         source
     );
@@ -181,6 +181,7 @@ template void cudaKernels::fvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 );
@@ -195,6 +196,7 @@ template void cudaKernels::fvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 );
@@ -209,6 +211,7 @@ template __global__ void cudaFvmLaplacianUncorrectedBoundary<1>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 );
@@ -223,6 +226,7 @@ template __global__ void cudaFvmLaplacianUncorrectedBoundary<3>
     const double * const deltaCoeffs,
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
+          double * const internalCoeffs,
           double * const diag,
           double * const source
 );

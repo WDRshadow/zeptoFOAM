@@ -49,14 +49,14 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     patchFields_.resize(numPatches);
 
      // Initialization loop for the boundary patches
-     for (label patchId = 0; patchId < numPatches; patchId++)
+     for (label patchi=0; patchi<numPatches; patchi++)
      {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
             "calculated",
             internalField,
             mesh,
-            mesh.boundaryMesh()[patchId],
+            mesh.boundaryMesh()[patchi],
             nullptr
         );
     }
@@ -75,15 +75,15 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
-    for (label patchId = 0; patchId < numPatches; patchId++)
+    for (label patchi=0; patchi<numPatches; patchi++)
     {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
-            boundaryField[patchId].type(),
+            boundaryField[patchi].type(),
             internalField,
             mesh,
-            mesh.boundaryMesh()[patchId],
-            static_cast<T*>(boundaryField[patchId].data())
+            mesh.boundaryMesh()[patchi],
+            static_cast<T*>(boundaryField[patchi].data())
         );
     }
 }
@@ -101,14 +101,14 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
-    for (label patchId = 0; patchId < numPatches; patchId++)
+    for (label patchi = 0; patchi < numPatches; patchi++)
     {
-        this->patchFields_[patchId] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
             "calculated",
             internalField,
             mesh,
-            mesh.boundaryMesh()[patchId],
+            mesh.boundaryMesh()[patchi],
             value
         );
     }

@@ -142,6 +142,28 @@ void cudaComputeNormFactor
     }
 }
 
+__global__
+void cudaAddToInternalField
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const internalCoeffs,
+          double * const diag
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        // Extract indices
+        int own = owners[facei];
+
+        atomicAdd(&diag[own], internalCoeffs[iLocFace]);
+    }
+}
+
+
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
 void cudaKernels::computeAmul
@@ -165,6 +187,7 @@ void cudaKernels::computeAmul
         psi,
         Apsi
     );
+    CHECK_LAST_CUDA_ERROR();
     cudaDeviceSynchronize();
     numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -177,7 +200,7 @@ void cudaKernels::computeAmul
         psi,
         Apsi
     );
-
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 
@@ -201,6 +224,7 @@ void cudaKernels::computeSumA
         diag,
         sumA
     );
+    CHECK_LAST_CUDA_ERROR();
     cudaDeviceSynchronize();
     numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -212,7 +236,7 @@ void cudaKernels::computeSumA
         lower,
         sumA
     );
-
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 
@@ -234,6 +258,29 @@ void cudaKernels::computeNormFactor
         source,
         normFactor
     );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+void cudaKernels::addToInternalField
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const internalCoeffs,
+          double * const diag
+)
+{
+    int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    cudaAddToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        owners,
+        internalCoeffs,
+        diag
+    );
+    CHECK_LAST_CUDA_ERROR();
     return;
 }
 
