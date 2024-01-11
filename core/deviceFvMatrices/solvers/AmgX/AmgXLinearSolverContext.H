@@ -89,13 +89,13 @@ public:
             int err = 0;
 
             //std::string optionsFile = "system/" + eqName + "_AmgXconfig";
-            std::string mode = "dDDI";
+            word mode = "dDDI";
 
-            if (!isFile(optionsFile))
+            if (isFile(optionsFile))
             {
                 // AMGx initialize
-                amgx.initialize(&mode, &optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
-                MPI_Barrier(PETSC_COMM_WORLD);
+                amgx.initialize(mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+                // MPI_Barrier(PETSC_COMM_WORLD);
             }
             else
             {
@@ -123,7 +123,7 @@ public:
         if (loaded_ > 0)
         {
             Info<< "Finalizing AmgX-" << eqName << nl;
-            // amgx.finalize();
+            amgx.finalize();
             // Amat.finalise();
             loaded_ = 0;
         }

@@ -63,8 +63,8 @@ Foam::AmgXSolver::~AmgXSolver()
 /* \implements AmgXSolver::initialize */
 void Foam::AmgXSolver::initialize(
     //const MPI_Comm &comm,
-    const std::string &modeStr, 
-    const std::string &cfgFile
+    const word &modeStr, 
+    const fileName &cfgFile
 )
 {
     // if this instance has already been initialized, skip
@@ -120,7 +120,7 @@ void Foam::AmgXSolver::setMode(const word &modeStr)
 
 
 /* \implements AmgXSolver::initAmgX */
-void Foam::AmgXSolver::initAmgX(const word &cfgFile)
+void Foam::AmgXSolver::initAmgX(const fileName &cfgFile)
 {
     // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
@@ -166,54 +166,53 @@ void Foam::AmgXSolver::initAmgX(const word &cfgFile)
 /* \implements AmgXSolver::finalize */
 void Foam::AmgXSolver::finalize()
 {
-    /*// skip if this instance has not been initialised
+    // skip if this instance has not been initialised
     if (!isInitialised)
     {
         fprintf(stderr,
                 "This AmgXWrapper has not been initialised. "
                 "Please initialise it before finalization.\n");
-        PetscFunctionReturn(1);
+        //PetscFunctionReturn(1);
     }
 
     // only processes using GPU are required to destroy AmgX content
-    if (gpuProc == 0)
+    /*if (gpuProc == 0)
+    {*/
+    // destroy solver instance
+    AMGX_solver_destroy(solver);
+
+    // destroy matrix instance
+    AMGX_matrix_destroy(AmgXA);
+
+    // destroy RHS and unknown vectors
+    AMGX_vector_destroy(AmgXP);
+    AMGX_vector_destroy(AmgXRHS);
+
+    // only the last instance need to destroy resource and finalizing AmgX
+    if (count == 1)
     {
-        // destroy solver instance
-        AMGX_solver_destroy(solver);
+        AMGX_resources_destroy(rsrc);
+        AMGX_SAFE_CALL(AMGX_config_destroy(cfg));
 
-        // destroy matrix instance
-        AMGX_matrix_destroy(AmgXA);
-
-        // destroy RHS and unknown vectors
-        AMGX_vector_destroy(AmgXP);
-        AMGX_vector_destroy(AmgXRHS);
-
-        // only the last instance need to destroy resource and finalizing AmgX
-        if (count == 1)
-        {
-            AMGX_resources_destroy(rsrc);
-            AMGX_SAFE_CALL(AMGX_config_destroy(cfg));
-
-            AMGX_SAFE_CALL(AMGX_finalize_plugins());
-            AMGX_SAFE_CALL(AMGX_finalize());
-        }
-        else
-        {
-            AMGX_config_destroy(cfg);
-        }
+        AMGX_SAFE_CALL(AMGX_finalize_plugins());
+        AMGX_SAFE_CALL(AMGX_finalize());
+    }
+    else
+    {
+        AMGX_config_destroy(cfg);
+    }
 
         // destroy gpuWorld
-        ierr = MPI_Comm_free(&gpuWorld); CHK;
-    }
+        /*ierr = MPI_Comm_free(&gpuWorld); CHK;
+    }*/
 
     // re-set necessary variables in case users want to reuse
     // the variable of this instance for a new instance
-    gpuProc = MPI_UNDEFINED;
+    /*gpuProc = MPI_UNDEFINED;
     ierr = MPI_Comm_free(&globalCpuWorld); CHK;
     ierr = MPI_Comm_free(&localCpuWorld); CHK;
-    ierr = MPI_Comm_free(&devWorld); CHK;
-    */
-
+    ierr = MPI_Comm_free(&devWorld); CHK;*/
+    
     // decrease the number of instances
     count -= 1;
 

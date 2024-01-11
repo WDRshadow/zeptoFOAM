@@ -98,8 +98,8 @@ class AmgXSolver
         void initialize
         (
             //const MPI_Comm &comm,
-            const std::string &modeStr,
-            const std::string &cfgFile
+            const word &modeStr,
+            const fileName &cfgFile
         );
 
         /** \brief Finalize this instance.
@@ -332,7 +332,7 @@ class AmgXSolver
          * \param cfgFile [in] Path to AmgX solver configuration file.
          * \return PetscErrorCode.
          */
-        void initAmgX(const word &cfgFile);
+        void initAmgX(const fileName &cfgFile);
 };
 
 
