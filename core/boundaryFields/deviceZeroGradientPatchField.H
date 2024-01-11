@@ -110,7 +110,6 @@ public:
         tmp<deviceField<T>> tfld
         (
             new deviceField<T>(this->size(), Zero)
-            //*this
         );
         return tfld;
     };

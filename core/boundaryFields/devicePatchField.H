@@ -231,7 +231,7 @@ public:
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
 
     //- Evaluate the patch field, sets updated() to false
-    virtual void evaluate
+    void evaluate
     (
         // const Pstream::commsTypes commsType =
         //     Pstream::commsTypes::blocking

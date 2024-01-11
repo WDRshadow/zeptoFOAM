@@ -128,7 +128,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
 
         psi.internalField().replace(cmpt, psiCmpt);
 
-        // psi_.correctBoundaryConditions();
+        psi.correctBoundaryConditions();
 
     }
 
