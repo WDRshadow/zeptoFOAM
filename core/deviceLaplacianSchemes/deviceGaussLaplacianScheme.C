@@ -111,8 +111,8 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 	    fvm.diag().data(),
             reinterpret_cast<double*>(fvm.source().data())
         );
-        deviceSynchronize();
     }
+    deviceSynchronize();
 
     if (this->tsnGradScheme_().corrected())
     {

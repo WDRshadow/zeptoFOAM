@@ -96,7 +96,7 @@ void cudaFvmLaplacianUncorrectedBoundary
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
             internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];    
-	    source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+	    atomicAdd(&source[cmpt + own*nComps], -gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps]);
         }
     }
 
