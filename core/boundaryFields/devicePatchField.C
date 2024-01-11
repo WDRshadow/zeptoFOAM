@@ -43,12 +43,14 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
     const devicePatch&    patch,
     const deviceField<T>& internalField,
+    const deviceMesh<deviceField>& mesh,
     const word&           type,
           T*              srcData
 ):
     deviceField<T>(patch.size(), srcData),
     patch_(const_cast<devicePatch*>(&patch)),
     internalField_(internalField),
+    mesh_(mesh),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar))
 {}
@@ -59,12 +61,14 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const word&           type,
               T               value
 ):
     deviceField<T>(patch.size(), value),
     patch_(const_cast<devicePatch*>(&patch)),
     internalField_(internalField),
+    mesh_(mesh),
     type_(type),
     nComp_(sizeof(T)/sizeof(scalar))
 {}
@@ -78,6 +82,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     deviceField<T>(patchField),
     patch_(patchField.patch_),
     internalField_(patchField.internalField()),
+    mesh_(patchField.mesh_),
     type_(patchField.type_),
     nComp_(patchField.nComp_)
 {}
@@ -90,6 +95,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
             (                                      \
                 patch,                             \
                 internalField,                     \
+                mesh,                              \
                 patchFieldType,                    \
                 source                             \
             )                                      \
@@ -103,6 +109,7 @@ Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
     const deviceField<T>& internalField,
+    const deviceMesh<deviceField>& mesh,
     const devicePatch& patch,
           T* srcData
 )
@@ -142,6 +149,7 @@ Foam::devicePatchField<deviceField, T>::New
 (
     const word&           patchFieldType,
     const deviceField<T>& internalField,
+    const deviceMesh<deviceField>& mesh,
     const devicePatch&    patch,
           T               value
 )

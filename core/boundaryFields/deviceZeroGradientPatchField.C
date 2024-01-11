@@ -45,6 +45,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
+    const deviceMesh<deviceField>& mesh,
     const word&           type,
           T*              srcData
 ):
@@ -52,6 +53,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
     (
         boundaryMeshPatch,
         internalField,
+        mesh,
         type,
         srcData
     )
@@ -65,6 +67,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const word&           type,
               T               value
 ):
@@ -72,6 +75,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
     (
         boundaryMeshPatch,
         internalField,
+        mesh,
         type,
         value
     )

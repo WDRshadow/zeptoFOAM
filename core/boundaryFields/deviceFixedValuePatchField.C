@@ -37,6 +37,7 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
+    const deviceMesh<deviceField>& mesh,
     const word&           type,
           T*              srcData
 ):
@@ -44,6 +45,7 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
     (
         boundaryMeshPatch,
         internalField,
+        mesh,
         type,
         srcData
     )
@@ -57,6 +59,7 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const word&           type,
               T               value
 ):
@@ -64,6 +67,7 @@ Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
     (
         boundaryMeshPatch,
         internalField,
+        mesh,
         type,
         value
     )

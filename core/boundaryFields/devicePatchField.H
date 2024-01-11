@@ -73,7 +73,7 @@ private:
     const deviceField<T>& internalField_;
 
     // Reference to the mesh
-    const deviceMesh<deviceField>* mesh_;
+    const deviceMesh<deviceField>& mesh_;
 
     // Type of the boundary condition
     word type_;
@@ -91,6 +91,7 @@ public:
     (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const word&           type,
               T*              srcData
     );
@@ -101,6 +102,7 @@ public:
     (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const word&           type,
               T               value
     );
@@ -121,6 +123,7 @@ public:
     (
         const word&           patchFieldType,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const devicePatch&    patch,
               T*              srcData
     );
@@ -130,6 +133,7 @@ public:
     (
         const word&           patchFieldType,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const devicePatch&    patch,
               T               value
     );
@@ -158,7 +162,7 @@ public:
     // Return reference to the mesh
     const deviceMesh<deviceField>& mesh() const
     {
-        return *mesh_;
+        return mesh_;
     }
 
     // Name of the boundary patch

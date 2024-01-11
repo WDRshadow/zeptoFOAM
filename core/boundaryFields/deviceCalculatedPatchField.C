@@ -38,6 +38,7 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
+    const deviceMesh<deviceField>& mesh,
     const word&           type,
           T*              srcData
 ):
@@ -45,6 +46,7 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
     (
         boundaryMeshPatch,
         internalField,
+        mesh,
         type,
         srcData
     )
@@ -58,6 +60,7 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
         const word&           type,
               T               value
 ):
@@ -65,6 +68,7 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
     (
         boundaryMeshPatch,
         internalField,
+        mesh,
         type,
         value
     )

@@ -33,7 +33,7 @@ License
 #include "surfaceMesh.H"
 #include "fvPatchField.H"
 #include "fvsPatchField.H"
-
+#include "deviceMesh.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -42,10 +42,10 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>&     internalField,
-    const deviceBoundaryMesh& boundaryMesh
+    const deviceMesh<deviceField>& mesh
 )
 {
-    label numPatches = boundaryMesh.size();
+    label numPatches = mesh.boundaryMesh().size();
     patchFields_.resize(numPatches);
 
      // Initialization loop for the boundary patches
@@ -55,7 +55,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         (
             "calculated",
             internalField,
-            boundaryMesh[patchId],
+            mesh,
+            mesh.boundaryMesh()[patchId],
             nullptr
         );
     }
@@ -66,11 +67,11 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>&     internalField,
-    const deviceBoundaryMesh& boundaryMesh,
+    const deviceMesh<deviceField>& mesh,
           boundarySrcField&   boundaryField
 )
 {
-    label numPatches = boundaryMesh.size();
+    label numPatches = mesh.boundaryMesh().size();
     patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
@@ -80,7 +81,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         (
             boundaryField[patchId].type(),
             internalField,
-            boundaryMesh[patchId],
+            mesh,
+            mesh.boundaryMesh()[patchId],
             static_cast<T*>(boundaryField[patchId].data())
         );
     }
@@ -91,11 +93,11 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>&     internalField,
-    const deviceBoundaryMesh& boundaryMesh,
+    const deviceMesh<deviceField>& mesh,
           T                   value
 )
 {
-    label numPatches = boundaryMesh.size();
+    label numPatches = mesh.boundaryMesh().size();
     patchFields_.resize(numPatches);
 
     // Initialization loop for the boundary patches
@@ -105,7 +107,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         (
             "calculated",
             internalField,
-            boundaryMesh[patchId],
+            mesh,
+            mesh.boundaryMesh()[patchId],
             value
         );
     }
