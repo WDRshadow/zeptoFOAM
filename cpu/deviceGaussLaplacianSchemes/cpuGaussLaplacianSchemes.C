@@ -86,9 +86,6 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
 
-        // Error: if we use a single diag array, the contribution needs to be stored in a separate field
-        diag[own] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
-
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
 	    internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];

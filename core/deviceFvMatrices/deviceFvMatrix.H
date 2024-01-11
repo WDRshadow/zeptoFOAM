@@ -146,7 +146,15 @@ public:
             return internalCoeffs_;
         }
 
-        //- Solve returning the solution statistics.
+    // Matrix completion functionality
+
+        void addBoundaryDiag
+        (
+            deviceField<scalar>& diag,
+            const direction cmpt
+        ) const;
+
+	//- Solve returning the solution statistics.
         //  Solver controls read from dictionary
         SolverPerformance<Type> solve(const dictionary& solverControls);
 

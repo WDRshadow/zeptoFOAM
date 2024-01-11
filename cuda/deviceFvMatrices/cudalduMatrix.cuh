@@ -68,6 +68,15 @@ void computeNormFactor
     double * const normFactor
 );
 
+void addToInternalField
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const internalCoeffs,
+          double * const diag
+);
+
 }
 
 // ************************************************************************* //

@@ -27,11 +27,15 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef have_cuda
-#include "cpuField.H"
-#else
+#include "kernels.H"
+#ifdef have_cuda
 #include "cudaField.H"
+#include "cudalduMatrix.cuh"
+#else
+#include "cpuField.H"
+#include "cpulduMatrix.H"
 #endif
+
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -93,7 +97,30 @@ Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 {
 }
 
+
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
+
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
+(
+    deviceField<scalar>& diag,
+    const direction cmpt
+) const
+{
+    for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    {
+        kernels::addToInternalField
+        (
+	    psi_.mesh().boundaryMesh()[patchi].begin(),
+            psi_.mesh().boundaryMesh()[patchi].end(),
+            psi_.mesh().owner().cdata(),
+            this->internalCoeffs_[patchi].component(cmpt).ref().data(),
+            diag.data()
+        );
+    }
+    deviceSynchronize();
+}
+
 
 template<template<class> class deviceField, class Type>
 Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const dictionary& solverControls)
@@ -107,16 +134,19 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
 
     auto& psi = const_cast<deviceVolumeField<deviceField, Type>&>(psi_);
 
-
     SolverPerformance<Type> solverPerfVec
     (
         "fvMatrix<Type>::solveSegregated",
         psi.name()
     );
 
+    deviceField<scalar> saveDiag(this->diag());
+
     for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; ++cmpt)
     {
         solverPerformance solverPerf;
+
+        addBoundaryDiag(this->diag(), cmpt);
 
         deviceField<scalar> psiCmpt(psi.internalField().component(cmpt).ref());
         deviceField<scalar> sourceCmpt(source_.component(cmpt).ref());
@@ -139,12 +169,10 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         solverPerfVec.solverName() = solverPerf.solverName();
 
         psi.internalField().replace(cmpt, psiCmpt);
-
-        // psi_.correctBoundaryConditions();
-
+        this->diag() = saveDiag;
     }
 
-
+    // psi_.correctBoundaryConditions();
 
     return solverPerfVec;
 }
@@ -174,6 +202,7 @@ const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() co
 template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const deviceFvMatrix<deviceField, Type>& fvmv)
 {
+    internalCoeffs_ += fvmv.internalCoeffs_;
     source_ += fvmv.source_;
     devicelduMatrix<deviceField>::operator+=(fvmv);
 }
@@ -188,6 +217,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const tmp<deviceFvMatri
 template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const deviceFvMatrix<deviceField, Type>& fvmv)
 {
+    internalCoeffs_ -= fvmv.internalCoeffs_;
     source_ -= fvmv.source_;
     devicelduMatrix<deviceField>::operator-=(fvmv);
 }

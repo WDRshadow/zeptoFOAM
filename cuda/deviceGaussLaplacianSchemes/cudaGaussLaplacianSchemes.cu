@@ -93,9 +93,6 @@ void cudaFvmLaplacianUncorrectedBoundary
 
         double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
 
-        // Error: a single matrix cannot be used with vector fields
-        diag[own] -= gammaMagSf*gradientInternalCoeffs[0 + iLocFace*nComps];
-
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
             internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];    

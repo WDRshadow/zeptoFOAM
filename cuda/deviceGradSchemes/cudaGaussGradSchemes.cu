@@ -56,22 +56,22 @@ void cudaComputeGaussGradInternal
 
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
-    {
-        Sfssf[3*cmpt + 0] = sf[facei + cmpt] * Sf[facei];
-        Sfssf[3*cmpt + 1] = sf[facei + cmpt] * Sf[facei + 1];
-        Sfssf[3*cmpt + 2] = sf[facei + cmpt] * Sf[facei + 2];
-    }
+        {
+            Sfssf[3*cmpt + 0] = sf[facei + cmpt] * Sf[facei];
+            Sfssf[3*cmpt + 1] = sf[facei + cmpt] * Sf[facei + 1];
+            Sfssf[3*cmpt + 2] = sf[facei + cmpt] * Sf[facei + 2];
+        }
 
-    for(int cmpt=0; cmpt < nComps; ++cmpt)
-    {
-        atomicAdd(&gGrad[3*cmpt +     3*nComps*own], Sfssf[3*cmpt + 0]);
-        atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*own], Sfssf[3*cmpt + 1]);
-        atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*own], Sfssf[3*cmpt + 2]);
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
+        {
+            atomicAdd(&gGrad[3*cmpt +     3*nComps*own], Sfssf[3*cmpt + 0]);
+            atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*own], Sfssf[3*cmpt + 1]);
+            atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*own], Sfssf[3*cmpt + 2]);
 
-        atomicAdd(&gGrad[3*cmpt +     3*nComps*nei], -Sfssf[3*cmpt + 0]);
-        atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*nei], -Sfssf[3*cmpt + 1]);
-        atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*nei], -Sfssf[3*cmpt + 2]);
-    }
+            atomicAdd(&gGrad[3*cmpt +     3*nComps*nei], -Sfssf[3*cmpt + 0]);
+            atomicAdd(&gGrad[3*cmpt + 1 + 3*nComps*nei], -Sfssf[3*cmpt + 1]);
+            atomicAdd(&gGrad[3*cmpt + 2 + 3*nComps*nei], -Sfssf[3*cmpt + 2]);
+        }
     }
 }
 

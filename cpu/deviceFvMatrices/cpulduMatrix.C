@@ -111,9 +111,24 @@ void cpuKernels::computeNormFactor
     return;
 }
 
-// ************************************************************************* //
-// Explicit instantation
+void cpuKernels::addToInternalField
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const internalCoeffs,
+          double * const diag
+)
+{
+    for(int facei=beginFace; facei<endFace; ++facei)
+    {
+        // Extract indices
+        int own = owners[facei];
+        int iLocFace = facei - beginFace;
 
+        diag[own] += internalCoeffs[iLocFace];
+    }
+}
 
 // ************************************************************************* //
 #endif
