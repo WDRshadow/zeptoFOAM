@@ -28,6 +28,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceFixedValuePatchField.H"
+#include "deviceMesh.H"
+#include "deviceSurfaceField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -81,6 +83,43 @@ Foam::deviceFixedValuePatchField<deviceField, T>::~deviceFixedValuePatchField()
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+
+//- Return the matrix diagonal coefficients corresponding to the
+//  evaluation of the gradient of this patchField
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::gradientInternalCoeffs() const
+{
+    tmp<deviceField<T>> tfld
+    (
+        new deviceField<T>(this->size(), -pTraits<T>::one)
+    );
+    for (label cmpt = 0; cmpt < pTraits<T>::nComponents; ++cmpt)
+    {
+        tmp<deviceField<scalar>> temp_1 = tfld.ref().component(cmpt);
+        temp_1.ref() *= this->mesh().deltaCoeffs().boundaryField()[this->patch().index()];
+        tfld.ref().replace(cmpt, temp_1.ref());
+    }
+    return tfld;
+};
+
+//- Return the matrix diagonal coefficients corresponding to the
+//  evaluation of the gradient of this patchField
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::gradientBoundaryCoeffs() const
+{
+    tmp<deviceField<T>> tfld
+    (
+        new deviceField<T>(this->size(), pTraits<T>::zero)
+    );
+    tfld.ref() = *this;
+    for (label cmpt = 0; cmpt < pTraits<T>::nComponents; ++cmpt)
+    {
+        tmp<deviceField<scalar>> temp_1 = tfld.ref().component(cmpt);
+        temp_1.ref() *= this->mesh().deltaCoeffs().boundaryField()[this->patch().index()];
+        tfld.ref().replace(cmpt, temp_1.ref());
+    }
+    return tfld;
+};
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 

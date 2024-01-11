@@ -95,6 +95,12 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientInternalCoeffs() const
     {
+        FatalErrorInFunction
+            << "cannot be called for a deviceCalculatedFvPatchField"
+            << "\n    on patch " << this->patch().name()
+            << "\n    You are probably trying to solve for a field with a "
+            "default boundary condition."
+        << abort(FatalError);
         tmp<deviceField<T>> tfld
         (
             new deviceField<T>(this->size(), Zero)
@@ -106,9 +112,15 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const
     {
+        FatalErrorInFunction
+            << "cannot be called for a deviceCalculatedFvPatchField"
+            << "\n    on patch " << this->patch().name()
+            << "\n    You are probably trying to solve for a field with a "
+            "default boundary condition."
+        << abort(FatalError);
         tmp<deviceField<T>> tfld
         (
-            *this
+            new deviceField<T>(this->size(), Zero)
         );
         return tfld;
     };

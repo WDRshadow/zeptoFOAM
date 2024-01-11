@@ -64,6 +64,9 @@ protected:
     // kind of the boundary patch
     word type_;
 
+    // Index of the boundary patch
+    label index_;
+
     // First face index of the boundary patch
     label begin_;
 
@@ -83,6 +86,7 @@ public:
     (
        const word& name,
        const word& type,
+       label       index,
        label       begin,
        label       end
     );
@@ -100,6 +104,12 @@ public:
     const word& type() const
     {
         return type_;
+    };
+
+    // Index of the boundary patch
+    const label& index() const
+    {
+        return index_;
     };
 
     // Lower index in the patch

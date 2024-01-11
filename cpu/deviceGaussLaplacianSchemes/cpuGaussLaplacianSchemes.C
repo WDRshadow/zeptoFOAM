@@ -69,7 +69,7 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
     const int *    const owners,
     const double * const gamma,
     const double * const faceAreas,
-    const double * const deltaCoeffs,
+    const double * const deltaCoeffs, // To remove
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
           double * const internalCoeffs,
@@ -84,11 +84,11 @@ void cpuKernels::fvmLaplacianUncorrectedBoundary
         int own = owners[facei];
         int iLocFace = facei - beginFace;
 
-        double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
+        double gammaMagSf = gamma[iLocFace]*faceAreas[facei];
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+            internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
             source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
         }
 

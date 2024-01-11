@@ -35,6 +35,7 @@ License
 Foam::devicePatch::devicePatch():
     name_ ("uninitialized"),
     type_ ("unknown"),
+    index_(0),
     begin_(0),
     end_  (0),
     size_ (0)
@@ -46,11 +47,13 @@ Foam::devicePatch::devicePatch
 (
     const word& name,
     const word& type,
+    label       index,
     label       begin,
     label       end
 ):
     name_ (name),
     type_ (type),
+    index_(index),
     begin_(begin),
     end_  (end),
     size_ (end-begin)

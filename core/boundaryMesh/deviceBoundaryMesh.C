@@ -48,6 +48,7 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
         (
             this->mesh_.boundaryMesh().names()[patch_id],
             this->mesh_.boundaryMesh().types()[patch_id],
+            patch_id,
             this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
             this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
         );

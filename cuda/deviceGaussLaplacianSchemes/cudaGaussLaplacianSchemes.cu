@@ -76,7 +76,7 @@ void cudaFvmLaplacianUncorrectedBoundary
     const int *    const owners,
     const double * const gamma,
     const double * const faceAreas,
-    const double * const deltaCoeffs,
+    const double * const deltaCoeffs, // To remove
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
           double * const internalCoeffs,
@@ -91,11 +91,11 @@ void cudaFvmLaplacianUncorrectedBoundary
         // Extract indices
         int own = owners[facei];
 
-        double gammaMagSf = gamma[iLocFace]*faceAreas[facei]*deltaCoeffs[iLocFace];
+        double gammaMagSf = gamma[iLocFace]*faceAreas[facei];
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            internalCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+            internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
             atomicAdd(&source[cmpt + own*nComps], -gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps]);
         }
     }
