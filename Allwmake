@@ -59,6 +59,18 @@ forceLinker()
     fi
 };
 
+# Create files list
+createFileList()
+{
+    cd Make
+    if [[ ${have_cuda} == "true" ]]; then :
+        cat filesCuda files.in > files
+    else
+        cat filesCpu files.in > files
+    fi
+    cd ..
+};
+
 #------------------------------------------------------------------------------
 # Initialize variables
 #------------------------------------------------------------------------------
@@ -181,9 +193,13 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 
     # Clean core library
     cd core
+        if [[ ! -f Make/files ]]; then :
+            createFileList
+        fi
         wclean
         rm -rf lnInclude
         rm -rf ${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
+        rm -rf Make/files
     cd ..
 
     # Clean solvers
@@ -228,6 +244,7 @@ fi
 cd core
     export ZF_CORE_LIBRARY=${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
     forceLinker ${ZF_CORE_LIBRARY} ${ZF_KERNEL_LIBRARY}
+    createFileList
     wmake ${WM_ARGUMENTS}
 cd ..
 

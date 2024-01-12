@@ -7,8 +7,6 @@ boundaryMesh/devicePatch.C
 containers/Lists/cpuList.C
 containers/Lists/cudaList.C
 containers/Lists/deviceList.C
-fields/cpuField.C
-fields/cudaField.C
 geometricFields/surfaceField/deviceSurfaceField.C
 geometricFields/volumeField/deviceVolumeField.C
 boundaryFields/deviceBoundaryField.C
@@ -38,6 +36,5 @@ deviceSurfaceInterpolationSchemes/deviceLinear.C
 deviceDdtSchemes/deviceDdtSchemes.C
 deviceDdtSchemes/deviceEulerDdtScheme/deviceEulerDdtSchemes.C
 deviceDdtSchemes/deviceSteadyStateDdtScheme/deviceSteadyStateDdtSchemes.C
-
 
 LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAMCore

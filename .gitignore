@@ -1,5 +1,6 @@
 *.o
 *.dep
+core/Make/files
 Make/linux*
 core/Make/linux*
 cuda/Make/linux*
