@@ -39,6 +39,27 @@ License
 #include "cudaFields.cuh"
 #include "kernels.H"
 #include "zero.H"
+#include "global.cuh"
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+template<int nComps>
+__global__
+void cudaComputeAypx
+(
+    const int            size,
+    const double         beta,
+    const double * const fldX,
+          double * const fldY
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        fldY[celli] *= beta;
+        fldY[celli] += fldX[celli];
+    }
+}
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -84,7 +105,8 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 template<class Type>
 void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
-    kernels::computeAypx<pTraits<Type>::nComponents>
+    int numBlocks = this->size()*pTraits<Type>::nComponents / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAypx<pTraits<Type>::nComponents><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         beta,
