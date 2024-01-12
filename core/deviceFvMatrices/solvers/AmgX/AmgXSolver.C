@@ -29,11 +29,19 @@ License
 
 #include "AmgXSolver.H"
 
+#ifdef have_cuda
 // initialize AmgXSolver::count to 0
-int Foam::AmgXSolver::count = 0;
+template<> int Foam::AmgXSolver<Foam::cudaField>::count = 0;
 
 // initialize AmgXSolver::rsrc to nullptr;
-AMGX_resources_handle Foam::AmgXSolver::rsrc = nullptr;
+template<> AMGX_resources_handle Foam::AmgXSolver<Foam::cudaField>::rsrc = nullptr;
+#else
+// initialize AmgXSolver::count to 0
+template<> int Foam::AmgXSolver<Foam::cpuField>::count = 0;
+
+// initialize AmgXSolver::rsrc to nullptr;
+template<> AMGX_resources_handle Foam::AmgXSolver<Foam::cpuField>::rsrc = nullptr;
+#endif
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -52,7 +60,8 @@ AMGX_resources_handle Foam::AmgXSolver::rsrc = nullptr;
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
 /* \implements AmgXSolver::~AmgXSolver */
-Foam::AmgXSolver::~AmgXSolver()
+template<template<class> class deviceField>
+Foam::AmgXSolver<deviceField>::~AmgXSolver()
 {
     if (isInitialised)
         finalize();
@@ -61,7 +70,8 @@ Foam::AmgXSolver::~AmgXSolver()
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
 /* \implements AmgXSolver::initialize */
-void Foam::AmgXSolver::initialize(
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initialize(
     //const MPI_Comm &comm,
     const word &modeStr, 
     const fileName &cfgFile
@@ -98,7 +108,8 @@ void Foam::AmgXSolver::initialize(
 }
 
 /* \implements AmgXSolver::setMode */
-void Foam::AmgXSolver::setMode(const word &modeStr)
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::setMode(const word &modeStr)
 {
     if (modeStr == "dDDI")
         mode = AMGX_mode_dDDI;
@@ -120,7 +131,8 @@ void Foam::AmgXSolver::setMode(const word &modeStr)
 
 
 /* \implements AmgXSolver::initAmgX */
-void Foam::AmgXSolver::initAmgX(const fileName &cfgFile)
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initAmgX(const fileName &cfgFile)
 {
     // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
@@ -164,7 +176,8 @@ void Foam::AmgXSolver::initAmgX(const fileName &cfgFile)
 }
 
 /* \implements AmgXSolver::finalize */
-void Foam::AmgXSolver::finalize()
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::finalize()
 {
     // skip if this instance has not been initialised
     if (!isInitialised)
@@ -221,37 +234,58 @@ void Foam::AmgXSolver::finalize()
 }
 
 /* \implements AmgXSolver::setOperator */
-void Foam::AmgXSolver::setOperator
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::setOperator
 (
-    /*const PetscInt nLocalRows,
-    const PetscInt nGlobalRows,
-    const PetscInt nLocalNz,
-    AmgXCSRMatrix& matrix*/
+    const label nLocalRows,
+    //const label nGlobalRows,
+    const label nLocalNz,
+    const deviceCsrMatrix<deviceField>& matrix
 )
 {
-    /* // Check the matrix size is not larger than tolerated by AmgX
-    if(nGlobalRows > std::numeric_limits<int>::max())
+    /// Check the matrix size is not larger than tolerated by AmgX
+    if(nLocalRows > std::numeric_limits<int>::max())
     {
         fprintf(stderr,
                 "AmgX does not support a global number of rows greater than "
                 "what can be stored in 32 bits (nGlobalRows = %d).\n",
-                nGlobalRows);
-        PetscFunctionReturn(1);
+                nLocalRows);
+        // PetscFunctionReturn(1);
     }
 
-    const int nRows = (matrix.isConsolidated()) ? matrix.getNConsRows() : nLocalRows;
-    const int nNz = (matrix.isConsolidated()) ? matrix.getNConsNz() : nLocalNz;
+    // const int nRows = (matrix.isConsolidated()) ? matrix.getNConsRows() : nLocalRows;
+    // const int nNz = (matrix.isConsolidated()) ? matrix.getNConsNz() : nLocalNz;
 
-    if (nNz > std::numeric_limits<int>::max())
+    if (nLocalNz > std::numeric_limits<int>::max())
     {
         fprintf(stderr,
                 "AmgX does not support non-zeros per (consolidated) rank greater than"
                 "what can be stored in 32 bits (nLocalNz = %d).\n",
-                nNz);
-        PetscFunctionReturn(1);
+                nLocalNz);
+        // PetscFunctionReturn(1);
     }
 
-    int ierr;
+    const label * ownStart = matrix.ownerStart().cdata();
+    const label * colInd = matrix.colIndices().cdata();
+    const void * matValues = matrix.values().cdata();
+    
+    AMGX_matrix_upload_all(
+        AmgXA, nLocalRows, nLocalNz, 1, 1,
+        ownStart, colInd, matValues, nullptr);
+    Info << "----- matrix uploaded" << nl;
+
+    // connect (bind) vectors to the matrix
+    AMGX_vector_bind(AmgXP, AmgXA);
+    AMGX_vector_bind(AmgXRHS, AmgXA);
+    Info << "----- vector bounds" << nl;
+
+    // bind the matrix A to the solver
+    AMGX_solver_setup(solver, AmgXA);
+    Info << "----- solver setup" << nl;
+
+    
+
+    /*int ierr;
 
     // upload matrix A to AmgX
     if (gpuWorld != MPI_COMM_NULL)
@@ -297,13 +331,21 @@ void Foam::AmgXSolver::setOperator
 
 
 /* \implements AmgXSolver::updateOperator */
-void Foam::AmgXSolver::updateOperator
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::updateOperator
 (
-    /*const PetscInt nLocalRows,
-    const PetscInt nLocalNz,
-    AmgXCSRMatrix& matrix*/
+    const label nLocalRows,
+    const label nLocalNz,
+    const deviceCsrMatrix<deviceField>& matrix
 )
 {
+    const void * matValues = matrix.values().cdata();
+    
+    AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
+
+    // Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
+    AMGX_solver_resetup(solver, AmgXA);
+
     /*const int nRows = (matrix.isConsolidated()) ? matrix.getNConsRows() : nLocalRows;
     const int nNz = (matrix.isConsolidated()) ? matrix.getNConsNz() : nLocalNz;
 
@@ -322,14 +364,37 @@ void Foam::AmgXSolver::updateOperator
 }
 
 /* \implements AmgXSolver::solve */
-void Foam::AmgXSolver::solve
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::solve
 (
-    /*int nLocalRows,
-    PetscScalar* pscalar,
-    PetscScalar* bscalar,
-    AmgXCSRMatrix& matrix*/
+    const label nLocalRows,
+    scalar* pscalar,
+    const scalar* bscalar,
+    const deviceCsrMatrix<deviceField>& matrix
 )
 {
+    // Upload vectors to AmgX
+    AMGX_vector_upload(AmgXP, nLocalRows, 1, pscalar);
+    AMGX_vector_upload(AmgXRHS, nLocalRows, 1, bscalar);
+
+    // Solve
+    AMGX_solver_solve(solver, AmgXRHS, AmgXP);
+
+    // Get the status of the solver
+    AMGX_SOLVE_STATUS status;
+    AMGX_solver_get_status(solver, &status);
+
+    // Check whether the solver successfully solved the problem
+    if (status != AMGX_SOLVE_SUCCESS)
+    {
+        fprintf(stderr, "AmgX solver failed to solve the system! "
+                        "The error code is %d.\n",
+                status);
+    }
+
+    // Download data from device
+    AMGX_vector_download(AmgXP, pscalar);
+    
     /*PetscScalar* p;
     PetscScalar* b;
     PetscInt nRows;
@@ -415,7 +480,8 @@ void Foam::AmgXSolver::solve
 
 
 /* \implements AmgXSolver::getIters */
-void Foam::AmgXSolver::getIters(label &iter)
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::getIters(label &iter)
 {
     /*// only processes using AmgX will try to get # of iterations
     if (gpuProc == 0)
@@ -424,10 +490,19 @@ void Foam::AmgXSolver::getIters(label &iter)
 
 
 /* \implements AmgXSolver::getResidual */
-void Foam::AmgXSolver::getResidual(const label &iter, scalar &res)
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::getResidual(const label &iter, scalar &res)
 {
     // only processes using AmgX will try to get residual
     /*if (gpuProc == 0)
         AMGX_solver_get_iteration_residual(solver, iter, 0, &res);*/
 }
 
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
+#ifdef have_cuda
+template class Foam::AmgXSolver<Foam::cudaField>;
+#endif
+
+// ************************************************************************* //

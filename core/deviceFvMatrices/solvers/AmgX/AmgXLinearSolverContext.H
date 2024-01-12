@@ -63,7 +63,7 @@ class AmgXLinearSolverContext
 {
     // Private Data
 
-        bool loaded_;
+    bool loaded_;
 
 public:
 
@@ -72,7 +72,7 @@ public:
 
     // Public Members
 
-        AmgXSolver amgx;
+        AmgXSolver<deviceField> amgx;
         deviceCsrMatrix<deviceField> Amat; 
 
         static const word packageName;
@@ -80,7 +80,6 @@ public:
 
     // Constructors
 
-        //- Default construct
         AmgXLinearSolverContext(const word eqName, const fileName& optionsFile)
         :
             linearSolverContext(eqName),
@@ -118,20 +117,20 @@ public:
         }
 
     //- Destructor
-    virtual ~AmgXLinearSolverContext()
-    {
-        if (loaded_ > 0)
+        virtual ~AmgXLinearSolverContext()
         {
-            Info<< "Finalizing AmgX-" << eqName << nl;
-            amgx.finalize();
-            // Amat.finalise();
-            loaded_ = 0;
+            if (loaded_ > 0)
+            {
+                Info<< "Finalizing AmgX-" << eqName << nl;
+                amgx.finalize();
+                // Amat.finalise();
+                loaded_ = 0;
+            }
+            else if (!loaded_)
+            {
+                Info<< "AmgX-" << eqName << " already finalized" << nl;
+            }
         }
-        else if (!loaded_)
-        {
-            Info<< "AmgX-" << eqName << " already finalized" << nl;
-        }
-    }
 
 
     // Member Functions

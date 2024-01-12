@@ -31,6 +31,7 @@ License
 #include "devicelduMatrix.H"
 #include "AmgXLinearSolverContext.H"
 #include "linearSolverContextTable.H"
+#include "AmgXSolver.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #else
@@ -113,7 +114,32 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
             << "Could not initialize AMGx" << nl << abort(FatalError);
     }
 
-    Info << "Running Fake AmgX" << nl;
+    AmgXSolver<deviceField>& amgx = ctx.amgx;
+    deviceCsrMatrix<deviceField>& Amat = ctx.Amat;
+
+    Amat.applyPermutation(this->matrix_);
+
+    label nRows = this->matrix_.mesh().nCells();
+    label nnz = Amat.values().size();  
+
+    if(!ctx.initialized())
+    {
+        Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
+
+        amgx.setOperator(nRows, nnz, Amat);
+
+        ctx.initialized() = true;
+
+        Info << "---------- Operator set" << nl;
+    }
+    else
+    {
+        amgx.updateOperator(nRows, nnz, Amat);
+    }
+                
+    amgx.solve(nRows, psi.data(), source.cdata(), Amat);
+    
+    Info << "---------- Solution performed" << nl;
 
     return solverPerf;
 }

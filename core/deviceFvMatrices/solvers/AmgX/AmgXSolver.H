@@ -51,6 +51,7 @@ SourceFiles
 #include "scalar.H"
 #include "label.H"
 #include "IOstreams.H"
+#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -64,6 +65,7 @@ namespace Foam
                            Class AmgXSolver Declaration
 \*---------------------------------------------------------------------------*/
 
+template<template<class> class deviceField>
 class AmgXSolver
 {
     public:
@@ -129,10 +131,10 @@ class AmgXSolver
          */
         void setOperator
         (
-            /*const PetscInt nLocalRows,
-            const PetscInt nGlobalRows,
-            const PetscInt nLocalNz,
-            AmgXCSRMatrix& matrix*/
+            const label nLocalRows,
+            //const label nGlobalRows,
+            const label nLocalNz,
+            const deviceCsrMatrix<deviceField>& matrix
         );
 
         /** \brief Re-sets up an existing AmgX matrix.
@@ -148,9 +150,9 @@ class AmgXSolver
          */
         void updateOperator
         (
-            /*const PetscInt nLocalRows,
-            const PetscInt nLocalNz,
-            AmgXCSRMatrix& matrix*/
+            const label nLocalRows,
+            const label nLocalNz,
+            const deviceCsrMatrix<deviceField>& matrix
         );
 
         /** \brief Solve the linear system.
@@ -171,10 +173,10 @@ class AmgXSolver
          */
         void solve
         (
-            /*int nLocalRows,
-            PetscScalar* pscalar,
-            PetscScalar* bscalar,
-            AmgXCSRMatrix& matrix*/
+            const label nLocalRows,
+            scalar* pscalar,
+            const scalar* bscalar,
+            const deviceCsrMatrix<deviceField>& matrix
         );
 
         /** \brief Get the number of iterations of the last solving.
