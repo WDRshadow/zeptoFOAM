@@ -28,6 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "AmgXSolver.H"
+#include "global.cuh"
 
 #ifdef have_cuda
 // initialize AmgXSolver::count to 0
@@ -155,6 +156,8 @@ void Foam::AmgXSolver<deviceField>::initAmgX(const fileName &cfgFile)
     // create an AmgX configure object
     AMGX_SAFE_CALL(AMGX_config_create_from_file(&cfg, cfgFile.c_str()));
 
+    std::cout << "----- configuration file: " << cfgFile.c_str() << std::endl;
+
     // let AmgX handle returned error codes internally
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));
 
@@ -265,8 +268,9 @@ void Foam::AmgXSolver<deviceField>::setOperator
         // PetscFunctionReturn(1);
     }
 
-    const label * ownStart = matrix.ownerStart().cdata();
-    const label * colInd = matrix.colIndices().cdata();
+    const int * ownStart = matrix.ownerStart().cdata();
+    const int * colInd = matrix.colIndices().cdata();
+    const double * matValDouble = matrix.values().cdata();
     const void * matValues = matrix.values().cdata();
     
     AMGX_matrix_upload_all(
@@ -274,16 +278,25 @@ void Foam::AmgXSolver<deviceField>::setOperator
         ownStart, colInd, matValues, nullptr);
     Info << "----- matrix uploaded" << nl;
 
-    // connect (bind) vectors to the matrix
-    AMGX_vector_bind(AmgXP, AmgXA);
-    AMGX_vector_bind(AmgXRHS, AmgXA);
-    Info << "----- vector bounds" << nl;
+    Info << "Number of rows: " << nLocalRows << nl;
+    Info << "Number of non zeros: " << nLocalNz << nl;
+
+    Info << "owner start:" << nl;
+    cudaKernels::printDeviceInteger(ownStart, nLocalRows+1);
+
+    Info << "col indeces:" << nl;
+    cudaKernels::printDeviceInteger(colInd, nLocalNz);
+    
+    Info << "mat values:" << nl;
+    cudaKernels::printDeviceDouble(matValDouble, nLocalNz);
 
     // bind the matrix A to the solver
     AMGX_solver_setup(solver, AmgXA);
     Info << "----- solver setup" << nl;
 
-    
+    // connect (bind) vectors to the matrix
+    AMGX_vector_bind(AmgXP, AmgXA);
+    AMGX_vector_bind(AmgXRHS, AmgXA);
 
     /*int ierr;
 
