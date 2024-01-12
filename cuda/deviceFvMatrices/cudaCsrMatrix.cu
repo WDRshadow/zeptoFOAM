@@ -253,7 +253,7 @@ void cudaKernels::applyAddressingPermutation
 {
     int * nnz;
 
-    cudaMalloc((void **)&nnz, nCells);
+    cudaMalloc((void **)&nnz, nCells + 1);
 
     int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeNNZ<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -267,13 +267,13 @@ void cudaKernels::applyAddressingPermutation
     // Determine temporary device storage requirements for exclusive prefix scan
 	void     *d_temp_storage = NULL;
 	size_t   temp_storage_bytes = 0;
-	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells);
+	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells + 1);
 
 	// Allocate temporary storage for exclusive prefix scan
 	cudaMalloc(&d_temp_storage, temp_storage_bytes);
 
 	// Run exclusive prefix min-scan
-	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells);
+	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells + 1);
 
     cudaApplyPermutation<int><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (

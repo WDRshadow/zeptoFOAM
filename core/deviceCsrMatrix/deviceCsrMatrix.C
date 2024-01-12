@@ -242,7 +242,7 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
     const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
     const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
     
-    ownerStartPtr_ = new deviceField<Foam::label>(nCells, Zero);
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Zero);
     ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
     colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
 

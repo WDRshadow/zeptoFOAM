@@ -125,6 +125,8 @@ void cpuKernels::applyAddressingPermutation
         }
         curRow = rowInd[i];
     }
+
+    ownStart[nCells] = totNnz;
 }
 
 void cpuKernels::initializeValue

@@ -47,7 +47,6 @@ void initializeAddressing
 
 void computeSorting
 (
-    const int nCells,
     const int totNnz,
     const int * tmpPerm,
     const int * rowIndTmp,
