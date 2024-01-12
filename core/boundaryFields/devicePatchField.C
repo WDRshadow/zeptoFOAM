@@ -49,6 +49,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 ):
     deviceField<T>(patch.size(), srcData),
     patch_(const_cast<devicePatch*>(&patch)),
+    updated_(false),
     internalField_(internalField),
     mesh_(mesh),
     type_(type),
@@ -67,6 +68,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 ):
     deviceField<T>(patch.size(), value),
     patch_(const_cast<devicePatch*>(&patch)),
+    updated_(false),
     internalField_(internalField),
     mesh_(mesh),
     type_(type),
@@ -81,6 +83,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 ):
     deviceField<T>(patchField),
     patch_(patchField.patch_),
+    updated_(false),
     internalField_(patchField.internalField()),
     mesh_(patchField.mesh_),
     type_(patchField.type_),
@@ -189,6 +192,32 @@ Foam::devicePatchField<deviceField, T>::~devicePatchField()
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+
+//- Update the coefficients associated with the patch field
+//  Sets Updated to true
+template <template<class> class deviceField, typename T>
+void Foam::devicePatchField<deviceField, T>::updateCoeffs()
+{
+    setUpdated(true);
+    return;
+}
+
+//- Evaluate the patch field, sets updated() to false
+template <template<class> class deviceField, typename T>
+void Foam::devicePatchField<deviceField, T>::evaluate
+(
+    // const Pstream::commsTypes commsType =
+    //     Pstream::commsTypes::blocking
+)
+{
+    if (!updated())
+    {
+        updateCoeffs();
+    }
+
+    setUpdated(false);
+    return;
+};
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 

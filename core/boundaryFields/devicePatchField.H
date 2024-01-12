@@ -69,6 +69,10 @@ private:
     // It has to be a pointer, in this way it can change if the boundary geometry changes
     devicePatch* patch_;
 
+    //- Update index used so that updateCoeffs is called only once during
+    //- the construction of the matrix
+    bool updated_;
+
     // Name of the field
     const deviceField<T>& internalField_;
 
@@ -139,6 +143,18 @@ public:
     );
 
     // Member functions
+
+    //- Set updated state
+    void setUpdated(bool state) noexcept
+    {
+        updated_ = state;
+    }
+
+    //- True if the boundary condition has already been updated
+    bool updated() const noexcept
+    {
+        return updated_;
+    }
 
     // Return true if the patch is coupled with other sub-domains
     bool isCoupled() const
@@ -230,15 +246,16 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
 
+    //- Update the coefficients associated with the patch field
+    //  Sets Updated to true
+    void updateCoeffs();
+
     //- Evaluate the patch field, sets updated() to false
     void evaluate
     (
         // const Pstream::commsTypes commsType =
         //     Pstream::commsTypes::blocking
-    )
-    {
-        return;
-    };
+    );
 
     // Member Operators
 
