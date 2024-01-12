@@ -2,4 +2,5 @@ EXE_INC =
 
 LIB_LIBS =
 
-include $(MAKE_DIR)/../../../wmake/c++
+WMAKE_LOCAL=$(MAKE_DIR)/../../../wmake
+include $(WMAKE_LOCAL)/c++

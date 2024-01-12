@@ -19,6 +19,7 @@ EXE_INC = \
 
 ifneq (,$(findstring true,$(have_cuda)))
     LINKEXE += -lcudart
-    include $(MAKE_DIR)/../wmake/cuda
+    WMAKE_LOCAL=$(MAKE_DIR)/../../wmake
+    include $(WMAKE_LOCAL)/cuda
 endif
 

@@ -56,4 +56,5 @@ LIB_LIBS = \
     -lmeshTools \
     -L$(FOAM_USER_LIBBIN)
 
-include $(MAKE_DIR)/../../wmake/c++
+WMAKE_LOCAL=$(MAKE_DIR)/../../wmake
+include $(WMAKE_LOCAL)/c++

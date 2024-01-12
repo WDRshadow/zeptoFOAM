@@ -10,6 +10,7 @@ ifneq (,$(findstring true,$(have_cuda)))
     c++FLAGS += -Dhave_cuda
     CC += -gpu=cc$(NVARCH) -cuda
     LINKEXE += -lcudart
+    include $(WMAKE_LOCAL)/cuda
 else
     LIB_LIBS += -lofCpuKernels
 endif
