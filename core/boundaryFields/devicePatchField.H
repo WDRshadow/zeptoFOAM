@@ -248,10 +248,10 @@ public:
 
     //- Update the coefficients associated with the patch field
     //  Sets Updated to true
-    void updateCoeffs();
+    virtual void updateCoeffs();
 
     //- Evaluate the patch field, sets updated() to false
-    void evaluate
+    virtual void evaluate
     (
         // const Pstream::commsTypes commsType =
         //     Pstream::commsTypes::blocking

@@ -36,6 +36,7 @@ License
 #include "cpuField.H"
 #include "cpuSurfaceInterpolationSchemes.H"
 #endif
+#include "deviceMesh.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -98,14 +99,20 @@ void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
     //     Pstream::commsTypes::blocking
 )
 {
-    kernels::copyInternalToBoundary<sizeof(T)/sizeof(scalar)>
+    if (!this->updated())
+    {
+        this->updateCoeffs();
+    }
+
+    kernels::copyInternalToBoundary<pTraits<T>::nComponents>
     (
         this->patch().begin(),
         this->patch().end(),
-        nullptr, // mesh().owner().cdata(),
+        this->mesh().owner().cdata(),
         reinterpret_cast<const double *>(this->internalField().cdata()),
         reinterpret_cast<double *>(this->data())
     );
+    devicePatchField<deviceField, T>::evaluate();
     return;
 }
 
