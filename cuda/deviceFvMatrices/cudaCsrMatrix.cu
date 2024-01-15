@@ -253,7 +253,8 @@ void cudaKernels::applyAddressingPermutation
 {
     int * nnz;
 
-    cudaMalloc((void **)&nnz, nCells + 1);
+    cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
+    cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));
 
     int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeNNZ<<<numBlocks, NUM_THREADS_PER_BLOCK>>>

@@ -142,36 +142,40 @@ int main(int argc, char *argv[])
 
         label* tmp = new label[testCsrMatrix.colIndices().size()];
         Info << endl << "================================================================================================" << endl;
-        Info << endl << "Owner:" << endl << endl;
+        Info << endl << "Number of cells: " << TEqn.mesh().nCells() << endl;
+        Info << endl << "Number of internal faces: " << TEqn.mesh().nInternalFaces() << endl;
+        Info << endl << "Number of non zeros: " << testCsrMatrix.colIndices().size() << endl;
+        /*Info << endl << "Owner:" << endl;
         TEqn.mesh().owner().copyOut(tmp, TEqn.mesh().owner().size());
         for (int ii = 0; ii < TEqn.mesh().owner().size(); ii++)
         {
             printf("%d ", tmp[ii]);
         }
         Info <<endl;
-        Info << endl << "Neighbour:" << endl << endl;
+        Info << endl << "Neighbour:" << endl;
         TEqn.mesh().neighbour().copyOut(tmp, TEqn.mesh().neighbour().size());
         for (int ii = 0; ii < TEqn.mesh().neighbour().size(); ii++)
         {
             printf("%d ", tmp[ii]);
-        }
-        Info << endl << "Collumn indices:" << endl << endl;
+        }*/
+        /*Info << endl << "Collumn indices:" << endl;
         testCsrMatrix.colIndices().copyOut(tmp, testCsrMatrix.colIndices().size());
         for (int ii = 0; ii < testCsrMatrix.colIndices().size(); ii++)
         {
             printf("%d ", tmp[ii]);
         }
         Info <<endl;
-        Info << endl << "Owner start vector:" << endl << endl;
+        Info << endl << "length of owner start vector: " << testCsrMatrix.ownerStart().size() << endl;
+        Info << endl << "Owner start vector:" << endl;
         testCsrMatrix.ownerStart().copyOut(tmp, testCsrMatrix.ownerStart().size());
         for (int ii = 0; ii < testCsrMatrix.ownerStart().size(); ii++)
         {
             printf("%d ", tmp[ii]);
         }
         delete [] tmp;
-        Info << endl << "================================================================================================" << endl;
+        Info << endl << "================================================================================================" << endl;*/
 
-        scalar* tmp2 = new scalar[testCsrMatrix.colIndices().size()];
+        /*scalar* tmp2 = new scalar[testCsrMatrix.colIndices().size()];
         Info << endl << "Diag:" << endl << endl;
         TEqn.diag().copyOut(tmp2, TEqn.diag().size());
         for (int ii = 0; ii < TEqn.diag().size(); ii++)
