@@ -1,11 +1,7 @@
 kernels.C
-memoryPool/cpuMemoryPool.C
-memoryPool/cudaMemoryPool.C
 mesh/deviceMesh.C
 boundaryMesh/deviceBoundaryMesh.C
 boundaryMesh/devicePatch.C
-containers/Lists/cpuList.C
-containers/Lists/cudaList.C
 containers/Lists/deviceList.C
 geometricFields/surfaceField/deviceSurfaceField.C
 geometricFields/volumeField/deviceVolumeField.C
