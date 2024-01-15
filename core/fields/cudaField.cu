@@ -27,7 +27,6 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef have_cuda
 // ************************************************************************* //
 
 // #include "FieldMapper.H"
@@ -36,12 +35,61 @@ License
 // #include "contiguous.H"
 // #include "mapDistributeBase.H"
 #include "cudaField.H"
-#include "cudaFields.cuh"
 #include "kernels.H"
 #include "zero.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+template<int nComps>
+__global__
+void cudaComputeDot
+(
+    const int            size,
+    const double * const fldX,
+    const double * const fldY,
+          double * const result
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
+    if (celli < size*nComps)
+    {
+        temp[celliLoc] = fldX[celli]*fldY[celli];
+
+        __syncthreads();
+
+        if (celliLoc == 0)
+        {
+            double sum = 0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                sum += temp[iThread];
+            }
+            atomicAdd(result, sum);
+        }
+    }
+}
+
+
+template<int nComps>
+__global__
+void cudaComputeAxpy
+(
+    const int            size,
+    const double         alpha,
+    const double * const fldX,
+          double * const fldY
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        fldY[celli] += alpha*fldX[celli];
+    }
+}
 
 template<int nComps>
 __global__
@@ -61,6 +109,222 @@ void cudaComputeAypx
     }
 }
 
+template<int nComps>
+__global__
+void cudaExtractComponent
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+)
+{
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        dest[celli] = src[nComps*celli + direction];
+    }
+}
+
+template<int nComps>
+__global__
+void cudaReplaceComponent
+(
+    const int            direction,
+    const int            size,
+    const double * const src,
+          double * const dest
+)
+{
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        dest[nComps*celli + direction] = src[celli];
+    }
+    return;
+}
+
+template<int nComps>
+__global__
+void cudaComputeNormL1
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
+    if (celli < size*nComps)
+    {
+        temp[celliLoc] = fabs(fld[celli]);
+
+        __syncthreads();
+
+        if (celliLoc == 0)
+        {
+            double sum = 0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                sum += temp[iThread];
+            }
+            atomicAdd(result, sum);
+        }
+    }
+}
+
+template<int nComps>
+__global__
+void cudaComputeAverage
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
+    if (celli < size*nComps)
+    {
+        temp[celliLoc] = fld[celli];
+        __syncthreads();
+        if (celliLoc == 0)
+        {
+            double sum = 0.0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                sum += temp[iThread];
+            }
+            sum /= (size*nComps);
+            atomicAdd(result, sum);
+        }
+    }
+}
+
+template<int nComps>
+__global__
+void cudaComputeReciprocal
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        result[celli] = 1.0 / fld[celli];
+    }
+    return;
+}
+
+template <int nComps>
+__global__
+void cudaComputeUnarySumField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        result[celli] += fld[celli];
+    }
+}
+
+template <int nComps>
+__global__
+void cudaComputeUnarySubtractionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        result[celli] -= fld[celli];
+    }
+}
+
+template<int nComps>
+__global__
+void cudaComputeUnaryProductField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        result[celli] *= fld[celli];
+    }
+}
+
+template<int nComps>
+__global__
+void cudaComputeUnaryDivisionField
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[nComps*celli + cmpt] /= fld[celli];
+        }
+    }
+
+}
+
+template<int nComps>
+__global__
+void cudaComputeOffset
+(
+    const int            size,
+    const double * const offset,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[cmpt + nComps*celli] += offset[cmpt];
+        }
+    }
+}
+
+template <int nComps>
+__global__
+void cudacomputeScaling
+(
+    const int            size,
+    const double         scalingFactor,
+          double * const result
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        result[celli] *= scalingFactor;
+    }
+}
+
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -71,15 +335,20 @@ void cudaComputeAypx
 template<class Type>
 double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 {
+    const label nComps = pTraits<Type>::nComponents;
     scalar result = 0;
     cudaField<scalar> temp(1);
     temp.copyIn(&result);
-    kernels::computeDot<pTraits<Type>::nComponents>
+    const double* fldX = reinterpret_cast<const double*>(this->cdata());
+    const double* fldY = reinterpret_cast<const double*>(fld.cdata());
+    double* resultPtr = reinterpret_cast<double*>(temp.data());
+    int numBlocks = fld.size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeDot<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         fld.size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(temp.data())
+        fldX,
+        fldY,
+        resultPtr
     );
     deviceSynchronize();
     temp.copyOut(&result);
@@ -90,12 +359,16 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
 template<class Type>
 void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 {
-    kernels::computeAxpy<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double* fldX = reinterpret_cast<const double*>(x.cdata());
+    double* fldY = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAxpy<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         alpha,
-        reinterpret_cast<const double*>(x.cdata()),
-        reinterpret_cast<double*>(this->data())
+        fldX,
+        fldY
     );
     deviceSynchronize();
     return;
@@ -105,6 +378,7 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
 template<class Type>
 void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
+    const label nComps = pTraits<Type>::nComponents;
     int numBlocks = this->size()*pTraits<Type>::nComponents / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeAypx<pTraits<Type>::nComponents><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -122,13 +396,17 @@ template<class Type>
 Foam::tmp<Foam::cudaField<typename Foam::cudaField<Type>::cmptType>>
 Foam::cudaField<Type>::component(const label direction) const
 {
+    const label nComps = pTraits<Type>::nComponents;
     auto tres = tmp<cudaField<cmptType>>::New(this->size());
-    kernels::extractComponent<pTraits<Type>::nComponents>
+    const double* src = reinterpret_cast<const double*>(this->cdata());
+    double* dest = reinterpret_cast<double*>(tres.ref().data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaExtractComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
         this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(tres.ref().data())
+        src,
+        dest
     );
     deviceSynchronize();
     return tres;
@@ -142,12 +420,16 @@ void Foam::cudaField<Type>::replace
     const cudaField<typename Foam::cudaField<Type>::cmptType>&fldCmpt
 )
 {
-    kernels::replaceComponent<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double* src = reinterpret_cast<const double*>(fldCmpt.cdata());
+    double* dest = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
         this->size(),
-        reinterpret_cast<const double*>(fldCmpt.cdata()),
-        reinterpret_cast<double*>(this->data())
+        src,
+        dest
     );
     deviceSynchronize();
     return;
@@ -157,14 +439,18 @@ void Foam::cudaField<Type>::replace
 template<class Type>
 Foam::scalar Foam::cudaField<Type>::normL1() const
 {
+    const label nComps = pTraits<Type>::nComponents;
     scalar result = 0;
     cudaField<scalar> temp(1);
     temp.copyIn(&result);
-    kernels::computeNormL1<pTraits<Type>::nComponents>
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* resultPtr = reinterpret_cast<double*>(temp.data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeNormL1<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(temp.data())
+        fld,
+        resultPtr
     );
     deviceSynchronize();
     temp.copyOut(&result);
@@ -175,14 +461,18 @@ Foam::scalar Foam::cudaField<Type>::normL1() const
 template<class Type>
 Type Foam::cudaField<Type>::average() const
 {
+    const label nComps = pTraits<Type>::nComponents;
     Type result = Zero;
     cudaField<Type> temp(1);
     temp.copyIn(&result);
-    kernels::computeAverage<pTraits<Type>::nComponents>
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* resultPtr = reinterpret_cast<double*>(temp.data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(temp.data())
+        fld,
+        resultPtr
     );
     deviceSynchronize();
     temp.copyOut(&result);
@@ -193,12 +483,16 @@ Type Foam::cudaField<Type>::average() const
 template<class Type>
 Foam::tmp<Foam::cudaField<Type>> Foam::cudaField<Type>::reciprocal() const
 {
+    const label nComps = pTraits<Type>::nComponents;
     tmp<cudaField<Type>> tempFld(this->size());
-    kernels::computeReciprocal<pTraits<Type>::nComponents>
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* result = reinterpret_cast<double*>(tempFld.ref().data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeReciprocal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(tempFld.ref().data())
+        fld,
+        result
     );
     deviceSynchronize();
     return tempFld;
@@ -224,11 +518,15 @@ void Foam::cudaField<Type>::operator=(Type& value)
 template<class Type>
 void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
 {
-    kernels::computeUnarySumField<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnarySumField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
+        fldPtr,
+        result
     );
     deviceSynchronize();
 }
@@ -237,24 +535,22 @@ void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator+=(const tmp<cudaField<Type>>& fld)
 {
-    kernels::computeUnarySumField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
-    deviceSynchronize();
+    this->operator+=(fld.ref());
 }
 
 //- Subtracts a field from field
 template<class Type>
 void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
 {
-    kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnarySubtractionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
+        fldPtr,
+        result
     );
     deviceSynchronize();
 }
@@ -263,24 +559,22 @@ void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
 {
-    kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
-    deviceSynchronize();
+    this->operator-=(fld.ref());
 }
 
 //- Multiplies a field with field
 template<class Type>
 void Foam::cudaField<Type>::operator*=(const cudaField<Type>& fld)
 {
-    kernels::computeUnaryProductField<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnaryProductField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
+        fldPtr,
+        result
     );
     deviceSynchronize();
 }
@@ -289,24 +583,22 @@ void Foam::cudaField<Type>::operator*=(const cudaField<Type>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator*=(const tmp<cudaField<Type>>& fld)
 {
-    kernels::computeUnaryProductField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
-    deviceSynchronize();
+    this->operator*=(fld.ref());
 }
 
 //- Divides field by a field
 template<class Type>
 void Foam::cudaField<Type>::operator/=(const cudaField<scalar>& fld)
 {
-    kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeUnaryDivisionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
+        fldPtr,
+        result
     );
     deviceSynchronize();
 }
@@ -315,24 +607,22 @@ void Foam::cudaField<Type>::operator/=(const cudaField<scalar>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator/=(const tmp<cudaField<scalar>>& fld)
 {
-    kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
-    deviceSynchronize();
+    this->operator/=(fld.ref());
 }
 
 //- Sums a scalar value to field
 template<class Type>
 void Foam::cudaField<Type>::operator+=(const Type& value)
 {
-    kernels::computeOffset<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double * const offset = reinterpret_cast<const double*>(&value);
+    double * const result = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeOffset<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        reinterpret_cast<const double*>(&value),
-        reinterpret_cast<double*>(this->data())
+        offset,
+        result
     );
     deviceSynchronize();
 }
@@ -341,25 +631,22 @@ void Foam::cudaField<Type>::operator+=(const Type& value)
 template<class Type>
 void Foam::cudaField<Type>::operator-=(const Type& value)
 {
-    Type valueReciprocal = -value;
-    kernels::computeOffset<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(&valueReciprocal),
-        reinterpret_cast<double*>(this->data())
-    );
-    deviceSynchronize();
+    this->operator+=(-value);
 }
 
 //- Multiplies field by a scalar value
 template<class Type>
 void Foam::cudaField<Type>::operator*=(const scalar& value)
 {
-    kernels::computeScaling<pTraits<Type>::nComponents>
+    const label nComps = pTraits<Type>::nComponents;
+    const double scalingFactor = static_cast<double>(value);
+    double*  result = reinterpret_cast<double*>(this->data());
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudacomputeScaling<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        static_cast<double>(value),
-        reinterpret_cast<double*>(this->data())
+        scalingFactor,
+        result
     );
     deviceSynchronize();
 }
@@ -368,14 +655,7 @@ void Foam::cudaField<Type>::operator*=(const scalar& value)
 template<class Type>
 void Foam::cudaField<Type>::operator/=(const scalar& value)
 {
-    const double valueInverse = 1.0/(static_cast<double>(value));
-    kernels::computeScaling<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        valueInverse,
-        reinterpret_cast<double*>(this->data())
-    );
-    deviceSynchronize();
+    this->operator*=(1.0/value);
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
@@ -388,9 +668,5 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
 
 template class Foam::cudaField<Foam::scalar>;
 template class Foam::cudaField<Foam::vector>;
-
-// ************************************************************************* //
-
-#endif
 
 // ************************************************************************* //

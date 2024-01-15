@@ -3,7 +3,6 @@ deviceGaussLaplacianSchemes/cpuGaussLaplacianSchemes.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
 deviceDdtSchemes/cpuDdtSchemes.C
 deviceGradSchemes/cpuGaussGradSchemes.C
-fields/cpuFields.C
 memoryPool/cpuMemoryPool.C
 tools/cpuTaylorGreen.C
 mesh/cpuMesh.C

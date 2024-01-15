@@ -33,38 +33,43 @@ License
 // #include "contiguous.H"
 // #include "mapDistributeBase.H"
 #include "cpuField.H"
-#include "cpuFields.H"
-#include "kernels.H"
+#include <cstdio>
+#include <cmath>
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-#ifndef have_cuda
-
 //- Perform dot product between two fields
 template<class Type>
 double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
 {
-    return kernels::computeDot<pTraits<Type>::nComponents>
-    (
-        fld.size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<const double*>(fld.cdata())
-    );
+    double result = 0;
+    label nComps = pTraits<Type>::nComponents;
+    const double* fldX = reinterpret_cast<const double*>(this->cdata());
+    const double* fldY = reinterpret_cast<const double*>(fld.cdata());
+    for (int celli = 0; celli < fld.size(); ++celli)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result += fldX[celli*nComps + cmpt]
+                    * fldY[celli*nComps + cmpt];
+        }
+    }
+    return result;
 }
 
 // y = alpha * x + y
 template<class Type>
 void Foam::cpuField<Type>::axpy(const scalar alpha, const cpuField<Type>& x)
 {
-    kernels::computeAxpy<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        alpha,
-        reinterpret_cast<const double*>(x.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double * fldX = reinterpret_cast<const double*>(x.cdata());
+    double * fldY = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        fldY[celli] += alpha*fldX[celli];
+    }
     return;
 }
 
@@ -72,13 +77,14 @@ void Foam::cpuField<Type>::axpy(const scalar alpha, const cpuField<Type>& x)
 template<class Type>
 void Foam::cpuField<Type>::aypx(const scalar beta, const cpuField<Type>& x)
 {
-    kernels::computeAypx<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        beta,
-        reinterpret_cast<const double*>(x.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* fldX = reinterpret_cast<const double*>(x.cdata());
+    double* fldY = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        fldY[celli] *= beta;
+        fldY[celli] += fldX[celli];
+    }
     return;
 }
 
@@ -88,13 +94,13 @@ Foam::tmp<Foam::cpuField<typename Foam::cpuField<Type>::cmptType>>
 Foam::cpuField<Type>::component(const label direction) const
 {
     auto tres = tmp<cpuField<cmptType>>::New(this->size());
-    kernels::extractComponent<pTraits<Type>::nComponents>
-    (
-        direction,
-        this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(tres.ref().data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* src = reinterpret_cast<const double*>(this->cdata());
+    double* dest = reinterpret_cast<double*>(tres.ref().data());
+    for (int celli = 0; celli < this->size(); ++celli)
+    {
+        dest[celli] = src[nComps*celli + direction];
+    }
     return tres;
 }
 
@@ -106,13 +112,13 @@ void Foam::cpuField<Type>::replace
     const cpuField<typename Foam::cpuField<Type>::cmptType>&fldCmpt
 )
 {
-    kernels::replaceComponent<pTraits<Type>::nComponents>
-    (
-        direction,
-        this->size(),
-        reinterpret_cast<const double*>(fldCmpt.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* src = reinterpret_cast<const double*>(fldCmpt.cdata());
+    double* dest = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < this->size(); ++celli)
+    {
+        dest[nComps*celli + direction] = src[celli];
+    }
     return;
 }
 
@@ -120,25 +126,33 @@ void Foam::cpuField<Type>::replace
 template<class Type>
 Foam::scalar Foam::cpuField<Type>::normL1() const
 {
-    return kernels::computeNormL1<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(this->cdata())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    scalar result = 0;
+    for (int celli = 0; celli < this->size(); ++celli)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result += std::abs(fld[celli*nComps + cmpt]);
+        }
+    }
+    return result;
 }
 
 // Return the average of the field elements
 template<class Type>
 Type Foam::cpuField<Type>::average() const
 {
-    Type result = Zero;
-    kernels::computeAverage<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(&result)
-    );
-    return result;
+    Type temp = Zero;
+    label nComps = pTraits<Type>::nComponents;
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* result = reinterpret_cast<double*>(&temp);
+    for (int celli = 0; celli < this->size()*nComps; ++celli)
+    {
+        *result += fld[celli];
+    }
+    *result /= (this->size()*nComps);
+    return temp;
 }
 
 //- Returns reciprocal of the field
@@ -146,12 +160,13 @@ template<class Type>
 Foam::tmp<Foam::cpuField<Type>> Foam::cpuField<Type>::reciprocal() const
 {
     tmp<cpuField<Type>> tempFld(this->size());
-    kernels::computeReciprocal<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(this->cdata()),
-        reinterpret_cast<double*>(tempFld.ref().data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* result = reinterpret_cast<double*>(tempFld.ref().data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        result[celli] = 1.0 / fld[celli];
+    }
     return tempFld;
 }
 
@@ -175,146 +190,126 @@ void Foam::cpuField<Type>::operator=(Type& value)
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 {
-    kernels::computeUnarySumField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* tmp = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        result[celli] += tmp[celli];
+    }
 }
 
 //- Sums a tmp field to field
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
 {
-    kernels::computeUnarySumField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    this->operator+=(fld.ref());
 }
 
 //- Subtracts a field from field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 {
-    kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double * const tmp = reinterpret_cast<const double*>(fld.cdata());
+    double * const result = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        result[celli] -= tmp[celli];
+    }
 }
 
 //- Subtracts a tmp field from field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 {
-    kernels::computeUnarySubtractionField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    this->operator-=(fld.ref());
 }
 
 //- Multiplies a field with field
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const cpuField<Type>& fld)
 {
-    kernels::computeUnaryProductField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* tmp = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        result[celli] *= tmp[celli];
+    }
 }
 
 //- Multiplies a tmp field with field
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const tmp<cpuField<Type>>& fld)
 {
-    kernels::computeUnaryProductField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    this->operator*=(fld.ref());
 }
 
 //- Divides field by a field
 template<class Type>
 void Foam::cpuField<Type>::operator/=(const cpuField<scalar>& fld)
 {
-    kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* tmp = reinterpret_cast<const double*>(fld.cdata());
+    double* result = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < this->size(); ++celli)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++ cmpt)
+        {
+            result[nComps*celli + cmpt] /= tmp[celli];
+        }
+    }
 }
 
 //- Divides field by a tmp field
 template<class Type>
 void Foam::cpuField<Type>::operator/=(const tmp<cpuField<scalar>>& fld)
 {
-    kernels::computeUnaryDivisionField<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(fld.ref().cdata()),
-        reinterpret_cast<double*>(this->data())
-    );
+    this->operator/=(fld.ref());
 }
 
 //- Sums a scalar value to field
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const Type& value)
 {
-    kernels::computeOffset<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(&value),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double* offset = reinterpret_cast<const double*>(&value);
+    double* result = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < this->size(); ++celli)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[cmpt + nComps*celli] += offset[cmpt];
+        }
+    }
 }
 
 //- Subtracts a scalar value to field
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const Type& value)
 {
-    Type valueReciprocal = -value;
-    kernels::computeOffset<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        reinterpret_cast<const double*>(&valueReciprocal),
-        reinterpret_cast<double*>(this->data())
-    );
+    this->operator+=(-value);
 }
 
 //- Multiplies field by a scalar value
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const scalar& value)
 {
-    kernels::computeScaling<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        static_cast<double>(value),
-        reinterpret_cast<double*>(this->data())
-    );
+    label nComps = pTraits<Type>::nComponents;
+    const double scalingFactor = static_cast<double>(value);
+    double* result = reinterpret_cast<double*>(this->data());
+    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    {
+        result[celli] *= scalingFactor;
+    }
 }
 
 //- Divides field by a scalar value
 template<class Type>
 void Foam::cpuField<Type>::operator/=(const scalar& value)
 {
-    const double valueInverse = 1.0/(static_cast<double>(value));
-    kernels::computeScaling<pTraits<Type>::nComponents>
-    (
-        this->size(),
-        valueInverse,
-        reinterpret_cast<double*>(this->data())
-    );
+    this->operator*=(1.0/(static_cast<double>(value)));
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
@@ -327,7 +322,5 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
 
 template class Foam::cpuField<Foam::scalar>;
 template class Foam::cpuField<Foam::vector>;
-
-#endif
 
 // ************************************************************************* //

@@ -4,7 +4,6 @@ deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationSchemes.cu
 deviceGaussLaplacianSchemes/cudaGaussLaplacianSchemes.cu
 deviceDdtSchemes/cudaDdtSchemes.cu
 deviceGradSchemes/cudaGaussGradSchemes.cu
-fields/cudaFields.cu
 memoryPool/cudaMemoryPool.cu
 tools/cudaTaylorGreen.cu
 mesh/cudaMesh.cu
