@@ -1,4 +1,8 @@
-memoryPool/cpuMemoryPool.C
 containers/Lists/cpuList.C
-fields/cpuField.C
+deviceDdtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
+deviceFvMatrices/cpuFvMatrix.C
 deviceFvMatrices/cpulduMatrix.C
+fields/cpuField.C
+memoryPool/cpuMemoryPool.C
+mesh/cpuMesh.C
+tools/cpuTaylorGreen.C

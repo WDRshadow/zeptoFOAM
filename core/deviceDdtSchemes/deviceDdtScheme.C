@@ -34,11 +34,6 @@ License
 #include "registerSwitch.H"
 #include "deviceDdtScheme.H"
 #include "kernels.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

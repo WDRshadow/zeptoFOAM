@@ -29,6 +29,11 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "deviceDdtScheme.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#else
+#include "cpuField.H"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

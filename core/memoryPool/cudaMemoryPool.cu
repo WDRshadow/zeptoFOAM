@@ -28,13 +28,11 @@ License
 \*---------------------------------------------------------------------------*/
 
 
-#ifdef have_cuda
 // ************************************************************************* //
 
 #include "cudaMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
-#include "cudaMemoryPool.cuh"
 #include "global.cuh"
 #include "kernels.H"
 
@@ -52,6 +50,17 @@ Foam::cudaMemoryPool* Foam::cudaMemoryPool::getInstance(uint64 estimatedNumBytes
 }
 
 Foam::cudaMemoryPool* Foam::cudaMemoryPool::getInstance() { return instance; }
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void cudaMemSet(int n, int dataSize, char *target, const char *source)
+{
+    int ii = blockIdx.x * blockDim.x + threadIdx.x;
+    int jj = ii % dataSize;
+    if (ii < (n*dataSize)) target[ii] = source[jj];
+    return;
+}
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -236,10 +245,27 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64
         blockList::iterator mapElement = this->usedBlockList_.find((char*) poolPtr);
         int size = mapElement->second / sizeof(T) - offset;
         if (nElements != 0 && nElements <= static_cast<uint64>(size)) size = nElements;
-        int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) poolPtr, (const void*) &value, (size_t) sizeof(T), cudaMemcpyHostToDevice));
+        int err = CHECK_CUDA_ERROR
+        (
+            cudaMemcpy
+            (
+                (void*) poolPtr,
+                (const void*) &value,
+                (size_t) sizeof(T),
+                cudaMemcpyHostToDevice
+            )
+        );
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
-        cudaKernels::memSet((size - 1), (int) sizeof(T), (char*) (poolPtr + 1), (const char*) poolPtr);
+        int numBlocks = (size - 1)*sizeof(T) / NUM_THREADS_PER_BLOCK + 1;
+        cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size - 1,
+            (int) sizeof(T),
+            (char*) (poolPtr + 1),
+            (const char*) poolPtr
+        );
+        CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
     }
     return;
@@ -292,8 +318,5 @@ makecudaMemoryPoolFunctions(char)
 makecudaMemoryPoolFunctions(Foam::label)
 makecudaMemoryPoolFunctions(Foam::scalar)
 makecudaMemoryPoolFunctions(Foam::vector)
-
-// ************************************************************************* //
-#endif
 
 // ************************************************************************* //

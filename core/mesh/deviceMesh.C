@@ -31,10 +31,8 @@ License
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#include "cudaMesh.cuh"
 #else
 #include "cpuField.H"
-#include "cpuMesh.H"
 #endif
 
 // #include "fvCFD.H"
@@ -97,80 +95,6 @@ Foam::deviceMesh<deviceField>::~deviceMesh()
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
-
-// This function is used to update the values of the distances and face areas.
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
-{
-    kernels::meshComputeDistancesInternal
-    (
-        nInternalFaces_,
-        owner_.cdata(),
-        neighbour_.cdata(),
-        reinterpret_cast<const double*>(Cf_.cdata()),
-        reinterpret_cast<const double*>(C_.cdata()),
-        cellCentreDist_.data(),
-        ownerFaceDist_.data(),
-        neighFaceDist_.data()
-    );
-    kernels::meshComputeFaceAreasInternal
-    (
-        nInternalFaces_,
-        reinterpret_cast<const double*>(Sf_.cdata()),
-        magSf_.data()
-    );
-
-    for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
-    {
-        kernels::meshComputeDistancesBoundary
-        (
-            boundaryMesh_[patchId].begin(),
-            boundaryMesh_[patchId].end(),
-            owner_.cdata(),
-            reinterpret_cast<const double*>(Cf_.cdata()),
-            reinterpret_cast<const double*>(C_.cdata()),
-            ownerFaceDist_.data()
-        );
-        kernels::meshComputeFaceAreasBoundary
-        (
-            boundaryMesh_[patchId].begin(),
-            boundaryMesh_[patchId].end(),
-            reinterpret_cast<const double*>(Sf_.cdata()),
-            magSf_.data()
-        );
-        deviceSynchronize();
-    }
-    return;
-};
-
-// This function computes lists for cell loops.
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeCellLoopLists()
-{
-#ifdef __CELLLOOPGRADIENT__
-    /* kernels::ComputeCellLoopLists
-    (
-        nCells_,
-        nInternalFaces_,
-        owner_,
-        neighbour_,
-        ownerList_,
-        neighList_
-    );
-    kernels::LDUSYSComputeCellLoopStarts
-    (
-        nCells_,
-        nInternalFaces_,
-        owner_,
-        neighbour_,
-        ownerList_,
-        neighList_,
-        ownerStart_,
-        neighStart_
-    ); */
-#endif
-    return;
-};
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

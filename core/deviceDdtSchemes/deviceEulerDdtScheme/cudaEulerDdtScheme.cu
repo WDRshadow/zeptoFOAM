@@ -5,8 +5,8 @@
     \\  /    A nd           | www.openfoam.com
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
     Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
@@ -27,11 +27,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-
-#ifdef have_cuda
-// ************************************************************************* //
-
-#include "cudaDdtSchemes.cuh"
+#include "deviceEulerDdtScheme.H"
+#include "deviceFvMatrix.H"
+#include "deviceVolumeField.H"
+#include "kernels.H"
+#include "cudaField.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -61,23 +62,49 @@ void cudaFvmDdtInternal
     return;
 }
 
-// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <int nComps>
-void cudaKernels::fvmDdtInternal
+namespace Foam
+{
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace fv
+{
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>>
+deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 (
-    const int            nCells,
-    const double         rDeltaT,
-    const double * const Vsc,
-    const double * const vfold,
-          double * const diag,
-          double * const source
+    const deviceVolumeField<deviceField, Type>& vf
 )
 {
-    int numBlocks       = nCells / NUM_THREADS_PER_BLOCK + 1;
+    Info << "Foam::fv::deviceEulerDdtScheme<deviceField, Type>::fvmDdt" << nl;
+
+    tmp<deviceFvMatrix<deviceField, Type>> tfvm
+    (
+        new deviceFvMatrix<deviceField, Type>
+        (
+            vf
+        )
+    );
+
+    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+
+    scalar rDeltaT = 1.0/mesh().time().deltaTValue();
+
+    // missing old time cell volumes if the mesh is moving
+    const label nComps = pTraits<Type>::nComponents;
+    const double * const Vsc = vf.mesh().V().cdata();
+    const double * const vfold = reinterpret_cast<const double*>(vf.oldTime().internalField().cdata());
+    double * const diag = fvm.diag().data();
+    double * const source = reinterpret_cast<double*>(fvm.source().data());
+    int numBlocks       = vf.mesh().nCells() / NUM_THREADS_PER_BLOCK + 1;
     cudaFvmDdtInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nCells,
+        vf.mesh().nCells(),
         rDeltaT,
         Vsc,
         vfold,
@@ -85,55 +112,34 @@ void cudaKernels::fvmDdtInternal
         source
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
+    deviceSynchronize();
+
+    return tfvm;
 }
 
-// ************************************************************************* //
-// Explicit instantation
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template void cudaKernels::fvmDdtInternal<1>
+template tmp<deviceFvMatrix<cudaField, scalar>>
+deviceEulerDdtScheme<cudaField, scalar>::fvmDdt
 (
-    const int            nCells,
-    const double         rDeltaT,
-    const double * const Vsc,
-    const double * const vfold,
-          double * const diag,
-          double * const source
+    const deviceVolumeField<cudaField, scalar>& vf
 );
 
-template void cudaKernels::fvmDdtInternal<3>
+template tmp<deviceFvMatrix<cudaField, vector>>
+deviceEulerDdtScheme<cudaField, vector>::fvmDdt
 (
-    const int            nCells,
-    const double         rDeltaT,
-    const double * const Vsc,
-    const double * const vfold,
-          double * const diag,
-          double * const source
+    const deviceVolumeField<cudaField, vector>& vf
 );
 
-template __global__ void cudaFvmDdtInternal<1>
-(
-    const int            nCells,
-    const double         rDeltaT,
-    const double * const Vsc,
-    const double * const vfold,
-          double * const diag,
-          double * const source
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-);
+} // End namespace fv
 
-template __global__ void cudaFvmDdtInternal<3>
-(
-    const int            nCells,
-    const double         rDeltaT,
-    const double * const Vsc,
-    const double * const vfold,
-          double * const diag,
-          double * const source
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-);
+} // End namespace Foam
 
 // ************************************************************************* //
-#endif
 
-// ************************************************************************* //
+
+

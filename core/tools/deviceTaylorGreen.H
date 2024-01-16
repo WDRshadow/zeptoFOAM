@@ -28,52 +28,11 @@ License
 \*---------------------------------------------------------------------------*/
 
 
-#ifndef have_cuda
 // ************************************************************************* //
 
-namespace cpuKernels
-{
-
-void meshComputeDistancesInternal
-(
-    const int            nInternalFaces,
-    const int    * const owners,
-    const int    * const neighs,
-    const double * const Cf,
-    const double * const C,
-          double * const cellCentreDist,
-          double * const ownerFaceDist,
-          double * const neighFaceDist
-);
-
-void meshComputeDistancesBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owners,
-    const double * const Cf,
-    const double * const C,
-          double * const ownerFaceDist
-);
-
-void meshComputeFaceAreasInternal
-(
-    const int            nInternalFaces,
-    const double * const Sf,
-          double * const magSf
-);
-
-void meshComputeFaceAreasBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-          double * const magSf
-);
-
-}
+void TaylorGreen(int n, const double *x, double *p, double *U);
 
 // ************************************************************************* //
-#endif
+
 
 // ************************************************************************* //

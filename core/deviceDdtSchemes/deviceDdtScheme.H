@@ -47,12 +47,6 @@ SourceFiles
 #include "surfaceFieldsFwd.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

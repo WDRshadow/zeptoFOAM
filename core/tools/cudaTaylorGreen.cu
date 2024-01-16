@@ -28,56 +28,39 @@ License
 \*---------------------------------------------------------------------------*/
 
 
-#ifdef have_cuda
 // ************************************************************************* //
 
+#include "deviceTaylorGreen.H"
 #include "global.cuh"
-#include <cuda.h>
-#include <cuda_runtime_api.h>
 
-namespace cudaKernels
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void cudaTaylorGreen(int n, const double *x, double *p, double *U)
 {
-
-void meshComputeDistancesInternal
-(
-    const int            nInternalFaces,
-    const int    * const owners,
-    const int    * const neighs,
-    const double * const Cf,
-    const double * const C,
-          double * const cellCentreDist,
-          double * const ownerFaceDist,
-          double * const neighFaceDist
-);
-
-void meshComputeDistancesBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owners,
-    const double * const Cf,
-    const double * const C,
-          double * const ownerFaceDist
-);
-
-void meshComputeFaceAreasInternal
-(
-    const int            nInternalFaces,
-    const double * const Sf,
-          double * const magSf
-);
-
-void meshComputeFaceAreasBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-          double * const magSf
-);
-
+    const double om = 62.8318530717958623199592693708837032318115234375; // (2 * pi / 0.1)
+    double xx, yy;
+    int ii = blockIdx.x * blockDim.x + threadIdx.x;
+    if ( ii < n )
+    {
+        xx = x[3*ii+0];
+        yy = x[3*ii+1];
+        U[3*ii]   =   cos(om * xx) * sin(om * yy);
+        U[3*ii+1] = - sin(om * xx) * cos(om * yy);
+        U[3*ii+2] =   0.0;
+        p[ii]    = - 0.25 * (cos(2.0 * om * xx) + cos(2.0 * om * yy));
+    }
+    return;
 }
 
-// ************************************************************************* //
-#endif
+// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+
+void TaylorGreen(int n, const double *x, double *p, double *U)
+{
+    int numBlocks       = n / NUM_THREADS_PER_BLOCK + 1;
+    cudaTaylorGreen<<<numBlocks, NUM_THREADS_PER_BLOCK>>>(n, x, p, U);
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
 
 // ************************************************************************* //

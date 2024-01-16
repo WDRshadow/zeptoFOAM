@@ -28,13 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "kernels.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#include "cudalduMatrix.cuh"
-#else
-#include "cpuField.H"
-#include "cpulduMatrix.H"
-#endif
+
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -100,26 +94,6 @@ Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
-(
-    deviceField<scalar>& diag,
-    const direction cmpt
-) const
-{
-    for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
-    {
-        kernels::addToInternalField
-        (
-            psi_.mesh().boundaryMesh()[patchi].begin(),
-            psi_.mesh().boundaryMesh()[patchi].end(),
-            psi_.mesh().owner().cdata(),
-            this->internalCoeffs_[patchi].component(cmpt).ref().data(),
-            diag.data()
-        );
-    }
-    deviceSynchronize();
-}
 
 
 template<template<class> class deviceField, class Type>

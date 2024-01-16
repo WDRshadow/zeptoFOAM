@@ -26,27 +26,16 @@ EXE_INC = \
     -IdeviceDdtSchemes/deviceSteadyStateDdtScheme \
     -IdeviceSnGradSchemes \
     -IdeviceGradSchemes \
+    -Itools \
     -I../cpu \
-    -I../cpu/deviceFvMatrices \
-    -I../cpu/fields \
-    -I../cpu/memoryPool \
-    -I../cpu/mesh \
-    -I../cpu/tools \
     -I../cpu/deviceSnGradSchemes \
     -I../cpu/deviceSurfaceInterpolationSchemes \
     -I../cpu/deviceGaussLaplacianSchemes \
-    -I../cpu/deviceDdtSchemes \
     -I../cpu/deviceGradSchemes \
     -I../cuda \
-    -I../cuda/deviceFvMatrices \
-    -I../cuda/fields \
-    -I../cuda/memoryPool \
-    -I../cuda/mesh \
-    -I../cuda/tools \
     -I../cuda/deviceSnGradSchemes \
     -I../cuda/deviceSurfaceInterpolationSchemes \
     -I../cuda/deviceGaussLaplacianSchemes \
-    -I../cuda/deviceDdtSchemes \
     -I../cuda/deviceGradSchemes \
     -Idebug
 

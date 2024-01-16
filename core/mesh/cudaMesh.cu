@@ -5,8 +5,8 @@
     \\  /    A nd           | www.openfoam.com
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
     Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
@@ -27,11 +27,10 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef have_cuda
-// ************************************************************************* //
-
-#include "cudaMesh.cuh"
-#include <cstdio>
+#include "deviceMesh.H"
+#include "kernels.H"
+#include "cudaField.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -150,99 +149,93 @@ void cudaMeshComputeFaceAreasBoundary
     return;
 }
 
-// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-void cudaKernels::meshComputeDistancesInternal
-(
-    const int            nInternalFaces,
-    const int    * const owners,
-    const int    * const neighs,
-    const double * const Cf,
-    const double * const C,
-          double * const cellCentreDist,
-          double * const ownerFaceDist,
-          double * const neighFaceDist
-)
+// This function is used to update the values of the distances and face areas.
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
 {
-    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = nInternalFaces_ / NUM_THREADS_PER_BLOCK + 1;
     cudaMeshComputeDistancesInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces,
-        owners,
-        neighs,
-        Cf,
-        C,
-        cellCentreDist,
-        ownerFaceDist,
-        neighFaceDist
+        nInternalFaces_,
+        owner_.cdata(),
+        neighbour_.cdata(),
+        reinterpret_cast<const double*>(Cf_.cdata()),
+        reinterpret_cast<const double*>(C_.cdata()),
+        cellCentreDist_.data(),
+        ownerFaceDist_.data(),
+        neighFaceDist_.data()
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
-}
-
-void cudaKernels::meshComputeDistancesBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owners,
-    const double * const Cf,
-    const double * const C,
-          double * const ownerFaceDist
-)
-{
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaMeshComputeDistancesBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        endFace,
-        owners,
-        Cf,
-        C,
-        ownerFaceDist
-    );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
-
-void cudaKernels::meshComputeFaceAreasInternal
-(
-    const int            nInternalFaces,
-    const double * const Sf,
-          double * const magSf
-)
-{
-    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
     cudaMeshComputeFaceAreasInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces,
-        Sf,
-        magSf
+        nInternalFaces_,
+        reinterpret_cast<const double*>(Sf_.cdata()),
+        magSf_.data()
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
-}
 
-void cudaKernels::meshComputeFaceAreasBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-          double * const magSf
-)
+    for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
+    {
+        const int beginFace = boundaryMesh_[patchId].begin();
+        const int endFace = boundaryMesh_[patchId].end();
+        int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        cudaMeshComputeDistancesBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            owner_.cdata(),
+            reinterpret_cast<const double*>(Cf_.cdata()),
+            reinterpret_cast<const double*>(C_.cdata()),
+            ownerFaceDist_.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+        cudaMeshComputeFaceAreasBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            reinterpret_cast<const double*>(Sf_.cdata()),
+            magSf_.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+    }
+    return;
+};
+
+// This function computes lists for cell loops.
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::computeCellLoopLists()
 {
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaMeshComputeFaceAreasBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+#ifdef __CELLLOOPGRADIENT__
+    /* kernels::ComputeCellLoopLists
     (
-        beginFace,
-        endFace,
-        Sf,
-        magSf
+        nCells_,
+        nInternalFaces_,
+        owner_,
+        neighbour_,
+        ownerList_,
+        neighList_
     );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
-
-// ************************************************************************* //
+    kernels::LDUSYSComputeCellLoopStarts
+    (
+        nCells_,
+        nInternalFaces_,
+        owner_,
+        neighbour_,
+        ownerList_,
+        neighList_,
+        ownerStart_,
+        neighStart_
+    ); */
 #endif
+    return;
+};
+
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template void Foam::deviceMesh<Foam::cudaField>::computeDistancesAndFaceAreas();
+template void Foam::deviceMesh<Foam::cudaField>::computeCellLoopLists();
 
 // ************************************************************************* //

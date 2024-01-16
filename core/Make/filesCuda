@@ -1,4 +1,8 @@
-memoryPool/cudaMemoryPool.cu
 containers/Lists/cudaList.cu
-fields/cudaField.cu
+deviceDdtSchemes/deviceEulerDdtScheme/cudaEulerDdtScheme.cu
+deviceFvMatrices/cudaFvMatrix.cu
 deviceFvMatrices/cudalduMatrix.cu
+fields/cudaField.cu
+memoryPool/cudaMemoryPool.cu
+mesh/cudaMesh.cu
+tools/cudaTaylorGreen.cu

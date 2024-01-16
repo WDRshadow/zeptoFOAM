@@ -7,13 +7,9 @@ EXE_INC = \
     -I$(LIB_SRC)/transportModels \
     -I$(LIB_SRC)/transportModels/incompressible/singlePhaseTransportModel \
     -I$(CUDA_HOME)/include \
-    -IdeviceFvMatrices \
     -IdeviceGaussLaplacianSchemes \
     -IdeviceSurfaceInterpolationSchemes \
-    -IdeviceDdtSchemes \
-    -Ifields \
-    -ImemoryPool \
-    -Itools \
+    -IdeviceGradSchemes \
     -Idebug
 
 

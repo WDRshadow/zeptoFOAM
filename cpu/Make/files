@@ -1,10 +1,5 @@
-deviceFvMatrices/cpulduMatrix.C
 deviceGaussLaplacianSchemes/cpuGaussLaplacianSchemes.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
-deviceDdtSchemes/cpuDdtSchemes.C
 deviceGradSchemes/cpuGaussGradSchemes.C
-memoryPool/cpuMemoryPool.C
-tools/cpuTaylorGreen.C
-mesh/cpuMesh.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofCpuKernels

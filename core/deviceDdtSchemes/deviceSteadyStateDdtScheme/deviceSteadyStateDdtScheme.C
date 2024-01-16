@@ -30,11 +30,6 @@ License
 #include "deviceFvMatrix.H"
 #include "deviceVolumeField.H"
 #include "kernels.H"
-#ifdef have_cuda
-#include "cudaDdtSchemes.cuh"
-#else
-#include "cpuDdtSchemes.H"
-#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
