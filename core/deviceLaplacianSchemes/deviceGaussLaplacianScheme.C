@@ -29,6 +29,7 @@ License
 #include "deviceSurfaceInterpolate.H"
 #include "deviceFvMatrix.H"
 #include "devicefvcDiv.H"
+#include "devicefvcGrad.H"
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -50,28 +51,14 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-/*template<template<class> class deviceField, class Type, class GType>
-tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
-(
-    deviceSurfaceField<deviceField, GType> const& gamma,
-    deviceVolumeField<deviceField, Type> const& vf
-)
-{
-}*/
-
-
 template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
-deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
+deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 (
     const deviceSurfaceField<deviceField, GType>& gamma,
     const deviceVolumeField<deviceField, Type>&  vf
 )
 {
-    Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
-
-    // const fvMesh& mesh = this->mesh();
-
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
     (
         new deviceFvMatrix<deviceField, Type>
@@ -114,6 +101,75 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         );
     }
     deviceSynchronize();
+
+    return tfvm;
+}
+
+
+template<template<class> class deviceField, class Type, class GType>
+tmp<deviceSurfaceField<deviceField, Type>>
+deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
+(
+    const deviceField<vector>& SfGammaCorr,
+    const deviceVolumeField<deviceField, Type>& vf
+)
+{
+    tmp<deviceSurfaceField<deviceField, Type>> tgammaSnGradCorr
+    (
+        new deviceSurfaceField<deviceField, Type>
+        (
+            "gammaSnGradCorr("+vf.name()+')',
+	    vf.mesh()
+        )
+    );
+    // tgammaSnGradCorr.ref().oriented() = SfGammaCorr.oriented();
+
+    for (direction cmpt = 0; cmpt < pTraits<Type>::nComponents; cmpt++)
+    {
+        /*tgammaSnGradCorr.ref().replace
+        (
+            cmpt,
+	    devicefvc::dotInterpolate<deviceField, typename Foam::outerProduct<vector, Type>::type>
+	    (
+	        SfGammaCorr, 
+		devicefvc::grad(vf.component(cmpt)).ref()
+	    )
+        );*/
+    }
+
+    return tgammaSnGradCorr;
+}
+
+
+template<template<class> class deviceField, class Type, class GType>
+tmp<deviceFvMatrix<deviceField, Type>>
+deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
+(
+    const deviceSurfaceField<deviceField, GType>& gamma,
+    const deviceVolumeField<deviceField, Type>&  vf
+)
+{
+    Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
+
+    /*const surfaceVectorField Sn(mesh.Sf()/mesh.magSf());
+
+    const surfaceVectorField SfGamma(mesh.Sf() & gamma);
+    const GeometricField<scalar, fvsPatchField, surfaceMesh> SfGammaSn
+    (
+        SfGamma & Sn
+    );
+    const surfaceVectorField SfGammaCorr(SfGamma - SfGammaSn*Sn);*/
+
+    tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacianUncorrected
+    (
+        gamma, 
+        vf
+    );
+    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+
+    // TODO:: substitute Sf with SfGammaCorr
+    tmp<deviceSurfaceField<deviceField, Type>> tfaceFluxCorrection
+        = gammaSnGradCorr(vf.mesh().Sf(), vf); 
 
     if (this->tsnGradScheme_().corrected())
     {

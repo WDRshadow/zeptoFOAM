@@ -212,7 +212,7 @@ namespace devicefvc
         >
     > dotInterpolate
     (
-        const deviceSurfaceField<deviceField, vector>& Sf,
+        const deviceField<vector>& Sf,
         const deviceVolumeField<deviceField, Type>& tvf
     );
 
@@ -229,7 +229,7 @@ namespace devicefvc
         >
     > dotInterpolate
     (
-        const deviceSurfaceField<deviceField, vector>& Sf,
+        const deviceField<vector>& Sf,
         const tmp<deviceVolumeField<deviceField, Type>>& tvf
     );
 }

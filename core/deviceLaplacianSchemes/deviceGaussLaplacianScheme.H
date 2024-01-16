@@ -110,6 +110,18 @@ public:
 
     // Member Functions
 
+        tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacianUncorrected
+        (
+            const deviceSurfaceField<deviceField, GType>& gamma,
+            const deviceVolumeField<deviceField, Type>&  vf
+        );
+
+	tmp<deviceSurfaceField<deviceField, Type>> gammaSnGradCorr
+        (
+            const deviceField<vector>& SfGammaCorr,
+            const deviceVolumeField<deviceField, Type>& vf
+        );
+
         /* static tmp<fvMatrix<Type>> fvmLaplacianUncorrected
         (
             const surfaceScalarField& gammaMagSf,

@@ -108,6 +108,45 @@ Foam::deviceVolumeField<deviceField, T>::~deviceVolumeField()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::replace
+(
+    const label direction,
+    const deviceVolumeField<deviceField, T>& vf
+)
+{
+    label numPatches = this->boundaryField_.numPatches();
+    this->internalField_.replace(direction, vf.internalField().component(direction).ref());
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi].replace
+        (
+            direction,
+            vf.boundaryField()[patchi].component(direction).ref()
+        );
+    }
+}
+
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, typename Foam::deviceVolumeField<deviceField, T>::cmptType>> 
+Foam::deviceVolumeField<deviceField, T>::component(const label direction) const
+{
+    tmp<deviceVolumeField<deviceField, cmptType>> tvf
+    (
+        new deviceVolumeField<deviceField, cmptType>
+	(
+            "vf-component",
+	    this->mesh()
+	)
+    );
+
+    deviceVolumeField<deviceField, cmptType>& vf = tvf.ref();
+    vf.internalField() = this->internalField_.component(direction);
+
+    return tvf;
+}
+
 // Copies source data into memory pool (cell values)
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)

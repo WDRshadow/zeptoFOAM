@@ -94,6 +94,9 @@ protected:
 
 public:
 
+    //- Component type
+    typedef typename pTraits<T>::cmptType cmptType;
+
     // Default constructor (providing geometric field)
     deviceSurfaceField
     (
@@ -175,6 +178,16 @@ public:
     {
         return timeIndex_;
     };
+
+    // Replace the internal field and boundary field from an external source
+    void replace
+    (
+        const label direction, 
+	const deviceSurfaceField<deviceField, T>& sf
+    );
+
+    //- Return a component field of the field
+    tmp<deviceSurfaceField<deviceField, cmptType>> component(const label direction) const;
 
     // Copies source data into memory pool (face values)
     void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);

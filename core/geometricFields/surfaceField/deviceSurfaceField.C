@@ -108,6 +108,44 @@ Foam::deviceSurfaceField<deviceField, T>::~deviceSurfaceField()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::replace
+(
+    const label direction,
+    const deviceSurfaceField<deviceField, T>& sf
+)
+{
+    label numPatches = this->boundaryField_.numPatches();
+    this->internalField_.replace(direction, sf.internalField().component(direction).ref());
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi].replace
+	(
+	    direction, 
+	    sf.boundaryField()[patchi].component(direction).ref()
+	);
+    }
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, typename Foam::deviceSurfaceField<deviceField, T>::cmptType>>
+Foam::deviceSurfaceField<deviceField, T>::component(const label direction) const
+{
+    tmp<deviceSurfaceField<deviceField, cmptType>> tsf
+    (
+        new deviceSurfaceField<deviceField, cmptType>
+        (
+            "sf-component",
+            this->mesh()
+        )
+    );
+
+    deviceSurfaceField<deviceField, cmptType>& sf = tsf.ref();
+    sf.internalField() = this->internalField_.component(direction);
+
+    return tsf;
+}
+
 // Copies source data into memory pool (face values)
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
