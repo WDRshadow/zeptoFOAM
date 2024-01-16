@@ -17,7 +17,7 @@ int main(int argc, char** argv)
         std::string tp;
         while(std::getline(newfile, tp))
         {
-	    std::cout << tp << "\n";
+            std::cout << tp << "\n";
         }
         newfile.close();
     }

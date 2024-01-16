@@ -92,6 +92,9 @@ protected:
 
 public:
 
+    //- Component type
+    typedef typename pTraits<T>::cmptType cmptType;
+
     // Default constructor (providing geometric field)
     deviceVolumeField
     (
@@ -189,6 +192,16 @@ public:
     {
         return sizeof(T)/sizeof(scalar);
     };
+
+    // Replace the internal field and boundary field from an external source
+    void replace
+    (
+        const label direction,
+        const deviceVolumeField<deviceField, T>& vf
+    );
+
+    //- Return a component field of the field
+    tmp<deviceVolumeField<deviceField, cmptType>> component(const label direction) const;
 
     // Copies source data into memory pool (cell values)
     void cellValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
