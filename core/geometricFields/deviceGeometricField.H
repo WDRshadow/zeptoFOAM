@@ -76,11 +76,21 @@ public:
     {};
 
     // Utility function used to obtain the field name
-    const word& name() const { return name_; };
+    const word& name() const 
+    { 
+        return name_; 
+    };
+
+    void rename(const word& name) 
+    {
+        name_ = name;
+    }
 
     // Utility function used to obtain the mesh object used by the field
-    const deviceMesh<deviceField>& mesh() const { return mesh_; };
-
+    const deviceMesh<deviceField>& mesh() const 
+    { 
+        return mesh_; 
+    };
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

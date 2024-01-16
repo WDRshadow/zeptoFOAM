@@ -26,7 +26,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussDivScheme.H"
-// #include "fvcSurfaceIntegrate.H"
+#include "devicefvcSurfaceIntegrate.H"
 // #include "fvMatrices.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -60,14 +60,13 @@ deviceGaussDivScheme<deviceField, Type>::fvcDiv
         <deviceField, typename innerProduct<vector, Type>::type>
     > tDiv
     (
-        // fvc::surfaceIntegrate
-        // (
-        vsf
-        // this->tinterpScheme_().dotInterpolate(vf.mesh().Sf(), vf)
-        // )
+        devicefvc::surfaceIntegrate
+        (
+            this->tinterpScheme_().dotInterpolate(vf.mesh().Sf(), vf)
+        )
     );
 
-    // tDiv.ref().rename("div(" + vf.name() + ')');
+    tDiv.ref().rename("div(" + vf.name() + ')');
 
     return tDiv;
 }
