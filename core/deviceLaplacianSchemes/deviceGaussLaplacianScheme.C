@@ -28,6 +28,7 @@ License
 #include "deviceGaussLaplacianScheme.H"
 #include "deviceSurfaceInterpolate.H"
 #include "deviceFvMatrix.H"
+#include "devicefvcDiv.H"
 #include "kernels.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -116,7 +117,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 
     if (this->tsnGradScheme_().corrected())
     {
-        devicefvc::dotInterpolate<deviceField, Type>(vf.mesh().Sf(), vf);
+	devicefvc::div(devicefvc::dotInterpolate<deviceField, Type>(vf.mesh().Sf(), vf));
         Info << "Missing correction implementation" << nl;
     }
 
