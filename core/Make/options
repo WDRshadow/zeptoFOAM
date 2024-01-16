@@ -30,12 +30,10 @@ EXE_INC = \
     -I../cpu \
     -I../cpu/deviceSnGradSchemes \
     -I../cpu/deviceSurfaceInterpolationSchemes \
-    -I../cpu/deviceGaussLaplacianSchemes \
     -I../cpu/deviceGradSchemes \
     -I../cuda \
     -I../cuda/deviceSnGradSchemes \
     -I../cuda/deviceSurfaceInterpolationSchemes \
-    -I../cuda/deviceGaussLaplacianSchemes \
     -I../cuda/deviceGradSchemes \
     -Idebug
 

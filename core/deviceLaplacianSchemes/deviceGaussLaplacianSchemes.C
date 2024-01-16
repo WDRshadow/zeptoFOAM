@@ -27,6 +27,11 @@ License
 
 #include "deviceGaussLaplacianScheme.H"
 #include "fvMesh.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#else
+#include "cpuField.H"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

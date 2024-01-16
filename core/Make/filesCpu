@@ -2,6 +2,7 @@ containers/Lists/cpuList.C
 deviceDdtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
 deviceFvMatrices/cpuFvMatrix.C
 deviceFvMatrices/cpulduMatrix.C
+deviceLaplacianSchemes/cpuGaussLaplacianScheme.C
 fields/cpuField.C
 memoryPool/cpuMemoryPool.C
 mesh/cpuMesh.C

@@ -30,14 +30,6 @@ License
 #include "deviceFvMatrix.H"
 #include "devicefvcDiv.H"
 #include "devicefvcGrad.H"
-#include "kernels.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#include "cudaGaussLaplacianSchemes.cuh"
-#else
-#include "cpuField.H"
-#include "cpuGaussLaplacianSchemes.H"
-#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -49,62 +41,7 @@ namespace Foam
 namespace fv
 {
 
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-template<template<class> class deviceField, class Type, class GType>
-tmp<deviceFvMatrix<deviceField, Type>>
-deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
-(
-    const deviceSurfaceField<deviceField, GType>& gamma,
-    const deviceVolumeField<deviceField, Type>&  vf
-)
-{
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm
-    (
-        new deviceFvMatrix<deviceField, Type>
-        (
-            vf
-        )
-    );
-    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
-
-    kernels::fvmLaplacianUncorrectedInternal
-    (
-        vf.mesh().nInternalFaces(),
-        vf.mesh().owner().cdata(),
-        vf.mesh().neighbour().cdata(),
-        gamma.internalField().cdata(),
-        vf.mesh().magSf().cdata(),
-        vf.mesh().deltaCoeffs().internalField().cdata(),
-        fvm.diag().data(),
-        fvm.upper().data()
-    );
-    deviceSynchronize();
-
-    const label numPatches = vf.mesh().boundaryMesh().size();
-    for (label patchi = 0; patchi<numPatches; ++patchi)
-    {
-        // template only on Type, missing GType
-        kernels::fvmLaplacianUncorrectedBoundary<pTraits<Type>::nComponents>
-        (
-            vf.mesh().boundaryMesh()[patchi].begin(),
-            vf.mesh().boundaryMesh()[patchi].end(),
-            vf.mesh().owner().cdata(),
-            gamma.boundaryField()[patchi].cdata(),
-            vf.mesh().magSf().cdata(),
-            vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
-            reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
-            reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),
-            reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
-            fvm.diag().data(),
-            reinterpret_cast<double*>(fvm.source().data())
-        );
-    }
-    deviceSynchronize();
-
-    return tfvm;
-}
-
+// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<template<class> class deviceField, class Type, class GType>
 tmp<deviceSurfaceField<deviceField, Type>>

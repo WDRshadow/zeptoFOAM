@@ -1,4 +1,3 @@
-deviceGaussLaplacianSchemes/cpuGaussLaplacianSchemes.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
 deviceGradSchemes/cpuGaussGradSchemes.C
 
