@@ -195,22 +195,23 @@ Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
 {
     if (valuesPtr_)
     {
-        delete valuesPtr_;
+        // delete valuesPtr_;
     }
 
     if (ownerStartPtr_)
     {
-        delete ownerStartPtr_;
+        // delete ownerStartPtr_;
+        // cudaFree(ownerStartPtr_);
     }
 
     if (colIndicesPtr_)
     {
-        delete colIndicesPtr_;
+        // delete colIndicesPtr_;
     }
     
     if (ldu2csrPerm_)
     {
-        delete ldu2csrPerm_;
+        // delete ldu2csrPerm_;
     }
 }
 
@@ -236,20 +237,23 @@ template<template<class> class deviceField>
 void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {   
     const label nCells = lduMatrix.mesh().nCells();
+    const label nCellsPlusOne = nCells + 2;
     const label nIntFaces = lduMatrix.mesh().nInternalFaces();
     const label totNnz = nCells + 2*nIntFaces;
     
     const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
     const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
     
-    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Zero);
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
+    // cudaMalloc((void **)&ownerStartPtr_, (nCells + 1)*sizeof(int));
+    // cudaMemset((void *)ownerStartPtr_, 0, (nCells + 1)*sizeof(int));
     ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
     colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
 
-    deviceField<Foam::label> *rowIndices = new deviceField<Foam::label>(totNnz);
-    deviceField<Foam::label> *tmpPerm = new deviceField<Foam::label>(totNnz);
-    deviceField<Foam::label> *rowindicesTmp = new deviceField<Foam::label>(totNnz);
-    deviceField<Foam::label> *colindicesTmp = new deviceField<Foam::label>(totNnz);
+    deviceField<Foam::label> rowIndices(totNnz);
+    deviceField<Foam::label> tmpPerm(totNnz);
+    deviceField<Foam::label> rowindicesTmp(totNnz);
+    deviceField<Foam::label> colindicesTmp(totNnz);
 
     // Initialize: tmpPerm = [0, 1, ... totNnz-1]
     //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
@@ -262,18 +266,18 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
         totNnz,
         own.cdata(),
         neigh.cdata(),
-        tmpPerm->data(),
-        rowindicesTmp->data(),
-        colindicesTmp->data()
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        colindicesTmp.data()
     );
 
     // Compute sorting to obtain permutation
     kernels::computeSorting
     (
         totNnz,
-        tmpPerm->data(),
-        rowindicesTmp->data(),
-        rowIndices->data(),
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        rowIndices.data(),
         ldu2csrPerm_->data()
     );
 
@@ -283,8 +287,8 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
         nCells,
         totNnz,
         ldu2csrPerm_->cdata(),
-        colindicesTmp->cdata(),
-        rowIndices->cdata(),
+        colindicesTmp.cdata(),
+        rowIndices.cdata(),
         colIndicesPtr_->data(),
         ownerStartPtr_->data()
     );
@@ -311,7 +315,7 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
     valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
 
     // Initialize valuesTmp = [(diag), (upper), (lower)]
-    deviceField<Foam::scalar> *valuesTmp = new deviceField<Foam::scalar>(totNnz);
+    deviceField<Foam::scalar> valuesTmp(totNnz);
 
     kernels::initializeValue
     (
@@ -320,7 +324,7 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
         diag.cdata(),
         upper.cdata(),
         lower.cdata(),
-        valuesTmp->data()
+        valuesTmp.data()
     );
 
     // Apply permutation
@@ -328,7 +332,7 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
     (
         totNnz,
         ldu2csrPerm_->cdata(),
-        valuesTmp->cdata(),
+        valuesTmp.cdata(),
         valuesPtr_->data()
     );
 

@@ -129,8 +129,6 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
         amgx.setOperator(nRows, nnz, Amat);
 
         ctx.initialized() = true;
-
-        Info << "---------- Operator set" << nl;
     }
     else
     {
@@ -138,8 +136,6 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
     }
                 
     amgx.solve(nRows, psi.data(), source.cdata(), Amat);
-    
-    Info << "---------- Solution performed" << nl;
 
     return solverPerf;
 }

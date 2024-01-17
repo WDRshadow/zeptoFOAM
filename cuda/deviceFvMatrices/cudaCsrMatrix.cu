@@ -30,6 +30,7 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
+#include "cudaField.H"
 #include "global.cuh"
 #include "cudaCsrMatrix.cuh"
 #include <cub/cub.cuh>
@@ -146,6 +147,7 @@ void cudaInitializeValueD
 __global__
 void cudaInitializeValueUL
 (
+    const int   nCells,
     const int   nIntFaces,
     const double * const upper,
     const double * const lower,
@@ -156,8 +158,8 @@ void cudaInitializeValueUL
 
     if(i < nIntFaces)
     {
-        valuesTmp[nIntFaces + i] = upper[i];
-        valuesTmp[nIntFaces*2 + i] = lower[i];
+        valuesTmp[nCells + i] = upper[i];
+        valuesTmp[nCells + nIntFaces + i] = lower[i];
     }
 }
 
@@ -206,6 +208,8 @@ void cudaKernels::initializeAddressing
         colIndTmp
     );
 
+    cudaDeviceSynchronize();
+
     CHECK_LAST_CUDA_ERROR();
     return;
 }
@@ -235,6 +239,8 @@ void cudaKernels::computeSorting
     rowInd = d_keys.Current();
     ldu2csr = d_values.Current();
     
+    cudaFree(tempStorage);
+
     CHECK_LAST_CUDA_ERROR();
     return;
 }
@@ -242,7 +248,7 @@ void cudaKernels::computeSorting
 
 void cudaKernels::applyAddressingPermutation
 (
-    const int   nCells, // NOTA: va modificato il core e cpu per aggiungere questo argomento ai kernel
+    const int   nCells,
     const int   totNnz,
     const int * const ldu2csr,
     const int * const colIndTmp,
@@ -251,30 +257,30 @@ void cudaKernels::applyAddressingPermutation
           int * ownStart
 )
 {
-    int * nnz;
-
-    cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
-    cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));
+    Foam::cudaField<Foam::label> nnz(nCells + 1, Foam::Zero); 
+    // int * nnz;
+    // cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
+    // cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));
 
     int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeNNZ<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,
         rowInd,
-        nnz
+        nnz.data()
     );
     cudaDeviceSynchronize();
 
     // Determine temporary device storage requirements for exclusive prefix scan
 	void     *d_temp_storage = NULL;
 	size_t   temp_storage_bytes = 0;
-	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells + 1);
+	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
 
 	// Allocate temporary storage for exclusive prefix scan
 	cudaMalloc(&d_temp_storage, temp_storage_bytes);
 
 	// Run exclusive prefix min-scan
-	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz, ownStart, nCells + 1);
+	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
 
     cudaApplyPermutation<int><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -283,6 +289,11 @@ void cudaKernels::applyAddressingPermutation
         colIndTmp,
         colInd
     );
+
+    cudaDeviceSynchronize();
+
+    // cudaFree(nnz);
+    cudaFree(d_temp_storage);
 
     CHECK_LAST_CUDA_ERROR();
     return;
@@ -310,11 +321,13 @@ void cudaKernels::initializeValue
     numBlocks = nIntFaces / NUM_THREADS_PER_BLOCK + 1;
     cudaInitializeValueUL<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
+        nCells,
         nIntFaces,
         upper,
         lower,
         valuesTmp
     );
+    cudaDeviceSynchronize();
 
     CHECK_LAST_CUDA_ERROR();
     return;
@@ -337,6 +350,8 @@ void cudaKernels::applyValuePermutation
         valuesTmp,
         values
     );
+
+    cudaDeviceSynchronize();
 
     CHECK_LAST_CUDA_ERROR();
     return;

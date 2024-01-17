@@ -276,23 +276,21 @@ void Foam::AmgXSolver<deviceField>::setOperator
     AMGX_matrix_upload_all(
         AmgXA, nLocalRows, nLocalNz, 1, 1,
         ownStart, colInd, matValues, nullptr);
-    Info << "----- matrix uploaded" << nl;
 
-    Info << "Number of rows: " << nLocalRows << nl;
-    Info << "Number of non zeros: " << nLocalNz << nl;
+    // Info << "Number of rows at initialization: " << nLocalRows << nl;
+    // Info << "Number of non zeros at initialization: " << nLocalNz << nl;
 
-    Info << "owner start:" << nl;
-    cudaKernels::printDeviceInteger(ownStart, nLocalRows+1);
+    // Info << "owner start:" << nl;
+    // cudaKernels::printDeviceInteger(ownStart, nLocalRows+1);
 
-    Info << "col indeces:" << nl;
-    cudaKernels::printDeviceInteger(colInd, nLocalNz);
+    // Info << "col indeces:" << nl;
+    // cudaKernels::printDeviceInteger(colInd, nLocalNz);
     
-    Info << "mat values:" << nl;
-    cudaKernels::printDeviceDouble(matValDouble, nLocalNz);
+    /*Info << "mat values:" << nl;
+    cudaKernels::printDeviceDouble(matValDouble, nLocalNz);*/
 
     // bind the matrix A to the solver
     AMGX_solver_setup(solver, AmgXA);
-    Info << "----- solver setup" << nl;
 
     // connect (bind) vectors to the matrix
     AMGX_vector_bind(AmgXP, AmgXA);

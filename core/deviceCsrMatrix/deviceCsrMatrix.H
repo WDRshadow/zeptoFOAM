@@ -85,6 +85,7 @@ class deviceCsrMatrix
 
         //- Numbers of non-zeros per row
         deviceField<Foam::label> *ownerStartPtr_;
+        // int * ownerStartPtr_;
 
         //- Column indices array
         deviceField<Foam::label> *colIndicesPtr_;
