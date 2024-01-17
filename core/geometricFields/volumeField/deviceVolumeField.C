@@ -103,7 +103,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 template <template<class> class deviceField, typename T>
 Foam::deviceVolumeField<deviceField, T>::~deviceVolumeField()
 {
-
+    if (field0Ptr_)
+        delete field0Ptr_;
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
