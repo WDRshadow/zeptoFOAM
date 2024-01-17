@@ -244,7 +244,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         (
             vf.mesh().boundaryMesh()[patchi].begin(),
             vf.mesh().boundaryMesh()[patchi].end(),
-            reinterpret_cast<const double *>(vf.internalField().cdata()),
+            reinterpret_cast<const double *>(vf.boundaryField()[patchi].cdata()),
             reinterpret_cast<double *>(tsf.ref().boundaryField()[patchi].data())
         );
     }
