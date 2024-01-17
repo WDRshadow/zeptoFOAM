@@ -35,6 +35,7 @@ EXE_INC = \
     -I../cuda/deviceSnGradSchemes \
     -I../cuda/deviceSurfaceInterpolationSchemes \
     -I../cuda/deviceGradSchemes \
+    -I../cuda/deviceFvMatrices \
     -Idebug \
     -I$(AMGX_INC)
 

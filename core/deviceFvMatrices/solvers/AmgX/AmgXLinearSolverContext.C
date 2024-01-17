@@ -27,6 +27,10 @@ License
 
 #include "AmgXLinearSolverContext.H"
 
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
+
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam

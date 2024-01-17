@@ -27,17 +27,22 @@ License
 
 #include "linearSolverContextTable.H"
 #include "AmgXLinearSolverContext.H"
+#ifdef have_cuda
+#include "cudaField.H"
+#endif
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
+    #ifdef have_cuda
     defineTemplateTypeNameAndDebugWithName
     (
         linearSolverContextTable<AmgXLinearSolverContext<cudaField>>,
         "AmgXLinearSolverContextTable",
         0
     );
+    #endif
 
 } // End namespace Foam
 

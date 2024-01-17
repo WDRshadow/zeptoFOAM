@@ -44,7 +44,7 @@ void deviceSynchronize()
 
 void devicePrint(int* value){
 #ifdef have_cuda
-    cudaKernels::printDeviceInteger(value);
+    cudaKernels::printDeviceInteger(value, 1);
 #else
     printf("%d", *value);
 #endif
@@ -53,7 +53,7 @@ void devicePrint(int* value){
 
 void devicePrint(double* value){
 #ifdef have_cuda
-    cudaKernels::printDeviceDouble(value);
+    cudaKernels::printDeviceDouble(value, 1);
 #else
     printf("%23.16e", *value);
 #endif

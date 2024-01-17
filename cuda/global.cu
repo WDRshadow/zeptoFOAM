@@ -63,32 +63,6 @@ int checkLastCudaError
     return static_cast<int>(err);
 }
 
-__global__
-void cudaPrintDeviceInteger(int* value)
-{
-    printf("%d", *value);
-}
-
-__global__
-void cudaPrintDeviceDouble(double* value)
-{
-    printf("%23.16e", *value);
-}
-
-void cudaKernels::printDeviceInteger(int* value)
-{
-    cudaPrintDeviceInteger<<<1, 1>>>(value);
-    cudaDeviceSynchronize();
-    return;
-}
-
-void cudaKernels::printDeviceDouble(double* value)
-{
-    cudaPrintDeviceDouble<<<1, 1>>>(value);
-    cudaDeviceSynchronize();
-    return;
-}
-
 template int checkCudaError<cudaError_t>(cudaError_t err, const char* const func,
                                           const char* const file, const int line);
 

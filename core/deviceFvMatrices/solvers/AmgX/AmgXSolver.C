@@ -31,18 +31,14 @@ License
 #include "global.cuh"
 
 #ifdef have_cuda
-// initialize AmgXSolver::count to 0
-template<> int Foam::AmgXSolver<Foam::cudaField>::count = 0;
-
-// initialize AmgXSolver::rsrc to nullptr;
-template<> AMGX_resources_handle Foam::AmgXSolver<Foam::cudaField>::rsrc = nullptr;
-#else
-// initialize AmgXSolver::count to 0
-template<> int Foam::AmgXSolver<Foam::cpuField>::count = 0;
-
-// initialize AmgXSolver::rsrc to nullptr;
-template<> AMGX_resources_handle Foam::AmgXSolver<Foam::cpuField>::rsrc = nullptr;
+#include "cudaField.H"
 #endif
+
+// initialize AmgXSolver::count to 0
+template<template<class> class deviceField> int Foam::AmgXSolver<deviceField>::count = 0;
+
+// initialize AmgXSolver::rsrc to nullptr;
+template<template<class> class deviceField> AMGX_resources_handle Foam::AmgXSolver<deviceField>::rsrc = nullptr;
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
