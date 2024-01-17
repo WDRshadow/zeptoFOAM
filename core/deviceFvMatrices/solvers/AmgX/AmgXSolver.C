@@ -28,10 +28,12 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "AmgXSolver.H"
-#include "global.cuh"
 
 #ifdef have_cuda
 #include "cudaField.H"
+#include "global.cuh"
+#else
+#include "cpuField.H"
 #endif
 
 // initialize AmgXSolver::count to 0
@@ -510,6 +512,8 @@ void Foam::AmgXSolver<deviceField>::getResidual(const label &iter, scalar &res)
 
 #ifdef have_cuda
 template class Foam::AmgXSolver<Foam::cudaField>;
+#else
+template class Foam::AmgXSolver<Foam::cpuField>;
 #endif
 
 // ************************************************************************* //

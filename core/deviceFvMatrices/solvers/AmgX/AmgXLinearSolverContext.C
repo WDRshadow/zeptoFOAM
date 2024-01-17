@@ -29,6 +29,8 @@ License
 
 #ifdef have_cuda
 #include "cudaField.H"
+#else
+#include "cpuField.H"
 #endif
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -47,7 +49,17 @@ namespace Foam
     template<> const word AmgXLinearSolverContext<cudaField>::packageName = "AmgX";
 
     //template class Foam::AmgXLinearSolverContext<Foam::cudaField>;
+    #else
+    defineTemplateTypeNameAndDebugWithName
+    (
+        AmgXLinearSolverContext<cpuField>,
+        "CudaAmgXLinearSolverContext",
+        0
+    );
+
+    template<> const word AmgXLinearSolverContext<cpuField>::packageName = "AmgX";
     #endif
+
 }
 
 
