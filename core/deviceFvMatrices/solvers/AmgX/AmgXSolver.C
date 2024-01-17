@@ -27,6 +27,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_amgx
+
 #include "AmgXSolver.H"
 
 #ifdef have_cuda
@@ -515,5 +517,7 @@ template class Foam::AmgXSolver<Foam::cudaField>;
 #else
 template class Foam::AmgXSolver<Foam::cpuField>;
 #endif
+
+#endif //endif del have_amgx
 
 // ************************************************************************* //

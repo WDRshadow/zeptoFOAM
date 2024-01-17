@@ -38,6 +38,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_amgx
+
 #ifndef Foam_AmgXSolver_H
 #define Foam_AmgXSolver_H
 
@@ -343,6 +345,8 @@ class AmgXSolver
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
 
 #endif
 

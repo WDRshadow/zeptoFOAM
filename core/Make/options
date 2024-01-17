@@ -36,15 +36,13 @@ EXE_INC = \
     -I../cuda/deviceSurfaceInterpolationSchemes \
     -I../cuda/deviceGradSchemes \
     -I../cuda/deviceFvMatrices \
-    -Idebug \
-    -I$(AMGX_INC)
+    -Idebug
 
 LIB_LIBS = \
     -lfiniteVolume \
     -lfvOptions \
     -lmeshTools \
-    -L$(FOAM_USER_LIBBIN) \
-    -L$(AMGX_LIB) -lamgxsh
+    -L$(FOAM_USER_LIBBIN)
 
 WMAKE_LOCAL=$(MAKE_DIR)/../../wmake
 include $(WMAKE_LOCAL)/c++

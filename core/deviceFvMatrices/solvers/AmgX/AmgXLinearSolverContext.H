@@ -34,6 +34,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_amgx
+
 #ifndef AmgXFoamLinearSolverContext_H
 #define AmgXFoamLinearSolverContext_H
 
@@ -144,6 +146,8 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
+
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

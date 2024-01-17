@@ -80,6 +80,7 @@ export NVARCH=80
 
 # Default options
 export have_cuda=false
+export have_amgx=false
 export LAUNCH_WCLEAN=false
 export BUILD_UNITTESTS=false
 export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
@@ -106,6 +107,11 @@ do
         # Compile cuda version
         -cu | -cuda*)
             export have_cuda=true
+            ;;
+
+        # Compile cuda version
+        -am | -amgx*)
+            export have_amgx=true
             ;;
 
         # Clean all subdirectories

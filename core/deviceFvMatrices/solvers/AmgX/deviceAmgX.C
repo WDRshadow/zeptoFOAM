@@ -26,6 +26,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_amgx
+
 #include "deviceAmgX.H"
 #include "direction.H"
 #include "devicelduMatrix.H"
@@ -146,6 +148,8 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 template class Foam::deviceAmgX<Foam::cudaField>;
 #else
 template class Foam::deviceAmgX<Foam::cpuField>;
+#endif
+
 #endif
 
 // ************************************************************************* //
