@@ -89,9 +89,14 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         const int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const int endFace = vf.mesh().boundaryMesh()[patchi].end();
         const double* gammaPtr = gamma.boundaryField()[patchi].cdata();
-        // const double* gradientInternalCoeffs = reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata());
-        // const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata());
         double* internalCoeffs = reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data());
+
+        // tmp coeffs objects created locally to prevent them going out of scope
+        tmp<deviceField<Type>> gradientInternalCoeffsTmp = vf.boundaryField()[patchi].gradientInternalCoeffs();
+        const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
+        tmp<deviceField<Type>> gradientBoundaryCoeffsTmp = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
+        const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
+
 
         for(int facei=beginFace; facei<endFace; ++facei)
         {
@@ -103,10 +108,8 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 
             for(int cmpt=0; cmpt < nComps; ++cmpt)
             {
-                // internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-                // source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
-                internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata())[cmpt + iLocFace*nComps];
-                source[cmpt + own*nComps] -= gammaMagSf*reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata())[cmpt + iLocFace*nComps];
+                internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+                source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
             }
 
         }

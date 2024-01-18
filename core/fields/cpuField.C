@@ -147,11 +147,17 @@ Type Foam::cpuField<Type>::average() const
     label nComps = pTraits<Type>::nComponents;
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* result = reinterpret_cast<double*>(&temp);
-    for (int celli = 0; celli < this->size()*nComps; ++celli)
+    for (int celli = 0; celli < this->size(); ++celli)
     {
-        *result += fld[celli];
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[cmpt] += fld[celli];
+        }
     }
-    *result /= (this->size()*nComps);
+    for (int cmpt = 0; cmpt < nComps; ++cmpt)
+    {
+        result[cmpt] /= this->size();
+    }
     return temp;
 }
 
@@ -191,11 +197,11 @@ template<class Type>
 void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 {
     label nComps = pTraits<Type>::nComponents;
-    const double* tmp = reinterpret_cast<const double*>(fld.cdata());
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < nComps*this->size(); ++celli)
     {
-        result[celli] += tmp[celli];
+        result[celli] += fldPtr[celli];
     }
 }
 
@@ -211,11 +217,11 @@ template<class Type>
 void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 {
     label nComps = pTraits<Type>::nComponents;
-    const double * const tmp = reinterpret_cast<const double*>(fld.cdata());
+    const double * const fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double * const result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < nComps*this->size(); ++celli)
     {
-        result[celli] -= tmp[celli];
+        result[celli] -= fldPtr[celli];
     }
 }
 
@@ -231,11 +237,11 @@ template<class Type>
 void Foam::cpuField<Type>::operator*=(const cpuField<Type>& fld)
 {
     label nComps = pTraits<Type>::nComponents;
-    const double* tmp = reinterpret_cast<const double*>(fld.cdata());
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < nComps*this->size(); ++celli)
     {
-        result[celli] *= tmp[celli];
+        result[celli] *= fldPtr[celli];
     }
 }
 
@@ -251,13 +257,13 @@ template<class Type>
 void Foam::cpuField<Type>::operator/=(const cpuField<scalar>& fld)
 {
     label nComps = pTraits<Type>::nComponents;
-    const double* tmp = reinterpret_cast<const double*>(fld.cdata());
+    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < this->size(); ++celli)
     {
         for (int cmpt = 0; cmpt < nComps; ++ cmpt)
         {
-            result[nComps*celli + cmpt] /= tmp[celli];
+            result[nComps*celli + cmpt] /= fldPtr[celli];
         }
     }
 }
