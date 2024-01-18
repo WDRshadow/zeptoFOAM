@@ -482,6 +482,7 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() con
 // ************************************************************************* //
 
 #include "devicelduMatrixSolver.C"
+#include "devicelduMatrixPreconditioner.C"
 #include "devicelduMatrixOperations.C"
 
 // ************************************************************************* //

@@ -62,7 +62,7 @@ class devicePCG
     // Private Member Data
 
         //- Cached preconditioner
-        // mutable autoPtr<lduMatrix::preconditioner> preconPtr_;
+        mutable autoPtr<typename devicelduMatrix<deviceField>::preconditioner> preconPtr_;
 
 
     // Private Member Functions

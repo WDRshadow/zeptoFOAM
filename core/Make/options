@@ -15,6 +15,7 @@ EXE_INC = \
     -IdataTypes \
     -Idevicefvm \
     -IdeviceFvMatrices \
+    -IdeviceFvMatrices/preconditioners \
     -IdeviceFvMatrices/solvers \
     -IdeviceFvMatrices/solvers/diagonalSolver \
     -IdeviceFvMatrices/solvers/AmgX \

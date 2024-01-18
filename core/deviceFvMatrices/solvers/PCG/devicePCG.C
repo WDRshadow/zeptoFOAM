@@ -92,7 +92,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
     solverPerformance solverPerf
     (
-        "nonePCG", //lduMatrix::preconditioner::getName(controlDict_) + typeName,
+        devicelduMatrix<deviceField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
     #define L1(field) field.normL1()
@@ -150,14 +150,14 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     )
     {
         // --- Select and construct the preconditioner
-        // if (!preconPtr_)
-        // {
-        //     preconPtr_ = lduMatrix::preconditioner::New
-        //     (
-        //         *this,
-        //         controlDict_
-        //     );
-        // }
+        if (!this->preconPtr_)
+        {
+            this->preconPtr_ = devicelduMatrix<deviceField>::preconditioner::New
+            (
+                *this,
+                this->controlDict_
+            );
+        }
 
         // --- Solver iteration
         do
@@ -166,8 +166,8 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
             wArAold = wArA;
 
             // --- Precondition residual
-            // preconPtr_->precondition(wA, rA, cmpt);
-            wA = rA;
+            this->preconPtr_->precondition(wA, rA, cmpt);
+            // wA = rA;
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |M^-1*rA|_L1", L1(wA));
 
             // --- Update search directions:

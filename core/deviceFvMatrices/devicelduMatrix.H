@@ -506,16 +506,16 @@ public:
     //         }
 
 
-             //- Read and reset the solver parameters from the given stream
-             virtual void read(const dictionary&);
+            //- Read and reset the solver parameters from the given stream
+            virtual void read(const dictionary&);
 
-    //         //- Solve with given field and rhs
-             virtual solverPerformance solve
-             (
-                 deviceField<Foam::scalar>& psi,
-                 const deviceField<Foam::scalar>& source,
-                 const direction cmpt=0
-             ) const = 0;
+            //- Solve with given field and rhs
+            virtual solverPerformance solve
+            (
+                deviceField<Foam::scalar>& psi,
+                const deviceField<Foam::scalar>& source,
+                const direction cmpt=0
+            ) const = 0;
 
     //         //- Solve with given field and rhs (in solveScalar precision).
     //         //  Default is to call solve routine
@@ -696,28 +696,28 @@ public:
 
 
     //- Abstract base-class for devicelduMatrix preconditioners
-    // class preconditioner
-    // {
-    // protected:
+    class preconditioner
+    {
+    protected:
 
         // Protected Data
 
             //- Reference to the base-solver this preconditioner is used with
-            // const solver& solver_;
+            const solver& solver_;
 
 
-    // public:
+    public:
 
         //- Find the preconditioner name (directly or from a sub-dictionary)
-        // static word getName(const dictionary&);
+        static word getName(const dictionary&);
 
         //- Runtime type information
-        // virtual const word& type() const = 0;
+        virtual const word& type() const = 0;
 
 
         // Declare run-time constructor selection tables
 
-            /* declareRunTimeSelectionTable
+            declareRunTimeSelectionTable
             (
                 autoPtr,
                 preconditioner,
@@ -727,9 +727,9 @@ public:
                     const dictionary& solverControls
                 ),
                 (sol, solverControls)
-            ); */
+            );
 
-            /* declareRunTimeSelectionTable
+            declareRunTimeSelectionTable
             (
                 autoPtr,
                 preconditioner,
@@ -739,64 +739,64 @@ public:
                     const dictionary& solverControls
                 ),
                 (sol, solverControls)
-            ); */
+            );
 
 
         // Constructors
 
             //- Construct for given solver
-            /* explicit preconditioner(const solver& sol)
+            explicit preconditioner(const solver& sol)
             :
                 solver_(sol)
-            {} */
+            {}
 
 
         // Selectors
 
             //- Return a new preconditioner
-            /* static autoPtr<preconditioner> New
+            static autoPtr<preconditioner> New
             (
                 const solver& sol,
                 const dictionary& solverControls
-            ); */
+            );
 
 
         //- Destructor
-        // virtual ~preconditioner() = default;
+        virtual ~preconditioner() = default;
 
 
         // Member Functions
 
             //- Read and reset the preconditioner parameters
             //- from the given stream
-            /* virtual void read(const dictionary&)
+            virtual void read(const dictionary&)
             {}
 
-            - Return wA the preconditioned form of residual rA
+            //- Return wA the preconditioned form of residual rA
             virtual void precondition
             (
-                solveScalarField& wA,
-                const solveScalarField& rA,
+                deviceField<Foam::scalar>& wA,
+                const deviceField<Foam::scalar>& rA,
                 const direction cmpt=0
-            ) const = 0; */
+            ) const = 0;
 
             //- Return wT the transpose-matrix preconditioned form of
             //- residual rT.
             //  This is only required for preconditioning asymmetric matrices.
-            /* virtual void preconditionT
+            virtual void preconditionT
             (
-                solveScalarField& wT,
-                const solveScalarField& rT,
+                deviceField<Foam::scalar>& wT,
+                const deviceField<Foam::scalar>& rT,
                 const direction cmpt=0
             ) const
             {
                 NotImplemented;
-            } */
+            }
 
             //- Signal end of solver
             // virtual void setFinished(const solverPerformance& perf) const
             // {}
-    // };
+    };
 
 };
 

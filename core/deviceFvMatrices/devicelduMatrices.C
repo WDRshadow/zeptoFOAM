@@ -48,10 +48,14 @@ template<template<class> class deviceField> class devicelduMatrix;
 defineTemplateTypeNameAndDebug(devicelduMatrix<cudaField>, 0);
 makedeviceSymSolver(cudaField);
 makedeviceAsymSolver(cudaField);
+makedeviceSymPreconditioner(cudaField);
+makedeviceAsymPreconditioner(cudaField);
 #else
 defineTemplateTypeNameAndDebug(devicelduMatrix<cpuField>, 0);
 makedeviceSymSolver(cpuField);
 makedeviceAsymSolver(cpuField);
+makedeviceSymPreconditioner(cpuField);
+makedeviceAsymPreconditioner(cpuField);
 #endif
 
 
