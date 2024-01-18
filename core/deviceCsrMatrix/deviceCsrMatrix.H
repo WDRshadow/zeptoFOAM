@@ -144,6 +144,12 @@ public:
                 return *colIndicesPtr_;
             }
 
+            //- Return the column index
+            const deviceField<label>& ldu2csrPerm() const noexcept
+            {
+                return *ldu2csrPerm_;
+            }
+
         // Access to coefficients
             const deviceField<Foam::scalar>& values() const;
 
@@ -156,6 +162,9 @@ public:
 
             //- Apply permutation from LDU to CSR
             void applyPermutation(const devicelduMatrix<deviceField>& lduMatrix);
+
+            //- Deallocate useless addressing pointer
+            void clearAddressing();
             
 };
 

@@ -335,7 +335,22 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
         valuesTmp.cdata(),
         valuesPtr_->data()
     );
+}
 
+//- Deallocate useless addressing pointer
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>::clearAddressing()
+{
+    if (ownerStartPtr_)
+    {
+        delete ownerStartPtr_;
+        // cudaFree(ownerStartPtr_);
+    }
+
+    if (colIndicesPtr_)
+    {
+        delete colIndicesPtr_;
+    }
 }
 
 

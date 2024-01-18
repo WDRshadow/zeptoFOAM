@@ -110,6 +110,8 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 
     AmgXLinearSolverContext<deviceField>& ctx = contexts.getContext(eqName_);
 
+    ctx.performance = solverPerf;
+
     if (!ctx.loaded())
     {
         FatalErrorInFunction
@@ -121,25 +123,38 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 
     Amat.applyPermutation(this->matrix_);
 
-    label nRows = this->matrix_.mesh().nCells();
     label nnz = Amat.values().size();  
 
     if(!ctx.initialized())
     {
         Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
 
-        amgx.setOperator(nRows, nnz, Amat);
+        amgx.setOperator(nCells, nnz, Amat);
+
+        Amat.clearAddressing();
 
         ctx.initialized() = true;
     }
     else
     {
-        amgx.updateOperator(nRows, nnz, Amat);
+        amgx.updateOperator(nCells, nnz, Amat);
     }
                 
-    amgx.solve(nRows, psi.data(), source.cdata(), Amat);
+    amgx.solve(nCells, psi.data(), source.cdata());
 
-    return solverPerf;
+    scalar iNorm = 0.0;
+    amgx.getResidual(0, iNorm);
+    ctx.performance.initialResidual() = iNorm;
+
+    label nIters = 0;
+    amgx.getIters(nIters);
+    ctx.performance.nIterations() = nIters;
+    
+    scalar fNorm = 0.0;
+    amgx.getResidual(nIters, fNorm);
+    ctx.performance.finalResidual() = fNorm;
+
+    return ctx.performance;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //

@@ -156,8 +156,6 @@ void Foam::AmgXSolver<deviceField>::initAmgX(const fileName &cfgFile)
     // create an AmgX configure object
     AMGX_SAFE_CALL(AMGX_config_create_from_file(&cfg, cfgFile.c_str()));
 
-    std::cout << "----- configuration file: " << cfgFile.c_str() << std::endl;
-
     // let AmgX handle returned error codes internally
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));
 
@@ -380,8 +378,8 @@ void Foam::AmgXSolver<deviceField>::solve
 (
     const label nLocalRows,
     scalar* pscalar,
-    const scalar* bscalar,
-    const deviceCsrMatrix<deviceField>& matrix
+    const scalar* bscalar
+    // const deviceCsrMatrix<deviceField>& matrix
 )
 {
     // Upload vectors to AmgX
@@ -494,9 +492,9 @@ void Foam::AmgXSolver<deviceField>::solve
 template<template<class> class deviceField>
 void Foam::AmgXSolver<deviceField>::getIters(label &iter)
 {
-    /*// only processes using AmgX will try to get # of iterations
-    if (gpuProc == 0)
-        AMGX_solver_get_iterations_number(solver, &iter);*/
+    // only processes using AmgX will try to get # of iterations
+    // if (gpuProc == 0)
+    AMGX_solver_get_iterations_number(solver, &iter);
 }
 
 
@@ -505,8 +503,8 @@ template<template<class> class deviceField>
 void Foam::AmgXSolver<deviceField>::getResidual(const label &iter, scalar &res)
 {
     // only processes using AmgX will try to get residual
-    /*if (gpuProc == 0)
-        AMGX_solver_get_iteration_residual(solver, iter, 0, &res);*/
+    //if (gpuProc == 0)
+    AMGX_solver_get_iteration_residual(solver, iter, 0, &res);
 }
 
 

@@ -177,8 +177,8 @@ class AmgXSolver
         (
             const label nLocalRows,
             scalar* pscalar,
-            const scalar* bscalar,
-            const deviceCsrMatrix<deviceField>& matrix
+            const scalar* bscalar
+            // const deviceCsrMatrix<deviceField>& matrix
         );
 
         /** \brief Get the number of iterations of the last solving.
