@@ -120,7 +120,7 @@ void cudaExtractComponent
 )
 {
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    if (celli < size)
     {
         dest[celli] = src[nComps*celli + direction];
     }
@@ -137,7 +137,7 @@ void cudaReplaceComponent
 )
 {
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    if (celli < size)
     {
         dest[nComps*celli + direction] = src[celli];
     }
