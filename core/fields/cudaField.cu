@@ -184,23 +184,30 @@ void cudaComputeAverage
           double * const result
 )
 {
-    __shared__ double temp[NUM_THREADS_PER_BLOCK];
+    __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
     temp[celliLoc] = 0.0;
-    if (celli < size*nComps)
+    if (celli < size)
     {
-        temp[celliLoc] = fld[celli];
+        for (int cmpt=0; cmpt < nComps; ++cmpt)
+            temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
         __syncthreads();
         if (celliLoc == 0)
         {
-            double sum = 0.0;
+            double sum[nComps];
+            for (int cmpt=0; cmpt < nComps; ++cmpt)
+                sum[cmpt] = 0.0;
             for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
             {
-                sum += temp[iThread];
+                for (int cmpt=0; cmpt < nComps; ++cmpt)
+                    sum[cmpt] += temp[iThread*nComps+cmpt];
             }
-            sum /= (size*nComps);
-            atomicAdd(result, sum);
+            for (int cmpt=0; cmpt < nComps; ++cmpt)
+            {
+                sum[cmpt] /= size;
+                atomicAdd(&result[cmpt], sum[cmpt]);
+            }
         }
     }
 }
@@ -380,7 +387,7 @@ void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
     const label nComps = pTraits<Type>::nComponents;
     int numBlocks = this->size()*pTraits<Type>::nComponents / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeAypx<pTraits<Type>::nComponents><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeAypx<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         beta,
@@ -467,7 +474,7 @@ Type Foam::cudaField<Type>::average() const
     temp.copyIn(&result);
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* resultPtr = reinterpret_cast<double*>(temp.data());
-    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
