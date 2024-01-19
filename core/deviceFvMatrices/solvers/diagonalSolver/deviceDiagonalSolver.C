@@ -39,12 +39,12 @@ License
 namespace Foam
 {
 #ifdef have_cuda
-    defineTemplateTypeNameAndDebug(deviceDiagonalSolver<cudaField>, 0);
+    defineTemplateTypeNameAndDebugWithName(deviceDiagonalSolver<cudaField>, "diagonal", 0);
 
     devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceDiagonalSolver<cudaField>>
         addcudadeviceDiagonalSolverSymMatrixConstructorToTable_;
 #else
-    defineTemplateTypeNameAndDebug(deviceDiagonalSolver<cpuField>, 0);
+    defineTemplateTypeNameAndDebugWithName(deviceDiagonalSolver<cpuField>, "diagonal", 0);
 
     devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<deviceDiagonalSolver<cpuField>>
         addcpudeviceDiagonalSolverSymMatrixConstructorToTable_;

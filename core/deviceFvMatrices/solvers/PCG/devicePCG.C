@@ -40,13 +40,13 @@ License
 namespace Foam
 {
 #ifdef have_cuda
-    defineTemplateTypeNameAndDebug(devicePCG<cudaField>, 0);
+    defineTemplateTypeNameAndDebugWithName(devicePCG<cudaField>, "PCG", 0);
 
     devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<devicePCG<cudaField>>
         addcudadevicePCGSymMatrixConstructorToTable_;
 
 #else
-    defineTemplateTypeNameAndDebug(devicePCG<cpuField>, 0);
+    defineTemplateTypeNameAndDebugWithName(devicePCG<cpuField>, "PCG", 0);
 
     devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<devicePCG<cpuField>>
         addcpudevicePCGSymMatrixConstructorToTable_;

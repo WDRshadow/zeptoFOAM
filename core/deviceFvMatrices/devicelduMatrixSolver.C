@@ -113,9 +113,8 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
     else if (matrix.symmetric())
     {
         Info << "Selected symmetric solver" << nl;
-        word deviceSolverName = "device" + solverName + "<" + deviceField<scalar>::typeName + ">";
 
-        auto* ctorPtr = symMatrixConstructorTable(deviceSolverName);
+        auto* ctorPtr = symMatrixConstructorTable(solverName);
 
         if (!ctorPtr)
         {
@@ -144,6 +143,7 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
     else if (matrix.asymmetric())
     {
         Info << "Selected asymmetric solver" << nl;
+
         auto* ctorPtr = asymMatrixConstructorTable(solverName);
 
         if (!ctorPtr)

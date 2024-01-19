@@ -35,7 +35,7 @@ namespace Foam
 {
 
 #ifdef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceDiagonalPreconditioner<cudaField>, "devicediagonalPreconditioner<cudaField>", 0);
+    defineTemplateTypeNameAndDebugWithName(deviceDiagonalPreconditioner<cudaField>, "diagonal", 0);
 
     devicelduMatrix<cudaField>::preconditioner::
         addsymMatrixConstructorToTable<deviceDiagonalPreconditioner<cudaField>>
@@ -45,7 +45,7 @@ namespace Foam
         addasymMatrixConstructorToTable<deviceDiagonalPreconditioner<cudaField>>
         addcudadeviceDiagonalPreconditionerAsymMatrixConstructorToTable_;
 #else
-    defineTemplateTypeNameAndDebugWithName(deviceDiagonalPreconditioner<cpuField>, "devicediagonalPreconditioner<cpuField>", 0);
+    defineTemplateTypeNameAndDebugWithName(deviceDiagonalPreconditioner<cpuField>, "diagonal", 0);
 
     devicelduMatrix<cpuField>::preconditioner::
         addsymMatrixConstructorToTable<deviceDiagonalPreconditioner<cpuField>>

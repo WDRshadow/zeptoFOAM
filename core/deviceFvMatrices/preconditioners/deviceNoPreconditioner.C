@@ -34,7 +34,7 @@ License
 namespace Foam
 {
 #ifdef have_cuda
-    defineTemplateTypeNameAndDebug(deviceNoPreconditioner<cudaField>, 0);
+    defineTemplateTypeNameAndDebugWithName(deviceNoPreconditioner<cudaField>, "none", 0);
 
     devicelduMatrix<cudaField>::preconditioner::
         addsymMatrixConstructorToTable<deviceNoPreconditioner<cudaField>>
@@ -44,7 +44,7 @@ namespace Foam
         addasymMatrixConstructorToTable<deviceNoPreconditioner<cudaField>>
         addcudadeviceNoPreconditionerAsymMatrixConstructorToTable_;
 #else
-    defineTemplateTypeNameAndDebug(deviceNoPreconditioner<cpuField>, 0);
+    defineTemplateTypeNameAndDebugWithName(deviceNoPreconditioner<cpuField>, "none", 0);
 
     devicelduMatrix<cpuField>::preconditioner::
         addsymMatrixConstructorToTable<deviceNoPreconditioner<cpuField>>

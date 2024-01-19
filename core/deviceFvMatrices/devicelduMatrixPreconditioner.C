@@ -98,11 +98,8 @@ Foam::devicelduMatrix<deviceField>::preconditioner::New
 
     if (sol.matrix().symmetric())
     {
-        if (name == "none")
-            name = "No";
-        word devicePreconditionerName = "device" + name + "Preconditioner<" + deviceField<scalar>::typeName + ">";
 
-        auto* ctorPtr = symMatrixConstructorTable(devicePreconditionerName);
+        auto* ctorPtr = symMatrixConstructorTable(name);
 
         if (!ctorPtr)
         {
@@ -110,7 +107,7 @@ Foam::devicelduMatrix<deviceField>::preconditioner::New
             (
                 controls,
                 "symmetric matrix preconditioner",
-                devicePreconditionerName,
+                name,
                 *symMatrixConstructorTablePtr_
             ) << exit(FatalIOError);
         }
@@ -126,11 +123,8 @@ Foam::devicelduMatrix<deviceField>::preconditioner::New
     }
     else if (sol.matrix().asymmetric())
     {
-        if (name == "none")
-            name = "No";
-        word devicePreconditionerName = "device" + name + "Preconditioner<" + deviceField<scalar>::typeName + ">";
 
-        auto* ctorPtr = asymMatrixConstructorTable(devicePreconditionerName);
+        auto* ctorPtr = asymMatrixConstructorTable(name);
 
         if (!ctorPtr)
         {
@@ -138,7 +132,7 @@ Foam::devicelduMatrix<deviceField>::preconditioner::New
             (
                 controls,
                 "asymmetric matrix preconditioner",
-                devicePreconditionerName,
+                name,
                 *asymMatrixConstructorTablePtr_
             ) << exit(FatalIOError);
         }
