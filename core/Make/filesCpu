@@ -3,6 +3,7 @@ deviceDdtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
 deviceFvMatrices/cpuFvMatrix.C
 deviceFvMatrices/cpulduMatrix.C
 deviceLaplacianSchemes/cpuGaussLaplacianScheme.C
+deviceGradSchemes/cpuGaussGrad.C
 fields/cpuField.C
 memoryPool/cpuMemoryPool.C
 mesh/cpuMesh.C

@@ -3,6 +3,7 @@ deviceDdtSchemes/deviceEulerDdtScheme/cudaEulerDdtScheme.cu
 deviceFvMatrices/cudaFvMatrix.cu
 deviceFvMatrices/cudalduMatrix.cu
 deviceLaplacianSchemes/cudaGaussLaplacianScheme.cu
+deviceGradSchemes/cudaGaussGrad.cu
 fields/cudaField.cu
 memoryPool/cudaMemoryPool.cu
 mesh/cudaMesh.cu

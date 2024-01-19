@@ -29,13 +29,9 @@ EXE_INC = \
     -IdeviceGradSchemes \
     -Itools \
     -I../cpu \
-    -I../cpu/deviceSnGradSchemes \
     -I../cpu/deviceSurfaceInterpolationSchemes \
-    -I../cpu/deviceGradSchemes \
     -I../cuda \
-    -I../cuda/deviceSnGradSchemes \
     -I../cuda/deviceSurfaceInterpolationSchemes \
-    -I../cuda/deviceGradSchemes \
     -I../cuda/deviceFvMatrices \
     -Idebug
 

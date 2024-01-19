@@ -28,81 +28,8 @@ License
 
 #include "deviceGaussGrad.H"
 #include "kernels.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#include "cudaGaussGradSchemes.cuh"
-#else
-#include "cpuField.H"
-#include "cpuGaussGradSchemes.H"
-#endif
-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-template<template<class> class deviceField, class Type>
-Foam::tmp
-<
-    Foam::deviceVolumeField
-    <
-        deviceField,
-        typename Foam::outerProduct<Foam::vector, Type>::type
-    >
->
-Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
-(
-    const deviceSurfaceField<deviceField, Type>& ssf,
-    const word& name
-)
-{
-    typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<deviceField, GradType> GradFieldType;
-
-    const deviceMesh<deviceField>& mesh = ssf.mesh();
-
-    Info << "Foam::fv::deviceGaussGrad<deviceField, Type>::gradf" << nl;
-
-    tmp<GradFieldType> tgGrad
-    (
-        new GradFieldType
-        (
-            name,
-            mesh
-        )
-    );
-
-    GradFieldType& gGrad = tgGrad.ref();
-
-    kernels::computeGaussGradInternal<pTraits<Type>::nComponents>
-    (
-        ssf.mesh().nInternalFaces(),
-        ssf.mesh().owner().cdata(),
-        ssf.mesh().neighbour().cdata(),
-        reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
-        reinterpret_cast<const double *>(ssf.internalField().cdata()),
-        reinterpret_cast<double *>(gGrad.internalField().data())
-    );
-    deviceSynchronize();
-
-    const label numPatches = ssf.mesh().boundaryMesh().size();
-    for (label patchi = 0; patchi<numPatches; ++patchi)
-    {
-        kernels::computeGaussGradBoundary<pTraits<Type>::nComponents>
-        (
-            ssf.mesh().boundaryMesh()[patchi].begin(),
-            ssf.mesh().boundaryMesh()[patchi].end(),
-            ssf.mesh().owner().cdata(),
-            reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
-            reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata()),
-            reinterpret_cast<double *>(gGrad.internalField().data())
-        );
-    }
-    deviceSynchronize();
-
-    gGrad.internalField() /= ssf.mesh().V();
-
-    return tgGrad;
-}
-
 
 template<template<class> class deviceField, class Type>
 Foam::tmp

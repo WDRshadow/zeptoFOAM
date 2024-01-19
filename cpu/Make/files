@@ -1,5 +1,4 @@
 deviceFvMatrices/cpuCsrMatrix.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
-deviceGradSchemes/cpuGaussGradSchemes.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofCpuKernels

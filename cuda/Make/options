@@ -13,7 +13,6 @@ EXE_INC = \
     -I../core/dataTypes \
     -I. \
     -IdeviceSurfaceInterpolationSchemes \
-    -IdeviceGradSchemes \
     -Idebug
 
 ifneq (,$(findstring true,$(have_cuda)))

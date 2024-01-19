@@ -5,8 +5,8 @@
     \\  /    A nd           | www.openfoam.com
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
     Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
@@ -27,11 +27,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-
-#ifdef have_cuda
-// ************************************************************************* //
-
-#include "cudaGaussGradSchemes.cuh"
+#include "deviceGaussGrad.H"
+#include "kernels.H"
+#include "cudaField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -112,102 +110,94 @@ void cudaComputeGaussGradBoundary
     }
 }
 
-// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <int nComps>
-void cudaKernels::computeGaussGradInternal
+template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceVolumeField
+    <
+        deviceField,
+        typename Foam::outerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 (
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const sf,
-          double * const gGrad
+    const deviceSurfaceField<deviceField, Type>& ssf,
+    const word& name
 )
 {
-    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    typedef typename outerProduct<vector, Type>::type GradType;
+    typedef deviceVolumeField<deviceField, GradType> GradFieldType;
+
+    const deviceMesh<deviceField>& mesh = ssf.mesh();
+
+    Info << "Foam::fv::deviceGaussGrad<deviceField, Type>::gradf" << nl;
+
+    tmp<GradFieldType> tgGrad
+    (
+        new GradFieldType
+        (
+            name,
+            mesh
+        )
+    );
+
+    GradFieldType& gGrad = tgGrad.ref();
+
+    const label nComps = pTraits<Type>::nComponents;
+    int numBlocks = ssf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeGaussGradInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces,
-        owner,
-        neighbour,
-        Sf,
-        sf,
-        gGrad
+        ssf.mesh().nInternalFaces(),
+        ssf.mesh().owner().cdata(),
+        ssf.mesh().neighbour().cdata(),
+        reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
+        reinterpret_cast<const double *>(ssf.internalField().cdata()),
+        reinterpret_cast<double *>(gGrad.internalField().data())
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
+    deviceSynchronize();
+
+    const label numPatches = ssf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi<numPatches; ++patchi)
+    {
+        const int beginFace = ssf.mesh().boundaryMesh()[patchi].begin();
+        const int endFace = ssf.mesh().boundaryMesh()[patchi].end();
+        int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        cudaComputeGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            ssf.mesh().owner().cdata(),
+            reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
+            reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double *>(gGrad.internalField().data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    deviceSynchronize();
+
+    gGrad.internalField() /= ssf.mesh().V();
+
+    return tgGrad;
 }
 
-template <int nComps>
-void cudaKernels::computeGaussGradBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int *    const owner,
-    const double * const Sf,
-    const double * const sf,
-          double * const gGrad
-)
-{
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        endFace,
-        owner,
-        Sf,
-        sf,
-        gGrad
-    );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-// ************************************************************************* //
-// Explicit instantation
 
-template __global__ void cudaComputeGaussGradInternal<1>
+template Foam::tmp
+<
+    Foam::deviceVolumeField
+    <
+        Foam::cudaField,
+        typename Foam::outerProduct<Foam::vector, Foam::scalar>::type
+    >
+>
+Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::scalar>::gradf
 (
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const sf,
-          double * const gGrad
+    const deviceSurfaceField<Foam::cudaField, Foam::scalar>& ssf,
+    const word& name
 );
-
-template __global__ void cudaComputeGaussGradBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int *    const owner,
-    const double * const Sf,
-    const double * const sf,
-          double * const gGrad
-);
-
-template void cudaKernels::computeGaussGradInternal<1>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const sf,
-          double * const gGrad
-);
-
-template void cudaKernels::computeGaussGradBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int *    const owner,
-    const double * const Sf,
-    const double * const sf,
-          double * const gGrad
-);
-
-// ************************************************************************* //
-#endif
 
 // ************************************************************************* //
