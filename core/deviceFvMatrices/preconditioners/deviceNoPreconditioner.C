@@ -83,6 +83,8 @@ void Foam::deviceNoPreconditioner<deviceField>::precondition
     wA = rA;
 }
 
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
 #ifdef have_cuda
 template class Foam::deviceNoPreconditioner<Foam::cudaField>;
 #else

@@ -57,7 +57,7 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                           Class deviceNoPreconditioner Declaration
+                    Class deviceNoPreconditioner Declaration
 \*---------------------------------------------------------------------------*/
 
 template<template<class> class deviceField>
