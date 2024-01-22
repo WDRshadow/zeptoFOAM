@@ -3,14 +3,14 @@
 touch Make/files
 
 for file in $(cat sourceFileList); do :
-	ln -svrf ../../${file}
-	echo "$(basename ${file})" >> Make/files
+    ln -svrf ../../${file}
+    echo "$(basename ${file})" >> Make/files
 done
 if [[ ${have_cuda} == "true" ]]; then :
-	for file in $(cat cudaFileList); do :
-		ln -svrf ../../${file} $(basename ${file})
-		echo "$(basename ${file})" >> Make/files
-	done
+    for file in $(cat cudaFileList); do :
+        ln -svrf ../../${file} $(basename ${file})
+        echo "$(basename ${file})" >> Make/files
+    done
 fi
 
 echo "memoryPool.C" >> Make/files

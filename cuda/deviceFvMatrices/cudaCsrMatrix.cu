@@ -121,7 +121,7 @@ void cudaApplyPermutation
 )
 {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
-    
+
     if(i < length)
     {
         dstArray[i] = srcArray[permArray[i]];
@@ -238,7 +238,7 @@ void cudaKernels::computeSorting
 
     rowInd = d_keys.Current();
     ldu2csr = d_values.Current();
-    
+
     cudaFree(tempStorage);
 
     CHECK_LAST_CUDA_ERROR();
@@ -257,7 +257,7 @@ void cudaKernels::applyAddressingPermutation
           int * ownStart
 )
 {
-    Foam::cudaField<Foam::label> nnz(nCells + 1, Foam::Zero); 
+    Foam::cudaField<Foam::label> nnz(nCells + 1, Foam::Zero);
     // int * nnz;
     // cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
     // cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));
@@ -272,15 +272,15 @@ void cudaKernels::applyAddressingPermutation
     cudaDeviceSynchronize();
 
     // Determine temporary device storage requirements for exclusive prefix scan
-	void     *d_temp_storage = NULL;
-	size_t   temp_storage_bytes = 0;
-	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
+        void     *d_temp_storage = NULL;
+        size_t   temp_storage_bytes = 0;
+        cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
 
-	// Allocate temporary storage for exclusive prefix scan
-	cudaMalloc(&d_temp_storage, temp_storage_bytes);
+        // Allocate temporary storage for exclusive prefix scan
+        cudaMalloc(&d_temp_storage, temp_storage_bytes);
 
-	// Run exclusive prefix min-scan
-	cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
+        // Run exclusive prefix min-scan
+        cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
 
     cudaApplyPermutation<int><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -309,7 +309,7 @@ void cudaKernels::initializeValue
     const double * const lower,
           double * valuesTmp
 )
-{    
+{
     int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
     cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (

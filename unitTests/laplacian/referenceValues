@@ -25,8 +25,8 @@ Create mesh for time = 0
 
 
 SIMPLE: convergence criteria
-    field p	 tolerance 0.01
-    field U	 tolerance 0.001
+    field p         tolerance 0.01
+    field U         tolerance 0.001
 
 Reading field T
 

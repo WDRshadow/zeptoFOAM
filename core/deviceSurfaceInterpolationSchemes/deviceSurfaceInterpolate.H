@@ -208,7 +208,7 @@ namespace devicefvc
         deviceSurfaceField
         <
             deviceField,
-	    // typename Foam::innerProduct<Foam::vector, typename Foam::outerProduct<Foam::vector, scalar>::type  >::type
+            // typename Foam::innerProduct<Foam::vector, typename Foam::outerProduct<Foam::vector, scalar>::type  >::type
             typename innerProduct<vector, Type>::type
         >
     > dotInterpolate
@@ -226,7 +226,7 @@ namespace devicefvc
         deviceSurfaceField
         <
             deviceField,
-	    // typename Foam::innerProduct<Foam::vector, typename Foam::outerProduct<Foam::vector, scalar>::type  >::type
+            // typename Foam::innerProduct<Foam::vector, typename Foam::outerProduct<Foam::vector, scalar>::type  >::type
             typename innerProduct<vector, Type>::type
         >
     > dotInterpolate

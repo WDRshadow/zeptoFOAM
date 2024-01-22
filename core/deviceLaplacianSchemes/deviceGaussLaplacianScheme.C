@@ -71,7 +71,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
             cmpt,
             // devicefvc::dotInterpolate<deviceField, typename Foam::outerProduct<vector, scalar>::type>
             devicefvc::dotInterpolate
-	    (
+            (
                 SfGammaCorr,
                 devicefvc::grad(vf.component(cmpt)).ref()
             )

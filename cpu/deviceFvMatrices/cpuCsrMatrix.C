@@ -92,7 +92,7 @@ void cpuKernels::computeSorting
         pairTmp[i].second = tmpPerm[i];
     }
     std::vector< std::pair<int,int>> pairVect(pairTmp, pairTmp+totNnz);
-    
+
     // Find the permutation vector
     std::sort(pairVect.begin(), pairVect.end());
 

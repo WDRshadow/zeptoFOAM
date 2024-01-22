@@ -51,12 +51,12 @@ void computeSorting
     const int * tmpPerm,
     const int * rowIndTmp,
           int * rowInd,
-          int * ldu2csr  
+          int * ldu2csr
 );
 
 void applyAddressingPermutation
 (
-    const int   nCells, 
+    const int   nCells,
     const int   totNnz,
     const int * ldu2csr,
     const int * colIndTmp,
