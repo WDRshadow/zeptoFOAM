@@ -1,2 +1,1 @@
-core/memoryPool/cudaMemoryPool.C
 core/memoryPool/cpuMemoryPool.C
