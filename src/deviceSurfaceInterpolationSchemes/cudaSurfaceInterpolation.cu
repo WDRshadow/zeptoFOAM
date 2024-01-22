@@ -110,7 +110,7 @@ void cudaComputeDeltaCoeffsBoundary
 }
 
 __global__
-void computeNonOrthoDeltaCoeffs_internalCells_kernel
+void cudaComputeNonOrthoDeltaCoeffsInternal
 (
     const int            nInternalFaces,
     const int *          owners,
@@ -149,7 +149,7 @@ void computeNonOrthoDeltaCoeffs_internalCells_kernel
 }
 
 __global__
-void computeNonOrthoDeltaCoeffs_boundaryCells_kernel
+void cudaComputeNonOrthoDeltaCoeffsBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -265,7 +265,7 @@ void cudaKernels::computeNonOrthoDeltaCoeffsInternal
 )
 {
     int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    computeNonOrthoDeltaCoeffs_internalCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeNonOrthoDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
         owners,
@@ -292,7 +292,7 @@ void cudaKernels::computeNonOrthoDeltaCoeffsBoundary
 )
 {
     int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    computeNonOrthoDeltaCoeffs_boundaryCells_kernel<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeNonOrthoDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,
