@@ -53,7 +53,8 @@ int checkCudaError
 );
 #define CHECK_CUDA_ERROR(val) checkCudaError((val), #val, __FILE__, __LINE__)
 
-namespace cudaKernels{
+namespace cudaKernels
+{
     void printDeviceDouble(const double* value, int length);
     void printDeviceInteger(const int* value, int length);
 }

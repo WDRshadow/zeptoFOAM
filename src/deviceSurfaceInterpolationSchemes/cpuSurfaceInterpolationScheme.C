@@ -31,7 +31,7 @@ License
 #ifndef have_cuda
 // ************************************************************************* //
 
-#include "cpuSurfaceInterpolationSchemes.H"
+#include "cpuSurfaceInterpolationScheme.H"
 #include <cstdio>
 #include <cmath>
 

@@ -2,16 +2,9 @@ EXE_INC = \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -I. \
-    -I../../core \
-    -I../../core/lnInclude \
-    -I../../cpu \
-    -I../../cpu/deviceSurfaceInterpolationSchemes \
-    -I../../cpu/deviceFvMatrices \
-    -I../../cpu/deviceGradSchemes \
-    -I../../cuda \
-    -I../../cuda/deviceSurfaceInterpolationSchemes \
-    -I../../cuda/deviceFvMatrices \
-    -I../../cuda/deviceGradSchemes \
+    -I../../src \
+    -I../../src/lnInclude \
+    -I../../src/deviceSurfaceInterpolationSchemes \
     -Idebug
 
 EXE_LIBS = \
@@ -22,4 +15,4 @@ EXE_LIBS = \
 
 WMAKE_LOCAL=$(MAKE_DIR)/../../../wmake
 include $(WMAKE_LOCAL)/c++
-EXE_LIBS += -lofZeptoFOAMCore
+EXE_LIBS += -lofZeptoFOAM

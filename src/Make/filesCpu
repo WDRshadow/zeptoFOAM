@@ -1,10 +1,12 @@
 containers/Lists/cpuList.C
 deviceDdtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
+deviceFvMatrices/cpuCsrMatrix.C
 deviceFvMatrices/cpuFvMatrix.C
 deviceFvMatrices/cpulduMatrix.C
 deviceLaplacianSchemes/cpuGaussLaplacianScheme.C
 devicefvc/cpufvcSurfaceIntegrate.C
 deviceGradSchemes/cpuGaussGrad.C
+deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationScheme.C
 fields/cpuField.C
 memoryPool/cpuMemoryPool.C
 mesh/cpuMesh.C

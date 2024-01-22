@@ -34,10 +34,10 @@ Description
 #include "deviceSurfaceField.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#include "cudaSurfaceInterpolationSchemes.cuh"
+#include "cudaSurfaceInterpolationScheme.cuh"
 #else
 #include "cpuField.H"
-#include "cpuSurfaceInterpolationSchemes.H"
+#include "cpuSurfaceInterpolationScheme.H"
 #endif
 #include "kernels.H"
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //

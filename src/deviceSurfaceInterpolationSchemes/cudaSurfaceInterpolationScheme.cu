@@ -31,7 +31,7 @@ License
 #ifdef have_cuda
 // ************************************************************************* //
 
-#include "cudaSurfaceInterpolationSchemes.cuh"
+#include "cudaSurfaceInterpolationScheme.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

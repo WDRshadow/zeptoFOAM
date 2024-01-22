@@ -39,4 +39,4 @@ deviceDdtSchemes/deviceDdtSchemes.C
 deviceDdtSchemes/deviceEulerDdtScheme/deviceEulerDdtSchemes.C
 deviceDdtSchemes/deviceSteadyStateDdtScheme/deviceSteadyStateDdtSchemes.C
 
-LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAMCore
+LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAM

@@ -1,5 +1,0 @@
-global.cu
-deviceFvMatrices/cudaCsrMatrix.cu
-deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationSchemes.cu
-
-LIB = $(FOAM_USER_LIBBIN)/libofCudaKernels

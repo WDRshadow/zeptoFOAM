@@ -1,4 +1,0 @@
-deviceFvMatrices/cpuCsrMatrix.C
-deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationSchemes.C
-
-LIB = $(FOAM_USER_LIBBIN)/libofCpuKernels

@@ -51,7 +51,7 @@ timeStamp()
 # Force linker by updating timestamps of object files if first argument is older
 forceLinker()
 {
-    if [ $(timeStamp $2) -ge $(timeStamp $1) ] && [ -d Make/${WM_OPTIONS} ]
+    if [[ "$(timeStamp $2)" -ge "$(timeStamp $1)" ]] && [ -d Make/${WM_OPTIONS} ]
     then :
         for file in $(find Make/${WM_OPTIONS}/ -type f | grep "\.o"); do :
             touch ${file}
@@ -63,7 +63,7 @@ forceLinker()
 createFileList()
 {
     cd Make
-    if [[ ${have_cuda} == "true" ]]; then :
+    if [[ "${have_cuda}" == "true" ]]; then :
         cat filesCuda files.in > files
     else
         cat filesCpu files.in > files
@@ -185,26 +185,14 @@ unitTestsDir=("memoryPool")
 
 if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
 
-    # Clean numerical kernel libraries
-    cd cuda
-        wclean
-        rm -rf lnInclude
-        rm -rf ${FOAM_USER_LIBBIN}/libofCudaKernels.so
-    cd ..
-    cd cpu
-        wclean
-        rm -rf lnInclude
-        rm -rf ${FOAM_USER_LIBBIN}/libofCpuKernels.so
-    cd ..
-
-    # Clean core library
-    cd core
+    # Clean zeptoFOAM library
+    cd src
         if [[ ! -f Make/files ]]; then :
             createFileList
         fi
         wclean
         rm -rf lnInclude
-        rm -rf ${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
+        rm -rf ${FOAM_USER_LIBBIN}/libofZeptoFOAM.so
         rm -rf Make/files
     cd ..
 
@@ -233,23 +221,10 @@ fi
 # Launch installation
 #------------------------------------------------------------------------------
 
-# Build numerical kernel libraries
-if [[ ${have_cuda} == "true" ]]; then :
-    cd cuda
-        export ZF_KERNEL_LIBRARY=${FOAM_USER_LIBBIN}/libofCudaKernels.so
-        wmake ${WM_ARGUMENTS}
-    cd ..
-else :
-    cd cpu
-        export ZF_KERNEL_LIBRARY=${FOAM_USER_LIBBIN}/libofCpuKernels.so
-        wmake ${WM_ARGUMENTS}
-    cd ..
-fi
-
-# Build core library
-cd core
-    export ZF_CORE_LIBRARY=${FOAM_USER_LIBBIN}/libofZeptoFOAMCore.so
-    forceLinker ${ZF_CORE_LIBRARY} ${ZF_KERNEL_LIBRARY}
+# Build zeptoFOAM library
+cd src
+    export ZF_CORE_LIBRARY=${FOAM_USER_LIBBIN}/libofZeptoFOAM.so
+    forceLinker ${ZF_CORE_LIBRARY}
     createFileList
     wmake ${WM_ARGUMENTS}
 cd ..

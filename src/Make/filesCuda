@@ -1,10 +1,13 @@
+global.cu
 containers/Lists/cudaList.cu
 deviceDdtSchemes/deviceEulerDdtScheme/cudaEulerDdtScheme.cu
+deviceFvMatrices/cudaCsrMatrix.cu
 deviceFvMatrices/cudaFvMatrix.cu
 deviceFvMatrices/cudalduMatrix.cu
 deviceLaplacianSchemes/cudaGaussLaplacianScheme.cu
 devicefvc/cudafvcSurfaceIntegrate.cu
 deviceGradSchemes/cudaGaussGrad.cu
+deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationScheme.cu
 fields/cudaField.cu
 memoryPool/cudaMemoryPool.cu
 mesh/cudaMesh.cu

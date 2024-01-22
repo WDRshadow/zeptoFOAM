@@ -28,11 +28,6 @@ EXE_INC = \
     -IdeviceSnGradSchemes \
     -IdeviceGradSchemes \
     -Itools \
-    -I../cpu \
-    -I../cpu/deviceSurfaceInterpolationSchemes \
-    -I../cuda \
-    -I../cuda/deviceSurfaceInterpolationSchemes \
-    -I../cuda/deviceFvMatrices \
     -Idebug
 
 LIB_LIBS = \
