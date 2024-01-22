@@ -140,9 +140,9 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-//#ifdef NoRepository
-//    #include "deviceCorrectedSnGrad.C"
-//#endif
+#ifdef NoRepository
+    #include "deviceCorrectedSnGrad.C"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

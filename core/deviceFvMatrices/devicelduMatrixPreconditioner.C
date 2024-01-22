@@ -71,7 +71,7 @@ Foam::word Foam::devicelduMatrix<deviceField>::preconditioner::getName
 
 
 template<template<class> class deviceField>
-Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::preconditioner> 
+Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::preconditioner>
 Foam::devicelduMatrix<deviceField>::preconditioner::New
 (
     const solver& sol,

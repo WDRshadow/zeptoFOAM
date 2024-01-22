@@ -64,12 +64,4 @@ deviceCorrectedSnGrad<deviceField, Type>::correction
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#ifdef have_cuda
-template class Foam::fv::deviceCorrectedSnGrad<Foam::cudaField, Foam::scalar>;
-template class Foam::fv::deviceCorrectedSnGrad<Foam::cudaField, Foam::vector>;
-#else
-template class Foam::fv::deviceCorrectedSnGrad<Foam::cpuField, Foam::scalar>;
-template class Foam::fv::deviceCorrectedSnGrad<Foam::cpuField, Foam::vector>;
-#endif
-
 // ************************************************************************* //

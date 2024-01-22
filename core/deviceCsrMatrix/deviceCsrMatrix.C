@@ -294,7 +294,7 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
     );
 }
 
-//- Apply permutation to LDU values 
+//- Apply permutation to LDU values
 template<template<class> class deviceField>
 void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {
