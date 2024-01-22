@@ -42,43 +42,6 @@ namespace devicefvc
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-void surfaceIntegrate
-(
-    deviceVolumeField<deviceField, Type>& vf,
-    const deviceSurfaceField<deviceField, Type>& ssf
-)
-{
-    /*const fvMesh& mesh = ssf.mesh();
-
-    const labelUList& owner = mesh.owner();
-    const labelUList& neighbour = mesh.neighbour();
-
-    const Field<Type>& issf = ssf;
-
-    forAll(owner, facei)
-    {
-        ivf[owner[facei]] += issf[facei];
-        ivf[neighbour[facei]] -= issf[facei];
-    }
-
-    forAll(mesh.boundary(), patchi)
-    {
-        const labelUList& pFaceCells =
-            mesh.boundary()[patchi].faceCells();
-
-        const fvsPatchField<Type>& pssf = ssf.boundaryField()[patchi];
-
-        forAll(mesh.boundary()[patchi], facei)
-        {
-            ivf[pFaceCells[facei]] += pssf[facei];
-        }
-    }
-
-    ivf /= mesh.Vsc(); */
-}
-
-
-template<template<class> class deviceField, class Type>
 tmp<deviceVolumeField<deviceField, Type>>
 surfaceIntegrate
 (

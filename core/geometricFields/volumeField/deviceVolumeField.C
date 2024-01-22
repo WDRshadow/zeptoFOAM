@@ -290,6 +290,18 @@ Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>
     return *this;
 };
 
+
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+
+
+//- Divides a Volume field by a field
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::operator/=(const deviceField<scalar>& fld)
+{
+    this->internalField_ /= fld;
+}
+
+
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //

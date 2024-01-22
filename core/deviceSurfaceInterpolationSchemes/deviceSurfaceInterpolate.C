@@ -317,7 +317,6 @@ Foam::tmp
     <
         deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
-        // typename Foam::innerProduct<Foam::vector, typename Foam::outerProduct<Foam::vector, scalar>::type  >::type
     >
 >
 Foam::devicefvc::dotInterpolate
@@ -349,7 +348,6 @@ Foam::tmp
     <
         deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
-        // typename Foam::innerProduct<Foam::vector, typename Foam::outerProduct<Foam::vector, scalar>::type  >::type
     >
 >
 Foam::devicefvc::dotInterpolate

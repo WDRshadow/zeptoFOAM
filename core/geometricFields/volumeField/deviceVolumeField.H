@@ -243,6 +243,33 @@ public:
     // Multiply the input field to the internal field.
     deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& rhs );
 
+    // Member Operators
+
+        //- Copies data from one field to another already initialized
+        // void operator=(const cpuField<Type>& fld);
+
+        //- Copies a constant value to the whole field
+        // void operator=(Type& value);
+
+        //- Unary operators
+
+        // void operator+=(const cpuField<Type>& fld);
+        // void operator+=(const tmp<cpuField<Type>>& fld);
+
+        // void operator-=(const cpuField<Type>& fld);
+        // void operator-=(const tmp<cpuField<Type>>& fld);
+
+        // void operator*=(const cpuField<Type>& fld);
+        // void operator*=(const tmp<cpuField<Type>>& fld);
+
+        void operator/=(const deviceField<scalar>& fld);
+        // void operator/=(const tmp<cpuField<scalar>>& fld);
+
+        // void operator+=(const Type& value);
+        // void operator-=(const Type& value);
+
+        // void operator*=(const scalar& value);
+        // void operator/=(const scalar& value);
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
