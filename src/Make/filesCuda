@@ -8,6 +8,7 @@ deviceLaplacianSchemes/cudaGaussLaplacianScheme.cu
 devicefvc/cudafvcSurfaceIntegrate.cu
 deviceGradSchemes/cudaGaussGrad.cu
 deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolationScheme.cu
+deviceSurfaceInterpolationSchemes/cudaSurfaceInterpolation.cu
 fields/cudaField.cu
 memoryPool/cudaMemoryPool.cu
 mesh/cudaMesh.cu

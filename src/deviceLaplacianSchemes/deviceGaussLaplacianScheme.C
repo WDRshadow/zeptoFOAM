@@ -109,6 +109,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
     // TODO:: substitute Sf with SfGammaCorr
+    if (this->tsnGradScheme_().corrected()) // TEMP: Bypass gradient computation if uncorrected
     tmp<deviceSurfaceField<deviceField, Type>> tfaceFluxCorrection
         = gammaSnGradCorr(vf.mesh().Sf(), vf);
 

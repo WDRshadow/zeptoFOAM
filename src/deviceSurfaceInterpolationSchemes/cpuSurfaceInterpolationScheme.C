@@ -28,7 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 
-#ifndef have_cuda
 // ************************************************************************* //
 
 #include "cpuSurfaceInterpolationScheme.H"
@@ -159,152 +158,6 @@ void cpuKernels::dotInterpolateBoundary
     }
 }
 
-
-void cpuKernels::computeWeightsInternal
-(
-    const int            nInternalFaces,
-    const int    * const owner,
-    const int    * const neighbour,
-    const double * const C,
-    const double * const Cf,
-    const double * const Sf,
-          double * const w
-)
-{
-    // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        // Extract indices
-        int own = owner[facei];
-        int nei = neighbour[facei];
-
-        double SfdOwn  = Sf[3*facei + 0] * (Cf[3*facei + 0] - C[3*own + 0]);
-               SfdOwn += Sf[3*facei + 1] * (Cf[3*facei + 1] - C[3*own + 1]);
-               SfdOwn += Sf[3*facei + 2] * (Cf[3*facei + 2] - C[3*own + 2]);
-        double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
-               SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
-               SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
-        SfdOwn = std::abs(SfdOwn);
-        SfdNei = std::abs(SfdNei);
-        if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
-        {
-            w[facei] = SfdNei/(SfdOwn + SfdNei);
-        }
-        else
-        {
-            w[facei] = 0.5;
-        }
-    }
-    return;
-}
-
-void cpuKernels::computeDeltaCoeffsInternal
-(
-    const int            nInternalFaces,
-    const double * const ccDists,
-          double * const deltaCoeffs
-)
-{
-    // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        deltaCoeffs[facei] = 1.0/ccDists[facei];
-    }
-    return;
-}
-
-void cpuKernels::computeDeltaCoeffsBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const cfDists,
-          double * const deltaCoeffs
-)
-{
-    // Computation
-    for (int facei = beginFace; facei < endFace; ++facei)
-    {
-        int iLocFace = facei - beginFace;
-        deltaCoeffs[iLocFace] = 1.0/cfDists[facei];
-    }
-    return;
-}
-
-void cpuKernels::computeNonOrthoDeltaCoeffsInternal
-(
-    const int            nInternalFaces,
-    const int * const owners,
-    const int * const neighs,
-    const double * const C,
-    const double * const Sf,
-    const double * const magSf,
-          double * const nonOrthoDeltaCoeffs
-)
-{
-    // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        // Extract indices
-        int own = owners[facei];
-        int nei = neighs[facei];
-
-        double delta;
-        double magDelta = 0;
-        double unitSf;
-        double unitSfDelta = 0;
-
-        for(int i=0; i<3; ++i)
-        {
-            delta = C[nei*3 + i] - C[own*3 + i];
-            magDelta += delta * delta;
-            unitSf = Sf[facei*3 + i]/magSf[facei];
-            unitSfDelta += delta * unitSf;
-        }
-
-        magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[facei] = 1.0/fmax(unitSfDelta, 0.05*magDelta);
-    }
-    return;
-}
-
-void cpuKernels::computeNonOrthoDeltaCoeffsBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int * const owners,
-    const double * const C,
-    const double * const Cf,
-    const double * const Sf,
-    const double * const magSf,
-          double * const nonOrthoDeltaCoeffs
-)
-{
-    // Computation
-    for (int facei = beginFace; facei < endFace; ++facei)
-    {
-        int iLocFace = facei - beginFace;
-        // Extract indices
-        int own = owners[facei];
-
-        double delta;
-        double magDelta = 0;
-        double unitSf;
-        double unitSfDelta = 0;
-
-        for(int i=0; i<3; ++i)
-        {
-            delta = Cf[facei*3+i] - C[own*3+i];
-            magDelta += delta * delta;
-            unitSf = Sf[facei*3+i]/magSf[facei];
-            unitSfDelta += delta * unitSf;
-        }
-
-        magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
-    }
-    return;
-}
-
 // ************************************************************************* //
 // explicit instantation
 
@@ -412,8 +265,5 @@ template void cpuKernels::dotInterpolateBoundary<3>
     const double * const vf,
           double * const sf
 );
-
-// ************************************************************************* //
-#endif
 
 // ************************************************************************* //

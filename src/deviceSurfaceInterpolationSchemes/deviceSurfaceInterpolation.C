@@ -34,7 +34,7 @@ Description
 #include "deviceSurfaceField.H"
 #ifdef have_cuda
 #include "cudaField.H"
-#include "cudaSurfaceInterpolationScheme.cuh"
+#include "cudaSurfaceInterpolation.cuh"
 #else
 #include "cpuField.H"
 #include "cpuSurfaceInterpolation.H"

@@ -7,6 +7,7 @@ deviceLaplacianSchemes/cpuGaussLaplacianScheme.C
 devicefvc/cpufvcSurfaceIntegrate.C
 deviceGradSchemes/cpuGaussGrad.C
 deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolationScheme.C
+deviceSurfaceInterpolationSchemes/cpuSurfaceInterpolation.C
 fields/cpuField.C
 memoryPool/cpuMemoryPool.C
 mesh/cpuMesh.C

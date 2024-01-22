@@ -27,8 +27,6 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-
-#ifndef have_cuda
 // ************************************************************************* //
 
 namespace cpuKernels
@@ -86,58 +84,6 @@ void dotInterpolateBoundary
           double * const sf
 );
 
-void computeWeightsInternal
-(
-    const int            nInternalFaces,
-    const int    * const owner,
-    const int    * const neighbour,
-    const double * const C,
-    const double * const Cf,
-    const double * const Sf,
-          double * const w
-);
-
-void computeDeltaCoeffsInternal
-(
-    const int            nInternalFaces,
-    const double * const ccDists,
-          double * const deltaCoeffs
-);
-
-void computeDeltaCoeffsBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const cfDists,
-          double * const deltaCoeffs
-);
-
-void computeNonOrthoDeltaCoeffsInternal
-(
-    const int            nInternalFaces,
-    const int * const owners,
-    const int * const neighs,
-    const double * const C,
-    const double * const Sf,
-    const double * const magSf,
-          double * const nonOrthoDeltaCoeffs
-);
-
-void computeNonOrthoDeltaCoeffsBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int * const owners,
-    const double * const C,
-    const double * const Cf,
-    const double * const Sf,
-    const double * const magSf,
-          double * const nonOrthoDeltaCoeffs
-);
-
 }
-
-// ************************************************************************* //
-#endif
 
 // ************************************************************************* //
