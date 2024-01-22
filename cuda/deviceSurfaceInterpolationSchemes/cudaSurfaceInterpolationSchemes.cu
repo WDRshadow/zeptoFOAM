@@ -559,6 +559,15 @@ template void cudaKernels::copyInternalToBoundary<3>
           double * const sf
 );
 
+template void cudaKernels::copyInternalToBoundary<9>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+);
+
 // -----
 
 template void cudaKernels::dotInterpolateInternal<1>

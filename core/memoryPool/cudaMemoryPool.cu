@@ -35,7 +35,7 @@ License
 
 #include "cudaMemoryPool.H"
 #include "global.cuh"
-
+#include "kernels.H"
 
 /* Null, because instance will be initialized on demand. */
 Foam::cudaMemoryPool* Foam::cudaMemoryPool::instance = 0;

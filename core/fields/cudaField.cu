@@ -30,6 +30,7 @@ License
 // ************************************************************************* //
 
 #include "cudaField.H"
+#include "kernels.H"
 #include "zero.H"
 #include "global.cuh"
 
