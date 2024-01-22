@@ -364,6 +364,15 @@ template void cpuKernels::copyInternalToBoundary<3>
           double * const sf
 );
 
+template void cpuKernels::copyInternalToBoundary<9>
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const vf,
+          double * const sf
+);
+
 template void cpuKernels::dotInterpolateInternal<1>
 (
     const int            nInternalFaces,

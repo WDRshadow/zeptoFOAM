@@ -130,9 +130,11 @@ Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::grad
 #ifdef have_cuda
 template class Foam::deviceFixedValuePatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceFixedValuePatchField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceFixedValuePatchField<Foam::cudaField, Foam::tensor>;
 #else
 template class Foam::deviceFixedValuePatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceFixedValuePatchField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceFixedValuePatchField<Foam::cpuField, Foam::tensor>;
 #endif
 
 // ************************************************************************* //

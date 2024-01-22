@@ -113,17 +113,17 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::replace
 (
     const label direction,
-    const deviceVolumeField<deviceField, T>& vf
+    const deviceVolumeField<deviceField, cmptType>& vf
 )
 {
     label numPatches = this->boundaryField_.numPatches();
-    this->internalField_.replace(direction, vf.internalField().component(direction).ref());
+    this->internalField_.replace(direction, vf.internalField());
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         this->boundaryField_[patchi].replace
         (
             direction,
-            vf.boundaryField()[patchi].component(direction).ref()
+            vf.boundaryField()[patchi]
         );
     }
 }
@@ -299,9 +299,11 @@ Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>
 #ifdef have_cuda
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceVolumeField<Foam::cudaField, Foam::tensor>;
 #else
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceVolumeField<Foam::cpuField, Foam::tensor>;
 #endif
 
 // ************************************************************************* //

@@ -197,7 +197,7 @@ public:
     void replace
     (
         const label direction,
-        const deviceVolumeField<deviceField, T>& vf
+        const deviceVolumeField<deviceField, cmptType>& vf
     );
 
     //- Return a component field of the field

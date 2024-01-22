@@ -92,9 +92,11 @@ Foam::deviceEmptyPatchField<deviceField, T>::~deviceEmptyPatchField()
 #ifdef have_cuda
 template class Foam::deviceEmptyPatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceEmptyPatchField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceEmptyPatchField<Foam::cudaField, Foam::tensor>;
 #else
 template class Foam::deviceEmptyPatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceEmptyPatchField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceEmptyPatchField<Foam::cpuField, Foam::tensor>;
 #endif
 
 // ************************************************************************* //

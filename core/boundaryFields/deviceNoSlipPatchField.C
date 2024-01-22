@@ -129,9 +129,11 @@ Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::gradient
 #ifdef have_cuda
 template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::tensor>;
 #else
 template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::tensor>;
 #endif
 
 // ************************************************************************* //

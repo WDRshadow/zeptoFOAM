@@ -27,7 +27,6 @@ License
 
 #include "deviceGaussDivScheme.H"
 #include "devicefvcSurfaceIntegrate.H"
-// #include "fvMatrices.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

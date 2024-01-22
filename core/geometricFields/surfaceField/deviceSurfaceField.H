@@ -183,7 +183,7 @@ public:
     void replace
     (
         const label direction,
-        const deviceSurfaceField<deviceField, T>& sf
+        const deviceSurfaceField<deviceField, cmptType>& sf
     );
 
     //- Return a component field of the field

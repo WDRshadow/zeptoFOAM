@@ -139,7 +139,7 @@ public:
         void replace
         (
             const label direction,
-            const cpuField<cmptType>&fldCmpt
+            const cpuField<cmptType>& fldCmpt
         );
 
 

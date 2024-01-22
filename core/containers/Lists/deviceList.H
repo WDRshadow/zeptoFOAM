@@ -42,11 +42,12 @@ SourceFiles
 #ifndef Foam_deviceList_H
 #define Foam_deviceList_H
 
-#include "scalar.H"
-#include "vector.H"
 #include "bool.H"
 #include "label.H"
 #include "uLabel.H"
+#include "scalar.H"
+#include "vector.H"
+#include "tensor.H"
 #include "zero.H"
 #include "one.H"
 #include <iterator>

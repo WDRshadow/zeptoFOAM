@@ -202,9 +202,10 @@ void Foam::cudaList<T>::operator=(T& value)
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 
-template class Foam::cudaList<Foam::scalar>;
 template class Foam::cudaList<Foam::label>;
+template class Foam::cudaList<Foam::scalar>;
 template class Foam::cudaList<Foam::vector>;
+template class Foam::cudaList<Foam::tensor>;
 
 // ************************************************************************* //
 

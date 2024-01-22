@@ -112,17 +112,17 @@ template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::replace
 (
     const label direction,
-    const deviceSurfaceField<deviceField, T>& sf
+    const deviceSurfaceField<deviceField, cmptType>& sf
 )
 {
     label numPatches = this->boundaryField_.numPatches();
-    this->internalField_.replace(direction, sf.internalField().component(direction).ref());
+    this->internalField_.replace(direction, sf.internalField());
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         this->boundaryField_[patchi].replace
         (
             direction,
-            sf.boundaryField()[patchi].component(direction).ref()
+            sf.boundaryField()[patchi]
         );
     }
 }
@@ -261,9 +261,11 @@ void Foam::deviceSurfaceField<deviceField, T>::reset()
 #ifdef have_cuda
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceSurfaceField<Foam::cudaField, Foam::tensor>;
 #else
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceSurfaceField<Foam::cpuField, Foam::tensor>;
 #endif
 
 // ************************************************************************* //

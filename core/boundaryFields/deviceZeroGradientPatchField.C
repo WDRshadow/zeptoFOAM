@@ -125,9 +125,11 @@ void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
 #ifdef have_cuda
 template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::vector>;
+template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::tensor>;
 #else
 template class Foam::deviceZeroGradientPatchField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceZeroGradientPatchField<Foam::cpuField, Foam::vector>;
+template class Foam::deviceZeroGradientPatchField<Foam::cpuField, Foam::tensor>;
 #endif
 
 // ************************************************************************* //

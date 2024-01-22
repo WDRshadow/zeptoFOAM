@@ -36,8 +36,6 @@ SourceFiles
     cpuMemoryPool.H
     cpuMemoryPool.C
 
-#include "MemoryPool.H"
-#include "error.H"
 */
 
 #ifndef cpu_Memory_Pool_H

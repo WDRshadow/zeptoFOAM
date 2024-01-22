@@ -328,5 +328,6 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
 
 template class Foam::cpuField<Foam::scalar>;
 template class Foam::cpuField<Foam::vector>;
+template class Foam::cpuField<Foam::tensor>;
 
 // ************************************************************************* //

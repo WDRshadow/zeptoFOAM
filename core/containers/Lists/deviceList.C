@@ -29,9 +29,9 @@ License
 
 #include "deviceList.H"
 #include "error.H"
-#ifdef have_cuda
-#include <openacc.h>
-#endif
+// #ifdef have_cuda
+// #include <openacc.h>
+// #endif
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
@@ -82,8 +82,9 @@ Foam::deviceList<T>::begin() noexcept
 
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::deviceList<Foam::scalar>;
 template class Foam::deviceList<Foam::label>;
+template class Foam::deviceList<Foam::scalar>;
 template class Foam::deviceList<Foam::vector>;
+template class Foam::deviceList<Foam::tensor>;
 
 // ************************************************************************* //

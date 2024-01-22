@@ -30,11 +30,12 @@ License
 
 // ************************************************************************* //
 
-#include "cudaMemoryPool.H"
 #include <cuda.h>
 #include <cuda_runtime_api.h>
+
+#include "cudaMemoryPool.H"
 #include "global.cuh"
-#include "kernels.H"
+
 
 /* Null, because instance will be initialized on demand. */
 Foam::cudaMemoryPool* Foam::cudaMemoryPool::instance = 0;
@@ -318,5 +319,6 @@ makecudaMemoryPoolFunctions(char)
 makecudaMemoryPoolFunctions(Foam::label)
 makecudaMemoryPoolFunctions(Foam::scalar)
 makecudaMemoryPoolFunctions(Foam::vector)
+makecudaMemoryPoolFunctions(Foam::tensor)
 
 // ************************************************************************* //

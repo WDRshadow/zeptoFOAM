@@ -273,5 +273,7 @@ makecpuMemoryPoolFunctions(char)
 makecpuMemoryPoolFunctions(Foam::label)
 makecpuMemoryPoolFunctions(Foam::scalar)
 makecpuMemoryPoolFunctions(Foam::vector)
+makecpuMemoryPoolFunctions(Foam::tensor)
+
 
 // ************************************************************************* //

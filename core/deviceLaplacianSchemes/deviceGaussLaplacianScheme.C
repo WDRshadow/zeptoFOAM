@@ -59,19 +59,23 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
             vf.mesh()
         )
     );
+
+    Info << pTraits<typename Foam::innerProduct<Foam::vector, Foam::vector>::type >::nComponents << nl;
+
     // tgammaSnGradCorr.ref().oriented() = SfGammaCorr.oriented();
 
     for (direction cmpt = 0; cmpt < pTraits<Type>::nComponents; cmpt++)
     {
-        /*tgammaSnGradCorr.ref().replace
+        tgammaSnGradCorr.ref().replace
         (
             cmpt,
-            devicefvc::dotInterpolate<deviceField, typename Foam::outerProduct<vector, Type>::type>
-            (
+            // devicefvc::dotInterpolate<deviceField, typename Foam::outerProduct<vector, scalar>::type>
+            devicefvc::dotInterpolate
+	    (
                 SfGammaCorr,
                 devicefvc::grad(vf.component(cmpt)).ref()
             )
-        );*/
+        );
     }
 
     return tgammaSnGradCorr;

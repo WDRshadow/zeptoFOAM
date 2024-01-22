@@ -29,13 +29,7 @@ License
 
 // ************************************************************************* //
 
-// #include "FieldMapper.H"
-// #include "FieldM.H"
-// #include "dictionary.H"
-// #include "contiguous.H"
-// #include "mapDistributeBase.H"
 #include "cudaField.H"
-#include "kernels.H"
 #include "zero.H"
 #include "global.cuh"
 
@@ -675,5 +669,7 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
 
 template class Foam::cudaField<Foam::scalar>;
 template class Foam::cudaField<Foam::vector>;
+template class Foam::cudaField<Foam::tensor>;
+
 
 // ************************************************************************* //

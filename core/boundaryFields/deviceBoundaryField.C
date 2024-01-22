@@ -179,6 +179,7 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
 #define makeDeviceBoundaryField(Field, bdryField)                                           \
     template class Foam::deviceBoundaryField<Field, Foam::scalar, bdryField(Foam::scalar)>; \
     template class Foam::deviceBoundaryField<Field, Foam::vector, bdryField(Foam::vector)>; \
+    template class Foam::deviceBoundaryField<Field, Foam::tensor, bdryField(Foam::tensor)>;
 
 #ifdef have_cuda
 makeDeviceBoundaryField(Foam::cudaField, devVolGeomBdryField)

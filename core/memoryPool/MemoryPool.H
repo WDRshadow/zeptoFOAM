@@ -43,6 +43,7 @@ SourceFiles
 #include "word.H"
 #include "scalar.H"
 #include "vector.H"
+#include "tensor.H"
 #include "error.H"
 #include <map>
 #include "dataTypes.H"

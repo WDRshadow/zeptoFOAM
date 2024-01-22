@@ -198,8 +198,9 @@ void Foam::cpuList<T>::operator=(T& value)
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
-template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::label>;
+template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::vector>;
+template class Foam::cpuList<Foam::tensor>;
 
 // ************************************************************************* //
