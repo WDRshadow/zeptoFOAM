@@ -32,14 +32,7 @@ Description
 #include "deviceSurfaceInterpolation.H"
 #include "deviceMesh.H"
 #include "deviceSurfaceField.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#include "cudaSurfaceInterpolation.cuh"
-#else
-#include "cpuField.H"
-#include "cpuSurfaceInterpolation.H"
-#endif
-#include "kernels.H"
+
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
 
 template <template<class> class deviceField>
@@ -58,126 +51,6 @@ Foam::deviceSurfaceInterpolation<deviceField>::~deviceSurfaceInterpolation()
 {}
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
-
-template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::weights() const
-{
-    if (!weights_)
-    {
-        this->weights_.reset
-        (
-            new deviceSurfaceField<deviceField, Foam::scalar>
-            (
-                "weights",
-                this->mesh_
-            )
-        );
-
-        kernels::computeWeightsInternal
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.owner().cdata(),
-            this->mesh_.neighbour().cdata(),
-            reinterpret_cast<const double*>(this->mesh_.C().cdata()),
-            reinterpret_cast<const double*>(this->mesh_.Cf().cdata()),
-            reinterpret_cast<const double*>(this->mesh_.Sf().cdata()),
-            this->weights_.ref().internalField().data()
-        );
-
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi<numPatches; ++patchi)
-        {
-            scalar one(1.0);
-            this->weights_.ref().boundaryField()[patchi] = one;
-        }
-        deviceSynchronize();
-    }
-
-    return weights_();
-}
-
-template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::deltaCoeffs() const
-{
-    if (!deltaCoeffs_)
-    {
-        this->deltaCoeffs_.reset
-        (
-            new deviceSurfaceField<deviceField, Foam::scalar>
-            (
-                "deltaCoeffs",
-                this->mesh_
-            )
-        );
-        kernels::computeDeltaCoeffsInternal
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.cellCentreDist().cdata(),
-            this->deltaCoeffs_.ref().internalField().data()
-        );
-
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            kernels::computeDeltaCoeffsBoundary
-            (
-                this->mesh_.boundaryMesh()[patchi].begin(),
-                this->mesh_.boundaryMesh()[patchi].end(),
-                this->mesh_.ownerFaceDist().cdata(),
-                this->deltaCoeffs_.ref().boundaryField()[patchi].data()
-            );
-        }
-        deviceSynchronize();
-    }
-
-    return deltaCoeffs_();
-}
-
-template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::nonOrthoDeltaCoeffs() const
-{
-    if (!nonOrthoDeltaCoeffs_)
-    {
-        this->nonOrthoDeltaCoeffs_.reset
-        (
-            new deviceSurfaceField<deviceField, Foam::scalar>
-            (
-                "nonOrthoDeltaCoeffs",
-                this->mesh_
-            )
-        );
-
-        kernels::computeNonOrthoDeltaCoeffsInternal
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.owner().cdata(),
-            this->mesh_.neighbour().cdata(),
-            reinterpret_cast<const double *>(this->mesh_.C().cdata()),
-            reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
-            this->mesh_.magSf().cdata(),
-            this->nonOrthoDeltaCoeffs_.ref().internalField().data()
-        );
-
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            kernels::computeNonOrthoDeltaCoeffsBoundary
-            (
-                this->mesh_.boundaryMesh()[patchi].begin(),
-                this->mesh_.boundaryMesh()[patchi].end(),
-                this->mesh_.owner().cdata(),
-                reinterpret_cast<const double *>(this->mesh_.C().cdata()),
-                reinterpret_cast<const double *>(this->mesh_.Cf().cdata()),
-                reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
-                this->mesh_.magSf().cdata(),
-                this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
-            );
-        }
-        deviceSynchronize();
-
-    }
-    return nonOrthoDeltaCoeffs_();
-}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
