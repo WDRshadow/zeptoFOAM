@@ -37,7 +37,7 @@ Description
 #include "cudaSurfaceInterpolationScheme.cuh"
 #else
 #include "cpuField.H"
-#include "cpuSurfaceInterpolationScheme.H"
+#include "cpuSurfaceInterpolation.H"
 #endif
 #include "kernels.H"
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
