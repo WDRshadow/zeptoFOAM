@@ -35,27 +35,37 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#define makeBaseDeviceSurfaceInterpolationScheme(deviceField, Type)                                  \
-    typedef deviceSurfaceInterpolationScheme<deviceField, Type>                                       \
-    deviceSurfaceInterpolationScheme##deviceField##Type;                                              \
-    defineNamedTemplateTypeNameAndDebug                                                               \
-    (                                                                                                 \
-        deviceSurfaceInterpolationScheme##deviceField##Type,                                          \
-        0                                                                                          \
-    );                                                                                                \
-    defineTemplateRunTimeSelectionTable                                                               \
-    (                                                                                                 \
-        deviceSurfaceInterpolationScheme##deviceField##Type,                                          \
-        Mesh                                                                                          \
+#define makeBaseDeviceSurfaceInterpolationScheme(deviceField, Type)                \
+    typedef deviceSurfaceInterpolationScheme<deviceField, Type>                    \
+    deviceSurfaceInterpolationScheme##deviceField##Type;                           \
+                                                                                   \
+    defineNamedTemplateTypeNameAndDebug                                            \
+    (                                                                              \
+        deviceSurfaceInterpolationScheme##deviceField##Type,                       \
+        0                                                                          \
+    );                                                                             \
+                                                                                   \
+    defineTemplateRunTimeSelectionTable                                            \
+    (                                                                              \
+        deviceSurfaceInterpolationScheme##deviceField##Type,                       \
+        Mesh                                                                       \
+    );                                                                             \
+                                                                                   \
+    defineTemplateRunTimeSelectionTable                                            \
+    (                                                                              \
+        deviceSurfaceInterpolationScheme##deviceField##Type,                       \
+        MeshFlux                                                                   \
     );
 
 
 #ifdef have_cuda
 makeBaseDeviceSurfaceInterpolationScheme(cudaField, scalar)
 makeBaseDeviceSurfaceInterpolationScheme(cudaField, vector)
+makeBaseDeviceSurfaceInterpolationScheme(cudaField, tensor)
 #else
 makeBaseDeviceSurfaceInterpolationScheme(cpuField, scalar)
 makeBaseDeviceSurfaceInterpolationScheme(cpuField, vector)
+makeBaseDeviceSurfaceInterpolationScheme(cpuField, tensor)
 #endif
 
 

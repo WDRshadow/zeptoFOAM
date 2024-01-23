@@ -70,6 +70,48 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
     return ctorPtr(mesh, schemeData);
 }
 
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceInterpolationScheme<deviceField, Type>>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
+(
+    const fvMesh& mesh,
+    const deviceSurfaceField<deviceField, scalar>& faceFlux,
+    Istream& schemeData
+)
+{
+    if (schemeData.eof())
+    {
+        FatalIOErrorInFunction(schemeData)
+            << "Discretisation scheme not specified"
+            << endl << endl
+            << "Valid schemes are :" << endl
+            << MeshConstructorTablePtr_->sortedToc()
+            << exit(FatalIOError);
+    }
+
+    const word schemeName(schemeData);
+
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction << "Discretisation scheme = " << schemeName << endl;
+    }
+
+    auto* ctorPtr = MeshFluxConstructorTable(schemeName);
+
+    if (!ctorPtr)
+    {
+        FatalIOErrorInLookup
+        (
+            schemeData,
+            "discretisation",
+            schemeName,
+            *MeshFluxConstructorTablePtr_
+        ) << exit(FatalIOError);
+    }
+
+    return ctorPtr(mesh, faceFlux, schemeData);
+}
+
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>

@@ -21,6 +21,8 @@ deviceFvMatrices/solvers/AmgX/AmgXSolver.C
 deviceFvMatrices/solvers/linearSolverContextTable.C
 deviceFvMatrices/solvers/AmgX/AmgXLinearSolverContext.C
 deviceFvMatrices/solvers/diagonalSolver/deviceDiagonalSolver.C
+deviceConvectionSchemes/deviceConvectionSchemes.C
+deviceConvectionSchemes/deviceGaussConvectionSchemes.C
 deviceLaplacianSchemes/deviceLaplacianSchemes.C
 deviceLaplacianSchemes/deviceGaussLaplacianSchemes.C
 deviceDivSchemes/deviceDivSchemes.C

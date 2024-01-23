@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64 bytesRequired = 131072 + 1024 * mesh.nCells();
+    uint64 bytesRequired = 131072 + 2 * 1024 * mesh.nCells();
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
     deviceMesh<deviceField> devMesh(mesh);
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devp( "p", devMesh, p);
+    deviceVolumeField<deviceField, scalar> devp("p", devMesh, p);
 
     Info << "Copying Velocity field..." << nl << nl;
     deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
@@ -119,17 +119,22 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
-            devicefvm::ddt<deviceField, vector>(devU) -
-            devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
+              devicefvm::ddt<deviceField, vector>(devU) 
+	    + devicefvm::div<deviceField, vector>(devphi, devU)
+            - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
             == devicefvc::grad(devp)
         );
         UEqn.solve();
 
         runTime.write();
 
+        Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
+
         runTime.printExecutionTime(Info);
     }
 
+    Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
+         << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;
     Info << "End\n" << endl;
 
     return 0;

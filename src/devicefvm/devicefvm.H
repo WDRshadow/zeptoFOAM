@@ -44,7 +44,7 @@ Description
 
 #include "devicefvmDdt.H"
 // #include "fvmD2dt2.H"
-// #include "fvmDiv.H"
+#include "devicefvmDiv.H"
 #include "devicefvmLaplacian.H"
 // #include "fvmSup.H"
 

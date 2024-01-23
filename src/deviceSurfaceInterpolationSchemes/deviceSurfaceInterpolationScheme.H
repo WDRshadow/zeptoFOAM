@@ -40,8 +40,6 @@ SourceFiles
 #include "tmp.H"
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
-#include "volFieldsFwd.H"
-#include "surfaceFieldsFwd.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
 
@@ -97,18 +95,18 @@ public:
             (mesh, schemeData)
         );
 
-        /*declareRunTimeSelectionTable
+        declareRunTimeSelectionTable
         (
             tmp,
-            surfaceInterpolationScheme,
+            deviceSurfaceInterpolationScheme,
             MeshFlux,
             (
                 const fvMesh& mesh,
-                const surfaceScalarField& faceFlux,
+                const deviceSurfaceField<deviceField, scalar>& faceFlux,
                 Istream& schemeData
             ),
             (mesh, faceFlux, schemeData)
-        );*/
+        );
 
 
     // Constructors
@@ -130,12 +128,12 @@ public:
         );
 
         //- Return new tmp interpolation scheme
-        /*static tmp<surfaceInterpolationScheme<Type>> New
+        static tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> New
         (
             const fvMesh& mesh,
-            const surfaceScalarField& faceFlux,
+            const deviceSurfaceField<deviceField, scalar>& faceFlux,
             Istream& schemeData
-        );*/
+        );
 
 
     //- Destructor
