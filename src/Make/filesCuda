@@ -1,7 +1,8 @@
 global.cu
+boundaryFields/cudaZeroGradientPatchFields.cu
 containers/Lists/cudaList.cu
 deviceDdtSchemes/deviceEulerDdtScheme/cudaEulerDdtScheme.cu
-deviceFvMatrices/cudaCsrMatrix.cu
+deviceCsrMatrix/cudaCsrMatrices.cu
 deviceFvMatrices/cudaFvMatrix.cu
 deviceFvMatrices/cudalduMatrix.cu
 deviceLaplacianSchemes/cudaGaussLaplacianScheme.cu

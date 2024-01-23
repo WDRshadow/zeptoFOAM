@@ -1,6 +1,7 @@
+boundaryFields/cpuZeroGradientPatchFields.C
 containers/Lists/cpuList.C
 deviceDdtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
-deviceFvMatrices/cpuCsrMatrix.C
+deviceCsrMatrix/cpuCsrMatrices.C
 deviceFvMatrices/cpuFvMatrix.C
 deviceFvMatrices/cpulduMatrix.C
 deviceLaplacianSchemes/cpuGaussLaplacianScheme.C

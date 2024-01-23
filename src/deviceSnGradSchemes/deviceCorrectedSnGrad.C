@@ -62,6 +62,6 @@ deviceCorrectedSnGrad<deviceField, Type>::correction
 
 } // End namespace Foam
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //
 
 // ************************************************************************* //

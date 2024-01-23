@@ -32,14 +32,6 @@ License
 #include "objectRegistry.H"
 #include "scalarIOField.H"
 #include "Time.H" */
-#ifdef have_cuda
-#include "cudaField.H"
-#include "cudaCsrMatrix.cuh"
-#else
-#include "cpuField.H"
-#include "cpuCsrMatrix.H"
-#endif
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -232,111 +224,6 @@ const deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values() co
 
 // Operations
 
-//- Find permutation array and new addressing vectors
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
-{
-    const label nCells = lduMatrix.mesh().nCells();
-    const label nCellsPlusOne = nCells + 2;
-    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    const label totNnz = nCells + 2*nIntFaces;
-
-    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
-    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
-
-    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
-    // cudaMalloc((void **)&ownerStartPtr_, (nCells + 1)*sizeof(int));
-    // cudaMemset((void *)ownerStartPtr_, 0, (nCells + 1)*sizeof(int));
-    ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
-    colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
-
-    deviceField<Foam::label> rowIndices(totNnz);
-    deviceField<Foam::label> tmpPerm(totNnz);
-    deviceField<Foam::label> rowindicesTmp(totNnz);
-    deviceField<Foam::label> colindicesTmp(totNnz);
-
-    // Initialize: tmpPerm = [0, 1, ... totNnz-1]
-    //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
-    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
-    //             valuesTmp = [(diag), (upper), (lower)]
-    kernels::initializeAddressing
-    (
-        nCells,
-        nIntFaces,
-        totNnz,
-        own.cdata(),
-        neigh.cdata(),
-        tmpPerm.data(),
-        rowindicesTmp.data(),
-        colindicesTmp.data()
-    );
-
-    // Compute sorting to obtain permutation
-    kernels::computeSorting
-    (
-        totNnz,
-        tmpPerm.data(),
-        rowindicesTmp.data(),
-        rowIndices.data(),
-        ldu2csrPerm_->data()
-    );
-
-    // Apply permutation vector to find colIndices + compute ownerStart
-    kernels::applyAddressingPermutation
-    (
-        nCells,
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        colindicesTmp.cdata(),
-        rowIndices.cdata(),
-        colIndicesPtr_->data(),
-        ownerStartPtr_->data()
-    );
-}
-
-//- Apply permutation to LDU values
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<deviceField>& lduMatrix)
-{
-    // Verify that the permutation has already been computed
-    if(!ldu2csrPerm_)
-    {
-        computePermutation(lduMatrix);
-    }
-
-    label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    label nCells = lduMatrix.mesh().nCells();
-    label totNnz = nCells + 2*nIntFaces;
-
-    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
-    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
-    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
-
-    valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
-
-    // Initialize valuesTmp = [(diag), (upper), (lower)]
-    deviceField<Foam::scalar> valuesTmp(totNnz);
-
-    kernels::initializeValue
-    (
-        nCells,
-        nIntFaces,
-        diag.cdata(),
-        upper.cdata(),
-        lower.cdata(),
-        valuesTmp.data()
-    );
-
-    // Apply permutation
-    kernels::applyValuePermutation
-    (
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        valuesTmp.cdata(),
-        valuesPtr_->data()
-    );
-}
-
 //- Deallocate useless addressing pointer
 template<template<class> class deviceField>
 void Foam::deviceCsrMatrix<deviceField>::clearAddressing()
@@ -355,11 +242,5 @@ void Foam::deviceCsrMatrix<deviceField>::clearAddressing()
 
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::deviceCsrMatrix<Foam::cudaField>;
-#else
-template class Foam::deviceCsrMatrix<Foam::cpuField>;
-#endif
 
 // ************************************************************************* //

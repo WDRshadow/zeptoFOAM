@@ -27,12 +27,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifdef have_cuda
 // ************************************************************************* //
 
+#include "deviceCsrMatrix.C"
 #include "cudaField.H"
+#include "kernels.H"
 #include "global.cuh"
-#include "cudaCsrMatrix.cuh"
 #include <cub/cub.cuh>
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -166,7 +166,7 @@ void cudaInitializeValueUL
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
-void cudaKernels::initializeAddressing
+inline void initializeAddressing
 (
     const int   nCells,
     const int   nInternalFaces,
@@ -215,7 +215,7 @@ void cudaKernels::initializeAddressing
 }
 
 
-void cudaKernels::computeSorting
+inline void computeSorting
 (
     const int   totNnz,
           int * tmpPerm,
@@ -246,7 +246,7 @@ void cudaKernels::computeSorting
 }
 
 
-void cudaKernels::applyAddressingPermutation
+inline void applyAddressingPermutation
 (
     const int   nCells,
     const int   totNnz,
@@ -300,7 +300,7 @@ void cudaKernels::applyAddressingPermutation
 }
 
 
-void cudaKernels::initializeValue
+inline void initializeValue
 (
     const int   nCells,
     const int   nIntFaces,
@@ -334,7 +334,7 @@ void cudaKernels::initializeValue
 }
 
 
-void cudaKernels::applyValuePermutation
+inline void applyValuePermutation
 (
     const int   totNnz,
     const int * const ldu2csr,
@@ -357,9 +357,115 @@ void cudaKernels::applyValuePermutation
     return;
 }
 
-// ************************************************************************* //
-// Explicit instantation
+// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+//- Find permutation array and new addressing vectors
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
+{
+    const label nCells = lduMatrix.mesh().nCells();
+    const label nCellsPlusOne = nCells + 2;
+    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    const label totNnz = nCells + 2*nIntFaces;
+
+    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
+    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
+
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
+    // cudaMalloc((void **)&ownerStartPtr_, (nCells + 1)*sizeof(int));
+    // cudaMemset((void *)ownerStartPtr_, 0, (nCells + 1)*sizeof(int));
+    ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
+    colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
+
+    deviceField<Foam::label> rowIndices(totNnz);
+    deviceField<Foam::label> tmpPerm(totNnz);
+    deviceField<Foam::label> rowindicesTmp(totNnz);
+    deviceField<Foam::label> colindicesTmp(totNnz);
+
+    // Initialize: tmpPerm = [0, 1, ... totNnz-1]
+    //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
+    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
+    //             valuesTmp = [(diag), (upper), (lower)]
+    initializeAddressing
+    (
+        nCells,
+        nIntFaces,
+        totNnz,
+        own.cdata(),
+        neigh.cdata(),
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        colindicesTmp.data()
+    );
+
+    // Compute sorting to obtain permutation
+    computeSorting
+    (
+        totNnz,
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        rowIndices.data(),
+        ldu2csrPerm_->data()
+    );
+
+    // Apply permutation vector to find colIndices + compute ownerStart
+    applyAddressingPermutation
+    (
+        nCells,
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        colindicesTmp.cdata(),
+        rowIndices.cdata(),
+        colIndicesPtr_->data(),
+        ownerStartPtr_->data()
+    );
+}
+
+//- Apply permutation to LDU values
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<deviceField>& lduMatrix)
+{
+    // Verify that the permutation has already been computed
+    if(!ldu2csrPerm_)
+    {
+        computePermutation(lduMatrix);
+    }
+
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nCells = lduMatrix.mesh().nCells();
+    label totNnz = nCells + 2*nIntFaces;
+
+    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
+
+    // Initialize valuesTmp = [(diag), (upper), (lower)]
+    deviceField<Foam::scalar> valuesTmp(totNnz);
+
+    initializeValue
+    (
+        nCells,
+        nIntFaces,
+        diag.cdata(),
+        upper.cdata(),
+        lower.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
+}
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //
+
+template class Foam::deviceCsrMatrix<Foam::cudaField>;
 
 // ************************************************************************* //
-#endif

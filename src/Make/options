@@ -13,7 +13,9 @@ EXE_INC = \
     -IgeometricFields/surfaceField \
     -IgeometricFields/volumeField \
     -IdataTypes \
+    -Idevicefvc \
     -Idevicefvm \
+    -IdeviceCsrMatrix \
     -IdeviceFvMatrices \
     -IdeviceFvMatrices/preconditioners \
     -IdeviceFvMatrices/solvers \
@@ -24,7 +26,7 @@ EXE_INC = \
     -IdeviceSurfaceInterpolationSchemes \
     -IdeviceDdtSchemes \
     -IdeviceDdtSchemes/deviceEulerDdtScheme \
-    -IdeviceDdtSchemes/deviceSteadyStateDdtScheme \
+    -IdeviceDivSchemes \
     -IdeviceSnGradSchemes \
     -IdeviceGradSchemes \
     -Itools \

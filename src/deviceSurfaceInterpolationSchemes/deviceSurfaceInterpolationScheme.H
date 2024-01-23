@@ -38,11 +38,6 @@ SourceFiles
 #define deviceSurfaceInterpolationScheme_H
 
 #include "tmp.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
 #include "volFieldsFwd.H"

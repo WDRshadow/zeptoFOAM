@@ -30,6 +30,7 @@ License
 #include "deviceGaussLaplacianScheme.H"
 #include "kernels.H"
 #include "cudaField.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

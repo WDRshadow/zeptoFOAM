@@ -30,7 +30,10 @@ License
 
 // ************************************************************************* //
 
-#include "cudaSurfaceInterpolationScheme.cuh"
+#include "deviceSurfaceInterpolationScheme.H"
+#include "cudaField.H"
+#include "kernels.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -89,30 +92,6 @@ void cudaInterpolateBoundary
 
 template <int nComps>
 __global__
-void cudaCopyInternalToBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-)
-{
-    // Computation
-    int nBoundaryFaces = endFace - beginFace;
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nBoundaryFaces)
-    {
-        int globFacei = facei + beginFace;
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
-        {
-            sf[cmpt + facei*nComps] = vf[cmpt + owner[globFacei]*nComps];
-        }
-    }
-}
-
-template <int nComps>
-__global__
 void cudaDotInterpolateInternal
 (
     const int            nInternalFaces,
@@ -166,313 +145,196 @@ void cudaDotInterpolateBoundary
     }
 }
 
-// * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template <int nComps>
-void cudaKernels::interpolateInternal
+template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-)
+    const deviceField<Foam::vector>& Sf,
+    const deviceVolumeField<deviceField, Type>& vf
+) const
 {
-    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
-    cudaInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            // << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }
+
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
+
+    tmp
+    <
+        deviceSurfaceField
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tsf
     (
-        nInternalFaces,
-        owner,
-        neighbour,
-        vf,
-        weights,
-        sf
+        new deviceSurfaceField
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+        (
+            vf.name(),
+            vf.mesh()
+        )
     );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
 
-template <int nComps>
-void cudaKernels::interpolateBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-)
-{
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        endFace,
-        vf,
-        sf
-    );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
-
-template <int nComps>
-void cudaKernels::copyInternalToBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-)
-{
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaCopyInternalToBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        endFace,
-        owner,
-        vf,
-        sf
-    );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
-
-template <int nComps>
-void cudaKernels::dotInterpolateInternal
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-)
-{
-    int numBlocks       = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    const label nComps = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
+    int numBlocks = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
     cudaDotInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces,
-        owner,
-        neighbour,
-        Sf,
-        vf,
-        weights,
-        sf
+        vf.mesh().nInternalFaces(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
+        reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+        reinterpret_cast<const double*>(vf.internalField().cdata()),
+        reinterpret_cast<const double*>(this->weights(vf).internalField().cdata()),
+        reinterpret_cast<double*>(tsf.ref().internalField().data())
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
+
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label nComps = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
+        int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
+        int endFace = vf.mesh().boundaryMesh()[patchi].end();
+        int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+            reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    deviceSynchronize();
+
+    // tsf.ref().oriented() = Sf.oriented();
+
+    if (corrected())
+    {
+        Info << "Missing explicit correction implementation" << nl;
+        // tsf.ref() += Sf & correction(vf);
+    }
+
+    return tsf;
 }
 
-template <int nComps>
-void cudaKernels::dotInterpolateBoundary
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-)
+    const deviceVolumeField<deviceField, Type>& vf
+) const
 {
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            // << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }
+
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate" << nl;
+
+    tmp<deviceSurfaceField<deviceField, Type>> tsf
     (
-        beginFace,
-        endFace,
-        Sf,
-        vf,
-        sf
+        new deviceSurfaceField<deviceField, Type>
+        (
+            vf.name(),
+            vf.mesh()
+        )
+    );
+
+    const label nComps = pTraits<Type>::nComponents;
+    int numBlocks = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    cudaInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        vf.mesh().nInternalFaces(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
+        reinterpret_cast<const double *>(vf.internalField().cdata()),
+        reinterpret_cast<const double *>(vf.mesh().weights().internalField().cdata()),
+        reinterpret_cast<double *>(tsf.ref().internalField().data())
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
+
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label nComps = pTraits<Type>::nComponents;
+        int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
+        int endFace = vf.mesh().boundaryMesh()[patchi].end();
+        int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            reinterpret_cast<const double *>(vf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double *>(tsf.ref().boundaryField()[patchi].data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    deviceSynchronize();
+
+    if (corrected())
+    {
+        Info << "Missing explicit correction implementation" << nl;
+        // tsf.ref() += correction(vf);
+    }
+
+    return tsf;
 }
 
-// ************************************************************************* //
-// Explicit instantations
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template void cudaKernels::interpolateInternal<1>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
+#define makecudaSurfaceInterpolationSchemeDotInterpolate(Type)                          \
+    template Foam::tmp                                                                  \
+    <                                                                                   \
+        Foam::deviceSurfaceField                                                        \
+        <                                                                               \
+            Foam::cudaField,                                                            \
+            typename Foam::innerProduct<Foam::vector, Foam::Type>::type                 \
+        >                                                                               \
+    >                                                                                   \
+    Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::dotInterpolate \
+    (                                                                                   \
+        const cudaField<Foam::vector>& Sf,                                              \
+        const deviceVolumeField<cudaField, Foam::Type>& vf                              \
+    ) const;
 
-template void cudaKernels::interpolateInternal<3>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
+#define makecudaSurfaceInterpolationSchemeInterpolate(Type)                          \
+    template Foam::tmp<Foam::deviceSurfaceField<Foam::cudaField, Foam::Type>>        \
+    Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::interpolate \
+    (                                                                                \
+        const deviceVolumeField<Foam::cudaField, Foam::Type>& vf                     \
+    ) const;
 
-template void cudaKernels::interpolateBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-);
+#define makecudaSurfaceInterpolationScheme(Type)           \
+    makecudaSurfaceInterpolationSchemeDotInterpolate(Type) \
+    makecudaSurfaceInterpolationSchemeInterpolate(Type)    \
 
-template void cudaKernels::interpolateBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-);
-
-template void cudaKernels::copyInternalToBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-);
-
-template void cudaKernels::copyInternalToBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-);
-
-template void cudaKernels::copyInternalToBoundary<9>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-);
-
-// -----
-
-template void cudaKernels::dotInterpolateInternal<1>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
-
-template void cudaKernels::dotInterpolateInternal<3>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
-
-template void cudaKernels::dotInterpolateBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-);
-
-template void cudaKernels::dotInterpolateBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-);
-
-// -----
-
-template __global__ void cudaInterpolateInternal<1>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
-
-template __global__ void cudaInterpolateInternal<3>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
-
-template __global__ void cudaInterpolateBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-);
-
-template __global__ void cudaInterpolateBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-);
-
-// -----
-
-template __global__ void cudaDotInterpolateInternal<1>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
-
-template __global__ void cudaDotInterpolateInternal<3>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
-
-template __global__ void cudaDotInterpolateBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-);
-
-template __global__ void cudaDotInterpolateBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-);
+makecudaSurfaceInterpolationScheme(scalar)
+makecudaSurfaceInterpolationScheme(vector)
 
 // ************************************************************************* //

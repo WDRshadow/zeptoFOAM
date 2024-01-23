@@ -30,14 +30,16 @@ License
 
 // ************************************************************************* //
 
-#include "cpuSurfaceInterpolationScheme.H"
+#include "deviceSurfaceInterpolationScheme.H"
+#include "cpuField.H"
+#include "kernels.H"
 #include <cstdio>
 #include <cmath>
 
 // * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
 
 template <int nComps>
-void cpuKernels::interpolateInternal
+inline void interpolateInternal
 (
     const int            nInternalFaces,
     const int *    const owner,
@@ -67,7 +69,7 @@ void cpuKernels::interpolateInternal
 }
 
 template <int nComps>
-void cpuKernels::interpolateBoundary
+inline void interpolateBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -88,30 +90,7 @@ void cpuKernels::interpolateBoundary
 }
 
 template <int nComps>
-void cpuKernels::copyInternalToBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-)
-{
-    // Computation
-    int nBoundaryFaces = endFace - beginFace;
-    for (int facei = 0; facei < nBoundaryFaces; ++facei)
-    {
-        int globFacei = facei + beginFace;
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
-        {
-            sf[cmpt + facei*nComps] = vf[cmpt + owner[globFacei]*nComps];
-        }
-    }
-    return;
-}
-
-template <int nComps>
-void cpuKernels::dotInterpolateInternal
+inline void dotInterpolateInternal
 (
     const int            nInternalFaces,
     const int *    const owner,
@@ -138,7 +117,7 @@ void cpuKernels::dotInterpolateInternal
 }
 
 template <int nComps>
-void cpuKernels::dotInterpolateBoundary
+inline void dotInterpolateBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -158,112 +137,186 @@ void cpuKernels::dotInterpolateBoundary
     }
 }
 
-// ************************************************************************* //
-// explicit instantation
+// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template void cpuKernels::interpolateInternal<1>
+template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
+    const deviceField<Foam::vector>& Sf,
+    const deviceVolumeField<deviceField, Type>& vf
+) const
+{
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            // << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }
 
-template void cpuKernels::interpolateInternal<3>
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
+
+    tmp
+    <
+        deviceSurfaceField
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tsf
+    (
+        new deviceSurfaceField
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+        (
+            vf.name(),
+            vf.mesh()
+        )
+    );
+
+    dotInterpolateInternal
+    <
+        pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+    >
+    (
+        vf.mesh().nInternalFaces(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
+        reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+        reinterpret_cast<const double*>(vf.internalField().cdata()),
+        reinterpret_cast<const double*>(this->weights(vf).internalField().cdata()),
+        reinterpret_cast<double*>(tsf.ref().internalField().data())
+    );
+
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        dotInterpolateBoundary
+        <
+            pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents
+        >
+        (
+            vf.mesh().boundaryMesh()[patchi].begin(),
+            vf.mesh().boundaryMesh()[patchi].end(),
+            reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+            reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
+        );
+    }
+    deviceSynchronize();
+
+    // tsf.ref().oriented() = Sf.oriented();
+
+    if (corrected())
+    {
+        Info << "Missing explicit correction implementation" << nl;
+        // tsf.ref() += Sf & correction(vf);
+    }
+
+    return tsf;
+}
+
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
+    const deviceVolumeField<deviceField, Type>& vf
+) const
+{
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            // << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }
 
-template void cpuKernels::interpolateBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-);
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate" << nl;
 
-template void cpuKernels::interpolateBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const vf,
-          double * const sf
-);
+    tmp<deviceSurfaceField<deviceField, Type>> tsf
+    (
+        new deviceSurfaceField<deviceField, Type>
+        (
+            vf.name(),
+            vf.mesh()
+        )
+    );
 
+    interpolateInternal<pTraits<Type>::nComponents>
+    (
+        vf.mesh().nInternalFaces(),
+        vf.mesh().owner().cdata(),
+        vf.mesh().neighbour().cdata(),
+        reinterpret_cast<const double *>(vf.internalField().cdata()),
+        reinterpret_cast<const double *>(vf.mesh().weights().internalField().cdata()),
+        reinterpret_cast<double *>(tsf.ref().internalField().data())
+    );
 
-template void cpuKernels::copyInternalToBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-);
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        interpolateBoundary<pTraits<Type>::nComponents>
+        (
+            vf.mesh().boundaryMesh()[patchi].begin(),
+            vf.mesh().boundaryMesh()[patchi].end(),
+            reinterpret_cast<const double *>(vf.boundaryField()[patchi].cdata()),
+            reinterpret_cast<double *>(tsf.ref().boundaryField()[patchi].data())
+        );
+    }
+    deviceSynchronize();
 
+    if (corrected())
+    {
+        Info << "Missing explicit correction implementation" << nl;
+        // tsf.ref() += correction(vf);
+    }
 
-template void cpuKernels::copyInternalToBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-);
+    return tsf;
+}
 
-template void cpuKernels::copyInternalToBoundary<9>
-(
-    const int            beginFace,
-    const int            endFace,
-    const int    * const owner,
-    const double * const vf,
-          double * const sf
-);
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template void cpuKernels::dotInterpolateInternal<1>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
+#define makecpuSurfaceInterpolationSchemeDotInterpolate(Type)                          \
+    template Foam::tmp                                                                 \
+    <                                                                                  \
+        Foam::deviceSurfaceField                                                       \
+        <                                                                              \
+            Foam::cpuField,                                                            \
+            typename Foam::innerProduct<Foam::vector, Foam::Type>::type                \
+        >                                                                              \
+    >                                                                                  \
+    Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::Type>::dotInterpolate \
+    (                                                                                  \
+        const cpuField<Foam::vector>& Sf,                                              \
+        const deviceVolumeField<cpuField, Foam::Type>& vf                              \
+    ) const;
 
-template void cpuKernels::dotInterpolateInternal<3>
-(
-    const int            nInternalFaces,
-    const int *    const owner,
-    const int *    const neighbour,
-    const double * const Sf,
-    const double * const vf,
-    const double * const weights,
-          double * const sf
-);
+#define makecpuSurfaceInterpolationSchemeInterpolate(Type)                          \
+    template Foam::tmp<Foam::deviceSurfaceField<Foam::cpuField, Foam::Type>>        \
+    Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::Type>::interpolate \
+    (                                                                               \
+        const deviceVolumeField<Foam::cpuField, Foam::Type>& vf                     \
+    ) const;
 
-template void cpuKernels::dotInterpolateBoundary<1>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-);
+#define makecpuSurfaceInterpolationScheme(Type)           \
+    makecpuSurfaceInterpolationSchemeDotInterpolate(Type) \
+    makecpuSurfaceInterpolationSchemeInterpolate(Type)    \
 
-template void cpuKernels::dotInterpolateBoundary<3>
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const Sf,
-    const double * const vf,
-          double * const sf
-);
+makecpuSurfaceInterpolationScheme(scalar)
+makecpuSurfaceInterpolationScheme(vector)
 
 // ************************************************************************* //

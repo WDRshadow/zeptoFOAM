@@ -9,10 +9,8 @@ boundaryFields/deviceBoundaryField.C
 boundaryFields/devicePatchField.C
 boundaryFields/deviceFixedValuePatchField.C
 boundaryFields/deviceNoSlipPatchField.C
-boundaryFields/deviceZeroGradientPatchField.C
 boundaryFields/deviceEmptyPatchField.C
 boundaryFields/deviceCalculatedPatchField.C
-deviceCsrMatrix/deviceCsrMatrix.C
 deviceFvMatrices/devicelduMatrices.C
 deviceFvMatrices/deviceFvMatrices.C
 deviceFvMatrices/preconditioners/deviceNoPreconditioner.C
