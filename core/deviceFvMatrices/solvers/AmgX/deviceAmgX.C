@@ -123,7 +123,7 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 
     Amat.applyPermutation(this->matrix_);
 
-    label nnz = Amat.values().size();  
+    label nnz = Amat.values().size();
 
     if(!ctx.initialized())
     {
@@ -139,7 +139,7 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
     {
         amgx.updateOperator(nCells, nnz, Amat);
     }
-                
+
     amgx.solve(nCells, psi.data(), source.cdata());
 
     scalar iNorm = 0.0;
@@ -149,7 +149,7 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
     label nIters = 0;
     amgx.getIters(nIters);
     ctx.performance.nIterations() = nIters;
-    
+
     scalar fNorm = 0.0;
     amgx.getResidual(nIters, fNorm);
     ctx.performance.finalResidual() = fNorm;

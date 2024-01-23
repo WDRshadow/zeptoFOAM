@@ -59,8 +59,8 @@ class AmgXLinearSolverContext;
 \*---------------------------------------------------------------------------*/
 
 template<template<class> class deviceField>
-class AmgXLinearSolverContext 
-: 
+class AmgXLinearSolverContext
+:
     public linearSolverContext
 {
     // Private Data
@@ -75,7 +75,7 @@ public:
     // Public Members
 
         AmgXSolver<deviceField> amgx;
-        deviceCsrMatrix<deviceField> Amat; 
+        deviceCsrMatrix<deviceField> Amat;
 
         static const word packageName;
 

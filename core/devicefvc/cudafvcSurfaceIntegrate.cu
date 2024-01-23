@@ -59,7 +59,7 @@ void cudaFvcSurfaceIntegrateInternal
         int own = owner[facei];
         int nei = neighbour[facei];
 
-	for (int iComp=0; iComp<nComps; ++iComp)
+        for (int iComp=0; iComp<nComps; ++iComp)
         {
             atomicAdd(&ivf[iComp + own*nComps],  issf[iComp + facei*nComps]);
             atomicAdd(&ivf[iComp + nei*nComps], -issf[iComp + facei*nComps]);
@@ -74,7 +74,7 @@ __global__
 void cudaFvcSurfaceIntegrateBoundary
 (
     const int            beginFace,
-    const int            endFace, 
+    const int            endFace,
     const int *    const owner,
           double * const bvf,
     const double * const bssf
@@ -114,8 +114,8 @@ void surfaceIntegrate
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
-	reinterpret_cast<double*>(vf.internalField().data()),
-	reinterpret_cast<const double*>(ssf.internalField().cdata())
+        reinterpret_cast<double*>(vf.internalField().data()),
+        reinterpret_cast<const double*>(ssf.internalField().cdata())
     );
     CHECK_LAST_CUDA_ERROR();
     // deviceSynchronize();
@@ -126,11 +126,11 @@ void surfaceIntegrate
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
         numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
- 
+
         cudaFvcSurfaceIntegrateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-	    endFace,
+            endFace,
             vf.mesh().owner().cdata(),
             reinterpret_cast<double*>(vf.internalField().data()),
             reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata())

@@ -208,7 +208,7 @@ Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
     {
         // delete colIndicesPtr_;
     }
-    
+
     if (ldu2csrPerm_)
     {
         // delete ldu2csrPerm_;
@@ -235,15 +235,15 @@ const deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values() co
 //- Find permutation array and new addressing vectors
 template<template<class> class deviceField>
 void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
-{   
+{
     const label nCells = lduMatrix.mesh().nCells();
     const label nCellsPlusOne = nCells + 2;
     const label nIntFaces = lduMatrix.mesh().nInternalFaces();
     const label totNnz = nCells + 2*nIntFaces;
-    
+
     const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
     const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
-    
+
     ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
     // cudaMalloc((void **)&ownerStartPtr_, (nCells + 1)*sizeof(int));
     // cudaMemset((void *)ownerStartPtr_, 0, (nCells + 1)*sizeof(int));
@@ -303,7 +303,7 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
     {
         computePermutation(lduMatrix);
     }
-    
+
     label nIntFaces = lduMatrix.mesh().nInternalFaces();
     label nCells = lduMatrix.mesh().nCells();
     label totNnz = nCells + 2*nIntFaces;
@@ -311,7 +311,7 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
     const deviceField<Foam::scalar>& diag = lduMatrix.diag();
     const deviceField<Foam::scalar>& upper = lduMatrix.upper();
     const deviceField<Foam::scalar>& lower = lduMatrix.lower();
-    
+
     valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
 
     // Initialize valuesTmp = [(diag), (upper), (lower)]

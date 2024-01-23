@@ -74,7 +74,7 @@ Foam::AmgXSolver<deviceField>::~AmgXSolver()
 template<template<class> class deviceField>
 void Foam::AmgXSolver<deviceField>::initialize(
     //const MPI_Comm &comm,
-    const word &modeStr, 
+    const word &modeStr,
     const fileName &cfgFile
 )
 {
@@ -226,7 +226,7 @@ void Foam::AmgXSolver<deviceField>::finalize()
     ierr = MPI_Comm_free(&globalCpuWorld); CHK;
     ierr = MPI_Comm_free(&localCpuWorld); CHK;
     ierr = MPI_Comm_free(&devWorld); CHK;*/
-    
+
     // decrease the number of instances
     count -= 1;
 
@@ -270,7 +270,7 @@ void Foam::AmgXSolver<deviceField>::setOperator
     const int * colInd = matrix.colIndices().cdata();
     const double * matValDouble = matrix.values().cdata();
     const void * matValues = matrix.values().cdata();
-    
+
     AMGX_matrix_upload_all(
         AmgXA, nLocalRows, nLocalNz, 1, 1,
         ownStart, colInd, matValues, nullptr);
@@ -283,7 +283,7 @@ void Foam::AmgXSolver<deviceField>::setOperator
 
     // Info << "col indeces:" << nl;
     // cudaKernels::printDeviceInteger(colInd, nLocalNz);
-    
+
     /*Info << "mat values:" << nl;
     cudaKernels::printDeviceDouble(matValDouble, nLocalNz);*/
 
@@ -349,7 +349,7 @@ void Foam::AmgXSolver<deviceField>::updateOperator
 )
 {
     const void * matValues = matrix.values().cdata();
-    
+
     AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
 
     // Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
@@ -403,7 +403,7 @@ void Foam::AmgXSolver<deviceField>::solve
 
     // Download data from device
     AMGX_vector_download(AmgXP, pscalar);
-    
+
     /*PetscScalar* p;
     PetscScalar* b;
     PetscInt nRows;

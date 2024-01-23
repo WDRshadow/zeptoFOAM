@@ -66,13 +66,13 @@ void surfaceIntegrate
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
 
-	Type* bvf = vf.boundaryField()[patchi].data();
-	const Type* bssf = ssf.boundaryField()[patchi].cdata();
+        Type* bvf = vf.boundaryField()[patchi].data();
+        const Type* bssf = ssf.boundaryField()[patchi].cdata();
 
-	for(label facei=beginFace; facei<endFace; ++facei)
+        for(label facei=beginFace; facei<endFace; ++facei)
         {
             bvf[owner[facei]] += bssf[facei];
-	}
+        }
     }
 
     // We use V() instead of Vsc()

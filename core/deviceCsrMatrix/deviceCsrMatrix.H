@@ -79,7 +79,7 @@ template<template<class> class deviceField>
 class deviceCsrMatrix
 {
     // Private Data
-       
+
         //- Coefficients (not including interfaces)
         deviceField<Foam::scalar> *valuesPtr_;
 
@@ -94,7 +94,7 @@ class deviceCsrMatrix
         deviceField<Foam::label> *ldu2csrPerm_;
 
     // Private methods
-       
+
         //- Computation of the permutatrion array
             void computePermutation(const devicelduMatrix<deviceField>& lduMatrix);
 
@@ -165,7 +165,7 @@ public:
 
             //- Deallocate useless addressing pointer
             void clearAddressing();
-            
+
 };
 
 
