@@ -221,6 +221,20 @@ fi
 # Launch installation
 #------------------------------------------------------------------------------
 
+# Check if AmgX folder is valid
+if [[ "${have_amgx}" == "true" ]]; then :
+    if [[ ! -d "${AMGX_INC}" ]]; then :
+        echo "ERROR: Environment variable \"AMGX_INC\" does not point to a valid folder."
+        echo "Please set up AMGX_INC so that it points to AmgX include folder."
+        exit 1
+    fi
+    if [[ ! -d "${AMGX_LIB}" ]]; then :
+        echo "ERROR: Environment variable \"AMGX_LIB\" does not point to a valid folder."
+        echo "Please set up AMGX_LIB so that it points to AmgX build folder."
+        exit 1
+    fi
+fi
+
 # Build zeptoFOAM library
 cd src
     export ZF_CORE_LIBRARY=${FOAM_USER_LIBBIN}/libofZeptoFOAM.so
