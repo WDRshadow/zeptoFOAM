@@ -2,33 +2,46 @@ EXE_INC = \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -I. \
-    -ImemoryPool \
-    -Imesh \
-    -IboundaryMesh \
-    -Icontainers \
-    -Icontainers/Lists \
-    -Ifields \
-    -IboundaryFields \
-    -IgeometricFields \
-    -IgeometricFields/surfaceField \
-    -IgeometricFields/volumeField \
-    -IdataTypes \
-    -Idevicefvc \
-    -Idevicefvm \
-    -IdeviceCsrMatrix \
-    -IdeviceFvMatrices \
-    -IdeviceFvMatrices/preconditioners \
-    -IdeviceFvMatrices/solvers \
-    -IdeviceFvMatrices/solvers/diagonalSolver \
-    -IdeviceFvMatrices/solvers/AmgX \
-    -IdeviceFvMatrices/solvers/PCG \
-    -IdeviceLaplacianSchemes \
-    -IdeviceSurfaceInterpolationSchemes \
-    -IdeviceDdtSchemes \
-    -IdeviceDdtSchemes/deviceEulerDdtScheme \
-    -IdeviceDivSchemes \
-    -IdeviceSnGradSchemes \
-    -IdeviceGradSchemes \
+    -IfiniteVolume/deviceMesh/deviceBoundaryMesh \
+    -IfiniteVolume/deviceMesh/devicePatches/devicePatch \
+    -IfiniteVolume/fields/fvPatchFields/basic/deviceCalculated \
+    -IfiniteVolume/fields/fvPatchFields/basic/deviceFixedValue \
+    -IfiniteVolume/fields/fvPatchFields/basic/deviceZeroGradient \
+    -IfiniteVolume/fields/fvPatchFields/constraint/deviceEmpty \
+    -IfiniteVolume/fields/fvPatchFields/derived/deviceNoSlip \
+    -IfiniteVolume/fields/fvPatchFields/devicePatchField \
+    -IfiniteVolume/finiteVolume/ddtSchemes/deviceDdtScheme \
+    -IfiniteVolume/finiteVolume/ddtSchemes/deviceEulerDdtScheme \
+    -IfiniteVolume/finiteVolume/ddtSchemes/deviceSteadyStateDdtScheme \
+    -IfiniteVolume/finiteVolume/devicefvc \
+    -IfiniteVolume/finiteVolume/devicefvm \
+    -IfiniteVolume/finiteVolume/divSchemes/deviceDivScheme \
+    -IfiniteVolume/finiteVolume/divSchemes/deviceGaussDivScheme \
+    -IfiniteVolume/finiteVolume/gradSchemes/deviceGaussGrad \
+    -IfiniteVolume/finiteVolume/gradSchemes/deviceGradScheme \
+    -IfiniteVolume/finiteVolume/laplacianSchemes/deviceGaussLaplacianScheme \
+    -IfiniteVolume/finiteVolume/laplacianSchemes/deviceLaplacianScheme \
+    -IfiniteVolume/finiteVolume/snGradSchemes/deviceCorrectedSnGrad \
+    -IfiniteVolume/finiteVolume/snGradSchemes/deviceOrthogonalSnGrad \
+    -IfiniteVolume/finiteVolume/snGradSchemes/deviceSnGradScheme \
+    -IfiniteVolume/fvMatrices \
+    -IfiniteVolume/fvMatrices/deviceFvMatrix \
+    -IfiniteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolation \
+    -IfiniteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolationScheme \
+    -IOpenFOAM/containers/deviceLists \
+    -IOpenFOAM/fields/Fields/deviceField \
+    -IOpenFOAM/fields/GeometricFields/deviceGeometricField \
+    -IOpenFOAM/fields/GeometricFields/deviceGeometricField/surfaceField \
+    -IOpenFOAM/fields/GeometricFields/deviceGeometricField/volumeField \
+    -IOpenFOAM/matrices/deviceCsrMatrix \
+    -IOpenFOAM/matrices/devicelduMatrix/devicelduMatrix \
+    -IOpenFOAM/matrices/devicelduMatrix/preconditioners/deviceDiagonalPreconditioner \
+    -IOpenFOAM/matrices/devicelduMatrix/preconditioners/deviceNoPreconditioner \
+    -IOpenFOAM/matrices/devicelduMatrix/solvers \
+    -IOpenFOAM/matrices/devicelduMatrix/solvers/AmgX \
+    -IOpenFOAM/matrices/devicelduMatrix/solvers/diagonalSolver \
+    -IOpenFOAM/matrices/devicelduMatrix/solvers/PCG \
+    -IOpenFOAM/memoryPool \
     -Itools \
     -Idebug
 
