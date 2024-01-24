@@ -91,7 +91,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
-    Info << "ffff" << nl;
+    Info << "Foam::fv::deviceGaussConvectionScheme<deviceField, Type>::fvmDiv" << nl;
 
     // tmp<surfaceScalarField> tweights = tinterpScheme_().weights(vf);
     // const surfaceScalarField& weights = tweights();
