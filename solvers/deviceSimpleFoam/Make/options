@@ -4,14 +4,6 @@ EXE_INC = \
     -I. \
     -I../../src \
     -I../../src/lnInclude \
-    -I../../cpu \
-    -I../../cpu/deviceSurfaceInterpolationSchemes \
-    -I../../cpu/deviceFvMatrices \
-    -I../../cpu/deviceGradSchemes \
-    -I../../cuda \
-    -I../../cuda/deviceSurfaceInterpolationSchemes \
-    -I../../cuda/deviceFvMatrices \
-    -I../../cuda/deviceGradSchemes \
     -Idebug
 
 EXE_LIBS = \
