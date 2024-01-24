@@ -109,9 +109,9 @@ Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::grad
 {
     tmp<deviceField<T>> tfld
     (
-        new deviceField<T>(this->size(), pTraits<T>::one)
+        *this
     );
-    tfld.ref() *= *this;
+    // tfld.ref() *= *this;
     for (label cmpt = 0; cmpt < pTraits<T>::nComponents; ++cmpt)
     {
         tmp<deviceField<scalar>> temp_1 = tfld.ref().component(cmpt);
