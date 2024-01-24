@@ -323,7 +323,7 @@ Foam::tmp<Foam::cpuField<Type>> Foam::operator*
     const cpuField<scalar>& tB
 )
 {
-    tmp<cpuField<Type>> tC(tA);
+    tmp<cpuField<Type>> tC = tA.clone();
     tC.ref() *= tB;
     return tC;
 }
