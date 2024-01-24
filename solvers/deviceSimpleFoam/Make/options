@@ -19,4 +19,4 @@ EXE_LIBS = \
 
 WMAKE_LOCAL=$(MAKE_DIR)/../../../wmake
 include $(WMAKE_LOCAL)/c++
-EXE_LIBS += -lofZeptoFOAMCore
+EXE_LIBS += -lofZeptoFOAM
