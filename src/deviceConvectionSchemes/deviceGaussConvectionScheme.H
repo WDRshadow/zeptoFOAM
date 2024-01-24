@@ -125,13 +125,13 @@ public:
 
         tmp<deviceSurfaceField<deviceField, Type>> flux
         (
-	    const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<deviceField, scalar>&,
             const deviceVolumeField<deviceField, Type>&
         ) const;
 
         tmp<deviceFvMatrix<deviceField, Type>> fvmDiv
         (
-	    const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<deviceField, scalar>&,
             const deviceVolumeField<deviceField, Type>&
         ) const;
 

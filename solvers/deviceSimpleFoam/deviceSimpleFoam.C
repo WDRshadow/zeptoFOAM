@@ -119,8 +119,8 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
-              devicefvm::ddt<deviceField, vector>(devU) 
-	    + devicefvm::div<deviceField, vector>(devphi, devU)
+              devicefvm::ddt<deviceField, vector>(devU)
+            + devicefvm::div<deviceField, vector>(devphi, devU)
             - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
             == devicefvc::grad(devp)
         );
