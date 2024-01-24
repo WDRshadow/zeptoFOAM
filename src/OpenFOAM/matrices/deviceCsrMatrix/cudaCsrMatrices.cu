@@ -364,7 +364,6 @@ template<template<class> class deviceField>
 void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {
     const label nCells = lduMatrix.mesh().nCells();
-    const label nCellsPlusOne = nCells + 2;
     const label nIntFaces = lduMatrix.mesh().nInternalFaces();
     const label totNnz = nCells + 2*nIntFaces;
 
@@ -372,8 +371,6 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
     const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
 
     ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
-    // cudaMalloc((void **)&ownerStartPtr_, (nCells + 1)*sizeof(int));
-    // cudaMemset((void *)ownerStartPtr_, 0, (nCells + 1)*sizeof(int));
     ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
     colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
 
