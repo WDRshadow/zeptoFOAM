@@ -663,6 +663,22 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
     this->operator*=(1.0/value);
 }
 
+
+// * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::tmp<Foam::cudaField<Type>> Foam::operator*
+(
+    const cudaField<Type>& tA,
+    const cudaField<scalar>& tB
+)
+{
+    tmp<cudaField<Type>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -674,6 +690,19 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
 template class Foam::cudaField<Foam::scalar>;
 template class Foam::cudaField<Foam::vector>;
 template class Foam::cudaField<Foam::tensor>;
+
+template Foam::tmp<Foam::cudaField<Foam::scalar>> Foam::operator*(
+    const Foam::cudaField<Foam::scalar>& tA,
+    const Foam::cudaField<Foam::scalar>& tB
+);
+template Foam::tmp<Foam::cudaField<Foam::vector>> Foam::operator*(
+    const Foam::cudaField<Foam::vector>& tA,
+    const Foam::cudaField<Foam::scalar>& tB
+);
+template Foam::tmp<Foam::cudaField<Foam::tensor>> Foam::operator*(
+    const Foam::cudaField<Foam::tensor>& tA,
+    const Foam::cudaField<Foam::scalar>& tB
+);
 
 
 // ************************************************************************* //

@@ -186,6 +186,14 @@ public:
 };
 
 
+template<class Type>
+tmp<cudaField<Type>> operator*
+(
+    const cudaField<Type>&,
+    const cudaField<scalar>&
+);
+
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
