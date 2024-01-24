@@ -85,6 +85,18 @@ public:
         {
         }
 
+        //- Construct from faceFlux and Istream
+        deviceLinear
+        (
+            const fvMesh& mesh,
+            const deviceSurfaceField<deviceField, scalar>&,
+            Istream&
+        )
+        :
+            deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
+        {}
+
+
     // Member Functions
 
         //- Return the interpolation weighting factors
