@@ -38,152 +38,6 @@ License
 #include <cstdio>
 #include <cmath>
 
-// * * * * * * * * * * * * * * * * CPU Kernels  * * * * * * * * * * * * * * * //
-
-inline void computeWeightsInternal
-(
-    const int            nInternalFaces,
-    const int    * const owner,
-    const int    * const neighbour,
-    const double * const C,
-    const double * const Cf,
-    const double * const Sf,
-          double * const w
-)
-{
-    // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        // Extract indices
-        int own = owner[facei];
-        int nei = neighbour[facei];
-
-        double SfdOwn  = Sf[3*facei + 0] * (Cf[3*facei + 0] - C[3*own + 0]);
-               SfdOwn += Sf[3*facei + 1] * (Cf[3*facei + 1] - C[3*own + 1]);
-               SfdOwn += Sf[3*facei + 2] * (Cf[3*facei + 2] - C[3*own + 2]);
-        double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
-               SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
-               SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
-        SfdOwn = std::abs(SfdOwn);
-        SfdNei = std::abs(SfdNei);
-        if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
-        {
-            w[facei] = SfdNei/(SfdOwn + SfdNei);
-        }
-        else
-        {
-            w[facei] = 0.5;
-        }
-    }
-    return;
-}
-
-inline void computeDeltaCoeffsInternal
-(
-    const int            nInternalFaces,
-    const double * const ccDists,
-          double * const deltaCoeffs
-)
-{
-    // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        deltaCoeffs[facei] = 1.0/ccDists[facei];
-    }
-    return;
-}
-
-inline void computeDeltaCoeffsBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const double * const cfDists,
-          double * const deltaCoeffs
-)
-{
-    // Computation
-    for (int facei = beginFace; facei < endFace; ++facei)
-    {
-        int iLocFace = facei - beginFace;
-        deltaCoeffs[iLocFace] = 1.0/cfDists[facei];
-    }
-    return;
-}
-
-inline void computeNonOrthoDeltaCoeffsInternal
-(
-    const int            nInternalFaces,
-    const int * const owners,
-    const int * const neighs,
-    const double * const C,
-    const double * const Sf,
-    const double * const magSf,
-          double * const nonOrthoDeltaCoeffs
-)
-{
-    // Computation
-    for (int facei = 0; facei < nInternalFaces; ++facei)
-    {
-        // Extract indices
-        int own = owners[facei];
-        int nei = neighs[facei];
-
-        double delta;
-        double magDelta = 0;
-        double unitSf;
-        double unitSfDelta = 0;
-
-        for(int i=0; i<3; ++i)
-        {
-            delta = C[nei*3 + i] - C[own*3 + i];
-            magDelta += delta * delta;
-            unitSf = Sf[facei*3 + i]/magSf[facei];
-            unitSfDelta += delta * unitSf;
-        }
-
-        magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[facei] = 1.0/fmax(unitSfDelta, 0.05*magDelta);
-    }
-    return;
-}
-
-inline void computeNonOrthoDeltaCoeffsBoundary
-(
-    const int            beginFace,
-    const int            endFace,
-    const int * const owners,
-    const double * const C,
-    const double * const Cf,
-    const double * const Sf,
-    const double * const magSf,
-          double * const nonOrthoDeltaCoeffs
-)
-{
-    // Computation
-    for (int facei = beginFace; facei < endFace; ++facei)
-    {
-        int iLocFace = facei - beginFace;
-        // Extract indices
-        int own = owners[facei];
-
-        double delta;
-        double magDelta = 0;
-        double unitSf;
-        double unitSfDelta = 0;
-
-        for(int i=0; i<3; ++i)
-        {
-            delta = Cf[facei*3+i] - C[own*3+i];
-            magDelta += delta * delta;
-            unitSf = Sf[facei*3+i]/magSf[facei];
-            unitSfDelta += delta * unitSf;
-        }
-
-        magDelta = sqrt(magDelta);
-        nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
-    }
-    return;
-}
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template <template<class> class deviceField>
@@ -200,16 +54,36 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             )
         );
 
-        computeWeightsInternal
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.owner().cdata(),
-            this->mesh_.neighbour().cdata(),
-            reinterpret_cast<const double*>(this->mesh_.C().cdata()),
-            reinterpret_cast<const double*>(this->mesh_.Cf().cdata()),
-            reinterpret_cast<const double*>(this->mesh_.Sf().cdata()),
-            this->weights_.ref().internalField().data()
-        );
+        const int* owner = this->mesh_.owner().cdata();
+        const int* neighbour = this->mesh_.neighbour().cdata();
+        const double* C = reinterpret_cast<const double*>(this->mesh_.C().cdata());
+        const double* Cf = reinterpret_cast<const double*>(this->mesh_.Cf().cdata());
+        const double* Sf = reinterpret_cast<const double*>(this->mesh_.Sf().cdata());
+        double* w = this->weights_.ref().internalField().data();
+        // Computation
+        for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        {
+            // Extract indices
+            int own = owner[facei];
+            int nei = neighbour[facei];
+
+            double SfdOwn  = Sf[3*facei + 0] * (Cf[3*facei + 0] - C[3*own + 0]);
+                SfdOwn += Sf[3*facei + 1] * (Cf[3*facei + 1] - C[3*own + 1]);
+                SfdOwn += Sf[3*facei + 2] * (Cf[3*facei + 2] - C[3*own + 2]);
+            double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
+                SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
+                SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
+            SfdOwn = std::abs(SfdOwn);
+            SfdNei = std::abs(SfdNei);
+            if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
+            {
+                w[facei] = SfdNei/(SfdOwn + SfdNei);
+            }
+            else
+            {
+                w[facei] = 0.5;
+            }
+        }
 
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi<numPatches; ++patchi)
@@ -217,7 +91,6 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             scalar one(1.0);
             this->weights_.ref().boundaryField()[patchi] = one;
         }
-        deviceSynchronize();
     }
 
     return weights_();
@@ -236,25 +109,29 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_
             )
         );
-        computeDeltaCoeffsInternal
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.cellCentreDist().cdata(),
-            this->deltaCoeffs_.ref().internalField().data()
-        );
+
+        const double* ccDists = this->mesh_.cellCentreDist().cdata();
+        double* deltaCoeffs = this->deltaCoeffs_.ref().internalField().data();
+        // Computation
+        for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        {
+            deltaCoeffs[facei] = 1.0/ccDists[facei];
+        }
 
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi < numPatches; ++patchi)
         {
-            computeDeltaCoeffsBoundary
-            (
-                this->mesh_.boundaryMesh()[patchi].begin(),
-                this->mesh_.boundaryMesh()[patchi].end(),
-                this->mesh_.ownerFaceDist().cdata(),
-                this->deltaCoeffs_.ref().boundaryField()[patchi].data()
-            );
+            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+            const double* cfDists = this->mesh_.ownerFaceDist().cdata();
+            double* deltaCoeffs = this->deltaCoeffs_.ref().boundaryField()[patchi].data();
+            // Computation
+            for (int facei = beginFace; facei < endFace; ++facei)
+            {
+                int iLocFace = facei - beginFace;
+                deltaCoeffs[iLocFace] = 1.0/cfDists[facei];
+            }
         }
-        deviceSynchronize();
     }
 
     return deltaCoeffs_();
@@ -274,33 +151,71 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             )
         );
 
-        computeNonOrthoDeltaCoeffsInternal
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.owner().cdata(),
-            this->mesh_.neighbour().cdata(),
-            reinterpret_cast<const double *>(this->mesh_.C().cdata()),
-            reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
-            this->mesh_.magSf().cdata(),
-            this->nonOrthoDeltaCoeffs_.ref().internalField().data()
-        );
+        const int* owners = this->mesh_.owner().cdata();
+        const int* neighs = this->mesh_.neighbour().cdata();
+        const double* C = reinterpret_cast<const double *>(this->mesh_.C().cdata());
+        const double* Sf = reinterpret_cast<const double *>(this->mesh_.Sf().cdata());
+        const double* magSf = this->mesh_.magSf().cdata();
+        double* nonOrthoDeltaCoeffs = this->nonOrthoDeltaCoeffs_.ref().internalField().data();
+        // Computation
+        for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        {
+            // Extract indices
+            int own = owners[facei];
+            int nei = neighs[facei];
+
+            double delta;
+            double magDelta = 0;
+            double unitSf;
+            double unitSfDelta = 0;
+
+            for(int i=0; i<3; ++i)
+            {
+                delta = C[nei*3 + i] - C[own*3 + i];
+                magDelta += delta * delta;
+                unitSf = Sf[facei*3 + i]/magSf[facei];
+                unitSfDelta += delta * unitSf;
+            }
+
+            magDelta = sqrt(magDelta);
+            nonOrthoDeltaCoeffs[facei] = 1.0/fmax(unitSfDelta, 0.05*magDelta);
+        }
 
         label numPatches = this->mesh_.boundaryMesh().size();
         for (label patchi = 0; patchi < numPatches; ++patchi)
         {
-            computeNonOrthoDeltaCoeffsBoundary
-            (
-                this->mesh_.boundaryMesh()[patchi].begin(),
-                this->mesh_.boundaryMesh()[patchi].end(),
-                this->mesh_.owner().cdata(),
-                reinterpret_cast<const double *>(this->mesh_.C().cdata()),
-                reinterpret_cast<const double *>(this->mesh_.Cf().cdata()),
-                reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
-                this->mesh_.magSf().cdata(),
-                this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
-            );
+            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+            const int* owners = this->mesh_.owner().cdata();
+            const double* C = reinterpret_cast<const double *>(this->mesh_.C().cdata());
+            const double* Cf = reinterpret_cast<const double *>(this->mesh_.Cf().cdata());
+            const double* Sf = reinterpret_cast<const double *>(this->mesh_.Sf().cdata());
+            const double* magSf = this->mesh_.magSf().cdata();
+            double* nonOrthoDeltaCoeffs = this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data();
+            // Computation
+            for (int facei = beginFace; facei < endFace; ++facei)
+            {
+                int iLocFace = facei - beginFace;
+                // Extract indices
+                int own = owners[facei];
+
+                double delta;
+                double magDelta = 0;
+                double unitSf;
+                double unitSfDelta = 0;
+
+                for(int i=0; i<3; ++i)
+                {
+                    delta = Cf[facei*3+i] - C[own*3+i];
+                    magDelta += delta * delta;
+                    unitSf = Sf[facei*3+i]/magSf[facei];
+                    unitSfDelta += delta * unitSf;
+                }
+
+                magDelta = sqrt(magDelta);
+                nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+            }
         }
-        deviceSynchronize();
 
     }
     return nonOrthoDeltaCoeffs_();
