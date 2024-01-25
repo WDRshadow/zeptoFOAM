@@ -239,6 +239,20 @@ public:
     }
 
     //- Return the matrix diagonal coefficients corresponding to the
+    //  evaluation of the value of this patchField with given weights
+    virtual tmp<deviceField<T>> valueInternalCoeffs
+    (
+        const tmp<deviceField<scalar>>&
+    ) const = 0;
+
+    //- Return the matrix source coefficients corresponding to the
+    //  evaluation of the value of this patchField with given weights
+    virtual tmp<deviceField<T>> valueBoundaryCoeffs
+    (
+        const tmp<deviceField<scalar>>&
+    ) const = 0;
+
+    //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientInternalCoeffs() const = 0;
 

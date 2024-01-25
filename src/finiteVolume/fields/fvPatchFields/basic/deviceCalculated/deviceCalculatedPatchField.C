@@ -83,6 +83,44 @@ Foam::deviceCalculatedPatchField<deviceField, T>::~deviceCalculatedPatchField()
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+//- Return the matrix diagonal coefficients corresponding to the
+//  evaluation of the value of this patchField with given weights
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::deviceCalculatedPatchField<deviceField, T>::valueInternalCoeffs
+(
+    const tmp<deviceField<scalar>>&
+) const
+{
+    FatalErrorInFunction
+        << "cannot be called for a deviceCalculatedPatchField"
+        << "\n    on patch " << this->patch().name()
+        // << " of field " << this->internalField().name()
+        << "\n    You are probably trying to solve for a field with a "
+           "default boundary condition."
+        << abort(FatalError);
+
+    return *this;
+}
+
+//- Return the matrix source coefficients corresponding to the
+//  evaluation of the value of this patchField with given weights
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::deviceCalculatedPatchField<deviceField, T>::valueBoundaryCoeffs
+(
+    const tmp<deviceField<scalar>>&
+) const
+{   
+    FatalErrorInFunction
+        << "cannot be called for a deviceCalculatedPatchField"
+        << "\n    on patch " << this->patch().name()
+        // << " of field " << this->internalField().name()
+        << "\n    You are probably trying to solve for a field with a "
+           "default boundary condition."
+        << abort(FatalError);
+
+    return *this;
+}
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
