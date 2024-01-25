@@ -108,6 +108,14 @@ public:
 
     // Member Operators
 
+        //- Return element of UList
+        inline T& operator[](const label i);
+
+        //- Return element of constant UList
+        //  \note bool specialization adds lazy evaluation so reading an
+        //       out-of-range element returns false without ill-effects
+        inline const T& operator[](const label i) const;
+
         //- Copies data from one list to another already initialized
         void operator=(const cpuList<T>& list);
 

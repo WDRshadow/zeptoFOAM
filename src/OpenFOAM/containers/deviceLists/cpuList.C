@@ -176,6 +176,20 @@ Foam::cpuList<T>::~cpuList()
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
+template<class T>
+inline T& Foam::cpuList<T>::operator[](const label i)
+{
+    // checkIndex(i);
+    return this->v_[i];
+}
+
+template<class T>
+inline const T& Foam::cpuList<T>::operator[](const label i) const
+{
+    // checkIndex(i);
+    return this->v_[i];
+}
+
 //- Copies data from one list to another already initialized
 template<class T>
 void Foam::cpuList<T>::operator=(const cpuList<T>& list)
