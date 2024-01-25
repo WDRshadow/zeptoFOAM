@@ -29,7 +29,8 @@ printHelp()
     echo ""
     echo "options:"
     echo "  -h      | -help        : Show help"
-    echo "  -cu     | -cuda        : Compile with cuda enabled"
+    echo "  -cu [N] | -cuda [N]    : Compile with cuda enabled and compute"
+    echo "                           capability N if specified"
     echo "  -cl     | -clean       : Launch wclean script in all subfolders"
     echo "  -jN     | -j N | -j    : Compile using all or specified N"
     echo "                           cores/hyperthreads"
@@ -107,6 +108,17 @@ do
         # Compile cuda version
         -cu | -cuda*)
             export have_cuda=true
+            case "$2" in
+            [0-9]*)
+                if [[ "$2" -ge 5 ]] && [[ "$2" -le 9 ]]; then :
+                    export NVARCH="${2}0"
+                    shift
+                elif [[ "$2" -ge 50 ]] && [[ "$2" -le 90 ]]; then :
+                    export NVARCH="${2}"
+                    shift
+                fi
+                ;;
+            esac
             ;;
 
         # Compile cuda version
