@@ -271,7 +271,7 @@ void cudaComputeUnaryProductField
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
             result[cmpt + celli*nComps] *= fld[celli];
-	}
+        }
     }
 }
 
