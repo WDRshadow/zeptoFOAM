@@ -19,6 +19,6 @@
         "convergence": "ABSOLUTE", 
         "scope": "main", 
         "tolerance": 1e-08, 
-        "norm": "L1"
+        "norm": "L1_SCALED"
     }
 }

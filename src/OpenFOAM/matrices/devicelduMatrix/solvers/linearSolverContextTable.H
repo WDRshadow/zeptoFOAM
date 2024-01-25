@@ -118,7 +118,18 @@ public:
 
             if (!iter.found())
             {
-                contexts().set(name, new T{name, this->mesh().thisDb().time().system()/T::packageName + name + "Options"});
+                fileName optionsFile = this->mesh().thisDb().time().system()/T::packageName + name + "Options";
+                if(isFile(optionsFile))
+                {
+                    contexts().set(name, new T{name, optionsFile});
+                }
+                else
+                {
+                    contexts().set(name, new T{name});
+                    Info<< "Error (linearSolverContextTable): AmgX-" << name << " cannot be initialized without a valid config file" << nl;
+                    Info<< optionsFile << " cannot be found" << nl;
+                }
+
                 iter = contexts().find(name);
             }
 

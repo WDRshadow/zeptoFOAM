@@ -118,6 +118,22 @@ public:
             }
         }
 
+        AmgXLinearSolverContext(const word eqName)
+        :
+            linearSolverContext(eqName),
+            loaded_(false)
+        {
+            
+
+
+            //std::string optionsFile = "system/" + eqName + "_AmgXconfig";
+            word mode = "dDDI";
+            // amgx.initialize(mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+
+            Info << "COSTRUTTORE SENZA FILE" << nl;
+
+        }
+
     //- Destructor
         virtual ~AmgXLinearSolverContext()
         {
