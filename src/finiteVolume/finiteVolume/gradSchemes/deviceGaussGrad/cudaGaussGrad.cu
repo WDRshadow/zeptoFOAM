@@ -56,7 +56,7 @@ void cudaComputeGaussGradInternal
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*cmpt + 0] = sf[cmpt + facei*nComps] * Sf[facei*3]; 
+            Sfssf[3*cmpt + 0] = sf[cmpt + facei*nComps] * Sf[facei*3];
             Sfssf[3*cmpt + 1] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
             Sfssf[3*cmpt + 2] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
         }
