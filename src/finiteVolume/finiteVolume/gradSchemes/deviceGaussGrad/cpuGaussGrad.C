@@ -129,6 +129,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 
     gGrad.internalField() /= ssf.mesh().V();
 
+    gGrad.correctBoundaryConditions();
+
     return tgGrad;
 }
 
