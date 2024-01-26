@@ -28,6 +28,61 @@ License
 #include "deviceGaussConvectionScheme.H"
 #include "devicefvcSurfaceIntegrate.H"
 #include "deviceFvMatrix.H"
+#include "kernels.H"
+#include "cudaField.H"
+#include "global.cuh"
+
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void cudaFvmGaussDivInternal
+(
+    const int            nInternalFaces,
+    const int *    const owner,
+    const int *    const neighbour,
+    const double * const weights,
+    const double * const faceFlux,
+          double * const diag,
+          double * const lower,
+	  double * const upper
+)
+{
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
+    {
+        lower[facei] = -weights[facei] * faceFlux[facei];
+        upper[facei] = lower[facei] + faceFlux[facei];
+        atomicAdd(&diag[owner[facei]], lower[facei]);
+        atomicAdd(&diag[neighbour[facei]], upper[facei]);
+    }
+
+    return;
+}
+
+__global__
+void cudaFvmGaussDivBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owner,
+    const double * const faceFlux,
+    const double * const valueInternalCoeffs,
+    const double * const valueBoundaryCoeffs
+          double * const internalCoeffs,
+	  double * const source
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        internalCoeffs[iLocFace] = faceFlux[iLocFace] * valueInternalCoeffs[iLocFace];
+        atomicAdd(&source[owner[facei]], -faceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace]);
+    }
+
+    return;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -51,8 +106,15 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
 {
     Info << "Foam::fv::deviceGaussConvectionScheme<deviceField, Type>::fvmDiv" << nl;
 
+    const label nIntFaces = vf.mesh().nInternalFaces();
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    const deviceField<label> owner = vf.mesh().owner();
+    const deviceField<label> neighbour = vf.mesh().neighbour();
+
     tmp<deviceSurfaceField<deviceField, scalar>> tweights = tinterpScheme_().weights(vf);
     const deviceSurfaceField<deviceField, scalar>& weights = tweights();
+    const deviceField<scalar>& iweights = weights.internalField();
+    const deviceField<scalar>& ifaceFlux = faceFlux.internalField();
 
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
     (
@@ -63,19 +125,56 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
-    /* fvm.lower() = -weights.primitiveField()*faceFlux.primitiveField();
-    fvm.upper() = fvm.lower() + faceFlux.primitiveField();
-    fvm.negSumDiag();
+    deviceField<scalar>& diag = fvm.diag();
+    deviceField<scalar>& upper = fvm.upper();
+    deviceField<scalar>& lower = fvm.lower();
+    deviceField<Type>& source = fvm.source();
 
-    forAll(vf.boundaryField(), patchi)
+    int numBlocks = nIntFaces / NUM_THREADS_PER_BLOCK + 1;
+    cudaFvmGaussDivInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nIntFaces,
+	owner.cdata(),
+        neighbour.cdata(),
+        iweights.cdata(),
+        ifaceFlux.cdata(),
+        diag.data(),
+        lower.data(),
+        upper.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+
+    for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-        const fvPatchField<Type>& psf = vf.boundaryField()[patchi];
-        const fvsPatchScalarField& patchFlux = faceFlux.boundaryField()[patchi];
-        const fvsPatchScalarField& pw = weights.boundaryField()[patchi];
+        const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
+        const label endFace = vf.mesh().boundaryMesh()[patchi].end();
+	const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
+        deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
+        const deviceField<Type>& bvf = vf.boundaryField()[patchi];
+        const deviceField<scalar>& bfaceFlux = faceFlux.boundaryField()[patchi];
+        const deviceField<scalar>& bweights = weights.boundaryField()[patchi];
 
-        fvm.internalCoeffs()[patchi] = patchFlux*psf.valueInternalCoeffs(pw);
-        fvm.boundaryCoeffs()[patchi] = -patchFlux*psf.valueBoundaryCoeffs(pw);
-    } */
+        tmp<deviceField<Type>> tvalueInternalCoeffs = vf.boundaryField()[patchi].valueInternalCoeffs(bweights);
+        const deviceField<Type>& valueInternalCoeffs = tvalueInternalCoeffs.cref();
+        tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
+        const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
+
+	int numBlocks = nPatchFaces / NUM_THREADS_PER_BLOCK + 1;
+        cudaFvmGaussDivBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+	    endFace,
+            owner.cdata(),
+            bfaceFlux.cdata(),
+	    reinterpret_cast<double*>(valueInternalCoeffs.cdata()),
+            reinterpret_cast<double*>(valueBoundaryCoeffs.cdata()),
+            reinterpret_cast<double*>(internalCoeffs.data()),
+            reinterpret_cast<double*>(source.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    deviceSynchronize();
 
     if (tinterpScheme_().corrected())
     {
@@ -98,7 +197,7 @@ deviceGaussConvectionScheme<cudaField, Type>::fvmDiv                        \
 
 makefvmGaussDiv(scalar)
 makefvmGaussDiv(vector)
-makefvmGaussDiv(cuda)
+makefvmGaussDiv(tensor)
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
