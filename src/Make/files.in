@@ -37,6 +37,7 @@ OpenFOAM/matrices/devicelduMatrix/solvers/AmgX/AmgXSolver.C
 OpenFOAM/matrices/devicelduMatrix/solvers/AmgX/deviceAmgX.C
 OpenFOAM/matrices/devicelduMatrix/solvers/diagonalSolver/deviceDiagonalSolver.C
 OpenFOAM/matrices/devicelduMatrix/solvers/linearSolverContextTable.C
+OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG/devicePBiCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/devicePCG.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAM

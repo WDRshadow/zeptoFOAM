@@ -94,6 +94,39 @@ void Foam::devicelduMatrix<deviceField>::Amul
     return;
 }
 
+//- Matrix transpose multiplication with updated interfaces.
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::Tmul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi
+    /* const FieldField<Field, scalar>&,
+    const lduInterfaceFieldPtrsList&,
+    const direction cmpt */
+) const
+{
+    const int*  owner = this->mesh_.owner().cdata();
+    const int*  neighbour = this->mesh_.neighbour().cdata();
+    const double*  diag = this->diagPtr_->cdata();
+    const double*  upper = this->upperPtr_->cdata();
+    const double*  lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
+    const double*  psiPtr = psi.cdata();
+    double* ApsiPtr = Apsi.data();
+    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    {
+        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
+    }
+
+    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    {
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        ApsiPtr[own] += lower[facei]*psiPtr[nei];
+        ApsiPtr[nei] += upper[facei]*psiPtr[own];
+    }
+    return;
+}
+
 //- Return the matrix norm used to normalise the residual for the
 //- stopping criterion
 template<template<class> class deviceField>
@@ -138,6 +171,15 @@ template void Foam::devicelduMatrix<Foam::cpuField>::sumA
 ) const;
 
 template void Foam::devicelduMatrix<Foam::cpuField>::Amul
+(
+    cpuField<scalar>& Apsi,
+    const cpuField<scalar>& psi
+    /* const FieldField<Field, scalar>&,
+    const lduInterfaceFieldPtrsList&,
+    const direction cmpt */
+) const;
+
+template void Foam::devicelduMatrix<Foam::cpuField>::Tmul
 (
     cpuField<scalar>& Apsi,
     const cpuField<scalar>& psi

@@ -229,14 +229,14 @@ public:
             ) const;
 
             //- Matrix transpose multiplication with updated interfaces.
-            /* void Tmul
+            void Tmul
             (
-                solveScalarField&,
-                const tmp<solveScalarField>&,
-                const FieldField<Field, scalar>&,
+                deviceField<scalar>&,
+                const deviceField<scalar>&
+                /* const FieldField<Field, scalar>&,
                 const lduInterfaceFieldPtrsList&,
-                const direction cmpt
-            ) const; */
+                const direction cmpt */
+            ) const;
 
             //- Sum the coefficients on each row of the matrix
             void sumA
