@@ -77,7 +77,7 @@ class devicePBiCG
 public:
 
     //- Runtime type information
-    TypeName("PCG");
+    TypeName("PBiCG");
 
 
     // Constructors
