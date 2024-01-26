@@ -9,3 +9,6 @@ applications/solvers/incompressible/deviceIcoFoam/lnInclude
 applications/solvers/incompressible/deviceIcoFoam/Make/linux*
 .vscode
 *.foam
+*cproject
+*project
+*settings
