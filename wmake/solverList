@@ -1,2 +1,2 @@
-deviceLaplacianFoam
-deviceSimpleFoam
+basic/deviceLaplacianFoam
+incompressible/deviceIcoFoam

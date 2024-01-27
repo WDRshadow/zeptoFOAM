@@ -209,14 +209,12 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     cd ..
 
     # Clean solvers
-    cd solvers
+    cd applications/solvers
     for solver in ${SOLVER_FULL_LIST}; do
-        cd ${solver}
-        wclean
+        wclean ${solver}
         rm -rf ${FOAM_USER_APPBIN}/${solver}
-        cd ..
     done
-    cd ..
+    cd ../..
 
     # Clean unit tests
     for utDir in ${unitTestsDir[@]}; do :
@@ -256,14 +254,12 @@ cd src
 cd ..
 
 # Build solvers
-cd solvers
+cd applications/solvers
 for solver in ${SOLVER_LIST}; do :
-    cd ${solver}
-    forceLinker "${FOAM_USER_APPBIN}/${solver}" ${ZF_CORE_LIBRARY}
-    wmake ${WM_ARGUMENTS}
-    cd ..
+    forceLinker "${FOAM_USER_APPBIN}/$(basename ${solver})" ${ZF_CORE_LIBRARY}
+    wmake ${WM_ARGUMENTS} ${solver}
 done
-cd ..
+cd ../..
 
 # Build unit tests
 if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
