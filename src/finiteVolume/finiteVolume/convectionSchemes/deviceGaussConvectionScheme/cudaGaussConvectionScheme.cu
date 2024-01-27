@@ -68,7 +68,7 @@ void cudaFvmGaussDivBoundary
     const int *    const owner,
     const double * const faceFlux,
     const double * const valueInternalCoeffs,
-    const double * const valueBoundaryCoeffs
+    const double * const valueBoundaryCoeffs,
           double * const internalCoeffs,
 	  double * const source
 )
@@ -167,8 +167,8 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
 	    endFace,
             owner.cdata(),
             bfaceFlux.cdata(),
-	    reinterpret_cast<double*>(valueInternalCoeffs.cdata()),
-            reinterpret_cast<double*>(valueBoundaryCoeffs.cdata()),
+	    reinterpret_cast<const double*>(valueInternalCoeffs.cdata()),
+            reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
             reinterpret_cast<double*>(internalCoeffs.data()),
             reinterpret_cast<double*>(source.data())
         );
