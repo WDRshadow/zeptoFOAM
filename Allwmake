@@ -157,8 +157,8 @@ do
             while ${iterate}; do :
                 iterate=false
                 for solver in ${SOLVER_FULL_LIST}; do :
-                    if [ "$2" == "${solver}" ]; then :
-                        SOLVER_LIST+=" $2"
+                    if [ "$2" == "$(basename ${solver})" ]; then :
+                        SOLVER_LIST+=" ${solver}"
                         shift
                         iterate=true
                         break
