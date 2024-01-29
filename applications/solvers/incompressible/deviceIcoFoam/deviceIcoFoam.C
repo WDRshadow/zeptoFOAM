@@ -24,39 +24,47 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Application
-    deviceLaplacianFoam
+    icoFoam
 
 Group
-    grpBasicSolvers
+    grpIncompressibleSolvers
 
 Description
-    Laplace equation solver for a scalar quantity solve on a device.
+    Transient solver for incompressible, laminar flow of Newtonian fluids.
 
     \heading Solver details
-    The solver is applicable to, e.g. for thermal diffusion in a solid.  The
-    equation is given by:
+    The solver uses the PISO algorithm to solve the continuity equation:
 
-    \f[
-        \ddt{T}  = \div \left( D_T \grad T \right)
-    \f]
+        \f[
+            \div \vec{U} = 0
+        \f]
+
+    and momentum equation:
+
+        \f[
+            \ddt{\vec{U}}
+          + \div \left( \vec{U} \vec{U} \right)
+          - \div \left(\nu \grad \vec{U} \right)
+          = - \grad p
+        \f]
 
     Where:
     \vartable
-        T     | Scalar field which is solved for, e.g. temperature
-        D_T   | Diffusion coefficient
+        \vec{U} | Velocity
+        p       | Pressure
     \endvartable
 
     \heading Required fields
     \plaintable
-        T     | Scalar field which is solved for, e.g. temperature
+        U       | Velocity [m/s]
+        p       | Kinematic pressure, p/rho [m2/s2]
     \endplaintable
 
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
-#include "simpleControl.H"
+#include "pisoControl.H"
 #include "fvOptions.H"
-#include <cstdio>
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
@@ -73,7 +81,8 @@ int main(int argc, char *argv[])
 {
     argList::addNote
     (
-        "Navier-Stokes."
+        "Transient solver for incompressible, laminar flow"
+        " of Newtonian fluids."
     );
 
     // #include "postProcess.H"
@@ -83,7 +92,7 @@ int main(int argc, char *argv[])
     #include "createTime.H"
     #include "createMesh.H"
 
-    simpleControl simple(mesh);
+    pisoControl piso(mesh);
 
     #include "createFields.H"
 
@@ -111,11 +120,17 @@ int main(int argc, char *argv[])
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
 
+    // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
     Info<< "\nStarting time loop\n" << endl;
 
-    while (simple.loop())
+    while (runTime.loop())
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
+ 
+        #include "CourantNo.H"
+
+        // Momentum predictor
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
