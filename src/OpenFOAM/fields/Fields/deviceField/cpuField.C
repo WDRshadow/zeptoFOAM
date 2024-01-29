@@ -192,12 +192,9 @@ void Foam::cpuField<Type>::operator=(Type& value)
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
-    double* result = reinterpret_cast<double*>(this->data());
-    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    for (label celli=0; celli<this->size(); ++celli)
     {
-        result[celli] += fldPtr[celli];
+        (*this)[celli] += fld[celli];
     }
 }
 
@@ -212,12 +209,9 @@ void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double * const fldPtr = reinterpret_cast<const double*>(fld.cdata());
-    double * const result = reinterpret_cast<double*>(this->data());
-    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    for (label celli=0; celli<this->size(); ++celli)
     {
-        result[celli] -= fldPtr[celli];
+        (*this)[celli] -= fld[celli];
     }
 }
 
@@ -232,11 +226,9 @@ void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const cpuField<scalar>& fld)
 {
-    const scalar* fldPtr = fld.cdata();
-    Type* resultPtr = this->data();
     for (label celli=0; celli<this->size(); ++celli)
     {
-        resultPtr[celli] *= fldPtr[celli];
+        (*this)[celli] *= fld[celli];
     }
 }
 
@@ -353,9 +345,5 @@ template Foam::tmp<Foam::cpuField<Foam::tensor>> Foam::operator*(
     const Foam::cpuField<Foam::tensor>& tA,
     const Foam::cpuField<Foam::scalar>& tB
 );
-
-
-
-
 
 // ************************************************************************* //
