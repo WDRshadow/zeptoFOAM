@@ -86,10 +86,10 @@ Foam::deviceFixedValuePatchField<deviceField, T>::~deviceFixedValuePatchField()
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>    
+template <template<class> class deviceField, typename T>
 Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::valueInternalCoeffs
 (
-    const tmp<deviceField<scalar>>& 
+    const tmp<deviceField<scalar>>&
 ) const
 {
     return tmp<deviceField<T>>

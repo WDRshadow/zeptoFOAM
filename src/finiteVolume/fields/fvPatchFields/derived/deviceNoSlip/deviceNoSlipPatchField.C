@@ -104,7 +104,7 @@ Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::valueBou
 (
     const tmp<deviceField<scalar>>&
 ) const
-{   
+{
     return *this;
 }
 

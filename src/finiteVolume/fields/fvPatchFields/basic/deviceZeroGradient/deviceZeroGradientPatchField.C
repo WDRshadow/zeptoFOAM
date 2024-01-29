@@ -108,7 +108,7 @@ Foam::tmp<deviceField<T>> Foam::deviceZeroGradientPatchField<deviceField, T>::va
     return tmp<deviceField<T>>
     (
         new deviceField<T>(this->size(), Zero)
-    );	
+    );
 }
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //

@@ -45,7 +45,7 @@ void cudaFvmGaussDivInternal
     const double * const faceFlux,
           double * const diag,
           double * const lower,
-	  double * const upper
+                 double * const upper
 )
 {
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
@@ -70,7 +70,7 @@ void cudaFvmGaussDivBoundary
     const double * const valueInternalCoeffs,
     const double * const valueBoundaryCoeffs,
           double * const internalCoeffs,
-	  double * const source
+          double * const source
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
@@ -134,7 +134,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     cudaFvmGaussDivInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nIntFaces,
-	owner.cdata(),
+        owner.cdata(),
         neighbour.cdata(),
         iweights.cdata(),
         ifaceFlux.cdata(),
@@ -149,7 +149,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     {
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
-	const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
+        const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
         deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
         const deviceField<Type>& bvf = vf.boundaryField()[patchi];
         const deviceField<scalar>& bfaceFlux = faceFlux.boundaryField()[patchi];
@@ -160,14 +160,14 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
         const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
 
-	int numBlocks = nPatchFaces / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = nPatchFaces / NUM_THREADS_PER_BLOCK + 1;
         cudaFvmGaussDivBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-	    endFace,
+            endFace,
             owner.cdata(),
             bfaceFlux.cdata(),
-	    reinterpret_cast<const double*>(valueInternalCoeffs.cdata()),
+            reinterpret_cast<const double*>(valueInternalCoeffs.cdata()),
             reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
             reinterpret_cast<double*>(internalCoeffs.data()),
             reinterpret_cast<double*>(source.data())

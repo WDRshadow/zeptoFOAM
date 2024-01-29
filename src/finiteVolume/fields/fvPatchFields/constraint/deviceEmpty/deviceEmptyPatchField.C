@@ -104,7 +104,7 @@ Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueBoun
 (
     const tmp<deviceField<scalar>>&
 ) const
-{   
+{
     return tmp<deviceField<T>>
     (
         new deviceField<T>(this->size(), Zero)

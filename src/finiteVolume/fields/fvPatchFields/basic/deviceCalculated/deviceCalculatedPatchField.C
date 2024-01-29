@@ -109,7 +109,7 @@ Foam::tmp<deviceField<T>> Foam::deviceCalculatedPatchField<deviceField, T>::valu
 (
     const tmp<deviceField<scalar>>&
 ) const
-{   
+{
     FatalErrorInFunction
         << "cannot be called for a deviceCalculatedPatchField"
         << "\n    on patch " << this->patch().name()

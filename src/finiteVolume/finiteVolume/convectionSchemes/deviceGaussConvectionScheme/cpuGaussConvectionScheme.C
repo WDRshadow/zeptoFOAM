@@ -74,12 +74,12 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     deviceField<scalar>& upper = fvm.upper();
     deviceField<scalar>& lower = fvm.lower();
     deviceField<Type>& source = fvm.source();
-    
+
     for(label facei=0; facei<nIntFaces; ++facei)
     {
         lower[facei] = -iweights[facei] * ifaceFlux[facei];
-        upper[facei] = lower[facei] + ifaceFlux[facei]; 
-	diag[owner[facei]]    -= lower[facei];
+        upper[facei] = lower[facei] + ifaceFlux[facei];
+               diag[owner[facei]]    -= lower[facei];
         diag[neighbour[facei]] -= upper[facei];
     }
 
@@ -96,12 +96,12 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         const deviceField<Type>& valueInternalCoeffs = tvalueInternalCoeffs.cref();
         tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
         const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
-      
+
         for(int facei=beginFace; facei<endFace; ++facei)
         {
             label iLocFace = facei - beginFace;
-	    internalCoeffs[iLocFace] = bfaceFlux[iLocFace] * valueInternalCoeffs[iLocFace];
-	    source[owner[facei]] =  -bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
+            internalCoeffs[iLocFace] = bfaceFlux[iLocFace] * valueInternalCoeffs[iLocFace];
+            source[owner[facei]] =  -bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
         }
     }
 
