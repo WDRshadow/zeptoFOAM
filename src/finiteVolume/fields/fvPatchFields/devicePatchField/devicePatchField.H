@@ -163,7 +163,7 @@ public:
     }
 
     // Return true if the patch is coupled with other sub-domains
-    bool coupled() const
+    virtual bool coupled() const
     {
         return false;
     }
@@ -248,9 +248,31 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientInternalCoeffs() const = 0;
 
+    //- Return the matrix diagonal coefficients corresponding to the
+    //  evaluation of the gradient of this patchField
+    virtual tmp<deviceField<T>> gradientInternalCoeffs
+    (
+        const deviceField<Foam::scalar>& deltaCoeffs
+    ) const
+    {
+        NotImplemented;
+        return *this;
+    };
+
     //- Return the matrix source coefficients corresponding to the
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
+
+    //- Return the matrix source coefficients corresponding to the
+    //  evaluation of the gradient of this patchField
+    virtual tmp<deviceField<T>> gradientBoundaryCoeffs
+    (
+        const deviceField<Foam::scalar>& deltaCoeffs
+    ) const
+    {
+        NotImplemented;
+        return *this;
+    };
 
     //- Return patch-normal gradient
     virtual tmp<deviceField<T>> snGrad() const;
