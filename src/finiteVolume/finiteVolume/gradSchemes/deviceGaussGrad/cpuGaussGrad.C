@@ -72,7 +72,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().cdata());
     const double* sf = reinterpret_cast<const double*>(ssf.internalField().cdata());
     double* gGradPtr = reinterpret_cast<double*>(gGrad.internalField().data());
-    
+
     for(int facei=0; facei < ssf.mesh().nInternalFaces(); ++facei)
     {
         // Get the indices of the previous and the next cell

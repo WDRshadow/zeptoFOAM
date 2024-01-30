@@ -111,7 +111,7 @@ public:
         //- Return element of UList
         inline T& operator[](const label i)
         {
-	    // checkIndex(i);
+            // checkIndex(i);
             return this->v_[i];
         }
 
@@ -119,10 +119,10 @@ public:
         //  \note bool specialization adds lazy evaluation so reading an
         //       out-of-range element returns false without ill-effects
         inline const T& operator[](const label i) const
-	{
+        {
             // checkIndex(i);
             return this->v_[i];
-	}
+        }
 
         //- Copies data from one list to another already initialized
         void operator=(const cpuList<T>& list);
