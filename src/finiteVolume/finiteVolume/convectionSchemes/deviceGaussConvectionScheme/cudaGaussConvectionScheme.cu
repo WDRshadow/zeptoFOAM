@@ -53,8 +53,8 @@ void cudaFvmGaussDivInternal
     {
         lower[facei] = -weights[facei] * faceFlux[facei];
         upper[facei] = lower[facei] + faceFlux[facei];
-        atomicAdd(&diag[owner[facei]], lower[facei]);
-        atomicAdd(&diag[neighbour[facei]], upper[facei]);
+        atomicAdd(&diag[owner[facei]], -lower[facei]);
+        atomicAdd(&diag[neighbour[facei]], -upper[facei]);
     }
 
     return;
