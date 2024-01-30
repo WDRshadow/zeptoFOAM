@@ -116,9 +116,9 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     // --- Calculate initial residual field
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|source|_L1", L1(source));
     deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
     rA = source;
     rA -= wA;
+    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
 
     // matrix().setResidualField
     // (
