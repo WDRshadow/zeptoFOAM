@@ -32,7 +32,7 @@ License
 #include "deviceNoSlipPatchField.H"
 #include "deviceEmptyPatchField.H"
 #include "deviceCalculatedPatchField.H"
-#include "deviceCoupledPatchField.H"
+#include "deviceProcessorPatchField.H"
 #include "tmp.H"
 
 
@@ -138,11 +138,9 @@ Foam::devicePatchField<deviceField, T>::New
     {
         newtmpPatchField(deviceCalculatedPatchField, srcData)
     }
-    // TODO: temp set to deviceCoupledPatchField to check construction patterns
-    // Switch to deviceProcessorPatchField when created
     else if (patchFieldType == "processor")
     {
-        newtmpPatchField(deviceCoupledPatchField, srcData)
+        newtmpPatchField(deviceProcessorPatchField, srcData)
     }
     else
     {
@@ -183,6 +181,10 @@ Foam::devicePatchField<deviceField, T>::New
     else if (patchFieldType == "calculated")
     {
         newtmpPatchField(deviceCalculatedPatchField, value)
+    }
+    else if (patchFieldType == "processor")
+    {
+        newtmpPatchField(deviceProcessorPatchField, value)
     }
     else
     {

@@ -104,6 +104,8 @@ public:
             return true;
         }
 
+        //- Return neighbour field of internal field
+        virtual tmp<deviceField<T>> patchNeighbourField() const = 0;
     // Evaluation functions
 
         //- Return the matrix diagonal coefficients corresponding to the

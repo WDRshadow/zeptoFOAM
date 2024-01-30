@@ -181,6 +181,13 @@ public:
         return internalField_;
     }
 
+    //- Return patchField on the opposite patch of a coupled patch
+    virtual tmp<deviceField<T>> patchNeighbourField() const
+    {
+        NotImplemented;
+        return *this;
+    }
+
     // Return reference to the mesh
     const deviceMesh<deviceField>& mesh() const
     {
