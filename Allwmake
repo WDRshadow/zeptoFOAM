@@ -28,13 +28,14 @@ printHelp()
     echo " Usage: ./Allwmake [option]"
     echo ""
     echo "options:"
-    echo "  -h      | -help        : Show help"
-    echo "  -cu [N] | -cuda [N]    : Compile with cuda enabled and compute"
-    echo "                           capability N if specified"
-    echo "  -cl     | -clean       : Launch wclean script in all subfolders"
-    echo "  -jN     | -j N | -j    : Compile using all or specified N"
-    echo "                           cores/hyperthreads"
-    echo "  -s LIST | -solver LIST : Specify which solvers to compile"
+    echo "  -h       | -help           : Show help"
+    echo "  -cu [N]  | -cuda [N]       : Compile with cuda enabled and compute"
+    echo "                               capability N if specified"
+    echo "  -cl      | -clean          : Launch wclean script in all subfolders"
+    echo "  -jN      | -j N | -j       : Compile using all or specified N"
+    echo "                               cores / hyperthreads"
+    echo "  -s  LIST | -solver    LIST : Specify which solvers to compile"
+    echo "  -ut LIST | -unittests LIST : Specify which unit tests to compile"
     echo ""
 };
 
@@ -88,6 +89,8 @@ export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null &&
 export WM_ARGUMENTS=""
 export SOLVER_FULL_LIST="$(cat wmake/solverList)"
 export SOLVER_LIST="${SOLVER_FULL_LIST}"
+export UNIT_TEST_FULL_LIST="$(cat wmake/unitTestList)"
+export UNIT_TEST_LIST=""
 
 #------------------------------------------------------------------------------
 # Parse arguments and options
@@ -150,6 +153,26 @@ do
             echo "Compiling enabled on $WM_NCOMPPROCS cores" 1>&2
             ;;
 
+         # Specify which unit tests to compile
+        -ut | -unittests*)
+            export SOLVER_LIST=""
+            iterate=true
+            while ${iterate}; do :
+                iterate=false
+                for unitTest in ${UNIT_TEST_FULL_LIST}; do :
+                    if [ "$2" == "$(basename ${unitTest})" ]; then :
+                        UNIT_TEST_LIST+=" ${unitTest}"
+                        shift
+                        iterate=true
+                        break
+                    fi
+                done
+            done
+            if [[ -z "${UNIT_TEST_LIST}" ]]; then :
+                export UNIT_TEST_LIST="${UNIT_TEST_FULL_LIST}"
+            fi
+            ;;
+
          # Specify which solvers to compile
         -s | -solver*)
             export SOLVER_LIST=""
@@ -165,11 +188,6 @@ do
                     fi
                 done
             done
-            ;;
-
-        # Compile unit tests
-        -ut | -unittests*)
-            export BUILD_UNITTESTS=true
             ;;
 
         # Default
@@ -217,8 +235,8 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     cd ../..
 
     # Clean unit tests
-    for utDir in ${unitTestsDir[@]}; do :
-        cd unitTests/${utDir}
+    for unitTest in ${UNIT_TEST_FULL_LIST}; do :
+        cd unitTests/${unitTest}
             ./clear
         cd ../..
     done
@@ -262,10 +280,8 @@ done
 cd ../..
 
 # Build unit tests
-if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
-    for utDir in ${unitTestsDir[@]}; do :
-        cd unitTests/${utDir}
-        ./build
-        cd ../../
-    done
-fi
+for unitTest in ${UNIT_TEST_LIST}; do :
+    cd unitTests/${unitTest}
+    ./build
+    cd ../../
+done
