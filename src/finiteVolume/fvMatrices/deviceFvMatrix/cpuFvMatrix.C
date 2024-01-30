@@ -59,7 +59,6 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
     }
 }
 
-
 template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
 (
@@ -84,7 +83,54 @@ void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
     }
 }
 
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
+(
+    deviceField<Type>& source,
+    const bool couples
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    {
+        const int beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const int endFace = psi_.mesh().boundaryMesh()[patchi].end();
+        const int* owners = psi_.mesh().owner().cdata();
+        const double* pbc = reinterpret_cast<const double*>(this->boundaryCoeffs_[patchi].cdata());
+        double* sourcePtr = reinterpret_cast<double*>(source.data());
+        if (!psi_.boundaryField()[patchi].coupled())
+        {
+            for(int facei=beginFace; facei<endFace; ++facei)
+            {
+                // Extract indices
+                int own = owners[facei];
+                int iLocFace = facei - beginFace;
 
+                for(int cmpt=0; cmpt < nComps; ++cmpt)
+                {
+                    sourcePtr[cmpt + own*nComps] += pbc[cmpt + iLocFace*nComps];
+                }
+            }
+        }
+        else if (couples)
+        {
+            const devicePatchField<deviceField,Type>& ptf = psi_.boundaryField()[patchi];
+            const tmp<deviceField<Type>> tpnf = ptf.patchNeighbourField();
+            const double* pnf = reinterpret_cast<const double*>(tpnf().cdata());
+            for(int facei=beginFace; facei<endFace; ++facei)
+            {
+                // Extract indices
+                int own = owners[facei];
+                int iLocFace = facei - beginFace;
+                for(int cmpt=0; cmpt < nComps; ++cmpt)
+                {
+                    sourcePtr[cmpt + own*nComps] += pbc[cmpt + iLocFace*nComps]*pnf[cmpt + iLocFace*nComps];
+                }
+            }
+        }
+    }
+    return;
+}
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addBoundaryDiag
@@ -109,5 +155,15 @@ template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addCmptAvBound
     cpuField<scalar>& diag
 ) const;
 
+template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addBoundarySource
+(
+    cpuField<scalar>& source,
+    const bool couples
+) const;
 
+template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addBoundarySource
+(
+    cpuField<vector>& source,
+    const bool couples
+) const;
 // ************************************************************************* //

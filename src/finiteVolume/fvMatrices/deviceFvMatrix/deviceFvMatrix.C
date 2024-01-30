@@ -42,11 +42,17 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     Foam::devicelduMatrix<deviceField>::devicelduMatrix(psi.mesh()),
     psi_(psi),
     source_(psi.internalField().size(), Zero),
-    internalCoeffs_(psi.mesh().boundaryMesh().size())
+    internalCoeffs_(psi.mesh().boundaryMesh().size()),
+    boundaryCoeffs_(psi.mesh().boundaryMesh().size())
 {
     for(int patchi=0; patchi<psi.mesh().boundaryMesh().size(); ++patchi)
     {
         internalCoeffs_.set
+        (
+            patchi,
+            new deviceField<Type>(psi.mesh().boundaryMesh()[patchi].size(), Zero)
+        );
+        boundaryCoeffs_.set
         (
             patchi,
             new deviceField<Type>(psi.mesh().boundaryMesh()[patchi].size(), Zero)
@@ -65,7 +71,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     Foam::devicelduMatrix<deviceField>::devicelduMatrix(mat.psi_.mesh()),
     psi_(mat.psi_),
     source_(mat.source_),
-    internalCoeffs_(mat.internalCoeffs_)
+    internalCoeffs_(mat.internalCoeffs_),
+    boundaryCoeffs_(mat.boundaryCoeffs_)
 {
     Info << "deviceFvMatrix::constructor II" << nl;
 }
@@ -79,7 +86,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     Foam::devicelduMatrix<deviceField>::devicelduMatrix(tmat.constCast(), tmat.movable()),
     psi_(tmat().psi_),
     source_(tmat.constCast().source_, tmat.movable()),
-    internalCoeffs_(tmat.constCast().internalCoeffs_, tmat.movable())
+    internalCoeffs_(tmat.constCast().internalCoeffs_, tmat.movable()),
+    boundaryCoeffs_(tmat.constCast().boundaryCoeffs_, tmat.movable())
 {
     Info << "deviceFvMatrix::constructor III" << nl;
 }
@@ -115,6 +123,12 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
     );
 
     deviceField<scalar> saveDiag(this->diag());
+    deviceField<Type> source(source_);
+
+    // At this point include the boundary source from the coupled boundaries.
+    // This is corrected for the implicit part by updateMatrixInterfaces within
+    // the component loop.
+    addBoundarySource(source);
 
     for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; ++cmpt)
     {

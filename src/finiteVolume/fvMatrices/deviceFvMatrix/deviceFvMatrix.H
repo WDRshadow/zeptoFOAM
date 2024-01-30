@@ -85,6 +85,9 @@ private:
         //- for internal cells
         FieldField<deviceField, Type> internalCoeffs_;
 
+        //- Boundary scalar field containing pseudo-matrix coeffs
+        //- for boundary cells
+        FieldField<deviceField, Type> boundaryCoeffs_;
 
 public:
 
@@ -155,6 +158,19 @@ public:
         //- Return the H operation source
         tmp<deviceVolumeField<deviceField, Type>> H() const;
 
+        //- fvBoundary scalar field containing pseudo-matrix coeffs
+        //- for boundary cells
+        const FieldField<deviceField, Type>& boundaryCoeffs() const noexcept
+        {
+            return boundaryCoeffs_;
+        }
+
+        //- fvBoundary scalar field containing pseudo-matrix coeffs
+        //- for boundary cells
+        FieldField<deviceField, Type>& boundaryCoeffs() noexcept
+        {
+            return boundaryCoeffs_;
+        }
 
     // Matrix completion functionality
 
@@ -167,6 +183,12 @@ public:
         void addCmptAvBoundaryDiag(deviceField<scalar>& diag) const;
 
         //- Solve returning the solution statistics.
+        void addBoundarySource
+        (
+            deviceField<Type>& source,
+            const bool couples=true
+        ) const;
+
         //  Solver controls read from dictionary
         SolverPerformance<Type> solve(const dictionary& solverControls);
 
