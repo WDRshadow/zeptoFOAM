@@ -79,7 +79,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     {
         lower[facei] = -iweights[facei] * ifaceFlux[facei];
         upper[facei] = lower[facei] + ifaceFlux[facei];
-               diag[owner[facei]]    -= lower[facei];
+        diag[owner[facei]]    -= lower[facei];
         diag[neighbour[facei]] -= upper[facei];
     }
 
@@ -101,7 +101,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         {
             label iLocFace = facei - beginFace;
             internalCoeffs[iLocFace] = bfaceFlux[iLocFace] * valueInternalCoeffs[iLocFace];
-            source[owner[facei]] =  -bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
+            source[owner[facei]] -= bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
         }
     }
 
