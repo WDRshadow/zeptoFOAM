@@ -50,7 +50,7 @@ void surfaceIntegrate
 {
     const label* owner = vf.mesh().owner().cdata();
     const label* neighbour = vf.mesh().neighbour().cdata();
-    const label nFaces = vf.mesh().owner().size();
+    const label nFaces = vf.mesh().nInternalFaces(); //vf.mesh().owner().size();
     Type* ivf = vf.internalField().data();
     const Type* issf = ssf.internalField().cdata();
 
