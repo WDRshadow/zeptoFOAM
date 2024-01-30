@@ -91,27 +91,57 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         const double* gammaPtr = gamma.boundaryField()[patchi].cdata();
         double* internalCoeffs = reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data());
 
-        // tmp coeffs objects created locally to prevent them going out of scope
-        tmp<deviceField<Type>> gradientInternalCoeffsTmp = vf.boundaryField()[patchi].gradientInternalCoeffs();
-        const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
-        tmp<deviceField<Type>> gradientBoundaryCoeffsTmp = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
-        const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
-
-
-        for(int facei=beginFace; facei<endFace; ++facei)
+        if (vf.boundaryField()[patchi].coupled())
         {
-            // Extract indices
-            int own = owners[facei];
-            int iLocFace = facei - beginFace;
 
-            double gammaMagSf = gammaPtr[iLocFace]*faceAreas[facei];
+        	tmp<deviceField<Foam::scalar>> pDeltaCoeffs = vf.mesh().deltaCoeffs().boundaryField()[patchi];
 
-            for(int cmpt=0; cmpt < nComps; ++cmpt)
+        	// tmp coeffs objects created locally to prevent them going out of scope
+            tmp<deviceField<Type>> gradientInternalCoeffsTmp = vf.boundaryField()[patchi].gradientInternalCoeffs(pDeltaCoeffs);
+            const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
+            tmp<deviceField<Type>> gradientBoundaryCoeffsTmp = vf.boundaryField()[patchi].gradientBoundaryCoeffs(pDeltaCoeffs);
+            const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
+
+            for(int facei=beginFace; facei<endFace; ++facei)
             {
-                internalCoeffs[cmpt + iLocFace*nComps] = gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-                source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+                // Extract indices
+                int own = owners[facei];
+                int iLocFace = facei - beginFace;
+
+                double gammaMagSf = gammaPtr[iLocFace]*faceAreas[facei];
+
+                for(int cmpt=0; cmpt < nComps; ++cmpt)
+                {
+                    internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+                    source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+                }
             }
 
+        }
+        else
+        {
+            // tmp coeffs objects created locally to prevent them going out of scope
+            tmp<deviceField<Type>> gradientInternalCoeffsTmp = vf.boundaryField()[patchi].gradientInternalCoeffs();
+            const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
+            tmp<deviceField<Type>> gradientBoundaryCoeffsTmp = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
+            const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
+
+
+            for(int facei=beginFace; facei<endFace; ++facei)
+            {
+                // Extract indices
+                int own = owners[facei];
+                int iLocFace = facei - beginFace;
+
+                double gammaMagSf = gammaPtr[iLocFace]*faceAreas[facei];
+
+                for(int cmpt=0; cmpt < nComps; ++cmpt)
+                {
+                    internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+                    source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+                }
+
+            }
         }
     }
 
