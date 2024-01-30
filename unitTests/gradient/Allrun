@@ -1,0 +1,10 @@
+#!/bin/bash
+echo $1
+if [[ ! -f gradientUnitTest ]] || [[ "$1" -eq "-b" ]]; then :
+    wmake
+fi
+if [[ ! -d constant/polyMesh ]]; then :
+    blockMesh
+fi
+./gradientUnitTest
+
