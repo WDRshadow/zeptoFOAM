@@ -70,12 +70,12 @@ Foam::AmgXSolver<deviceField>::~AmgXSolver()
 
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
-/* \implements AmgXSolver::initialize */
+/* \implements AmgXSolver::initialize*/
 template<template<class> class deviceField>
 void Foam::AmgXSolver<deviceField>::initialize(
     //const MPI_Comm &comm,
     const word &modeStr,
-    const fileName &cfgFile
+    const string &configStr //fileName &cfgFile
 )
 {
     // if this instance has already been initialized, skip
@@ -103,7 +103,7 @@ void Foam::AmgXSolver<deviceField>::initialize(
         ierr = initAmgX(cfgFile); CHK;
     }*/
 
-    initAmgX(cfgFile); //CHK;
+    initAmgX(configStr); //CHK;
 
     isInitialised = true;
 }
@@ -133,7 +133,7 @@ void Foam::AmgXSolver<deviceField>::setMode(const word &modeStr)
 
 /* \implements AmgXSolver::initAmgX */
 template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initAmgX(const fileName &cfgFile)
+void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName &cfgFile)
 {
     // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
@@ -154,7 +154,14 @@ void Foam::AmgXSolver<deviceField>::initAmgX(const fileName &cfgFile)
     }
 
     // create an AmgX configure object
-    AMGX_SAFE_CALL(AMGX_config_create_from_file(&cfg, cfgFile.c_str()));
+    if(configStr.contains("system"))
+    {
+        AMGX_SAFE_CALL(AMGX_config_create_from_file(&cfg, configStr.c_str())); //.c_str()));
+    }
+    else
+    {
+        AMGX_SAFE_CALL(AMGX_config_create(&cfg, configStr.c_str()));
+    }
 
     // let AmgX handle returned error codes internally
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));

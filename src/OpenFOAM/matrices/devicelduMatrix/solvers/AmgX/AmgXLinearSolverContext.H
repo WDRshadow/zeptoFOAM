@@ -67,6 +67,65 @@ class AmgXLinearSolverContext
 
     bool loaded_;
 
+    // Private member function
+    
+    //- Concatenation of AmgX setting in a configuration string
+    string writeConfigurationString(const dictionary configDict)
+    {
+        OStringStream configStream;
+
+        word solverName = configDict.getOrDefault<word>("amgxSolver", "NOSOLVER");
+
+        configStream << "config_version=2,"
+            << "solver=" << solverName << ","
+            << "print_solve_stats=1,"
+            << "obtain_timings=1,"
+            << "max_iters=" << configDict.getOrDefault("maxIter", 1) << ","
+            << "monitor_residual=1,"
+            << "store_res_history=1,"
+            << "convergence=ABSOLUTE,"
+            << "tolerance=" << configDict.getOrDefault("tolerance", 1) << ","
+            << "norm=L1_SCALED,";
+        if(solverName == "AMG")
+        {
+            configStream << "max_levels=" << configDict.getOrDefault("maxlevel", 10) << ","
+                << "cycle=" << configDict.getOrDefault<word>("cycle", "V") << ","
+                << "postsweeps=" << configDict.getOrDefault("preSweeps", 0) << ","
+                << "postsweeps=" << configDict.getOrDefault("postSweeps", 0) << ","
+                << "aggressive_levels=" << configDict.getOrDefault("aggressiveLevel", 2) << ","
+                << "interpolator=" << configDict.getOrDefault<word>("interpolator", "NOSOLVER") << ",";
+        }
+
+        word precondName = configDict.getOrDefault<word>("preconditioner", "NOSOLVER");
+            
+        configStream  << "preconditioner(prec)=" << precondName << ",";
+
+        if(configDict.found("preconditioner"))
+        {
+            
+            configStream << "prec:max_iters=" << configDict.getOrDefault("preconditionerMaxIter", 1) << ",";
+
+            if(precondName == "AMG")
+            {
+                configStream << "prec:max_levels=" << configDict.getOrDefault("maxlevel", 10) << ","
+                    << "prec:cycle=" << configDict.getOrDefault<word>("cycle", "V") << ","
+                    << "prec:postsweeps=" << configDict.getOrDefault("preSweeps", 0) << ","
+                    << "prec:postsweeps=" << configDict.getOrDefault("postSweeps", 0) << ","
+                    << "prec:aggressive_levels=" << configDict.getOrDefault("aggressiveLevel", 2) << ","
+                    << "prec:interpolator=" << configDict.getOrDefault<word>("interpolator", "NOSOLVER") << ",";
+            }
+        }
+
+        if(configDict.found("smoother"))
+        {
+            configStream  << "smoother(smooth)=" << configDict.getOrDefault<word>("smoother", "NOSOLVER") << ",";
+        }
+        
+        //configStream.print(Info);
+
+        return configStream.str();
+    }
+
 public:
 
     //- Runtime information
@@ -118,20 +177,19 @@ public:
             }
         }
 
-        AmgXLinearSolverContext(const word eqName)
+        AmgXLinearSolverContext(const word eqName, const dictionary solverDict)
         :
             linearSolverContext(eqName),
             loaded_(false)
         {
-            
-
-
-            //std::string optionsFile = "system/" + eqName + "_AmgXconfig";
             word mode = "dDDI";
-            // amgx.initialize(mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
 
-            Info << "COSTRUTTORE SENZA FILE" << nl;
+            string configStr = writeConfigurationString(solverDict);
+            
+            amgx.initialize(mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
 
+            Info<< "Initializing AmgX-" << eqName << nl;
+            loaded_ = 1;
         }
 
     //- Destructor

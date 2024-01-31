@@ -27,11 +27,12 @@ solvers
     T
     {
         solver          AmgX;
-        preconditioner  none; // diagonal;
+        amgxSolver      PCG;
+        //preconditioner  none; // diagonal;
         tolerance       1e-09;
         relTol          1e-09;
         log             3;
-	maxIter         5;
+	    maxIter         10;
     }
 
     pFinal

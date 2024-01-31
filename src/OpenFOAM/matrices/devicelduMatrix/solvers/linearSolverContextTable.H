@@ -124,15 +124,8 @@ public:
                     contexts().set(name, new T{name, optionsFile});
                 }
                 else
-                {
-                    string config;
-                    scalar tol;
-                    const word keyword = "tolerance";
-                    tol = this->mesh_.solverDict(name).getOrDefault(keyword, 0.0);
-                    Info << "test IO: tolerance = " << tol << nl;
-                    contexts().set(name, new T{name});
-                    Info << "Error (linearSolverContextTable): AmgX-" << name << " cannot be initialized without a valid config file" << nl;
-                    Info << optionsFile << " cannot be found" << nl;
+                {                    
+                    contexts().set(name, new T{name, this->mesh_.solverDict(name)});
                 }
 
                 iter = contexts().find(name);

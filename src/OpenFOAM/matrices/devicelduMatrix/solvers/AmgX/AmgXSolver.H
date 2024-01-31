@@ -103,7 +103,7 @@ class AmgXSolver
         (
             //const MPI_Comm &comm,
             const word &modeStr,
-            const fileName &cfgFile
+            const string &configStr //fileName &cfgFile
         );
 
         /** \brief Finalize this instance.
@@ -336,7 +336,7 @@ class AmgXSolver
          * \param cfgFile [in] Path to AmgX solver configuration file.
          * \return PetscErrorCode.
          */
-        void initAmgX(const fileName &cfgFile);
+        void initAmgX(const string &configStr); //fileName &cfgFile);
 };
 
 
