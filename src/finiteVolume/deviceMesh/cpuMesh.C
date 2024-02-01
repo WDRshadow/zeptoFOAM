@@ -95,14 +95,19 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
             double yofDist = CfPtr[3*facei  + 1] - CPtr[3*own + 1];
             double zofDist = CfPtr[3*facei  + 2] - CPtr[3*own + 2];
 
-            // Store the distances
-            ownerFaceDistPtr[facei]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
-        // }
-        // for (int facei = beginFace; facei <= endFace; facei++)
-        // {
             magSfPtr[facei] = sqrt(SfPtr[3*facei + 0]*SfPtr[3*facei + 0] +
                                    SfPtr[3*facei + 1]*SfPtr[3*facei + 1] +
-                                   SfPtr[3*facei + 2]*SfPtr[3*facei + 2]);;
+                                   SfPtr[3*facei + 2]*SfPtr[3*facei + 2]);
+
+            double magSfCoeff = 1.0 / magSfPtr[facei];
+
+            double nx = SfPtr[3*facei  + 0]*magSfCoeff;
+            double ny = SfPtr[3*facei  + 1]*magSfCoeff;
+            double nz = SfPtr[3*facei  + 2]*magSfCoeff;
+
+            // Store the distances
+            ownerFaceDistPtr[facei]  = xofDist*nx + yofDist*ny + zofDist*nz;
+
         }
         deviceSynchronize();
     }
