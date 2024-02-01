@@ -40,7 +40,9 @@ SourceFiles
 
 #include "deviceBoundaryMesh.H"
 #include "devicePatchField.H"
+#include "deviceProcessorPatchField.H"
 #include "dataTypes.H"
+#include "UPtrList.H"
 
 #ifndef device_Boundary_Field_H
 #define device_Boundary_Field_H
@@ -48,6 +50,9 @@ SourceFiles
 namespace Foam
 {
 
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceProcessorPatchField;
 
 /*---------------------------------------------------------------------------*\
                   Class deviceBoundaryField Declaration
@@ -117,8 +122,19 @@ public:
         //     Pstream::commsTypes::blocking
     );
 
+    //- Return a list of pointers for each patch field with only those
+    //- pointing to processors being set
+    //Simplifying a lot by creating a List directly to processorPatchFields pointers.
+    //In this way, we are cutting off all the interface layers in OpenFOAM
+    //Original was: lduInterfaceFieldPtrsList
+    //TODO: Might be useful to follow the OF inheritance scheme in the future
+    List<const deviceProcessorPatchField<deviceField, T>*> scalarInterfaces() const;
+
     // For each patch, copies boundary patch data from OpenFOAM boundary field
     void copyIn(const boundarySrcField& boundaryField);
+
+    // For each patch, copies boundary patch data from source pointer
+    void copyIn();
 
     // For each patch, copies boundary patch data from array
     void copyIn(const T* const boundaryField);

@@ -35,6 +35,10 @@ License
 #include "fvsPatchField.H"
 #include "deviceMesh.H"
 
+//// Forward Declarations
+//template <template<class> class deviceField, typename T>
+//class deviceProcessorPatchField;
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Constructor from mesh only
@@ -139,7 +143,26 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
     return;
 }
 
-// For each patch, copies boundary patch data from OpenFOAM boundary field
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::List<const Foam::deviceProcessorPatchField<deviceField, T>*>
+Foam::deviceBoundaryField<deviceField,T,boundarySrcField>::scalarInterfaces()
+const
+{
+    List<const deviceProcessorPatchField<deviceField,T>*> list(this->numPatches(),nullptr);
+    forAll(list, patchi)
+    {
+        const auto* lduPtr =
+            isA<deviceProcessorPatchField<deviceField,T>>(this->operator[](patchi));
+
+        if (lduPtr)
+        {
+            list[patchi] = lduPtr;
+        }
+    }
+	return list;
+}
+
+// For each patch, copies boundary patch data from source pointer
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const boundarySrcField& boundaryField)
 {
