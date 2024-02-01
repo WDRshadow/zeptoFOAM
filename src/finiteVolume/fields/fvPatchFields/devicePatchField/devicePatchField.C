@@ -200,6 +200,27 @@ Foam::devicePatchField<deviceField, T>::~devicePatchField()
 {
 }
 
+
+//template <template<class> class devField, typename T>
+//template<class Type2>
+//Foam::tmp<Foam::devicePatchField<devField,T>>
+//Foam::devicePatchField<devField,T>::NewCalculatedType
+//(
+//    const devicePatchField<devField,Type2>& pf
+//)
+//{
+//    return tmp<devicePatchField<devField,T>>
+//    (
+//        new devicePatchField<devField,T>
+//        (
+//            pf.type(),
+//			deviceField<T>::deviceField<T>(pf.internalField().size(), const Foam::zero),
+//			df.mesh(),
+//			pf.patch(),
+//			const Foam::zero
+//        )
+//    );
+//}
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Update the coefficients associated with the patch field

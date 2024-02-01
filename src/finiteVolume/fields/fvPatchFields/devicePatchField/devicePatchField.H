@@ -88,7 +88,6 @@ private:
 public:
 
     // Constructors
-
     // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     devicePatchField
@@ -141,6 +140,15 @@ public:
         const devicePatch&    patch,
               T               value
     );
+
+
+    ////- Return a pointer to a new calculatedFvPatchField created on
+    ////  freestore without setting patchField values
+    //template<class Type2>
+    //static tmp<devicePatchField<deviceField,T>> NewCalculatedType
+    //(
+    //    const devicePatchField<deviceField,Type2>&
+    //);
 
     // Member functions
 
@@ -309,6 +317,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
