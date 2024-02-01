@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "kernels.H"
-
+#include "UPtrList.H"
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -123,12 +123,13 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
     );
 
     deviceField<scalar> saveDiag(this->diag());
-    deviceField<Type> source(source_);
+    deviceField<Type> source(this->source());
 
     // At this point include the boundary source from the coupled boundaries.
     // This is corrected for the implicit part by updateMatrixInterfaces within
     // the component loop.
     addBoundarySource(source);
+
 
     for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; ++cmpt)
     {
@@ -137,7 +138,73 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         addBoundaryDiag(this->diag(), cmpt);
 
         deviceField<scalar> psiCmpt(psi.internalField().component(cmpt).ref());
-        deviceField<scalar> sourceCmpt(source_.component(cmpt).ref());
+        deviceField<scalar> sourceCmpt(source.component(cmpt).ref());
+
+        // Can be probably splitted to perform some operations outside the for cycle
+        const label len = boundaryCoeffs_.size();
+        auto tmpBuoCoeffsCmpt = tmp<FieldField<deviceField, scalar>>::New(len);
+        for (label i=0; i<len; ++i)
+        {
+            tmpBuoCoeffsCmpt.ref().set(i, deviceField<Type>::
+            		NewCalculatedType(boundaryCoeffs_[i]).ref().component(cmpt).ptr());
+        }
+
+        const label len2 = internalCoeffs_.size();
+        auto tmpIntCoeffsCmpt = tmp<FieldField<deviceField, scalar>>::New(len2);
+        for (label i=0; i<len2; ++i)
+        {
+            tmpIntCoeffsCmpt.ref().set(i, deviceField<Type>::
+            		NewCalculatedType(internalCoeffs_[i]).ref().component(cmpt).ptr());
+        }
+
+        FieldField<deviceField, scalar> bouCoeffsCmpt
+        (
+            tmpBuoCoeffsCmpt
+        );
+
+        FieldField<deviceField, scalar> intCoeffsCmpt
+        (
+            tmpIntCoeffsCmpt
+        );
+
+        //Simplifying a lot by creating a List of pointers directly to processorPatchFields.
+        //In this way, we are cutting off all the interface layers in OpenFOAM
+        //Original was: lduInterfaceFieldPtrsList
+        //TODO: Might be useful to follow the OF inheritance scheme in the future
+        List<const deviceProcessorPatchField<deviceField,Type>*> interfaces =
+                psi.boundaryField().scalarInterfaces();
+
+        // Use the initMatrixInterfaces and updateMatrixInterfaces to correct
+        // bouCoeffsCmpt for the explicit part of the coupled boundary
+        // conditions
+        {
+        //    //PrecisionAdaptor<solveScalar, scalar> sourceCmpt_ss(sourceCmpt);
+        //    //ConstPrecisionAdaptor<solveScalar, scalar> psiCmpt_ss(psiCmpt);
+
+            const label startRequest = UPstream::nRequests();
+
+        //    initMatrixInterfaces
+        //    (
+        //        true,
+        //        bouCoeffsCmpt,
+        //        interfaces,
+        //        psiCmpt_ss(),
+        //        sourceCmpt_ss.ref(),
+        //        cmpt
+        //    );
+
+        //    updateMatrixInterfaces
+        //    (
+        //        true,
+        //        bouCoeffsCmpt,
+        //        interfaces,
+        //        psiCmpt_ss(),
+        //        sourceCmpt_ss.ref(),
+        //        cmpt,
+        //        startRequest
+        //    );
+        }
+
 
         // Solver call
         solverPerf = devicelduMatrix<deviceField>::solver::New
