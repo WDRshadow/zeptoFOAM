@@ -37,48 +37,14 @@ License
 template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
 {
-    const int* owners = owner_.cdata();
-    const int* neighs = neighbour_.cdata();
-    const double* CfPtr = reinterpret_cast<const double*>(Cf_.cdata());
-    const double* CPtr = reinterpret_cast<const double*>(C_.cdata());
-    const double* SfPtr = reinterpret_cast<const double*>(Sf_.cdata());
-    double* cellCentreDistPtr = cellCentreDist_.data();
-    double* ownerFaceDistPtr = ownerFaceDist_.data();
-    double* neighFaceDistPtr = neighFaceDist_.data();
-    double* magSfPtr = magSf_.data();
-
     // Computation
-    for (int facei = 0; facei < nInternalFaces_; facei++)
+    for (label facei = 0; facei < nInternalFaces_; facei++)
     {
-        // Extract indices
-        int own = owners[facei];
-        int nei = neighs[facei];
+        ownerFaceDist_[facei]  = mag(Cf_[facei] - C_[owner_[facei]]);
+        neighFaceDist_[facei]  = mag(Cf_[facei] - C_[neighbour_[facei]]);
+        cellCentreDist_[facei] = mag(C_[owner_[facei]] - C_[neighbour_[facei]]);
 
-        // Compute distance along x direction
-        double xofDist = CfPtr[3*facei  + 0] - CPtr[3*own + 0];
-        double xnfDist = CfPtr[3*facei  + 0] - CPtr[3*nei + 0];
-        double xccDist = CPtr[3*own + 0] - CPtr[3*nei + 0];
-
-        // Compute distance along y direction
-        double yofDist = CfPtr[3*facei  + 1] - CPtr[3*own + 1];
-        double ynfDist = CfPtr[3*facei  + 1] - CPtr[3*nei + 1];
-        double yccDist = CPtr[3*own + 1] - CPtr[3*nei + 1];
-
-        // Compute distance along z direction
-        double zofDist = CfPtr[3*facei  + 2] - CPtr[3*own + 2];
-        double znfDist = CfPtr[3*facei  + 2] - CPtr[3*nei + 2];
-        double zccDist = CPtr[3*own + 2] - CPtr[3*nei + 2];
-
-        // Store the distances
-        ownerFaceDistPtr[facei]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
-        neighFaceDistPtr[facei]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
-        cellCentreDistPtr[facei] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
-    // }
-    // for (int facei = 0; facei < nInternalFaces_; facei++)
-    // {
-        magSfPtr[facei] = sqrt(SfPtr[3*facei + 0]*SfPtr[3*facei + 0] +
-                               SfPtr[3*facei + 1]*SfPtr[3*facei + 1] +
-                               SfPtr[3*facei + 2]*SfPtr[3*facei + 2]);
+        magSf_[facei] = mag(Sf_[facei]);
     }
 
     for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
@@ -87,26 +53,13 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         const int endFace = boundaryMesh_[patchId].end();
         for (int facei = beginFace; facei <= endFace; facei++)
         {
-            // Extract indices
-            int own = owners[facei];
+            magSf_[facei] = mag(Sf_[facei]);
 
-            // Compute distance component by component
-            double xofDist = CfPtr[3*facei  + 0] - CPtr[3*own + 0];
-            double yofDist = CfPtr[3*facei  + 1] - CPtr[3*own + 1];
-            double zofDist = CfPtr[3*facei  + 2] - CPtr[3*own + 2];
-
-            magSfPtr[facei] = sqrt(SfPtr[3*facei + 0]*SfPtr[3*facei + 0] +
-                                   SfPtr[3*facei + 1]*SfPtr[3*facei + 1] +
-                                   SfPtr[3*facei + 2]*SfPtr[3*facei + 2]);
-
-            double magSfCoeff = 1.0 / magSfPtr[facei];
-
-            double nx = SfPtr[3*facei  + 0]*magSfCoeff;
-            double ny = SfPtr[3*facei  + 1]*magSfCoeff;
-            double nz = SfPtr[3*facei  + 2]*magSfCoeff;
+            vector n = Sf_[facei]/magSf_[facei];
+            vector delta = Cf_[facei] - C_[owner_[facei]];
 
             // Store the distances
-            ownerFaceDistPtr[facei]  = xofDist*nx + yofDist*ny + zofDist*nz;
+            ownerFaceDist_[facei] = delta & n;
 
         }
         deviceSynchronize();
