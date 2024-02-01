@@ -44,14 +44,29 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-        this->patches_[patch_id] = devicePatch
-        (
-            this->mesh_.boundaryMesh().names()[patch_id],
-            this->mesh_.boundaryMesh().types()[patch_id],
-            patch_id,
-            this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
-            this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
-        );
+    	if (isA<processorPolyPatch>(this->mesh_.boundaryMesh()[patch_id]))
+    	{
+            this->patches_[patch_id] = deviceProcessorPatch
+            (
+                this->mesh_.boundaryMesh().names()[patch_id],
+                this->mesh_.boundaryMesh().types()[patch_id],
+                patch_id,
+                this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
+                this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
+            );
+    	}
+    	else
+    	{
+            this->patches_[patch_id] = devicePatch
+            (
+                this->mesh_.boundaryMesh().names()[patch_id],
+                this->mesh_.boundaryMesh().types()[patch_id],
+                patch_id,
+                this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
+                this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
+            );
+    	}
+
     }
 }
 

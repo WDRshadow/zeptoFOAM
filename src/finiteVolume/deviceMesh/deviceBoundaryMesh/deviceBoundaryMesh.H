@@ -41,6 +41,8 @@ SourceFiles
 #define device_Boundary_Mesh_H
 
 #include "devicePatch.H"
+#include "deviceProcessorPatch.H"
+#include "processorPolyPatch.H"
 #include "fvMesh.H"
 
 namespace Foam
