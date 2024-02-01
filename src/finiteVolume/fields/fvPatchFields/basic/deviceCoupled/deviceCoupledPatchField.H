@@ -39,7 +39,7 @@ SourceFiles
 
 #include "devicePatch.H"
 #include "devicePatchField.H"
-#include "deviceSurfaceField.H"
+//#include "deviceSurfaceField.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #else

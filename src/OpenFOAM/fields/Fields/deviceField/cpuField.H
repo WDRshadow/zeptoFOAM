@@ -112,6 +112,17 @@ public:
         //- Clone
         inline tmp<cpuField<Type>> clone() const;
 
+        //- Returns reciprocal of the field
+        tmp<cpuField<Type>> reciprocal() const;
+
+        //- Return a pointer to a new calculatedFvPatchFieldField created on
+        //- freestore without setting patchField values
+        template<class Type2>
+        static tmp<cpuField<Type>> NewCalculatedType(const cpuField<Type2>& f)
+        {
+            return tmp<cpuField<Type>>::New(f.size());
+        }
+
     // Member Functions
 
 #ifndef have_cuda
