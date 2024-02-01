@@ -91,6 +91,7 @@ export SOLVER_FULL_LIST="$(cat wmake/solverList)"
 export SOLVER_LIST="${SOLVER_FULL_LIST}"
 export UNIT_TEST_FULL_LIST="$(cat wmake/unitTestList)"
 export UNIT_TEST_LIST=""
+export SOLVER_SPECIFIED=false
 
 #------------------------------------------------------------------------------
 # Parse arguments and options
@@ -155,7 +156,11 @@ do
 
          # Specify which unit tests to compile
         -ut | -unittests*)
-            export SOLVER_LIST=""
+            # If no solver was specified through the solver list
+            # option, the unit test option bypasses all solvers
+            if [[ "${SOLVER_SPECIFIED}" == "false" ]]; then :
+                    export SOLVER_LIST=""
+            fi
             iterate=true
             while ${iterate}; do :
                 iterate=false
@@ -182,6 +187,7 @@ do
                 for solver in ${SOLVER_FULL_LIST}; do :
                     if [ "$2" == "$(basename ${solver})" ]; then :
                         SOLVER_LIST+=" ${solver}"
+                        export SOLVER_SPECIFIED=true
                         shift
                         iterate=true
                         break
