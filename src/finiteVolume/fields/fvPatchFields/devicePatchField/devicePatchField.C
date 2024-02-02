@@ -241,14 +241,4 @@ void Foam::devicePatchField<deviceField, T>::operator=(T& value)
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
-template class Foam::devicePatchField<Foam::cudaField, Foam::scalar>;
-template class Foam::devicePatchField<Foam::cudaField, Foam::vector>;
-template class Foam::devicePatchField<Foam::cudaField, Foam::tensor>;
-#else
-template class Foam::devicePatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::devicePatchField<Foam::cpuField, Foam::vector>;
-template class Foam::devicePatchField<Foam::cpuField, Foam::tensor>;
-#endif
-
 // ************************************************************************* //

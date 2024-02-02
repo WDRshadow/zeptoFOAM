@@ -246,6 +246,9 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const = 0;
 
+    //- Return patch-normal gradient
+    virtual tmp<deviceField<T>> snGrad() const;
+
     //- Update the coefficients associated with the patch field
     //  Sets Updated to true
     virtual void updateCoeffs();

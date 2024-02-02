@@ -7,7 +7,6 @@ finiteVolume/fields/fvPatchFields/basic/deviceFixedValue/deviceFixedValuePatchFi
 finiteVolume/fields/fvPatchFields/constraint/deviceEmpty/deviceEmptyPatchField.C
 finiteVolume/fields/fvPatchFields/derived/deviceNoSlip/deviceNoSlipPatchField.C
 finiteVolume/fields/fvPatchFields/devicePatchField/deviceBoundaryField.C
-finiteVolume/fields/fvPatchFields/devicePatchField/devicePatchField.C
 finiteVolume/finiteVolume/convectionSchemes/deviceConvectionScheme/deviceConvectionSchemes.C
 finiteVolume/finiteVolume/convectionSchemes/deviceGaussConvectionScheme/deviceGaussConvectionSchemes.C
 finiteVolume/finiteVolume/ddtSchemes/deviceDdtScheme/deviceDdtSchemes.C

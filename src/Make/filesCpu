@@ -1,4 +1,5 @@
 finiteVolume/deviceMesh/cpuMesh.C
+finiteVolume/fields/fvPatchFields/devicePatchField/cpuPatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceZeroGradient/cpuZeroGradientPatchFields.C
 finiteVolume/finiteVolume/ddtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
 finiteVolume/finiteVolume/devicefvc/cpufvcSurfaceIntegrate.C
