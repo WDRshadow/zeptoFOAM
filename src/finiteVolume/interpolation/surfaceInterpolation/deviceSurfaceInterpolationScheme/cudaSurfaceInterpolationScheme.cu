@@ -194,7 +194,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         )
     );
 
-    const label nComps = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
+    const label nComps = pTraits<Type>::nComponents;
     int numBlocks = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
     cudaDotInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -211,7 +211,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const label nComps = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
         int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         int endFace = vf.mesh().boundaryMesh()[patchi].end();
         int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;

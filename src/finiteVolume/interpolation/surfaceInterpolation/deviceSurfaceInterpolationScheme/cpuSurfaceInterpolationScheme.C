@@ -85,7 +85,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         )
     );
 
-    const label nComps = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
+    const label nComps = pTraits<Type>::nComponents;
     const int* owner = vf.mesh().owner().cdata();
     const int* neighbour = vf.mesh().neighbour().cdata();
     const double* SfPtr = reinterpret_cast<const double*>(vf.mesh().Sf().cdata());
