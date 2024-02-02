@@ -55,43 +55,10 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::calcGrad
     );
     GradFieldType& gGrad = tgGrad.ref();
 
-    // TODO missing implementation
     correctBoundaryConditions(vsf, gGrad);
 
     return tgGrad;
 }
 
-
-template<template<class> class deviceField, class Type>
-void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
-(
-    const deviceVolumeField<deviceField, Type>& vsf,
-    deviceVolumeField
-    <
-        deviceField,
-        typename outerProduct<vector, Type>::type
-    >& gGrad
-)
-{
-    /*auto& gGradbf = gGrad.boundaryFieldRef();
-
-    forAll(vsf.boundaryField(), patchi)
-    {
-        if (!vsf.boundaryField()[patchi].coupled())
-        {
-            const vectorField n
-            (
-                vsf.mesh().Sf().boundaryField()[patchi]
-              / vsf.mesh().magSf().boundaryField()[patchi]
-            );
-
-            gGradbf[patchi] += n *
-            (
-                vsf.boundaryField()[patchi].snGrad()
-              - (n & gGradbf[patchi])
-            );
-        }
-     }*/
-}
 
 // ************************************************************************* //

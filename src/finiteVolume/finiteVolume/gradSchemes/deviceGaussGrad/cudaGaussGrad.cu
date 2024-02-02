@@ -111,6 +111,42 @@ void cudaComputeGaussGradBoundary
     }
 }
 
+template<int nComps>
+__global__
+void cudaCorrectGaussGradBoundary
+(
+    const int            beginFace,
+    const int            endFace,
+    const int *    const owner,
+    const double * const Sf,
+    const double * const magSf,
+    const double * const snGrad,
+          double * const gGradbf
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        double magSfInverse = 1.0/magSf[facei];
+        double nx = Sf[3*facei+0]*magSfInverse;
+        double ny = Sf[3*facei+1]*magSfInverse;
+        double nz = Sf[3*facei+2]*magSfInverse;
+
+        double gGradbfDotN[nComps];
+        for (int cmpt=0; cmpt<nComps; ++cmpt)
+        {
+            double gGradbfDotN = gGradbf[(3*facei+0)*nComps+cmpt]*nx;
+            gGradbfDotN += gGradbf[(3*facei+1)*nComps+cmpt]*ny;
+            gGradbfDotN += gGradbf[(3*facei+2)*nComps+cmpt]*nz;
+
+            gGradbf[(3*facei+0)*nComps+cmpt] += nx*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
+            gGradbf[(3*facei+1)*nComps+cmpt] += ny*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
+            gGradbf[(3*facei+2)*nComps+cmpt] += nz*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
+        }
+    }
+}
+
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<template<class> class deviceField, class Type>
@@ -185,6 +221,43 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     return tgGrad;
 }
 
+template<template<class> class deviceField, class Type>
+void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
+(
+    const deviceVolumeField<deviceField, Type>& vsf,
+    deviceVolumeField
+    <
+        deviceField,
+        typename outerProduct<vector, Type>::type
+    >& gGrad
+)
+{
+    auto& gGradbf = gGrad.boundaryField();
+
+    for (label patchi=0; patchi < vsf.boundaryField().numPatches(); ++patchi)
+    {
+        if (!vsf.boundaryField()[patchi].coupled())
+        {
+            const label nComps = pTraits<Type>::nComponents;
+            int beginFace = vsf.mesh().boundaryMesh()[patchi].begin();
+            int endFace = vsf.mesh().boundaryMesh()[patchi].end();
+            int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+            cudaCorrectGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                beginFace,
+                endFace,
+                vsf.mesh().owner().cdata(),
+                reinterpret_cast<const double *>(vsf.mesh().Sf().cdata()),
+                vsf.mesh().magSf().cdata(),
+                reinterpret_cast<const double *>(vsf.boundaryField()[patchi].snGrad()().cdata()),
+                reinterpret_cast<double *>(gGradbf[patchi].data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+            deviceSynchronize();
+        }
+    }
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 
@@ -200,6 +273,16 @@ Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::scalar>::gradf
 (
     const deviceSurfaceField<Foam::cudaField, Foam::scalar>& ssf,
     const word& name
+);
+
+template void Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::scalar>::correctBoundaryConditions
+(
+    const deviceVolumeField<Foam::cudaField, Foam::scalar>& vsf,
+    deviceVolumeField
+    <
+        Foam::cudaField,
+        typename outerProduct<Foam::vector, Foam::scalar>::type
+    >& gGrad
 );
 
 // ************************************************************************* //

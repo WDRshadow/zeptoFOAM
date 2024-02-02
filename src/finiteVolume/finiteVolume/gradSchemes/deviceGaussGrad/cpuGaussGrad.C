@@ -136,6 +136,39 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     return tgGrad;
 }
 
+template<template<class> class deviceField, class Type>
+void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
+(
+    const deviceVolumeField<deviceField, Type>& vsf,
+    deviceVolumeField
+    <
+        deviceField,
+        typename outerProduct<vector, Type>::type
+    >& gGrad
+)
+{
+    auto& gGradbf = gGrad.boundaryField();
+
+    for (label patchi=0; patchi < vsf.boundaryField().numPatches(); ++patchi)
+    {
+        if (!vsf.boundaryField()[patchi].coupled())
+        {
+            for (label facei = 0; facei < vsf.mesh().boundaryMesh()[patchi].size(); ++facei)
+            {
+                label faceiAbs = facei + vsf.mesh().boundaryMesh()[patchi].begin();
+                const vector n = vsf.mesh().Sf()[faceiAbs]
+                               / vsf.mesh().magSf()[faceiAbs];
+
+                gGradbf[patchi][facei] += n *
+                (
+                    vsf.boundaryField()[patchi].snGrad()()[facei]
+                    - (n & gGradbf[patchi][facei])
+                );
+            }
+        }
+    }
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template Foam::tmp
@@ -150,6 +183,16 @@ Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::scalar>::gradf
 (
     const deviceSurfaceField<Foam::cpuField, Foam::scalar>& ssf,
     const word& name
+);
+
+template void Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::scalar>::correctBoundaryConditions
+(
+    const deviceVolumeField<Foam::cpuField, Foam::scalar>& vsf,
+    deviceVolumeField
+    <
+        Foam::cpuField,
+        typename outerProduct<Foam::vector, Foam::scalar>::type
+    >& gGrad
 );
 
 // ************************************************************************* //
