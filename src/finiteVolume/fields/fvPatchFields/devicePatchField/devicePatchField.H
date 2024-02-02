@@ -157,7 +157,7 @@ public:
     }
 
     // Return true if the patch is coupled with other sub-domains
-    bool isCoupled() const
+    bool coupled() const
     {
         return false;
     }
