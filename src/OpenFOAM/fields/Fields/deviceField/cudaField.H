@@ -169,8 +169,8 @@ public:
         void operator-=(const cudaField<Type>& fld);
         void operator-=(const tmp<cudaField<Type>>& fld);
 
-        void operator*=(const cudaField<Type>& fld);
-        void operator*=(const tmp<cudaField<Type>>& fld);
+        void operator*=(const cudaField<scalar>& fld);
+        void operator*=(const tmp<cudaField<scalar>>& fld);
 
         void operator/=(const cudaField<scalar>& fld);
         void operator/=(const tmp<cudaField<scalar>>& fld);
@@ -184,6 +184,14 @@ public:
     // IOstream operators
 
 };
+
+
+template<class Type>
+tmp<cudaField<Type>> operator*
+(
+    const cudaField<Type>&,
+    const cudaField<scalar>&
+);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

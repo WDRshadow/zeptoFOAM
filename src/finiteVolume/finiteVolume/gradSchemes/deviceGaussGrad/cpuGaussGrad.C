@@ -72,6 +72,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().cdata());
     const double* sf = reinterpret_cast<const double*>(ssf.internalField().cdata());
     double* gGradPtr = reinterpret_cast<double*>(gGrad.internalField().data());
+
     for(int facei=0; facei < ssf.mesh().nInternalFaces(); ++facei)
     {
         // Get the indices of the previous and the next cell
@@ -81,9 +82,9 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*cmpt + 0] = sf[facei + cmpt] * Sf[facei];
-            Sfssf[3*cmpt + 1] = sf[facei + cmpt] * Sf[facei + 1];
-            Sfssf[3*cmpt + 2] = sf[facei + cmpt] * Sf[facei + 2];
+            Sfssf[3*cmpt + 0] = sf[cmpt + facei*nComps] * Sf[facei*3];
+            Sfssf[3*cmpt + 1] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
+            Sfssf[3*cmpt + 2] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
         }
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -113,9 +114,9 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
             double Sfssf[3*nComps];
             for(int cmpt=0; cmpt < nComps; ++cmpt)
             {
-                Sfssf[3*cmpt + 0] = sf[iLocFace + cmpt] * Sf[facei];
-                Sfssf[3*cmpt + 1] = sf[iLocFace + cmpt] * Sf[facei + 1];
-                Sfssf[3*cmpt + 2] = sf[iLocFace + cmpt] * Sf[facei + 2];
+                Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[facei*3];
+                Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[facei*3 + 1];
+                Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[facei*3 + 2];
             }
 
             for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -128,6 +129,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     }
 
     gGrad.internalField() /= ssf.mesh().V();
+
+    gGrad.correctBoundaryConditions();
 
     return tgGrad;
 }

@@ -83,6 +83,35 @@ Foam::deviceEmptyPatchField<deviceField, T>::~deviceEmptyPatchField()
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+//- Return the matrix diagonal coefficients corresponding to the
+//  evaluation of the value of this patchField with given weights
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueInternalCoeffs
+(
+    const tmp<deviceField<scalar>>&
+) const
+{
+    return tmp<deviceField<T>>
+    (
+        new deviceField<T>(this->size(), Zero)
+    );
+}
+
+//- Return the matrix source coefficients corresponding to the
+//  evaluation of the value of this patchField with given weights
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueBoundaryCoeffs
+(
+    const tmp<deviceField<scalar>>&
+) const
+{
+    return tmp<deviceField<T>>
+    (
+        new deviceField<T>(this->size(), Zero)
+    );
+}
+
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //

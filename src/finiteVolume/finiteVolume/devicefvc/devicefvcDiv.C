@@ -91,72 +91,73 @@ div
 {
     return fv::deviceDivScheme<deviceField, Type>::New
     (
-        vf.mesh(), vf.mesh().divScheme(name)
+        vf.mesh().openFoamMesh(),
+        vf.mesh().openFoamMesh().divScheme(name)
     ).ref().fvcDiv(vf);
 }
 
 
-/* template<class Type>
+template<template<class> class deviceField, class Type>
 tmp
 <
-    GeometricField
+    deviceVolumeField
     <
-        typename innerProduct<vector, Type>::type, fvPatchField, volMesh
+        deviceField, typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const tmp<GeometricField<Type, fvPatchField, volMesh>>& tvvf,
+    const tmp<deviceVolumeField<deviceField, Type>>& tvvf,
     const word& name
 )
 {
     typedef typename innerProduct<vector, Type>::type DivType;
-    tmp<GeometricField<DivType, fvPatchField, volMesh>> Div
+    tmp<deviceVolumeField<deviceField, DivType>> Div
     (
-        fvc::div(tvvf(), name)
+        devicefvc::div(tvvf(), name)
     );
     tvvf.clear();
     return Div;
 }
 
-template<class Type>
+template<template<class> class deviceField, class Type>
 tmp
 <
-    GeometricField
+    deviceVolumeField
     <
-        typename innerProduct<vector, Type>::type, fvPatchField, volMesh
+        deviceField, typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const GeometricField<Type, fvPatchField, volMesh>& vf
+    const deviceVolumeField<deviceField, Type>& vf
 )
 {
-    return fvc::div(vf, "div("+vf.name()+')');
+    return devicefvc::div(vf, "div("+vf.name()+')');
 }
 
 
-template<class Type>
+template<template<class> class deviceField, class Type>
 tmp
 <
-    GeometricField
+    deviceVolumeField
     <
-        typename innerProduct<vector, Type>::type, fvPatchField, volMesh
+        deviceField, typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const tmp<GeometricField<Type, fvPatchField, volMesh>>& tvvf
+    const tmp<const deviceVolumeField<deviceField, Type>>& tvvf
 )
 {
     typedef typename innerProduct<vector, Type>::type DivType;
-    tmp<GeometricField<DivType, fvPatchField, volMesh>> Div(fvc::div(tvvf()));
+    tmp<deviceVolumeField<deviceField, DivType>> Div(devicefvc::div(tvvf()));
     tvvf.clear();
     return Div;
 }
 
 
-template<class Type>
+/* template<class Type>
 tmp<GeometricField<Type, fvPatchField, volMesh>>
 div
 (

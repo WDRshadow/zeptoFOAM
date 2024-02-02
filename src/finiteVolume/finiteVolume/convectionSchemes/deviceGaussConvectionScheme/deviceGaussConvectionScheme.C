@@ -83,51 +83,6 @@ deviceGaussConvectionScheme<deviceField, Type>::flux
 }
 
 
-template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
-deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
-(
-    const deviceSurfaceField<deviceField, scalar>& faceFlux,
-    const deviceVolumeField<deviceField, Type>& vf
-) const
-{
-    Info << "Foam::fv::deviceGaussConvectionScheme<deviceField, Type>::fvmDiv" << nl;
-
-    // tmp<surfaceScalarField> tweights = tinterpScheme_().weights(vf);
-    // const surfaceScalarField& weights = tweights();
-
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm
-    (
-        new deviceFvMatrix<deviceField, Type>
-        (
-            vf
-        )
-    );
-    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
-
-    /* fvm.lower() = -weights.primitiveField()*faceFlux.primitiveField();
-    fvm.upper() = fvm.lower() + faceFlux.primitiveField();
-    fvm.negSumDiag();
-
-    forAll(vf.boundaryField(), patchi)
-    {
-        const fvPatchField<Type>& psf = vf.boundaryField()[patchi];
-        const fvsPatchScalarField& patchFlux = faceFlux.boundaryField()[patchi];
-        const fvsPatchScalarField& pw = weights.boundaryField()[patchi];
-
-        fvm.internalCoeffs()[patchi] = patchFlux*psf.valueInternalCoeffs(pw);
-        fvm.boundaryCoeffs()[patchi] = -patchFlux*psf.valueBoundaryCoeffs(pw);
-    }
-
-    if (tinterpScheme_().corrected())
-    {
-        fvm += fvc::surfaceIntegrate(faceFlux*tinterpScheme_().correction(vf));
-    } */
-
-    return tfvm;
-}
-
-
 /* template<class Type>
 tmp<GeometricField<Type, fvPatchField, volMesh>>
 gaussConvectionScheme<Type>::fvcDiv

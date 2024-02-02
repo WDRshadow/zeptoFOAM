@@ -224,19 +224,19 @@ public:
         return patch_->size();
     }
 
-    // Copies boundary patch data from source pointer
-    void copyIn(uint64 nElements = 0, uint64 offset = 0)
-    {
-        this->copyIn(nElements, offset);
-        return;
-    }
+    //- Return the matrix diagonal coefficients corresponding to the
+    //  evaluation of the value of this patchField with given weights
+    virtual tmp<deviceField<T>> valueInternalCoeffs
+    (
+        const tmp<deviceField<scalar>>&
+    ) const = 0;
 
-    // Copies boundary patch data into source pointer
-    void copyOut(uint64 nElements = 0, uint64 offset = 0)
-    {
-        this->copyOut(nElements, offset);
-        return;
-    }
+    //- Return the matrix source coefficients corresponding to the
+    //  evaluation of the value of this patchField with given weights
+    virtual tmp<deviceField<T>> valueBoundaryCoeffs
+    (
+        const tmp<deviceField<scalar>>&
+    ) const = 0;
 
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the gradient of this patchField

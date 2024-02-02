@@ -3,9 +3,9 @@
 src/Make/files
 src/Make/linux*
 src/lnInclude
-solvers/deviceLaplacianFoam/lnInclude
-solvers/deviceLaplacianFoam/Make/linux*
-solvers/deviceSimpleFoam/lnInclude
-solvers/deviceSimpleFoam/Make/linux*
+applications/solvers/basic/deviceLaplacianFoam/lnInclude
+applications/solvers/basic/deviceLaplacianFoam/Make/linux*
+applications/solvers/incompressible/deviceIcoFoam/lnInclude
+applications/solvers/incompressible/deviceIcoFoam/Make/linux*
 .vscode
 *.foam

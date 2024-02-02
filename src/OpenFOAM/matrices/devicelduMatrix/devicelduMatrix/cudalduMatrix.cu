@@ -211,6 +211,43 @@ void Foam::devicelduMatrix<deviceField>::Amul
     return;
 }
 
+//- Matrix transpose multiplication with updated interfaces.
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::Tmul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi
+    /* const FieldField<Field, scalar>&,
+    const lduInterfaceFieldPtrsList&,
+    const direction cmpt */
+) const
+{
+    int numBlocks = mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        mesh_.nCells(),
+        this->diagPtr_->cdata(),
+        psi.cdata(),
+        Apsi.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    cudaDeviceSynchronize();
+    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->mesh_.nInternalFaces(),
+        this->mesh_.owner().cdata(),
+        this->mesh_.neighbour().cdata(),
+        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
+        this->upperPtr_->cdata(),
+        psi.cdata(),
+        Apsi.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+    return;
+}
+
 //- Return the matrix norm used to normalise the residual for the
 //- stopping criterion
 template<template<class> class deviceField>
@@ -257,6 +294,15 @@ template void Foam::devicelduMatrix<Foam::cudaField>::sumA
 ) const;
 
 template void Foam::devicelduMatrix<Foam::cudaField>::Amul
+(
+    cudaField<scalar>& Apsi,
+    const cudaField<scalar>& psi
+    /* const FieldField<Field, scalar>&,
+    const lduInterfaceFieldPtrsList&,
+    const direction cmpt */
+) const;
+
+template void Foam::devicelduMatrix<Foam::cudaField>::Tmul
 (
     cudaField<scalar>& Apsi,
     const cudaField<scalar>& psi

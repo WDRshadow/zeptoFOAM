@@ -266,9 +266,12 @@ void cudaComputeUnaryProductField
 )
 {
     int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    if (celli < size)
     {
-        result[celli] *= fld[celli];
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[cmpt + celli*nComps] *= fld[celli];
+        }
     }
 }
 
@@ -286,7 +289,7 @@ void cudaComputeUnaryDivisionField
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            result[nComps*celli + cmpt] /= fld[celli];
+            result[cmpt + celli*nComps] /= fld[celli];
         }
     }
 
@@ -381,7 +384,7 @@ template<class Type>
 void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = this->size()*pTraits<Type>::nComponents / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeAypx<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
@@ -402,7 +405,7 @@ Foam::cudaField<Type>::component(const label direction) const
     auto tres = tmp<cudaField<cmptType>>::New(this->size());
     const double* src = reinterpret_cast<const double*>(this->cdata());
     double* dest = reinterpret_cast<double*>(tres.ref().data());
-    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
     cudaExtractComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
@@ -425,7 +428,7 @@ void Foam::cudaField<Type>::replace
     const label nComps = pTraits<Type>::nComponents;
     const double* src = reinterpret_cast<const double*>(fldCmpt.cdata());
     double* dest = reinterpret_cast<double*>(this->data());
-    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
     cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
@@ -566,12 +569,12 @@ void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
 
 //- Multiplies a field with field
 template<class Type>
-void Foam::cudaField<Type>::operator*=(const cudaField<Type>& fld)
+void Foam::cudaField<Type>::operator*=(const cudaField<scalar>& fld)
 {
     const label nComps = pTraits<Type>::nComponents;
     const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
-    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
     cudaComputeUnaryProductField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
@@ -583,7 +586,7 @@ void Foam::cudaField<Type>::operator*=(const cudaField<Type>& fld)
 
 //- Multiplies a tmp field with field
 template<class Type>
-void Foam::cudaField<Type>::operator*=(const tmp<cudaField<Type>>& fld)
+void Foam::cudaField<Type>::operator*=(const tmp<cudaField<scalar>>& fld)
 {
     this->operator*=(fld.ref());
 }
@@ -660,6 +663,22 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
     this->operator*=(1.0/value);
 }
 
+
+// * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::tmp<Foam::cudaField<Type>> Foam::operator*
+(
+    const cudaField<Type>& tA,
+    const cudaField<scalar>& tB
+)
+{
+    tmp<cudaField<Type>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -671,6 +690,19 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
 template class Foam::cudaField<Foam::scalar>;
 template class Foam::cudaField<Foam::vector>;
 template class Foam::cudaField<Foam::tensor>;
+
+template Foam::tmp<Foam::cudaField<Foam::scalar>> Foam::operator*(
+    const Foam::cudaField<Foam::scalar>& tA,
+    const Foam::cudaField<Foam::scalar>& tB
+);
+template Foam::tmp<Foam::cudaField<Foam::vector>> Foam::operator*(
+    const Foam::cudaField<Foam::vector>& tA,
+    const Foam::cudaField<Foam::scalar>& tB
+);
+template Foam::tmp<Foam::cudaField<Foam::tensor>> Foam::operator*(
+    const Foam::cudaField<Foam::tensor>& tA,
+    const Foam::cudaField<Foam::scalar>& tB
+);
 
 
 // ************************************************************************* //

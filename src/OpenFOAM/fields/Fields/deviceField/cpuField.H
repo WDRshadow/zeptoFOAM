@@ -167,8 +167,8 @@ public:
         void operator-=(const cpuField<Type>& fld);
         void operator-=(const tmp<cpuField<Type>>& fld);
 
-        void operator*=(const cpuField<Type>& fld);
-        void operator*=(const tmp<cpuField<Type>>& fld);
+        void operator*=(const cpuField<scalar>& fld);
+        void operator*=(const tmp<cpuField<scalar>>& fld);
 
         void operator/=(const cpuField<scalar>& fld);
         void operator/=(const tmp<cpuField<scalar>>& fld);
@@ -182,6 +182,15 @@ public:
     // IOstream operators
 
 };
+
+
+template<class Type>
+tmp<cpuField<Type>> operator*
+(
+    const cpuField<Type>&,
+    const cpuField<scalar>&
+);
+
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

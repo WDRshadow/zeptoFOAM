@@ -108,7 +108,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 
             for(int cmpt=0; cmpt < nComps; ++cmpt)
             {
-                internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
+                internalCoeffs[cmpt + iLocFace*nComps] = gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
                 source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
             }
 

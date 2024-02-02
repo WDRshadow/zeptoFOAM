@@ -87,6 +87,8 @@ void cudaMeshComputeDistancesBoundary
     const int    * const owners,
     const double * const Cf,
     const double * const C,
+    const double * const Sf,
+    const double * const magSf,
           double * const ownerFaceDist
 )
 {
@@ -102,8 +104,14 @@ void cudaMeshComputeDistancesBoundary
         double yofDist = Cf[3*facei + 1] - C[3*own + 1];
         double zofDist = Cf[3*facei + 2] - C[3*own + 2];
 
+        double magSfCoeff = 1.0 / magSf[facei];
+
+        double nx = Sf[3*facei  + 0]*magSfCoeff;
+        double ny = Sf[3*facei  + 1]*magSfCoeff;
+        double nz = Sf[3*facei  + 2]*magSfCoeff;
+
         // Store the distances
-        ownerFaceDist[facei]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
+        ownerFaceDist[facei]  = xofDist*nx + yofDist*ny + zofDist*nz;
     }
 
     return;
@@ -181,6 +189,15 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
         const int beginFace = boundaryMesh_[patchId].begin();
         const int endFace = boundaryMesh_[patchId].end();
         int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+         cudaMeshComputeFaceAreasBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            reinterpret_cast<const double*>(Sf_.cdata()),
+            magSf_.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
         cudaMeshComputeDistancesBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
@@ -188,15 +205,9 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
             owner_.cdata(),
             reinterpret_cast<const double*>(Cf_.cdata()),
             reinterpret_cast<const double*>(C_.cdata()),
-            ownerFaceDist_.data()
-        );
-        CHECK_LAST_CUDA_ERROR();
-        cudaMeshComputeFaceAreasBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
             reinterpret_cast<const double*>(Sf_.cdata()),
-            magSf_.data()
+            magSf_.cdata(),
+            ownerFaceDist_.data()
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();

@@ -76,8 +76,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
-    internalField_(mesh.nInternalFaces()),
-    boundaryField_(internalField_, mesh),
+    internalField_(mesh.nInternalFaces(), Zero),
+    boundaryField_(internalField_, mesh, Zero),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};

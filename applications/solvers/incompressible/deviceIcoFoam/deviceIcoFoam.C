@@ -24,16 +24,16 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Application
-    deviceSimpleFoam
+    icoFoam
 
 Group
     grpIncompressibleSolvers
 
 Description
-    Steady-state solver for incompressible, turbulent flows.
+    Transient solver for incompressible, laminar flow of Newtonian fluids.
 
     \heading Solver details
-    The solver uses the SIMPLE algorithm to solve the continuity equation:
+    The solver uses the PISO algorithm to solve the continuity equation:
 
         \f[
             \div \vec{U} = 0
@@ -42,31 +42,29 @@ Description
     and momentum equation:
 
         \f[
-            \div \left( \vec{U} \vec{U} \right) - \div \gvec{R}
-          = - \grad p + \vec{S}_U
+            \ddt{\vec{U}}
+          + \div \left( \vec{U} \vec{U} \right)
+          - \div \left(\nu \grad \vec{U} \right)
+          = - \grad p
         \f]
 
     Where:
     \vartable
         \vec{U} | Velocity
         p       | Pressure
-        \vec{R} | Stress tensor
-        \vec{S}_U | Momentum source
     \endvartable
 
     \heading Required fields
     \plaintable
         U       | Velocity [m/s]
         p       | Kinematic pressure, p/rho [m2/s2]
-        \<turbulence fields\> | As required by user selection
     \endplaintable
 
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
-#include "simpleControl.H"
+#include "pisoControl.H"
 #include "fvOptions.H"
-#include <cstdio>
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
@@ -76,7 +74,6 @@ Description
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
 #include "devicefvc.H"
-#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -84,7 +81,8 @@ int main(int argc, char *argv[])
 {
     argList::addNote
     (
-        "Steady-state solver for incompressible, turbulent flows."
+        "Transient solver for incompressible, laminar flow"
+        " of Newtonian fluids."
     );
 
     // #include "postProcess.H"
@@ -94,14 +92,14 @@ int main(int argc, char *argv[])
     #include "createTime.H"
     #include "createMesh.H"
 
-    simpleControl simple(mesh);
+    pisoControl piso(mesh);
 
     #include "createFields.H"
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64 bytesRequired = 131072 + 1024 * mesh.nCells();
+    uint64 bytesRequired = 131072 + 2 * 1024 * mesh.nCells();
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
@@ -110,31 +108,44 @@ int main(int argc, char *argv[])
     Info << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> devMesh(mesh);
 
-    Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
+    Info << "Copying Pressure field..." << nl << nl;
+    deviceVolumeField<deviceField, scalar> devp("p", devMesh, p);
 
-    Info << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devDT("DT", devMesh, diffusivity);
+    Info << "Copying Velocity field..." << nl << nl;
+    deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
+
+    Info << "Copying Dynamic Viscosity field..." << nl << nl;
+    deviceVolumeField<deviceField, scalar> devnu("nu", devMesh, viscosity);
+
+    Info << "Copying phi field..." << nl << nl;
+    deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
+
+    // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
 
-    while (simple.loop())
+    while (runTime.loop())
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        deviceFvMatrix<deviceField, scalar> TEqn
+        #include "CourantNo.H"
+
+        // Momentum predictor
+
+        deviceFvMatrix<deviceField, vector> UEqn
         (
-            devicefvm::ddt<deviceField, scalar>(devT) -
-            devicefvm::laplacian<deviceField, scalar, scalar>(devDT, devT)
+              devicefvm::ddt<deviceField, vector>(devU)
+            + devicefvm::div<deviceField, vector>(devphi, devU)
+            - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
+            == devicefvc::grad(devp)
         );
-        TEqn.solve();
+        UEqn.solve();
 
         runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
         runTime.printExecutionTime(Info);
-
     }
 
     Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())

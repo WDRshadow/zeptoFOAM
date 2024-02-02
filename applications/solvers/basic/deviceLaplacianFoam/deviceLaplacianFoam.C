@@ -56,7 +56,6 @@ Description
 #include "fvCFD.H"
 #include "simpleControl.H"
 #include "fvOptions.H"
-#include <cstdio>
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
@@ -66,6 +65,7 @@ Description
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
 #include "devicefvc.H"
+#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -73,7 +73,7 @@ int main(int argc, char *argv[])
 {
     argList::addNote
     (
-        "Navier-Stokes."
+        "Laplace equation solver for a scalar quantity."
     );
 
     // #include "postProcess.H"
@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64 bytesRequired = 131072 + 2 * 1024 * mesh.nCells();
+    uint64 bytesRequired = 131072 + 1024 * mesh.nCells();
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
@@ -99,17 +99,11 @@ int main(int argc, char *argv[])
     Info << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> devMesh(mesh);
 
-    Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devp("p", devMesh, p);
+    Info << "Copying Temperature field..." << nl << nl;
+    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
 
-    Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
-
-    Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devnu("nu", devMesh, viscosity);
-
-    Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
+    Info << "Copying Diffusivity field..." << nl << nl;
+    deviceVolumeField<deviceField, scalar> devDT("DT", devMesh, diffusivity);
 
     Info<< "\nStarting time loop\n" << endl;
 
@@ -117,20 +111,19 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        deviceFvMatrix<deviceField, vector> UEqn
+        deviceFvMatrix<deviceField, scalar> TEqn
         (
-              devicefvm::ddt<deviceField, vector>(devU)
-            + devicefvm::div<deviceField, vector>(devphi, devU)
-            - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
-            == devicefvc::grad(devp)
+            devicefvm::ddt<deviceField, scalar>(devT) -
+            devicefvm::laplacian<deviceField, scalar, scalar>(devDT, devT)
         );
-        UEqn.solve();
+        TEqn.solve();
 
         runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
         runTime.printExecutionTime(Info);
+
     }
 
     Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())

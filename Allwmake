@@ -28,12 +28,14 @@ printHelp()
     echo " Usage: ./Allwmake [option]"
     echo ""
     echo "options:"
-    echo "  -h      | -help        : Show help"
-    echo "  -cu     | -cuda        : Compile with cuda enabled"
-    echo "  -cl     | -clean       : Launch wclean script in all subfolders"
-    echo "  -jN     | -j N | -j    : Compile using all or specified N"
-    echo "                           cores/hyperthreads"
-    echo "  -s LIST | -solver LIST : Specify which solvers to compile"
+    echo "  -h       | -help           : Show help"
+    echo "  -cu [N]  | -cuda [N]       : Compile with cuda enabled and compute"
+    echo "                               capability N if specified"
+    echo "  -cl      | -clean          : Launch wclean script in all subfolders"
+    echo "  -jN      | -j N | -j       : Compile using all or specified N"
+    echo "                               cores / hyperthreads"
+    echo "  -s  LIST | -solver    LIST : Specify which solvers to compile"
+    echo "  -ut LIST | -unittests LIST : Specify which unit tests to compile"
     echo ""
 };
 
@@ -87,6 +89,9 @@ export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null &&
 export WM_ARGUMENTS=""
 export SOLVER_FULL_LIST="$(cat wmake/solverList)"
 export SOLVER_LIST="${SOLVER_FULL_LIST}"
+export UNIT_TEST_FULL_LIST="$(cat wmake/unitTestList)"
+export UNIT_TEST_LIST=""
+export SOLVER_SPECIFIED=false
 
 #------------------------------------------------------------------------------
 # Parse arguments and options
@@ -107,6 +112,17 @@ do
         # Compile cuda version
         -cu | -cuda*)
             export have_cuda=true
+            case "$2" in
+            [0-9]*)
+                if [[ "$2" -ge 5 ]] && [[ "$2" -le 9 ]]; then :
+                    export NVARCH="${2}0"
+                    shift
+                elif [[ "$2" -ge 50 ]] && [[ "$2" -le 90 ]]; then :
+                    export NVARCH="${2}"
+                    shift
+                fi
+                ;;
+            esac
             ;;
 
         # Compile cuda version
@@ -138,6 +154,30 @@ do
             echo "Compiling enabled on $WM_NCOMPPROCS cores" 1>&2
             ;;
 
+         # Specify which unit tests to compile
+        -ut | -unittests*)
+            # If no solver was specified through the solver list
+            # option, the unit test option bypasses all solvers
+            if [[ "${SOLVER_SPECIFIED}" == "false" ]]; then :
+                    export SOLVER_LIST=""
+            fi
+            iterate=true
+            while ${iterate}; do :
+                iterate=false
+                for unitTest in ${UNIT_TEST_FULL_LIST}; do :
+                    if [ "$2" == "$(basename ${unitTest})" ]; then :
+                        UNIT_TEST_LIST+=" ${unitTest}"
+                        shift
+                        iterate=true
+                        break
+                    fi
+                done
+            done
+            if [[ -z "${UNIT_TEST_LIST}" ]]; then :
+                export UNIT_TEST_LIST="${UNIT_TEST_FULL_LIST}"
+            fi
+            ;;
+
          # Specify which solvers to compile
         -s | -solver*)
             export SOLVER_LIST=""
@@ -145,19 +185,15 @@ do
             while ${iterate}; do :
                 iterate=false
                 for solver in ${SOLVER_FULL_LIST}; do :
-                    if [ "$2" == "${solver}" ]; then :
-                        SOLVER_LIST+=" $2"
+                    if [ "$2" == "$(basename ${solver})" ]; then :
+                        SOLVER_LIST+=" ${solver}"
+                        export SOLVER_SPECIFIED=true
                         shift
                         iterate=true
                         break
                     fi
                 done
             done
-            ;;
-
-        # Compile unit tests
-        -ut | -unittests*)
-            export BUILD_UNITTESTS=true
             ;;
 
         # Default
@@ -197,18 +233,16 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     cd ..
 
     # Clean solvers
-    cd solvers
+    cd applications/solvers
     for solver in ${SOLVER_FULL_LIST}; do
-        cd ${solver}
-        wclean
+        wclean ${solver}
         rm -rf ${FOAM_USER_APPBIN}/${solver}
-        cd ..
     done
-    cd ..
+    cd ../..
 
     # Clean unit tests
-    for utDir in ${unitTestsDir[@]}; do :
-        cd unitTests/${utDir}
+    for unitTest in ${UNIT_TEST_FULL_LIST}; do :
+        cd unitTests/${unitTest}
             ./clear
         cd ../..
     done
@@ -244,20 +278,16 @@ cd src
 cd ..
 
 # Build solvers
-cd solvers
+cd applications/solvers
 for solver in ${SOLVER_LIST}; do :
-    cd ${solver}
-    forceLinker "${FOAM_USER_APPBIN}/${solver}" ${ZF_CORE_LIBRARY}
-    wmake ${WM_ARGUMENTS}
-    cd ..
+    forceLinker "${FOAM_USER_APPBIN}/$(basename ${solver})" ${ZF_CORE_LIBRARY}
+    wmake ${WM_ARGUMENTS} ${solver}
 done
-cd ..
+cd ../..
 
 # Build unit tests
-if [[ ${BUILD_UNITTESTS} == "true" ]]; then :
-    for utDir in ${unitTestsDir[@]}; do :
-        cd unitTests/${utDir}
-        ./build
-        cd ../../
-    done
-fi
+for unitTest in ${UNIT_TEST_LIST}; do :
+    cd unitTests/${unitTest}
+    ./build
+    cd ../../
+done

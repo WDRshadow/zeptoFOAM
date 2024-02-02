@@ -1,0 +1,5 @@
+#!/bin/bash
+echo "Compiling gradient unit test:"
+echo "have_cuda is set to \"${have_cuda}\""
+wmake $@
+

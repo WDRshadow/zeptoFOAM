@@ -27,14 +27,10 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-// #include "FieldMapper.H"
-// #include "FieldM.H"
-// #include "dictionary.H"
-// #include "contiguous.H"
-// #include "mapDistributeBase.H"
-#include "cpuField.H"
 #include <cstdio>
 #include <cmath>
+
+#include "cpuField.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -196,12 +192,9 @@ void Foam::cpuField<Type>::operator=(Type& value)
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
-    double* result = reinterpret_cast<double*>(this->data());
-    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    for (label celli=0; celli<this->size(); ++celli)
     {
-        result[celli] += fldPtr[celli];
+        (*this)[celli] += fld[celli];
     }
 }
 
@@ -216,12 +209,9 @@ void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double * const fldPtr = reinterpret_cast<const double*>(fld.cdata());
-    double * const result = reinterpret_cast<double*>(this->data());
-    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    for (label celli=0; celli<this->size(); ++celli)
     {
-        result[celli] -= fldPtr[celli];
+        (*this)[celli] -= fld[celli];
     }
 }
 
@@ -234,20 +224,17 @@ void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 
 //- Multiplies a field with field
 template<class Type>
-void Foam::cpuField<Type>::operator*=(const cpuField<Type>& fld)
+void Foam::cpuField<Type>::operator*=(const cpuField<scalar>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
-    double* result = reinterpret_cast<double*>(this->data());
-    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    for (label celli=0; celli<this->size(); ++celli)
     {
-        result[celli] *= fldPtr[celli];
+        (*this)[celli] *= fld[celli];
     }
 }
 
 //- Multiplies a tmp field with field
 template<class Type>
-void Foam::cpuField<Type>::operator*=(const tmp<cpuField<Type>>& fld)
+void Foam::cpuField<Type>::operator*=(const tmp<cpuField<scalar>>& fld)
 {
     this->operator*=(fld.ref());
 }
@@ -318,6 +305,22 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
     this->operator*=(1.0/(static_cast<double>(value)));
 }
 
+
+// * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::tmp<Foam::cpuField<Type>> Foam::operator*
+(
+    const cpuField<Type>& tA,
+    const cpuField<scalar>& tB
+)
+{
+    tmp<cpuField<Type>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -329,5 +332,18 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
 template class Foam::cpuField<Foam::scalar>;
 template class Foam::cpuField<Foam::vector>;
 template class Foam::cpuField<Foam::tensor>;
+
+template Foam::tmp<Foam::cpuField<Foam::scalar>> Foam::operator*(
+    const Foam::cpuField<Foam::scalar>& tA,
+    const Foam::cpuField<Foam::scalar>& tB
+);
+template Foam::tmp<Foam::cpuField<Foam::vector>> Foam::operator*(
+    const Foam::cpuField<Foam::vector>& tA,
+    const Foam::cpuField<Foam::scalar>& tB
+);
+template Foam::tmp<Foam::cpuField<Foam::tensor>> Foam::operator*(
+    const Foam::cpuField<Foam::tensor>& tA,
+    const Foam::cpuField<Foam::scalar>& tB
+);
 
 // ************************************************************************* //
