@@ -68,61 +68,78 @@ class AmgXLinearSolverContext
     bool loaded_;
 
     // Private member function
+
+    //- Generic get value from dict
+    word genericGet(const dictionary& dict, const word k)
+    {
+        OStringStream os;
+
+        const bool oldThrowingError = FatalError.throwing(true);
+        const bool oldThrowingIOerr = FatalIOError.throwing(true);
+
+        try
+        {
+            os << dict.get<word>(k);
+        }
+        catch (const Foam::IOerror& err)
+        {
+            os << dict.get<scalar>(k);
+        }
+        catch (const Foam::error& err)
+        {
+            os << dict.get<scalar>(k);
+        }
+
+        FatalError.throwing(oldThrowingError);
+        FatalIOError.throwing(oldThrowingIOerr);
+
+        return os.str();
+    }
     
     //- Concatenation of AmgX setting in a configuration string
-    string writeConfigurationString(const dictionary configDict)
+    string writeConfigurationString(const dictionary& configDict)
     {
         OStringStream configStream;
 
-        word solverName = configDict.getOrDefault<word>("amgxSolver", "NOSOLVER");
+        word scope = "";
+        word subDictKey = "";
+        const dictionary* dict = &configDict;
+        bool haveSubDict;
 
-        configStream << "config_version=2,"
-            << "solver=" << solverName << ","
-            << "print_solve_stats=1,"
-            << "obtain_timings=1,"
-            << "max_iters=" << configDict.getOrDefault("maxIter", 1) << ","
-            << "monitor_residual=1,"
-            << "store_res_history=1,"
-            << "convergence=ABSOLUTE,"
-            << "tolerance=" << configDict.getOrDefault("tolerance", 1) << ","
-            << "norm=L1_SCALED,";
-        if(solverName == "AMG")
+        do
         {
-            configStream << "max_levels=" << configDict.getOrDefault("maxlevel", 10) << ","
-                << "cycle=" << configDict.getOrDefault<word>("cycle", "V") << ","
-                << "postsweeps=" << configDict.getOrDefault("preSweeps", 0) << ","
-                << "postsweeps=" << configDict.getOrDefault("postSweeps", 0) << ","
-                << "aggressive_levels=" << configDict.getOrDefault("aggressiveLevel", 2) << ","
-                << "interpolator=" << configDict.getOrDefault<word>("interpolator", "NOSOLVER") << ",";
-        }
+            haveSubDict = false;
 
-        word precondName = configDict.getOrDefault<word>("preconditioner", "NOSOLVER");
-            
-        configStream  << "preconditioner(prec)=" << precondName << ",";
-
-        if(configDict.found("preconditioner"))
-        {
-            
-            configStream << "prec:max_iters=" << configDict.getOrDefault("preconditionerMaxIter", 1) << ",";
-
-            if(precondName == "AMG")
+            wordList keyList = dict->toc();
+            forAll(keyList, i)
             {
-                configStream << "prec:max_levels=" << configDict.getOrDefault("maxlevel", 10) << ","
-                    << "prec:cycle=" << configDict.getOrDefault<word>("cycle", "V") << ","
-                    << "prec:postsweeps=" << configDict.getOrDefault("preSweeps", 0) << ","
-                    << "prec:postsweeps=" << configDict.getOrDefault("postSweeps", 0) << ","
-                    << "prec:aggressive_levels=" << configDict.getOrDefault("aggressiveLevel", 2) << ","
-                    << "prec:interpolator=" << configDict.getOrDefault<word>("interpolator", "NOSOLVER") << ",";
+                word key = keyList[i];
+                if(dict->isDict(key))
+                {
+                    subDictKey = key;
+                    haveSubDict =  true;
+                }
+                else if(key != "scope" && key != "solver")
+                {
+                    if(scope != "") configStream << scope << ":" << key << "=" << genericGet(*dict, key) << ",";
+                    else configStream << key << "=" << genericGet(*dict, key) << ",";
+                }
             }
-        }
+            
+            if(haveSubDict == true)
+            {
+                dict = dict->findDict(subDictKey);
+                word newScope = dict->get<word>("scope");
+                word newSolver = dict->get<word>("solver");
+                if(scope != "") configStream << scope << ":" << subDictKey << "(" << newScope << ")=" << newSolver << ",";
+                else configStream << subDictKey << "(" << newScope << ")=" << newSolver << ",";
+                scope = newScope;
+            }
+            
+        } while (haveSubDict == true);
 
-        if(configDict.found("smoother"))
-        {
-            configStream  << "smoother(smooth)=" << configDict.getOrDefault<word>("smoother", "NOSOLVER") << ",";
-        }
+        debugInfo << nl << "AmgX configuration string: " << configStream.str() << nl << nl;
         
-        //configStream.print(Info);
-
         return configStream.str();
     }
 
@@ -184,7 +201,7 @@ public:
         {
             word mode = "dDDI";
 
-            string configStr = writeConfigurationString(solverDict);
+            string configStr = writeConfigurationString(solverDict.subDict("AmgXconfig"));
             
             amgx.initialize(mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
 
