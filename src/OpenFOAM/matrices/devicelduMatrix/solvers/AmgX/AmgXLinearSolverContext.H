@@ -138,7 +138,7 @@ class AmgXLinearSolverContext
             
         } while (haveSubDict == true);
 
-        debugInfo << nl << "AmgX configuration string: " << configStream.str() << nl << nl;
+        DebugInfo << nl << "AmgX configuration string: " << configStream.str() << nl << nl;
         
         return configStream.str();
     }
