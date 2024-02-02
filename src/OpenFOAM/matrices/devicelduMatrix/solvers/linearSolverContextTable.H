@@ -124,7 +124,7 @@ public:
                     contexts().set(name, new T{name, optionsFile});
                 }
                 else
-                {                    
+                {
                     contexts().set(name, new T{name, this->mesh_.solverDict(name)});
                 }
 

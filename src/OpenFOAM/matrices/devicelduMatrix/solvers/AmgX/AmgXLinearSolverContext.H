@@ -95,7 +95,7 @@ class AmgXLinearSolverContext
 
         return os.str();
     }
-    
+
     //- Concatenation of AmgX setting in a configuration string
     string writeConfigurationString(const dictionary& configDict)
     {
@@ -125,7 +125,7 @@ class AmgXLinearSolverContext
                     else configStream << key << "=" << genericGet(*dict, key) << ",";
                 }
             }
-            
+
             if(haveSubDict == true)
             {
                 dict = dict->findDict(subDictKey);
@@ -135,11 +135,11 @@ class AmgXLinearSolverContext
                 else configStream << subDictKey << "(" << newScope << ")=" << newSolver << ",";
                 scope = newScope;
             }
-            
+
         } while (haveSubDict == true);
 
         DebugInfo << nl << "AmgX configuration string: " << configStream.str() << nl << nl;
-        
+
         return configStream.str();
     }
 
@@ -202,7 +202,7 @@ public:
             word mode = "dDDI";
 
             string configStr = writeConfigurationString(solverDict.subDict("AmgXconfig"));
-            
+
             amgx.initialize(mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
 
             Info<< "Initializing AmgX-" << eqName << nl;
