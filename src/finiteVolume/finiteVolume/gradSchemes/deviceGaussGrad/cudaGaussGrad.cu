@@ -140,7 +140,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
         new GradFieldType
         (
             name,
-            mesh
+            mesh,
+            "zeroGradient"
         )
     );
 

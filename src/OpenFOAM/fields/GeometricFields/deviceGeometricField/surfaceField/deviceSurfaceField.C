@@ -71,13 +71,14 @@ template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
-    const deviceMesh<deviceField>& mesh
+    const deviceMesh<deviceField>& mesh,
+    const word patchFieldType
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), Zero),
-    boundaryField_(internalField_, mesh, Zero),
+    boundaryField_(internalField_, mesh, Zero, patchFieldType),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
@@ -88,13 +89,14 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const word& fieldName,
     const deviceMesh<deviceField>& mesh,
-    T& value
+    T& value,
+    const word patchFieldType
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), value),
-    boundaryField_(internalField_, mesh, value),
+    boundaryField_(internalField_, mesh, value, patchFieldType),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};

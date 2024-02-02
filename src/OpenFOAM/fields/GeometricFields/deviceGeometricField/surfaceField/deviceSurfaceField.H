@@ -117,7 +117,8 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh
+        const deviceMesh<deviceField>& mesh,
+        const word patchFieldType = "calculated"
     );
 
     // Default constructor (initialized with a constant value)
@@ -125,7 +126,8 @@ public:
     (
         const word& fieldName,
         const deviceMesh<deviceField>& mesh,
-        T& value
+        T& value,
+        const word patchFieldType = "calculated"
     );
 
     // Default destructor (Memory deletion)

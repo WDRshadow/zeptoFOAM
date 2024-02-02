@@ -67,24 +67,26 @@ public:
     // Constructor from mesh only
     deviceBoundaryField
     (
-        const deviceField<T>&     internalField,
-        const deviceMesh<deviceField>& mesh
+        const deviceField<T>& internalField,
+        const deviceMesh<deviceField>& mesh,
+        const word patchFieldType = "calculated"
     );
 
     // Constructor from OpenFOAM field
     deviceBoundaryField
     (
-        const deviceField<T>&     internalField,
+        const deviceField<T>& internalField,
         const deviceMesh<deviceField>& mesh,
-              boundarySrcField&   boundaryField
+        boundarySrcField& boundaryField
     );
 
     // Constructor from reference value
     deviceBoundaryField
     (
-        const deviceField<T>&     internalField,
+        const deviceField<T>& internalField,
         const deviceMesh<deviceField>& mesh,
-              T                   value
+        T value,
+        const word patchFieldType = "calculated"
     );
 
     // Destructor for the class

@@ -42,18 +42,18 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>&     internalField,
-    const deviceMesh<deviceField>& mesh
+    const deviceMesh<deviceField>& mesh,
+    const word patchFieldType
 )
 {
     label numPatches = mesh.boundaryMesh().size();
     patchFields_.resize(numPatches);
-
      // Initialization loop for the boundary patches
      for (label patchi=0; patchi<numPatches; patchi++)
      {
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
-            "calculated",
+            patchFieldType,
             internalField,
             mesh,
             mesh.boundaryMesh()[patchi],
@@ -66,9 +66,9 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const deviceField<T>&     internalField,
+    const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
-          boundarySrcField&   boundaryField
+    boundarySrcField& boundaryField
 )
 {
     label numPatches = mesh.boundaryMesh().size();
@@ -92,9 +92,10 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
-    const deviceField<T>&     internalField,
+    const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
-          T                   value
+    T value,
+    const word patchFieldType
 )
 {
     label numPatches = mesh.boundaryMesh().size();
@@ -105,7 +106,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     {
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
-            "calculated",
+            patchFieldType,
             internalField,
             mesh,
             mesh.boundaryMesh()[patchi],
