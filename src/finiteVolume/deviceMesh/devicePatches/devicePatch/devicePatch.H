@@ -152,6 +152,11 @@ public:
     void makeNonOrthoCorrVectors(deviceField<vector>& w) const
     {}
 
+    //- Return true if patch is coupled
+    virtual bool coupled()
+    {
+    	return false;
+    }
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
