@@ -140,6 +140,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         deviceField<scalar> psiCmpt(psi.internalField().component(cmpt).ref());
         deviceField<scalar> sourceCmpt(source.component(cmpt).ref());
 
+        //TODO: missing global function
         // Can be probably splitted to perform some operations outside the for cycle
         const label len = boundaryCoeffs_.size();
         auto tmpBuoCoeffsCmpt = tmp<FieldField<deviceField, scalar>>::New(len);
@@ -171,7 +172,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         //In this way, we are cutting off all the interface layers in OpenFOAM
         //Original was: lduInterfaceFieldPtrsList
         //TODO: Might be useful to follow the OF inheritance scheme in the future
-        List<const deviceProcessorPatchField<deviceField,Type>*> interfaces =
+        UPtrList<const deviceProcessorPatchField<deviceField,Type>> interfaces =
                 psi.boundaryField().scalarInterfaces();
 
         // Use the initMatrixInterfaces and updateMatrixInterfaces to correct
@@ -183,26 +184,26 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
 
             const label startRequest = UPstream::nRequests();
 
-        //    initMatrixInterfaces
-        //    (
-        //        true,
-        //        bouCoeffsCmpt,
-        //        interfaces,
-        //        psiCmpt_ss(),
-        //        sourceCmpt_ss.ref(),
-        //        cmpt
-        //    );
+            initMatrixInterfaces
+            (
+                true,
+                bouCoeffsCmpt,
+                interfaces,
+                psiCmpt,
+                sourceCmpt,
+                cmpt
+            );
 
-        //    updateMatrixInterfaces
-        //    (
-        //        true,
-        //        bouCoeffsCmpt,
-        //        interfaces,
-        //        psiCmpt_ss(),
-        //        sourceCmpt_ss.ref(),
-        //        cmpt,
-        //        startRequest
-        //    );
+            updateMatrixInterfaces
+            (
+                true,
+                bouCoeffsCmpt,
+                interfaces,
+                psiCmpt,
+                sourceCmpt,
+                cmpt,
+                startRequest
+            );
         }
 
 
