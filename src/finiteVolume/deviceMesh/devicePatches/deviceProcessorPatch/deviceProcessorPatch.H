@@ -130,7 +130,7 @@ public:
         //- Return neighbour processor number
         int neighbProcNo() const noexcept
         {
-            return origPatch_.myProcNo();
+            return origPatch_.neighbProcNo();
         }
 
         //- Does the processor own the patch ?
