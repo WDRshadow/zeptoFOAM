@@ -128,7 +128,7 @@ public:
     //In this way, we are cutting off all the interface layers in OpenFOAM
     //Original was: lduInterfaceFieldPtrsList
     //TODO: Might be useful to follow the OF inheritance scheme in the future
-    List<const deviceProcessorPatchField<deviceField, T>*> scalarInterfaces() const;
+    UPtrList<const deviceProcessorPatchField<deviceField, T>> scalarInterfaces() const;
 
     // For each patch, copies boundary patch data from OpenFOAM boundary field
     void copyIn(const boundarySrcField& boundaryField);
