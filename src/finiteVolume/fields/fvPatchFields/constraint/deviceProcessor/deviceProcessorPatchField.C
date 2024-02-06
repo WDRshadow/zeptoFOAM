@@ -49,7 +49,10 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
         mesh,
         type,
         srcData
-    )
+    ),
+    procPatch_(reinterpret_cast<const deviceProcessorPatch&>(boundaryMeshPatch)),
+    sendRequest_(-1),
+    recvRequest_(-1)
 {
 }
 
@@ -71,7 +74,10 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
         mesh,
         type,
         value
-    )
+    ),
+    procPatch_(reinterpret_cast<const deviceProcessorPatch&>(boundaryMeshPatch)),
+    sendRequest_(-1),
+    recvRequest_(-1)
 {
 }
 
@@ -83,6 +89,25 @@ Foam::deviceProcessorPatchField<deviceField, T>::~deviceProcessorPatchField()
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+
+template <template<class> class deviceField, typename T>
+bool Foam::deviceProcessorPatchField<deviceField,T>::all_ready() const
+{
+    return UPstream::finishedRequestPair(recvRequest_, sendRequest_);
+}
+
+
+template <template<class> class deviceField, typename T>
+bool Foam::deviceProcessorPatchField<deviceField,T>::ready() const
+{
+    const bool ok = UPstream::finishedRequest(recvRequest_);
+    if (ok)
+    {
+        recvRequest_ = -1;
+        if (UPstream::finishedRequest(sendRequest_)) sendRequest_ = -1;
+    }
+    return ok;
+}
 
 template <template<class> class deviceField, typename T>
 Foam::tmp<deviceField<T>>
@@ -97,6 +122,91 @@ Foam::deviceProcessorPatchField<deviceField,T>::patchNeighbourField() const
     return *this;
 }
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
+(
+    deviceField<scalar>&,
+    const bool add,
+    //const lduAddressing& lduAddr,
+    const label patchId,
+    const deviceField<scalar>& psiInternal,
+    const deviceField<scalar>&,
+    const direction,
+    const Pstream::commsTypes commsType
+) const
+{
+    //this->patch().patchInternalField(psiInternal, scalarSendBuf_);
+
+    //const labelUList& faceCells = lduAddr.patchAddr(patchId);
+
+    const int beginFace = this->begin();
+    const int endFace = this->end();
+    const int* owners = this->mesh().owner().cdata();
+    scalarSendBuf_.resize_nocopy(this->patch().size());
+    forAll(scalarSendBuf_, facei)
+    {
+        scalarSendBuf_[facei] = owners[facei+beginFace];
+    }
+
+    if
+    (
+        commsType == UPstream::commsTypes::nonBlocking
+     && !UPstream::floatTransfer
+    )
+    {
+        // Fast path.
+        //if (debug && !this->all_ready())
+        //{
+        //    FatalErrorInFunction
+        //        << "Outstanding request(s) on patch " << procPatch_.name()
+        //        << abort(FatalError);
+        //}
+
+        scalarRecvBuf_.resize_nocopy(scalarSendBuf_.size());
+
+        recvRequest_ = UPstream::nRequests();
+        UIPstream::read
+        (
+            UPstream::commsTypes::nonBlocking,
+            procPatch_.neighbProcNo(),
+            scalarRecvBuf_.data_bytes(),
+            scalarRecvBuf_.size_bytes(),
+            procPatch_.tag(),
+            procPatch_.comm()
+        );
+
+        sendRequest_ = UPstream::nRequests();
+        UOPstream::write
+        (
+            UPstream::commsTypes::nonBlocking,
+            procPatch_.neighbProcNo(),
+            scalarSendBuf_.cdata_bytes(),
+            scalarSendBuf_.size_bytes(),
+            procPatch_.tag(),
+            procPatch_.comm()
+        );
+    }
+    else
+    {
+        procPatch_.compressedSend(commsType, scalarSendBuf_);
+    }
+    this->updatedMatrix(false);
+}
+
+template <template<class> class deviceField, typename T>
+void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
+(
+    deviceField<scalar>& result,
+    const bool add,
+    //const lduAddressing& lduAddr,
+    const label patchId,
+    const deviceField<scalar>&,
+    const deviceField<scalar>& coeffs,
+    const direction cmpt,
+    const Pstream::commsTypes commsType
+) const
+{
+}
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //

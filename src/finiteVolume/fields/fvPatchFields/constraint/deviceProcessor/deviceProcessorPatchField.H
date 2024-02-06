@@ -38,6 +38,7 @@ SourceFiles
 */
 
 #include "devicePatch.H"
+#include "deviceProcessorPatch.H"
 #include "deviceCoupledPatchField.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -65,35 +66,35 @@ class deviceProcessorPatchField
 private:
     // Private Data
 
-//        //- Local reference cast into the processor patch
-//        const processorFvPatch& procPatch_;
+        //- Local reference cast into the processor patch
+        	const deviceProcessorPatch& procPatch_;
 //
 //
 //        // Sending and receiving
 //
-//            //- Current (non-blocking) send request
-//            mutable label sendRequest_;
-//
-//            //- Current (non-blocking) recv request
-//            mutable label recvRequest_;
-//
-//            //- Send buffer.
-//            mutable Field<Type> sendBuf_;
-//
-//            //- Receive buffer.
-//            mutable Field<Type> recvBuf_;
-//
-//            //- Scalar send buffer
-//            mutable solveScalarField scalarSendBuf_;
-//
-//            //- Scalar recv buffer
-//            mutable solveScalarField scalarRecvBuf_;
-//
-//
-//    // Private Member Functions
-//
-//        //- Receive and send requests have both completed
-//        virtual bool all_ready() const;
+            //- Current (non-blocking) send request
+            mutable label sendRequest_;
+
+            //- Current (non-blocking) recv request
+            mutable label recvRequest_;
+
+            //- Send buffer.
+            mutable deviceField<T> sendBuf_;
+
+            //- Receive buffer.
+            mutable deviceField<T> recvBuf_;
+
+            //- Scalar send buffer
+            mutable deviceField<scalar> scalarSendBuf_;
+
+            //- Scalar recv buffer
+            mutable deviceField<scalar> scalarRecvBuf_;
+
+
+    // Private Member Functions
+
+        //- Receive and send requests have both completed
+        virtual bool all_ready() const;
 
 public:
 
@@ -129,8 +130,8 @@ public:
         //- The patch field is coupled if running in parallel
         virtual bool isCoupled() const { return UPstream::parRun(); }
 
-//        //- Are all (receive) data available?
-//        virtual bool ready() const;
+        //- Are all (receive) data available?
+        virtual bool ready() const;
 
         //- Return neighbour field given internal field
         virtual tmp<deviceField<T>> patchNeighbourField() const;
@@ -150,33 +151,33 @@ public:
 //        ) const;
 //
 //
-//        // Coupled interface functionality
+        // Coupled interface functionality
+
+            //- Initialise neighbour matrix update
+            virtual void initInterfaceMatrixUpdate
+            (
+                deviceField<scalar>& result,
+                const bool add,
+                //const lduAddressing& lduAddr,
+                const label patchId,
+                const deviceField<scalar>& psiInternal,
+                const deviceField<scalar>& coeffs,
+                const direction cmpt,
+                const Pstream::commsTypes commsType
+            ) const;
 //
-//            //- Initialise neighbour matrix update
-//            virtual void initInterfaceMatrixUpdate
-//            (
-//                solveScalarField& result,
-//                const bool add,
-//                const lduAddressing& lduAddr,
-//                const label patchId,
-//                const solveScalarField& psiInternal,
-//                const scalarField& coeffs,
-//                const direction cmpt,
-//                const Pstream::commsTypes commsType
-//            ) const;
-//
-//            //- Update result field based on interface functionality
-//            virtual void updateInterfaceMatrix
-//            (
-//                solveScalarField& result,
-//                const bool add,
-//                const lduAddressing& lduAddr,
-//                const label patchId,
-//                const solveScalarField& psiInternal,
-//                const scalarField& coeffs,
-//                const direction cmpt,
-//                const Pstream::commsTypes commsType
-//            ) const;
+            //- Update result field based on interface functionality
+            virtual void updateInterfaceMatrix
+            (
+                deviceField<scalar>& result,
+                const bool add,
+                //const lduAddressing& lduAddr,
+                const label patchId,
+                const deviceField<scalar>& psiInternal,
+                const deviceField<scalar>& coeffs,
+                const direction cmpt,
+                const Pstream::commsTypes commsType
+            ) const;
 //
 //            //- Initialise neighbour matrix update
 //            virtual void initInterfaceMatrixUpdate
