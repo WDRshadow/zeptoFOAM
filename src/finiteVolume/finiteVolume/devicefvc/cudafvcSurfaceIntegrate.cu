@@ -76,7 +76,7 @@ void cudaFvcSurfaceIntegrateBoundary
     const int            beginFace,
     const int            endFace,
     const int *    const owner,
-          double * const bvf,
+          double * const ivf,
     const double * const bssf
 )
 {
@@ -90,7 +90,7 @@ void cudaFvcSurfaceIntegrateBoundary
 
         for (int iComp=0; iComp<nComps; ++iComp)
         {
-            atomicAdd(&bvf[iComp + own*nComps],  bssf[iComp + locFacei*nComps]);
+            atomicAdd(&ivf[iComp + own*nComps],  bssf[iComp + locFacei*nComps]);
         }
     }
 
