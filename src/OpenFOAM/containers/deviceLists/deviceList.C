@@ -46,6 +46,17 @@ void Foam::deviceList<T>::clear()
     this->v_        = nullptr;
 }
 
+template<class T>
+std::streamsize Foam::deviceList<T>::byteSize() const
+{
+    if (!is_contiguous<T>::value)
+    {
+        FatalErrorInFunction
+            << "Invalid for non-contiguous data types"
+            << abort(FatalError);
+    }
+    return this->size_bytes();
+}
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 //- Construct with size and data source
@@ -78,11 +89,29 @@ Foam::deviceList<T>::begin() noexcept
     return this->v_;
 }
 
-
+//template<class T>
+//inline T& Foam::deviceList<T>::back()
+//{
+//    return this->operator[](this->size()-1);
+//}
+//
+//
+//template<class T>
+//inline const T& Foam::deviceList<T>::back() const
+//{
+//    return this->operator[](this->size()-1);
+//}
+//
+template<class T>
+inline std::streamsize Foam::deviceList<T>::size_bytes() const noexcept
+{
+    return std::streamsize(size_)*sizeof(T);
+}
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
 template class Foam::deviceList<Foam::label>;
 template class Foam::deviceList<Foam::scalar>;
 template class Foam::deviceList<Foam::vector>;
 template class Foam::deviceList<Foam::tensor>;
+template class Foam::deviceList<char>;
 
 // ************************************************************************* //

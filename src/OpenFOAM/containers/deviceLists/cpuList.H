@@ -101,7 +101,13 @@ public:
         // Set the memory to a value for each byte of specified memory
         virtual void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);
 
-    // STL type definitions
+        //- Adjust allocated size of list \b without necessarily
+        //  retaining old content.
+        //  If no reallocation is required, the contents remain untouched.
+        //  Otherwise the contents will be uninitialized.
+        void resize_nocopy(const label size);
+
+        // STL type definitions
 
     // Member Operators
 

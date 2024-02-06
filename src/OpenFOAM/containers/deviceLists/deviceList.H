@@ -99,21 +99,63 @@ public:
            return const_cast<const T*>(v_);
         }
 
+        //- Return pointer to the underlying array serving as data storage,
+        //  reinterpreted as byte data
+        //  \note Only meaningful for contiguous data
+        inline const char* cdata_bytes() const noexcept
+        {
+        	return reinterpret_cast<const char*>(v_);
+        }
+
+        //- Return pointer to the underlying array serving as data storage,
+        //  reinterpreted as byte data
+        //  \note Only meaningful for contiguous data
+        inline char* data_bytes() noexcept
+        {
+            return reinterpret_cast<char*>(v_);
+        }
+
         // Return pointer to list data
         inline T* data()
         {
             return v_;
         }
 
-     // STL type definitions
+        // Return pointer to source data
+        inline T* srcData()
+        {
+            return srcData_;
+        }
 
-        //- Random access iterator for traversing a UList
-        typedef T* iterator;
+        // Return const pointer to source data
+        inline const T* srcData() const
+        {
+            return srcData_;
+        }
 
-     // Random access iterator (non-const)
+        ////- Access last element of the list, position [size()-1]
+        //inline T& back();
 
-        //- Return an iterator to begin traversing the UList
-        inline iterator begin() noexcept;
+        ////- Access last element of the list, position [size()-1]
+        //inline const T& back() const;
+
+        //- Number of contiguous bytes for the List data.
+        //  \note Only meaningful for contiguous data
+        inline std::streamsize size_bytes() const noexcept;
+
+        //- Number of contiguous bytes for the List data,
+        //- runtime FatalError if type is not contiguous
+        std::streamsize byteSize() const;
+
+        // STL type definitions
+
+            //- Random access iterator for traversing a UList
+            typedef T* iterator;
+
+            // Random access iterator (non-const)
+
+            //- Return an iterator to begin traversing the UList
+            inline iterator begin() noexcept;
 
 protected:
     // Protected Data

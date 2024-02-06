@@ -78,6 +78,26 @@ void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 }
 
 
+template<class T>
+void Foam::cpuList<T>::resize_nocopy(const label size)
+{
+    if (this->size_ != size)
+    {
+    	if (this->v_)
+    	{
+    	    cpuMemoryPool::getInstance()->template free<T>(this->v_);
+    	}
+        this->clear();
+        this->size_ = size;
+        if (this->size_ < 0)
+        {
+            FatalErrorInFunction
+                << "bad size " << size
+                << abort(FatalError);
+        }
+        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    }
+}
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 //- Construct with given size initializing from array
@@ -218,5 +238,6 @@ template class Foam::cpuList<Foam::label>;
 template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::vector>;
 template class Foam::cpuList<Foam::tensor>;
+template class Foam::cpuList<char>;
 
 // ************************************************************************* //
