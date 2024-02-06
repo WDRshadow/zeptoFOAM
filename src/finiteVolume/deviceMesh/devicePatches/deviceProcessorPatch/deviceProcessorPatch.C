@@ -30,13 +30,6 @@ License
 #include "deviceProcessorPatch.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
-
-// Default constructor for the class (empty)
-Foam::deviceProcessorPatch::deviceProcessorPatch():
-    Foam::devicePatch::devicePatch()
-{
-};
-
 // Constructor for the class
 Foam::deviceProcessorPatch::deviceProcessorPatch
 (
@@ -44,18 +37,18 @@ Foam::deviceProcessorPatch::deviceProcessorPatch
     const word& type,
     label       index,
     label       begin,
-    label       end
+    label       end,
+    const processorFvPatch& orgPatch
+
 ):
+    origPatch_(orgPatch),
     Foam::devicePatch::devicePatch(name, type, index, begin, end)
 {
 };
-
-// * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
 // ************************************************************************* //

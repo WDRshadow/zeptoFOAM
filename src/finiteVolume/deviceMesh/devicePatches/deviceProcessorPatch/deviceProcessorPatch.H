@@ -40,7 +40,16 @@ SourceFiles
 #ifndef device_Processor_Patch_H
 #define device_Processor_Patch_H
 
+#ifdef have_cuda
+#include "cudaList.H"
+#else
+#include "cpuField.H"
+#endif
 #include "devicePatch.H"
+#include "deviceList.H"
+#include "processorFvPatch.H"
+#include "fvPatch.H"
+#include "UPstream.H"
 #include "label.H"
 #include "word.H"
 // #include "scalar.H"
@@ -50,22 +59,46 @@ SourceFiles
 namespace Foam
 {
 
+template<typename Type>
+struct devList
+{
+	#ifdef have_cuda
+	typedef cudaList<Type> list;
+	#else
+	typedef cpuList<Type> list;
+	#endif
+};
+
 /*---------------------------------------------------------------------------*\
                       Class deviceProcessorPatch Declaration
 \*---------------------------------------------------------------------------*/
-
 class deviceProcessorPatch
 :
     public devicePatch
 {
-
+    //Private members
+        // Reference to fvMesh associated patch   
+        const processorFvPatch& origPatch_;
+        
+        //  Only sized and used when compressed or non-blocking comms used.
+        mutable devList<char>::list byteSendBuf_;
+        
+        //- Receive buffer.
+        //  Only sized and used when compressed or non-blocking comms used.
+        mutable devList<char>::list byteRecvBuf_;
+        
+        //- Increase buffer size if required
+        //  Uses the nocopy variant since it will be overwritten
+        static void resizeBuf(devList<char>::list& buf, const label len)
+        {
+            if (buf.size() < len)
+            {
+                buf.resize_nocopy(len);
+            }
+        }
 protected:
 
 public:
-
-    // Default constructor for the class
-    deviceProcessorPatch();
-
     // Constructor for the class
     deviceProcessorPatch
     (
@@ -73,11 +106,80 @@ public:
        const word& type,
        label       index,
        label       begin,
-       label       end
+       label       end,
+       const processorFvPatch& orgPatch
     );
 
     // Default destructor for the class
     ~deviceProcessorPatch() = default;
+
+
+    // Member functions
+        //- Return true only if this is a parallel run
+        virtual bool coupled() const
+        {
+            return UPstream::parRun();
+        }
+
+        //- Return processor number
+        int myProcNo() const noexcept
+        {
+            return origPatch_.myProcNo();
+        }
+
+        //- Return neighbour processor number
+        int neighbProcNo() const noexcept
+        {
+            return origPatch_.myProcNo();
+        }
+
+        //- Does the processor own the patch ?
+        bool owner() const
+        {
+            return (myProcNo() < neighbProcNo());
+        }
+
+        //- Is the processor the patch neighbour ?
+        bool neighbour() const
+        {
+            return !owner();
+        }
+
+        //- Return message tag used for sending
+        int tag() const
+        {
+            return UPstream::msgType();
+        }
+
+        //- Return communicator used for communication
+        label comm() const
+        {
+            return origPatch_.comm();
+        }
+
+        //- Raw send function with data compression
+        template<typename T>
+        void send
+        (
+            const UPstream::commsTypes commsType,
+            const deviceList<T>& f
+        ) const;
+
+        //- Raw send function with data compression
+        template<typename T>
+        void compressedSend
+        (
+            const UPstream::commsTypes commsType,
+            const deviceList<T>& f
+        ) const;
+
+        ////- Raw receive function with data compression
+        //template<class Type>
+        //void compressedReceive
+        //(
+        //    const UPstream::commsTypes commsType,
+        //    UList<Type>& f
+        //) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -85,6 +187,10 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#ifdef NoRepository
+    #include "deviceProcessorPatchTemplates.C"
+#endif
 
 #endif
 
