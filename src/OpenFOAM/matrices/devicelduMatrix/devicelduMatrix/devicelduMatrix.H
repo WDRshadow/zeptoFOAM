@@ -55,6 +55,7 @@ SourceFiles
 #include "scalar.H"
 #include "deviceMesh.H"
 #include "FieldField.H"
+#include "deviceProcessorPatchField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -267,27 +268,29 @@ public:
 
             //- Initialise the update of interfaced interfaces
             //- for matrix operations
-            /* void initMatrixInterfaces
+            template<class T>
+            void initMatrixInterfaces
             (
                 const bool add,
-                const FieldField<Field, scalar>& interfaceCoeffs,
-                const lduInterfaceFieldPtrsList& interfaces,
-                const solveScalarField& psiif,
-                solveScalarField& result,
+                const FieldField<deviceField, scalar>& interfaceCoeffs,
+                const UPtrList<const deviceProcessorPatchField<deviceField,T>>& interfaces,
+                const deviceField<scalar>& psiif,
+                deviceField<scalar>& result,
                 const direction cmpt
-            ) const; */
+            ) const;
 
             //- Update interfaced interfaces for matrix operations
-            /* void updateMatrixInterfaces
+            template<class T>
+            void updateMatrixInterfaces
             (
                 const bool add,
-                const FieldField<Field, scalar>& interfaceCoeffs,
-                const lduInterfaceFieldPtrsList& interfaces,
-                const solveScalarField& psiif,
-                solveScalarField& result,
+                const FieldField<deviceField, scalar>& interfaceCoeffs,
+                const UPtrList<const deviceProcessorPatchField<deviceField,T>>& interfaces,
+                const deviceField<scalar>& psiif,
+                deviceField<scalar>& result,
                 const direction cmpt,
                 const label startRequest // starting request (for non-blocking)
-            ) const; */
+            ) const;
 
             //- Set the residual field using an IOField on the object registry
             //- if it exists
@@ -809,6 +812,7 @@ public:
 
 #ifdef NoRepository
     #include "devicelduMatrix.C"
+    #include "devicelduMatrixUpdateMatrixInterfaces.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
