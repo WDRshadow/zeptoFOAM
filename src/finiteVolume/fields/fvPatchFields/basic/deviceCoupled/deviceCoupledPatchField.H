@@ -64,6 +64,9 @@ class deviceCoupledPatchField
 {
 
 private:
+   //- Update index used so that updateInterfaceMatrix is called only once
+   //- during the construction of the matrix
+   mutable bool updatedMatrix_;
 
 public:
 
@@ -95,6 +98,30 @@ public:
 
 // Member functions
 
+    // Coupled Interface
+    // TODO: temporarely setting these function here. After checking that
+    //       processor exchange works, all the interface parent class can be
+    //		 defined (deviceLduInterfaceField,lduInterfaceField)
+
+        //- Are all (receive) data available?
+        virtual bool ready() const
+        {
+            return true;
+        }
+
+        //- Whether matrix has been updated
+        bool updatedMatrix() const noexcept
+        {
+            return updatedMatrix_;
+        }
+
+        //- Set matrix as update-to-date, return the previous value
+        bool updatedMatrix(bool flag) const noexcept
+        {
+            bool old(updatedMatrix_);
+            updatedMatrix_ = flag;
+            return old;
+        }
     // Access
 
         //- Return true if this patch field is derived from
