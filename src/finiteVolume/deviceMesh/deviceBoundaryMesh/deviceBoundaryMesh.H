@@ -42,7 +42,7 @@ SourceFiles
 
 #include "devicePatch.H"
 #include "deviceProcessorPatch.H"
-#include "processorPolyPatch.H"
+#include "processorFvPatch.H"
 #include "fvMesh.H"
 
 namespace Foam
@@ -61,7 +61,7 @@ protected:
     fvMesh& mesh_;
 
     // List of boundary patches
-    List<devicePatch> patches_;
+    PtrList<devicePatch> patches_;
 
 public:
 
