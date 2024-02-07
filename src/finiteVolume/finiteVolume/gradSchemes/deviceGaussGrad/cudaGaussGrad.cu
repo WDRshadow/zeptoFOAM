@@ -133,16 +133,15 @@ void cudaCorrectGaussGradBoundary
         double ny = Sf[3*facei+1]*magSfInverse;
         double nz = Sf[3*facei+2]*magSfInverse;
 
-        double gGradbfDotN[nComps];
         for (int cmpt=0; cmpt<nComps; ++cmpt)
         {
-            double gGradbfDotN = gGradbf[(3*facei+0)*nComps+cmpt]*nx;
-            gGradbfDotN += gGradbf[(3*facei+1)*nComps+cmpt]*ny;
-            gGradbfDotN += gGradbf[(3*facei+2)*nComps+cmpt]*nz;
+            double gGradbfDotN = gGradbf[(3*iLocFace+0)*nComps+cmpt]*nx;
+            gGradbfDotN += gGradbf[(3*iLocFace+1)*nComps+cmpt]*ny;
+            gGradbfDotN += gGradbf[(3*iLocFace+2)*nComps+cmpt]*nz;
 
-            gGradbf[(3*facei+0)*nComps+cmpt] += nx*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
-            gGradbf[(3*facei+1)*nComps+cmpt] += ny*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
-            gGradbf[(3*facei+2)*nComps+cmpt] += nz*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
+            gGradbf[(3*iLocFace+0)*nComps+cmpt] += nx*(snGrad[nComps*iLocFace+cmpt] - gGradbfDotN);
+            gGradbf[(3*iLocFace+1)*nComps+cmpt] += ny*(snGrad[nComps*iLocFace+cmpt] - gGradbfDotN);
+            gGradbf[(3*iLocFace+2)*nComps+cmpt] += nz*(snGrad[nComps*iLocFace+cmpt] - gGradbfDotN);
         }
     }
 }
@@ -217,6 +216,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     deviceSynchronize();
 
     gGrad.internalField() /= ssf.mesh().V();
+
+    gGrad.correctBoundaryConditions();
 
     return tgGrad;
 }
