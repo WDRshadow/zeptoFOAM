@@ -152,23 +152,45 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
     {
         int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         int endFace = vf.mesh().boundaryMesh()[patchi].end();
-
         int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-        cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
-            vf.mesh().owner().cdata(),
-            gamma.boundaryField()[patchi].cdata(),
-            vf.mesh().magSf().cdata(),
-            vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
-            reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
-            reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),
-            reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
-            fvm.diag().data(),
-            reinterpret_cast<double*>(fvm.source().data())
-        );
-        CHECK_LAST_CUDA_ERROR();
+
+        if (vf.boundaryField()[patchi].isCoupled())
+        {
+        	tmp<deviceField<Foam::scalar>> pDeltaCoeffs = vf.mesh().deltaCoeffs().boundaryField()[patchi];
+            cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                beginFace,
+                endFace,
+                vf.mesh().owner().cdata(),
+                gamma.boundaryField()[patchi].cdata(),
+                vf.mesh().magSf().cdata(),
+                vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
+                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs(pDeltaCoeffs).cref().cdata()),
+                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs(pDeltaCoeffs).cref().cdata()),
+                reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
+                fvm.diag().data(),
+                reinterpret_cast<double*>(fvm.source().data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
+        else
+        {
+            cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                beginFace,
+                endFace,
+                vf.mesh().owner().cdata(),
+                gamma.boundaryField()[patchi].cdata(),
+                vf.mesh().magSf().cdata(),
+                vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
+                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
+                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),
+                reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
+                fvm.diag().data(),
+                reinterpret_cast<double*>(fvm.source().data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 
