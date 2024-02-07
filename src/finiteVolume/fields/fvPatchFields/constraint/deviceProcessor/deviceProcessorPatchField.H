@@ -138,11 +138,11 @@ public:
 
     // Evaluating
 
-//        //- Initialise the evaluation of the patch field
-//        virtual void initEvaluate(const Pstream::commsTypes commsType);
-//
-//        //- Evaluate the patch field
-//        virtual void evaluate(const Pstream::commsTypes commsType);
+        //- Initialise the evaluation of the patch field
+        virtual void initEvaluate(const Pstream::commsTypes commsType);
+
+        //- Evaluate the patch field
+        virtual void evaluate(const Pstream::commsTypes commsType);
 //
 //        //- Return patch-normal gradient
 //        virtual tmp<Field<Type>> snGrad
