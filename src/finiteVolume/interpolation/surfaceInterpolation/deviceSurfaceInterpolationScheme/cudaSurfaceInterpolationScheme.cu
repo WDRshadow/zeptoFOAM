@@ -106,18 +106,15 @@ void cudaDotInterpolateInternal
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nInternalFaces)
     {
-        for (int fqa0; facei < nInternalFaces; ++facei)
-        {
-            // Extract indices
-            int own = owner[facei];
-            int nei = neighbour[facei];
+        // Extract indices
+        int own = owner[facei];
+        int nei = neighbour[facei];
 
-            sf[facei] = 0.;
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
-            {
-                sf[facei] += Sf[cmpt + facei*3] * (weights[facei]*(vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
-                            + vf[cmpt + nei*nComps]);
-            }
+        sf[facei] = 0.;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            sf[facei] += Sf[cmpt + facei*3] * (weights[facei]*(vf[cmpt + own*nComps] - vf[cmpt + nei*nComps])
+                        + vf[cmpt + nei*nComps]);
         }
     }
 }
