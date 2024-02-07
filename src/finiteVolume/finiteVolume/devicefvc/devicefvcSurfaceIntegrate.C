@@ -55,7 +55,8 @@ surfaceIntegrate
         new deviceVolumeField<deviceField, Type>
         (
             "surfaceIntegrate("+ssf.name()+')',
-            ssf.mesh()
+            ssf.mesh(),
+            "zeroGradient"
         )
     );
     deviceVolumeField<deviceField, Type>& vf = tvf.ref();
