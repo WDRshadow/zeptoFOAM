@@ -58,12 +58,13 @@ License
 //    }
 //}
 
+template <int nComps>
 __global__
 void cudaCopyInternalToBuffer
 (
     const int            beginFace,
     const int            endFace,
-    const int    * const owner,
+    const int    * const owners,
     const double * const vf,
           double * const buf
 )
@@ -73,8 +74,55 @@ void cudaCopyInternalToBuffer
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nBoundaryFaces)
     {
-        int globFacei = facei + beginFace;
-        buf[facei] = vf[owner[globFacei]];
+        int own = owners[facei+beginFace];
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
+        {
+            buf[cmpt+facei*nComps] = vf[cmpt+own*nComps];
+        }
+    }
+}
+
+__global__
+void cudaInterfaceMatrixResultAdd
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const coeffs,
+    const double * const recvBuf,
+          double * const result
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        // Extract indices
+        int own = owners[facei];
+
+        atomicAdd(&result[own], coeffs[iLocFace]*recvBuf[iLocFace]);
+    }
+}
+
+__global__
+void cudaInterfaceMatrixResultSubtract
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const coeffs,
+    const double * const recvBuf,
+          double * const result
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        // Extract indices
+        int own = owners[facei];
+
+        atomicAdd(&result[own], -coeffs[iLocFace]*recvBuf[iLocFace]);
     }
 }
 
@@ -98,12 +146,13 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
 
     //const labelUList& faceCells = lduAddr.patchAddr(patchId);
 
+    const label nComps = pTraits<scalar>::nComponents;
     const int beginFace = this->begin();
     const int endFace = this->end();
     const int* owners = this->mesh().owner().cdata();
     scalarSendBuf_.resize_nocopy(this->patch().size());
     int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-    cudaCopyInternalToBuffer<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaCopyInternalToBuffer<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
         endFace,
@@ -172,40 +221,176 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     const Pstream::commsTypes commsType
 ) const
 {
+    if (this->updatedMatrix())
+    {
+        return;
+    }
+
+    if
+    (
+        commsType == UPstream::commsTypes::nonBlocking
+     && !UPstream::floatTransfer
+    )
+    {
+        // Fast path: consume straight from receive buffer
+
+        // Require receive data.
+        // Only update the send request state.
+        UPstream::waitRequest(recvRequest_); recvRequest_ = -1;
+        if (UPstream::finishedRequest(sendRequest_)) sendRequest_ = -1;
+    }
+
+    else
+    {
+    	NotImplemented;
+    //    scalarRecvBuf_.resize_nocopy(this->size());
+    //    procPatch_.compressedReceive(commsType, scalarRecvBuf_);
+    }
+
+    if (pTraits<T>::rank)
+    {
+    	NotImplemented;
+        // Transform non-scalar data according to the transformation tensor
+        //transformCoupleField(scalarRecvBuf_, cmpt);
+    }
+
+    int numBlocks = (this->size() + 1) / NUM_THREADS_PER_BLOCK + 1;
+    // Multiply the field by coefficients and add into the result
+    if (add)
+    {
+        cudaInterfaceMatrixResultAdd<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            this->begin(),
+            this->end(),
+            this->mesh().owner().cdata(),
+            reinterpret_cast<const double *>(coeffs.cdata()),
+            reinterpret_cast<const double *>(scalarRecvBuf_.cdata()),
+            reinterpret_cast<double *>(result.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    else
+    {
+        cudaInterfaceMatrixResultSubtract<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            this->begin(),
+            this->end(),
+            this->mesh().owner().cdata(),
+            reinterpret_cast<const double *>(coeffs.cdata()),
+            reinterpret_cast<const double *>(scalarRecvBuf_.cdata()),
+            reinterpret_cast<double *>(result.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    deviceSynchronize();
+    this->updatedMatrix(true);
 }
 
 
-////- Evaluate the patch field, sets updated() to false
-//template <template<class> class deviceField, typename T>
-//void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
-//(
-//    // const Pstream::commsTypes commsType =
-//    //     Pstream::commsTypes::blocking
-//)
-//{
-//    if (!this->updated())
-//    {
-//        this->updateCoeffs();
-//    }
-//
-//    const label nComps = pTraits<T>::nComponents;
-//    int beginFace = this->patch().begin();
-//    int endFace = this->patch().end();
-//    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
-//    cudaCopyInternalToBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-//    (
-//        beginFace,
-//        endFace,
-//        this->mesh().owner().cdata(),
-//        reinterpret_cast<const double *>(this->internalField().cdata()),
-//        reinterpret_cast<double *>(this->data())
-//    );
-//    CHECK_LAST_CUDA_ERROR();
-//    deviceSynchronize();
-//    devicePatchField<deviceField, T>::evaluate();
-//    return;
-//}
+template <template<class> class deviceField, typename T>
+void Foam::deviceProcessorPatchField<deviceField, T>::initEvaluate
+(
+     const Pstream::commsTypes commsType
+)
+{
+    if (UPstream::parRun())
+    {
+        const label nComps = pTraits<T>::nComponents;
+        const int beginFace = this->begin();
+        const int endFace = this->end();
+        const int* owners = this->mesh().owner().cdata();
+        sendBuf_.resize_nocopy(this->patch().size());
+        int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        cudaCopyInternalToBuffer<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            owners,
+            reinterpret_cast<const double *>(this->internalField().cdata()),
+            reinterpret_cast<double *>(sendBuf_.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+        if
+        (
+            commsType == UPstream::commsTypes::nonBlocking
+         && (std::is_integral<T>::value || !UPstream::floatTransfer)
+        )
+        {
+            if (!is_contiguous<T>::value)
+            {
+                FatalErrorInFunction
+                    << "Invalid for non-contiguous data types"
+                    << abort(FatalError);
+            }
 
+            // Receive straight into *this
+            this->resize_nocopy(sendBuf_.size());
+
+            recvRequest_ = UPstream::nRequests();
+            UIPstream::read
+            (
+                UPstream::commsTypes::nonBlocking,
+                procPatch_.neighbProcNo(),
+                this->data_bytes(),
+                this->size_bytes(),
+                procPatch_.tag(),
+                procPatch_.comm()
+            );
+
+            sendRequest_ = UPstream::nRequests();
+            UOPstream::write
+            (
+                UPstream::commsTypes::nonBlocking,
+                procPatch_.neighbProcNo(),
+                sendBuf_.cdata_bytes(),
+                sendBuf_.size_bytes(),
+                procPatch_.tag(),
+                procPatch_.comm()
+            );
+        }
+        else
+        {
+        	NotImplemented;
+         //   procPatch_.compressedSend(commsType, sendBuf_);
+        }
+    }
+}
+//- Evaluate the patch field
+template <template<class> class deviceField, typename T>
+void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
+(
+     const Pstream::commsTypes commsType
+)
+{
+    if (UPstream::parRun())
+    {
+        if
+        (
+            commsType == UPstream::commsTypes::nonBlocking
+         && (std::is_integral<T>::value || !UPstream::floatTransfer)
+        )
+        {
+            // Fast path: received into *this
+
+            // Require receive data.
+            // Only update the send request state.
+            UPstream::waitRequest(recvRequest_); recvRequest_ = -1;
+            if (UPstream::finishedRequest(sendRequest_)) sendRequest_ = -1;
+        }
+        else
+        {
+        	NotImplemented;
+            //procPatch_.compressedReceive<T>(commsType, *this);
+        }
+
+        //TODO implement transformations
+        //if (doTransform())
+        //{
+        //    transform(*this, procPatch_.forwardT(), *this);
+        //}
+    }
+}
 
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
