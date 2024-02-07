@@ -288,6 +288,7 @@ cd ../..
 # Build unit tests
 for unitTest in ${UNIT_TEST_LIST}; do :
     cd unitTests/${unitTest}
+    forceLinker $(basename ${unitTest}) ${ZF_CORE_LIBRARY}
     ./build
     cd ../../
 done
