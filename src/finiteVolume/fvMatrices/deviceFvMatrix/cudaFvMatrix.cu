@@ -83,6 +83,63 @@ void cudaAddCmptAvBoundaryDiagToInternalField
     }
 }
 
+template <int nComps>
+__global__
+void cudaAddToSource
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const pbc,
+          double * const source
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        // Extract indices
+        int own = owners[facei];
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
+        {
+            atomicAdd(&source[cmpt + own*nComps], pbc[cmpt + iLocFace*nComps]);
+        }
+    }
+
+    return;
+}
+
+template <int nComps>
+__global__
+void cudaCoupledAddToSource
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owners,
+    const double * const pbc,
+    const double * const pnf,
+          double * const source
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        // Extract indices
+        int own = owners[facei];
+        for(int cmpt=0; cmpt < nComps; ++cmpt)
+        {
+            atomicAdd(&source[cmpt + own*nComps], pnf[cmpt+iLocFace*nComps]*pbc[cmpt + iLocFace*nComps]);
+        }
+    }
+
+    return;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<template<class> class deviceField, class Type>
@@ -108,7 +165,6 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
     deviceSynchronize();
 }
 
-
 template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
 (
@@ -133,6 +189,46 @@ void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
 }
 
 
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
+(
+    deviceField<Type>& source,
+    const bool couples
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    {
+        int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + 1) / NUM_THREADS_PER_BLOCK + 1;
+        if (!psi_.boundaryField()[patchi].isCoupled())
+        {
+            cudaAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                psi_.mesh().boundaryMesh()[patchi].begin(),
+                psi_.mesh().boundaryMesh()[patchi].end(),
+                psi_.mesh().owner().cdata(),
+				reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
+                reinterpret_cast<double *>(source.data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
+        else if (couples)
+        {
+            cudaCoupledAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                psi_.mesh().boundaryMesh()[patchi].begin(),
+                psi_.mesh().boundaryMesh()[patchi].end(),
+                psi_.mesh().owner().cdata(),
+				reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
+				reinterpret_cast<const double*>(psi_.boundaryField()[patchi].patchNeighbourField().cref().cdata()),
+                reinterpret_cast<double*>(source.data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
+    }
+    deviceSynchronize();
+    return;
+}
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template void Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>::addBoundaryDiag
@@ -157,5 +253,19 @@ template void Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>::addCmptAvBoun
     cudaField<scalar>& diag
 ) const;
 
+template void Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>::addBoundarySource
+(
+    cudaField<scalar>& source,
+    const bool couples
+) const;
 
+template void Foam::deviceFvMatrix<Foam::cudaField, Foam::vector>::addBoundarySource
+(
+    cudaField<vector>& source,
+    const bool couples
+) const;
 // ************************************************************************* //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
