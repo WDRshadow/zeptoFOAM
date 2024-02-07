@@ -64,8 +64,7 @@ void cudaCopyInternalToBoundary
 template <template<class> class deviceField, typename T>
 void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
 (
-    // const Pstream::commsTypes commsType =
-    //     Pstream::commsTypes::blocking
+    const Pstream::commsTypes commsType
 )
 {
     if (!this->updated())

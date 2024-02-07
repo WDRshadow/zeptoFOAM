@@ -299,10 +299,17 @@ public:
     //- Evaluate the patch field, sets updated() to false
     virtual void evaluate
     (
-        // const Pstream::commsTypes commsType =
-        //     Pstream::commsTypes::blocking
+         const Pstream::commsTypes commsType =
+             Pstream::commsTypes::blocking
     );
 
+    //- Initialise the evaluation of the patch field
+    virtual void initEvaluate
+    (
+        const Pstream::commsTypes commsType =
+            Pstream::commsTypes::blocking
+    )
+    {}
     // Member Operators
 
     //- Copies data from one patch to another already initialized

@@ -132,13 +132,60 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryFiel
 template <template<class> class deviceField, typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
 (
-    // const Pstream::commsTypes commsType =
-    //     Pstream::commsTypes::blocking
 )
 {
-    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    const UPstream::commsTypes commsType = UPstream::defaultCommsType;
+    const label startOfRequests = UPstream::nRequests();
+
+    if
+    (
+        commsType == UPstream::commsTypes::blocking
+     || commsType == UPstream::commsTypes::nonBlocking
+    )
     {
-        this->patchFields_[patchi].ref().evaluate();
+        for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+        {
+            this->patchFields_[patchi].ref().initEvaluate(commsType);
+        }
+
+        // Wait for outstanding requests
+        if (commsType == Pstream::commsTypes::nonBlocking)
+        {
+            UPstream::waitRequests(startOfRequests);
+        }
+
+        for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+        {
+            this->patchFields_[patchi].ref().evaluate(commsType);
+        }
+    }
+    else if (commsType == UPstream::commsTypes::scheduled)
+    {
+    	NotImplemented;
+        //const lduSchedule& patchSchedule =
+        //    bmesh_.mesh().globalData().patchSchedule();
+
+        //for (const auto& schedEval : patchSchedule)
+        //{
+        //    const label patchi = schedEval.patch;
+        //    auto& pfld = (*this)[patchi];
+
+        //    if (schedEval.init)
+        //    {
+        //        pfld.initEvaluate(commsType);
+        //    }
+        //    else
+        //    {
+        //        pfld.evaluate(commsType);
+        //    }
+        //}
+    }
+    else
+    {
+        FatalErrorInFunction
+            << "Unsupported communications type "
+            << UPstream::commsTypeNames[commsType]
+            << exit(FatalError);
     }
     return;
 }

@@ -118,8 +118,6 @@ public:
     //- Evaluate the patch field, sets updated() to false
     void evaluate
     (
-        // const Pstream::commsTypes commsType =
-        //     Pstream::commsTypes::blocking
     );
 
     //- Return a list of pointers for each patch field with only those

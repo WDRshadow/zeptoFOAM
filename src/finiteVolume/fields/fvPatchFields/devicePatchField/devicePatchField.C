@@ -236,8 +236,7 @@ void Foam::devicePatchField<deviceField, T>::updateCoeffs()
 template <template<class> class deviceField, typename T>
 void Foam::devicePatchField<deviceField, T>::evaluate
 (
-    // const Pstream::commsTypes commsType =
-    //     Pstream::commsTypes::blocking
+     const Pstream::commsTypes commsType
 )
 {
     if (!updated())
