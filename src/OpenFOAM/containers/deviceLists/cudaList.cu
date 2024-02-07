@@ -80,6 +80,26 @@ void Foam::cudaList<T>::memSet(T& value, uint64 nElements, uint64 offset)
     return;
 }
 
+template<class T>
+void Foam::cudaList<T>::resize_nocopy(const label size)
+{
+    if (this->size_ != size)
+    {
+    	if (this->v_)
+    	{
+    	    cudaMemoryPool::getInstance()->template free<T>(this->v_);
+    	}
+        this->clear();
+        this->size_ = size;
+        if (this->size_ < 0)
+        {
+            FatalErrorInFunction
+                << "bad size " << size
+                << abort(FatalError);
+        }
+        this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    }
+}
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -221,6 +241,7 @@ template class Foam::cudaList<Foam::label>;
 template class Foam::cudaList<Foam::scalar>;
 template class Foam::cudaList<Foam::vector>;
 template class Foam::cudaList<Foam::tensor>;
+template class Foam::cudaList<char>;
 
 // ************************************************************************* //
 
