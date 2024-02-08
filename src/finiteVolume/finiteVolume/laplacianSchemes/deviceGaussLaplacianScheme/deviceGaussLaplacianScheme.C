@@ -89,14 +89,20 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 {
     Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
-    /*const surfaceVectorField Sn(mesh.Sf()/mesh.magSf());
+    // const surfaceVectorField Sn(mesh.Sf()/mesh.magSf());
 
-    const surfaceVectorField SfGamma(mesh.Sf() & gamma);
-    const GeometricField<scalar, fvsPatchField, surfaceMesh> SfGammaSn
+    // const deviceSurfaceField<deviceField, vector> SfGamma
+    // (mesh.Sf() & gamma);
+
+    // const GeometricField<scalar, fvsPatchField, surfaceMesh> SfGammaSn
+    // (
+    //     SfGamma & Sn
+    // );*/
+    const deviceField<vector> SfGammaCorr
     (
-        SfGamma & Sn
-    );
-    const surfaceVectorField SfGammaCorr(SfGamma - SfGammaSn*Sn);*/
+        vf.mesh().nFaces(),
+        Zero
+    ); //(SfGamma - SfGammaSn*Sn);
 
     tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacianUncorrected
     (
@@ -107,15 +113,16 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 
     // TODO:: substitute Sf with SfGammaCorr
     tmp<deviceSurfaceField<deviceField, Type>> tfaceFluxCorrection
-        = gammaSnGradCorr(vf.mesh().Sf(), vf);
-
-    fvm.source() -= devicefvc::div(tfaceFluxCorrection())().internalField()*vf.mesh().V();
+        = gammaSnGradCorr(SfGammaCorr, vf);
 
     if (this->tsnGradScheme_().corrected())
     {
-        devicefvc::div(devicefvc::dotInterpolate<deviceField, Type>(vf.mesh().Sf(), vf));
-        Info << "Missing correction implementation" << nl;
+        tfaceFluxCorrection.ref() +=
+            this->tsnGradScheme_().correction(vf).ref(); // SfGammaSn*
+
     }
+
+    fvm.source() -= devicefvc::div(tfaceFluxCorrection())().internalField()*vf.mesh().V();
 
     return tfvm;
 }
