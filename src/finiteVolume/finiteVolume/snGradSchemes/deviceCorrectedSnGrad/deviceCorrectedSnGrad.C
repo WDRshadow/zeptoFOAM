@@ -29,6 +29,8 @@ License
 #include "deviceCorrectedSnGrad.H"
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
+#include "deviceLinear.H"
+#include "deviceGradScheme.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -44,13 +46,62 @@ namespace fv
 
 template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
-deviceCorrectedSnGrad<deviceField, Type>::correction
+deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
 (
-    const deviceVolumeField<deviceField, Type>&
+    const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
-    NotImplemented;
-    return nullptr;
+    const deviceMesh<deviceField>& mesh = vf.mesh();
+
+    // construct GeometricField<Type, fvsPatchField, surfaceMesh>
+    tmp<deviceSurfaceField<deviceField, Type>> tssf =
+        deviceLinear<deviceField, typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
+        (
+            mesh.nonOrthCorrectionVectors().internalField(), // TODO: Convert surface mesh quantities from deviceField to deviceSurfaceField 
+            deviceGradScheme<deviceField, Type>::New
+            (
+                mesh.openFoamMesh(),
+                mesh.openFoamMesh().gradScheme("grad(" + vf.name() + ')')
+            )().grad(vf, "grad(" + vf.name() + ')')
+        );
+    tssf.ref().rename("snGradCorr(" + vf.name() + ')');
+
+    return tssf;
+}
+
+template<template<class> class deviceField, class Type>
+tmp<deviceSurfaceField<deviceField, Type>>
+deviceCorrectedSnGrad<deviceField, Type>::correction
+(
+    const deviceVolumeField<deviceField, Type>& vf
+) const
+{
+    const deviceMesh<deviceField>& mesh = vf.mesh();
+
+    // construct GeometricField<Type, fvsPatchField, surfaceMesh>
+    tmp<deviceSurfaceField<deviceField, Type>> tssf
+    (
+        new deviceSurfaceField<deviceField, Type>
+        (
+            "tssf",
+            mesh
+        )
+    );
+    deviceSurfaceField<deviceField, Type>& ssf = tssf.ref();
+    // ssf.setOriented(); TODO
+
+    for (label cmpt = 0; cmpt < pTraits<Type>::nComponents; ++cmpt)
+    {
+        ssf.replace
+        (
+            cmpt,
+            deviceCorrectedSnGrad<deviceField, typename pTraits<Type>::cmptType>(mesh.openFoamMesh())
+           .fullGradCorrection(vf.component(cmpt))
+        );
+    }
+
+    return tssf;
+
 }
 
 

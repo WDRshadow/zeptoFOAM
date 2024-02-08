@@ -123,6 +123,14 @@ public:
             return true;
         }
 
+        //- Return the explicit correction to the correctedSnGrad
+        //- for the given field using the gradient of the field
+        tmp<deviceSurfaceField<deviceField, Type>>
+        fullGradCorrection
+        (
+            const deviceVolumeField<deviceField, Type>& vf
+        ) const;
+
         //- Return the explicit correction to the orthogonalSnGrad
         //- for the given field
         virtual tmp<deviceSurfaceField<deviceField, Type>>

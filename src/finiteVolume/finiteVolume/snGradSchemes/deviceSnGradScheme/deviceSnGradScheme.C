@@ -152,7 +152,7 @@ deviceSnGradScheme<deviceField, Type>::sndGrad
     const word& sndGradName
 )
 {
-    return snGrad(vf, vf.mesh().deltaCoeffs(), sndGradName); // TODO: nonOrtho
+    return snGrad(vf, vf.mesh().deltaCoeffs(), sndGradName);
 }
 
 
