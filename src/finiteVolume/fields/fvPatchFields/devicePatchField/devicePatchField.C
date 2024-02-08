@@ -234,7 +234,7 @@ void Foam::devicePatchField<deviceField, T>::operator=(const devicePatchField<de
 
 //- Copies a constant value to the whole patch
 template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::operator=(T& value)
+void Foam::devicePatchField<deviceField, T>::operator=(const T& value)
 {
     deviceField<T>::operator=(value);
 }

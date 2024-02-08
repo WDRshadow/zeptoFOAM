@@ -157,7 +157,7 @@ public:
         void operator=(const cpuField<Type>& fld);
 
         //- Copies a constant value to the whole field
-        void operator=(Type& value);
+        void operator=(const Type& value);
 
         //- Unary operators
 

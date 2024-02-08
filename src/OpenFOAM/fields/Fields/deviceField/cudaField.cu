@@ -514,7 +514,7 @@ void Foam::cudaField<Type>::operator=(const cudaField<Type>& fld)
 
 //- Copies a constant value to the whole field
 template<class Type>
-void Foam::cudaField<Type>::operator=(Type& value)
+void Foam::cudaField<Type>::operator=(const Type& value)
 {
     cudaList<Type>::operator=(value);
 }

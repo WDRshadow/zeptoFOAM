@@ -115,7 +115,7 @@ public:
         void operator=(const cudaList<T>& );
 
         //- Copies a constant value to the whole list
-        void operator=(T& value);
+        void operator=(const T& value);
 
 private:
     // Private Data

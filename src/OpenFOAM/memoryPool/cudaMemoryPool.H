@@ -93,7 +93,7 @@ public:
 
     // Set the memory to a value for each byte of specified memory
     template<typename T>
-    void memSet(T* poolPtr, T& value, uint64 nElements = 0, uint64 offset = 0);
+    void memSet(T* poolPtr, const T& value, uint64 nElements = 0, uint64 offset = 0);
 
     // Copy from one block of the memory pool to another
     template<typename T>

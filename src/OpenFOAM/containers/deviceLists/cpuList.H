@@ -128,7 +128,7 @@ public:
         void operator=(const cpuList<T>& list);
 
         //- Copies a constant value to the whole list
-        void operator=(T& value);
+        void operator=(const T& value);
 
 private:
     // Private Data

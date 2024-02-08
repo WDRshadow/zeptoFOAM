@@ -238,7 +238,7 @@ void Foam::cudaMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 
 
 // Set the memory to a value for each byte of specified memory
 template<typename T>
-void Foam::cudaMemoryPool::memSet(T* poolPtr, T& value, uint64 nElements, uint64 offset)
+void Foam::cudaMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements, uint64 offset)
 {
     if (poolPtr != nullptr)
     {
@@ -310,7 +310,7 @@ void Foam::cudaMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint6
 template uint64 Foam::cudaMemoryPool::arraySize<T>  (T* poolPtr);                                                     \
 template void   Foam::cudaMemoryPool::copyIn<T>     (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
 template void   Foam::cudaMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
-template void   Foam::cudaMemoryPool::memSet<T>     (T* poolPtr, T& value, uint64 nElements, uint64 offset);          \
+template void   Foam::cudaMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);          \
 template void   Foam::cudaMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);          \
 template T*     Foam::cudaMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
 template void   Foam::cudaMemoryPool::free<T>       (T* ptr);

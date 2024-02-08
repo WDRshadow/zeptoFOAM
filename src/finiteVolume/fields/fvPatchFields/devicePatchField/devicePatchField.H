@@ -266,7 +266,7 @@ public:
     void operator=(const devicePatchField<deviceField, T>& patch);
 
     //- Copies a constant value to the whole patch
-    void operator=(T& value);
+    void operator=(const T& value);
 
 };
 

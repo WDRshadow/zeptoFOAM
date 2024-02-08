@@ -195,7 +195,7 @@ void Foam::cudaList<T>::operator=(const cudaList<T>& list)
 
 //- Copies a constant value to the whole list
 template<class T>
-void Foam::cudaList<T>::operator=(T& value)
+void Foam::cudaList<T>::operator=(const T& value)
 {
     cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }

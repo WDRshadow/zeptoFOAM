@@ -183,7 +183,7 @@ void Foam::cpuField<Type>::operator=(const cpuField<Type>& fld)
 
 //- Copies a constant value to the whole field
 template<class Type>
-void Foam::cpuField<Type>::operator=(Type& value)
+void Foam::cpuField<Type>::operator=(const Type& value)
 {
     cpuList<Type>::operator=(value);
 }
