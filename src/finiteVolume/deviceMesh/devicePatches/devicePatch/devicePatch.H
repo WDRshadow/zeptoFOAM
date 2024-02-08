@@ -42,8 +42,8 @@ SourceFiles
 
 #include "label.H"
 #include "word.H"
-// #include "scalar.H"
-// #include "vector.H"
+#include "scalar.H"
+#include "vector.H"
 #include "error.H"
 
 namespace Foam
@@ -129,6 +129,29 @@ public:
     {
         return size_;
     };
+
+    //- Make patch weighting factors
+    template <template<class> class deviceField>
+    void makeWeights(deviceField<scalar>& w) const
+    {
+        w = 1.0;
+    }
+
+    //- Correct patch deltaCoeffs
+    template <template<class> class deviceField>
+    void makeDeltaCoeffs(deviceField<scalar>& w) const
+    {}
+
+    //- Correct patch non-ortho deltaCoeffs
+    template <template<class> class deviceField>
+    void makeNonOrthoDeltaCoeffs(deviceField<scalar>& w) const
+    {}
+
+    //- Correct patch non-ortho correction vectors
+    template <template<class> class deviceField>
+    void makeNonOrthoCorrVectors(deviceField<vector>& w) const
+    {}
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
