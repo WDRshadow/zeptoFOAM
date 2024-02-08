@@ -233,17 +233,14 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
-    // Initialize the internal field (target) with the gradient of the input (source) field.
-    deviceVolumeField<deviceField, T>& initGrad( deviceVolumeField<deviceField, scalar>& arg ); // fldBnd_t* fbp );
-
     // Sum the input field to the internal field.
-    deviceVolumeField<deviceField, T>& operator += ( deviceVolumeField<deviceField, T>& rhs );
+    deviceVolumeField<deviceField, T>& operator += ( deviceVolumeField<deviceField, T>& vf );
 
     // Subtract the input field from the internal field.
-    deviceVolumeField<deviceField, T>& operator -= ( deviceVolumeField<deviceField, T>& rhs );
+    deviceVolumeField<deviceField, T>& operator -= ( deviceVolumeField<deviceField, T>& vf );
 
     // Multiply the input field to the internal field.
-    deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& rhs );
+    deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& vf );
 
     // Member Operators
 

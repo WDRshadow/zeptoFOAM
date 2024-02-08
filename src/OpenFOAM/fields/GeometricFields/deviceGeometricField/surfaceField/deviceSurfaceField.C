@@ -250,9 +250,39 @@ void Foam::deviceSurfaceField<deviceField, T>::correctBoundaryConditions()
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::reset()
 {
-
+    NotImplemented;
     return;
 };
+
+
+// Sum the input field to the internal field
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::operator+=( Foam::deviceSurfaceField<deviceField, T>& sf )
+{
+    this->internalField_ += sf.internalField_;
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] += sf.boundaryField_[patchi];
+    }
+    return *this;
+};
+
+// Subtract the input field from the internal field
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::operator-=( Foam::deviceSurfaceField<deviceField, T>& sf )
+{
+    return *this;
+};
+
+// Multiply the input field to the internal field. This operation is valid only if the internal field has 3 components and the
+// source field has 1 component. For the moment this is the only needed case to be handled
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::operator*=( Foam::deviceSurfaceField<deviceField, T>& sf )
+{
+    return *this;
+};
+
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

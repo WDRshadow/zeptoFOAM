@@ -221,6 +221,16 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
+    // Sum the input field to the internal field.
+    deviceSurfaceField<deviceField, T>& operator += ( deviceSurfaceField<deviceField, T>& sf );
+
+    // Subtract the input field from the internal field.
+    deviceSurfaceField<deviceField, T>& operator -= ( deviceSurfaceField<deviceField, T>& sf );
+
+    // Multiply the input field to the internal field.
+    deviceSurfaceField<deviceField, T>& operator *= ( deviceSurfaceField<deviceField, T>& sf );
+
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -259,22 +259,22 @@ void Foam::deviceVolumeField<deviceField, T>::setRefValue( label refCell, scalar
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::reset()
 {
+    NotImplemented;
     return;
 };
 
 
-// Initialize the internal field (target) with the gradient of the input (source) field.
-template <template<class> class deviceField, typename T>
-Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::initGrad( Foam::deviceVolumeField<deviceField, Foam::scalar>& arg) // , fldBnd_t* fbp )
-{
-    return *this;
-};
 
 // Sum the input field to the internal field
 template <template<class> class deviceField, typename T>
-Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator+=( Foam::deviceVolumeField<deviceField, T>& rhs )
+Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator+=( Foam::deviceVolumeField<deviceField, T>& vf )
 {
-    return *this;
+    this->internalField_ += vf.internalField_;
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] += vf.boundaryField_[patchi];
+    }
 };
 
 // Subtract the input field from the internal field
