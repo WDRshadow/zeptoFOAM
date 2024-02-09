@@ -121,11 +121,7 @@ public:
     );
 
     //- Return a list of pointers for each patch field with only those
-    //- pointing to processors being set
-    //Simplifying a lot by creating a List directly to processorPatchFields pointers.
-    //In this way, we are cutting off all the interface layers in OpenFOAM
-    //Original was: lduInterfaceFieldPtrsList
-    //TODO: Might be useful to follow the OF inheritance scheme in the future
+    //- pointing to interfaces being set
     UPtrList<const devicelduInterfaceField<deviceField>> scalarInterfaces() const;
 
     // For each patch, copies boundary patch data from OpenFOAM boundary field

@@ -71,10 +71,9 @@ private:
 
         //- Local reference cast into the processor patch
         	const deviceProcessorPatch& procPatch_;
-//
-//
-//        // Sending and receiving
-//
+
+        // Sending and receiving
+
             //- Current (non-blocking) send request
             mutable label sendRequest_;
 
@@ -92,7 +91,6 @@ private:
 
             //- Scalar recv buffer
             mutable deviceField<scalar> scalarRecvBuf_;
-
 
     // Private Member Functions
 
@@ -168,7 +166,7 @@ public:
                 const direction cmpt,
                 const Pstream::commsTypes commsType
             ) const;
-//
+
             //- Update result field based on interface functionality
             virtual void updateInterfaceMatrix
             (
@@ -205,8 +203,8 @@ public:
                 const deviceField<scalar>& coeffs,
                 const Pstream::commsTypes commsType
             ) const;
-//
-//
+
+
     // Processor coupled interface functions
 
         //- Return communicator used for communication

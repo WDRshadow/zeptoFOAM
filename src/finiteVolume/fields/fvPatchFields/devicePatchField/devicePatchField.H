@@ -141,15 +141,6 @@ public:
               T               value
     );
 
-
-    ////- Return a pointer to a new calculatedFvPatchField created on
-    ////  freestore without setting patchField values
-    //template<class Type2>
-    //static tmp<devicePatchField<deviceField,T>> NewCalculatedType
-    //(
-    //    const devicePatchField<deviceField,Type2>&
-    //);
-
     // Member functions
 
     //- True if the value of the patch field is altered by assignment

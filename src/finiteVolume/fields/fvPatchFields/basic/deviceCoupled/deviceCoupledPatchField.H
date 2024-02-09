@@ -40,7 +40,6 @@ SourceFiles
 #include "devicePatch.H"
 #include "devicePatchField.H"
 #include "deviceLduInterfaceField.H"
-//#include "deviceSurfaceField.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #else
@@ -131,14 +130,6 @@ public:
         //- Return the matrix source coefficients corresponding to the
         //  evaluation of the gradient of this patchField
         virtual tmp<deviceField<T>>  gradientBoundaryCoeffs() const;
-
-
- //   //- Evaluate the patch field, sets updated() to false
- //   virtual void evaluate
- //   (
- //       // const Pstream::commsTypes commsType =
- //       //     Pstream::commsTypes::blocking
- //   );
 
         // Coupled interface functionality
 
