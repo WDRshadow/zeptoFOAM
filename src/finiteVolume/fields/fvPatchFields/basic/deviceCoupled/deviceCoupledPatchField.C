@@ -50,7 +50,8 @@ Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
         mesh,
         type,
         srcData
-    )
+    ),
+	Foam::deviceLduInterfaceField<deviceField,T>::deviceLduInterfaceField()
 {
 }
 
@@ -72,13 +73,8 @@ Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
         mesh,
         type,
         value
-    )
-{
-}
-
-// Default destructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceCoupledPatchField<deviceField, T>::~deviceCoupledPatchField()
+    ),
+	Foam::deviceLduInterfaceField<deviceField,T>::deviceLduInterfaceField()
 {
 }
 

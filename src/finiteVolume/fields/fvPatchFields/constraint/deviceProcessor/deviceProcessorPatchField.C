@@ -42,7 +42,7 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
     const word&           type,
           T*              srcData
 ):
-    Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
+    deviceCoupledPatchField<deviceField, T>
     (
         boundaryMeshPatch,
         internalField,
@@ -67,7 +67,7 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
         const word&           type,
               T               value
 ):
-    Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
+    deviceCoupledPatchField<deviceField, T>
     (
         boundaryMeshPatch,
         internalField,
@@ -78,12 +78,6 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
     procPatch_(reinterpret_cast<const deviceProcessorPatch&>(boundaryMeshPatch)),
     sendRequest_(-1),
     recvRequest_(-1)
-{
-}
-
-// Default destructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceProcessorPatchField<deviceField, T>::~deviceProcessorPatchField()
 {
 }
 

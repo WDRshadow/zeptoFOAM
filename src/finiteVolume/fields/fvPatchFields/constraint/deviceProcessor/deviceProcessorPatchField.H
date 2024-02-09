@@ -52,6 +52,9 @@ SourceFiles
 namespace Foam
 {
 
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceCoupledPatchField;
 
 /*---------------------------------------------------------------------------*\
               Class deviceProcessorPatchField Declaration
@@ -121,7 +124,7 @@ public:
     );
 
     // Default destructor for the class
-    ~deviceProcessorPatchField();
+    ~deviceProcessorPatchField() = default;
 
     // Member Functions
 
@@ -178,51 +181,51 @@ public:
                 const direction cmpt,
                 const Pstream::commsTypes commsType
             ) const;
+
+            //- Initialise neighbour matrix update
+            virtual void initInterfaceMatrixUpdate
+            (
+                deviceField<T>& result,
+                const bool add,
+                //const lduAddressing& lduAddr,
+                const label patchId,
+                const deviceField<T>& psiInternal,
+                const deviceField<scalar>& coeffs,
+                const Pstream::commsTypes commsType
+            ) const;
+
+            //- Update result field based on interface functionality
+            virtual void updateInterfaceMatrix
+            (
+                deviceField<T>& result,
+                const bool add,
+                //const lduAddressing& lduAddr,
+                const label patchId,
+                const deviceField<T>& psiInternal,
+                const deviceField<scalar>& coeffs,
+                const Pstream::commsTypes commsType
+            ) const;
 //
-//            //- Initialise neighbour matrix update
-//            virtual void initInterfaceMatrixUpdate
-//            (
-//                Field<Type>& result,
-//                const bool add,
-//                const lduAddressing& lduAddr,
-//                const label patchId,
-//                const Field<Type>& psiInternal,
-//                const scalarField& coeffs,
-//                const Pstream::commsTypes commsType
-//            ) const;
 //
-//            //- Update result field based on interface functionality
-//            virtual void updateInterfaceMatrix
-//            (
-//                Field<Type>& result,
-//                const bool add,
-//                const lduAddressing& lduAddr,
-//                const label patchId,
-//                const Field<Type>& psiInternal,
-//                const scalarField& coeffs,
-//                const Pstream::commsTypes commsType
-//            ) const;
-//
-//
-//    // Processor coupled interface functions
-//
-//        //- Return communicator used for communication
-//        virtual label comm() const
-//        {
-//            return procPatch_.comm();
-//        }
-//
-//        //- Return processor number
-//        virtual int myProcNo() const
-//        {
-//            return procPatch_.myProcNo();
-//        }
-//
-//        //- Return neighbour processor number
-//        virtual int neighbProcNo() const
-//        {
-//            return procPatch_.neighbProcNo();
-//        }
+    // Processor coupled interface functions
+
+        //- Return communicator used for communication
+        virtual label comm() const
+        {
+            return procPatch_.comm();
+        }
+
+        //- Return processor number
+        virtual int myProcNo() const
+        {
+            return procPatch_.myProcNo();
+        }
+
+        //- Return neighbour processor number
+        virtual int neighbProcNo() const
+        {
+            return procPatch_.neighbProcNo();
+        }
 //
 //        //- Does the patch field perform the transformation
 //        virtual bool doTransform() const
@@ -236,11 +239,11 @@ public:
 //            return procPatch_.forwardT();
 //        }
 //
-//        //- Return rank of component for transform
-//        virtual int rank() const
-//        {
-//            return pTraits<Type>::rank;
-//        }
+        //- Return rank of component for transform
+        virtual int rank() const
+        {
+            return pTraits<T>::rank;
+        }
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

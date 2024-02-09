@@ -39,6 +39,7 @@ SourceFiles
 
 #include "devicePatch.H"
 #include "devicePatchField.H"
+#include "deviceLduInterfaceField.H"
 //#include "deviceSurfaceField.H"
 #ifdef have_cuda
 #include "cudaField.H"
@@ -52,6 +53,9 @@ SourceFiles
 namespace Foam
 {
 
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceLduInterfaceField;
 
 /*---------------------------------------------------------------------------*\
               Class deviceCoupledPatchField Declaration
@@ -60,14 +64,9 @@ namespace Foam
 template <template<class> class deviceField, typename T>
 class deviceCoupledPatchField
 :
+    public deviceLduInterfaceField<deviceField, T>,
     public devicePatchField<deviceField, T>
 {
-
-private:
-   //- Update index used so that updateInterfaceMatrix is called only once
-   //- during the construction of the matrix
-   mutable bool updatedMatrix_;
-
 public:
 
     // Construct a specific field boundary definition by explicitly
@@ -92,36 +91,12 @@ public:
               T               value
     );
 
-    // Default destructor for the class
-    ~deviceCoupledPatchField();
+
+    //// Default destructor for the class
+    //virtual ~deviceCoupledPatchField() = default;
 
 
 // Member functions
-
-    // Coupled Interface
-    // TODO: temporarely setting these function here. After checking that
-    //       processor exchange works, all the interface parent class can be
-    //		 defined (deviceLduInterfaceField,lduInterfaceField)
-
-        //- Are all (receive) data available?
-        virtual bool ready() const
-        {
-            return true;
-        }
-
-        //- Whether matrix has been updated
-        bool updatedMatrix() const noexcept
-        {
-            return updatedMatrix_;
-        }
-
-        //- Set matrix as update-to-date, return the previous value
-        bool updatedMatrix(bool flag) const noexcept
-        {
-            bool old(updatedMatrix_);
-            updatedMatrix_ = flag;
-            return old;
-        }
     // Access
 
         //- Return true if this patch field is derived from
@@ -164,6 +139,33 @@ public:
  //       // const Pstream::commsTypes commsType =
  //       //     Pstream::commsTypes::blocking
  //   );
+
+        // Coupled interface functionality
+
+            //- Update result field based on interface functionality
+            virtual void updateInterfaceMatrix
+            (
+                deviceField<scalar>& result,
+                const bool add,
+                //const lduAddressing& lduAddr,
+                const label patchId,
+                const deviceField<scalar>& psiInternal,
+                const deviceField<scalar>& coeffs,
+                const direction,
+                const Pstream::commsTypes commsType
+            ) const = 0;
+
+            //- Update result field based on interface functionality
+            virtual void updateInterfaceMatrix
+            (
+                deviceField<T>&,
+                const bool add,
+                //const lduAddressing& lduAddr,
+                const label patchId,
+                const deviceField<T>&,
+                const deviceField<scalar>&,
+                const Pstream::commsTypes commsType
+            ) const = 0;
 
 };
 

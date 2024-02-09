@@ -170,6 +170,33 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     }
     this->updatedMatrix(true);
 }
+template <template<class> class deviceField, typename T>
+void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
+(
+     deviceField<T>& result,
+     const bool add,
+     //const lduAddressing& lduAddr,
+     const label patchId,
+     const deviceField<T>& psiInternal,
+     const deviceField<scalar>& coeffs,
+     const Pstream::commsTypes commsType
+) const
+{
+}
+
+template <template<class> class deviceField, typename T>
+void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
+(
+    deviceField<T>& result,
+    const bool add,
+    //const lduAddressing& lduAddr,
+    const label patchId,
+    const deviceField<T>&,
+    const deviceField<scalar>& coeffs,
+    const Pstream::commsTypes commsType
+) const
+{
+}
 
 template <template<class> class deviceField, typename T>
 void Foam::deviceProcessorPatchField<deviceField, T>::initEvaluate
