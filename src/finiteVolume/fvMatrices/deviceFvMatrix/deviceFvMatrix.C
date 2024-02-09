@@ -172,7 +172,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         //In this way, we are cutting off all the interface layers in OpenFOAM
         //Original was: lduInterfaceFieldPtrsList
         //TODO: Might be useful to follow the OF inheritance scheme in the future
-        UPtrList<const deviceProcessorPatchField<deviceField,Type>> interfaces =
+        UPtrList<const devicelduInterfaceField<deviceField>> interfaces =
                 psi.boundaryField().scalarInterfaces();
 
         // Use the initMatrixInterfaces and updateMatrixInterfaces to correct

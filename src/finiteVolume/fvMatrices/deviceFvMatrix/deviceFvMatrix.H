@@ -49,6 +49,7 @@ SourceFiles
 #include "className.H"
 #include "deviceVolumeField.H"
 #include "devicelduMatrix.H"
+#include "devicelduInterfaceField.H"
 #include "FieldField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
