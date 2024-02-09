@@ -8,7 +8,9 @@ EXE_INC = \
     -IfiniteVolume/fields/fvPatchFields/basic/deviceCalculated \
     -IfiniteVolume/fields/fvPatchFields/basic/deviceFixedValue \
     -IfiniteVolume/fields/fvPatchFields/basic/deviceZeroGradient \
+    -IfiniteVolume/fields/fvPatchFields/basic/deviceCoupled \
     -IfiniteVolume/fields/fvPatchFields/constraint/deviceEmpty \
+    -IfiniteVolume/fields/fvPatchFields/constraint/deviceProcessor \
     -IfiniteVolume/fields/fvPatchFields/derived/deviceNoSlip \
     -IfiniteVolume/fields/fvPatchFields/devicePatchField \
     -IfiniteVolume/finiteVolume/ddtSchemes/deviceDdtScheme \
@@ -36,6 +38,7 @@ EXE_INC = \
     -IOpenFOAM/fields/GeometricFields/deviceGeometricField/volumeField \
     -IOpenFOAM/matrices/deviceCsrMatrix \
     -IOpenFOAM/matrices/devicelduMatrix/devicelduMatrix \
+    -IOpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/devicelduInterfaceField \
     -IOpenFOAM/matrices/devicelduMatrix/preconditioners/deviceDiagonalPreconditioner \
     -IOpenFOAM/matrices/devicelduMatrix/preconditioners/deviceNoPreconditioner \
     -IOpenFOAM/matrices/devicelduMatrix/solvers \

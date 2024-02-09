@@ -32,6 +32,7 @@ OpenFOAM/containers/deviceLists/deviceList.C
 OpenFOAM/fields/GeometricFields/deviceGeometricField/surfaceField/deviceSurfaceField.C
 OpenFOAM/fields/GeometricFields/deviceGeometricField/volumeField/deviceVolumeField.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrices.C
+OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/devicelduInterfaceField/devicelduInterfaceField.C
 OpenFOAM/matrices/devicelduMatrix/preconditioners/deviceDiagonalPreconditioner/deviceDiagonalPreconditioner.C
 OpenFOAM/matrices/devicelduMatrix/preconditioners/deviceNoPreconditioner/deviceNoPreconditioner.C
 OpenFOAM/matrices/devicelduMatrix/solvers/AmgX/AmgXLinearSolverContext.C
@@ -41,5 +42,6 @@ OpenFOAM/matrices/devicelduMatrix/solvers/diagonalSolver/deviceDiagonalSolver.C
 OpenFOAM/matrices/devicelduMatrix/solvers/linearSolverContextTable.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG/devicePBiCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/devicePCG.C
+OpenFOAM/matrices/deviceLduMatrix/deviceLduMatrix/deviceLduInterfaceField/deviceLduInterfaceField.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAM
