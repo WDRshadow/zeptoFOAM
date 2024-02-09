@@ -40,7 +40,7 @@ SourceFiles
 
 #include "deviceBoundaryMesh.H"
 #include "devicePatchField.H"
-#include "deviceProcessorPatchField.H"
+#include "devicelduInterfaceField.H"
 #include "dataTypes.H"
 #include "UPtrList.H"
 
@@ -51,8 +51,8 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField, typename T>
-class deviceProcessorPatchField;
+template <template<class> class deviceField>
+class devicelduInterfaceField;
 
 /*---------------------------------------------------------------------------*\
                   Class deviceBoundaryField Declaration
@@ -126,7 +126,7 @@ public:
     //In this way, we are cutting off all the interface layers in OpenFOAM
     //Original was: lduInterfaceFieldPtrsList
     //TODO: Might be useful to follow the OF inheritance scheme in the future
-    UPtrList<const deviceProcessorPatchField<deviceField, T>> scalarInterfaces() const;
+    UPtrList<const devicelduInterfaceField<deviceField>> scalarInterfaces() const;
 
     // For each patch, copies boundary patch data from OpenFOAM boundary field
     void copyIn(const boundarySrcField& boundaryField);
