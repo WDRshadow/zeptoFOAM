@@ -33,12 +33,11 @@ Description
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField>
-template<class T>
 void Foam::devicelduMatrix<deviceField>::initMatrixInterfaces
 (
     const bool add,
     const FieldField<deviceField, scalar>& interfaceCoeffs,
-    const UPtrList<const deviceProcessorPatchField<deviceField,T>>& interfaces,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const deviceField<scalar>& psiif,
     deviceField<scalar>& result,
     const direction cmpt
@@ -110,12 +109,11 @@ void Foam::devicelduMatrix<deviceField>::initMatrixInterfaces
 }
 
 template<template<class> class deviceField>
-template<class T>
 void Foam::devicelduMatrix<deviceField>::updateMatrixInterfaces
 (
     const bool add,
     const FieldField<deviceField, scalar>& interfaceCoeffs,
-    const UPtrList<const deviceProcessorPatchField<deviceField,T>>& interfaces,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const deviceField<scalar>& psiif,
     deviceField<scalar>& result,
     const direction cmpt,

@@ -56,6 +56,7 @@ SourceFiles
 #include "deviceMesh.H"
 #include "FieldField.H"
 #include "deviceProcessorPatchField.H"
+#include "devicelduInterfaceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -268,24 +269,22 @@ public:
 
             //- Initialise the update of interfaced interfaces
             //- for matrix operations
-            template<class T>
             void initMatrixInterfaces
             (
                 const bool add,
                 const FieldField<deviceField, scalar>& interfaceCoeffs,
-                const UPtrList<const deviceProcessorPatchField<deviceField,T>>& interfaces,
+                const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                 const deviceField<scalar>& psiif,
                 deviceField<scalar>& result,
                 const direction cmpt
             ) const;
 
             //- Update interfaced interfaces for matrix operations
-            template<class T>
             void updateMatrixInterfaces
             (
                 const bool add,
                 const FieldField<deviceField, scalar>& interfaceCoeffs,
-                const UPtrList<const deviceProcessorPatchField<deviceField,T>>& interfaces,
+                const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                 const deviceField<scalar>& psiif,
                 deviceField<scalar>& result,
                 const direction cmpt,
