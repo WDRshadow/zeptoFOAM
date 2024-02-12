@@ -169,7 +169,7 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(bounda
 {
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
-        this->patchFields_[patchi].ref().copyIn(boundaryField[patchi].data());
+        this->patchFields_[patchi].ref().copyOut(boundaryField[patchi].data());
     }
     return;
 }
