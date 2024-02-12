@@ -14,5 +14,6 @@ OpenFOAM/containers/deviceLists/cudaList.cu
 OpenFOAM/fields/Fields/deviceField/cudaField.cu
 OpenFOAM/matrices/deviceCsrMatrix/cudaCsrMatrices.cu
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cudalduMatrix.cu
+OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cudalduMatrixTemplates.cu
 OpenFOAM/memoryPool/cudaMemoryPool.cu
 tools/cudaTaylorGreen.cu

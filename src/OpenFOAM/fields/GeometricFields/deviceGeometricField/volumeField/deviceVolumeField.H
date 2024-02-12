@@ -95,7 +95,7 @@ public:
     //- Component type
     typedef typename pTraits<T>::cmptType cmptType;
 
-    // Default constructor (providing geometric field)
+    //- constructor providing geometric field
     deviceVolumeField
     (
         const word& fieldName,
@@ -103,7 +103,7 @@ public:
         GeometricField<T, fvPatchField, volMesh>& volumeField
     );
 
-    // Default constructor (providing pointer to data)
+    //- constructor providing pointer to data
     deviceVolumeField
     (
         const word& fieldName,
@@ -111,7 +111,7 @@ public:
         T* volumeField
     );
 
-    // Default constructor (initialized with no assigned values)
+    //- constructor initialized with no assigned values
     deviceVolumeField
     (
         const word& fieldName,
@@ -119,7 +119,7 @@ public:
         const word patchFieldType = "calculated"
     );
 
-    // Default constructor (initialized with a constant value)
+    //- constructor initialized with a constant value
     deviceVolumeField
     (
         const word& fieldName,
@@ -128,7 +128,13 @@ public:
         const word patchFieldType = "calculated"
     );
 
-    // Default destructor.
+    //- copy constructor
+    deviceVolumeField(const deviceVolumeField<deviceField, T>& vf);
+
+    //- copy constructor from a tmp object
+    deviceVolumeField(tmp<deviceVolumeField<deviceField, T>> tvf);
+
+    //- Default destructor.
     ~deviceVolumeField();
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
@@ -142,6 +148,12 @@ public:
     {
         return *volumeField_;
     }
+
+    // This function returns a pointer to the corresponding cpu data (if any)
+    T * srcCellData()
+    {
+        return srcCellData_;
+    };
 
     // This function returns a pointer to the corresponding cpu data (if any)
     T const * srcCellData() const
@@ -176,30 +188,29 @@ public:
     //- Return the time index of the field
     inline label timeIndex() const noexcept
     {
-        Info << "(I) before time index" << nl;
         return timeIndex_;
-        Info << "(I) after time index" << nl;
     };
 
     //- Write-access to the time index of the field
     inline label& timeIndex() noexcept
     {
-        Info << "before time index" << nl;
         return timeIndex_;
-        Info << "after time index" << nl;
     };
 
-    // Return the number of components in the current field
-    static label nComponents()
-    {
-        return sizeof(T)/sizeof(scalar);
-    };
-
-    // Replace the internal field and boundary field from an external source
+    // Replace the internal field and boundary field 
+    // with a provided deviceVolumeField
     void replace
     (
         const label direction,
         const deviceVolumeField<deviceField, cmptType>& vf
+    );
+
+    // Replace the internal field and boundary field
+    // with a constant value
+    void replace
+    (
+        const label direction,
+        const scalar value
     );
 
     //- Return a component field of the field
@@ -233,14 +244,8 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
-    // Sum the input field to the internal field.
-    deviceVolumeField<deviceField, T>& operator += ( deviceVolumeField<deviceField, T>& vf );
-
-    // Subtract the input field from the internal field.
-    deviceVolumeField<deviceField, T>& operator -= ( deviceVolumeField<deviceField, T>& vf );
-
-    // Multiply the input field to the internal field.
-    deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& vf );
+    //- Compute the reciprocal of a deviceVolumeField
+    tmp<deviceVolumeField<deviceField, T>> reciprocal() const;
 
     // Member Operators
 
@@ -251,6 +256,15 @@ public:
         // void operator=(Type& value);
 
         //- Unary operators
+
+        // Sum the input field to the internal field.
+        deviceVolumeField<deviceField, T>& operator += ( deviceVolumeField<deviceField, T>& vf );
+
+        // Subtract the input field from the internal field.
+        deviceVolumeField<deviceField, T>& operator -= ( deviceVolumeField<deviceField, T>& vf );
+
+        // Multiply the input field to the internal field.
+        deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& vf );
 
         // void operator+=(const cpuField<Type>& fld);
         // void operator+=(const tmp<cpuField<Type>>& fld);

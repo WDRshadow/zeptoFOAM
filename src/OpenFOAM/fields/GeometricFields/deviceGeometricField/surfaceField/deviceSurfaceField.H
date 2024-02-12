@@ -212,12 +212,6 @@ public:
     //- Return non-const old time field
     const deviceSurfaceField<deviceField, T>& oldTime() const;
 
-    // Return the number of components in the current field
-    static label nComponents()
-    {
-        return sizeof(T)/sizeof(scalar);
-    };
-
     // Reset to zero the field and the boundary patches
     void reset();
 

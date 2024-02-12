@@ -119,6 +119,9 @@ public:
 
 #ifdef have_cuda
 
+	//- change the sign of all values of the field
+        void negate();
+
         //- Perform dot product between two fields
         double dot(const cudaField<Type>& fld) const;
 
@@ -136,6 +139,19 @@ public:
         (
             const label direction,
             const cudaField<cmptType>&fldCmpt
+        );
+
+        //- Replace a component of the field with a tmp field
+        void replace
+        (
+            const label direction,
+            const tmp<cudaField<cmptType>> tfldCmpt
+        );
+
+        void replace
+        (
+            const label direction,
+            const scalar value
         );
 
         // Return the L1 norm of the field
@@ -181,9 +197,29 @@ public:
 
 };
 
+template<class Type>
+tmp<cudaField<Type>> operator+
+(
+    const cudaField<Type>&,
+    const cudaField<Type>&
+);
+
+template<class Type>
+tmp<cudaField<Type>> operator-
+(
+    const cudaField<Type>&,
+    const cudaField<Type>&
+)
 
 template<class Type>
 tmp<cudaField<Type>> operator*
+(
+    const cudaField<Type>&,
+    const cudaField<scalar>&
+);
+
+template<class Type>
+tmp<cudaField<Type>> operator/
 (
     const cudaField<Type>&,
     const cudaField<scalar>&

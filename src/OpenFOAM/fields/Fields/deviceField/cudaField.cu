@@ -38,6 +38,21 @@ License
 
 template<int nComps>
 __global__
+void cudaNegate
+(
+    const int            size,
+          double * const fld
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size*nComps)
+    {
+        fld[celli] = -fld[celli];
+    }
+}
+
+template<int nComps>
+__global__
 void cudaComputeDot
 (
     const int            size,
@@ -67,7 +82,6 @@ void cudaComputeDot
         }
     }
 }
-
 
 template<int nComps>
 __global__
@@ -136,7 +150,23 @@ void cudaReplaceComponent
     {
         dest[nComps*celli + direction] = src[celli];
     }
-    return;
+}
+
+template<int nComps>
+__global__
+void cudaReplaceComponent
+(
+    const int            direction,
+    const int            size,
+    const double         value,
+          double * const dest
+)
+{
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli < size)
+    {
+        dest[nComps*celli + direction] = value;
+    }
 }
 
 template<int nComps>
@@ -336,6 +366,19 @@ void cudacomputeScaling
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
+template<class Type>
+void Foam::cudaField<Type>::negate()
+{
+    const label nComps = pTraits<Type>::nComponents;
+    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+    cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->size(),
+        reinterpret_cast<const double*>(this->data())
+    );
+    deviceSynchronize();
+}
+
 //- Perform dot product between two fields
 template<class Type>
 double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
@@ -437,7 +480,36 @@ void Foam::cudaField<Type>::replace
         dest
     );
     deviceSynchronize();
-    return;
+}
+
+template<class Type>
+void Foam::cudaField<Type>::replace
+(
+    const label direction,
+    const scalar value
+)
+{
+    const label nComps = pTraits<Type>::nComponents;
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
+    cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        direction,
+        this->size(),
+        value,
+        reinterpret_cast<double*>(this->data())
+    );
+    deviceSynchronize();
+}
+
+//- Replace a component of the field with field
+template<class Type>
+void Foam::cudaField<Type>::replace
+(
+    const label direction,
+    const tmp<cudaField<typename Foam::cudaField<Type>::cmptType>> tfldCmpt
+)
+{
+    this->replace(direction, tfldCmpt.ref());
 }
 
 // Return the L1 norm of the field
@@ -667,6 +739,30 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template<class Type>
+Foam::tmp<Foam::cudaField<Type>> Foam::operator+
+(
+    const cudaField<Type>& tA,
+    const cudaField<Type>& tB
+)
+{
+    tmp<cudaField<Type>> tC = tA.clone();
+    tC.ref() += tB;
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::cudaField<Type>> Foam::operator-
+(
+    const cudaField<Type>& tA,
+    const cudaField<Type>& tB
+)
+{
+    tmp<cudaField<Type>> tC = tA.clone();
+    tC.ref() -= tB;
+    return tC;
+}
+
+template<class Type>
 Foam::tmp<Foam::cudaField<Type>> Foam::operator*
 (
     const cudaField<Type>& tA,
@@ -678,6 +774,17 @@ Foam::tmp<Foam::cudaField<Type>> Foam::operator*
     return tC;
 }
 
+template<class Type>
+Foam::tmp<Foam::cudaField<Type>> Foam::operator/
+(
+    const cudaField<Type>& tA,
+    const cudaField<scalar>& tB
+)
+{
+    tmp<cudaField<Type>> tC = tA.clone();
+    tC.ref() /= tB;
+    return tC;
+}
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
@@ -691,18 +798,28 @@ template class Foam::cudaField<Foam::scalar>;
 template class Foam::cudaField<Foam::vector>;
 template class Foam::cudaField<Foam::tensor>;
 
-template Foam::tmp<Foam::cudaField<Foam::scalar>> Foam::operator*(
-    const Foam::cudaField<Foam::scalar>& tA,
-    const Foam::cudaField<Foam::scalar>& tB
-);
-template Foam::tmp<Foam::cudaField<Foam::vector>> Foam::operator*(
-    const Foam::cudaField<Foam::vector>& tA,
-    const Foam::cudaField<Foam::scalar>& tB
-);
-template Foam::tmp<Foam::cudaField<Foam::tensor>> Foam::operator*(
-    const Foam::cudaField<Foam::tensor>& tA,
-    const Foam::cudaField<Foam::scalar>& tB
-);
+#define makeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                \
+    template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
+        const Foam::deviceField<Foam::TypeA>& tA,                                \
+        const Foam::deviceField<Foam::TypeB>& tB                                 \
+    );
 
+makeFieldGlobalOperator(cudaField, scalar, scalar, +)
+makeFieldGlobalOperator(cudaField, vector, vector, +)
+makeFieldGlobalOperator(cudaField, tensor, tensor, +)
+
+makeFieldGlobalOperator(cudaField, scalar, scalar, -)
+makeFieldGlobalOperator(cudaField, vector, vector, -)
+makeFieldGlobalOperator(cudaField, tensor, tensor, -)
+
+makeFieldGlobalOperator(cudaField, scalar, scalar, *)
+makeFieldGlobalOperator(cudaField, vector, scalar, *)
+makeFieldGlobalOperator(cudaField, tensor, scalar, *)
+
+makeFieldGlobalOperator(cudaField, scalar, scalar, /)
+makeFieldGlobalOperator(cudaField, vector, scalar, /)
+makeFieldGlobalOperator(cudaField, tensor, scalar, /)
+
+);
 
 // ************************************************************************* //

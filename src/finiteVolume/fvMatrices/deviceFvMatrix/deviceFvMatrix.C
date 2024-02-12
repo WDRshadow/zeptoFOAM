@@ -178,6 +178,99 @@ const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() co
     );
 }
 
+
+template<template<class> class deviceField, class Type>
+Foam::tmp<deviceField<Foam::scalar>> Foam::deviceFvMatrix<deviceField, Type>::D() const
+{
+    tmp<deviceField<scalar>> tdiag
+    (
+        new deviceField<scalar>
+        (
+            this->diag()
+        )
+    );
+
+    addCmptAvBoundaryDiag(tdiag.ref());
+    return tdiag;
+}
+
+
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::scalar>>
+Foam::deviceFvMatrix<deviceField, Type>::A() const
+{
+    tmp<deviceVolumeField<deviceField, scalar>> tAphi
+    (
+        new deviceVolumeField<deviceField, scalar>
+        (
+            "A(" + psi_.name() + ')',
+            psi_.mesh(),
+            "zeroGradient"
+        )
+    );
+
+    tAphi.ref().internalField() = D().ref() / psi_.mesh().V();
+    tAphi.ref().correctBoundaryConditions();
+
+    return tAphi;
+}
+
+
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceVolumeField<deviceField, Type>> 
+Foam::deviceFvMatrix<deviceField, Type>::H() const
+{
+    tmp<deviceVolumeField<deviceField, Type>> tHphi
+    (
+        new deviceVolumeField<deviceField, Type>
+        (
+            "H(" + psi_.name() + ')',
+            psi_.mesh(),
+            "zeroGradient"
+        )
+    );
+    deviceVolumeField<deviceField, Type>& Hphi = tHphi.ref();
+
+    // Loop over field components
+    for (direction cmpt=0; cmpt<Type::nComponents; cmpt++)
+    {
+        deviceField<scalar> psiCmpt(psi_.internalField().component(cmpt));
+
+        deviceField<scalar> boundaryDiagCmpt(psi_.internalField().size(), Zero);
+        addBoundaryDiag(boundaryDiagCmpt, cmpt);
+        boundaryDiagCmpt.negate();
+        addCmptAvBoundaryDiag(boundaryDiagCmpt);
+
+        Hphi.internalField().replace(cmpt, boundaryDiagCmpt*psiCmpt);
+    }
+
+    Hphi.internalField() += devicelduMatrix<deviceField>::H(psi_.internalField()).ref() + source_;
+    // addBoundarySource(Hphi.primitiveFieldRef()); TODO: fix it, missing function
+
+    Hphi.internalField() /= psi_.mesh().V();
+    Hphi.correctBoundaryConditions();
+
+    typename Type::labelType validComponents
+    (
+        psi_.mesh().openFoamMesh().template validComponents<Type>()
+    );
+
+    for (direction cmpt=0; cmpt<Type::nComponents; cmpt++)
+    {
+        if (validComponents[cmpt] == -1)
+        {
+            Hphi.replace
+            (
+                cmpt,
+                Zero
+            );
+        }
+    }
+
+    return tHphi;
+}
+
+
 // * * * * * * * * * * * * * * * Members Operators  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>

@@ -141,6 +141,19 @@ int main(int argc, char *argv[])
         );
         UEqn.solve();
 
+	// --- PISO loop
+        while (piso.correct())
+        {
+            deviceVolumeField<deviceField, scalar> rAU(UEqn.A().ref().reciprocal());
+            deviceVolumeField<deviceField, vector> HbyA(UEqn.H().ref());
+
+            // Non-orthogonal pressure corrector loop
+            while (piso.correctNonOrthogonal())
+            {
+
+            }
+	}
+
         runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;

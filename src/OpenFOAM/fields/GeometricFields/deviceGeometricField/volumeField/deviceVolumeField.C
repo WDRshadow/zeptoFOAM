@@ -47,7 +47,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     boundaryField_(internalField_, mesh, volumeField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
     timeIndex_(volumeField.timeIndex())
-{};
+{
+}
 
 // Default constructor (providing pointer to data)
 template <template<class> class deviceField, typename T>
@@ -64,7 +65,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     boundaryField_(internalField_, mesh),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
-{};
+{
+}
 
 // Default constructor (initialized with no assigned values)
 template <template<class> class deviceField, typename T>
@@ -81,7 +83,8 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     boundaryField_(internalField_, mesh, Zero, patchFieldType),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
-{};
+{
+}
 
 // constructor (initialized with a constant value)
 template <template<class> class deviceField, typename T>
@@ -99,7 +102,40 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     boundaryField_(internalField_, mesh, value, patchFieldType),
     field0Ptr_(nullptr),
     timeIndex_(0) // WIP: should store the current time index of the simulation
-{};
+{
+}
+
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
+(
+    const deviceVolumeField<deviceField, T>& vf
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(vf.name(), vf.mesh()),
+    volumeField_(nullptr),
+    srcCellData_(nullptr),
+    internalField_(vf.internalField()),
+    boundaryField_(vf.boundaryField()),
+    field0Ptr_(nullptr),
+    timeIndex_(vf.timeIndex())
+{
+}
+
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
+(
+    tmp<deviceVolumeField<deviceField, T>> tvf
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(tvf.ref().name(), tvf.ref().mesh()),
+    volumeField_(nullptr),
+    srcCellData_(nullptr),
+    internalField_(tvf.ref().internalField()),
+    boundaryField_(tvf.ref().boundaryField()),
+    field0Ptr_(nullptr),
+    timeIndex_(tvf.ref().timeIndex())
+{
+}
+
+// * * * * * * * * * * * * * Destructor  * * * * * * * * * * * //
 
 // Destructor of the class (clear memory)
 template <template<class> class deviceField, typename T>
@@ -130,6 +166,24 @@ void Foam::deviceVolumeField<deviceField, T>::replace
     }
 }
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::replace
+(
+    const label direction,
+    const scalar value
+)
+{
+    label numPatches = this->boundaryField_.numPatches();
+    this->internalField_.replace(direction, value);
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi].replace
+        (
+            direction,
+            value
+        );
+    }
+}
 
 template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceVolumeField<deviceField, typename Foam::deviceVolumeField<deviceField, T>::cmptType>>
@@ -258,8 +312,9 @@ void Foam::deviceVolumeField<deviceField, T>::correctBoundaryConditions()
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::setRefValue( label refCell, scalar refValue )
 {
-  return;
-};
+    NotImplemented;
+    return;
+}
 
 // Reset to zero the field and the boundary patches
 template <template<class> class deviceField, typename T>
@@ -267,9 +322,33 @@ void Foam::deviceVolumeField<deviceField, T>::reset()
 {
     NotImplemented;
     return;
-};
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, T>>
+Foam::deviceVolumeField<deviceField, T>::reciprocal() const
+{
+    tmp<deviceVolumeField<deviceField, T>> trecipr;
+    (
+        new deviceVolumeField<deviceField, T>
+	(
+           this->name() + "-reciprocal",
+	   this->mesh()
+	)
+    );
+
+    trecipr.ref().internalField().reciprocal();
+    const label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        trecipr.ref().boundaryField()[patchi].reciprocal();
+    }
+
+    return trecipr;
+}
 
 
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 // Sum the input field to the internal field
 template <template<class> class deviceField, typename T>
@@ -297,10 +376,6 @@ Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>
 {
     return *this;
 };
-
-
-// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
-
 
 //- Divides a Volume field by a field
 template <template<class> class deviceField, typename T>

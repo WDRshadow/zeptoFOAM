@@ -36,6 +36,15 @@ License
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
+template<class Type>
+void Foam::cpuField<Type>::negate()
+{
+    for (label celli = 0; celli < this->size(); ++celli)
+    {
+        this->v_[celli] = -this->v_[celli];
+    }
+}
+
 //- Perform dot product between two fields
 template<class Type>
 double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
@@ -100,12 +109,11 @@ Foam::cpuField<Type>::component(const label direction) const
     return tres;
 }
 
-//- Replace a component of the field with field
 template<class Type>
 void Foam::cpuField<Type>::replace
 (
     const label direction,
-    const cpuField<typename Foam::cpuField<Type>::cmptType>&fldCmpt
+    const cpuField<typename Foam::cpuField<Type>::cmptType>& fldCmpt
 )
 {
     label nComps = pTraits<Type>::nComponents;
@@ -116,6 +124,33 @@ void Foam::cpuField<Type>::replace
         dest[nComps*celli + direction] = src[celli];
     }
     return;
+}
+
+template<class Type>
+void Foam::cpuField<Type>::replace
+(
+    const label direction,
+    const tmp<cpuField<typename Foam::cpuField<Type>::cmptType>> tfldCmpt
+)
+{
+    this->replace(direction, tfldCmpt.ref());
+}
+
+//- Replace a component of the field with field
+template<class Type>
+void Foam::cpuField<Type>::replace
+(
+    const label direction,
+    const scalar value
+)
+{
+    label nComps = pTraits<Type>::nComponents;
+    scalar* fld = reinterpret_cast<scalar*>(this->data());
+
+    for (label celli=0; celli<this->size(); ++celli)
+    {
+        fld[direction + nComps*celli] = value;
+    }
 }
 
 // Return the L1 norm of the field
@@ -305,8 +340,31 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
     this->operator*=(1.0/(static_cast<double>(value)));
 }
 
-
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::tmp<Foam::cpuField<Type>> Foam::operator+
+(
+    const cpuField<Type>& tA,
+    const cpuField<Type>& tB
+)
+{
+    tmp<cpuField<Type>> tC = tA.clone();
+    tC.ref() += tB;
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::cpuField<Type>> Foam::operator-
+(
+    const cpuField<Type>& tA,
+    const cpuField<Type>& tB
+)
+{
+    tmp<cpuField<Type>> tC = tA.clone();
+    tC.ref() -= tB;
+    return tC;
+}
 
 template<class Type>
 Foam::tmp<Foam::cpuField<Type>> Foam::operator*
@@ -320,6 +378,17 @@ Foam::tmp<Foam::cpuField<Type>> Foam::operator*
     return tC;
 }
 
+template<class Type>
+Foam::tmp<Foam::cpuField<Type>> Foam::operator/
+(
+    const cpuField<Type>& tA,
+    const cpuField<scalar>& tB
+)
+{
+    tmp<cpuField<Type>> tC = tA.clone();
+    tC.ref() /= tB;
+    return tC;
+}
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
@@ -333,17 +402,27 @@ template class Foam::cpuField<Foam::scalar>;
 template class Foam::cpuField<Foam::vector>;
 template class Foam::cpuField<Foam::tensor>;
 
-template Foam::tmp<Foam::cpuField<Foam::scalar>> Foam::operator*(
-    const Foam::cpuField<Foam::scalar>& tA,
-    const Foam::cpuField<Foam::scalar>& tB
-);
-template Foam::tmp<Foam::cpuField<Foam::vector>> Foam::operator*(
-    const Foam::cpuField<Foam::vector>& tA,
-    const Foam::cpuField<Foam::scalar>& tB
-);
-template Foam::tmp<Foam::cpuField<Foam::tensor>> Foam::operator*(
-    const Foam::cpuField<Foam::tensor>& tA,
-    const Foam::cpuField<Foam::scalar>& tB
-);
+#define makeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                \
+    template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
+        const Foam::deviceField<Foam::TypeA>& tA,                             \
+        const Foam::deviceField<Foam::TypeB>& tB                              \
+    );
+
+
+makeFieldGlobalOperator(cpuField, scalar, scalar, +)
+makeFieldGlobalOperator(cpuField, vector, vector, +)
+makeFieldGlobalOperator(cpuField, tensor, tensor, +)
+
+makeFieldGlobalOperator(cpuField, scalar, scalar, -)
+makeFieldGlobalOperator(cpuField, vector, vector, -)
+makeFieldGlobalOperator(cpuField, tensor, tensor, -)
+
+makeFieldGlobalOperator(cpuField, scalar, scalar, *)
+makeFieldGlobalOperator(cpuField, vector, scalar, *)
+makeFieldGlobalOperator(cpuField, tensor, scalar, *)
+
+makeFieldGlobalOperator(cpuField, scalar, scalar, /)
+makeFieldGlobalOperator(cpuField, vector, scalar, /)
+makeFieldGlobalOperator(cpuField, tensor, scalar, /)
 
 // ************************************************************************* //

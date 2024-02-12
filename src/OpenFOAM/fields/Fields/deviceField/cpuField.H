@@ -112,12 +112,15 @@ public:
         //- Clone
         inline tmp<cpuField<Type>> clone() const;
 
-        //- Returns reciprocal of the field
-        tmp<cpuField<Type>> reciprocal() const;
-
     // Member Functions
 
 #ifndef have_cuda
+
+	//- change the sign of all values of the field
+        void negate();
+
+        //- Returns reciprocal of the field
+        tmp<cpuField<Type>> reciprocal() const;
 
         //- Perform dot product between two fields
         double dot(const cpuField<Type>& fld) const;
@@ -131,13 +134,26 @@ public:
         //- Return a component field of the field
         tmp<cpuField<cmptType>> component(const label direction) const;
 
-        //- Replace a component of the field with field
+        //- Replace a component of the field with a field
         void replace
         (
             const label direction,
             const cpuField<cmptType>& fldCmpt
         );
 
+	//- Replace a component of the field with a tmp field
+        void replace
+        (
+            const label direction,
+            const tmp<cpuField<cmptType>> tfldCmpt
+        );
+
+	//- Replace a component of the field with a field
+        void replace
+        (
+            const label direction,
+            const scalar value
+        );
 
         // Return the L1 norm of the field
         scalar normL1() const;
@@ -179,6 +195,19 @@ public:
 
 };
 
+template<class Type>
+tmp<cpuField<Type>> operator+
+(
+    const cpuField<Type>&,
+    const cpuField<Type>&
+);
+
+template<class Type>
+tmp<cpuField<Type>> operator-
+(
+    const cpuField<Type>&,
+    const cpuField<Type>&
+);
 
 template<class Type>
 tmp<cpuField<Type>> operator*
@@ -187,6 +216,12 @@ tmp<cpuField<Type>> operator*
     const cpuField<scalar>&
 );
 
+template<class Type>
+tmp<cpuField<Type>> operator/
+(
+    const cpuField<Type>&,
+    const cpuField<scalar>&
+);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

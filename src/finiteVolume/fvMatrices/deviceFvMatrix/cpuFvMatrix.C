@@ -33,6 +33,7 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+
 template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
 (
@@ -40,24 +41,51 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
     const direction cmpt
 ) const
 {
-    for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        const int beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
-        const int endFace = psi_.mesh().boundaryMesh()[patchi].end();
-        const int* owners = psi_.mesh().owner().cdata();
-        const double* internalCoeffs = this->internalCoeffs_[patchi].component(cmpt).ref().data();
-        double* diagPtr = diag.data();
-        for(int facei=beginFace; facei<endFace; ++facei)
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const label endFace = psi_.mesh().boundaryMesh()[patchi].end();
+        const deviceField<label>& owner = psi_.mesh().owner();
+        const deviceField<scalar>& internalCoeffs = this->internalCoeffs_[patchi].component(cmpt).ref();
+        
+        for(label facei=beginFace; facei<endFace; ++facei)
         {
             // Extract indices
-            int own = owners[facei];
-            int iLocFace = facei - beginFace;
+            label own = owner[facei];
+            label iLocFace = facei - beginFace;
 
-            diagPtr[own] += internalCoeffs[iLocFace];
+            diag[own] += internalCoeffs[iLocFace];
         }
     }
+
     return;
 }
+
+
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
+(
+    deviceField<scalar>& diag
+) const
+{
+    for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    {
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const label endFace = psi_.mesh().boundaryMesh()[patchi].end();
+        const deviceField<label>& owner = psi_.mesh().owner();
+        const deviceField<Type>& internalCoeffs = this->internalCoeffs_[patchi];
+
+        for(label facei=beginFace; facei<endFace; ++facei)
+        {
+            // Extract indices
+            label own = owner[facei];
+            label iLocFace = facei - beginFace;
+
+            diag[own] += cmptAv(internalCoeffs[iLocFace]);
+        }
+    }
+}
+
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
@@ -72,5 +100,16 @@ template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addBoundaryDia
     cpuField<scalar>& diag,
     const direction cmpt
 ) const;
+
+template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addCmptAvBoundaryDiag
+(
+    cpuField<scalar>& diag
+) const;
+
+template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addCmptAvBoundaryDiag
+(
+    cpuField<scalar>& diag
+) const;
+
 
 // ************************************************************************* //

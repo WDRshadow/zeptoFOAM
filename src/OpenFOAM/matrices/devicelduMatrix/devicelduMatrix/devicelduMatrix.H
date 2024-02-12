@@ -298,11 +298,11 @@ public:
                 const bool initial
             ) const; */
 
-            // template<class Type>
-            // tmp<Field<Type>> H(const Field<Type>&) const;
+            template<class Type>
+            tmp<deviceField<Type>> H(const deviceField<Type>&) const;
 
-            // template<class Type>
-            // tmp<Field<Type>> H(const tmp<Field<Type>>&) const;
+            template<class Type>
+            tmp<deviceField<Type>> H(const tmp<deviceField<Type>>&) const;
 
             // tmp<scalarField> H1() const;
 

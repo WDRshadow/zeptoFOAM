@@ -146,6 +146,16 @@ public:
             return internalCoeffs_;
         }
 
+        //- Return the matrix scalar diagonal
+        tmp<deviceField<scalar>> D() const;
+
+        //- Return the central coefficient
+        tmp<deviceVolumeField<deviceField, scalar>> A() const;
+
+        //- Return the H operation source
+        tmp<deviceVolumeField<deviceField, Type>> H() const;
+
+
     // Matrix completion functionality
 
         void addBoundaryDiag
@@ -153,6 +163,8 @@ public:
             deviceField<scalar>& diag,
             const direction cmpt
         ) const;
+
+        void addCmptAvBoundaryDiag(deviceField<scalar>& diag) const;
 
         //- Solve returning the solution statistics.
         //  Solver controls read from dictionary
