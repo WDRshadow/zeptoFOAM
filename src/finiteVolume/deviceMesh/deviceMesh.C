@@ -34,6 +34,7 @@ License
 #else
 #include "cpuField.H"
 #endif
+#include "deviceSurfaceField.H"
 
 // #include "fvCFD.H"
 
@@ -62,6 +63,7 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     magSf_(mesh.nFaces(), nullptr), // const_cast<scalar*>(mesh.magSf().cdata())),
     Cf_(mesh.nFaces(), const_cast<vector*>(mesh.faceCentres().cdata())),
     Sf_(mesh.nFaces(), const_cast<vector*>(mesh.faceAreas().cdata())),
+    Sfg_(new deviceSurfaceField<deviceField, vector>("Sfg", *this)),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
     ownerFaceDist_(mesh.nFaces(), nullptr),
     neighFaceDist_(mesh.nInternalFaces(), nullptr)
@@ -74,6 +76,9 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
             explicitly depends on a template-parameter (14.6.2), the member template name must be prefixed
             by the keyword template. Otherwise the name is assumed to name a non-template.
 \*----------------------------------------------------------------------------------------------------------------*/
+
+    // Copying in the surface area vectors from OpenFOAM mesh
+    Sfg_->copyIn(mesh.Sf());
 
     // Compute distances used in the schemes
     computeDistancesAndFaceAreas();

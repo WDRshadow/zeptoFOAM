@@ -47,6 +47,10 @@ SourceFiles
 namespace Foam
 {
 
+// // Forward declarations
+template <template<class> class deviceField, typename T>
+class deviceSurfaceField;
+
 #undef __CELLLOOPGRADIENT__ //#define
 
 /*---------------------------------------------------------------------------*\
@@ -105,6 +109,9 @@ class deviceMesh:
 
     // Face area vectors
     deviceField<vector>  Sf_;
+
+    // Face area vectors
+    deviceSurfaceField<deviceField, vector>* Sfg_;
 
     // Distance between the cells centres of the owner and the cell centre of the neighbour
     deviceField<scalar> cellCentreDist_;
@@ -175,6 +182,12 @@ public:
     const deviceField<vector>& Sf() const
     {
         return Sf_;
+    };
+
+    // This function returns a pointer to the face area vectors field
+    const deviceSurfaceField<deviceField, vector>& Sfg() const
+    {
+        return *Sfg_;
     };
 
     // This function returns a pointer to the distances between the cell centres of the two adjacent cells to a face
