@@ -43,7 +43,6 @@ void Foam::deviceList<T>::clear()
         return;
     }
     this->size_     = 0;
-    this->srcData_  = nullptr;
     this->v_        = nullptr;
 }
 
@@ -51,9 +50,8 @@ void Foam::deviceList<T>::clear()
 
 //- Construct with size and data source
 template<class T>
-Foam::deviceList<T>::deviceList(const label size, T* srcData):
+Foam::deviceList<T>::deviceList(const label size):
     size_(size),
-    srcData_(srcData),
     v_(nullptr)
 {
     if (this->size_ < 0)

@@ -87,7 +87,7 @@ Foam::cpuList<T>::cpuList():
 //- Construct with given size initializing from array
 template<class T>
 Foam::cpuList<T>::cpuList(const label size, T* srcData):
-    Foam::deviceList<T>::deviceList(size, srcData)
+    Foam::deviceList<T>::deviceList(size)
 {
     if (this->size_ < 0)
     {
@@ -95,7 +95,7 @@ Foam::cpuList<T>::cpuList(const label size, T* srcData):
             << "bad size " << size
             << abort(FatalError);
     }
-    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, srcData);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
 }
 
@@ -110,7 +110,7 @@ Foam::cpuList<T>::cpuList(const label size, T value):
             << "bad size " << size
             << abort(FatalError);
     }
-    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
@@ -118,7 +118,7 @@ Foam::cpuList<T>::cpuList(const label size, T value):
 //- Copy constructor
 template<class T>
 Foam::cpuList<T>::cpuList(const cpuList<T>& list):
-    Foam::deviceList<T>::deviceList(list.size(), const_cast<T*>(list.srcData()))
+    Foam::deviceList<T>::deviceList(list.size())
 {
     if (this->size_ < 0)
     {
@@ -126,7 +126,7 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
             << "bad size " << this->size_
             << abort(FatalError);
     }
-    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }
@@ -134,7 +134,7 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
 //- Copy constructor, reuse
 template<class T>
 Foam::cpuList<T>::cpuList(cpuList<T>& list, bool reuse):
-    Foam::deviceList<T>::deviceList(list.size(), const_cast<T*>(list.srcData()))
+    Foam::deviceList<T>::deviceList(list.size())
 {
     if (reuse)
     {
@@ -151,7 +151,7 @@ Foam::cpuList<T>::cpuList(cpuList<T>& list, bool reuse):
             << "bad size " << this->size_
             << abort(FatalError);
     }
-    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }

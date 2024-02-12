@@ -78,7 +78,7 @@ class deviceList
 public:
 
     //- Construct with size and data source
-        deviceList(const label size = 0, T* srcData = nullptr);
+        deviceList(const label size = 0);
 
     //- Destructor
         ~deviceList();
@@ -105,18 +105,6 @@ public:
             return v_;
         }
 
-        // Return pointer to source data
-        inline T* srcData()
-        {
-            return srcData_;
-        }
-
-        // Return const pointer to source data
-        inline const T* srcData() const
-        {
-            return srcData_;
-        }
-
      // STL type definitions
 
         //- Random access iterator for traversing a UList
@@ -132,9 +120,6 @@ protected:
 
     //- Number of elements in List (on both cpu and GPU)
     label size_;
-
-    //-Pointer to data source
-    T* srcData_;
 
     //- Non-const vector of values of type T
     T* __restrict__ v_;

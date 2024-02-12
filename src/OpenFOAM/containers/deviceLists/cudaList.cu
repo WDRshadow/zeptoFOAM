@@ -90,7 +90,7 @@ Foam::cudaList<T>::cudaList():
 //- Construct with given size initializing from array
 template<class T>
 Foam::cudaList<T>::cudaList(const label size, T* srcData):
-    Foam::deviceList<T>::deviceList(size, srcData)
+    Foam::deviceList<T>::deviceList(size)
 {
     if (size < 0)
     {
@@ -98,7 +98,7 @@ Foam::cudaList<T>::cudaList(const label size, T* srcData):
             << "bad size " << size
             << abort(FatalError);
     }
-    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, srcData);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
 }
 
@@ -113,7 +113,7 @@ Foam::cudaList<T>::cudaList(const label size, T value):
             << "bad size " << size
             << abort(FatalError);
     }
-    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cudaMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
@@ -121,7 +121,7 @@ Foam::cudaList<T>::cudaList(const label size, T value):
 //- Copy constructor
 template<class T>
 Foam::cudaList<T>::cudaList(const cudaList<T>& list):
-    Foam::deviceList<T>::deviceList(list.size(), const_cast<T*>(list.srcData()))
+    Foam::deviceList<T>::deviceList(list.size())
 {
     if (this->size_ < 0)
     {
@@ -129,7 +129,7 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
             << "bad size " << this->size_
             << abort(FatalError);
     }
-    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }
@@ -137,7 +137,7 @@ Foam::cudaList<T>::cudaList(const cudaList<T>& list):
 //- Copy constructor
 template<class T>
 Foam::cudaList<T>::cudaList(cudaList<T>& list, bool reuse):
-    Foam::deviceList<T>::deviceList(list.size(), const_cast<T*>(list.srcData()))
+    Foam::deviceList<T>::deviceList(list.size())
 {
     if (reuse)
     {
@@ -154,7 +154,7 @@ Foam::cudaList<T>::cudaList(cudaList<T>& list, bool reuse):
             << "bad size " << this->size_
             << abort(FatalError);
     }
-    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+    this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_);
     memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     cudaMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 }
