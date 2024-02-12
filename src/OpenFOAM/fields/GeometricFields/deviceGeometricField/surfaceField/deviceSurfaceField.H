@@ -191,6 +191,18 @@ public:
     //- Return a component field of the field
     tmp<deviceSurfaceField<deviceField, cmptType>> component(const label direction) const;
 
+    // Copies data in memory pool from OpenFOAM geometric surface field
+    void copyIn(const GeometricField<T, fvsPatchField, surfaceMesh>& fld);
+
+    // Copies data in memory pool from array
+    void copyIn(const T* const fld);
+
+    // Copies data from memory pool to OpenFOAM geometric surface field
+    void copyOut(GeometricField<T, fvsPatchField, surfaceMesh>& fld);
+
+    // Copies data from memory pool to array
+    void copyOut(T* const fld);
+
     //- Store the old-time field
     void storeOldTimes() const;
 

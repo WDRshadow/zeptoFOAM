@@ -148,6 +148,42 @@ Foam::deviceSurfaceField<deviceField, T>::component(const label direction) const
     return tsf;
 }
 
+// Copies data in memory pool from OpenFOAM geometric surface field
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::copyIn(const GeometricField<T, fvsPatchField, surfaceMesh>& fld)
+{
+    this->internalField_.copyIn(fld.cdata());
+    this->boundaryField_.copyIn(fld.boundaryField());
+    return;
+}
+
+// Copies data in memory pool from array
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::copyIn(const T* const fld)
+{
+    this->internalField_.copyIn(fld);
+    this->boundaryField_.copyIn(fld+this->mesh_.nInternalFaces());
+    return;
+}
+
+// Copies data from memory pool to OpenFOAM geometric surface field
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::copyOut(GeometricField<T, fvsPatchField, surfaceMesh>& fld)
+{
+    this->internalField_.copyOut(fld.data());
+    this->boundaryField_.copyOut(fld.boundaryFieldRef(false));
+    return;
+}
+
+// Copies data from memory pool to array
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::copyOut(T* const fld)
+{
+    this->internalField_.copyOut(fld);
+    this->boundaryField_.copyOut(fld+this->mesh_.nInternalFaces());
+    return;
+}
+
 //- Store the old-time field
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const

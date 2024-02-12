@@ -205,6 +205,18 @@ public:
     //- Return a component field of the field
     tmp<deviceVolumeField<deviceField, cmptType>> component(const label direction) const;
 
+    // Copies data in memory pool from OpenFOAM geometric volume field
+    void copyIn(const GeometricField<T, fvPatchField, volMesh>& fld);
+
+    // Copies data in memory pool from array
+    void copyIn(const T* const fld);
+
+    // Copies data from memory pool to OpenFOAM geometric volume field
+    void copyOut(GeometricField<T, fvPatchField, volMesh>& fld);
+
+    // Copies data from memory pool to array
+    void copyOut(T* const fld);
+
     //- Store the old-time field
     void storeOldTimes() const;
 
