@@ -72,21 +72,15 @@ class deviceMesh:
     label nFaces_;
 
     // Number of internal faces in the grid
-    // (the faces that are not on a boundary, which is equal to the number of
-    // neighbouring cells since the faces on a boundary does not have neighbours)
     label nInternalFaces_;
 
     // Number of faces in the grid minus number of internal faces in the grid
     label nBoundaryFaces_;
 
-    // Array used for indirect access to the "owner" cell of a face. Since
-    // every face (internal and boundary) has owners its
-    // dimension is equal to the number of faces
+    // Array used for indirect access to the "owner" cell of a face.
     deviceField<label> owner_;
 
-    // Array used for indirect access to the "neighbour" cell of a face. Since
-    // only internal faces have neighbours its
-    // dimension is equal to the number of internal faces
+    // Array used for indirect access to the "neighbour" cell of a face.
     deviceField<label> neighbour_;
 
     // Additional lists for cell loop gradient computation
@@ -97,52 +91,28 @@ class deviceMesh:
     deviceField<label> neighStart_;
 #endif
 
-    // Cells volumes, it is an array that contains the volume of each cell,
-    // and its (nominal) dimension is equal to the number of cells in  the grid.
+    // Cells volumes
     deviceField<scalar>  V_;
 
-    // Cells centres, it is an array that contains the coordinates of the
-    // centre of each cell.
-    // Its (nominal) dimension is equal to the number of cells in  the grid
-    // multiplied by the number of spatial dimensions, which is assumed to be
-    // always 3.
+    // Cells centres
     deviceField<vector>  C_;
 
-    // Face surface area, it is an array that contains the area of the surface
-    // of each face (internal and boundary) in the grid.
-    // Its (nominal) dimension is equal to the number of faces in  the grid.
+    // Face surface area
     deviceField<scalar>  magSf_;
 
-    // Face centres, it is an array that contains the coordinates of the
-    // centre of each face (internal and boundary) in the grid.
-    // Its (nominal) dimension is equal to the number of faces in the grid
-    // multiplied by the number of spatial dimensions, which is assumed to be
-    // always 3.
+    // Face centres
     deviceField<vector>  Cf_;
 
-    // Face area vectors, it is an array that contains the normal vectors,
-    // scaled by the area, each face (internal and boundary) in the grid.
-    // Its (nominal) dimension is equal to the number of faces in the grid
-    // multiplied by the number of spatial dimensions, which is assumed to be
-    // always 3.
+    // Face area vectors
     deviceField<vector>  Sf_;
 
-    // This array contains the distance between the cells centres of the owner
-    // and the cell centre of the neighbour given a face.
-    // Its (nominal) dimension is equal to the number of internal faces in the
-    // grid since the neighbour is needed.
+    // Distance between the cells centres of the owner and the cell centre of the neighbour
     deviceField<scalar> cellCentreDist_;
 
-    // This array contains the distance between the cells centres of the owner
-    // and the face centres.
-    // Its (nominal) dimension is equal to the number of faces in the
-    // grid since each face has an owner cell.
+    // Distance between the cells centres of the owner and the face centres
     deviceField<scalar> ownerFaceDist_;
 
-    // This array contains the distance between the cells centres of the
-    // neighbour and the face centre
-    // Its (nominal) dimension is equal to the number of internal faces in the
-    // grid since the neighbour is needed.
+    // Distance between the cells centres of the neighbour and the face centre
     deviceField<scalar> neighFaceDist_;
 
 public:
@@ -165,61 +135,61 @@ public:
         return boundaryMesh_;
     };
 
-    // This function returns a pointer to the array of the owners
+    // This function returns a pointer to the owners field
     const deviceField<label>& owner() const
     {
         return owner_;
     };
 
-    // This function returns a pointer to the array of the neighbours
+    // This function returns a pointer to the neighbours field
     const deviceField<label>& neighbour() const
     {
         return neighbour_;
     };
 
-    // This function returns a pointer to the array of the cell volumes
+    // This function returns a pointer to the cell volumes field
     const deviceField<scalar>& V() const
     {
         return V_;
     };
 
-    // This function returns a pointer to the array of the cell centres
+    // This function returns a pointer to the cell centres field
     const deviceField<vector>& C() const
     {
         return C_;
     };
 
-    // This function returns a pointer to the array of the cell centres
+    // This function returns a pointer to the cell centres field
     const deviceField<vector>& Cf() const
     {
         return Cf_;
     };
 
-    // This function returns a pointer to the array of the face areas
+    // This function returns a pointer to the face areas field
     const deviceField<scalar>& magSf() const
     {
         return magSf_;
     };
 
-    // This function returns a pointer to the array of the face area vectors
+    // This function returns a pointer to the face area vectors field
     const deviceField<vector>& Sf() const
     {
         return Sf_;
     };
 
-    // This function returns a pointer to the array of the distances between the cell centres of the two adjacent cells to a face
+    // This function returns a pointer to the distances between the cell centres of the two adjacent cells to a face
     const deviceField<scalar>& cellCentreDist() const
     {
         return cellCentreDist_;
     };
 
-    // This function returns a pointer to the array of the distances between the cell centre of the owner cell and the face centres
+    // This function returns a pointer to the distances between the cell centre of the owner cell and the face centres
     const deviceField<scalar>& ownerFaceDist() const
     {
         return ownerFaceDist_;
     };
 
-    // This function returns a pointer to the array of the distances between the cell centre of the neighbour cell and the face centres
+    // This function returns a pointer to the distances between the cell centre of the neighbour cell and the face centres
     const deviceField<scalar>& neighFaceDist() const
     {
         return neighFaceDist_;
