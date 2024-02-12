@@ -327,10 +327,80 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
     return nonOrthoDeltaCoeffs_();
 }
 
+template <template<class> class deviceField>
+const Foam::deviceSurfaceField<deviceField, Foam::vector>&
+Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
+{
+    if (!nonOrthCorrectionVectors_)
+    {
+        this->nonOrthCorrectionVectors_.reset
+        (
+            new deviceSurfaceField<deviceField, Foam::vector>
+            (
+                "nonOrthoDeltaCoeffs",
+                this->mesh_
+            )
+        );
+
+        auto& corrVecs = nonOrthCorrectionVectors_().internalField();
+        // corrVecs.setOriented();
+
+        // Set local references to mesh data
+        const deviceField<vector>& C = this->mesh_.C();
+        const deviceField<label>& owner = this->mesh_.owner();
+        const deviceField<label>& neighbour = this->mesh_.neighbour();
+        const deviceField<vector>& Sf = this->mesh_.Sf();
+        const deviceField<scalar>& magSf = this->mesh_.magSf();
+        tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
+        const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
+
+        // Kernel computing internal field
+        NotImplemented;
+        // for (label facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        // {
+        //     vector unitArea(Sf[facei]/magSf[facei]);
+        //     vector delta(C[neighbour[facei]] - C[owner[facei]]);
+
+        //     corrVecs[facei] = unitArea - delta*NonOrthoDeltaCoeffs[facei];
+        // }
+
+        // Boundary correction vectors set to zero for boundary patches
+        // and calculated consistently with internal corrections for
+        // coupled patches
+
+        auto& corrVecsBf = nonOrthCorrectionVectors_().boundaryField();
+
+        label numPatches = this->mesh_.boundaryMesh().size();
+        for (label patchi = 0; patchi < numPatches; ++patchi)
+        {
+            devicePatchField<deviceField, vector>& patchCorrVecs = corrVecsBf[patchi];
+
+            const devicePatch& p = patchCorrVecs.patch();
+
+            if (!patchCorrVecs.coupled())
+            {
+                patchCorrVecs = Zero;
+            }
+            else
+            {
+                // TODO: coupled patches implementation
+                patchCorrVecs = Zero;
+                NotImplemented;
+            }
+
+            // Optionally correct
+            p.makeNonOrthoCorrVectors<deviceField>(patchCorrVecs);
+        }
+    }
+
+    return nonOrthCorrectionVectors_();
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 template const Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::weights() const;
 template const Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::deltaCoeffs() const;
 template const Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::nonOrthoDeltaCoeffs() const;
+template const Foam::deviceSurfaceField<Foam::cudaField, Foam::vector>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::nonOrthCorrectionVectors() const;
 
 // ************************************************************************* //

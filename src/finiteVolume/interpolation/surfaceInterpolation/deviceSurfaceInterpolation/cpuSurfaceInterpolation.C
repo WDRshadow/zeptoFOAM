@@ -281,7 +281,7 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
             }
 
             // Optionally correct
-            p.makeNonOrthoCorrVectors(patchCorrVecs);
+            p.makeNonOrthoCorrVectors<deviceField>(patchCorrVecs);
         }
     }
 
