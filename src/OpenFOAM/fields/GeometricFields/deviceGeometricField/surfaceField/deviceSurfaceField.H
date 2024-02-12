@@ -191,18 +191,6 @@ public:
     //- Return a component field of the field
     tmp<deviceSurfaceField<deviceField, cmptType>> component(const label direction) const;
 
-    // Copies source data into memory pool (face values)
-    void faceValuesCopyIn( uint64 nElements = 0, uint64 offset = 0);
-
-    // Copies source data into memory pool (boundary values)
-    void bdryValuesCopyIn();
-
-    // Copies memory pool data back into source (face values)
-    void faceValuesCopyOut(uint64 nElements = 0, uint64 offset = 0);
-
-    // Copies memory pool data back into source (boundary values)
-    void bdryValuesCopyOut();
-
     //- Store the old-time field
     void storeOldTimes() const;
 

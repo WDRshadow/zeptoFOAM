@@ -148,42 +148,6 @@ Foam::deviceSurfaceField<deviceField, T>::component(const label direction) const
     return tsf;
 }
 
-// Copies source data into memory pool (face values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyIn( uint64 nElements, uint64 offset)
-{
-    if (this->srcFaceData_ != nullptr)
-        internalField_.copyIn(nElements, offset);
-    else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
-    return;
-};
-
-// Copies source data into memory pool (boundary values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyIn()
-{
-    boundaryField_.copyIn();
-    return;
-};
-
-// Copies memory pool data back into source (face values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::faceValuesCopyOut(uint64 nElements, uint64 offset)
-{
-    if (this->srcFaceData_ != nullptr)
-        internalField_.copyOut(nElements, offset);
-    else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
-    return;
-};
-
-// Copies memory pool data back into source (boundary values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::bdryValuesCopyOut()
-{
-    boundaryField_.copyOut();
-    return;
-};
-
 //- Store the old-time field
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const

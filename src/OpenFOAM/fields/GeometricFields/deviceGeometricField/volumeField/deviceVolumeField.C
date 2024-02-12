@@ -150,42 +150,6 @@ Foam::deviceVolumeField<deviceField, T>::component(const label direction) const
     return tvf;
 }
 
-// Copies source data into memory pool (cell values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyIn(uint64 nElements, uint64 offset)
-{
-    if (this->srcCellData_ != nullptr)
-        internalField_.copyIn(nElements, offset);
-    else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
-    return;
-};
-
-// Copies source data into memory pool (boundary values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyIn()
-{
-    boundaryField_.copyIn();
-    return;
-};
-
-// Copies memory pool data back into source (cell values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::cellValuesCopyOut(uint64 nElements, uint64 offset)
-{
-    if (this->srcCellData_ != nullptr)
-        internalField_.copyOut(nElements, offset);
-    else Info << "ERROR: no source data pointer for \"" << this->name_ << "\" volume field." << nl;
-    return;
-};
-
-// Copies memory pool data back into source (boundary values)
-template <template<class> class deviceField, typename T>
-void Foam::deviceVolumeField<deviceField, T>::bdryValuesCopyOut()
-{
-    boundaryField_.copyOut();
-    return;
-};
-
 //- Store the old-time field
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::storeOldTimes() const
