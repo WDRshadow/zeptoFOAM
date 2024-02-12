@@ -139,30 +139,50 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
     return;
 }
 
-// For each patch, copies boundary patch data from source pointer
+// For each patch, copies boundary patch data from OpenFOAM boundary field
 template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn()
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const boundarySrcField& boundaryField)
 {
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
-        if (this->patchFields_[patchi].ref().srcData() != nullptr)
-        {
-            this->patchFields_[patchi].ref().copyIn();
-        }
+        this->patchFields_[patchi].ref().copyIn(boundaryField[patchi].cdata());
     }
     return;
 }
 
-// For each patch, copies boundary patch data into source pointer
+// For each patch, copies boundary patch data from array
 template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut()
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const T* const boundaryField)
+{
+    int offset = 0;
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        this->patchFields_[patchi].ref().copyIn(boundaryField+offset);
+        offset += patchFields_[patchi].ref().size();
+    }
+    return;
+}
+
+// For each patch, copies boundary patch data to OpenFOAM boundary field
+template <template<class> class deviceField, typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(boundarySrcField& boundaryField)
 {
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
-        if (this->patchFields_[patchi].ref().srcData() != nullptr)
-        {
-            this->patchFields_[patchi].ref().copyOut();
-        }
+        this->patchFields_[patchi].ref().copyIn(boundaryField[patchi].data());
+    }
+    return;
+}
+
+// For each patch, copies boundary patch data to array
+template <template<class> class deviceField, typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(T* const boundaryField)
+{
+    int offset = 0;
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        this->patchFields_[patchi].ref().copyOut(boundaryField+offset);
+        offset += patchFields_[patchi].ref().size();
     }
     return;
 }

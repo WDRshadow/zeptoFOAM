@@ -117,11 +117,17 @@ public:
         //     Pstream::commsTypes::blocking
     );
 
-    // For each patch, copies boundary patch data from source pointer
-    void copyIn();
+    // For each patch, copies boundary patch data from OpenFOAM boundary field
+    void copyIn(const boundarySrcField& boundaryField);
 
-    // For each patch, copies boundary patch data into source pointer
-    void copyOut();
+    // For each patch, copies boundary patch data from array
+    void copyIn(const T* const boundaryField);
+
+    // For each patch, copies boundary patch data to OpenFOAM boundary field
+    void copyOut(boundarySrcField& boundaryField);
+
+    // For each patch, copies boundary patch data to array
+    void copyOut(T* const boundaryField);
 
 };
 
