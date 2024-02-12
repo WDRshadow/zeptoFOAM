@@ -183,7 +183,7 @@ uint64 Foam::cpuMemoryPool::arraySize(T* poolPtr)
 
 // Copies data in pool
 template<typename T>
-void Foam::cpuMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+void Foam::cpuMemoryPool::copyIn(T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset)
 {
     if (poolPtr != nullptr)
     {
@@ -199,7 +199,7 @@ void Foam::cpuMemoryPool::copyIn(T* poolPtr, T* ptr, uint64 nElements, uint64 of
 
 // Copies data from pool
 template<typename T>
-void Foam::cpuMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+void Foam::cpuMemoryPool::copyOut(T* poolPtr, const T* ptr, uint64 nElements, uint64 offset)
 {
     if (poolPtr != nullptr)
     {
@@ -208,7 +208,7 @@ void Foam::cpuMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 o
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
         if (nElements != 0 && nElements <= sizeInBytes) sizeInBytes = nElements;
-        memcpy(static_cast<void*>(ptr), static_cast<const void*>(poolPtr), static_cast<size_t>(sizeInBytes));
+        memcpy(static_cast<void*>(const_cast<T*>(ptr)), static_cast<const void*>(poolPtr), static_cast<size_t>(sizeInBytes));
     }
     return;
 };
@@ -260,13 +260,13 @@ void Foam::cpuMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define makecpuMemoryPoolFunctions(T)                                                                                \
-template uint64 Foam::cpuMemoryPool::arraySize<T>  (T* poolPtr);                                                     \
-template void   Foam::cpuMemoryPool::copyIn<T>     (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
-template void   Foam::cpuMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);            \
-template void   Foam::cpuMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);          \
-template void   Foam::cpuMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);          \
-template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, T* ptr);                                            \
+#define makecpuMemoryPoolFunctions(T)                                                                                 \
+template uint64 Foam::cpuMemoryPool::arraySize<T>  (T* poolPtr);                                                      \
+template void   Foam::cpuMemoryPool::copyIn<T>     (T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset); \
+template void   Foam::cpuMemoryPool::copyOut<T>    (T* poolPtr, const T* ptr, uint64 nElements, uint64 offset);       \
+template void   Foam::cpuMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);     \
+template void   Foam::cpuMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);           \
+template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, T* ptr);                                             \
 template void   Foam::cpuMemoryPool::free<T>       (T* ptr);
 
 makecpuMemoryPoolFunctions(char)

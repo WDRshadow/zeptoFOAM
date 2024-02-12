@@ -35,33 +35,33 @@ License
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-// Copies data in pool from previously set srcData_
+// Copies data into pool from OpenFOAM UList
 template<class T>
-void Foam::cudaList<T>::copyIn(uint64 nElements, uint64 offset)
+void Foam::cudaList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint64 offset)
 {
-    cudaMemoryPool::getInstance()->template copyIn<T>(this->v_, this->srcData_, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyIn<T>(this->v_, srcList.cdata(), nElements, offset);
     return;
 }
 
-// Copies data in pool from srcData
+// Copies data into pool from array
 template<class T>
-void Foam::cudaList<T>::copyIn(T* srcData, uint64 nElements, uint64 offset)
+void Foam::cudaList<T>::copyIn(const T* const srcData, uint64 nElements, uint64 offset)
 {
     cudaMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
     return;
 }
 
-// Copies data from pool into previously set srcData_
+// Copies data from pool into OpenFOAM UList
 template<class T>
-void Foam::cudaList<T>::copyOut(uint64 nElements, uint64 offset) const
+void Foam::cudaList<T>::copyOut(UList<T>& tgtList, uint64 nElements, uint64 offset) const
 {
-    cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, this->srcData_, nElements, offset);
+    cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtList.data(), nElements, offset);
     return;
 }
 
 // Copies data from pool into tgtData
 template<class T>
-void Foam::cudaList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) const
+void Foam::cudaList<T>::copyOut(const T* tgtData, uint64 nElements, uint64 offset) const
 {
     cudaMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
     return;

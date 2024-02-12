@@ -89,17 +89,17 @@ public:
 
     // Member Functions
 
-        // Copies data in pool from previously set srcData_
-        virtual void copyIn(uint64 nElements = 0, uint64 offset = 0);
+        // Copies data into pool from OpenFOAM UList
+        virtual void copyIn(const UList<T>& srcList, uint64 nElements = 0, uint64 offset = 0);
 
-        // Copies data in pool from srcData
-        virtual void copyIn(T* srcData, uint64 nElements = 0, uint64 offset = 0);
+        // Copies data into pool from array
+        virtual void copyIn(const T* const srcData, uint64 nElements = 0, uint64 offset = 0);
 
-        // Copies data from pool into previously set srcData_
-        virtual void copyOut(uint64 nElements = 0, uint64 offset = 0) const;
+        // Copies data from pool into OpenFOAM UList
+        virtual void copyOut(UList<T>& tgtList, uint64 nElements = 0, uint64 offset = 0) const;
 
         // Copies data from pool into tgtData
-        virtual void copyOut(T* tgtData, uint64 nElements = 0, uint64 offset = 0) const;
+        virtual void copyOut(const T* tgtData, uint64 nElements = 0, uint64 offset = 0) const;
 
         // Set the memory to a value for each byte of specified memory
         virtual void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);

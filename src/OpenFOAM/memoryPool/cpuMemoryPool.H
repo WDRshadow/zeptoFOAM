@@ -81,11 +81,11 @@ public:
 
     // Copies data in pool
     template<typename T>
-    void copyIn(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
+    void copyIn(T* poolPtr, const T* const ptr, uint64 nElements = 0, uint64 offset = 0);
 
     // Copies data from pool
     template<typename T>
-    void copyOut(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
+    void copyOut(T* poolPtr, const T* ptr, uint64 nElements = 0, uint64 offset = 0);
 
     // Set the memory to a value for each byte of specified memory
     template<typename T>
