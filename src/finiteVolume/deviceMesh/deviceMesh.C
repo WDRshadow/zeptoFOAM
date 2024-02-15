@@ -35,6 +35,7 @@ License
 #include "cpuField.H"
 #endif
 #include "deviceSurfaceField.H"
+#include "deviceVolumeField.H"
 
 // #include "fvCFD.H"
 
@@ -59,11 +60,15 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     neighStart_((mesh.nCells() + 1), nullptr),
 #endif
     V_(mesh.nCells(), const_cast<scalar*>(mesh.cellVolumes().cdata())),
+    VPtr_(nullptr),
     C_(mesh.nCells(), const_cast<vector*>(mesh.cellCentres().cdata())),
+    CPtr_(nullptr),
     magSf_(mesh.nFaces(), nullptr), // const_cast<scalar*>(mesh.magSf().cdata())),
+    magSfPtr_(nullptr),
     Cf_(mesh.nFaces(), const_cast<vector*>(mesh.faceCentres().cdata())),
+    CfPtr_(nullptr),
     Sf_(mesh.nFaces(), const_cast<vector*>(mesh.faceAreas().cdata())),
-    Sfg_(new deviceSurfaceField<deviceField, vector>("Sfg", *this)),
+    SfPtr_(nullptr),
     cellCentreDist_(mesh.nInternalFaces(), nullptr),
     ownerFaceDist_(mesh.nFaces(), nullptr),
     neighFaceDist_(mesh.nInternalFaces(), nullptr)
@@ -76,9 +81,6 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
             explicitly depends on a template-parameter (14.6.2), the member template name must be prefixed
             by the keyword template. Otherwise the name is assumed to name a non-template.
 \*----------------------------------------------------------------------------------------------------------------*/
-
-    // Copying in the surface area vectors from OpenFOAM mesh
-    Sfg_->copyIn(mesh.Sf());
 
     // Compute distances used in the schemes
     computeDistancesAndFaceAreas();
@@ -100,6 +102,48 @@ Foam::deviceMesh<deviceField>::~deviceMesh()
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+    // Make geometric data
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeV() const
+{
+    this->VPtr_ = new deviceField<scalar>(this->mesh_.nCells(), const_cast<scalar*>(this->mesh_.cellVolumes().cdata()));
+    return;
+}
+
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeSf() const
+{
+    // Copying in the surface area vectors from OpenFOAM mesh
+    this->SfPtr_ = new deviceSurfaceField<deviceField, vector>("Sf", *this);
+    this->SfPtr_->copyIn(this->mesh_.Sf());
+    return;
+}
+
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeMagSf() const
+{
+    this->magSfPtr_ = new deviceSurfaceField<deviceField, scalar>("magSf", *this);
+    this->magSfPtr_->copyIn(this->mesh_.magSf());
+    return;
+}
+
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeC() const
+{
+    this->CPtr_ = new deviceVolumeField<deviceField, vector>("Sf", *this);
+    this->CPtr_->copyIn(this->mesh_.C());
+    return;
+}
+
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeCf() const
+{
+    this->CfPtr_ = new deviceSurfaceField<deviceField, vector>("Sf", *this);
+    this->CfPtr_->copyIn(this->mesh_.Cf());
+    return;
+}
+
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

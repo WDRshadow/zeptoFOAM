@@ -50,6 +50,8 @@ namespace Foam
 // // Forward declarations
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField;
+template <template<class> class deviceField, typename T>
+class deviceVolumeField;
 
 #undef __CELLLOOPGRADIENT__ //#define
 
@@ -98,20 +100,32 @@ class deviceMesh:
     // Cells volumes
     deviceField<scalar>  V_;
 
+    // Cells volumes
+    mutable deviceField<scalar>*  VPtr_;
+
     // Cells centres
     deviceField<vector>  C_;
 
     // Face surface area
+    mutable deviceVolumeField<deviceField, vector>*  CPtr_;
+
+    // Face surface area
     deviceField<scalar>  magSf_;
+
+    // Face surface area
+    mutable deviceSurfaceField<deviceField, scalar>*  magSfPtr_;
 
     // Face centres
     deviceField<vector>  Cf_;
+
+    // Face centres
+    mutable deviceSurfaceField<deviceField, vector>*  CfPtr_;
 
     // Face area vectors
     deviceField<vector>  Sf_;
 
     // Face area vectors
-    deviceSurfaceField<deviceField, vector>* Sfg_;
+    mutable deviceSurfaceField<deviceField, vector>* SfPtr_;
 
     // Distance between the cells centres of the owner and the cell centre of the neighbour
     deviceField<scalar> cellCentreDist_;
@@ -154,10 +168,28 @@ public:
         return neighbour_;
     };
 
+    // Make geometric data
+    void makeV() const;
+    void makeSf() const;
+    void makeMagSf() const;
+    void makeC() const;
+    void makeCf() const;
+
     // This function returns a pointer to the cell volumes field
     const deviceField<scalar>& V() const
     {
         return V_;
+    };
+
+    // This function returns a pointer to the cell volumes field
+    const deviceField<scalar>& V__geom() const
+    {
+        if (!VPtr_)
+        {
+            makeV();
+        }
+
+        return* VPtr_;
     };
 
     // This function returns a pointer to the cell centres field
@@ -167,15 +199,48 @@ public:
     };
 
     // This function returns a pointer to the cell centres field
+    const deviceVolumeField<deviceField, vector>& C__geom() const
+    {
+        if (!CPtr_)
+        {
+            makeC();
+        }
+
+        return *CPtr_;
+    };
+
+    // This function returns a pointer to the cell centres field
     const deviceField<vector>& Cf() const
     {
         return Cf_;
+    };
+
+    // This function returns a pointer to the cell centres field
+    const deviceSurfaceField<deviceField, vector>& Cf__geom() const
+    {
+        if (!CfPtr_)
+        {
+            makeCf();
+        }
+
+        return *CfPtr_;
     };
 
     // This function returns a pointer to the face areas field
     const deviceField<scalar>& magSf() const
     {
         return magSf_;
+    };
+
+    // This function returns a pointer to the face areas field
+    const deviceSurfaceField<deviceField, scalar>& magSf__geom() const
+    {
+        if (!magSfPtr_)
+        {
+            makeSf();
+        }
+
+        return *magSfPtr_;
     };
 
     // This function returns a pointer to the face area vectors field
@@ -185,9 +250,14 @@ public:
     };
 
     // This function returns a pointer to the face area vectors field
-    const deviceSurfaceField<deviceField, vector>& Sfg() const
+    const deviceSurfaceField<deviceField, vector>& Sf__geom() const
     {
-        return *Sfg_;
+        if (!SfPtr_)
+        {
+            makeSf();
+        }
+
+        return *SfPtr_;
     };
 
     // This function returns a pointer to the distances between the cell centres of the two adjacent cells to a face
