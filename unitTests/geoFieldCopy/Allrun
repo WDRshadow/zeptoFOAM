@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ ! -f geoFieldCopy ]]; then :
+   ./build $@
+fi
+./geoFieldCopy
+

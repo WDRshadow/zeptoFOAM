@@ -1,0 +1,3 @@
+geoFieldCopy.C
+
+EXE = ./geoFieldCopy
