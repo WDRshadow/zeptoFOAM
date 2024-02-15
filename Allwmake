@@ -212,9 +212,6 @@ if [[ ! -z ${WM_NCOMPPROCS} ]]; then :
     fi
 fi
 
-# Unit tests list
-unitTestsDir=("memoryPool")
-
 #------------------------------------------------------------------------------
 # Clean installation
 #------------------------------------------------------------------------------
@@ -288,7 +285,8 @@ cd ../..
 # Build unit tests
 for unitTest in ${UNIT_TEST_LIST}; do :
     cd unitTests/${unitTest}
-    forceLinker $(basename ${unitTest}) ${ZF_CORE_LIBRARY}
-    ./build
+    forceLinker "./$(basename ${unitTest})" ${ZF_CORE_LIBRARY}
+    ./build ${WM_ARGUMENTS}
     cd ../../
 done
+
