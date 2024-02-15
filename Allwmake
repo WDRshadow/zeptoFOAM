@@ -240,7 +240,7 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     # Clean unit tests
     for unitTest in ${UNIT_TEST_FULL_LIST}; do :
         cd unitTests/${unitTest}
-            ./clear
+            ./clean
         cd ../..
     done
 
