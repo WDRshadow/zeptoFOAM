@@ -53,6 +53,15 @@ Description
 #include "kernels.H"
 #include <cmath>
 
+#ifdef have_cuda
+#include <nvtx3/nvToolsExt.h>
+#define pushProf(Name) nvtxRangePush(Name);
+#define popProf nvtxRangePop();
+#else
+#define pushProf(Name)
+#define popProf
+#endif
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -91,21 +100,25 @@ int main(int argc, char *argv[])
     // OpenFOAM
     Info << "Computing gradient (OpenFOAM)" << nl;
     timer_.tic();
+    pushProf("Gradient computation (FOAM)")
     tmp<volVectorField> gradT
     (
         fvc::grad<scalar>(T)
     );
+    popProf
     timeElapsed = timer_.toc();
     Info << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
     // zeptoFOAM
     Info << "Computing gradient on device..." << nl;
     timer_.tic();
+    pushProf("Gradient Computation (CUDA)")
     tmp<deviceVolumeField<deviceField, vector>> devGradT
     (
         devicefvc::grad<deviceField, scalar>(devT)
     );
     deviceSynchronize();
+    popProf
     timeElapsed = timer_.toc();
     Info << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
