@@ -1,10 +1,6 @@
 #!/bin/bash
-echo $1
-if [[ ! -f gradient ]] || [[ "$1" -eq "-b" ]]; then :
-    wmake
-fi
-if [[ ! -d constant/polyMesh ]]; then :
-    blockMesh
+if [[ ! -f gradient ]]; then :
+   ./build $@
 fi
 ./gradient
 

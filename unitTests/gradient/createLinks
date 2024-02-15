@@ -1,0 +1,15 @@
+#!/bin/bash
+testCasesDir="../../testCases"
+if [[ -z "$1" ]]; then :
+    testCase="cavity3D"
+else
+    if [[ ! -d "${testCasesDir}/$1" ]]; then :
+        echo "Error: test case folder \"${testCasesDir}/$1\" not found."
+        exit
+    else
+        testCase="$1"
+    fi
+fi
+ln -sf "${testCasesDir}/${testCase}/0" ./
+ln -sf "../${testCasesDir}/${testCase}/constant/polyMesh" ./constant/
+
