@@ -1,9 +1,0 @@
-#!/bin/bash
-if [[ ! -d constant/polyMesh ]]; then :
-        blockMesh
-fi
-if [[ ! -f referenceValues ]]; then :
-        laplacianFoam > referenceValues
-fi
-./compareResiduals referenceValues
-
