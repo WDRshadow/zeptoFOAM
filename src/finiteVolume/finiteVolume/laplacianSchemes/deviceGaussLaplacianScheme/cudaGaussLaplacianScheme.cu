@@ -80,7 +80,7 @@ void cudaFvmLaplacianUncorrectedBoundary
     const double * const gradientBoundaryCoeffs,
           double * const internalCoeffs,
           double * const diag,
-          double * const source
+          double * const boundaryCoeffs
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
@@ -95,7 +95,7 @@ void cudaFvmLaplacianUncorrectedBoundary
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
             internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-            atomicAdd(&source[cmpt + own*nComps], -gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps]);
+            boundaryCoeffs[cmpt + iLocFace*nComps] += -gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
         }
     }
 
@@ -119,6 +119,7 @@ tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 (
     const deviceSurfaceField<deviceField, GType>& gamma,
+    const deviceSurfaceField<deviceField, GType>& deltaCoeffs,
     const deviceVolumeField<deviceField, Type>&  vf
 )
 {
@@ -139,7 +140,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         vf.mesh().neighbour().cdata(),
         gamma.internalField().cdata(),
         vf.mesh().magSf().cdata(),
-        vf.mesh().deltaCoeffs().internalField().cdata(),
+        deltaCoeffs.internalField().cdata(),
         fvm.diag().data(),
         fvm.upper().data()
     );
@@ -156,7 +157,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 
         if (vf.boundaryField()[patchi].isCoupled())
         {
-        	tmp<deviceField<Foam::scalar>> pDeltaCoeffs = vf.mesh().deltaCoeffs().boundaryField()[patchi];
+        	tmp<deviceField<Foam::scalar>> pDeltaCoeffs = deltaCoeffs.boundaryField()[patchi];
             cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 beginFace,
@@ -164,12 +165,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
                 vf.mesh().owner().cdata(),
                 gamma.boundaryField()[patchi].cdata(),
                 vf.mesh().magSf().cdata(),
-                vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
+                deltaCoeffs.boundaryField()[patchi].cdata(),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs(pDeltaCoeffs).cref().cdata()),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs(pDeltaCoeffs).cref().cdata()),
                 reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
                 fvm.diag().data(),
-                reinterpret_cast<double*>(fvm.source().data())
+                reinterpret_cast<double*>(fvm.boundaryCoeffs()[patchi].data())
             );
             CHECK_LAST_CUDA_ERROR();
         }
@@ -182,12 +183,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
                 vf.mesh().owner().cdata(),
                 gamma.boundaryField()[patchi].cdata(),
                 vf.mesh().magSf().cdata(),
-                vf.mesh().deltaCoeffs().boundaryField()[patchi].cdata(),
+                deltaCoeffs.boundaryField()[patchi].cdata(),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),
                 reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
                 fvm.diag().data(),
-                reinterpret_cast<double*>(fvm.source().data())
+                reinterpret_cast<double*>(fvm.boundaryCoeffs()[patchi].data())
             );
             CHECK_LAST_CUDA_ERROR();
         }
@@ -203,6 +204,7 @@ template tmp<deviceFvMatrix<cudaField, Type>>                                \
 deviceGaussLaplacianScheme<cudaField, Type, scalar>::fvmLaplacianUncorrected \
 (                                                                            \
     const deviceSurfaceField<cudaField, scalar>& gamma,                      \
+    const deviceSurfaceField<cudaField, scalar>& deltaCoeffs,                \
     const deviceVolumeField<cudaField, Type>&  vf                            \
 );
 
