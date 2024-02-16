@@ -202,6 +202,42 @@ void cudaComputeNormL1
 
 template<int nComps>
 __global__
+void cudaComputeSum
+(
+    const int            size,
+    const double * const fld,
+          double * const result
+)
+{
+    __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
+    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
+    int celliLoc = threadIdx.x;
+    temp[celliLoc] = 0.0;
+    if (celli < size)
+    {
+        for (int cmpt=0; cmpt < nComps; ++cmpt)
+            temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
+        __syncthreads();
+        if (celliLoc == 0)
+        {
+            double sum[nComps];
+            for (int cmpt=0; cmpt < nComps; ++cmpt)
+                sum[cmpt] = 0.0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                for (int cmpt=0; cmpt < nComps; ++cmpt)
+                    sum[cmpt] += temp[iThread*nComps+cmpt];
+            }
+            for (int cmpt=0; cmpt < nComps; ++cmpt)
+            {
+                atomicAdd(&result[cmpt], sum[cmpt]);
+            }
+        }
+    }
+}
+
+template<int nComps>
+__global__
 void cudaComputeAverage
 (
     const int            size,
@@ -545,6 +581,28 @@ Type Foam::cudaField<Type>::average() const
     double* resultPtr = reinterpret_cast<double*>(temp.data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->size(),
+        fld,
+        resultPtr
+    );
+    deviceSynchronize();
+    temp.copyOut(&result);
+    return result;
+}
+
+// Return the sum of the field elements
+template<class Type>
+Type Foam::cudaField<Type>::sum() const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    Type result = Zero;
+    cudaField<Type> temp(1);
+    temp.copyIn(&result);
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* resultPtr = reinterpret_cast<double*>(temp.data());
+    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fld,

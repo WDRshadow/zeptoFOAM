@@ -170,6 +170,9 @@ public:
         //- Compute the reciprocal of the field
         void reciprocal();
 
+        // Return the sum of the field elements
+        Type sum() const;
+
 #endif
 
     // Member Operators
