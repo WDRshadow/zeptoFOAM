@@ -103,7 +103,6 @@ void Foam::devicelduMatrix<deviceField>::sumA
             for(int facei=beginFace; facei<endFace; ++facei)
             {
                 // Extract indices
-            	//TODO PATCHING PCOEFFS AGAIN WITH 0.5
                 int iLocFace = facei - beginFace;
                 sumAPtr[owner[facei]] -= pCoeffs[iLocFace];
             }
