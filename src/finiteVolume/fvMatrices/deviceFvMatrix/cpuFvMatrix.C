@@ -91,13 +91,13 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
+    double* sourcePtr = reinterpret_cast<double*>(source.data());
     for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
         const int beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
         const int endFace = psi_.mesh().boundaryMesh()[patchi].end();
         const int* owners = psi_.mesh().owner().cdata();
         const double* pbc = reinterpret_cast<const double*>(this->boundaryCoeffs_[patchi].cdata());
-        double* sourcePtr = reinterpret_cast<double*>(source.data());
         if (!psi_.boundaryField()[patchi].coupled())
         {
             for(int facei=beginFace; facei<endFace; ++facei)
