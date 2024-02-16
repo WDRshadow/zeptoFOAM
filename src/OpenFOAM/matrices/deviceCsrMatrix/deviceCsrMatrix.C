@@ -187,7 +187,7 @@ Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
 {
     if (valuesPtr_)
     {
-        // delete valuesPtr_;
+        delete valuesPtr_;
     }
 
     if (ownerStartPtr_)
@@ -203,7 +203,7 @@ Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
 
     if (ldu2csrPerm_)
     {
-        // delete ldu2csrPerm_;
+        delete ldu2csrPerm_;
     }
 }
 

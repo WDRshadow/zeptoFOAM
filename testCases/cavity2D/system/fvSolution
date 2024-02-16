@@ -30,8 +30,8 @@ solvers
         preconditioner  none; // diagonal;
         tolerance       1e-09;
         relTol          1e-09;
-        // log             3;
-	maxIter         10;
+        //log             3;
+	maxIter         3;
         
         /*AmgXconfig
         {

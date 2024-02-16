@@ -115,34 +115,13 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     size_t bufferSize;
 
     CHECK_CUSPARSE(cusparseCreate(& handleCsp));
-    // CHECK_CUSPARSE(cusparseSetPointerMode(handleCsp, CUSPARSE_POINTER_MODE_DEVICE));
-    // CHECK_CUSPARSE(cusparseSetStream(handleCsp, stream));
-   
+
     label nCells = psi.size();
     label nNz = csrMatrix.values().size();
-    // void * matValues = const_cast<scalar*>(csrMatrix.values().cdata());
-    // void * ownStart = const_cast<label*>(csrMatrix.ownerStart().cdata());
-    // void * colInd = const_cast<label*>(csrMatrix.colIndices().cdata());
-    const scalar * matValues = csrMatrix.values().cdata();
-    const label * ownStart = csrMatrix.ownerStart().cdata();
-    const label * colInd = csrMatrix.colIndices().cdata();
 
     CHECK_CUSPARSE(cusparseCreateCsr(&cspMatrix, (int64_t)nCells, (int64_t)nCells, (int64_t)nNz,
                                      (void*)csrMatrix.ownerStart().cdata(), (void*)csrMatrix.colIndices().cdata(), (void*)csrMatrix.values().cdata(),
                                      CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F));
-
-    if (isLog3)
-    {
-        Info << "ownerStart: [";
-        cudaKernels::printDeviceInteger(csrMatrix.ownerStart().cdata(), nCells+1);
-        cudaDeviceSynchronize();
-        Info << "]\n";
-
-        Info << "columnIndeces: [";
-        cudaKernels::printDeviceInteger(csrMatrix.colIndices().cdata(), nNz);
-        cudaDeviceSynchronize();
-        Info << "]\n";
-    }
 
     csrMatrix.clearAddressing(); 
 
@@ -158,27 +137,9 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     
     cusparseDnVecDescr_t cspwA;
     CHECK_CUSPARSE(cusparseCreateDnVec(&cspwA, (int64_t)nCells, (void*)wA.data(), CUDA_R_64F));
-
-    if(isLog3)
-    {
-        Info << "wA: [";
-        cudaKernels::printDeviceDouble(wA.cdata(), nCells);
-        cudaDeviceSynchronize();
-        Info << "]\n";
-    }
         
     cusparseDnVecDescr_t cspPsi;
     CHECK_CUSPARSE(cusparseCreateDnVec(&cspPsi, (int64_t)nCells, (void*)psi.data(), CUDA_R_64F));
-
-    if(isLog3)
-    {
-        Info << "psi: [";
-        cudaKernels::printDeviceDouble(psi.cdata(), nCells);
-        cudaDeviceSynchronize();
-        Info << "]\n";
-    }
-
-    Info << "vettori allocati" << nl;
 
     const scalar zero = 0.0;
     const scalar one = 1.0;
@@ -196,14 +157,6 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     CHECK_CUSPARSE(cusparseSpMV(handleCsp, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
                                 cspMatrix, cspPsi, (void*)(&zero), cspwA,
                                 CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, cspBuffer));
-
-    if(isLog3)
-    {
-        Info << "psi: [";
-        cudaKernels::printDeviceDouble(psi.cdata(), nCells);
-        cudaDeviceSynchronize();
-        Info << "]\n";
-    }
 
     // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
@@ -322,6 +275,11 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
          || solverPerf.nIterations() < this->minIter_
         );
     }
+
+    CHECK_CUSPARSE(cusparseDestroyDnVec(cspwA));
+    CHECK_CUSPARSE(cusparseDestroyDnVec(cspPsi));
+    CHECK_CUSPARSE(cusparseDestroySpMat(cspMatrix));
+    // cudaFree(&cspBuffer);
 
     // if (preconPtr_)
     // {
