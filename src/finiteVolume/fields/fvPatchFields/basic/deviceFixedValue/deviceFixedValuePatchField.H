@@ -94,7 +94,7 @@ public:
     ~deviceFixedValuePatchField();
 
     // Member Functions
-    
+
     //- False: this patch field is not altered by assignment.
     virtual bool assignable() const { return false; }
 

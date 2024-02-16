@@ -40,7 +40,7 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
     const deviceVolumeField<deviceField, Foam::scalar>& p
 )
 {
-    // TODO: I skipped this part 
+    // TODO: I skipped this part
     /* tmp<volVectorField> tHbyANew;
 
     if (tHbyA.movable())
@@ -60,14 +60,14 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
         if
         (
            !U.boundaryField()[patchi].assignable()
-	// TODO: this BC has not still been implemented
+        // TODO: this BC has not still been implemented
         // && !isA<fixedFluxExtrapolatedPressureFvPatchScalarField>
         //    (
         //        p.boundaryField()[patchi]
         //    )
         )
         {
-	    devicePatchField<deviceField, vector>& HbyAbf = tHbyA.ref().boundaryField()[patchi];
+            devicePatchField<deviceField, vector>& HbyAbf = tHbyA.ref().boundaryField()[patchi];
             HbyAbf = U.boundaryField()[patchi];
         }
     }

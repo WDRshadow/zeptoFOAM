@@ -116,11 +116,11 @@ public:
 
 #ifndef have_cuda
 
-	//- change the sign of all values of the field
+        //- change the sign of all values of the field
         void negate();
 
-        //- Returns reciprocal of the field
-        tmp<cpuField<Type>> reciprocal() const;
+        //- Compute the reciprocal of the field
+        void reciprocal();
 
         //- Perform dot product between two fields
         double dot(const cpuField<Type>& fld) const;
@@ -141,14 +141,14 @@ public:
             const cpuField<cmptType>& fldCmpt
         );
 
-	//- Replace a component of the field with a tmp field
+        //- Replace a component of the field with a tmp field
         void replace
         (
             const label direction,
             const tmp<cpuField<cmptType>> tfldCmpt
         );
 
-	//- Replace a component of the field with a field
+        //- Replace a component of the field with a field
         void replace
         (
             const label direction,

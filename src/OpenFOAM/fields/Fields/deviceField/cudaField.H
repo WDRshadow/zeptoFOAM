@@ -119,7 +119,7 @@ public:
 
 #ifdef have_cuda
 
-	//- change the sign of all values of the field
+        //- change the sign of all values of the field
         void negate();
 
         //- Perform dot product between two fields
@@ -160,8 +160,8 @@ public:
         // Return the average of the field elements
         Type average() const;
 
-        //- Returns reciprocal of the field
-        tmp<cudaField<Type>> reciprocal() const;
+        //- Compute the reciprocal of the field
+        void reciprocal();
 
 #endif
 

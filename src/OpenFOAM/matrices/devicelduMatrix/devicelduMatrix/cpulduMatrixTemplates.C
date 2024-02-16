@@ -41,7 +41,7 @@ Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceF
     (
         new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
     );
-    
+
     if (this->lowerPtr_ || this->upperPtr_)
     {
         Type* __restrict__ HpsiPtr = tHpsi.ref().data();
@@ -51,14 +51,14 @@ Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceF
         const scalar* __restrict__ lowerPtr = this->lower().cdata();
         const scalar* __restrict__ upperPtr = this->upper().cdata();
         const label nInternalFaces = this->mesh().nInternalFaces();
-        
+
         for (label facei=0; facei<nInternalFaces; facei++)
         {
             HpsiPtr[uPtr[facei]] -= lowerPtr[facei]*psiPtr[lPtr[facei]];
             HpsiPtr[lPtr[facei]] -= upperPtr[facei]*psiPtr[uPtr[facei]];
         }
     }
-    
+
     return tHpsi;
 }
 

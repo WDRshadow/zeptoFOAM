@@ -197,7 +197,7 @@ public:
         return timeIndex_;
     };
 
-    // Replace the internal field and boundary field 
+    // Replace the internal field and boundary field
     // with a provided deviceVolumeField
     void replace
     (

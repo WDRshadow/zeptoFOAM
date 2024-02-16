@@ -142,7 +142,7 @@ int main(int argc, char *argv[])
         );
         UEqn.solve();
 
-	// --- PISO loop
+        // --- PISO loop
         while (piso.correct())
         {
             deviceVolumeField<deviceField, scalar> rAU(UEqn.A().ref().reciprocal());
@@ -153,7 +153,7 @@ int main(int argc, char *argv[])
             {
 
             }
-	}
+        }
 
         runTime.write();
 

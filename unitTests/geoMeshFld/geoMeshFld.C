@@ -30,7 +30,7 @@ Group
     unitTests
 
 Description
-    Unit test for testing initialization of device mesh geometric quantities 
+    Unit test for testing initialization of device mesh geometric quantities
     as device geometric fields.
 
 \*---------------------------------------------------------------------------*/

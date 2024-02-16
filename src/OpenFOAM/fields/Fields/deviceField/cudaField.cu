@@ -44,10 +44,10 @@ void cudaNegate
           double * const fld
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < size*nComps)
     {
-        fld[celli] = -fld[celli];
+        fld[i] = -fld[i];
     }
 }
 
@@ -242,16 +242,14 @@ __global__
 void cudaComputeReciprocal
 (
     const int            size,
-    const double * const fld,
-          double * const result
+           double * const fld
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < size*nComps)
     {
-        result[celli] = 1.0 / fld[celli];
+        fld[i] = 1.0 / (fld[i] + 1.e-20);
     }
-    return;
 }
 
 template <int nComps>
@@ -371,9 +369,10 @@ void Foam::cudaField<Type>::negate()
 {
     const label nComps = pTraits<Type>::nComponents;
     int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
+
     cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->size()*nComps,
+        this->size(),
         reinterpret_cast<double*>(this->data())
     );
     deviceSynchronize();
@@ -558,21 +557,16 @@ Type Foam::cudaField<Type>::average() const
 
 //- Returns reciprocal of the field
 template<class Type>
-Foam::tmp<Foam::cudaField<Type>> Foam::cudaField<Type>::reciprocal() const
+void Foam::cudaField<Type>::reciprocal()
 {
     const label nComps = pTraits<Type>::nComponents;
-    tmp<cudaField<Type>> tempFld(this->size());
-    const double* fld = reinterpret_cast<const double*>(this->cdata());
-    double* result = reinterpret_cast<double*>(tempFld.ref().data());
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeReciprocal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
-        fld,
-        result
+        reinterpret_cast<scalar*>(this->data())
     );
     deviceSynchronize();
-    return tempFld;
 }
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //

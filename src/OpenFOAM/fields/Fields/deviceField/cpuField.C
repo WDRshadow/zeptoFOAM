@@ -194,17 +194,18 @@ Type Foam::cpuField<Type>::average() const
 
 //- Returns reciprocal of the field
 template<class Type>
-Foam::tmp<Foam::cpuField<Type>> Foam::cpuField<Type>::reciprocal() const
+void Foam::cpuField<Type>::reciprocal()
 {
-    tmp<cpuField<Type>> tempFld(this->size());
     label nComps = pTraits<Type>::nComponents;
-    const double* fld = reinterpret_cast<const double*>(this->cdata());
-    double* result = reinterpret_cast<double*>(tempFld.ref().data());
-    for (int celli = 0; celli < nComps*this->size(); ++celli)
+    scalar* v = reinterpret_cast<scalar*>(this->data());
+
+    for (label celli=0; celli<this->size(); ++celli)
     {
-        result[celli] = 1.0 / fld[celli];
+        for (label cmpt=0; cmpt<nComps; ++cmpt)
+        {
+            v[cmpt + nComps*celli] = 1.0 / (v[cmpt + nComps*celli] + 1.e-20);
+        }
     }
-    return tempFld;
 }
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //

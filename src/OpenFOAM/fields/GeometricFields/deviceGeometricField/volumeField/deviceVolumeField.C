@@ -328,23 +328,25 @@ template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceVolumeField<deviceField, T>>
 Foam::deviceVolumeField<deviceField, T>::reciprocal() const
 {
-    tmp<deviceVolumeField<deviceField, T>> trecipr;
+    tmp<deviceVolumeField<deviceField, T>> tvf
     (
         new deviceVolumeField<deviceField, T>
-	(
+        (
            this->name() + "-reciprocal",
-	   this->mesh()
-	)
+           this->mesh()
+        )
     );
 
-    trecipr.ref().internalField().reciprocal();
+    deviceVolumeField<deviceField, T>& vf = tvf.ref();
+
+    vf.internalField().reciprocal();
     const label numPatches = this->boundaryField_.numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        trecipr.ref().boundaryField()[patchi].reciprocal();
+        vf.boundaryField()[patchi].reciprocal();
     }
 
-    return trecipr;
+    return tvf;
 }
 
 
