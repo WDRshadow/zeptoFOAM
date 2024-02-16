@@ -206,6 +206,82 @@ Foam::cpuList<T>::~cpuList()
 }
 
 
+template<class T>
+Foam::Ostream& Foam::cpuList<T>::writeList
+(
+    Ostream& os,
+    const label shortLen
+) const
+{
+    const cpuList<T>& list = *this;
+    const label len = list.size();
+
+    if (os.format() == IOstreamOption::BINARY && is_contiguous<T>::value)
+    {
+        // Binary and contiguous
+
+        os << nl << len << nl;
+
+        if (len)
+        {
+            // write(...) includes surrounding start/end delimiters
+            os.write(list.cdata_bytes(), list.size_bytes());
+        }
+    }
+    //else if (len > 1 && is_contiguous<T>::value)
+    //{
+    //    // Two or more entries, and all entries have identical values.
+    //    os  << len << token::BEGIN_BLOCK << list[0] << token::END_BLOCK;
+    //}
+    else if
+    (
+        (len <= 1 || !shortLen)
+     ||
+        (
+            (len <= shortLen)
+         &&
+            (
+                is_contiguous<T>::value
+             || Detail::ListPolicy::no_linebreak<T>::value
+            )
+        )
+    )
+    {
+        // Single-line output
+
+        // Size and start delimiter
+        os << len << token::BEGIN_LIST;
+
+        // Contents
+        for (label i=0; i < len; ++i)
+        {
+            if (i) os << token::SPACE;
+            os << list[i];
+        }
+
+        // End delimiter
+        os << token::END_LIST;
+    }
+    else
+    {
+        // Multi-line output
+
+        // Size and start delimiter
+        os << nl << len << nl << token::BEGIN_LIST << nl;
+
+        // Contents
+        for (label i=0; i < len; ++i)
+        {
+            os << list[i] << nl;
+        }
+
+        // End delimiter
+        os << token::END_LIST << nl;
+    }
+
+    os.check(FUNCTION_NAME);
+    return os;
+}
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
@@ -239,5 +315,9 @@ template class Foam::cpuList<Foam::scalar>;
 template class Foam::cpuList<Foam::vector>;
 template class Foam::cpuList<Foam::tensor>;
 template class Foam::cpuList<char>;
+
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuList<Foam::scalar>& list);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuList<Foam::vector>& list);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuList<Foam::tensor>& list);
 
 // ************************************************************************* //

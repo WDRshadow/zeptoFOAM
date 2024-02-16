@@ -192,6 +192,23 @@ Type Foam::cpuField<Type>::average() const
     return temp;
 }
 
+// Return the average of the field elements
+template<class Type>
+Type Foam::cpuField<Type>::sum() const
+{
+    Type temp = Zero;
+    label nComps = pTraits<Type>::nComponents;
+    const double* fld = reinterpret_cast<const double*>(this->cdata());
+    double* result = reinterpret_cast<double*>(&temp);
+    for (int celli = 0; celli < this->size(); ++celli)
+    {
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            result[cmpt] += fld[celli];
+        }
+    }
+    return temp;
+}
 //- Returns reciprocal of the field
 template<class Type>
 void Foam::cpuField<Type>::reciprocal()
@@ -392,6 +409,21 @@ Foam::tmp<Foam::cpuField<Type>> Foam::operator/
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
+template<class Type>
+Foam::Ostream& Foam::operator<<(Ostream& os, const cpuField<Type>& f)
+{
+    os  << static_cast<const cpuList<Type>&>(f);
+    return os;
+}
+
+
+template<class Type>
+Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<cpuField<Type>>& tf)
+{
+    os  << tf();
+    tf.clear();
+    return os;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -409,6 +441,13 @@ template class Foam::cpuField<Foam::tensor>;
         const Foam::deviceField<Foam::TypeB>& tB                              \
     );
 
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cpuField<Foam::scalar>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cpuField<Foam::vector>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cpuField<Foam::tensor>>& tf);
+
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::scalar>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::vector>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::tensor>& f);
 
 makeFieldGlobalOperator(cpuField, scalar, scalar, +)
 makeFieldGlobalOperator(cpuField, vector, vector, +)

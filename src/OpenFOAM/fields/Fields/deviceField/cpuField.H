@@ -172,6 +172,8 @@ public:
         // Return the average of the field elements
         Type average() const;
 
+        // Return the average of the field elements
+        Type sum() const;
 #endif
 
     // Member Operators
@@ -202,8 +204,6 @@ public:
         void operator*=(const scalar& value);
         void operator/=(const scalar& value);
 
-    // IOstream operators
-
 };
 
 template<class Type>
@@ -233,6 +233,12 @@ tmp<cpuField<Type>> operator/
     const cpuField<Type>&,
     const cpuField<scalar>&
 );
+
+template<class Type>
+Ostream& operator<< (Ostream&, const cpuField<Type>&);
+
+template<class Type>
+Ostream& operator<< (Ostream&, const tmp<cpuField<Type>>&);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
