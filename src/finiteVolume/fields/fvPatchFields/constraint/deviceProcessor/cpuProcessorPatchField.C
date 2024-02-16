@@ -154,7 +154,9 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     const int beginFace = this->begin();
     const int endFace = this->end();
     const int* owners = this->mesh().owner().cdata();
-    if (add)
+
+    bool intAdd = !add;
+    if (intAdd)
     {
         forAll(scalarRecvBuf_, facei)
         {
