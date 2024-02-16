@@ -8,7 +8,7 @@ endif
 ifneq (,$(findstring true,$(have_cuda)))
     c++FLAGS += -Dhave_cuda
     CC += -gpu=cc$(NVARCH) -cuda
-    LINKEXE += -lcudart
+    LINKEXE += -lcudart -lcusparse
     include $(WMAKE_LOCAL)/cuda
 
     ifneq (,$(findstring true,$(have_amgx)))
