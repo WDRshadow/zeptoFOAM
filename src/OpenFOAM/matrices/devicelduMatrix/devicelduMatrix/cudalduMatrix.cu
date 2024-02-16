@@ -71,6 +71,26 @@ void cudaComputeSumAOffDiag
 }
 
 __global__
+void cudaComputeSumAInterfaces
+(
+    const int beginFace,
+    const int endFace,
+    const int * const owner,
+    const double * const intBouCoeffs,
+    double * const sumA
+)
+{
+    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = beginFace + iLocFace;
+    if (facei < endFace)
+    {
+        // Extract indices
+        int own = owner[facei];
+        atomicAdd(&sumA[own],-intBouCoeffs[iLocFace]);
+    }
+}
+
+__global__
 void cudaComputeAmulDiag
 (
     const int nCells,
@@ -174,6 +194,62 @@ void Foam::devicelduMatrix<deviceField>::sumA
     return;
 }
 
+//- Sum the coefficients on each row of the matrix
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::sumA
+(
+    deviceField<scalar>& sumA,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces
+
+) const
+{
+    int numBlocks = this->mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->mesh_.nCells(),
+        this->diagPtr_->cdata(),
+        sumA.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->mesh_.nInternalFaces(),
+        this->mesh_.owner().cdata(),
+        this->mesh_.neighbour().cdata(),
+        this->upperPtr_->cdata(),
+        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
+        sumA.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+
+    // Add the interface internal coefficients to diagonal
+    // and the interface boundary coefficients to the sum-off-diagonal
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            numBlocks = (this->mesh_.boundaryMesh()[patchi].size() + 1) / NUM_THREADS_PER_BLOCK + 1;
+            cudaComputeSumAInterfaces<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                this->mesh_.boundaryMesh()[patchi].begin(),
+                this->mesh_.boundaryMesh()[patchi].end(),
+                this->mesh_.owner().cdata(),
+                interfaceBouCoeffs[patchi].cdata(),
+                sumA.data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+            deviceSynchronize();
+        }
+    }
+    return;
+}
+
+
+
 //- Matrix multiplication with updated interfaces.
 template<template<class> class deviceField>
 void Foam::devicelduMatrix<deviceField>::Amul
@@ -211,6 +287,67 @@ void Foam::devicelduMatrix<deviceField>::Amul
     return;
 }
 
+//- Matrix multiplication with updated interfaces.
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::Amul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const direction cmpt
+) const
+{
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
+
+    int numBlocks = mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        mesh_.nCells(),
+        this->diagPtr_->cdata(),
+        psi.cdata(),
+        Apsi.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    cudaDeviceSynchronize();
+    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->mesh_.nInternalFaces(),
+        this->mesh_.owner().cdata(),
+        this->mesh_.neighbour().cdata(),
+        this->upperPtr_->cdata(),
+        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
+        psi.cdata(),
+        Apsi.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+
+    // Update interface interfaces
+    updateMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt,
+        startRequest
+    );
+    return;
+}
 //- Matrix transpose multiplication with updated interfaces.
 template<template<class> class deviceField>
 void Foam::devicelduMatrix<deviceField>::Tmul
@@ -260,9 +397,14 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
 ) const
 {
     // --- Calculate A dot reference value of psi
-    matrix_.sumA(tmpField);
+    //matrix_.sumA(tmpField);
+    matrix_.sumA(tmpField, this->interfaceBouCoeffs_, this->interfaces_);
 
-    tmpField *= psi.average();
+    label psiSize = psi.size();
+    scalar psiSum = psi.sum();
+    sumReduce(psiSum, psiSize, UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+
+    tmpField *= psiSum/psiSize;
 
     scalar result = 0;
     deviceField<scalar> temp(1);
@@ -279,6 +421,7 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     temp.copyOut(&result);
+    reduce(result, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
     return result + solverPerformance::small_;
 
     // Equivalent at convergence:
@@ -293,13 +436,29 @@ template void Foam::devicelduMatrix<Foam::cudaField>::sumA
     Foam::cudaField<Foam::scalar>& sumA
 ) const;
 
-template void Foam::devicelduMatrix<Foam::cudaField>::Amul
+template void Foam::devicelduMatrix<Foam::cudaField>::sumA
+(
+    cudaField<scalar>& sumA,
+    const FieldField<cudaField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces
+) const;
+
+	template void Foam::devicelduMatrix<Foam::cudaField>::Amul
 (
     cudaField<scalar>& Apsi,
     const cudaField<scalar>& psi
     /* const FieldField<Field, scalar>&,
     const lduInterfaceFieldPtrsList&,
     const direction cmpt */
+) const;
+
+template void Foam::devicelduMatrix<Foam::cudaField>::Amul
+(
+    cudaField<scalar>& Apsi,
+    const cudaField<scalar>& psi,
+    const FieldField<cudaField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,
+    const direction cmpt
 ) const;
 
 template void Foam::devicelduMatrix<Foam::cudaField>::Tmul

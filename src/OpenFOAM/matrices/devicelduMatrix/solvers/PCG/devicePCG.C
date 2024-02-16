@@ -120,6 +120,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     rA -= wA;
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
 
+    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
     // matrix().setResidualField
     // (
     //     ConstPrecisionAdaptor<scalar, solveScalar>(rA)(),
