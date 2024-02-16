@@ -131,15 +131,20 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
                                      (void*)csrMatrix.ownerStart().cdata(), (void*)csrMatrix.colIndices().cdata(), (void*)csrMatrix.values().cdata(),
                                      CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F));
 
-    Info << "ownerStart: [";
-    cudaKernels::printDeviceInteger(csrMatrix.ownerStart().cdata(), nCells+1);
-    cudaDeviceSynchronize();
-    Info << "]\n";
+    if (isLog3)
+    {
+        Info << "ownerStart: [";
+        cudaKernels::printDeviceInteger(csrMatrix.ownerStart().cdata(), nCells+1);
+        cudaDeviceSynchronize();
+        Info << "]\n";
 
-    Info << "columnIndeces: [";
-    cudaKernels::printDeviceInteger(csrMatrix.colIndices().cdata(), nNz);
-    cudaDeviceSynchronize();
-    Info << "]\n";
+        Info << "columnIndeces: [";
+        cudaKernels::printDeviceInteger(csrMatrix.colIndices().cdata(), nNz);
+        cudaDeviceSynchronize();
+        Info << "]\n";
+    }
+
+    csrMatrix.clearAddressing(); 
 
     deviceField<Foam::scalar> pA(nCells, scalar(0.0));
 
@@ -154,80 +159,51 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     cusparseDnVecDescr_t cspwA;
     CHECK_CUSPARSE(cusparseCreateDnVec(&cspwA, (int64_t)nCells, (void*)wA.data(), CUDA_R_64F));
 
-    Info << "wA: [";
-    cudaKernels::printDeviceDouble(wA.cdata(), nCells);
-    cudaDeviceSynchronize();
-    Info << "]\n";
-    
+    if(isLog3)
+    {
+        Info << "wA: [";
+        cudaKernels::printDeviceDouble(wA.cdata(), nCells);
+        cudaDeviceSynchronize();
+        Info << "]\n";
+    }
+        
     cusparseDnVecDescr_t cspPsi;
     CHECK_CUSPARSE(cusparseCreateDnVec(&cspPsi, (int64_t)nCells, (void*)psi.data(), CUDA_R_64F));
 
-    Info << "psi: [";
-    cudaKernels::printDeviceDouble(psi.cdata(), nCells);
-    cudaDeviceSynchronize();
-    Info << "]\n";
+    if(isLog3)
+    {
+        Info << "psi: [";
+        cudaKernels::printDeviceDouble(psi.cdata(), nCells);
+        cudaDeviceSynchronize();
+        Info << "]\n";
+    }
 
     Info << "vettori allocati" << nl;
 
     const scalar zero = 0.0;
     const scalar one = 1.0;
-    // double * d_one;
-    // double * d_zero;
-    // cudaMalloc((void**)(&d_one), sizeof(double));
-    // cudaMalloc((void**)(&d_zero), sizeof(double));
-    // cudaMemcpy(d_one, &one, sizeof(double), cudaMemcpyHostToDevice);
-    // cudaMemcpy(d_zero, &zero, sizeof(double), cudaMemcpyHostToDevice);
     
     CHECK_CUSPARSE(cusparseSpMV_bufferSize(handleCsp, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
                                            cspMatrix, cspPsi, (void*)(&zero), cspwA,
                                            CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, &bufferSize));
     
-    Info << "Buffer size get: " << bufferSize << nl;
     int err = CHECK_CUDA_ERROR(cudaMalloc(&cspBuffer, bufferSize));
     if (err != 0)
     {
         FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
     }
-    Info << "Buffer allocated" << nl;
-
-    Info << "psi: [";
-    cudaKernels::printDeviceDouble(psi.cdata(), nCells);
-    cudaDeviceSynchronize();
-    Info << "]\n";
-   
+ 
     CHECK_CUSPARSE(cusparseSpMV(handleCsp, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
                                 cspMatrix, cspPsi, (void*)(&zero), cspwA,
                                 CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, cspBuffer));
 
-    Info << "Prodotto eseguito" << nl;
-
-    Info << "psi: [";
-    cudaKernels::printDeviceDouble(psi.cdata(), nCells);
-    cudaDeviceSynchronize();
-    Info << "]\n";
-
-    cudaDeviceSynchronize();
-  
-    // void * waTmp = wA.data();
-    // const scalar * waOld = wA.cdata();
-
-    // Info << "puntatore riassegnato" << nl;
-
-    // int64_t size = nCells;
-    // cudaDataType waType = CUDA_R_64F;
-    // CHECK_CUSPARSE(cusparseDnVecGetValues(cspwA, &waTmp));
-
-    // Info << "vettore rimandato" << nl;
-
-    // bool test = false;
-    // /*for(int i=0; i<nCells; ++i){
-    //     if(wA.data()[i] == waOld[i]) test = true;
-    // }*/
-    // Info << "waOld: " << nl;
-    // cudaKernels::printDeviceDouble(waOld, nCells);
-
-    // if(test == true) Info << "il get non ha funzionato" << nl;
-    // else Info << "i vettori sono diversi" << nl;
+    if(isLog3)
+    {
+        Info << "psi: [";
+        cudaKernels::printDeviceDouble(psi.cdata(), nCells);
+        cudaDeviceSynchronize();
+        Info << "]\n";
+    }
 
     // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));

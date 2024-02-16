@@ -26,14 +26,14 @@ solvers
 
     T
     {
-        solver          AmgX;
-        //preconditioner  none; // diagonal;
-        //tolerance       1e-09;
-        // relTol          1e-09;
+        solver          PCG;
+        preconditioner  none; // diagonal;
+        tolerance       1e-09;
+        relTol          1e-09;
         // log             3;
-	    // maxIter         10;
+	maxIter         10;
         
-        AmgXconfig
+        /*AmgXconfig
         {
             config_version 2;
             solver
@@ -73,7 +73,7 @@ solvers
                 tolerance  1e-06 ; 
                 norm  L1_SCALED;
             }
-        }
+        }*/
     }
 
     pFinal
