@@ -56,17 +56,17 @@ Foam::devicelduMatrix<deviceField>::solver::solver
 (
     const word& fieldName,
     const devicelduMatrix<deviceField>& matrix,
-    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-    // const lduInterfaceFieldPtrsList& interfaces,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 :
     fieldName_(fieldName),
     matrix_(matrix),
-    // interfaceBouCoeffs_(interfaceBouCoeffs),
-    // interfaceIntCoeffs_(interfaceIntCoeffs),
-    // interfaces_(interfaces),
+    interfaceBouCoeffs_(interfaceBouCoeffs),
+    interfaceIntCoeffs_(interfaceIntCoeffs),
+    interfaces_(interfaces),
     controlDict_(solverControls),
 
     log_(1),
@@ -89,9 +89,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
     const word& solverName,
     const word& fieldName,
     const devicelduMatrix<deviceField>& matrix,
-    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-    // const lduInterfaceFieldPtrsList& interfaces,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 {
@@ -103,9 +103,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
             (
                 fieldName,
                 matrix,
-                // interfaceBouCoeffs,
-                // interfaceIntCoeffs,
-                // interfaces,
+                interfaceBouCoeffs,
+                interfaceIntCoeffs,
+                interfaces,
                 solverControls
             )
         );
@@ -131,9 +131,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
             (
                 fieldName,
                 matrix,
-                // interfaceBouCoeffs,
-                // interfaceIntCoeffs,
-                // interfaces,
+                interfaceBouCoeffs,
+                interfaceIntCoeffs,
+                interfaces,
                 solverControls
             )
         );
@@ -159,9 +159,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
             (
                 fieldName,
                 matrix,
-                // interfaceBouCoeffs,
-                // interfaceIntCoeffs,
-                // interfaces,
+                interfaceBouCoeffs,
+                interfaceIntCoeffs,
+                interfaces,
                 solverControls
             )
         );
@@ -180,9 +180,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
 (
     const word& fieldName,
     const devicelduMatrix<deviceField>& matrix,
-    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-    // const lduInterfaceFieldPtrsList& interfaces,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 {
@@ -191,9 +191,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
         solverControls.get<word>("solver"),
         fieldName,
         matrix,
-        // interfaceBouCoeffs,
-        // interfaceIntCoeffs,
-        // interfaces,
+        interfaceBouCoeffs,
+        interfaceIntCoeffs,
+        interfaces,
         solverControls
     );
 }

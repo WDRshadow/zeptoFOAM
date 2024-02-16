@@ -38,6 +38,7 @@ template<template<class> class deviceField>
 void Foam::devicelduMatrix<deviceField>::sumA
 (
     deviceField<scalar>& sumA
+
 ) const
 {
     const int* owner = this->mesh_.owner().cdata();
@@ -58,6 +59,57 @@ void Foam::devicelduMatrix<deviceField>::sumA
         sumAPtr[own] += upper[facei];
         sumAPtr[nei] += lower[facei];
     }
+
+    return;
+}
+//- Sum the coefficients on each row of the matrix
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::sumA
+(
+    deviceField<scalar>& sumA,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces
+
+) const
+{
+    const int* owner = this->mesh_.owner().cdata();
+    const int* neighbour = this->mesh_.neighbour().cdata();
+    const double* diag = this->diagPtr_->cdata();
+    const double* upper = this->upperPtr_->cdata();
+    const double* lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
+    double* sumAPtr = sumA.data();
+    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    {
+        sumAPtr[celli] = diag[celli];
+    }
+
+    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    {
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        sumAPtr[own] += upper[facei];
+        sumAPtr[nei] += lower[facei];
+    }
+
+    // Add the interface internal coefficients to diagonal
+    // and the interface boundary coefficients to the sum-off-diagonal
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+            const deviceField<scalar>& pCoeffs = interfaceBouCoeffs[patchi];
+            for(int facei=beginFace; facei<endFace; ++facei)
+            {
+                // Extract indices
+            	//TODO PATCHING PCOEFFS AGAIN WITH 0.5
+                int iLocFace = facei - beginFace;
+                sumAPtr[owner[facei]] -= pCoeffs[iLocFace];
+            }
+        }
+    }
+
     return;
 }
 
@@ -67,11 +119,10 @@ void Foam::devicelduMatrix<deviceField>::Amul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
 ) const
 {
+    const label startRequest = UPstream::nRequests();
+
     const int*  owner = this->mesh_.owner().cdata();
     const int*  neighbour = this->mesh_.neighbour().cdata();
     const double*  diag = this->diagPtr_->cdata();
@@ -91,6 +142,66 @@ void Foam::devicelduMatrix<deviceField>::Amul
         ApsiPtr[own] += upper[facei]*psiPtr[nei];
         ApsiPtr[nei] += lower[facei]*psiPtr[own];
     }
+
+    return;
+}
+
+//- Matrix multiplication with updated interfaces.
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::Amul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const direction cmpt
+) const
+{
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
+
+    const int*  owner = this->mesh_.owner().cdata();
+    const int*  neighbour = this->mesh_.neighbour().cdata();
+    const double*  diag = this->diagPtr_->cdata();
+    const double*  upper = this->upperPtr_->cdata();
+    const double*  lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
+    const double*  psiPtr = psi.cdata();
+    double* ApsiPtr = Apsi.data();
+    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    {
+        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
+    }
+
+    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    {
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        ApsiPtr[own] += upper[facei]*psiPtr[nei];
+        ApsiPtr[nei] += lower[facei]*psiPtr[own];
+    }
+
+    // Update interface interfaces
+    updateMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt,
+        startRequest
+    );
+
     return;
 }
 
@@ -139,9 +250,13 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
 ) const
 {
     // --- Calculate A dot reference value of psi
-    matrix_.sumA(tmpField);
+    matrix_.sumA(tmpField, this->interfaceBouCoeffs_, this->interfaces_);
+    //matrix_.sumA(tmpField);
+    label psiSize = psi.size();
+    scalar psiSum = psi.sum();
+    sumReduce(psiSum, psiSize, UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
 
-    tmpField *= psi.average();
+    tmpField *= psiSum/psiSize;
 
     scalar result = 0;
     deviceField<scalar> temp(1);
@@ -156,6 +271,7 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
         *normFactor += std::abs(sourcePtr[celli] - avgPsiSumA[celli]);
     }
     temp.copyOut(&result);
+    reduce(result, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
     return result + solverPerformance::small_;
 
     // Equivalent at convergence:
@@ -170,13 +286,26 @@ template void Foam::devicelduMatrix<Foam::cpuField>::sumA
     Foam::cpuField<Foam::scalar>& sumA
 ) const;
 
+template void Foam::devicelduMatrix<Foam::cpuField>::sumA
+(
+    Foam::cpuField<Foam::scalar>& sumA,
+    const FieldField<cpuField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<cpuField>>& interfaces
+) const;
+
+template void Foam::devicelduMatrix<Foam::cpuField>::Amul
+(
+    cpuField<scalar>& Apsi,
+    const cpuField<scalar>& psi,
+    const FieldField<cpuField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField<cpuField>>& interfaces,
+    const direction cmpt
+) const;
+
 template void Foam::devicelduMatrix<Foam::cpuField>::Amul
 (
     cpuField<scalar>& Apsi,
     const cpuField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
 ) const;
 
 template void Foam::devicelduMatrix<Foam::cpuField>::Tmul

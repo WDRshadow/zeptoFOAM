@@ -225,9 +225,16 @@ public:
             (
                 deviceField<scalar>&,
                 const deviceField<scalar>&
-                /* const FieldField<Field, scalar>&,
-                const lduInterfaceFieldPtrsList&,
-                const direction cmpt */
+            ) const;
+
+            //- Matrix multiplication with updated interfaces.
+            void Amul
+            (
+                deviceField<scalar>&,
+                const deviceField<scalar>&,
+                const FieldField<deviceField, scalar>&,
+                const UPtrList<const devicelduInterfaceField<deviceField>>&,
+                const direction cmpt
             ) const;
 
             //- Matrix transpose multiplication with updated interfaces.
@@ -236,7 +243,7 @@ public:
                 deviceField<scalar>&,
                 const deviceField<scalar>&
                 /* const FieldField<Field, scalar>&,
-                const lduInterfaceFieldPtrsList&,
+                const UPtrList<const devicelduInterfaceField<deviceField>>&,
                 const direction cmpt */
             ) const;
 
@@ -246,6 +253,13 @@ public:
                 deviceField<scalar>& sumA
             ) const;
 
+            //- Sum the coefficients on each row of the matrix
+            void sumA
+            (
+                deviceField<scalar>& sumA,
+                const FieldField<deviceField, scalar>&,
+                const UPtrList<const devicelduInterfaceField<deviceField>>&
+            ) const;
 
             /* void residual
             (
@@ -351,9 +365,9 @@ public:
 
             word fieldName_;
             const devicelduMatrix<deviceField>& matrix_;
-    //         const FieldField<Field, scalar>& interfaceBouCoeffs_;
+            const FieldField<deviceField, scalar>& interfaceBouCoeffs_;
             FieldField<deviceField, scalar> interfaceIntCoeffs_;
-    //         lduInterfaceFieldPtrsList interfaces_;
+            UPtrList<const devicelduInterfaceField<deviceField>> interfaces_;
 
             //- Dictionary of solution controls
             dictionary controlDict_;
@@ -400,17 +414,17 @@ public:
                 (
                     const word& fieldName,
                     const devicelduMatrix& matrix,
-                    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-                    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-                    // const lduInterfaceFieldPtrsList& interfaces,
+                    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+                    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+                    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                     const dictionary& solverControls
                 ),
                 (
                     fieldName,
                     matrix,
-                    // interfaceBouCoeffs,
-                    // interfaceIntCoeffs,
-                    // interfaces,
+                    interfaceBouCoeffs,
+                    interfaceIntCoeffs,
+                    interfaces,
                     solverControls
                 )
             );
@@ -423,17 +437,17 @@ public:
                 (
                     const word& fieldName,
                     const devicelduMatrix& matrix,
-                    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-                    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-                    // const lduInterfaceFieldPtrsList& interfaces,
+                    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+                    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+                    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                     const dictionary& solverControls
                 ),
                 (
                     fieldName,
                     matrix,
-                    // interfaceBouCoeffs,
-                    // interfaceIntCoeffs,
-                    // interfaces,
+                    interfaceBouCoeffs,
+                    interfaceIntCoeffs,
+                    interfaces,
                     solverControls
                 )
             );
@@ -445,9 +459,9 @@ public:
             (
                 const word& fieldName,
                 const devicelduMatrix<deviceField>& matrix,
-                // const FieldField<Field, scalar>& interfaceBouCoeffs,
-                // const FieldField<Field, scalar>& interfaceIntCoeffs,
-                // const lduInterfaceFieldPtrsList& interfaces,
+                const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+                const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+                const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                 const dictionary& solverControls
             );
 
@@ -459,9 +473,9 @@ public:
                 const word& solverName,
                 const word& fieldName,
                 const devicelduMatrix<deviceField>& matrix,
-                // const FieldField<Field, scalar>& interfaceBouCoeffs,
-                // const FieldField<Field, scalar>& interfaceIntCoeffs,
-                // const lduInterfaceFieldPtrsList& interfaces,
+                const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+                const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+                const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                 const dictionary& solverControls
             );
 
@@ -470,9 +484,9 @@ public:
             (
                 const word& fieldName,
                 const devicelduMatrix<deviceField>& matrix,
-                // const FieldField<Field, scalar>& interfaceBouCoeffs,
-                // const FieldField<Field, scalar>& interfaceIntCoeffs,
-                // const lduInterfaceFieldPtrsList& interfaces,
+                const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+                const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+                const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
                 const dictionary& solverControls
             );
 
@@ -492,20 +506,20 @@ public:
                 return matrix_;
             }
 
-    //         const FieldField<Field, scalar>& interfaceBouCoeffs() const noexcept
-    //         {
-    //             return interfaceBouCoeffs_;
-    //         }
+             const FieldField<deviceField, scalar>& interfaceBouCoeffs() const noexcept
+             {
+                 return interfaceBouCoeffs_;
+             }
 
-    //         const FieldField<Field, scalar>& interfaceIntCoeffs() const noexcept
-    //         {
-    //             return interfaceIntCoeffs_;
-    //         }
+             const FieldField<deviceField, scalar>& interfaceIntCoeffs() const noexcept
+             {
+                 return interfaceIntCoeffs_;
+             }
 
-    //         const lduInterfaceFieldPtrsList& interfaces() const noexcept
-    //         {
-    //             return interfaces_;
-    //         }
+             const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces() const noexcept
+             {
+                 return interfaces_;
+             }
 
 
             //- Read and reset the solver parameters from the given stream
