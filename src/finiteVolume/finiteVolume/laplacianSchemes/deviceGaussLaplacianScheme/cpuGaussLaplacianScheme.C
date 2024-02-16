@@ -46,6 +46,7 @@ tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 (
     const deviceSurfaceField<deviceField, GType>& gamma,
+    const deviceSurfaceField<deviceField, GType>& deltaCoeffs,
     const deviceVolumeField<deviceField, Type>&  vf
 )
 {
@@ -62,10 +63,10 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
     const int* neighs = vf.mesh().neighbour().cdata();
     const double* gammaPtr = gamma.internalField().cdata();
     const double* faceAreas = vf.mesh().magSf().cdata();
-    const double* deltaCoeffs = vf.mesh().deltaCoeffs().internalField().cdata();
+    const double* deltaCoeffsPtr = deltaCoeffs.internalField().cdata();
     double* diag = fvm.diag().data();
     double* upper = fvm.upper().data();
-    double* source = reinterpret_cast<double*>(fvm.source().data());
+    //double* source = reinterpret_cast<double*>(fvm.source().data());
     const label nComps = pTraits<Type>::nComponents;
     const label numPatches = vf.mesh().boundaryMesh().size();
 
@@ -76,7 +77,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         int nei = neighs[facei];
 
         // Compute contribution
-        double gammaMagSfDeltaCoeffs = gammaPtr[facei]*faceAreas[facei]*deltaCoeffs[facei];
+        double gammaMagSfDeltaCoeffs = gammaPtr[facei]*faceAreas[facei]*deltaCoeffsPtr[facei];
 
         // Assembly contributions
         upper[facei] += gammaMagSfDeltaCoeffs;
@@ -88,19 +89,21 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
     {
         const int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        const double* gammaPtr = gamma.boundaryField()[patchi].cdata();
+        const double* pGammaPtr = gamma.boundaryField()[patchi].cdata();
         double* internalCoeffs = reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data());
+        double* boundaryCoeffs = reinterpret_cast<double*>(fvm.boundaryCoeffs()[patchi].data());
 
         if (vf.boundaryField()[patchi].coupled())
         {
 
-        	tmp<deviceField<Foam::scalar>> pDeltaCoeffs = vf.mesh().deltaCoeffs().boundaryField()[patchi];
-
         	// tmp coeffs objects created locally to prevent them going out of scope
-            tmp<deviceField<Type>> gradientInternalCoeffsTmp = vf.boundaryField()[patchi].gradientInternalCoeffs(pDeltaCoeffs);
+            tmp<deviceField<Type>> gradientInternalCoeffsTmp =
+                vf.boundaryField()[patchi].gradientInternalCoeffs(deltaCoeffs.boundaryField()[patchi]);
             const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
-            tmp<deviceField<Type>> gradientBoundaryCoeffsTmp = vf.boundaryField()[patchi].gradientBoundaryCoeffs(pDeltaCoeffs);
+            tmp<deviceField<Type>> gradientBoundaryCoeffsTmp =
+            		vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
             const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
+
 
             for(int facei=beginFace; facei<endFace; ++facei)
             {
@@ -108,12 +111,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
                 int own = owners[facei];
                 int iLocFace = facei - beginFace;
 
-                double gammaMagSf = gammaPtr[iLocFace]*faceAreas[facei];
+                double gammaMagSf = pGammaPtr[iLocFace]*faceAreas[facei];
 
                 for(int cmpt=0; cmpt < nComps; ++cmpt)
                 {
                     internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-                    source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+                    boundaryCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
                 }
             }
 
@@ -133,12 +136,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
                 int own = owners[facei];
                 int iLocFace = facei - beginFace;
 
-                double gammaMagSf = gammaPtr[iLocFace]*faceAreas[facei];
+                double gammaMagSf = pGammaPtr[iLocFace]*faceAreas[facei];
 
                 for(int cmpt=0; cmpt < nComps; ++cmpt)
                 {
                     internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-                    source[cmpt + own*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+                    boundaryCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
                 }
 
             }
@@ -154,6 +157,7 @@ template tmp<deviceFvMatrix<cpuField, Type>>                                \
 deviceGaussLaplacianScheme<cpuField, Type, scalar>::fvmLaplacianUncorrected \
 (                                                                           \
     const deviceSurfaceField<cpuField, scalar>& gamma,                      \
+    const deviceSurfaceField<cpuField, scalar>& deltaCoeffs,                \
     const deviceVolumeField<cpuField, Type>&  vf                            \
 );
 

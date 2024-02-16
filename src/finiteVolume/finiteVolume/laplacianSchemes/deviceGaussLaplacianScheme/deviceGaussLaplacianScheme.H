@@ -113,6 +113,7 @@ public:
         tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacianUncorrected
         (
             const deviceSurfaceField<deviceField, GType>& gamma,
+            const deviceSurfaceField<deviceField, GType>& deltaCoeffs,
             const deviceVolumeField<deviceField, Type>&  vf
         );
 

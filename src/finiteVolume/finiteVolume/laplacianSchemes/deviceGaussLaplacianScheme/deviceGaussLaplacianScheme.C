@@ -107,6 +107,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacianUncorrected
     (
         gamma,
+        this->tsnGradScheme_().deltaCoeffs(vf),
         vf
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
