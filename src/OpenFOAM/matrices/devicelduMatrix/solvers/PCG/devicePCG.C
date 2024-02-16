@@ -61,9 +61,9 @@ Foam::devicePCG<deviceField>::devicePCG
 (
     const word& fieldName,
     const devicelduMatrix<deviceField>& matrix,
-    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-    // const lduInterfaceFieldPtrsList& interfaces,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 :
@@ -71,9 +71,9 @@ Foam::devicePCG<deviceField>::devicePCG
     (
         fieldName,
         matrix,
-        // interfaceBouCoeffs,
-        // interfaceIntCoeffs,
-        // interfaces,
+        interfaceBouCoeffs,
+        interfaceIntCoeffs,
+        interfaces,
         solverControls
     )
 {}
@@ -107,9 +107,9 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA (initial)", wArA);
-
     // --- Calculate A.psi
-    this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
+    //this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
+    this->matrix_.Amul(wA, psi, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*psi|_L1", L1(wA));
 
@@ -137,8 +137,10 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
     }
 
     // --- Calculate normalised residual norm
+    scalar rANormL1 = rA.normL1();
+    reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
     solverPerf.initialResidual() =
-        rA.normL1()/normFactor;
+        rANormL1/normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "SolverPerf.initialResidual()", solverPerf.initialResidual());
 
@@ -172,6 +174,7 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
             // --- Update search directions:
             wArA = wA.dot(rA);
+            reduce(wArA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA = dot(wA,rA)", wArA);
 
             if (solverPerf.nIterations() == 0)
@@ -190,10 +193,12 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
 
 
             // --- Update preconditioned residual
-            this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
+            //this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
+            this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
 
             scalar wApA = wA.dot(pA);
+            reduce(wApA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "wApA = dot(wA,pA)", wApA);
 
             // --- Test for singularity
@@ -212,9 +217,9 @@ Foam::solverPerformance Foam::devicePCG<deviceField>::solve
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (after update)", L1(psi));
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (after update)", L1(rA));
 
-            solverPerf.finalResidual() =
-                rA.normL1()
-               /normFactor;
+            rANormL1 = rA.normL1();
+            reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            solverPerf.finalResidual() = rANormL1/normFactor;
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "solverPerf.finalResidual()", solverPerf.finalResidual());
 
         } while
