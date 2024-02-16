@@ -256,7 +256,8 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
 
     int numBlocks = (this->size() + 1) / NUM_THREADS_PER_BLOCK + 1;
     // Multiply the field by coefficients and add into the result
-    if (add)
+    bool intAdd = !add;
+    if (intAdd)
     {
         cudaInterfaceMatrixResultAdd<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
