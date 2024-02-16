@@ -217,7 +217,7 @@ Foam::deviceFvMatrix<deviceField, Type>::A() const
 
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceVolumeField<deviceField, Type>> 
+Foam::tmp<Foam::deviceVolumeField<deviceField, Type>>
 Foam::deviceFvMatrix<deviceField, Type>::H() const
 {
     tmp<deviceVolumeField<deviceField, Type>> tHphi

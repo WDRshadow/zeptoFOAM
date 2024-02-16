@@ -46,19 +46,17 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
         const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
         const label endFace = psi_.mesh().boundaryMesh()[patchi].end();
         const deviceField<label>& owner = psi_.mesh().owner();
-        const deviceField<scalar>& internalCoeffs = this->internalCoeffs_[patchi].component(cmpt).ref();
-        
+        tmp<deviceField<scalar>> internalCoeffsRef = this->internalCoeffs_[patchi].component(cmpt);
+        const deviceField<scalar>& internalCoeffs = internalCoeffsRef.ref();
+
         for(label facei=beginFace; facei<endFace; ++facei)
         {
-            // Extract indices
             label own = owner[facei];
             label iLocFace = facei - beginFace;
 
             diag[own] += internalCoeffs[iLocFace];
         }
     }
-
-    return;
 }
 
 
