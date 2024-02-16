@@ -147,7 +147,7 @@ void cudaMeshComputeFaceAreasBoundary
 )
 {
     int facei = beginFace + blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei <= endFace)
+    if (facei < endFace)
     {
         magSf[facei] = sqrt(Sf[3*facei + 0]*Sf[3*facei + 0] +
                             Sf[3*facei + 1]*Sf[3*facei + 1] +

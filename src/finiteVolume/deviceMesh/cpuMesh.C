@@ -51,7 +51,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
     {
         const int beginFace = boundaryMesh_[patchId].begin();
         const int endFace = boundaryMesh_[patchId].end();
-        for (int facei = beginFace; facei <= endFace; facei++)
+        for (int facei = beginFace; facei < endFace; facei++)
         {
             magSf_[facei] = mag(Sf_[facei]);
 
