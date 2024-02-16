@@ -373,8 +373,8 @@ void Foam::cudaField<Type>::negate()
     int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
     cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->size(),
-        reinterpret_cast<const double*>(this->data())
+        this->size()*nComps,
+        reinterpret_cast<double*>(this->data())
     );
     deviceSynchronize();
 }
@@ -800,8 +800,8 @@ template class Foam::cudaField<Foam::tensor>;
 
 #define makeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                \
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
-        const Foam::deviceField<Foam::TypeA>& tA,                                \
-        const Foam::deviceField<Foam::TypeB>& tB                                 \
+        const Foam::deviceField<Foam::TypeA>& tA,                             \
+        const Foam::deviceField<Foam::TypeB>& tB                              \
     );
 
 makeFieldGlobalOperator(cudaField, scalar, scalar, +)
@@ -820,6 +820,5 @@ makeFieldGlobalOperator(cudaField, scalar, scalar, /)
 makeFieldGlobalOperator(cudaField, vector, scalar, /)
 makeFieldGlobalOperator(cudaField, tensor, scalar, /)
 
-);
 
 // ************************************************************************* //
