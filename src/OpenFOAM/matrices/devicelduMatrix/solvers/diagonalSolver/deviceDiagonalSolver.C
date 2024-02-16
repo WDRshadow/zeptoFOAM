@@ -59,9 +59,9 @@ Foam::deviceDiagonalSolver<deviceField>::deviceDiagonalSolver
 (
     const word& fieldName,
     const devicelduMatrix<deviceField>& matrix,
-    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-    // const lduInterfaceFieldPtrsList& interfaces,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 :
@@ -69,9 +69,9 @@ Foam::deviceDiagonalSolver<deviceField>::deviceDiagonalSolver
     (
         fieldName,
         matrix,
-        // interfaceBouCoeffs,
-        // interfaceIntCoeffs,
-        // interfaces,
+        interfaceBouCoeffs,
+        interfaceIntCoeffs,
+        interfaces,
         solverControls
     )
 {}

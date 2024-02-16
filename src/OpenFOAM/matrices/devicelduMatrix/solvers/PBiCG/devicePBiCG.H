@@ -87,9 +87,9 @@ public:
         (
             const word& fieldName,
             const devicelduMatrix<deviceField>& matrix,
-            // const FieldField<Field, scalar>& interfaceBouCoeffs,
-            // const FieldField<Field, scalar>& interfaceIntCoeffs,
-            // const lduInterfaceFieldPtrsList& interfaces,
+            const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+            const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+            const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
             const dictionary& solverControls
         );
 
