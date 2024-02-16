@@ -237,7 +237,7 @@ public:
     {
         if (!magSfPtr_)
         {
-            makeSf();
+            makeMagSf();
         }
 
         return *magSfPtr_;
