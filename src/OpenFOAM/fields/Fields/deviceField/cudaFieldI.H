@@ -37,13 +37,6 @@ const char* const Foam::cudaField<Type>::typeName("cudaField");
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline constexpr Foam::cudaField<Type>::cudaField() noexcept
-:
-    cudaList<Type>()
-{}
-
-
-template<class Type>
 inline Foam::cudaField<Type>::cudaField(const label size, const Foam::zero)
 :
     cudaList<Type>(size, Zero)

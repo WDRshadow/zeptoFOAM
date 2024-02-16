@@ -94,10 +94,6 @@ public:
 
     // Constructors
 
-        //- Default construct
-        //  For temporary fields that are initialised after construction
-        inline constexpr cpuField() noexcept;
-
         //- Construct given size and initial values of zero
         inline cpuField(const label size, const Foam::zero);
 
@@ -105,7 +101,7 @@ public:
         inline cpuField(const label size, Type value);
 
         //- Construct given size and initial values from array
-        inline cpuField(const label size, Type* srcData = nullptr);
+        inline cpuField(const label size = 0, Type* srcData = nullptr);
 
         //- Copy construct
         inline cpuField(const cpuField<Type>& fld);

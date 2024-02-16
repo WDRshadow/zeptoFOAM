@@ -97,10 +97,6 @@ public:
 
     // Constructors
 
-        //- Default construct
-        //  For temporary fields that are initialised after construction
-        inline constexpr cudaField() noexcept;
-
         //- Construct given size and initial values of zero
         inline cudaField(const label size, const Foam::zero);
 
@@ -108,7 +104,7 @@ public:
         inline cudaField(const label size, Type value);
 
         //- Construct given size and initial values from array
-        inline cudaField(const label size, Type* srcData = nullptr);
+        inline cudaField(const label size = 0, Type* srcData = nullptr);
 
         //- Copy construct
         inline cudaField(const cudaField<Type>& fld);

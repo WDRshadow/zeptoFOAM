@@ -37,13 +37,6 @@ const char* const Foam::cpuField<Type>::typeName("cpuField");
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline constexpr Foam::cpuField<Type>::cpuField() noexcept
-:
-    cpuList<Type>()
-{}
-
-
-template<class Type>
 inline Foam::cpuField<Type>::cpuField(const label size, const Foam::zero)
 :
     cpuList<Type>(size, Zero)

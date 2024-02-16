@@ -154,35 +154,32 @@ int main(int argc, char *argv[])
     // Error estimate (patches)
     for (label patchi = 0; patchi < devGradT().boundaryField().numPatches(); ++patchi)
     {
-        if (gradT().boundaryField()[patchi].type() != "empty")
+        gradError = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        Info << "Checking gradient patch " << patchi << ":" << nl;
+        checkVecPtr = new vector[devGradT().boundaryField()[patchi].size()];
+        devGradT().boundaryField()[patchi].copyOut(checkVecPtr);
+        for (label facei = 0; facei < devGradT().boundaryField()[patchi].size(); ++facei)
         {
-            gradError = 0;
-            hstL2Norm = 0;
-            devL2Norm = 0;
-            Info << "Checking gradient patch " << patchi << ":" << nl;
-            checkVecPtr = new vector[devGradT().boundaryField()[patchi].size()];
-            devGradT().boundaryField()[patchi].copyOut(checkVecPtr);
-            for (label facei = 0; facei < devGradT().boundaryField()[patchi].size(); ++facei)
+            scalar tmpVal1 = 0;
+            scalar tmpVal2 = 0;
+            scalar tmpVal3 = 0;
+            for (label cmpt = 0; cmpt < 3; ++cmpt)
             {
-                scalar tmpVal1 = 0;
-                scalar tmpVal2 = 0;
-                scalar tmpVal3 = 0;
-                for (label cmpt = 0; cmpt < 3; ++cmpt)
-                {
-                    tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - gradT().boundaryField()[patchi].cdata()[facei][cmpt], 2);
-                    tmpVal2 += std::pow(checkVecPtr[facei][cmpt], 2);
-                    tmpVal3 += std::pow(gradT().boundaryField()[patchi].cdata()[facei][cmpt], 2);
-                }
-                gradError += std::sqrt(tmpVal1);
-                hstL2Norm += std::sqrt(tmpVal3);
-                devL2Norm += std::sqrt(tmpVal2);
+                tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - gradT().boundaryField()[patchi].cdata()[facei][cmpt], 2);
+                tmpVal2 += std::pow(checkVecPtr[facei][cmpt], 2);
+                tmpVal3 += std::pow(gradT().boundaryField()[patchi].cdata()[facei][cmpt], 2);
             }
-            printf("\t OpenFOAM gradient (L2 Norm): %23.16e\n", hstL2Norm);
-            printf("\tzeptoFOAM gradient (L2 Norm): %23.16e\n", devL2Norm);
-            printf("\tTotal error        (L2 Norm): %23.16e\n", gradError);
-            Info << nl;
-            delete [] checkVecPtr;
+            gradError += std::sqrt(tmpVal1);
+            hstL2Norm += std::sqrt(tmpVal3);
+            devL2Norm += std::sqrt(tmpVal2);
         }
+        printf("\t OpenFOAM gradient (L2 Norm): %23.16e\n", hstL2Norm);
+        printf("\tzeptoFOAM gradient (L2 Norm): %23.16e\n", devL2Norm);
+        printf("\tTotal error        (L2 Norm): %23.16e\n", gradError);
+        Info << nl;
+        delete [] checkVecPtr;
     }
     Info << nl;
 
@@ -241,26 +238,23 @@ int main(int argc, char *argv[])
         // Error estimate (patches)
         for (label patchi = 0; patchi < devLaplacianT().boundaryField().numPatches(); ++patchi)
         {
-            if (laplacianT().boundaryField()[patchi].type() != "empty")
+            divError  = 0;
+            hstL2Norm = 0;
+            devL2Norm = 0;
+            Info << "Checking divergence patch " << patchi << ":" << nl;
+            checkVecPtr = new scalar[devLaplacianT().boundaryField()[patchi].size()];
+            devLaplacianT().boundaryField()[patchi].copyOut(checkVecPtr);
+            for (label facei = 0; facei < devLaplacianT().boundaryField()[patchi].size(); ++facei)
             {
-                divError  = 0;
-                hstL2Norm = 0;
-                devL2Norm = 0;
-                Info << "Checking divergence patch " << patchi << ":" << nl;
-                checkVecPtr = new scalar[devLaplacianT().boundaryField()[patchi].size()];
-                devLaplacianT().boundaryField()[patchi].copyOut(checkVecPtr);
-                for (label facei = 0; facei < devLaplacianT().boundaryField()[patchi].size(); ++facei)
-                {
-                    divError  += std::abs(checkVecPtr[facei] - laplacianT().boundaryField()[patchi].cdata()[facei]);
-                    hstL2Norm += std::abs(laplacianT().boundaryField()[patchi].cdata()[facei]);
-                    devL2Norm += std::abs(checkVecPtr[facei]);
-                }
-                printf("\t OpenFOAM divergence (L2 Norm): %23.16e\n", hstL2Norm);
-                printf("\tzeptoFOAM divergence (L2 Norm): %23.16e\n", devL2Norm);
-                printf("\tTotal error          (L2 Norm): %23.16e\n", divError);
-                Info << nl;
-                delete [] checkVecPtr;
+                divError  += std::abs(checkVecPtr[facei] - laplacianT().boundaryField()[patchi].cdata()[facei]);
+                hstL2Norm += std::abs(laplacianT().boundaryField()[patchi].cdata()[facei]);
+                devL2Norm += std::abs(checkVecPtr[facei]);
             }
+            printf("\t OpenFOAM divergence (L2 Norm): %23.16e\n", hstL2Norm);
+            printf("\tzeptoFOAM divergence (L2 Norm): %23.16e\n", devL2Norm);
+            printf("\tTotal error          (L2 Norm): %23.16e\n", divError);
+            Info << nl;
+            delete [] checkVecPtr;
 	    }
         Info << nl;
     }
