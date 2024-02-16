@@ -144,6 +144,12 @@ public:
 
     // Member functions
 
+    //- True if the value of the patch field is altered by assignment
+    virtual bool assignable() const
+    {
+        return true;
+    }
+
     //- Set updated state
     void setUpdated(bool state) noexcept
     {

@@ -93,6 +93,11 @@ public:
     // Default destructor for the class
     ~deviceFixedValuePatchField();
 
+    // Member Functions
+    
+    //- False: this patch field is not altered by assignment.
+    virtual bool assignable() const { return false; }
+
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the value of this patchField with given weights
     virtual tmp<deviceField<T>> valueInternalCoeffs

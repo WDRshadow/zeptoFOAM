@@ -63,6 +63,7 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "deviceConstrainHbyA.H"
 #include "pisoControl.H"
 #include "fvOptions.H"
 
@@ -145,7 +146,7 @@ int main(int argc, char *argv[])
         while (piso.correct())
         {
             deviceVolumeField<deviceField, scalar> rAU(UEqn.A().ref().reciprocal());
-            deviceVolumeField<deviceField, vector> HbyA(UEqn.H().ref());
+            deviceVolumeField<deviceField, vector> HbyA(constrainHbyA(UEqn.H(), devU, devp));
 
             // Non-orthogonal pressure corrector loop
             while (piso.correctNonOrthogonal())
