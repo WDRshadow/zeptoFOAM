@@ -124,7 +124,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
             psi_.mesh().boundaryMesh()[patchi].begin(),
             psi_.mesh().boundaryMesh()[patchi].end(),
             psi_.mesh().owner().cdata(),
-            this->internalCoeffs_[patchi].data(),
+            reinterpret_cast<const double*>(this->internalCoeffs_[patchi].cdata()),
             diag.data()
         );
         CHECK_LAST_CUDA_ERROR();

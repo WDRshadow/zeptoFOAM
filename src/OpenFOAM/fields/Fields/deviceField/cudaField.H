@@ -209,7 +209,7 @@ tmp<cudaField<Type>> operator-
 (
     const cudaField<Type>&,
     const cudaField<Type>&
-)
+);
 
 template<class Type>
 tmp<cudaField<Type>> operator*

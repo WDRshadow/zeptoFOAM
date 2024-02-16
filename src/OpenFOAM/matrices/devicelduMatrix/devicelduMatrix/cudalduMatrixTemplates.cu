@@ -34,6 +34,7 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
+template<int nComps>
 __global__
 void cudaComputeH
 (
@@ -42,15 +43,18 @@ void cudaComputeH
     const int* const lPtr,
     const double* const lowerPtr,
     const double* const upperPtr,
-    const double* const psiPtr,      
+    const double* const psiPtr,
           double* const HpsiPtr
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;    
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nInternalFaces)
     {
-        HpsiPtr[uPtr[facei]] -= lowerPtr[facei]*psiPtr[lPtr[facei]];
-        HpsiPtr[lPtr[facei]] -= upperPtr[facei]*psiPtr[uPtr[facei]];
+        for (int iCompt=0; iCompt<nComps; ++iCompt)
+        {
+            HpsiPtr[iCompt + nComps*uPtr[facei]] -= lowerPtr[facei]*psiPtr[iCompt + nComps*lPtr[facei]];
+            HpsiPtr[iCompt + nComps*lPtr[facei]] -= upperPtr[facei]*psiPtr[iCompt + nComps*uPtr[facei]];
+        }
     }
 }
 
@@ -64,23 +68,24 @@ Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceF
     (
         new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
     );
-    
+
     if (this->lowerPtr_ || this->upperPtr_)
     {
-        int numBlocks = this->mesh().nCells() / NUM_THREADS_PER_BLOCK + 1;     
-        cudaComputeH<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>     
+        const label nComps = pTraits<Type>::nComponents;
+        const int numBlocks = (this->mesh().nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaComputeH<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             this->mesh().nInternalFaces(),
             this->mesh().neighbour().cdata(),
             this->mesh().owner().cdata(),
             this->lower().cdata(),
             this->upper().cdata(),
-            psi.cdata(),
+            reinterpret_cast<const double*>(psi.cdata()),
             reinterpret_cast<double*>(tHpsi.ref().data())
         );
         deviceSynchronize();
     }
-    
+
     return tHpsi;
 }
 
