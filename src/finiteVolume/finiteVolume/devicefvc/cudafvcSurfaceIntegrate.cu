@@ -108,7 +108,7 @@ void surfaceIntegrate
 )
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvcSurfaceIntegrateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         vf.mesh().nInternalFaces(),
@@ -125,7 +125,7 @@ void surfaceIntegrate
     {
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
-        numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
 
         cudaFvcSurfaceIntegrateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (

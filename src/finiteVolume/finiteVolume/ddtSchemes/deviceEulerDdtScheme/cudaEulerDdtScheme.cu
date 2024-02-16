@@ -101,7 +101,7 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
     const double * const vfold = reinterpret_cast<const double*>(vf.oldTime().internalField().cdata());
     double * const diag = fvm.diag().data();
     double * const source = reinterpret_cast<double*>(fvm.source().data());
-    int numBlocks       = vf.mesh().nCells() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks       = (vf.mesh().nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvmDdtInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         vf.mesh().nCells(),

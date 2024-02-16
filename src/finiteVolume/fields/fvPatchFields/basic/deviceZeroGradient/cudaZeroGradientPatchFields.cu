@@ -76,7 +76,7 @@ void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
     const label nComps = pTraits<T>::nComponents;
     int beginFace = this->patch().begin();
     int endFace = this->patch().end();
-    int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
     cudaCopyInternalToBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,

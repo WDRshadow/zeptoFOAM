@@ -258,7 +258,7 @@ void Foam::cudaMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements, 
         );
         if (err != 0)
             FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
-        int numBlocks = (size - 1)*sizeof(T) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = ((size - 1)*sizeof(T) + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size - 1,

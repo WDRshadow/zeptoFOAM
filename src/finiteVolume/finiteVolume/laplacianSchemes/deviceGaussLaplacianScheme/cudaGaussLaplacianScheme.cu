@@ -131,7 +131,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
-    int numBlocks       = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks       = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvmLaplacianUncorrectedInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         vf.mesh().nInternalFaces(),
@@ -153,7 +153,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         int endFace = vf.mesh().boundaryMesh()[patchi].end();
 
-        int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,

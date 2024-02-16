@@ -66,7 +66,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
 {
     for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         cudaAddToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             psi_.mesh().boundaryMesh()[patchi].begin(),

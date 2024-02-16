@@ -179,7 +179,7 @@ inline void initializeAddressing
 )
 {
     // Initialize tmpPerm = [0, 1, ... totNnz-1]
-    int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (totNnz + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeSequence<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,
@@ -189,7 +189,7 @@ inline void initializeAddressing
     // Initialize: rowIndecesTmp = [0, ... totNnz-1, (owner), (neighbour)]
     //             colIndecesTmp = [0, ... totNnz-1, (neighbour), (owner)]
     //             valuesTmp = [(diag), (upper), (lower)]
-    numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+    numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -197,7 +197,7 @@ inline void initializeAddressing
         colIndTmp
     );
 
-    numBlocks = nInternalFaces / NUM_THREADS_PER_BLOCK + 1;
+    numBlocks = (nInternalFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeAddr<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -262,7 +262,7 @@ inline void applyAddressingPermutation
     // cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
     // cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));
 
-    int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (totNnz + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeNNZ<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,
@@ -310,7 +310,7 @@ inline void initializeValue
           double * valuesTmp
 )
 {
-    int numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -318,7 +318,7 @@ inline void initializeValue
         valuesTmp
     );
 
-    numBlocks = nIntFaces / NUM_THREADS_PER_BLOCK + 1;
+    numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeValueUL<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -342,7 +342,7 @@ inline void applyValuePermutation
           double * values
 )
 {
-    int numBlocks = totNnz / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (totNnz + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaApplyPermutation<double><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,

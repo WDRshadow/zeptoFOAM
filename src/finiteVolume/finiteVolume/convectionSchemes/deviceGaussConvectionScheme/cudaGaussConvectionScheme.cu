@@ -130,7 +130,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     deviceField<scalar>& lower = fvm.lower();
     deviceField<Type>& source = fvm.source();
 
-    int numBlocks = nIntFaces / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvmGaussDivInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nIntFaces,
@@ -160,7 +160,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
         const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
 
-        int numBlocks = nPatchFaces / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaFvmGaussDivBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,

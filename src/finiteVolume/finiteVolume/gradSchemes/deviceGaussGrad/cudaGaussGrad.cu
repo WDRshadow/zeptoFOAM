@@ -183,7 +183,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     GradFieldType& gGrad = tgGrad.ref();
 
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = ssf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (ssf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeGaussGradInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         ssf.mesh().nInternalFaces(),
@@ -201,7 +201,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     {
         const int beginFace = ssf.mesh().boundaryMesh()[patchi].begin();
         const int endFace = ssf.mesh().boundaryMesh()[patchi].end();
-        int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         cudaComputeGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
@@ -242,7 +242,7 @@ void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
             const label nComps = pTraits<Type>::nComponents;
             int beginFace = vsf.mesh().boundaryMesh()[patchi].begin();
             int endFace = vsf.mesh().boundaryMesh()[patchi].end();
-            int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+            int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
             cudaCorrectGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 beginFace,

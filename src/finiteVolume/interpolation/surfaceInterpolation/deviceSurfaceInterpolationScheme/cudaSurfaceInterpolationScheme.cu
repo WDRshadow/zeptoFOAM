@@ -192,7 +192,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     );
 
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaDotInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         vf.mesh().nInternalFaces(),
@@ -210,7 +210,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     {
         int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
@@ -263,7 +263,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     );
 
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = vf.mesh().nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         vf.mesh().nInternalFaces(),
@@ -281,7 +281,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         const label nComps = pTraits<Type>::nComponents;
         int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,

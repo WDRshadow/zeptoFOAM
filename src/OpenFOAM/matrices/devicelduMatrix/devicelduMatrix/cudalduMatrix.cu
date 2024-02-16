@@ -150,7 +150,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     deviceField<scalar>& sumA
 ) const
 {
-    int numBlocks = this->mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (this->mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->mesh_.nCells(),
@@ -159,7 +159,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
-    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->mesh_.nInternalFaces(),
@@ -185,7 +185,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
     const direction cmpt */
 ) const
 {
-    int numBlocks = mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         mesh_.nCells(),
@@ -195,7 +195,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
     );
     CHECK_LAST_CUDA_ERROR();
     cudaDeviceSynchronize();
-    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->mesh_.nInternalFaces(),
@@ -222,7 +222,7 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     const direction cmpt */
 ) const
 {
-    int numBlocks = mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         mesh_.nCells(),
@@ -232,7 +232,7 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     );
     CHECK_LAST_CUDA_ERROR();
     cudaDeviceSynchronize();
-    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->mesh_.nInternalFaces(),
@@ -267,7 +267,7 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
     scalar result = 0;
     deviceField<scalar> temp(1);
     temp.copyIn(&result);
-    int numBlocks = psi.size() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (psi.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeNormFactor<<<numBlocks, NUM_THREADS_PER_BLOCK>>> // |Apsi - tmpField| - |source - tmpField|
     (
         psi.size(),

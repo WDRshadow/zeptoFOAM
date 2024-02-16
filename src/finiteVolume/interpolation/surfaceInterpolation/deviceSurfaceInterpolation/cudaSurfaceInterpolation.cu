@@ -207,7 +207,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_
             )
         );
-        int numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaComputeWeightsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
                 this->mesh_.nInternalFaces(),
@@ -245,7 +245,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
                 this->mesh_
             )
         );
-        int numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaComputeDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             this->mesh_.nInternalFaces(),
@@ -259,7 +259,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
         {
             const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
             const int endFace = this->mesh_.boundaryMesh()[patchi].end();
-            int numBlocks = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+            int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
             cudaComputeDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 beginFace,
@@ -289,7 +289,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
             )
         );
 
-        int numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaComputeNonOrthoDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             this->mesh_.nInternalFaces(),
@@ -307,7 +307,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
         {
             const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
             const int endFace = this->mesh_.boundaryMesh()[patchi].end();
-            int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+            int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
             cudaComputeNonOrthoDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 beginFace,

@@ -163,7 +163,7 @@ void cudaMeshComputeFaceAreasBoundary
 template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
 {
-    int numBlocks = nInternalFaces_ / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaMeshComputeDistancesInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces_,
@@ -188,7 +188,7 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
     {
         const int beginFace = boundaryMesh_[patchId].begin();
         const int endFace = boundaryMesh_[patchId].end();
-        int numBlocks       = (endFace - beginFace + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
          cudaMeshComputeFaceAreasBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
