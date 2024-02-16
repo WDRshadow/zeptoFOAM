@@ -101,37 +101,48 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!deltaCoeffs_)
     {
-        this->deltaCoeffs_.reset
-        (
+		surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
+    	this->deltaCoeffs_.reset
+		(
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "deltaCoeffs",
-                this->mesh_
+                this->mesh_,
+				deltaC
             )
         );
 
-        const double* ccDists = this->mesh_.cellCentreDist().cdata();
-        double* deltaCoeffs = this->deltaCoeffs_.ref().internalField().data();
-        // Computation
-        for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-        {
-            deltaCoeffs[facei] = 1.0/ccDists[facei];
-        }
+        //this->deltaCoeffs_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    (
+        //        "deltaCoeffs",
+        //        this->mesh_
+        //    )
+        //);
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
-            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
-            const double* cfDists = this->mesh_.ownerFaceDist().cdata();
-            double* deltaCoeffs = this->deltaCoeffs_.ref().boundaryField()[patchi].data();
-            // Computation
-            for (int facei = beginFace; facei < endFace; ++facei)
-            {
-                int iLocFace = facei - beginFace;
-                deltaCoeffs[iLocFace] = 1.0/cfDists[facei];
-            }
-        }
+        //const double* ccDists = this->mesh_.cellCentreDist().cdata();
+        //double* deltaCoeffs = this->deltaCoeffs_.ref().internalField().data();
+        //// Computation
+        //for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        //{
+        //    deltaCoeffs[facei] = 1.0/ccDists[facei];
+        //}
+
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi < numPatches; ++patchi)
+        //{
+        //    const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+        //    const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+        //    const double* cfDists = this->mesh_.ownerFaceDist().cdata();
+        //    double* deltaCoeffs = this->deltaCoeffs_.ref().boundaryField()[patchi].data();
+        //    // Computation
+        //    for (int facei = beginFace; facei < endFace; ++facei)
+        //    {
+        //        int iLocFace = facei - beginFace;
+        //        deltaCoeffs[iLocFace] = 1.0/cfDists[facei];
+        //    }
+        //}
     }
 
     return deltaCoeffs_();
@@ -142,80 +153,94 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!nonOrthoDeltaCoeffs_)
     {
-        this->nonOrthoDeltaCoeffs_.reset
-        (
+		surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
+    	this->deltaCoeffs_.reset
+		(
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "nonOrthoDeltaCoeffs",
-                this->mesh_
+                this->mesh_,
+			    noDeltaC
             )
         );
 
-        const int* owners = this->mesh_.owner().cdata();
-        const int* neighs = this->mesh_.neighbour().cdata();
-        const double* C = reinterpret_cast<const double *>(this->mesh_.C().cdata());
-        const double* Sf = reinterpret_cast<const double *>(this->mesh_.Sf().cdata());
-        const double* magSf = this->mesh_.magSf().cdata();
-        double* nonOrthoDeltaCoeffs = this->nonOrthoDeltaCoeffs_.ref().internalField().data();
-        // Computation
-        for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-        {
-            // Extract indices
-            int own = owners[facei];
-            int nei = neighs[facei];
 
-            double delta;
-            double magDelta = 0;
-            double unitSf;
-            double unitSfDelta = 0;
+    //if (!nonOrthoDeltaCoeffs_)
+    //{
+    //    this->nonOrthoDeltaCoeffs_.reset
+    //    (
+    //        new deviceSurfaceField<deviceField, Foam::scalar>
+    //        (
+    //            "nonOrthoDeltaCoeffs",
+    //            this->mesh_
+    //        )
+    //    );
 
-            for(int i=0; i<3; ++i)
-            {
-                delta = C[nei*3 + i] - C[own*3 + i];
-                magDelta += delta * delta;
-                unitSf = Sf[facei*3 + i]/magSf[facei];
-                unitSfDelta += delta * unitSf;
-            }
+    //    const int* owners = this->mesh_.owner().cdata();
+    //    const int* neighs = this->mesh_.neighbour().cdata();
+    //    const double* C = reinterpret_cast<const double *>(this->mesh_.C().cdata());
+    //    const double* Sf = reinterpret_cast<const double *>(this->mesh_.Sf().cdata());
+    //    const double* magSf = this->mesh_.magSf().cdata();
+    //    double* nonOrthoDeltaCoeffs = this->nonOrthoDeltaCoeffs_.ref().internalField().data();
+    //    // Computation
+    //    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    //    {
+    //        // Extract indices
+    //        int own = owners[facei];
+    //        int nei = neighs[facei];
 
-            magDelta = sqrt(magDelta);
-            nonOrthoDeltaCoeffs[facei] = 1.0/fmax(unitSfDelta, 0.05*magDelta);
-        }
+    //        double delta;
+    //        double magDelta = 0;
+    //        double unitSf;
+    //        double unitSfDelta = 0;
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
-            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
-            const int* owners = this->mesh_.owner().cdata();
-            const double* C = reinterpret_cast<const double *>(this->mesh_.C().cdata());
-            const double* Cf = reinterpret_cast<const double *>(this->mesh_.Cf().cdata());
-            const double* Sf = reinterpret_cast<const double *>(this->mesh_.Sf().cdata());
-            const double* magSf = this->mesh_.magSf().cdata();
-            double* nonOrthoDeltaCoeffs = this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data();
-            // Computation
-            for (int facei = beginFace; facei < endFace; ++facei)
-            {
-                int iLocFace = facei - beginFace;
-                // Extract indices
-                int own = owners[facei];
+    //        for(int i=0; i<3; ++i)
+    //        {
+    //            delta = C[nei*3 + i] - C[own*3 + i];
+    //            magDelta += delta * delta;
+    //            unitSf = Sf[facei*3 + i]/magSf[facei];
+    //            unitSfDelta += delta * unitSf;
+    //        }
 
-                double delta;
-                double magDelta = 0;
-                double unitSf;
-                double unitSfDelta = 0;
+    //        magDelta = sqrt(magDelta);
+    //        nonOrthoDeltaCoeffs[facei] = 1.0/fmax(unitSfDelta, 0.05*magDelta);
+    //    }
 
-                for(int i=0; i<3; ++i)
-                {
-                    delta = Cf[facei*3+i] - C[own*3+i];
-                    magDelta += delta * delta;
-                    unitSf = Sf[facei*3+i]/magSf[facei];
-                    unitSfDelta += delta * unitSf;
-                }
+    //    label numPatches = this->mesh_.boundaryMesh().size();
+    //    for (label patchi = 0; patchi < numPatches; ++patchi)
+    //    {
+    //        const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+    //        const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+    //        const int* owners = this->mesh_.owner().cdata();
+    //        const double* C = reinterpret_cast<const double *>(this->mesh_.C().cdata());
+    //        const double* Cf = reinterpret_cast<const double *>(this->mesh_.Cf().cdata());
+    //        const double* Sf = reinterpret_cast<const double *>(this->mesh_.Sf().cdata());
+    //        const double* magSf = this->mesh_.magSf().cdata();
+    //        double* nonOrthoDeltaCoeffs = this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data();
+    //        // Computation
+    //        for (int facei = beginFace; facei < endFace; ++facei)
+    //        {
+    //            int iLocFace = facei - beginFace;
+    //            // Extract indices
+    //            int own = owners[facei];
 
-                magDelta = sqrt(magDelta);
-                nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
-            }
-        }
+    //            double delta;
+    //            double magDelta = 0;
+    //            double unitSf;
+    //            double unitSfDelta = 0;
+
+    //            for(int i=0; i<3; ++i)
+    //            {
+    //                delta = Cf[facei*3+i] - C[own*3+i];
+    //                magDelta += delta * delta;
+    //                unitSf = Sf[facei*3+i]/magSf[facei];
+    //                unitSfDelta += delta * unitSf;
+    //            }
+
+    //            magDelta = sqrt(magDelta);
+    //            nonOrthoDeltaCoeffs[iLocFace] = 1.0 / fmax(unitSfDelta, 0.05*magDelta);
+    //        }
+    //    }
 
     }
     return nonOrthoDeltaCoeffs_();
