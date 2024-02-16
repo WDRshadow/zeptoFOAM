@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ ! -f geoMeshFld ]]; then :
+   ./build $@
+fi
+./geoMeshFld
+
