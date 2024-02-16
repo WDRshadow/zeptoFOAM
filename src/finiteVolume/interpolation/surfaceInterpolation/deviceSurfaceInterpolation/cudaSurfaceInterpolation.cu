@@ -237,39 +237,50 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!deltaCoeffs_)
     {
-        this->deltaCoeffs_.reset
-        (
+		surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
+    	this->deltaCoeffs_.reset
+		(
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "deltaCoeffs",
-                this->mesh_
+                this->mesh_,
+				deltaC
             )
         );
-        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaComputeDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.cellCentreDist().cdata(),
-            this->deltaCoeffs_.ref().internalField().data()
-        );
-        CHECK_LAST_CUDA_ERROR();
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
-            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
-            int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-            cudaComputeDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                beginFace,
-                endFace,
-                this->mesh_.ownerFaceDist().cdata(),
-                this->deltaCoeffs_.ref().boundaryField()[patchi].data()
-            );
-            CHECK_LAST_CUDA_ERROR();
-        }
-        deviceSynchronize();
+    	//this->deltaCoeffs_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    (
+        //        "deltaCoeffs",
+        //        this->mesh_
+        //    )
+        //);
+        //int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        //cudaComputeDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        //(
+        //    this->mesh_.nInternalFaces(),
+        //    this->mesh_.cellCentreDist().cdata(),
+        //    this->deltaCoeffs_.ref().internalField().data()
+        //);
+        //CHECK_LAST_CUDA_ERROR();
+
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi < numPatches; ++patchi)
+        //{
+        //    const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+        //    const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+        //    int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        //    cudaComputeDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        //    (
+        //        beginFace,
+        //        endFace,
+        //        this->mesh_.ownerFaceDist().cdata(),
+        //        this->deltaCoeffs_.ref().boundaryField()[patchi].data()
+        //    );
+        //    CHECK_LAST_CUDA_ERROR();
+        //}
+        //deviceSynchronize();
     }
 
     return deltaCoeffs_();
@@ -280,48 +291,58 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!nonOrthoDeltaCoeffs_)
     {
-        this->nonOrthoDeltaCoeffs_.reset
-        (
+		surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
+    	this->deltaCoeffs_.reset
+		(
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "nonOrthoDeltaCoeffs",
-                this->mesh_
+                this->mesh_,
+			    noDeltaC
             )
         );
+        //this->nonOrthoDeltaCoeffs_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    (
+        //        "nonOrthoDeltaCoeffs",
+        //        this->mesh_
+        //    )
+        //);
 
-        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaComputeNonOrthoDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            this->mesh_.nInternalFaces(),
-            this->mesh_.owner().cdata(),
-            this->mesh_.neighbour().cdata(),
-            reinterpret_cast<const double *>(this->mesh_.C().cdata()),
-            reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
-            this->mesh_.magSf().cdata(),
-            this->nonOrthoDeltaCoeffs_.ref().internalField().data()
-        );
-        CHECK_LAST_CUDA_ERROR();
+        //int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        //cudaComputeNonOrthoDeltaCoeffsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        //(
+        //    this->mesh_.nInternalFaces(),
+        //    this->mesh_.owner().cdata(),
+        //    this->mesh_.neighbour().cdata(),
+        //    reinterpret_cast<const double *>(this->mesh_.C().cdata()),
+        //    reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
+        //    this->mesh_.magSf().cdata(),
+        //    this->nonOrthoDeltaCoeffs_.ref().internalField().data()
+        //);
+        //CHECK_LAST_CUDA_ERROR();
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
-            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
-            int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-            cudaComputeNonOrthoDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                beginFace,
-                endFace,
-                this->mesh_.owner().cdata(),
-                reinterpret_cast<const double *>(this->mesh_.C().cdata()),
-                reinterpret_cast<const double *>(this->mesh_.Cf().cdata()),
-                reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
-                this->mesh_.magSf().cdata(),
-                this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
-            );
-            CHECK_LAST_CUDA_ERROR();
-        }
-        deviceSynchronize();
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi < numPatches; ++patchi)
+        //{
+        //    const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+        //    const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+        //    int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        //    cudaComputeNonOrthoDeltaCoeffsBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        //    (
+        //        beginFace,
+        //        endFace,
+        //        this->mesh_.owner().cdata(),
+        //        reinterpret_cast<const double *>(this->mesh_.C().cdata()),
+        //        reinterpret_cast<const double *>(this->mesh_.Cf().cdata()),
+        //        reinterpret_cast<const double *>(this->mesh_.Sf().cdata()),
+        //        this->mesh_.magSf().cdata(),
+        //        this->nonOrthoDeltaCoeffs_.ref().boundaryField()[patchi].data()
+        //    );
+        //    CHECK_LAST_CUDA_ERROR();
+        //}
+        //deviceSynchronize();
 
     }
     return nonOrthoDeltaCoeffs_();
