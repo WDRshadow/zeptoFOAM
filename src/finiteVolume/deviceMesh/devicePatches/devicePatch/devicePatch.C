@@ -58,6 +58,11 @@ Foam::devicePatch::devicePatch
     end_  (end),
     size_ (end-begin)
 {
+    if (type == "empty")
+    {
+        end_  = begin_;
+        size_ = 0;
+    }
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
