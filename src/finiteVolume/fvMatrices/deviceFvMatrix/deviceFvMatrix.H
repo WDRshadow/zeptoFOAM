@@ -230,6 +230,22 @@ tmp<deviceFvMatrix<deviceField, Type>> operator==
     const tmp<deviceVolumeField<deviceField, Type>>&
 );
 
+#define defineDeviceFvMatrixSolve(Type)                                        \
+                                                                               \
+template<>                                                                     \
+solverPerformance deviceFvMatrix<Type, scalar>::solve                          \
+(                                                                              \
+    const dictionary& solverControls                                           \
+);                                                                             \
+
+#ifdef have_cuda
+defineDeviceFvMatrixSolve(cudaField);
+#else
+defineDeviceFvMatrixSolve(cpuField);
+#endif
+
+
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
