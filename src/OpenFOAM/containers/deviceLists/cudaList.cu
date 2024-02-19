@@ -97,7 +97,7 @@ void Foam::cudaList<T>::resize_nocopy(const label size)
                 << "bad size " << size
                 << abort(FatalError);
         }
-        this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+        this->v_ = cudaMemoryPool::getInstance()->template allocate<T>(this->size_);
     }
 }
 

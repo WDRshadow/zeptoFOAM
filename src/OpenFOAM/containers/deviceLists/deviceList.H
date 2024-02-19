@@ -121,18 +121,6 @@ public:
             return v_;
         }
 
-        // Return pointer to source data
-        inline T* srcData()
-        {
-            return srcData_;
-        }
-
-        // Return const pointer to source data
-        inline const T* srcData() const
-        {
-            return srcData_;
-        }
-
         ////- Access last element of the list, position [size()-1]
         //inline T& back();
 

@@ -95,7 +95,7 @@ void Foam::cpuList<T>::resize_nocopy(const label size)
                 << "bad size " << size
                 << abort(FatalError);
         }
-        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, this->srcData_);
+        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
     }
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
