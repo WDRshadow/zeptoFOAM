@@ -200,7 +200,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
     for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
         int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + 1) / NUM_THREADS_PER_BLOCK + 1;
-        if (!psi_.boundaryField()[patchi].isCoupled())
+        if (!psi_.boundaryField()[patchi].coupled())
         {
             cudaAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
