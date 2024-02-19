@@ -139,6 +139,30 @@ Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField, T>::gradien
 //    return -this->gradientInternalCoeffs();
 }
 
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>>
+Foam::deviceCoupledPatchField<deviceField,T>::valueInternalCoeffs
+(
+    const tmp<deviceField<scalar>>& w
+) const
+{
+	NotImplemented;
+	return nullptr;
+    //return T(pTraits<T>::one)*w;
+}
+
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>>
+Foam::deviceCoupledPatchField<deviceField,T>::valueBoundaryCoeffs
+(
+    const tmp<deviceField<scalar>>& w
+) const
+{
+	NotImplemented;
+	return nullptr;
+    //return T(pTraits<T>::one)*(1.0 - w);
+}
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
