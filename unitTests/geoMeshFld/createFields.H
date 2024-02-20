@@ -1,4 +1,4 @@
-Info<< "Reading field T\n" << endl;
+InfoIfVerbose<< "Reading field T\n" << endl;
 volScalarField T
 (
     IOobject

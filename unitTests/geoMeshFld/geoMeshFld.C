@@ -62,10 +62,13 @@ Description
 #define popProf
 #endif
 
+#include "unitTestTools.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
+    bool verbose = checkVerbosity(argc, argv);
     #include "addCheckCaseOptions.H"
     #include "setRootCaseLists.H"
     #include "createTime.H"
@@ -76,28 +79,27 @@ int main(int argc, char *argv[])
     // Compute memory pool required size
     uint64 bytesRequired = 1024 * mesh.nCells();
 
-    Info << "Creating timer" << nl << nl;
+    InfoIfVerbose << "Creating timer" << nl << nl;
     timer timer_;
     scalar timeElapsed;
 
-    Info << "Creating device memory pool" << nl;
+    InfoIfVerbose << "Creating device memory pool" << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
     deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
 
-    Info << "Copying mesh..." << nl;
+    InfoIfVerbose << "Copying mesh..." << nl;
     deviceMesh<deviceField> devMesh(mesh);
 
     // --------------------------------------------------------
-    // Testing initialization of device mesh geometric quantities as device geometric fields
-
-    Info << nl << nl << "Copying cell volumes..." << endl;
+    // Cell volumes
+    InfoIfVerbose << nl << nl << "Copying cell volumes..." << endl;
     const deviceField<scalar>& V_New = devMesh.V__geom();
 
     // Error estimate (internal)
     scalar fldError = 0;
     scalar hstL2Norm = 0;
     scalar devL2Norm = 0;
-    Info << nl << nl << "\tChecking cell volumes internal field..." << endl;
+    InfoIfVerbose << nl << nl << "\tChecking cell volumes internal field..." << endl;
     scalar* checkSclPtr = new scalar[devMesh.nCells()];
     V_New.copyOut(checkSclPtr);
     for (label celli = 0; celli < devMesh.nCells(); ++celli)
@@ -106,20 +108,23 @@ int main(int argc, char *argv[])
         hstL2Norm += std::abs(mesh.V()[celli]);
         devL2Norm += std::abs(checkSclPtr[celli]);
     }
-    printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-    printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-    printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << nl << nl;
+    printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+    Info << "Cell volumes test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    InfoIfVerbose << nl;
     delete [] checkSclPtr;
 
-    Info << "Copying cell centres..." << endl;
+    // --------------------------------------------------------
+    // Cell centres
+    InfoIfVerbose << "Copying cell centres..." << endl;
     const deviceVolumeField<deviceField, vector>& C_New = devMesh.C__geom();
 
     // Error estimate (internal)
     fldError = 0;
     hstL2Norm = 0;
     devL2Norm = 0;
-    Info << "\tChecking cell centres internal field..." << endl;
+    InfoIfVerbose << "\tChecking cell centres internal field..." << endl;
     vector* checkVecPtr = new vector[devMesh.nCells()];
     C_New.internalField().copyOut(checkVecPtr);
     for (label celli = 0; celli < devMesh.nCells(); ++celli)
@@ -137,10 +142,10 @@ int main(int argc, char *argv[])
         hstL2Norm += std::sqrt(tmpVal2);
         devL2Norm += std::sqrt(tmpVal3);
     }
-    printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-    printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-    printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << nl;
+    printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+    Info << "Cell centres internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -149,7 +154,7 @@ int main(int argc, char *argv[])
         scalar fldError = 0;
         hstL2Norm = 0;
         devL2Norm = 0;
-        Info << "\tChecking cell centres patch " << patchi << ":" << nl;
+        InfoIfVerbose << "\tChecking cell centres patch " << patchi << ":" << nl;
         checkVecPtr = new vector[mesh.C().boundaryField()[patchi].size()];
         C_New.boundaryField()[patchi].copyOut(checkVecPtr);
         for (label facei = 0; facei < mesh.C().boundaryField()[patchi].size(); ++facei)
@@ -167,22 +172,24 @@ int main(int argc, char *argv[])
             hstL2Norm += std::sqrt(tmpVal2);
             devL2Norm += std::sqrt(tmpVal3);
         }
-        printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-        printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-        printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << nl;
+        printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+        Info << "Cell centres patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
-    Info << nl << nl;
+    InfoIfVerbose << nl << nl;
 
-    Info << "Copying face centres..." << endl;
+    // --------------------------------------------------------
+    // Face centres
+    InfoIfVerbose << "Copying face centres..." << endl;
     const deviceSurfaceField<deviceField, vector>& Cf_New = devMesh.Cf__geom();
 
     // Error estimate (internal)
     fldError = 0;
     hstL2Norm = 0;
     devL2Norm = 0;
-    Info << "\tChecking face centres internal field..." << endl;
+    InfoIfVerbose << "\tChecking face centres internal field..." << endl;
     checkVecPtr = new vector[devMesh.nInternalFaces()];
     Cf_New.internalField().copyOut(checkVecPtr);
     for (label facei = 0; facei < devMesh.nInternalFaces(); ++facei)
@@ -192,7 +199,7 @@ int main(int argc, char *argv[])
         scalar tmpVal3 = 0;
         for (label cmpt = 0; cmpt < 3; ++cmpt)
         {
-            tmpVal1  += std::pow(checkVecPtr[facei][cmpt] - mesh.Cf()[facei][cmpt], 2);
+            tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - mesh.Cf()[facei][cmpt], 2);
             tmpVal2 += std::pow(mesh.Cf()[facei][cmpt], 2);
             tmpVal3 += std::pow(checkVecPtr[facei][cmpt], 2);
         }
@@ -200,10 +207,10 @@ int main(int argc, char *argv[])
         hstL2Norm += std::sqrt(tmpVal2);
         devL2Norm += std::sqrt(tmpVal3);
     }
-    printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-    printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-    printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << nl;
+    printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+    Info << "Face centres internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -212,7 +219,7 @@ int main(int argc, char *argv[])
         scalar fldError = 0;
         hstL2Norm = 0;
         devL2Norm = 0;
-        Info << "\tChecking face centres patch " << patchi << ":" << nl;
+        InfoIfVerbose << "\tChecking face centres patch " << patchi << ":" << nl;
         checkVecPtr = new vector[mesh.Cf().boundaryField()[patchi].size()];
         Cf_New.boundaryField()[patchi].copyOut(checkVecPtr);
         for (label facei = 0; facei < mesh.Cf().boundaryField()[patchi].size(); ++facei)
@@ -230,22 +237,24 @@ int main(int argc, char *argv[])
             hstL2Norm += std::sqrt(tmpVal2);
             devL2Norm += std::sqrt(tmpVal3);
         }
-        printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-        printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-        printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << nl;
+        printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+        Info << "Face centres patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
-    Info << nl << nl;
+    InfoIfVerbose << nl << nl;
 
-    Info << "Copying face area vectors..." << endl;
+    // --------------------------------------------------------
+    // Face area vectors
+    InfoIfVerbose << "Copying face area vectors..." << endl;
     const deviceSurfaceField<deviceField, vector>& Sf_New = devMesh.Sf__geom();
 
     // Error estimate (internal)
     fldError = 0;
     hstL2Norm = 0;
     devL2Norm = 0;
-    Info << "\tChecking face area vectors internal field..." << endl;
+    InfoIfVerbose << "\tChecking face area vectors internal field..." << endl;
     checkVecPtr = new vector[devMesh.nInternalFaces()];
     Sf_New.internalField().copyOut(checkVecPtr);
     for (label facei = 0; facei < devMesh.nInternalFaces(); ++facei)
@@ -255,7 +264,7 @@ int main(int argc, char *argv[])
         scalar tmpVal3 = 0;
         for (label cmpt = 0; cmpt < 3; ++cmpt)
         {
-            tmpVal1  += std::pow(checkVecPtr[facei][cmpt] - mesh.Sf()[facei][cmpt], 2);
+            tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - mesh.Sf()[facei][cmpt], 2);
             tmpVal2 += std::pow(mesh.Sf()[facei][cmpt], 2);
             tmpVal3 += std::pow(checkVecPtr[facei][cmpt], 2);
         }
@@ -263,10 +272,10 @@ int main(int argc, char *argv[])
         hstL2Norm += std::sqrt(tmpVal2);
         devL2Norm += std::sqrt(tmpVal3);
     }
-    printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-    printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-    printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << nl;
+    printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+    Info << "Face area vectors internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -275,7 +284,7 @@ int main(int argc, char *argv[])
         scalar fldError = 0;
         hstL2Norm = 0;
         devL2Norm = 0;
-        Info << "\tChecking face area vectors patch " << patchi << ":" << nl;
+        InfoIfVerbose << "\tChecking face area vectors patch " << patchi << ":" << nl;
         checkVecPtr = new vector[mesh.Sf().boundaryField()[patchi].size()];
         Sf_New.boundaryField()[patchi].copyOut(checkVecPtr);
         for (label facei = 0; facei < mesh.Sf().boundaryField()[patchi].size(); ++facei)
@@ -285,7 +294,7 @@ int main(int argc, char *argv[])
             scalar tmpVal3 = 0;
             for (label cmpt = 0; cmpt < 3; ++cmpt)
             {
-                tmpVal1  += std::pow(checkVecPtr[facei][cmpt] - mesh.Sf().boundaryField()[patchi].cdata()[facei][cmpt], 2);
+                tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - mesh.Sf().boundaryField()[patchi].cdata()[facei][cmpt], 2);
                 tmpVal2 += std::pow(mesh.Sf().boundaryField()[patchi].cdata()[facei][cmpt], 2);
                 tmpVal3 += std::pow(checkVecPtr[facei][cmpt], 2);
             }
@@ -293,22 +302,24 @@ int main(int argc, char *argv[])
             hstL2Norm += std::sqrt(tmpVal2);
             devL2Norm += std::sqrt(tmpVal3);
         }
-        printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-        printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-        printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << nl;
+        printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+        Info << "Face area vectors patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
-    Info << nl << nl;
+    InfoIfVerbose << nl << nl;
 
-    Info << "Copying face areas..." << endl;
+    // --------------------------------------------------------
+    // Face areas
+    InfoIfVerbose << "Copying face areas..." << endl;
     const deviceSurfaceField<deviceField, scalar>& magSf_New = devMesh.magSf__geom();
 
     // Error estimate (internal)
     fldError = 0;
     hstL2Norm = 0;
     devL2Norm = 0;
-    Info << "\tChecking face areas internal field..." << endl;
+    InfoIfVerbose << "\tChecking face areas internal field..." << endl;
     checkSclPtr = new scalar[devMesh.nInternalFaces()];
     magSf_New.internalField().copyOut(checkSclPtr);;
     for (label facei = 0; facei < devMesh.nInternalFaces(); ++facei)
@@ -317,10 +328,10 @@ int main(int argc, char *argv[])
         hstL2Norm += std::abs(mesh.magSf()[facei]);
         devL2Norm += std::abs(checkSclPtr[facei]);
     }
-    printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-    printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-    printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << nl;
+    printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+    Info << "Face areas internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkSclPtr;
 
     // Error estimate (patches)
@@ -329,7 +340,7 @@ int main(int argc, char *argv[])
         scalar fldError = 0;
         hstL2Norm = 0;
         devL2Norm = 0;
-        Info << "\tChecking face areas patch " << patchi << ":" << nl;
+        InfoIfVerbose << "\tChecking face areas patch " << patchi << ":" << nl;
         checkSclPtr = new scalar[mesh.magSf().boundaryField()[patchi].size()];
         magSf_New.boundaryField()[patchi].copyOut(checkSclPtr);
         for (label facei = 0; facei < mesh.magSf().boundaryField()[patchi].size(); ++facei)
@@ -338,19 +349,19 @@ int main(int argc, char *argv[])
             hstL2Norm += std::abs(mesh.magSf().boundaryField()[patchi].cdata()[facei]);
             devL2Norm += std::abs(checkSclPtr[facei]);
         }
-        printf("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
-        printf("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
-        printf("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << nl;
+        printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+        Info << "Face areas patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkSclPtr;
     }
-    Info << nl << nl;
+    InfoIfVerbose << nl << nl;
 
-    Info << "Done!" << endl;
+    InfoIfVerbose << "Done!" << endl;
 
-    Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
+    InfoIfVerbose << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
           << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;
-    Info << "End\n" << endl;
+    InfoIfVerbose << "End\n" << endl;
 
     return 0;
 }
