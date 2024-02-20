@@ -147,7 +147,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         for (label i=0; i<len; ++i)
         {
             tmpBouCoeffsCmpt.ref().set(i, deviceField<Type>::
-            		NewCalculatedType(boundaryCoeffs_[i]).ref().component(cmpt).ptr());
+                    NewCalculatedType(boundaryCoeffs_[i]).ref().component(cmpt).ptr());
             tmpBouCoeffsCmpt.ref()[i].component(cmpt).ref() = boundaryCoeffs_[i].component(cmpt).cref();
         }
 
@@ -156,7 +156,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         for (label i=0; i<len2; ++i)
         {
             tmpIntCoeffsCmpt.ref().set(i, deviceField<Type>::
-            		NewCalculatedType(internalCoeffs_[i]).ref().component(cmpt).ptr());
+                    NewCalculatedType(internalCoeffs_[i]).ref().component(cmpt).ptr());
             tmpIntCoeffsCmpt.ref()[i].component(cmpt).ref() = internalCoeffs_[i].component(cmpt).cref();
         }
 
@@ -210,9 +210,9 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         (
             psi.name() + pTraits<Type>::componentNames[cmpt],
             *this,
-			bouCoeffsCmpt,
-			intCoeffsCmpt,
-			interfaces,
+            bouCoeffsCmpt,
+            intCoeffsCmpt,
+            interfaces,
             solverControls
         )->solve(psiCmpt, sourceCmpt, cmpt);
 

@@ -69,9 +69,9 @@ Foam::solverPerformance Foam::deviceFvMatrix<Foam::cpuField,Foam::scalar>::solve
     (
         psi.name(),
         *this,
-		boundaryCoeffs_,
-		internalCoeffs_,
-		interfaces,
+        boundaryCoeffs_,
+        internalCoeffs_,
+        interfaces,
         solverControls
     )->solve(psi.internalField(), totalSource);
 

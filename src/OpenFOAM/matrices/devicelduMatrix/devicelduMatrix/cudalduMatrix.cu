@@ -443,7 +443,7 @@ template void Foam::devicelduMatrix<Foam::cudaField>::sumA
     const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces
 ) const;
 
-	template void Foam::devicelduMatrix<Foam::cudaField>::Amul
+    template void Foam::devicelduMatrix<Foam::cudaField>::Amul
 (
     cudaField<scalar>& Apsi,
     const cudaField<scalar>& psi

@@ -62,11 +62,11 @@ namespace Foam
 template<typename Type>
 struct devList
 {
-	#ifdef have_cuda
-	typedef cudaList<Type> list;
-	#else
-	typedef cpuList<Type> list;
-	#endif
+    #ifdef have_cuda
+    typedef cudaList<Type> list;
+    #else
+    typedef cpuList<Type> list;
+    #endif
 };
 
 /*---------------------------------------------------------------------------*\
@@ -77,16 +77,16 @@ class deviceProcessorPatch
     public devicePatch
 {
     //Private members
-        // Reference to fvMesh associated patch   
+        // Reference to fvMesh associated patch
         const processorFvPatch& origPatch_;
-        
+
         //  Only sized and used when compressed or non-blocking comms used.
         mutable devList<char>::list byteSendBuf_;
-        
+
         //- Receive buffer.
         //  Only sized and used when compressed or non-blocking comms used.
         mutable devList<char>::list byteRecvBuf_;
-        
+
         //- Increase buffer size if required
         //  Uses the nocopy variant since it will be overwritten
         static void resizeBuf(devList<char>::list& buf, const label len)

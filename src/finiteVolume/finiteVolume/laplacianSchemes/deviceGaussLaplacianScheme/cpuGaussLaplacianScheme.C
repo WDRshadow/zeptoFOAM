@@ -96,12 +96,12 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         if (vf.boundaryField()[patchi].coupled())
         {
 
-        	// tmp coeffs objects created locally to prevent them going out of scope
+            // tmp coeffs objects created locally to prevent them going out of scope
             tmp<deviceField<Type>> gradientInternalCoeffsTmp =
                 vf.boundaryField()[patchi].gradientInternalCoeffs(deltaCoeffs.boundaryField()[patchi]);
             const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
             tmp<deviceField<Type>> gradientBoundaryCoeffsTmp =
-            		vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
+                    vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
             const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
 
 

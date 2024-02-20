@@ -161,7 +161,7 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
     }
     else if (commsType == UPstream::commsTypes::scheduled)
     {
-    	NotImplemented;
+        NotImplemented;
         //const lduSchedule& patchSchedule =
         //    bmesh_.mesh().globalData().patchSchedule();
 
@@ -206,7 +206,7 @@ const
             list.set(patchi,lduPtr);
         }
     }
-	return list;
+    return list;
 }
 
 // For each patch, copies boundary patch data from source pointer

@@ -207,7 +207,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
                 psi_.mesh().boundaryMesh()[patchi].begin(),
                 psi_.mesh().boundaryMesh()[patchi].end(),
                 psi_.mesh().owner().cdata(),
-				reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
+                reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
                 reinterpret_cast<double *>(source.data())
             );
             CHECK_LAST_CUDA_ERROR();
@@ -219,8 +219,8 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
                 psi_.mesh().boundaryMesh()[patchi].begin(),
                 psi_.mesh().boundaryMesh()[patchi].end(),
                 psi_.mesh().owner().cdata(),
-				reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
-				reinterpret_cast<const double*>(psi_.boundaryField()[patchi].patchNeighbourField().cref().cdata()),
+                reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
+                reinterpret_cast<const double*>(psi_.boundaryField()[patchi].patchNeighbourField().cref().cdata()),
                 reinterpret_cast<double*>(source.data())
             );
             CHECK_LAST_CUDA_ERROR();

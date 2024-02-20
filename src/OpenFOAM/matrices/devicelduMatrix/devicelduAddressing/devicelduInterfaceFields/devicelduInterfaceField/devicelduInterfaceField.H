@@ -128,7 +128,7 @@ public:
                 const Pstream::commsTypes commsType
             ) const
             {
-            	NotImplemented;
+                NotImplemented;
             }
 //
             //- Update result field based on interface functionality

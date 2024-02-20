@@ -242,14 +242,14 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
 
     else
     {
-    	NotImplemented;
+        NotImplemented;
     //    scalarRecvBuf_.resize_nocopy(this->size());
     //    procPatch_.compressedReceive(commsType, scalarRecvBuf_);
     }
 
     if (pTraits<T>::rank)
     {
-    	NotImplemented;
+        NotImplemented;
         // Transform non-scalar data according to the transformation tensor
         //transformCoupleField(scalarRecvBuf_, cmpt);
     }
@@ -379,7 +379,7 @@ void Foam::deviceProcessorPatchField<deviceField, T>::initEvaluate
         }
         else
         {
-        	NotImplemented;
+            NotImplemented;
          //   procPatch_.compressedSend(commsType, sendBuf_);
         }
     }
@@ -408,7 +408,7 @@ void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
         }
         else
         {
-        	NotImplemented;
+            NotImplemented;
             //procPatch_.compressedReceive<T>(commsType, *this);
         }
 

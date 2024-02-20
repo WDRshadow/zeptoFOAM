@@ -101,14 +101,14 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!deltaCoeffs_)
     {
-		surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
-    	this->deltaCoeffs_.reset
-		(
+        surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
+        this->deltaCoeffs_.reset
+        (
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "deltaCoeffs",
                 this->mesh_,
-				deltaC
+                deltaC
             )
         );
 
@@ -153,14 +153,14 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!nonOrthoDeltaCoeffs_)
     {
-		surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
-    	this->deltaCoeffs_.reset
-		(
+        surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
+        this->deltaCoeffs_.reset
+        (
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "nonOrthoDeltaCoeffs",
                 this->mesh_,
-			    noDeltaC
+                noDeltaC
             )
         );
 

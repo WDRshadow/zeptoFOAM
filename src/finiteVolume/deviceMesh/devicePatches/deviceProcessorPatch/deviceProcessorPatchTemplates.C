@@ -106,7 +106,7 @@ void Foam::deviceProcessorPatch::compressedSend
     const deviceList<T>& f
 ) const
 {
-	//TODO Think about compressedSend once cuda implementation is defined
+    //TODO Think about compressedSend once cuda implementation is defined
     //if
     //(
     //    f.size()

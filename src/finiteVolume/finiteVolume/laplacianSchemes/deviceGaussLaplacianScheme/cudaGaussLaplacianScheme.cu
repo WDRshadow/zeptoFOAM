@@ -157,7 +157,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 
         if (vf.boundaryField()[patchi].coupled())
         {
-        	tmp<deviceField<Foam::scalar>> pDeltaCoeffs = deltaCoeffs.boundaryField()[patchi];
+            tmp<deviceField<Foam::scalar>> pDeltaCoeffs = deltaCoeffs.boundaryField()[patchi];
             cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 beginFace,

@@ -104,7 +104,7 @@ public:
         //  \note Only meaningful for contiguous data
         inline const char* cdata_bytes() const noexcept
         {
-        	return reinterpret_cast<const char*>(v_);
+            return reinterpret_cast<const char*>(v_);
         }
 
         //- Return pointer to the underlying array serving as data storage,

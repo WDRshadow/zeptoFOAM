@@ -83,10 +83,10 @@ void Foam::cpuList<T>::resize_nocopy(const label size)
 {
     if (this->size_ != size)
     {
-    	if (this->v_)
-    	{
-    	    cpuMemoryPool::getInstance()->template free<T>(this->v_);
-    	}
+        if (this->v_)
+        {
+            cpuMemoryPool::getInstance()->template free<T>(this->v_);
+        }
         this->clear();
         this->size_ = size;
         if (this->size_ < 0)

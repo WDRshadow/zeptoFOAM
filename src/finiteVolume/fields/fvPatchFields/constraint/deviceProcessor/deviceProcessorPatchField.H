@@ -70,7 +70,7 @@ private:
     // Private Data
 
         //- Local reference cast into the processor patch
-        	const deviceProcessorPatch& procPatch_;
+            const deviceProcessorPatch& procPatch_;
 
         // Sending and receiving
 

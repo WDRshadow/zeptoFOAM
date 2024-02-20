@@ -44,10 +44,10 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
     // Initialization loop for the boundary patches
     for ( int patch_id = 0; patch_id < numPatches; patch_id++ )
     {
-    	if (isA<processorFvPatch>(this->mesh_.boundary()[patch_id]))
-    	{
-    	    //int myp = refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id]).myProcNo();
-    	    //int neighb = refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id]).neighbProcNo();
+        if (isA<processorFvPatch>(this->mesh_.boundary()[patch_id]))
+        {
+            //int myp = refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id]).myProcNo();
+            //int neighb = refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id]).neighbProcNo();
             this->patches_.set(patch_id, new deviceProcessorPatch
             (
                 this->mesh_.boundaryMesh().names()[patch_id],
@@ -55,13 +55,13 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
                 patch_id,
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value(),
-				refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id])
-				//myp,
-				//neighb
+                refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id])
+                //myp,
+                //neighb
             ));
-    	}
-    	else
-    	{
+        }
+        else
+        {
             this->patches_.set(patch_id, new devicePatch
             (
                 this->mesh_.boundaryMesh().names()[patch_id],
@@ -70,7 +70,7 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
             ));
-    	}
+        }
 
     }
 
