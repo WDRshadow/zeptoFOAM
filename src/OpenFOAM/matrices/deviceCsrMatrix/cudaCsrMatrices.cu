@@ -370,7 +370,7 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
     const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
     const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
 
-    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
+    ownerStartPtr_ = new deviceField<Foam::label>(totNnz, Foam::Zero); // It should be long as nCells+1 but it gives memory management error
     ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
     colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
 
