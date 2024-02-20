@@ -118,10 +118,33 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
 
     label nCells = psi.size();
     label nNz = csrMatrix.values().size();
+    const int * d_ownStart, * d_colInd;
+    const double * d_values;
+    cudaMalloc((void**)(&d_ownStart), sizeof(int)*(nCells+1));
+    cudaMemcpy((void*)d_ownStart, (const void*)csrMatrix.ownerStart().cdata(), sizeof(int)*(nCells+1), cudaMemcpyDeviceToDevice);
+    cudaMalloc((void**)(&d_colInd), sizeof(int)*nNz);
+    cudaMemcpy((void*)d_colInd, (const void*)csrMatrix.colIndices().cdata(), sizeof(int)*nNz, cudaMemcpyDeviceToDevice);
+    cudaMalloc((void**)(&d_values), sizeof(double)*nNz);
+    cudaMemcpy((void*)d_values, (const void*)csrMatrix.values().cdata(), sizeof(double)*nNz, cudaMemcpyDeviceToDevice);
 
+    // CHECK_CUSPARSE(cusparseCreateCsr(&cspMatrix, (int64_t)nCells, (int64_t)nCells, (int64_t)nNz,
+    //                                  (void*)csrMatrix.ownerStart().cdata(), (void*)csrMatrix.colIndices().cdata(), (void*)csrMatrix.values().cdata(),
+    //                                  CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F));
     CHECK_CUSPARSE(cusparseCreateCsr(&cspMatrix, (int64_t)nCells, (int64_t)nCells, (int64_t)nNz,
-                                     (void*)csrMatrix.ownerStart().cdata(), (void*)csrMatrix.colIndices().cdata(), (void*)csrMatrix.values().cdata(),
+                                     (void*)d_ownStart, (void*)d_colInd, (void*)d_values,
                                      CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F));
+
+    // Info << "ownweStart = [ ";
+    // cudaKernels::printDeviceInteger(csrMatrix.ownerStart().cdata(), nCells+1);
+
+    // Info << "colIndices = [ ";
+    // cudaKernels::printDeviceInteger(csrMatrix.colIndices().cdata(), nNz);
+
+    // Info << "Values = [ ";
+    // cudaKernels::printDeviceDouble(csrMatrix.values().cdata(), nNz);
+
+    // Info << "psi = [ ";
+    // cudaKernels::printDeviceDouble(psi.cdata(), nCells);
 
     csrMatrix.clearAddressing(); 
 
@@ -135,11 +158,17 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     // --- Calculate A.psi
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA (initial)", wArA);
     
+    double * d_wA;
+    cudaMalloc((void**)(&d_wA), sizeof(double)*nCells);
+    cudaMemcpy((void*)d_wA, (const void*)wA.cdata(), sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
     cusparseDnVecDescr_t cspwA;
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspwA, (int64_t)nCells, (void*)wA.data(), CUDA_R_64F));
-        
+    CHECK_CUSPARSE(cusparseCreateDnVec(&cspwA, (int64_t)nCells, (void*)d_wA, CUDA_R_64F));
+
+    double * d_psi;
+    cudaMalloc((void**)(&d_psi), sizeof(double)*nCells);
+    cudaMemcpy((void*)d_psi, (const void*)psi.cdata(), sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
     cusparseDnVecDescr_t cspPsi;
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspPsi, (int64_t)nCells, (void*)psi.data(), CUDA_R_64F));
+    CHECK_CUSPARSE(cusparseCreateDnVec(&cspPsi, (int64_t)nCells, (void*)d_psi, CUDA_R_64F));
 
     const scalar zero = 0.0;
     const scalar one = 1.0;
@@ -157,6 +186,24 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     CHECK_CUSPARSE(cusparseSpMV(handleCsp, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
                                 cspMatrix, cspPsi, (void*)(&zero), cspwA,
                                 CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, cspBuffer));
+
+    err = CHECK_CUDA_ERROR( cudaDeviceSynchronize() );
+    if (err != 0)
+    {
+        FatalErrorInFunction << "ERROR: cudaDeviceSynchronize returned " << err << abort(FatalError);
+    }
+
+    cudaMemcpy((void*)wA.cdata(), (const void*)d_wA, sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
+
+    CHECK_CUSPARSE(cusparseDestroyDnVec(cspwA));
+    CHECK_CUSPARSE(cusparseDestroyDnVec(cspPsi));
+    CHECK_CUSPARSE(cusparseDestroySpMat(cspMatrix));
+    err = CHECK_CUDA_ERROR( cudaFree(cspBuffer) );
+    if (err != 0)
+    {
+        FatalErrorInFunction << "ERROR: cudaFree returned " << err << abort(FatalError);
+    }
+    CHECK_CUSPARSE(cusparseDestroy(handleCsp));
 
     // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
@@ -275,11 +322,6 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
          || solverPerf.nIterations() < this->minIter_
         );
     }
-
-    CHECK_CUSPARSE(cusparseDestroyDnVec(cspwA));
-    CHECK_CUSPARSE(cusparseDestroyDnVec(cspPsi));
-    CHECK_CUSPARSE(cusparseDestroySpMat(cspMatrix));
-    // cudaFree(&cspBuffer);
 
     // if (preconPtr_)
     // {
