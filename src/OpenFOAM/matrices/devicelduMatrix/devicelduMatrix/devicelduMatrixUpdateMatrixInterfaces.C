@@ -148,7 +148,11 @@ void Foam::devicelduMatrix<deviceField>::updateMatrixInterfaces
             bool pollingActive = (UPstream::nPollProcInterfaces < 0);
             (
                 pollingActive
+#if OPENFOAM >= 2312
+             && UPstream::waitSomeRequests(startRequest, -1, &indices)
+#else
              && UPstream::waitSomeRequests(startRequest, &indices)
+#endif
             );
             /*nil*/
         )
