@@ -62,10 +62,13 @@ Description
 #define popProf
 #endif
 
+#include "unitTestTools.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
+    bool verbose = checkVerbosity(argc, argv);
     #include "addCheckCaseOptions.H"
     #include "setRootCaseLists.H"
     #include "createTime.H"
@@ -80,25 +83,25 @@ int main(int argc, char *argv[])
     // Compute memory pool required size
     uint64 bytesRequired = 1024 * mesh.nCells();
 
-    Info << "Creating timer" << nl << nl;
+    InfoIfVerbose << "Creating timer" << nl << nl;
     timer timer_;
     scalar timeElapsed;
 
-    Info << "Creating device memory pool" << nl;
+    InfoIfVerbose << "Creating device memory pool" << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
     deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
 
-    Info << "Copying mesh..." << nl;
+    InfoIfVerbose << "Copying mesh..." << nl;
     deviceMesh<deviceField> devMesh(mesh);
 
-    Info << "Copying Temperature field..." << nl << nl;
+    InfoIfVerbose << "Copying Temperature field..." << nl << nl;
     deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
 
     // --------------------------------------------------------
     // Gradient
 
     // OpenFOAM
-    Info << "Computing gradient (OpenFOAM)" << nl;
+    InfoIfVerbose << "Computing gradient (OpenFOAM)" << nl;
     timer_.tic();
     pushProf("Gradient computation (FOAM)")
     tmp<volVectorField> gradT
@@ -107,10 +110,10 @@ int main(int argc, char *argv[])
     );
     popProf
     timeElapsed = timer_.toc();
-    Info << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
+    InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
     // zeptoFOAM
-    Info << "Computing gradient on device..." << nl;
+    InfoIfVerbose << "Computing gradient on device..." << nl;
     timer_.tic();
     pushProf("Gradient Computation (CUDA)")
     tmp<deviceVolumeField<deviceField, vector>> devGradT
@@ -120,7 +123,7 @@ int main(int argc, char *argv[])
     deviceSynchronize();
     popProf
     timeElapsed = timer_.toc();
-    Info << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
+    InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
     // Error estimate (internal)
     vector* checkVecPtr;
@@ -128,7 +131,7 @@ int main(int argc, char *argv[])
     scalar  gradError = 0;
     scalar  hstL2Norm = 0;
     scalar  devL2Norm = 0;
-    Info << "Checking gradient internal field:" << nl;
+    InfoIfVerbose << "Checking gradient internal field:" << nl;
     checkVecPtr = new vector[devMesh.nCells()];
     devGradT().internalField().copyOut(checkVecPtr);
     for (label celli = 0; celli < devMesh.nCells(); ++celli)
@@ -146,10 +149,10 @@ int main(int argc, char *argv[])
         hstL2Norm += std::sqrt(tmpVal3);
         devL2Norm += std::sqrt(tmpVal2);
     }
-    printf("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
-    printf("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
-    printf("\tTotal error        (L1 Norm): %23.16e\n", gradError);
-    Info << nl;
+    printfIfVerbose("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\tTotal error        (L1 Norm): %23.16e\n", gradError);
+    Info << "Gradient internal field test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -158,7 +161,7 @@ int main(int argc, char *argv[])
         gradError = 0;
         hstL2Norm = 0;
         devL2Norm = 0;
-        Info << "Checking gradient patch " << patchi << ":" << nl;
+        InfoIfVerbose << "Checking gradient patch " << patchi << ":" << nl;
         checkVecPtr = new vector[devGradT().boundaryField()[patchi].size()];
         devGradT().boundaryField()[patchi].copyOut(checkVecPtr);
         for (label facei = 0; facei < devGradT().boundaryField()[patchi].size(); ++facei)
@@ -176,13 +179,13 @@ int main(int argc, char *argv[])
             hstL2Norm += std::sqrt(tmpVal3);
             devL2Norm += std::sqrt(tmpVal2);
         }
-        printf("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
-        printf("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
-        printf("\tTotal error        (L1 Norm): %23.16e\n", gradError);
-        Info << nl;
+        printfIfVerbose("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\tTotal error        (L1 Norm): %23.16e\n", gradError);
+        Info << "Gradient patch " << patchi << " test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
-    Info << nl;
+    InfoIfVerbose << nl;
 
 
     // --------------------------------------------------------
@@ -192,7 +195,7 @@ int main(int argc, char *argv[])
     {
 
         // OpenFOAM
-        Info << "Computing divergence (OpenFOAM)" << nl;
+        InfoIfVerbose << "Computing divergence (OpenFOAM)" << nl;
         timer_.tic();
         pushProf("Divergence computation (FOAM)")
         tmp<volScalarField> laplacianT
@@ -201,10 +204,10 @@ int main(int argc, char *argv[])
         );
         popProf
         timeElapsed = timer_.toc();
-        Info << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
+        InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
         // zeptoFOAM
-        Info << "Computing divergence on device..." << nl;
+        InfoIfVerbose << "Computing divergence on device..." << nl;
         timer_.tic();
         pushProf("Divergence computation (CUDA)")
         tmp<deviceVolumeField<deviceField, scalar>> devLaplacianT
@@ -214,13 +217,13 @@ int main(int argc, char *argv[])
         deviceSynchronize();
         popProf
         timeElapsed = timer_.toc();
-        Info << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
+        InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
         // Error estimate (internal)
         scalar  divError  = 0;
         hstL2Norm = 0;
         devL2Norm = 0;
-        Info << "Checking divergence internal field:" << nl;
+        InfoIfVerbose << "Checking divergence internal field:" << nl;
         checkSclPtr = new scalar[devMesh.nCells()];
         devLaplacianT().internalField().copyOut(checkSclPtr);
         for (label celli = 0; celli < devMesh.nCells(); ++celli)
@@ -229,10 +232,10 @@ int main(int argc, char *argv[])
             hstL2Norm += std::abs(laplacianT()[celli]);
             devL2Norm += std::abs(checkSclPtr[celli]);
         }
-        printf("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
-        printf("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
-        printf("\tTotal error          (L1 Norm): %23.16e\n", divError);
-        Info << nl;
+        printfIfVerbose("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\tTotal error          (L1 Norm): %23.16e\n", divError);
+        Info << "Divergence internal field test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkSclPtr;
 
         // Error estimate (patches)
@@ -241,7 +244,7 @@ int main(int argc, char *argv[])
             divError  = 0;
             hstL2Norm = 0;
             devL2Norm = 0;
-            Info << "Checking divergence patch " << patchi << ":" << nl;
+            InfoIfVerbose << "Checking divergence patch " << patchi << ":" << nl;
             checkSclPtr = new scalar[devLaplacianT().boundaryField()[patchi].size()];
             devLaplacianT().boundaryField()[patchi].copyOut(checkSclPtr);
             for (label facei = 0; facei < devLaplacianT().boundaryField()[patchi].size(); ++facei)
@@ -250,19 +253,19 @@ int main(int argc, char *argv[])
                 hstL2Norm += std::abs(laplacianT().boundaryField()[patchi].cdata()[facei]);
                 devL2Norm += std::abs(checkSclPtr[facei]);
             }
-            printf("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
-            printf("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
-            printf("\tTotal error          (L1 Norm): %23.16e\n", divError);
-            Info << nl;
+            printfIfVerbose("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
+            printfIfVerbose("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
+            printfIfVerbose("\tTotal error          (L1 Norm): %23.16e\n", divError);
+            Info << "Divergence patch " << patchi << " test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
             delete [] checkSclPtr;
         }
-        Info << nl;
+        InfoIfVerbose << nl;
     }
 
 
-    Info << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
+    InfoIfVerbose << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
           << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;
-    Info << "End\n" << endl;
+    InfoIfVerbose << "End\n" << endl;
 
     return 0;
 }
