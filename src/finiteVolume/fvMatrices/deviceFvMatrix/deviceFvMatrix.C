@@ -221,8 +221,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
             solverPerf.print(Info.masterStream(this->psi_.mesh().openFoamMesh().comm()));
         }
 
-        // TODO: Fix solverPerformance vector
-        // solverPerfVec.replace(cmpt, solverPerf);
+        solverPerfVec.replace(cmpt, solverPerf);
         solverPerfVec.solverName() = solverPerf.solverName();
 
         psi.internalField().replace(cmpt, psiCmpt);
