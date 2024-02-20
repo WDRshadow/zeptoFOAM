@@ -54,10 +54,13 @@ Description
 #include <cmath>
 #include "linear.H"
 
+#include "unitTestTools.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
+    bool verbose = checkVerbosity(argc, argv);
     #include "addCheckCaseOptions.H"
     #include "setRootCaseLists.H"
     #include "createTime.H"
@@ -71,281 +74,466 @@ int main(int argc, char *argv[])
     // Compute memory pool required size
     uint64 bytesRequired = 1024 * mesh.nCells();
 
-    Info << "Creating timer" << nl << nl;
+    InfoIfVerbose << "Creating timer" << nl << nl;
     timer timer_;
     scalar timeElapsed;
 
-    Info << "Creating device memory pool" << nl;
+    InfoIfVerbose << "Creating device memory pool" << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
     deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
 
-    Info << "Copying mesh..." << nl;
+    InfoIfVerbose << "Copying mesh..." << nl;
     deviceMesh<deviceField> devMesh(mesh);
 
-    Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
+    scalar* temp;
+    scalar fldError, hstL2Norm, devL2Norm;
+    label offset;
 
-    Info << "Altering T's content. " << endl;
-    scalar tot = 0;
+    InfoIfVerbose << nl << "// --------------------------------------------------------" << nl;
+    InfoIfVerbose << "Test copying scalar volume field:" << nl << nl;
+
+    // --------------------------------------------------------
+    // Initializing test FOAM volume field
+    InfoIfVerbose << "Initializing T" << endl;
     for (label celli = 0; celli < mesh.nCells(); ++celli)
     {
-        T[celli] = 0.000004;
-        tot += T[celli];
+        T[celli] = scalar(celli) / mesh.nCells();
     }
-    Info << "\tInternal field content: " << tot << endl;
     for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
     {
-        tot = 0;
         for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
-            T.boundaryFieldRef()[patchi].data()[facei] = 0.0002;
-            tot += T.boundaryFieldRef()[patchi].data()[facei];
+            T.boundaryFieldRef()[patchi].data()[facei] = scalar(facei) / T.boundaryField()[patchi].size() + patchi + 1;
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
     }
 
-    deviceVolumeField<deviceField, scalar>devT2("devT", devMesh);
-    devT2.copyIn(T);
+    // --------------------------------------------------------
+    // Copying test FOAM volume field into device volume field
+    deviceVolumeField<deviceField, scalar>devT("devT", devMesh);
+    devT.copyIn(T);
+    InfoIfVerbose << endl << "Content copied from T to devT. " << nl << nl;
 
-    scalar* temp = new scalar[mesh.nCells()];
-    devT2.internalField().copyOut(temp);
-    Info << endl << "Content copied from T to devT2. " << endl;
-    tot = 0;
+    // --------------------------------------------------------
+    // Checking result
+    temp = new scalar[mesh.nCells()];
+    devT.internalField().copyOut(temp);
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     for (label celli = 0; celli < mesh.nCells(); ++celli)
     {
-        tot += temp[celli];
+        fldError  += std::abs(T[celli] - temp[celli]);
+        hstL2Norm += std::abs(T[celli]);
+        devL2Norm += std::abs(temp[celli]);
     }
-    Info << "\tInternal field content: " << tot << endl;
+    printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\t  device field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+    Info << "\tFOAM to device volume field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
     {
-        tot = 0;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
         delete [] temp;
         temp = new scalar[T.boundaryField()[patchi].size()];
-        devT2.boundaryField()[patchi].copyOut(temp);
+        devT.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
-            tot += temp[facei];
+            fldError  += std::abs(T.boundaryField()[patchi][facei] - temp[facei]);
+            hstL2Norm += std::abs(T.boundaryField()[patchi][facei]);
+            devL2Norm += std::abs(temp[facei]);
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
+        printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\t  device field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+        Info << "\tFOAM to device volume field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     }
     delete [] temp;
 
-
+    // --------------------------------------------------------
+    // Copying device volume field to continuous array
     label N = mesh.nCells();
     for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
         N+=T.boundaryField()[patchi].size();
     scalar* TPtr = new scalar[N];
-    devT2.copyOut(TPtr);
+    devT.copyOut(TPtr);
+    InfoIfVerbose << endl << "Content copied from devT to TPtr." << nl << nl;
 
-    Info << endl << "Altering the array's content. " << endl;
-    tot = 0;
+    // --------------------------------------------------------
+    // Checking result
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     for (label celli = 0; celli < mesh.nCells(); ++celli)
     {
-        TPtr[celli] -= 0.000002;
-        tot += TPtr[celli];
+        fldError  += std::abs(T[celli] - TPtr[celli]);
+        hstL2Norm += std::abs(T[celli]);
+        devL2Norm += std::abs(TPtr[celli]);
     }
-    Info << "\tInternal field content: " << tot << endl;
-    label offset = mesh.nCells();
+    printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\t   array field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+    Info << "\tDevice to array volume field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    offset = mesh.nCells();
     for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
     {
-        tot = 0;
-        // Info << "\tOffset: " << offset << endl;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
+        devT.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
-            TPtr[facei+offset] -= 0.0001;
-            tot += TPtr[facei+offset];
+            fldError  += std::abs(T.boundaryField()[patchi][facei] - TPtr[facei+offset]);
+            hstL2Norm += std::abs(T.boundaryField()[patchi][facei]);
+            devL2Norm += std::abs(TPtr[facei+offset]);
+        }
+        printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\t   array field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+        Info << "\tDevice to array volume field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+        offset += T.boundaryField()[patchi].size();
+    }
+
+    // --------------------------------------------------------
+    // Re-initializing test array volume field
+    InfoIfVerbose << endl << "Re-initializing TPtr" << endl;
+    for (label celli = 0; celli < mesh.nCells(); ++celli)
+    {
+        TPtr[celli] = T.boundaryField().size() + scalar(mesh.nCells() - celli - 1) / mesh.nCells();
+    }
+    offset = mesh.nCells();
+    for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
+    {
+        for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
+        {
+            TPtr[facei+offset] = T.boundaryField().size() - patchi - 1 + scalar(T.boundaryField()[patchi].size() - facei - 1) / T.boundaryField()[patchi].size();
         }
         offset += T.boundaryField()[patchi].size();
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
     }
 
-    devT2.copyIn(TPtr);
+    // --------------------------------------------------------
+    // Copying from array to device volume field
+    devT.copyIn(TPtr);
+    InfoIfVerbose << endl << "Content copied from TPtr to devT. " << nl << nl;
 
+    // --------------------------------------------------------
+    // Checking result
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     temp = new scalar[mesh.nCells()];
-    devT2.internalField().copyOut(temp);
-    Info << endl << "Content copied from array to devT2. " << endl;
-    tot = 0;
+    devT.internalField().copyOut(temp);
     for (label celli = 0; celli < mesh.nCells(); ++celli)
     {
-        tot += temp[celli];
+        fldError  += std::abs(temp[celli] - TPtr[celli]);
+        hstL2Norm += std::abs(TPtr[celli]);
+        devL2Norm += std::abs(temp[celli]);
     }
-    Info << "\tInternal field content: " << tot << endl;
+    offset = mesh.nCells();
+    printfIfVerbose("\t\t array field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tdevice field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error  (L1 Norm): %23.16e\n", fldError);
+    Info << "\tArray to device volume field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
     {
-        tot = 0;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
         delete [] temp;
         temp = new scalar[T.boundaryField()[patchi].size()];
-        devT2.boundaryField()[patchi].copyOut(temp);
+        devT.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
-            tot += temp[facei];
+            fldError  += std::abs(temp[facei] - TPtr[facei+offset]);
+            hstL2Norm += std::abs(TPtr[facei+offset]);
+            devL2Norm += std::abs(temp[facei]);
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
+        offset += T.boundaryField()[patchi].size();
+        printfIfVerbose("\t\t array field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\tdevice field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error  (L1 Norm): %23.16e\n", fldError);
+        Info << "\tArray to device volume field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     }
     delete [] temp;
 
-    for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
-    {
-        for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
-        {
-            T.boundaryFieldRef()[patchi].data()[facei] = 0.0;
-        }
-    }
+    // --------------------------------------------------------
+    // Copying from device volume field back to FOAM
+    devT.copyOut(T);
+    InfoIfVerbose << endl << "Content copied from devT to T." << nl << nl;
 
-    devT2.copyOut(T);
-
-    Info << endl << "Content copied back to T. " << endl;
-    tot = 0;
+    // --------------------------------------------------------
+    // Checking result
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     for (label celli = 0; celli < mesh.nCells(); ++celli)
     {
-        tot += T[celli];
+        fldError  += std::abs(TPtr[celli] - T[celli]);
+        hstL2Norm += std::abs(TPtr[celli]);
+        devL2Norm += std::abs(T[celli]);
     }
-    Info << "\tInternal field content: " << tot << endl;
+    offset = mesh.nCells();
+    printfIfVerbose("\t\t   array field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+    Info << "\tDevice to FOAM volume field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
     {
-        tot = 0;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
         for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
-            tot += T.boundaryFieldRef()[patchi].data()[facei];
+            fldError  += std::abs(TPtr[facei+offset] - T.boundaryField()[patchi][facei]);
+            hstL2Norm += std::abs(TPtr[facei+offset]);
+            devL2Norm += std::abs(T.boundaryField()[patchi][facei]);
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
+        offset += T.boundaryField()[patchi].size();
+        printfIfVerbose("\t\t    array field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\ttOpenFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+        Info << "\tDevice to FOAM volume field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     }
     delete [] TPtr;
 
+    InfoIfVerbose << nl << "// --------------------------------------------------------" << nl;
+    InfoIfVerbose << "Test copying scalar surface field:" << nl << nl;
+
+    // --------------------------------------------------------
+    // Creating test FOAM surface field
     linear<scalar> lin(mesh);
     tmp<surfaceScalarField> Tftmp = lin.interpolate(T);
     surfaceScalarField& Tf = Tftmp.ref();
 
-    Info << "Setting Tf's content. " << endl;
-    tot = 0;
+    // --------------------------------------------------------
+    // Initializing test FOAM surface field
+    InfoIfVerbose << "Initializing Tf" << endl;
     for (label facei = 0; facei < mesh.nInternalFaces(); ++facei)
     {
-        Tf[facei] = 0.000007;
-        tot += Tf[facei];
+        Tf[facei] = scalar(facei) / mesh.nInternalFaces();
     }
-    Info << "\tInternal field content: " << tot << endl;
     for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
     {
-        tot = 0;
         for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
         {
-            Tf.boundaryFieldRef()[patchi].data()[facei] = 0.0003;
-            tot += Tf.boundaryFieldRef()[patchi].data()[facei];
+            Tf.boundaryFieldRef()[patchi].data()[facei] = scalar(facei) / Tf.boundaryField()[patchi].size() + patchi + 1;
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
     }
 
+    // --------------------------------------------------------
+    // Copying test FOAM surface field into device volume field
     deviceSurfaceField<deviceField, scalar>devTf("devTf", devMesh);
     devTf.copyIn(Tf);
+    InfoIfVerbose << endl << "Content copied from Tf to devTf. " << nl << nl;
 
+    // --------------------------------------------------------
+    // Checking result
     temp = new scalar[mesh.nInternalFaces()];
     devTf.internalField().copyOut(temp);
-    Info << endl << "Content copied from Tf to devTf. " << endl;
-    tot = 0;
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     for (label facei = 0; facei < mesh.nInternalFaces(); ++facei)
     {
-        tot += temp[facei];
+        fldError  += std::abs(Tf[facei] - temp[facei]);
+        hstL2Norm += std::abs(Tf[facei]);
+        devL2Norm += std::abs(temp[facei]);
     }
-    Info << "\tInternal field content: " << tot << endl;
+    printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\t  device field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+    Info << "\tFOAM to device surface field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
     {
-        tot = 0;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
         delete [] temp;
         temp = new scalar[Tf.boundaryField()[patchi].size()];
         devTf.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
         {
-            tot += temp[facei];
+            fldError  += std::abs(Tf.boundaryField()[patchi][facei] - temp[facei]);
+            hstL2Norm += std::abs(Tf.boundaryField()[patchi][facei]);
+            devL2Norm += std::abs(temp[facei]);
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
+        printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\t  device field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+        Info << "\tFOAM to device surface field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     }
     delete [] temp;
 
-
+    // --------------------------------------------------------
+    // Copying device surface field to continuous array
     N = mesh.nInternalFaces();
     for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
         N+=Tf.boundaryField()[patchi].size();
     scalar* TfPtr = new scalar[N];
     devTf.copyOut(TfPtr);
+    InfoIfVerbose << endl << "Content copied from devTf to TfPtr." << nl << nl;
 
-    Info << endl << "Altering the array's content. " << endl;
-    tot = 0;
+    // --------------------------------------------------------
+    // Checking result
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     for (label facei = 0; facei < mesh.nInternalFaces(); ++facei)
     {
-        TfPtr[facei] -= 0.0000035;
-        tot += TfPtr[facei];
+        fldError  += std::abs(Tf[facei] - TfPtr[facei]);
+        hstL2Norm += std::abs(Tf[facei]);
+        devL2Norm += std::abs(TfPtr[facei]);
     }
-    Info << "\tInternal field content: " << tot << endl;
+    printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\t   array field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+    Info << "\tDevice to array surface field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     offset = mesh.nInternalFaces();
     for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
     {
-        tot = 0;
-        // Info << "\tOffset: " << offset << endl;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
+        devT.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
         {
-            TfPtr[facei+offset] -= 0.00015;
-            tot += TfPtr[facei+offset];
+            fldError  += std::abs(Tf.boundaryField()[patchi][facei] - TfPtr[facei+offset]);
+            hstL2Norm += std::abs(Tf.boundaryField()[patchi][facei]);
+            devL2Norm += std::abs(TfPtr[facei+offset]);
         }
+        printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\t   array field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+        Info << "\tDevice to array surface field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         offset += Tf.boundaryField()[patchi].size();
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
     }
 
-    devTf.copyIn(TfPtr);
+    // --------------------------------------------------------
+    // Re-initializing test array surface field
+    InfoIfVerbose << endl << "Re-initializing TfPtr" << endl;
+    // [...]
 
+    // --------------------------------------------------------
+    // Copying from array to device surface field
+    devTf.copyIn(TfPtr);
+    InfoIfVerbose << endl << "Content copied from TfPtr to devTf. " << nl << nl;
+
+    // --------------------------------------------------------
+    // Checking result
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     temp = new scalar[mesh.nInternalFaces()];
     devTf.internalField().copyOut(temp);
-    Info << endl << "Content copied from array to devTf. " << endl;
-    tot = 0;
     for (label facei = 0; facei < mesh.nInternalFaces(); ++facei)
     {
-        tot += temp[facei];
+        fldError  += std::abs(temp[facei] - TfPtr[facei]);
+        hstL2Norm += std::abs(TfPtr[facei]);
+        devL2Norm += std::abs(temp[facei]);
     }
-    Info << "\tInternal field content: " << tot << endl;
-    for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
+    offset = mesh.nInternalFaces();
+    printfIfVerbose("\t\t array field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tdevice field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error  (L1 Norm): %23.16e\n", fldError);
+    Info << "\tArray to device surface field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
     {
-        tot = 0;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
         delete [] temp;
-        temp = new scalar[Tf.boundaryField()[patchi].size()];
+        temp = new scalar[T.boundaryField()[patchi].size()];
         devTf.boundaryField()[patchi].copyOut(temp);
-        for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
+        for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
-            tot += temp[facei];
+            fldError  += std::abs(temp[facei] - TfPtr[facei+offset]);
+            hstL2Norm += std::abs(TfPtr[facei+offset]);
+            devL2Norm += std::abs(temp[facei]);
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
+        offset += T.boundaryField()[patchi].size();
+        printfIfVerbose("\t\t array field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\tdevice field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error  (L1 Norm): %23.16e\n", fldError);
+        Info << "\tArray to device surface field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     }
     delete [] temp;
 
-    for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
-    {
-        for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
-        {
-            Tf.boundaryFieldRef()[patchi].data()[facei] = 0.0;
-        }
-    }
-
+    // --------------------------------------------------------
+    // Copying from device surface field back to FOAM
     devTf.copyOut(Tf);
+    InfoIfVerbose << endl << "Content copied from devTf to Tf." << nl << nl;
 
-    Info << endl << "Content copied back to Tf. " << endl;
-    tot = 0;
+    // --------------------------------------------------------
+    // Checking result
+    fldError  = 0;
+    hstL2Norm = 0;
+    devL2Norm = 0;
+    InfoIfVerbose << "\tChecking copied internal field" << nl;
     for (label facei = 0; facei < mesh.nInternalFaces(); ++facei)
     {
-        tot += Tf[facei];
+        fldError  += std::abs(TfPtr[facei] - Tf[facei]);
+        hstL2Norm += std::abs(TfPtr[facei]);
+        devL2Norm += std::abs(Tf[facei]);
     }
-    Info << "\tInternal field content: " << tot << endl;
+    offset = mesh.nInternalFaces();
+    printfIfVerbose("\t\t   array field (L1 Norm): %23.16e\n", hstL2Norm);
+    printfIfVerbose("\t\tOpenFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+    printfIfVerbose("\t\tTotal error    (L1 Norm): %23.16e\n", fldError);
+    Info << "\tDevice to FOAM surface field copy test (internal): "
+         << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     for (label patchi = 0; patchi < Tf.boundaryField().size(); ++patchi)
     {
-        tot = 0;
+        fldError  = 0;
+        hstL2Norm = 0;
+        devL2Norm = 0;
+        InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
         for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
         {
-            tot += Tf.boundaryFieldRef()[patchi].data()[facei];
+            fldError  += std::abs(TfPtr[facei+offset] - Tf.boundaryField()[patchi][facei]);
+            hstL2Norm += std::abs(TfPtr[facei+offset]);
+            devL2Norm += std::abs(Tf.boundaryField()[patchi][facei]);
         }
-        Info << "\tPatch " << patchi << " content: " << tot << endl;
+        offset += Tf.boundaryField()[patchi].size();
+        printfIfVerbose("\t\t    array field (L1 Norm): %23.16e\n", hstL2Norm);
+        printfIfVerbose("\t\ttOpenFOAM field (L1 Norm): %23.16e\n", devL2Norm);
+        printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
+        Info << "\tDevice to FOAM surface field copy test (patch " << patchi << "): "
+             << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     }
-
     delete [] TfPtr;
-    Info << endl << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
+
+    InfoIfVerbose << endl << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
           << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;
-    Info << "End\n" << endl;
+    InfoIfVerbose << "End\n" << endl;
 
     return 0;
 }
