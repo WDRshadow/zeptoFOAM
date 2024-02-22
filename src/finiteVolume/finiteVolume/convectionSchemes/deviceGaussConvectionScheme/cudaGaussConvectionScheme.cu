@@ -56,10 +56,9 @@ void cudaFvmGaussDivInternal
         atomicAdd(&diag[owner[facei]], -lower[facei]);
         atomicAdd(&diag[neighbour[facei]], -upper[facei]);
     }
-
-    return;
 }
 
+template <int nComps>
 __global__
 void cudaFvmGaussDivBoundary
 (
@@ -77,11 +76,12 @@ void cudaFvmGaussDivBoundary
     int facei = beginFace + iLocFace;
     if (facei < endFace)
     {
-        internalCoeffs[iLocFace] = faceFlux[iLocFace] * valueInternalCoeffs[iLocFace];
-        atomicAdd(&source[owner[facei]], -faceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace]);
+        for(int iComp=0; iComp<nComps; ++iComp)
+        {
+            internalCoeffs[iComp + iLocFace*nComps] = faceFlux[iLocFace] * valueInternalCoeffs[iComp + iLocFace*nComps];
+            atomicAdd(&source[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
+        }
     }
-
-    return;
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -143,13 +143,13 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         upper.data()
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
+    // deviceSynchronize();
 
+    const label nComps = pTraits<Type>::nComponents;
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
-        const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
         deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
         const deviceField<Type>& bvf = vf.boundaryField()[patchi];
         const deviceField<scalar>& bfaceFlux = faceFlux.boundaryField()[patchi];
@@ -160,8 +160,9 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
         const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
 
+	const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
         int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaFvmGaussDivBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        cudaFvmGaussDivBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
             endFace,
