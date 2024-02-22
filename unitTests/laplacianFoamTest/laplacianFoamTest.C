@@ -187,9 +187,9 @@ int main(int argc, char *argv[])
         Info << "\tFinal residual test for iteration " << T.timeIndex() << ": "
              << testPassedWord(finalResidualError, sp.initialResidual(), devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
 
-        // runTime.write();
-        // Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
-        // runTime.printExecutionTime(Info);
+        /* runTime.write();
+        Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
+        runTime.printExecutionTime(Info); */
     }
 
     InfoIfVerbose << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
