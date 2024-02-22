@@ -1,0 +1,3 @@
+icoFoamTest.C
+
+EXE = ./icoFoamTest

@@ -3,3 +3,4 @@ gradient
 geoFieldCopy
 geoMeshFld
 laplacianFoamTest
+icoFoamTest
