@@ -3,7 +3,8 @@
 # Unit tests to run
 unitTestList=(  "gradient"     \
                 "geoFieldCopy" \
-                "geoMeshFld" )
+                "geoMeshFld"   \
+		"laplacianFoamTest" )
 
 # Test cases to be used
 testCaseList=(  "cavity2D" \

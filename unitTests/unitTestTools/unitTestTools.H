@@ -54,15 +54,15 @@ inline bool checkVerbosity(int& argc, char *argv[])
     return verbose;
 }
 
-inline bool testPassed(scalar difference, scalar value1, scalar value2 = 0)
+inline bool testPassed(scalar difference, scalar value1, scalar value2 = 0, scalar tolerance = UNIT_TEST_TOLERANCE)
 {
-    scalar value = std::max(std::abs(value1), std::abs(value2)) + UNIT_TEST_TOLERANCE;
-    return (std::abs(difference) / value) <= UNIT_TEST_TOLERANCE;
+    scalar value = std::max(std::abs(value1), std::abs(value2)) + tolerance;
+    return (std::abs(difference) / value) <= tolerance;
 }
 
-inline word testPassedWord(scalar difference, scalar value1, scalar value2 = 0)
+inline word testPassedWord(scalar difference, scalar value1, scalar value2 = 0, scalar tolerance = UNIT_TEST_TOLERANCE)
 {
-    if (testPassed(difference, value1, value2))
+    if (testPassed(difference, value1, value2, tolerance))
         return "PASS";
     else
         return "FAIL";

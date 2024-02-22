@@ -1,0 +1,3 @@
+laplacianFoamTest.C
+
+EXE = ./laplacianFoamTest
