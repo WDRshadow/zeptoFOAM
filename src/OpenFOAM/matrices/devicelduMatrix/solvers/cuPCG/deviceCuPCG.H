@@ -31,9 +31,7 @@ Group
     grpLduMatrixSolvers
 
 Description
-    Preconditioned conjugate gradient solver for symmetric lduMatrices
-    using a run-time selectable preconditioner. Using cuda native utility
-    to manage matrix vector operations
+    PCG solver that uses cusparse library for matrix operations.
 
 SourceFiles
     deviceCuPCG.C
@@ -51,7 +49,7 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                             Class deviceCuPCG Declaration
+                             Class deviceAmgX Declaration
 \*---------------------------------------------------------------------------*/
 
 
@@ -60,11 +58,16 @@ class deviceCuPCG
 :
     public devicelduMatrix<deviceField>::solver
 {
+    // Private Data
+
+        //- Equation name for solver context
+        word eqName_;
+
+
     // Private Member Data
 
         //- Cached preconditioner
         mutable autoPtr<typename devicelduMatrix<deviceField>::preconditioner> preconPtr_;
-
 
     // Private Member Functions
 
@@ -96,7 +99,7 @@ public:
 
 
     //- Destructor
-    virtual ~deviceCuPCG() = default;
+        virtual ~deviceCuPCG() = default;
 
 
     // Member Functions
@@ -124,8 +127,10 @@ public:
 
 } // End namespace Foam
 
+#endif
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#endif
+
 
 // ************************************************************************* //

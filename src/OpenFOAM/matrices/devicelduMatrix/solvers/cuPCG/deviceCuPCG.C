@@ -29,33 +29,31 @@ License
 #include "deviceCuPCG.H"
 #include "direction.H"
 #include "devicelduMatrix.H"
-#include "deviceCsrMatrix.H"
+#include "cuPCGLinearSolverContext.H"
+#include "linearSolverContextTable.H"
+#include "cuPCGSolver.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #include "global.cuh"
-#include <cusparse.h>
-#include <cuda_runtime.h>
 #else
 #include "cpuField.H"
 #endif
-
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-#ifdef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceCuPCG<cudaField>, "cuPCG", 0);
-
-    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceCuPCG<cudaField>>
-        addcudadeviceCuPCGSymMatrixConstructorToTable_;
-
-#else
+#ifndef have_cuda
     defineTemplateTypeNameAndDebugWithName(deviceCuPCG<cpuField>, "cuPCG", 0);
 
     devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<deviceCuPCG<cpuField>>
         addcpudeviceCuPCGSymMatrixConstructorToTable_;
+
+#else
+    defineTemplateTypeNameAndDebugWithName(deviceCuPCG<cudaField>, "cuPCG", 0);
+
+    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceCuPCG<cudaField>>
+        addcudadeviceCuPCGSymMatrixConstructorToTable_;
 #endif
 }
 
@@ -81,7 +79,8 @@ Foam::deviceCuPCG<deviceField>::deviceCuPCG
         // interfaceIntCoeffs,
         // interfaces,
         solverControls
-    )
+    ),
+    eqName_(fieldName)
 {}
 
 
@@ -95,58 +94,55 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     const direction cmpt
 ) const
 {
-
     solverPerformance solverPerf
     (
         devicelduMatrix<deviceField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
-    #define L1(field) field.normL1()
-    #define isLog3 this->log_ >= 3
 
-    //- Definitions necessary to use cusparse
-    deviceCsrMatrix<deviceField> csrMatrix;
-    csrMatrix.applyPermutation(this->matrix_);
+    const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
 
-    cusparseHandle_t handleCsp;
-    cusparseSpMatDescr_t cspMatrix;
-    cudaStream_t stream;
-    void* cspBuffer;
-    size_t bufferSize;
+    const linearSolverContextTable<cuPCGLinearSolverContext<deviceField>>& contexts =
+        linearSolverContextTable<cuPCGLinearSolverContext<deviceField>>::New(fvm);
 
-    CHECK_CUSPARSE(cusparseCreate(& handleCsp));
+    cuPCGLinearSolverContext<deviceField>& ctx = contexts.getContext(eqName_);
+
+    if (!ctx.loaded())
+    {
+        FatalErrorInFunction
+            << "Could not initialize cuPCG" << nl << abort(FatalError);
+    }
+
+    cuPCGSolver<deviceField>& cupcg = ctx.cupcg;
+    deviceCsrMatrix<deviceField>& Amat = ctx.Amat;
+
+    Amat.applyPermutation(this->matrix_);
 
     label nCells = psi.size();
-    label nNz = csrMatrix.values().size();
-    const int * d_ownStart, * d_colInd;
-    const double * d_values;
-    cudaMalloc((void**)(&d_ownStart), sizeof(int)*(nCells+1));
-    cudaMemcpy((void*)d_ownStart, (const void*)csrMatrix.ownerStart().cdata(), sizeof(int)*(nCells+1), cudaMemcpyDeviceToDevice);
-    cudaMalloc((void**)(&d_colInd), sizeof(int)*nNz);
-    cudaMemcpy((void*)d_colInd, (const void*)csrMatrix.colIndices().cdata(), sizeof(int)*nNz, cudaMemcpyDeviceToDevice);
-    cudaMalloc((void**)(&d_values), sizeof(double)*nNz);
-    cudaMemcpy((void*)d_values, (const void*)csrMatrix.values().cdata(), sizeof(double)*nNz, cudaMemcpyDeviceToDevice);
+    // label nNz = Amat.values().size();
 
-    // CHECK_CUSPARSE(cusparseCreateCsr(&cspMatrix, (int64_t)nCells, (int64_t)nCells, (int64_t)nNz,
-    //                                  (void*)csrMatrix.ownerStart().cdata(), (void*)csrMatrix.colIndices().cdata(), (void*)csrMatrix.values().cdata(),
-    //                                  CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F));
-    CHECK_CUSPARSE(cusparseCreateCsr(&cspMatrix, (int64_t)nCells, (int64_t)nCells, (int64_t)nNz,
-                                     (void*)d_ownStart, (void*)d_colInd, (void*)d_values,
-                                     CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F));
+    if(!ctx.initialized())
+    {
+        Info<< "Initializing CuPCG Linear Solver " << eqName_ << nl;
 
-    // Info << "ownweStart = [ ";
-    // cudaKernels::printDeviceInteger(csrMatrix.ownerStart().cdata(), nCells+1);
+        cupcg.setOperator(nCells, Amat);
 
-    // Info << "colIndices = [ ";
-    // cudaKernels::printDeviceInteger(csrMatrix.colIndices().cdata(), nNz);
+        Amat.clearAddressing();
 
-    // Info << "Values = [ ";
-    // cudaKernels::printDeviceDouble(csrMatrix.values().cdata(), nNz);
+        if(&(Amat.ownerStart()) != nullptr){
+            Info << "OWNER START: " << nl;
+            cudaKernels::printDeviceInteger(Amat.ownerStart().cdata(), nCells+1);
+        }
 
-    // Info << "psi = [ ";
-    // cudaKernels::printDeviceDouble(psi.cdata(), nCells);
+        ctx.initialized() = true;
+    }
+    else
+    {
+        cupcg.updateOperator(Amat);
+    }
 
-    csrMatrix.clearAddressing(); 
+    #define L1(field) field.normL1()
+    #define isLog3 this->log_ >= 3
 
     deviceField<Foam::scalar> pA(nCells, scalar(0.0));
 
@@ -158,53 +154,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     // --- Calculate A.psi
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA (initial)", wArA);
     
-    double * d_wA;
-    cudaMalloc((void**)(&d_wA), sizeof(double)*nCells);
-    cudaMemcpy((void*)d_wA, (const void*)wA.cdata(), sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
-    cusparseDnVecDescr_t cspwA;
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspwA, (int64_t)nCells, (void*)d_wA, CUDA_R_64F));
-
-    double * d_psi;
-    cudaMalloc((void**)(&d_psi), sizeof(double)*nCells);
-    cudaMemcpy((void*)d_psi, (const void*)psi.cdata(), sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
-    cusparseDnVecDescr_t cspPsi;
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspPsi, (int64_t)nCells, (void*)d_psi, CUDA_R_64F));
-
-    const scalar zero = 0.0;
-    const scalar one = 1.0;
-    
-    CHECK_CUSPARSE(cusparseSpMV_bufferSize(handleCsp, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
-                                           cspMatrix, cspPsi, (void*)(&zero), cspwA,
-                                           CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, &bufferSize));
-    
-    int err = CHECK_CUDA_ERROR(cudaMalloc(&cspBuffer, bufferSize));
-    if (err != 0)
-    {
-        FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
-    }
- 
-    CHECK_CUSPARSE(cusparseSpMV(handleCsp, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
-                                cspMatrix, cspPsi, (void*)(&zero), cspwA,
-                                CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, cspBuffer));
-
-    err = CHECK_CUDA_ERROR( cudaDeviceSynchronize() );
-    if (err != 0)
-    {
-        FatalErrorInFunction << "ERROR: cudaDeviceSynchronize returned " << err << abort(FatalError);
-    }
-
-    cudaMemcpy((void*)wA.cdata(), (const void*)d_wA, sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
-
-    CHECK_CUSPARSE(cusparseDestroyDnVec(cspwA));
-    CHECK_CUSPARSE(cusparseDestroyDnVec(cspPsi));
-    CHECK_CUSPARSE(cusparseDestroySpMat(cspMatrix));
-    err = CHECK_CUDA_ERROR( cudaFree(cspBuffer) );
-    if (err != 0)
-    {
-        FatalErrorInFunction << "ERROR: cudaFree returned " << err << abort(FatalError);
-    }
-    CHECK_CUSPARSE(cusparseDestroy(handleCsp));
-
+    cupcg.cspSpMV(psi, wA);
     // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*psi|_L1", L1(wA));
@@ -335,9 +285,9 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     //     false
     // );
 
+    ctx.performance = solverPerf;
 
-
-    return solverPerf;
+    return ctx.performance;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //

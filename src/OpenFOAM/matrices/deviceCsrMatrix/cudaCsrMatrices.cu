@@ -188,8 +188,7 @@ inline void initializeAddressing
 
     // Initialize: rowIndecesTmp = [0, ... totNnz-1, (owner), (neighbour)]
     //             colIndecesTmp = [0, ... totNnz-1, (neighbour), (owner)]
-    //             valuesTmp = [(diag), (upper), (lower)]
-    numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
     cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -382,7 +381,6 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
     // Initialize: tmpPerm = [0, 1, ... totNnz-1]
     //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
     //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
-    //             valuesTmp = [(diag), (upper), (lower)]
     initializeAddressing
     (
         nCells,
