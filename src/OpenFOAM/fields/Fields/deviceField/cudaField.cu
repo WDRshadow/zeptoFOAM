@@ -404,13 +404,15 @@ template<class Type>
 void Foam::cudaField<Type>::negate()
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = this->size()*nComps / NUM_THREADS_PER_BLOCK + 1;
-
+    int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         reinterpret_cast<double*>(this->data())
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -426,6 +428,8 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
     const double* fldY = reinterpret_cast<const double*>(fld.cdata());
     double* resultPtr = reinterpret_cast<double*>(temp.data());
     int numBlocks = (fld.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return result;
     cudaComputeDot<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         fld.size(),
@@ -433,6 +437,7 @@ double Foam::cudaField<Type>::dot(const cudaField<Type>& fld) const
         fldY,
         resultPtr
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     temp.copyOut(&result);
     return result;
@@ -446,6 +451,8 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
     const double* fldX = reinterpret_cast<const double*>(x.cdata());
     double* fldY = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeAxpy<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
@@ -453,6 +460,7 @@ void Foam::cudaField<Type>::axpy(const scalar alpha, const cudaField<Type>& x)
         fldX,
         fldY
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     return;
 }
@@ -463,6 +471,8 @@ void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
 {
     const label nComps = pTraits<Type>::nComponents;
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeAypx<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
@@ -470,6 +480,7 @@ void Foam::cudaField<Type>::aypx(const scalar beta, const cudaField<Type>& x)
         reinterpret_cast<const double*>(x.cdata()),
         reinterpret_cast<double*>(this->data())
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     return;
 }
@@ -484,6 +495,8 @@ Foam::cudaField<Type>::component(const label direction) const
     const double* src = reinterpret_cast<const double*>(this->cdata());
     double* dest = reinterpret_cast<double*>(tres.ref().data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return tres;
     cudaExtractComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
@@ -491,6 +504,7 @@ Foam::cudaField<Type>::component(const label direction) const
         src,
         dest
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     return tres;
 }
@@ -507,6 +521,8 @@ void Foam::cudaField<Type>::replace
     const double* src = reinterpret_cast<const double*>(fldCmpt.cdata());
     double* dest = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
@@ -514,6 +530,7 @@ void Foam::cudaField<Type>::replace
         src,
         dest
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -525,7 +542,9 @@ void Foam::cudaField<Type>::replace
 )
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         direction,
@@ -533,6 +552,7 @@ void Foam::cudaField<Type>::replace
         value,
         reinterpret_cast<double*>(this->data())
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -558,12 +578,15 @@ Foam::scalar Foam::cudaField<Type>::normL1() const
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* resultPtr = reinterpret_cast<double*>(temp.data());
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return result;
     cudaComputeNormL1<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fld,
         resultPtr
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     temp.copyOut(&result);
     return result;
@@ -580,12 +603,15 @@ Type Foam::cudaField<Type>::average() const
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* resultPtr = reinterpret_cast<double*>(temp.data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return result;
     cudaComputeAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fld,
         resultPtr
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     temp.copyOut(&result);
     return result;
@@ -601,13 +627,16 @@ Type Foam::cudaField<Type>::sum() const
     temp.copyIn(&result);
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* resultPtr = reinterpret_cast<double*>(temp.data());
-    int numBlocks = this->size() / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return result;
     cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fld,
         resultPtr
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     temp.copyOut(&result);
     return result;
@@ -619,11 +648,14 @@ void Foam::cudaField<Type>::reciprocal()
 {
     const label nComps = pTraits<Type>::nComponents;
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeReciprocal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         reinterpret_cast<scalar*>(this->data())
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -651,12 +683,15 @@ void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
     const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeUnarySumField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fldPtr,
         result
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -675,12 +710,15 @@ void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
     const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeUnarySubtractionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fldPtr,
         result
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -699,12 +737,15 @@ void Foam::cudaField<Type>::operator*=(const cudaField<scalar>& fld)
     const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeUnaryProductField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fldPtr,
         result
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -723,12 +764,15 @@ void Foam::cudaField<Type>::operator/=(const cudaField<scalar>& fld)
     const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeUnaryDivisionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         fldPtr,
         result
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -747,12 +791,15 @@ void Foam::cudaField<Type>::operator+=(const Type& value)
     const double * const offset = reinterpret_cast<const double*>(&value);
     double * const result = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudaComputeOffset<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         offset,
         result
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
@@ -771,12 +818,15 @@ void Foam::cudaField<Type>::operator*=(const scalar& value)
     const double scalingFactor = static_cast<double>(value);
     double*  result = reinterpret_cast<double*>(this->data());
     int numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
     cudacomputeScaling<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         this->size(),
         scalingFactor,
         result
     );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
