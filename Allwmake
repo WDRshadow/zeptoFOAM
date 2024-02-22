@@ -161,7 +161,13 @@ do
             if [[ "${SOLVER_SPECIFIED}" == "false" ]]; then :
                     export SOLVER_LIST=""
             fi
-            iterate=true
+            if [ "$2" == "all" ]; then :
+                export UNIT_TEST_LIST="${UNIT_TEST_FULL_LIST}"
+                iterate=false
+                shift
+            else
+                iterate=true
+            fi
             while ${iterate}; do :
                 iterate=false
                 for unitTest in ${UNIT_TEST_FULL_LIST}; do :
@@ -181,7 +187,14 @@ do
          # Specify which solvers to compile
         -s | -solver*)
             export SOLVER_LIST=""
-            iterate=true
+            if [ "$2" == "all" ]; then :
+                export SOLVER_LIST="${SOLVER_FULL_LIST}"
+                export SOLVER_SPECIFIED=true
+                iterate=false
+                shift
+            else
+                iterate=true
+            fi
             while ${iterate}; do :
                 iterate=false
                 for solver in ${SOLVER_FULL_LIST}; do :
