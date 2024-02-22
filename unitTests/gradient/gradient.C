@@ -152,7 +152,7 @@ int main(int argc, char *argv[])
     printfIfVerbose("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
     printfIfVerbose("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
     printfIfVerbose("\tTotal error        (L1 Norm): %23.16e\n", gradError);
-    Info << "Gradient internal field test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
+    Info << "\tGradient internal field test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -182,7 +182,7 @@ int main(int argc, char *argv[])
         printfIfVerbose("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
         printfIfVerbose("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
         printfIfVerbose("\tTotal error        (L1 Norm): %23.16e\n", gradError);
-        Info << "Gradient patch " << patchi << " test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
+        Info << "\tGradient patch " << patchi << " test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
     InfoIfVerbose << nl;
@@ -235,7 +235,7 @@ int main(int argc, char *argv[])
         printfIfVerbose("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
         printfIfVerbose("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
         printfIfVerbose("\tTotal error          (L1 Norm): %23.16e\n", divError);
-        Info << "Divergence internal field test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
+        Info << "\tDivergence internal field test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkSclPtr;
 
         // Error estimate (patches)
@@ -256,7 +256,7 @@ int main(int argc, char *argv[])
             printfIfVerbose("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
             printfIfVerbose("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
             printfIfVerbose("\tTotal error          (L1 Norm): %23.16e\n", divError);
-            Info << "Divergence patch " << patchi << " test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
+            Info << "\tDivergence patch " << patchi << " test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
             delete [] checkSclPtr;
         }
         InfoIfVerbose << nl;

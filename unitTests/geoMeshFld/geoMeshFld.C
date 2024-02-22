@@ -111,7 +111,7 @@ int main(int argc, char *argv[])
     printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
     printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
     printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << "Cell volumes test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    Info << "\tCell volumes test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     InfoIfVerbose << nl;
     delete [] checkSclPtr;
 
@@ -145,7 +145,7 @@ int main(int argc, char *argv[])
     printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
     printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
     printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << "Cell centres internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    Info << "\tCell centres internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -175,7 +175,7 @@ int main(int argc, char *argv[])
         printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
         printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
         printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << "Cell centres patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+        Info << "\tCell centres patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
     InfoIfVerbose << nl << nl;
@@ -210,7 +210,7 @@ int main(int argc, char *argv[])
     printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
     printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
     printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << "Face centres internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    Info << "\tFace centres internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -240,7 +240,7 @@ int main(int argc, char *argv[])
         printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
         printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
         printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << "Face centres patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+        Info << "\tFace centres patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
     InfoIfVerbose << nl << nl;
@@ -275,7 +275,7 @@ int main(int argc, char *argv[])
     printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
     printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
     printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << "Face area vectors internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    Info << "\tFace area vectors internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkVecPtr;
 
     // Error estimate (patches)
@@ -305,7 +305,7 @@ int main(int argc, char *argv[])
         printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
         printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
         printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << "Face area vectors patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+        Info << "\tFace area vectors patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkVecPtr;
     }
     InfoIfVerbose << nl << nl;
@@ -331,7 +331,7 @@ int main(int argc, char *argv[])
     printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
     printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
     printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-    Info << "Face areas internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+    Info << "\tFace areas internal field test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
     delete [] checkSclPtr;
 
     // Error estimate (patches)
@@ -352,7 +352,7 @@ int main(int argc, char *argv[])
         printfIfVerbose("\t\t OpenFOAM field (L1 Norm): %23.16e\n", hstL2Norm);
         printfIfVerbose("\t\tzeptoFOAM field (L1 Norm): %23.16e\n", devL2Norm);
         printfIfVerbose("\t\tTotal error     (L1 Norm): %23.16e\n", fldError);
-        Info << "Face areas patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
+        Info << "\tFace areas patch " << patchi << " test: " << testPassedWord(fldError, hstL2Norm, devL2Norm) << nl << nl;
         delete [] checkSclPtr;
     }
     InfoIfVerbose << nl << nl;
