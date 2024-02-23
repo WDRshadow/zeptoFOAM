@@ -4,8 +4,8 @@
 unitTestList=(  "gradient"     \
                 "geoFieldCopy" \
                 "geoMeshFld"   \
-		"laplacianFoamTest" \
-		"icoFoamTest" )
+                "laplacianFoamTest" \
+                "icoFoamTest" )
 
 # Test cases to be used
 testCaseList=(  "cavity2D" \
