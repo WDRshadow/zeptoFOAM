@@ -231,7 +231,8 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
 
 
             // --- Update preconditioned residual
-            this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
+            cupcg.cspSpMV(pA, wA);
+            // this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
 
             scalar wApA = wA.dot(pA);
