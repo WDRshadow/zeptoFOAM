@@ -92,7 +92,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 (
     const word& fieldName,
     const deviceMesh<deviceField>& mesh,
-    T& value,
+    const T& value,
     const word patchFieldType
 ):
     Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),

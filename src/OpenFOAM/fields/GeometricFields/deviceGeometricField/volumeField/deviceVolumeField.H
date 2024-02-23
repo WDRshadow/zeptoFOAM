@@ -124,7 +124,7 @@ public:
     (
         const word& fieldName,
         const deviceMesh<deviceField>& mesh,
-        T& value,
+        const T& value,
         const word patchFieldType = "calculated"
     );
 
