@@ -150,7 +150,7 @@ void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
     auto& gGradbf = gGrad.boundaryField();
     for (label patchi=0; patchi < vsf.boundaryField().numPatches(); ++patchi)
     {
-        const Type* snGradPtr = vsf.boundaryField()[patchi].snGrad()().cdata();
+        tmp<deviceField<Type>> snGrad = tmp<deviceField<Type>>::New(vsf.boundaryField()[patchi].snGrad());
         if (!vsf.boundaryField()[patchi].coupled())
         {
             for (label facei = 0; facei < vsf.mesh().boundaryMesh()[patchi].size(); ++facei)
@@ -161,7 +161,7 @@ void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
 
                 gGradbf[patchi][facei] += n *
                 (
-                    snGradPtr[facei] - (n & gGradbf[patchi][facei])
+                    snGrad.ref()[facei] - (n & gGradbf[patchi][facei])
                 );
             }
         }
