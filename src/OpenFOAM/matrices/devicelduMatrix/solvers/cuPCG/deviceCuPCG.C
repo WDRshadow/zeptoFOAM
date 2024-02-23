@@ -125,14 +125,9 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     {
         Info<< "Initializing CuPCG Linear Solver " << eqName_ << nl;
 
-        cupcg.setOperator(nCells, Amat);
+        cupcg.setOperator(Amat);
 
         Amat.clearAddressing();
-
-        if(&(Amat.ownerStart()) != nullptr){
-            Info << "OWNER START: " << nl;
-            cudaKernels::printDeviceInteger(Amat.ownerStart().cdata(), nCells+1);
-        }
 
         ctx.initialized() = true;
     }

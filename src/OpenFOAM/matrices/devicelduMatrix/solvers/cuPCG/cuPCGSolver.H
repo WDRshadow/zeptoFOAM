@@ -87,8 +87,6 @@ class cuPCGSolver
         /** \brief Set up the matrix used by HPPCG. */
         void setOperator
         (
-            const label nRows,
-            // const label nNz,
             const deviceCsrMatrix<deviceField>& matrix
         );
 
@@ -150,6 +148,12 @@ class cuPCGSolver
         /** \brief Cusparse matrix descriptive object. */
         cusparseSpMatDescr_t    cspA;
 
+        /** \brief Cusparse dense vector descriptive object. */
+        cusparseDnVecDescr_t    cspXvec;
+
+        /** \brief Cusparse dense vector descriptive object. */
+        cusparseDnVecDescr_t    cspYvec;
+
         /** \brief Local vector of matrix value */
         double *                d_values;
 
@@ -158,6 +162,15 @@ class cuPCGSolver
 
         /** \brief Local vector of matrix columbIndeces */
         int32_t *               d_colInd;
+
+        /** \brief Local vector of X vector */
+        double *                d_xVec;
+
+        /** \brief Local vector of y vector */
+        double *                d_yVec;
+
+        /** \brief Cusparse buffer */
+        void *                  buffer;
 
 };
 
