@@ -101,7 +101,7 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
-    uint64 sizeAlingned = (size + 15)/16 * 16;
+    uint64 sizeAlingned = CUDA_MEM_ALIGN_BYTES*((size + CUDA_MEM_ALIGN_BYTES - 1)/CUDA_MEM_ALIGN_BYTES);
     if (!size)
     {
         memPoolDebug("\t\t");
@@ -114,8 +114,8 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
         if (sizeAlingned <= sizeAvailable)
         {
             char* head = ii->first;
-            this->usedBlockList_.insert(blockPair(head, sizeAlingned));
-            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", size, head);
+            this->usedBlockList_.insert(blockPair(head, size));
+            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", size, sizeAlingned);
             this->unusedBlockList_.erase(head);
             if (sizeAvailable - sizeAlingned > 0)
                 this->unusedBlockList_.insert(blockPair(head + sizeAlingned, sizeAvailable - sizeAlingned));
@@ -152,11 +152,12 @@ void Foam::cudaMemoryPool::free(T* ptr)
         printf("WARNING: trying to deallocate non-existent block at address %llu\n", reinterpret_cast<uint64>(ptr));
         return;
     }
-    this->unusedBlockList_.insert(blockPair(block->first, block->second));
-    this->allocatedSize_   -= block->second;
-    this->unallocatedSize_ += block->second;
+    uint64 sizeAlingned = CUDA_MEM_ALIGN_BYTES*((block->second + CUDA_MEM_ALIGN_BYTES - 1)/CUDA_MEM_ALIGN_BYTES);
+    this->unusedBlockList_.insert(blockPair(block->first, sizeAlingned));
+    this->allocatedSize_   -= sizeAlingned;
+    this->unallocatedSize_ += sizeAlingned;
     this->usedBlockList_.erase((char*) ptr);
-    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", block->second, ptr);
+    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", sizeAlingned, ptr);
     block = this->unusedBlockList_.find((char*) ptr);
     // Check if previous empty block is contiguous
     if (block != this->unusedBlockList_.begin())

@@ -35,6 +35,7 @@ License
 #define CUDA_GLOBAL
 
 #define NUM_THREADS_PER_BLOCK 128
+#define CUDA_MEM_ALIGN_BYTES 16
 
 int checkLastCudaError
 (
