@@ -161,19 +161,22 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
 
 	const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
-        int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaFvmGaussDivBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
-            owner.cdata(),
-            bfaceFlux.cdata(),
-            reinterpret_cast<const double*>(valueInternalCoeffs.cdata()),
-            reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
-            reinterpret_cast<double*>(internalCoeffs.data()),
-            reinterpret_cast<double*>(source.data())
-        );
-        CHECK_LAST_CUDA_ERROR();
+        if (nPatchFaces)
+        {
+            int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaFvmGaussDivBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                beginFace,
+                endFace,
+                owner.cdata(),
+                bfaceFlux.cdata(),
+                reinterpret_cast<const double*>(valueInternalCoeffs.cdata()),
+                reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
+                reinterpret_cast<double*>(internalCoeffs.data()),
+                reinterpret_cast<double*>(source.data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 
