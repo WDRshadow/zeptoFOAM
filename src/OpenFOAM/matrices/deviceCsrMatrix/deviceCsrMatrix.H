@@ -125,7 +125,7 @@ public:
 
 
     //- Destructor
-        ~deviceCsrMatrix();
+        ~deviceCsrMatrix() = default;
 
 
     // Member Functions
@@ -165,6 +165,9 @@ public:
 
             //- Deallocate useless addressing pointer
             void clearAddressing();
+
+            //- Deallocate useless addressing pointer
+            void finalize();
 
 };
 

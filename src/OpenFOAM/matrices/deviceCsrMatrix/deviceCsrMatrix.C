@@ -183,7 +183,7 @@ Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(deviceCsrMatrix<deviceField>
 
 
 template<template<class> class deviceField>
-Foam::deviceCsrMatrix<deviceField>::~deviceCsrMatrix()
+void Foam::deviceCsrMatrix<deviceField>::finalize()
 {
     if (valuesPtr_)
     {

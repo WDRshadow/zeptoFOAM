@@ -107,7 +107,7 @@ public:
             {
                 Info<< "Finalizing cuPCG-" << eqName << nl;
                 cupcg.finalize();
-                // Amat.finalise();
+                // Amat.finalize();
                 loaded_ = 0;
             }
             else if (!loaded_)

@@ -52,8 +52,8 @@ template<template<class> class deviceField>
 Foam::cuPCGSolver<deviceField>::~cuPCGSolver()
 {
     if (isInitialised)
-        finalize();
-}
+            finalize();
+    }
 
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
@@ -67,6 +67,7 @@ void Foam::cuPCGSolver<deviceField>::initialize()
     cusparseCreate(& cspHandle);
     // cusparseSetPointerMode(handle_csp, CUSPARSE_POINTER_MODE_DEVICE);
 
+    isInitialised = true;
 }
 
 /* \implements cuPCGSolver::finalize */
@@ -111,7 +112,6 @@ void Foam::cuPCGSolver<deviceField>::setOperator
     const label nRows = matrix.ownerStart().size()-1;
     
     //- Creation of the matrix descriptor
-    Info << "sto per allocare d_ownerStart" << nl;
     cudaMalloc((void**)(&d_ownStart), (nRows+1)*sizeof(int32_t));
     cudaMalloc((void**)(&d_colInd), nNz*sizeof(int32_t));
     cudaMalloc((void**)(&d_values), nNz*sizeof(double));
@@ -132,8 +132,6 @@ void Foam::cuPCGSolver<deviceField>::setOperator
 
     cudaMalloc((void**)(&d_yVec), nRows*sizeof(double));
     CHECK_CUSPARSE(cusparseCreateDnVec(&cspYvec, (int64_t)nRows, (void*)d_yVec, CUDA_R_64F));
-
-    Info << "ho allcoato tutto" << nl;
 }
 
 
@@ -187,208 +185,6 @@ void Foam::cuPCGSolver<deviceField>::cspSpMV
 
     cudaMemcpy((void*)yVec.data(), (const void*)d_yVec, sizeof(double)*nRows, cudaMemcpyDeviceToDevice);
 }
-
-/*template<template<class> class deviceField>
-void Foam::cuPCGSolver<deviceField>::solve
-(
-    deviceField<Foam::scalar>& psi,
-    const deviceField<Foam::scalar>& source,
-    const direction cmpt,
-    int logLevel
-)
-{
-    solverPerformance solverPerf
-    (
-        devicelduMatrix<deviceField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
-        this->fieldName_
-    );
-    #define L1(field) field.normL1()
-    #define isLog3 this->logLevel >= 3
-
-    label nCells = psi.size();
-    // label nNz = csrMatrix.values().size();
-
-    deviceField<Foam::scalar> pA(nCells, scalar(0.0));
-
-    deviceField<Foam::scalar> wA(nCells, scalar(0.0));
-
-    scalar wArA = solverPerf.great_;
-    scalar wArAold = wArA;
-
-    // --- Calculate A.psi
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA (initial)", wArA);
-    
-    double * d_wA;
-    cudaMalloc((void**)(&d_wA), sizeof(double)*nCells);
-    cudaMemcpy((void*)d_wA, (const void*)wA.cdata(), sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
-    cusparseDnVecDescr_t cspwA;
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspwA, (int64_t)nCells, (void*)d_wA, CUDA_R_64F));
-
-    double * d_psi;
-    cudaMalloc((void**)(&d_psi), sizeof(double)*nCells);
-    cudaMemcpy((void*)d_psi, (const void*)psi.cdata(), sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
-    cusparseDnVecDescr_t cspPsi;
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspPsi, (int64_t)nCells, (void*)d_psi, CUDA_R_64F));
-
-    const scalar zero = 0.0;
-    const scalar one = 1.0;
-    size_t bufferSize;
-    void * buffer;
-    
-    CHECK_CUSPARSE(cusparseSpMV_bufferSize(cspHandle, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
-                                           cspA, cspPsi, (void*)(&zero), cspwA,
-                                           CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, &bufferSize));
-    
-    cudaMalloc(&buffer, bufferSize);
- 
-    CHECK_CUSPARSE(cusparseSpMV(cspHandle, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
-                                cspA, cspPsi, (void*)(&zero), cspwA,
-                                CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, buffer));
-
-    cudaDeviceSynchronize();
-
-    cudaMemcpy((void*)wA.data(), (const void*)d_wA, sizeof(double)*nCells, cudaMemcpyDeviceToDevice);
-
-    CHECK_CUSPARSE(cusparseDestroyDnVec(cspwA));
-    CHECK_CUSPARSE(cusparseDestroyDnVec(cspPsi));
-    cudaFree(buffer);
-    cudaFree(d_wA);
-    cudaFree(d_psi);
-
-    // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*psi|_L1", L1(wA));
-
-    // --- Calculate initial residual field
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|source|_L1", L1(source));
-    deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
-    rA = source;
-    rA -= wA;
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
-
-    // matrix().setResidualField
-    // (
-    //     ConstPrecisionAdaptor<scalar, solveScalar>(rA)(),
-    //     fieldName_,
-    //     true
-    // );
-
-    // --- Calculate normalisation factor
-    scalar normFactor = this->normFactor(psi, source, wA, pA);
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "Normalisation factor", normFactor);
-
-    if ((this->logLevel >= 2) || (lduMatrix::debug >= 2))
-    {
-        Info<< "   Normalisation factor = " << normFactor << endl;
-    }
-
-    // --- Calculate normalised residual norm
-    solverPerf.initialResidual() =
-        rA.normL1()/normFactor;
-    solverPerf.finalResidual() = solverPerf.initialResidual();
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "SolverPerf.initialResidual()", solverPerf.initialResidual());
-
-    // --- Check convergence, solve if not converged
-    if
-    (
-        this->minIter_ > 0
-     || !solverPerf.checkConvergence(this->tolerance_, this->relTol_, this->logLevel)
-    )
-    {
-        // --- Select and construct the preconditioner
-        if (!this->preconPtr_)
-        {
-            this->preconPtr_ = devicelduMatrix<deviceField>::preconditioner::New
-            (
-                *this,
-                this->controlDict_
-            );
-        }
-
-        // --- Solver iteration
-        do
-        {
-            // --- Store previous wArA
-            wArAold = wArA;
-
-            // --- Precondition residual
-            this->preconPtr_->precondition(wA, rA, cmpt);
-            // wA = rA;
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |M^-1*rA|_L1", L1(wA));
-
-            // --- Update search directions:
-            wArA = wA.dot(rA);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA = dot(wA,rA)", wArA);
-
-            if (solverPerf.nIterations() == 0)
-            {
-                if (isLog3) printf("\t====\tNo beta for the first iteration!\n");
-                pA = wA;
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pA|_L1 = |wA|_L1", L1(wA));
-            }
-            else
-            {
-                const scalar beta = wArA/wArAold;
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "beta = wArA/wArAold", beta);
-                pA.aypx(beta, wA);
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pA|_L1 = |wA+beta*pA|_L1", L1(pA));
-            }
-
-
-            // --- Update preconditioned residual
-            this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
-
-            scalar wApA = wA.dot(pA);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wApA = dot(wA,pA)", wApA);
-
-            // --- Test for singularity
-            if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;
-
-
-            // --- Update solution and residual:
-
-            const scalar alpha = wArA/wApA;
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "alpha = wArA/wApA", alpha);
-
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (before update)", L1(psi));
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (before update)", L1(rA));
-            psi.axpy(alpha, pA);
-            rA.axpy(-alpha, wA);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (after update)", L1(psi));
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (after update)", L1(rA));
-
-            solverPerf.finalResidual() =
-                rA.normL1()
-               /normFactor;
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "solverPerf.finalResidual()", solverPerf.finalResidual());
-
-        } while
-        (
-            (
-              ++solverPerf.nIterations() < this->maxIter_
-            && !solverPerf.checkConvergence(this->tolerance_, this->relTol_, this->logLevel)
-            )
-         || solverPerf.nIterations() < this->minIter_
-        );
-    }
-
-    // if (preconPtr_)
-    // {
-    //     preconPtr_->setFinished(solverPerf);
-    // }
-
-    // matrix().setResidualField
-    // (
-    //     ConstPrecisionAdaptor<scalar, solveScalar>(rA)(),
-    //     fieldName_,
-    //     false
-    // );
-
-
-
-    return solverPerf;
-}*/
 
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //

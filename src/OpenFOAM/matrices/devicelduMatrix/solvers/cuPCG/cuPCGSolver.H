@@ -170,7 +170,7 @@ class cuPCGSolver
         double *                d_yVec;
 
         /** \brief Cusparse buffer */
-        void *                  buffer;
+        void *                  buffer = nullptr;
 
 };
 
