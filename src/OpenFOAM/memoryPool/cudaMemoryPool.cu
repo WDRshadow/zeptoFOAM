@@ -101,6 +101,7 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
+    uint64 sizeAlingned = (size + 15)/16 * 16;
     if (!size)
     {
         memPoolDebug("\t\t");
@@ -110,24 +111,24 @@ T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
     for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
     {
         sizeAvailable = ii->second;
-        if (size <= sizeAvailable)
+        if (sizeAlingned <= sizeAvailable)
         {
             char* head = ii->first;
-            this->usedBlockList_.insert(blockPair(head, size));
+            this->usedBlockList_.insert(blockPair(head, sizeAlingned));
             memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", size, head);
             this->unusedBlockList_.erase(head);
-            if (sizeAvailable - size > 0)
-                this->unusedBlockList_.insert(blockPair(head + size, sizeAvailable - size));
+            if (sizeAvailable - sizeAlingned > 0)
+                this->unusedBlockList_.insert(blockPair(head + sizeAlingned, sizeAvailable - sizeAlingned));
             if (ptr != nullptr)
             {
                 int err = CHECK_CUDA_ERROR(cudaMemcpy((void*) head, (const void*) ptr, (size_t) size, cudaMemcpyHostToDevice));
                 if (err != 0)
                     FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
             }
-            this->allocatedSize_   += size;
-            this->unallocatedSize_ -= size;
+            this->allocatedSize_   += sizeAlingned;
+            this->unallocatedSize_ -= sizeAlingned;
 
-            uint64 totOccupancy = head + size - this->v_;
+            uint64 totOccupancy = head + sizeAlingned - this->v_;
             if (totOccupancy > this->maxOccupancy_)
             {
                 this->maxOccupancy_ = totOccupancy;
