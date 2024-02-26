@@ -90,6 +90,10 @@ private:
         //- for boundary cells
         FieldField<deviceField, Type> boundaryCoeffs_;
 
+protected:
+
+    // Protected Member Functions
+
 public:
 
     // Runtime information
@@ -121,57 +125,86 @@ public:
 
     //- Member functions
 
-        const deviceVolumeField<deviceField, Type>& psi() const
-        {
-            return psi_;
-        };
+        // Access
+	
+            const deviceVolumeField<deviceField, Type>& psi() const
+            {
+                return psi_;
+            };
 
-        const deviceField<Type>& source() const
-        {
-            return source_;
-        };
+            const deviceField<Type>& source() const
+            {
+                return source_;
+            };
 
-        deviceField<Type>& source()
-        {
-            return source_;
-        };
+            deviceField<Type>& source()
+            {
+                return source_;
+            };
 
-        //- fvBoundary scalar field containing pseudo-matrix coeffs
-        //- for internal cells
-        const FieldField<deviceField, Type>& internalCoeffs() const noexcept
-        {
-            return internalCoeffs_;
-        }
+            //- fvBoundary scalar field containing pseudo-matrix coeffs
+            //- for internal cells
+            const FieldField<deviceField, Type>& internalCoeffs() const noexcept
+            {
+                return internalCoeffs_;
+            }
 
-        //- fvBoundary scalar field containing pseudo-matrix coeffs
-        //- for internal cells
-        FieldField<deviceField, Type>& internalCoeffs() noexcept
-        {
-            return internalCoeffs_;
-        }
+            //- fvBoundary scalar field containing pseudo-matrix coeffs
+            //- for internal cells
+            FieldField<deviceField, Type>& internalCoeffs() noexcept
+            {
+                return internalCoeffs_;
+            }
 
-        //- Return the matrix scalar diagonal
-        tmp<deviceField<scalar>> D() const;
+            //- fvBoundary scalar field containing pseudo-matrix coeffs
+            //- for boundary cells
+            const FieldField<deviceField, Type>& boundaryCoeffs() const noexcept
+            {
+                return boundaryCoeffs_;
+            }
 
-        //- Return the central coefficient
-        tmp<deviceVolumeField<deviceField, scalar>> A() const;
+            //- fvBoundary scalar field containing pseudo-matrix coeffs
+            //- for boundary cells
+            FieldField<deviceField, Type>& boundaryCoeffs() noexcept
+            {
+                return boundaryCoeffs_;
+            }
 
-        //- Return the H operation source
-        tmp<deviceVolumeField<deviceField, Type>> H() const;
+        // Operations
+    
+            //- Set reference level for solution
+            void setReference
+            (
+                const label celli,
+                const Type& value,
+                const bool forceReference = false
+            );
 
-        //- fvBoundary scalar field containing pseudo-matrix coeffs
-        //- for boundary cells
-        const FieldField<deviceField, Type>& boundaryCoeffs() const noexcept
-        {
-            return boundaryCoeffs_;
-        }
+            //  Solver controls read from dictionary
+            SolverPerformance<Type> solve(const dictionary& solverControls);
 
-        //- fvBoundary scalar field containing pseudo-matrix coeffs
-        //- for boundary cells
-        FieldField<deviceField, Type>& boundaryCoeffs() noexcept
-        {
-            return boundaryCoeffs_;
-        }
+            //- Solve returning the solution statistics.
+            //  Uses \p name solver controls from fvSolution
+            SolverPerformance<Type> solve(const word& name);
+
+            //- Solve returning the solution statistics.
+            //  Solver controls read from fvSolution
+            SolverPerformance<Type> solve();
+
+            //- Return the solver dictionary (from fvSolution) for \p name
+            const dictionary& solverDict(const word& name) const;
+
+            //- Return the solver dictionary taking into account finalIteration
+            const dictionary& solverDict() const;
+
+            //- Return the matrix scalar diagonal
+            tmp<deviceField<scalar>> D() const;
+
+            //- Return the central coefficient
+            tmp<deviceVolumeField<deviceField, scalar>> A() const;
+
+            //- Return the H operation source
+            tmp<deviceVolumeField<deviceField, Type>> H() const;
 
     // Matrix completion functionality
 
@@ -189,16 +222,6 @@ public:
             deviceField<Type>& source,
             const bool couples=true
         ) const;
-
-        //  Solver controls read from dictionary
-        SolverPerformance<Type> solve(const dictionary& solverControls);
-
-        //- Solve returning the solution statistics.
-        //  Solver controls read from fvSolution
-        SolverPerformance<Type> solve();
-
-        //- Return the solver dictionary taking into account finalIteration
-        const dictionary& solverDict() const;
 
      // Member Operators
 

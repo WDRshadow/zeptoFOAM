@@ -233,10 +233,28 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
     return solverPerfVec;
 }
 
+
+template<template<class> class deviceField, class Type>
+Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const word& name)
+{
+    return this->solve(solverDict(name));
+}
+
+
 template<template<class> class deviceField, class Type>
 Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve()
 {
     return this->solve(solverDict());
+}
+
+
+template<template<class> class deviceField, class Type>
+const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict
+(
+    const word& name
+) const
+{
+    return psi_.mesh().openFoamMesh().solverDict(name);
 }
 
 

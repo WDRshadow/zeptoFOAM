@@ -33,6 +33,20 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::setReference
+(
+    const label celli,
+    const Type& value,
+    const bool forceReference
+)
+{
+    if ((forceReference || true /*psi_.needReference()*/) && celli >= 0)
+    {
+        this->source()[celli] += this->diag()[celli]*value;
+        this->diag()[celli] += this->diag()[celli];
+    }
+}
 
 template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
@@ -132,6 +146,13 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
     return;
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::setReference
+(
+    const label celli,
+    const scalar& value,
+    const bool forceReference
+);
 
 template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addBoundaryDiag
 (

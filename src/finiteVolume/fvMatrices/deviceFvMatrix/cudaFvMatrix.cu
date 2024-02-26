@@ -34,6 +34,23 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
+template<int nComps>
+__global__
+void cudaSetReference
+(
+    const int celli,
+    const double value,
+          double * const source,
+          double * const diag
+)
+{
+    for (int iComp=0; iComp<nComps; ++iComp)
+    {
+        source[iComp + celli*nComps] += diag[celli]*value[iComp];
+    }
+    diag[celli] += diag[celli];
+}
+
 __global__
 void cudaAddBoundaryDiagToInternalField
 (
@@ -143,6 +160,34 @@ namespace Foam
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<template<class> class deviceField, class Type>
+void Foam::deviceFvMatrix<deviceField, Type>::setReference
+(
+    const label celli,
+    const Type& value,
+    const bool forceReference
+)
+{
+    if ((forceReference || true /*psi_.needReference()*/) && celli >= 0)
+    {
+        const label nComps = pTraits<Type>::nComponents;
+
+	// serial execution on the device
+	cudaSetReference<nComps><<<1, 1>>>
+        (
+	    celli,
+	    value,
+	    reinterpret_cast<const double*>(source().data()),
+            diag.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+
+        // this->source()[celli] += this->diag()[celli]*value;
+        // this->diag()[celli] += this->diag()[celli];
+    }
+}
+
+template<template<class> class deviceField, class Type>
 void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
 (
     deviceField<scalar>& diag,
@@ -230,6 +275,13 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
     return;
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template void Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>::setReference
+(
+    const label celli,
+    const Type& value,
+    const bool forceReference
+);
 
 template void Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>::addBoundaryDiag
 (
