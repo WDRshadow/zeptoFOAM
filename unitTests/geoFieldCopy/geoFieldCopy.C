@@ -188,7 +188,6 @@ int main(int argc, char *argv[])
         hstL2Norm = 0;
         devL2Norm = 0;
         InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
-        devT.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
         {
             fldError  += std::abs(T.boundaryField()[patchi][facei] - TPtr[facei+offset]);
@@ -418,7 +417,6 @@ int main(int argc, char *argv[])
         hstL2Norm = 0;
         devL2Norm = 0;
         InfoIfVerbose << "\tChecking copied patch " << patchi << " field" << nl;
-        devT.boundaryField()[patchi].copyOut(temp);
         for (label facei = 0; facei < Tf.boundaryField()[patchi].size(); ++facei)
         {
             fldError  += std::abs(Tf.boundaryField()[patchi][facei] - TfPtr[facei+offset]);
