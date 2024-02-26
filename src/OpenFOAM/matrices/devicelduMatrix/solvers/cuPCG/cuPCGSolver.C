@@ -82,17 +82,12 @@ void Foam::cuPCGSolver<deviceField>::finalize()
                 "Please initialise it before finalization.\n");
     }
 
-    CHECK_CUSPARSE(cusparseDestroy(cspHandle));
     CHECK_CUSPARSE(cusparseDestroyDnVec(cspXvec));
     CHECK_CUSPARSE(cusparseDestroyDnVec(cspYvec));
     CHECK_CUSPARSE(cusparseDestroySpMat(cspA));
+    CHECK_CUSPARSE(cusparseDestroy(cspHandle));
 
     cudaFree(buffer);
-    cudaFree(d_xVec);
-    cudaFree(d_yVec);
-    cudaFree(d_values);
-    cudaFree(d_ownStart);
-    cudaFree(d_colInd);
 
     // decrease the number of instances
     count -= 1;
@@ -110,42 +105,14 @@ void Foam::cuPCGSolver<deviceField>::setOperator
 {
     const label nNz = matrix.values().size();
     const label nRows = matrix.ownerStart().size()-1;
-    
-    //- Creation of the matrix descriptor
-    cudaMalloc((void**)(&d_ownStart), (nRows+1)*sizeof(int32_t));
-    cudaMalloc((void**)(&d_colInd), nNz*sizeof(int32_t));
-    cudaMalloc((void**)(&d_values), nNz*sizeof(double));
-
-    cudaMemcpy((void*)d_ownStart, (const void*)matrix.ownerStart().cdata(), sizeof(int32_t)*(nRows+1), cudaMemcpyDeviceToDevice);
-    cudaMemcpy((void*)d_colInd, (const void*)matrix.colIndices().cdata(), sizeof(int32_t)*nNz, cudaMemcpyDeviceToDevice);
-    cudaMemcpy((void*)d_values, (const void*)matrix.values().cdata(), sizeof(double)*nNz, cudaMemcpyDeviceToDevice);
 
     CHECK_CUSPARSE(
         cusparseCreateCsr(&cspA, (int64_t)nRows, (int64_t)nRows, (int64_t)nNz,
-                          (void*)d_ownStart, (void*)d_colInd, (void*)d_values,
+                          (void*)matrix.ownerStart().cdata(), (void*)matrix.colIndices().cdata(), (void*)matrix.values().cdata(),
                           CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F)
     );
-
-    //- Creation of the vector descriptors
-    cudaMalloc((void**)(&d_xVec), nRows*sizeof(double));
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspXvec, (int64_t)nRows, (void*)d_xVec, CUDA_R_64F));
-
-    cudaMalloc((void**)(&d_yVec), nRows*sizeof(double));
-    CHECK_CUSPARSE(cusparseCreateDnVec(&cspYvec, (int64_t)nRows, (void*)d_yVec, CUDA_R_64F));
 }
 
-
-/* \implements cuPCGSolver::updateOperator */
-template<template<class> class deviceField>
-void Foam::cuPCGSolver<deviceField>::updateOperator
-(
-    const deviceCsrMatrix<deviceField>& matrix
-)
-{
-    const label nNz = matrix.values().size();
-    
-    cudaMemcpy((void*)d_values, (const void*)matrix.values().cdata(), sizeof(int32_t)*nNz, cudaMemcpyDeviceToDevice);
-}
 
 /* \implements cuPCGSolver::setOperator */
 template<template<class> class deviceField>
@@ -157,12 +124,18 @@ void Foam::cuPCGSolver<deviceField>::cspSpMV
 {
     label nRows = xVec.size();
 
-    //- Copy of vector value in local vectors
-    cudaMemcpy((void*)d_xVec, (const void*)xVec.cdata(), sizeof(double)*nRows, cudaMemcpyDeviceToDevice);
+    if(cspXvec == NULL)
+    {
+        CHECK_CUSPARSE(cusparseCreateDnVec(&cspXvec, (int64_t)nRows, (void*)xVec.cdata(), CUDA_R_64F));
+        CHECK_CUSPARSE(cusparseCreateDnVec(&cspYvec, (int64_t)nRows, (void*)yVec.data(), CUDA_R_64F));
+    }
+    else
+    {
+        CHECK_CUSPARSE(cusparseDnVecSetValues(cspXvec, (void*)xVec.cdata()));
+        CHECK_CUSPARSE(cusparseDnVecSetValues(cspYvec, (void*)yVec.data()));
+    }
 
-    cudaMemcpy((void*)d_yVec, (const void*)yVec.cdata(), sizeof(double)*nRows, cudaMemcpyDeviceToDevice);
-
-    //- Matrixx multiplication
+    //- Matrix multiplication
     const scalar zero = 0.0;
     const scalar one = 1.0;
     
@@ -171,8 +144,8 @@ void Foam::cuPCGSolver<deviceField>::cspSpMV
         size_t bufferSize;
 
         CHECK_CUSPARSE(cusparseSpMV_bufferSize(cspHandle, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
-                                           cspA, cspXvec, (void*)(&zero), cspYvec,
-                                           CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, &bufferSize));
+                                               cspA, cspXvec, (void*)(&zero), cspYvec,
+                                               CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, &bufferSize));
     
         cudaMalloc(&buffer, bufferSize);
     }
@@ -182,8 +155,6 @@ void Foam::cuPCGSolver<deviceField>::cspSpMV
                                 CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, buffer));
 
     cudaDeviceSynchronize();
-
-    cudaMemcpy((void*)yVec.data(), (const void*)d_yVec, sizeof(double)*nRows, cudaMemcpyDeviceToDevice);
 }
 
 

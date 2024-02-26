@@ -127,14 +127,14 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
 
         cupcg.setOperator(Amat);
 
-        Amat.clearAddressing();
+        // Amat.clearAddressing();
 
         ctx.initialized() = true;
     }
-    else
-    {
-        cupcg.updateOperator(Amat);
-    }
+    // else
+    // {
+    //     cupcg.updateOperator(Amat);
+    // }
 
     #define L1(field) field.normL1()
     #define isLog3 this->log_ >= 3

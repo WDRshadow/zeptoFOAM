@@ -90,12 +90,6 @@ class cuPCGSolver
             const deviceCsrMatrix<deviceField>& matrix
         );
 
-        /** \brief Re-sets up an existing AmgX matrix. */
-        void updateOperator
-        (
-            const deviceCsrMatrix<deviceField>& matrix
-        );
-
         /** \brief  Solve the linear system.
          *
          * \p p vector will be used as an initial guess and will be updated to the
@@ -148,26 +142,11 @@ class cuPCGSolver
         /** \brief Cusparse matrix descriptive object. */
         cusparseSpMatDescr_t    cspA;
 
-        /** \brief Cusparse dense vector descriptive object. */
+        /** \brief Cusparse X vector descriptive object. */
         cusparseDnVecDescr_t    cspXvec;
 
-        /** \brief Cusparse dense vector descriptive object. */
+        /** \brief Cusparse Y vector descriptive object. */
         cusparseDnVecDescr_t    cspYvec;
-
-        /** \brief Local vector of matrix value */
-        double *                d_values;
-
-        /** \brief Local vector of matrix ownerStart */
-        int32_t *               d_ownStart;
-
-        /** \brief Local vector of matrix columbIndeces */
-        int32_t *               d_colInd;
-
-        /** \brief Local vector of X vector */
-        double *                d_xVec;
-
-        /** \brief Local vector of y vector */
-        double *                d_yVec;
 
         /** \brief Cusparse buffer */
         void *                  buffer = nullptr;
