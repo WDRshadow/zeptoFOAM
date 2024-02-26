@@ -101,11 +101,57 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     timeIndex_(0) // WIP: should store the current time index of the simulation
 {};
 
-// Default destructor (Memory deletion)
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+(
+    const deviceSurfaceField<deviceField, T>& sf
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(sf.name(), sf.mesh()),
+    surfaceField_(nullptr),
+    srcFaceData_(nullptr),
+    internalField_(sf.internalField()),
+    boundaryField_(sf.boundaryField()),
+    field0Ptr_(nullptr),
+    timeIndex_(sf.timeIndex())
+{
+}
+
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+(
+    tmp<deviceSurfaceField<deviceField, T>> svf
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(svf.ref().name(), svf.ref().mesh()),
+    surfaceField_(nullptr),
+    srcFaceData_(nullptr),
+    internalField_(svf.ref().internalField()),
+    boundaryField_(svf.ref().boundaryField()),
+    field0Ptr_(nullptr),
+    timeIndex_(svf.ref().timeIndex())
+{
+}
+
+template <template<class> class deviceField, typename T>
+Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+(
+    const word name,
+    tmp<deviceSurfaceField<deviceField, T>> svf
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(name, svf.ref().mesh()),
+    surfaceField_(nullptr),
+    srcFaceData_(nullptr),
+    internalField_(svf.ref().internalField()),
+    boundaryField_(svf.ref().boundaryField()),
+    field0Ptr_(nullptr),
+    timeIndex_(svf.ref().timeIndex())
+{
+}
+
+// * * * * * * * * * * * * * Destructors  * * * * * * * * * * * //
+
 template <template<class> class deviceField, typename T>
 Foam::deviceSurfaceField<deviceField, T>::~deviceSurfaceField()
 {
-
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //

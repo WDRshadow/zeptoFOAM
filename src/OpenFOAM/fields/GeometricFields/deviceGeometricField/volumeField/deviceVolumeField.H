@@ -95,6 +95,8 @@ public:
     //- Component type
     typedef typename pTraits<T>::cmptType cmptType;
 
+    //- Constructors
+
     //- constructor providing geometric field
     deviceVolumeField
     (
@@ -134,8 +136,12 @@ public:
     //- copy constructor from a tmp object
     deviceVolumeField(tmp<deviceVolumeField<deviceField, T>> tvf);
 
-    //- Default destructor.
-    ~deviceVolumeField();
+    //- Destructors
+
+        //- Default destructor.
+        ~deviceVolumeField();
+
+    //- Member functions
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
     GeometricField<T, fvPatchField, volMesh>& volumeField()

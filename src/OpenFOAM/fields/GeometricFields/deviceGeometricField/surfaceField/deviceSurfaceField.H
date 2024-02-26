@@ -97,6 +97,8 @@ public:
     //- Component type
     typedef typename pTraits<T>::cmptType cmptType;
 
+    //- Constructors
+
     // Default constructor (providing geometric field)
     deviceSurfaceField
     (
@@ -130,8 +132,21 @@ public:
         const word patchFieldType = "calculated"
     );
 
-    // Default destructor (Memory deletion)
-    ~deviceSurfaceField();
+    //- copy constructor
+    deviceSurfaceField(const deviceSurfaceField<deviceField, T>& vf);
+
+    //- copy constructor from a tmp object
+    deviceSurfaceField(tmp<deviceSurfaceField<deviceField, T>> tvf);
+
+    //- copy constructor from a tmp object
+    deviceSurfaceField(const word name, tmp<deviceSurfaceField<deviceField, T>> tvf);
+
+    //- Destructors
+
+        // Default destructor (Memory deletion)
+        ~deviceSurfaceField();
+
+    //- Member functions
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField()
