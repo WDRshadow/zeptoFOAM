@@ -89,21 +89,30 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 {
     Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
 
-    // const surfaceVectorField Sn(mesh.Sf()/mesh.magSf());
+    const deviceSurfaceField<deviceField, vector> Sn
+    (
+        vf.mesh().Sf()/vf.mesh().magSf()
+    );
 
-    // const deviceSurfaceField<deviceField, vector> SfGamma
-    // (mesh.Sf() & gamma);
+    /* const deviceSurfaceField<deviceField, vector> SfGamma
+    (
+        vf.mesh().Sf() & gamma
+    ); */
 
-    // const GeometricField<scalar, fvsPatchField, surfaceMesh> SfGammaSn
-    // (
-    //     SfGamma & Sn
-    // );*/
+    /* const  deviceSurfaceField<deviceField, scalar> SfGammaSn
+    (
+        SfGamma & Sn
+    ); */
+
     const deviceSurfaceField<deviceField, vector> SfGammaCorr
     (
         "SfGammaCorr",
         vf.mesh(),
         Zero
-    ); //(SfGamma - SfGammaSn*Sn);
+    );
+    /* (
+        SfGamma - SfGammaSn*Sn
+    ); */
 
     tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacianUncorrected
     (
