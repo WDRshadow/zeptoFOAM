@@ -153,7 +153,7 @@ public:
                 deviceField<scalar>& result,
                 const bool add,
                 //const lduAddressing& lduAddr,
-                const label patchId,
+                const label patchi,
                 const deviceField<scalar>& psiInternal,
                 const deviceField<scalar>& coeffs,
                 const direction,
@@ -166,7 +166,7 @@ public:
                 deviceField<T>&,
                 const bool add,
                 //const lduAddressing& lduAddr,
-                const label patchId,
+                const label patchi,
                 const deviceField<T>&,
                 const deviceField<scalar>&,
                 const Pstream::commsTypes commsType

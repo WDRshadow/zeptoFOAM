@@ -239,21 +239,21 @@ void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
         this->ownerFaceDist_->internalField().data()
     );
     CHECK_LAST_CUDA_ERROR();
-    for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
+    for (int patchi = 0; patchi < boundaryMesh_.size(); patchi++)
     {
-        const int beginFace = boundaryMesh_[patchId].begin();
-        const int endFace = boundaryMesh_[patchId].end();
+        const int beginFace = boundaryMesh_[patchi].begin();
+        const int endFace = boundaryMesh_[patchi].end();
         int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         cudaMakeOwnerFaceDistBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
             endFace,
             owner_.cdata(),
-            reinterpret_cast<const double*>(Cf().boundaryField()[patchId].cdata()),
+            reinterpret_cast<const double*>(Cf().boundaryField()[patchi].cdata()),
             reinterpret_cast<const double*>(C().internalField().cdata()),
-            reinterpret_cast<const double*>(Sf().boundaryField()[patchId].cdata()),
-            magSf().boundaryField()[patchId].cdata(),
-            this->ownerFaceDist_->boundaryField()[patchId].data()
+            reinterpret_cast<const double*>(Sf().boundaryField()[patchi].cdata()),
+            magSf().boundaryField()[patchi].cdata(),
+            this->ownerFaceDist_->boundaryField()[patchi].data()
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();

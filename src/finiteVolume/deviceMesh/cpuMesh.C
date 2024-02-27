@@ -51,15 +51,15 @@ void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
         ofDistPtr[facei]  = mag(CfPtr[facei] - CPtr[owner_[facei]]);
     }
 
-    for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
+    for (int patchi = 0; patchi < boundaryMesh_.size(); patchi++)
     {
         const vector* CfPtr = Cf().internalField().cdata();
         const vector* SfPtr = Sf().internalField().cdata();
         const scalar* magSfPtr = magSf().internalField().cdata();
-        scalar* ofDistPtr = this->ownerFaceDist_->boundaryField()[patchId].data();
-        for (int facei = 0; facei < boundaryMesh_[patchId].size(); facei++)
+        scalar* ofDistPtr = this->ownerFaceDist_->boundaryField()[patchi].data();
+        for (int facei = 0; facei < boundaryMesh_[patchi].size(); facei++)
         {
-            label faceiAbs = facei + boundaryMesh_[patchId].begin();
+            label faceiAbs = facei + boundaryMesh_[patchi].begin();
             vector n = SfPtr[facei]/magSfPtr[facei];
             vector delta = CfPtr[facei] - CPtr[owner_[faceiAbs]];
 

@@ -135,7 +135,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
     deviceField<scalar>&,
     const bool add,
     //const lduAddressing& lduAddr,
-    const label patchId,
+    const label patchi,
     const deviceField<scalar>& psiInternal,
     const deviceField<scalar>&,
     const direction,
@@ -144,7 +144,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
 {
     //this->patch().patchInternalField(psiInternal, scalarSendBuf_);
 
-    //const labelUList& faceCells = lduAddr.patchAddr(patchId);
+    //const labelUList& faceCells = lduAddr.patchAddr(patchi);
 
     const label nComps = pTraits<scalar>::nComponents;
     const int beginFace = this->begin();
@@ -214,7 +214,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     deviceField<scalar>& result,
     const bool add,
     //const lduAddressing& lduAddr,
-    const label patchId,
+    const label patchi,
     const deviceField<scalar>&,
     const deviceField<scalar>& coeffs,
     const direction cmpt,
@@ -293,7 +293,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
      deviceField<T>& result,
      const bool add,
      //const lduAddressing& lduAddr,
-     const label patchId,
+     const label patchi,
      const deviceField<T>& psiInternal,
      const deviceField<scalar>& coeffs,
      const Pstream::commsTypes commsType
@@ -307,7 +307,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     deviceField<T>& result,
     const bool add,
     //const lduAddressing& lduAddr,
-    const label patchId,
+    const label patchi,
     const deviceField<T>&,
     const deviceField<scalar>& coeffs,
     const Pstream::commsTypes commsType
