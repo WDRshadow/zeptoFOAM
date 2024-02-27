@@ -354,7 +354,7 @@ Foam::deviceVolumeField<deviceField, T>::reciprocal() const
 
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::operator=
-( 
+(
     const Foam::deviceVolumeField<deviceField, T>& vf
 )
 {
@@ -368,7 +368,7 @@ void Foam::deviceVolumeField<deviceField, T>::operator=
 
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::operator+=
-( 
+(
     const Foam::deviceVolumeField<deviceField, T>& vf
 )
 {

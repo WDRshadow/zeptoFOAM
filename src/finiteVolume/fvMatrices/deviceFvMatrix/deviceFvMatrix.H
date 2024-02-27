@@ -126,7 +126,7 @@ public:
     //- Member functions
 
         // Access
-	
+
             const deviceVolumeField<deviceField, Type>& psi() const
             {
                 return psi_;
@@ -171,7 +171,7 @@ public:
             }
 
         // Operations
-    
+
             //- Set reference level for solution
             void setReference
             (

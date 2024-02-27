@@ -171,10 +171,10 @@ void Foam::deviceFvMatrix<deviceField, Type>::setReference
     {
         const label nComps = pTraits<Type>::nComponents;
 
-	// serial execution on the device
-	cudaSetReference<nComps><<<1, 1>>>
+        // serial execution on the device
+        cudaSetReference<nComps><<<1, 1>>>
         (
-	    celli,
+            celli,
 	    value,
 	    reinterpret_cast<const double*>(source().data()),
             diag.data()

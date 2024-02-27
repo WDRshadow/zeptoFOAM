@@ -304,7 +304,7 @@ void Foam::deviceSurfaceField<deviceField, T>::reset()
 
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::operator=
-( 
+(
     const Foam::deviceSurfaceField<deviceField, T>& sf
 )
 {
@@ -320,7 +320,7 @@ void Foam::deviceSurfaceField<deviceField, T>::operator=
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::operator+=
 (
-    const Foam::deviceSurfaceField<deviceField, T>& sf 
+    const Foam::deviceSurfaceField<deviceField, T>& sf
 )
 {
     this->internalField_ += sf.internalField();
@@ -347,8 +347,8 @@ void Foam::deviceSurfaceField<deviceField, T>::operator-=
 
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::operator*=
-( 
-    const Foam::deviceSurfaceField<deviceField, scalar>& sf 
+(
+    const Foam::deviceSurfaceField<deviceField, scalar>& sf
 )
 {
     this->internalField_ *= sf.internalField();
