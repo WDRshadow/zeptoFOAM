@@ -43,13 +43,13 @@ inline Foam::cudaField<Type>::cudaField(const label size, const Foam::zero)
 {}
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(const label size, Type value)
+inline Foam::cudaField<Type>::cudaField(const label size, const Type value)
 :
     cudaList<Type>(size, value)
 {}
 
 template<class Type>
-inline Foam::cudaField<Type>::cudaField(const label size, Type* srcData)
+inline Foam::cudaField<Type>::cudaField(const label size, const Type* srcData)
 :
     cudaList<Type>(size, srcData)
 {}

@@ -70,10 +70,10 @@ class cpuList:
 public:
 
     //- Construct with given size initializing from array
-        cpuList(const label size = 0, T* srcData = nullptr);
+        cpuList(const label size = 0, const T* srcData = nullptr);
 
     //- Construct with given size initializing all elements to constant value
-        cpuList(const label size, T value);
+        cpuList(const label size, const T value);
 
     //- Copy constructor
         cpuList(const cpuList<T>& list);

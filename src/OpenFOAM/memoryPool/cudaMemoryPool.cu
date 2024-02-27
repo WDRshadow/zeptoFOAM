@@ -97,7 +97,7 @@ Foam::cudaMemoryPool::~cudaMemoryPool()
 
 // Push function
 template<typename T>
-T* Foam::cudaMemoryPool::allocate(uint64 size, T* ptr)
+T* Foam::cudaMemoryPool::allocate(uint64 size, const T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
@@ -314,7 +314,7 @@ template void   Foam::cudaMemoryPool::copyIn<T>     (T* poolPtr, const T* const 
 template void   Foam::cudaMemoryPool::copyOut<T>    (T* poolPtr, const T* ptr, uint64 nElements, uint64 offset);       \
 template void   Foam::cudaMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);     \
 template void   Foam::cudaMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);           \
-template T*     Foam::cudaMemoryPool::allocate<T>   (uint64 size, T* ptr);                                             \
+template T*     Foam::cudaMemoryPool::allocate<T>   (uint64 size, const T* ptr);                                       \
 template void   Foam::cudaMemoryPool::free<T>       (T* ptr);
 
 makecudaMemoryPoolFunctions(char)

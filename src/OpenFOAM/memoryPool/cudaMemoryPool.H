@@ -73,7 +73,7 @@ public:
 
     // new function
     template<typename T>
-    T* allocate(uint64 size, T* ptr = nullptr);
+    T* allocate(uint64 size, const T* ptr = nullptr);
 
     // free function
     template<typename T = char>

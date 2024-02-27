@@ -46,7 +46,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
     const word&           type,
-          T*              srcData
+    const T* srcData
 ):
     deviceField<T>(patch.size(), srcData),
     patch_(const_cast<devicePatch*>(&patch)),
@@ -115,7 +115,7 @@ Foam::devicePatchField<deviceField, T>::New
     const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
     const devicePatch& patch,
-          T* srcData
+    const T* srcData
 )
 {
     if (patchFieldType == "fixedValue")

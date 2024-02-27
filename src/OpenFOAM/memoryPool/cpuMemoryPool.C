@@ -77,7 +77,7 @@ Foam::cpuMemoryPool::~cpuMemoryPool()
 
 // Push function
 template<typename T>
-T* Foam::cpuMemoryPool::allocate(uint64 size, T* ptr)
+T* Foam::cpuMemoryPool::allocate(uint64 size, const T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
@@ -266,7 +266,7 @@ template void   Foam::cpuMemoryPool::copyIn<T>     (T* poolPtr, const T* const p
 template void   Foam::cpuMemoryPool::copyOut<T>    (T* poolPtr, const T* ptr, uint64 nElements, uint64 offset);       \
 template void   Foam::cpuMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);     \
 template void   Foam::cpuMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);           \
-template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, T* ptr);                                             \
+template T*     Foam::cpuMemoryPool::allocate<T>   (uint64 size, const T* ptr);                                       \
 template void   Foam::cpuMemoryPool::free<T>       (T* ptr);
 
 makecpuMemoryPoolFunctions(char)

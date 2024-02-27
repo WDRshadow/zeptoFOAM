@@ -43,13 +43,13 @@ inline Foam::cpuField<Type>::cpuField(const label size, const Foam::zero)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const label size, Type value)
+inline Foam::cpuField<Type>::cpuField(const label size, const Type value)
 :
     cpuList<Type>(size, value)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const label size, Type* srcData)
+inline Foam::cpuField<Type>::cpuField(const label size, const Type* srcData)
 :
     cpuList<Type>(size, srcData)
 {}

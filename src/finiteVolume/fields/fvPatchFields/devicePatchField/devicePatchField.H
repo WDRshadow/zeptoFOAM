@@ -96,7 +96,7 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh<deviceField>& mesh,
         const word&           type,
-              T*              srcData
+        const T* srcData
     );
 
     // Initialize a field boundary patch. This constructor assumes
@@ -128,7 +128,7 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh<deviceField>& mesh,
         const devicePatch&    patch,
-              T*              srcData
+        const T* srcData
     );
 
     //- Return a pointer to a new devicePatchField with constant value

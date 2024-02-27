@@ -40,7 +40,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
     const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
     const word&           type,
-          T*              srcData
+    const T* srcData
 ):
     Foam::devicePatchField<deviceField, T>::devicePatchField
     (

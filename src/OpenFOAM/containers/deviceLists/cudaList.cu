@@ -105,7 +105,7 @@ void Foam::cudaList<T>::resize_nocopy(const label size)
 
 //- Construct with given size initializing from array
 template<class T>
-Foam::cudaList<T>::cudaList(const label size, T* srcData):
+Foam::cudaList<T>::cudaList(const label size, const T* srcData):
     Foam::deviceList<T>::deviceList(size)
 {
     if (size < 0)
@@ -124,7 +124,7 @@ Foam::cudaList<T>::cudaList(const label size, T* srcData):
 }
 //- Construct with given size initializing all elements to constant value
 template<class T>
-Foam::cudaList<T>::cudaList(const label size, T value):
+Foam::cudaList<T>::cudaList(const label size, const T value):
     Foam::deviceList<T>::deviceList(size)
 {
     if (this->size_ < 0)

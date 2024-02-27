@@ -98,10 +98,10 @@ public:
         inline cpuField(const label size, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cpuField(const label size, Type value);
+        inline cpuField(const label size, const Type value);
 
         //- Construct given size and initial values from array
-        inline cpuField(const label size = 0, Type* srcData = nullptr);
+        inline cpuField(const label size = 0, const Type* srcData = nullptr);
 
         //- Copy construct
         inline cpuField(const cpuField<Type>& fld);

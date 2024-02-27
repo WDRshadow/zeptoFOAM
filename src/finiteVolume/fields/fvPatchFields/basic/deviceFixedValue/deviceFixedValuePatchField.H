@@ -76,7 +76,7 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh<deviceField>& mesh,
         const word&           type = "unknown",
-              T*              srcData = nullptr
+        const T* srcData = nullptr
     );
 
     // Initialize a field boundary patch. This constructor

@@ -101,10 +101,10 @@ public:
         inline cudaField(const label size, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cudaField(const label size, Type value);
+        inline cudaField(const label size, const Type value);
 
         //- Construct given size and initial values from array
-        inline cudaField(const label size = 0, Type* srcData = nullptr);
+        inline cudaField(const label size = 0, const Type* srcData = nullptr);
 
         //- Copy construct
         inline cudaField(const cudaField<Type>& fld);

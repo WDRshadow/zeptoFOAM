@@ -40,7 +40,7 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
     const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
     const word&           type,
-          T*              srcData
+    const T* srcData
 ):
     deviceCoupledPatchField<deviceField, T>
     (

@@ -41,7 +41,7 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
     const deviceField<T>& internalField,
     const deviceMesh<deviceField>& mesh,
     const word&           type,
-          T*              srcData
+    const T* srcData
 ):
     Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
     (
