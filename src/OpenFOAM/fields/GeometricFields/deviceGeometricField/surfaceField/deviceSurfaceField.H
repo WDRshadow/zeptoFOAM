@@ -230,17 +230,41 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
-    // Sum the input field to the internal field.
-    deviceSurfaceField<deviceField, T>& operator += ( deviceSurfaceField<deviceField, T>& sf );
+    // Member Operators
 
-    // Subtract the input field from the internal field.
-    deviceSurfaceField<deviceField, T>& operator -= ( deviceSurfaceField<deviceField, T>& sf );
+        //- Copies data from one field to another already initialized
+        void operator=(const deviceSurfaceField<deviceField, T>& sf);
+	
+        // Sum the input field to the internal field.
+        void operator+=(const deviceSurfaceField<deviceField, T>& sf);
 
-    // Multiply the input field to the internal field.
-    deviceSurfaceField<deviceField, T>& operator *= ( deviceSurfaceField<deviceField, T>& sf );
+        // Subtract the input field from the internal field.
+        void operator-=(const deviceSurfaceField<deviceField, T>& sf);
 
-
+        // Multiply the input field to the internal field.
+        void operator*=(const deviceSurfaceField<deviceField, scalar>& sf);
 };
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator+
+(
+    const deviceSurfaceField<deviceField, T>&,
+    const deviceSurfaceField<deviceField, T>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator-
+(
+    const deviceSurfaceField<deviceField, T>&,
+    const deviceSurfaceField<deviceField, T>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator*
+(
+    const deviceSurfaceField<deviceField, T>&,
+    const deviceSurfaceField<deviceField, scalar>&
+);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -300,39 +300,108 @@ void Foam::deviceSurfaceField<deviceField, T>::reset()
     return;
 };
 
+// * * * * * * * * * * * * * Member operators  * * * * * * * * * * * //
 
-// Sum the input field to the internal field
 template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::operator+=( Foam::deviceSurfaceField<deviceField, T>& sf )
+void Foam::deviceSurfaceField<deviceField, T>::operator=
+( 
+    const Foam::deviceSurfaceField<deviceField, T>& sf
+)
 {
-    this->internalField_ += sf.internalField_;
+    this->internalField_ = sf.internalField();
     label numPatches = this->boundaryField_.numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        this->boundaryField_[patchi] += sf.boundaryField_[patchi];
+        this->boundaryField_[patchi] = sf.boundaryField()[patchi];
     }
-    return *this;
-};
+}
 
-// Subtract the input field from the internal field
+// Sum the input field to the internal field
 template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::operator-=( Foam::deviceSurfaceField<deviceField, T>& sf )
+void Foam::deviceSurfaceField<deviceField, T>::operator+=
+(
+    const Foam::deviceSurfaceField<deviceField, T>& sf 
+)
 {
-    return *this;
-};
+    this->internalField_ += sf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] += sf.boundaryField()[patchi];
+    }
+}
 
-// Multiply the input field to the internal field. This operation is valid only if the internal field has 3 components and the
-// source field has 1 component. For the moment this is the only needed case to be handled
 template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::operator*=( Foam::deviceSurfaceField<deviceField, T>& sf )
+void Foam::deviceSurfaceField<deviceField, T>::operator-=
+(
+    const Foam::deviceSurfaceField<deviceField, T>& sf
+)
 {
-    return *this;
-};
+    this->internalField_ -= sf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] -= sf.boundaryField()[patchi];
+    }
+}
+
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::operator*=
+( 
+    const Foam::deviceSurfaceField<deviceField, scalar>& sf 
+)
+{
+    this->internalField_ *= sf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] *= sf.boundaryField()[patchi];
+    }
+}
 
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
+
+// * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const deviceSurfaceField<deviceField, T>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tC.ref() += tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const deviceSurfaceField<deviceField, T>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tC.ref() -= tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const deviceSurfaceField<deviceField, scalar>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 

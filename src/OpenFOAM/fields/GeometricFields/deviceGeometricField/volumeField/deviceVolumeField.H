@@ -256,7 +256,7 @@ public:
     // Member Operators
 
         //- Copies data from one field to another already initialized
-        // void operator=(const cpuField<Type>& fld);
+        void operator=(const deviceVolumeField<deviceField, T>& vf);
 
         //- Copies a constant value to the whole field
         // void operator=(Type& value);
@@ -264,13 +264,13 @@ public:
         //- Unary operators
 
         // Sum the input field to the internal field.
-        deviceVolumeField<deviceField, T>& operator += ( deviceVolumeField<deviceField, T>& vf );
+        void operator+=(const deviceVolumeField<deviceField, T>& vf);
 
         // Subtract the input field from the internal field.
-        deviceVolumeField<deviceField, T>& operator -= ( deviceVolumeField<deviceField, T>& vf );
+        void operator-=(const deviceVolumeField<deviceField, T>& vf);
 
         // Multiply the input field to the internal field.
-        deviceVolumeField<deviceField, T>& operator *= ( deviceVolumeField<deviceField, T>& vf );
+        void operator*=(const deviceVolumeField<deviceField, scalar>& vf);
 
         // void operator+=(const cpuField<Type>& fld);
         // void operator+=(const tmp<cpuField<Type>>& fld);
@@ -290,6 +290,27 @@ public:
         // void operator*=(const scalar& value);
         // void operator/=(const scalar& value);
 };
+
+template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator+
+(
+    const deviceVolumeField<deviceField, T>&,
+    const deviceVolumeField<deviceField, T>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator-
+(
+    const deviceVolumeField<deviceField, T>&,
+    const deviceVolumeField<deviceField, T>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator*
+(
+    const deviceVolumeField<deviceField, T>&,
+    const deviceVolumeField<deviceField, scalar>&
+);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

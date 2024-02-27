@@ -352,40 +352,105 @@ Foam::deviceVolumeField<deviceField, T>::reciprocal() const
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
-// Sum the input field to the internal field
 template <template<class> class deviceField, typename T>
-Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator+=( Foam::deviceVolumeField<deviceField, T>& vf )
+void Foam::deviceVolumeField<deviceField, T>::operator=
+( 
+    const Foam::deviceVolumeField<deviceField, T>& vf
+)
 {
-    this->internalField_ += vf.internalField_;
+    this->internalField_ = vf.internalField();
     label numPatches = this->boundaryField_.numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        this->boundaryField_[patchi] += vf.boundaryField_[patchi];
+        this->boundaryField_[patchi] = vf.boundaryField()[patchi];
     }
-};
+}
 
-// Subtract the input field from the internal field
 template <template<class> class deviceField, typename T>
-Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator-=( Foam::deviceVolumeField<deviceField, T>& rhs )
+void Foam::deviceVolumeField<deviceField, T>::operator+=
+( 
+    const Foam::deviceVolumeField<deviceField, T>& vf
+)
 {
-    return *this;
-};
+    this->internalField_ += vf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] += vf.boundaryField()[patchi];
+    }
+}
 
-// Multiply the input field to the internal field. This operation is valid only if the internal field has 3 components and the
-// source field has 1 component. For the moment this is the only needed case to be handled
 template <template<class> class deviceField, typename T>
-Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceField, T>::operator*=( Foam::deviceVolumeField<deviceField, T>& rhs )
+void Foam::deviceVolumeField<deviceField, T>::operator-=
+(
+    const Foam::deviceVolumeField<deviceField, T>& vf
+)
 {
-    return *this;
-};
+    this->internalField_ -= vf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] -= vf.boundaryField()[patchi];
+    }
+}
 
-//- Divides a Volume field by a field
+template <template<class> class deviceField, typename T>
+void Foam::deviceVolumeField<deviceField, T>::operator*=
+(
+    const Foam::deviceVolumeField<deviceField, scalar>& vf
+)
+{
+    this->internalField_ *= vf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] *= vf.boundaryField()[patchi];
+    }
+}
+
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::operator/=(const deviceField<scalar>& fld)
 {
     this->internalField_ /= fld;
 }
 
+// * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator+
+(
+    const deviceVolumeField<deviceField, T>& tA,
+    const deviceVolumeField<deviceField, T>& tB
+)
+{
+    tmp<deviceVolumeField<deviceField, T>> tC = tA.clone();
+    tC.ref() += tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator-
+(
+    const deviceVolumeField<deviceField, T>& tA,
+    const deviceVolumeField<deviceField, T>& tB
+)
+{
+    tmp<deviceVolumeField<deviceField, T>> tC = tA.clone();
+    tC.ref() -= tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator*
+(
+    const deviceVolumeField<deviceField, T>& tA,
+    const deviceVolumeField<deviceField, scalar>& tB
+)
+{
+    tmp<deviceVolumeField<deviceField, T>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

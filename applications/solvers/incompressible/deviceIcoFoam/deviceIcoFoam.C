@@ -174,14 +174,14 @@ int main(int argc, char *argv[])
                 
 		if (piso.finalNonOrthogonalIter())
                 {
-                    // phi = phiHbyA - pEqn.flux();
+                    devphi = phiHbyA; // - pEqn.flux();
                 }
             }
 
 	    // #include "continuityErrs.H"
 
-            // U = HbyA - rAU*fvc::grad(p);
-            U.correctBoundaryConditions();
+            devU = HbyA; // - rAU*devicefvc::grad(devp);
+            devU.correctBoundaryConditions();
         }
 
         runTime.write();
