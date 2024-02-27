@@ -237,7 +237,7 @@ public:
 
         //- Copies data from one field to another already initialized
         void operator=(const deviceSurfaceField<deviceField, T>& sf);
-	
+
         // Sum the input field to the internal field.
         void operator+=(const deviceSurfaceField<deviceField, T>& sf);
 
@@ -246,6 +246,9 @@ public:
 
         // Multiply the input field to the internal field.
         void operator*=(const deviceSurfaceField<deviceField, scalar>& sf);
+
+        // Divide the input field by the internal field.
+        void operator/=(const deviceSurfaceField<deviceField, scalar>& sf);
 };
 
 template <template<class> class deviceField, typename T>
@@ -264,6 +267,13 @@ tmp<deviceSurfaceField<deviceField, T>> operator-
 
 template <template<class> class deviceField, typename T>
 tmp<deviceSurfaceField<deviceField, T>> operator*
+(
+    const deviceSurfaceField<deviceField, T>&,
+    const deviceSurfaceField<deviceField, scalar>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator/
 (
     const deviceSurfaceField<deviceField, T>&,
     const deviceSurfaceField<deviceField, scalar>&

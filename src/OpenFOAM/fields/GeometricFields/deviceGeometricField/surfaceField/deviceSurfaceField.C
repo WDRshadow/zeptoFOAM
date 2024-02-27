@@ -147,6 +147,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 {
 }
 
+
 // * * * * * * * * * * * * * Destructors  * * * * * * * * * * * //
 
 template <template<class> class deviceField, typename T>
@@ -369,6 +370,20 @@ void Foam::deviceSurfaceField<deviceField, T>::operator*=
     }
 }
 
+template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::operator/=
+(
+    const Foam::deviceSurfaceField<deviceField, scalar>& sf
+)
+{
+    this->internalField_ /= sf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] /= sf.boundaryField()[patchi];
+    }
+}
+
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
@@ -383,7 +398,7 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
     const deviceSurfaceField<deviceField, T>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
     tC.ref() += tB;
     return tC;
 }
@@ -395,7 +410,7 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
     const deviceSurfaceField<deviceField, T>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
     tC.ref() -= tB;
     return tC;
 }
@@ -407,13 +422,30 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
     const deviceSurfaceField<deviceField, scalar>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
     tC.ref() *= tB;
     return tC;
 }
 
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const deviceSurfaceField<deviceField, scalar>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tC.ref() /= tB;
+    return tC;
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
+#define makeSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                    \
+    template Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::TypeA>> Foam::operator Op ( \
+        const Foam::deviceSurfaceField<deviceField, Foam::TypeA>& tA,                          \
+        const Foam::deviceSurfaceField<deviceField, Foam::TypeB>& tB                           \
+    );
 
 #ifdef have_cuda
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>;
