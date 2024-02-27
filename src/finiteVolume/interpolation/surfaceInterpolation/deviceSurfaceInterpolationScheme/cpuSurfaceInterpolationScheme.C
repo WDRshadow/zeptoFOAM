@@ -49,7 +49,7 @@ Foam::tmp
 >
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const deviceField<Foam::vector>& Sf,
+    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
@@ -88,7 +88,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const label nComps = pTraits<Type>::nComponents;
     const int* owner = vf.mesh().owner().cdata();
     const int* neighbour = vf.mesh().neighbour().cdata();
-    const double* SfPtr = reinterpret_cast<const double*>(vf.mesh().Sf().cdata());
+    const double* SfPtr = reinterpret_cast<const double*>(vf.mesh().Sf().internalField().cdata());
     const double* vfPtr = reinterpret_cast<const double*>(vf.internalField().cdata());
     const double* weights = reinterpret_cast<const double*>(this->weights(vf).internalField().cdata());
     double* sf = reinterpret_cast<double*>(tsf.ref().internalField().data());
@@ -109,17 +109,15 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
-        const int endFace = vf.mesh().boundaryMesh()[patchi].end();
         const double* vfPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata());
+        const double* SfPtr = reinterpret_cast<const double*>(vf.mesh().Sf().boundaryField()[patchi].cdata());
         double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
-        for (int facei = beginFace; facei < endFace; ++facei)
+        for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
         {
-            int iLocFace = facei - beginFace;
-            sf[iLocFace] = 0.;
+            sf[facei] = 0.0;
             for (int cmpt = 0; cmpt < nComps; ++cmpt)
             {
-                sf[iLocFace] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + iLocFace*nComps];
+                sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
             }
         }
     }
@@ -227,7 +225,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     >                                                                                  \
     Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::Type>::dotInterpolate \
     (                                                                                  \
-        const cpuField<Foam::vector>& Sf,                                              \
+        const deviceSurfaceField<cpuField, Foam::vector>& Sf,                          \
         const deviceVolumeField<cpuField, Foam::Type>& vf                              \
     ) const;
 

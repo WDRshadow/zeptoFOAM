@@ -98,43 +98,28 @@ class deviceMesh:
 #endif
 
     // Cells volumes
-    deviceField<scalar>  V_;
-
-    // Cells volumes
     mutable deviceField<scalar>*  VPtr_;
-
-    // Cells centres
-    deviceField<vector>  C_;
 
     // Face surface area
     mutable deviceVolumeField<deviceField, vector>*  CPtr_;
 
     // Face surface area
-    deviceField<scalar>  magSf_;
-
-    // Face surface area
     mutable deviceSurfaceField<deviceField, scalar>*  magSfPtr_;
-
-    // Face centres
-    deviceField<vector>  Cf_;
 
     // Face centres
     mutable deviceSurfaceField<deviceField, vector>*  CfPtr_;
 
     // Face area vectors
-    deviceField<vector>  Sf_;
-
-    // Face area vectors
     mutable deviceSurfaceField<deviceField, vector>* SfPtr_;
 
     // Distance between the cells centres of the owner and the cell centre of the neighbour
-    deviceField<scalar> cellCentreDist_;
+    mutable deviceField<scalar>* cellCentreDist_;
 
     // Distance between the cells centres of the owner and the face centres
-    deviceField<scalar> ownerFaceDist_;
+    mutable deviceSurfaceField<deviceField, scalar>* ownerFaceDist_;
 
     // Distance between the cells centres of the neighbour and the face centre
-    deviceField<scalar> neighFaceDist_;
+    mutable deviceField<scalar>* neighFaceDist_;
 
 public:
 
@@ -178,12 +163,6 @@ public:
     // This function returns a pointer to the cell volumes field
     const deviceField<scalar>& V() const
     {
-        return V_;
-    };
-
-    // This function returns a pointer to the cell volumes field
-    const deviceField<scalar>& V__geom() const
-    {
         if (!VPtr_)
         {
             makeV();
@@ -193,13 +172,7 @@ public:
     };
 
     // This function returns a pointer to the cell centres field
-    const deviceField<vector>& C() const
-    {
-        return C_;
-    };
-
-    // This function returns a pointer to the cell centres field
-    const deviceVolumeField<deviceField, vector>& C__geom() const
+    const deviceVolumeField<deviceField, vector>& C() const
     {
         if (!CPtr_)
         {
@@ -210,13 +183,7 @@ public:
     };
 
     // This function returns a pointer to the cell centres field
-    const deviceField<vector>& Cf() const
-    {
-        return Cf_;
-    };
-
-    // This function returns a pointer to the cell centres field
-    const deviceSurfaceField<deviceField, vector>& Cf__geom() const
+    const deviceSurfaceField<deviceField, vector>& Cf() const
     {
         if (!CfPtr_)
         {
@@ -227,13 +194,7 @@ public:
     };
 
     // This function returns a pointer to the face areas field
-    const deviceField<scalar>& magSf() const
-    {
-        return magSf_;
-    };
-
-    // This function returns a pointer to the face areas field
-    const deviceSurfaceField<deviceField, scalar>& magSf__geom() const
+    const deviceSurfaceField<deviceField, scalar>& magSf() const
     {
         if (!magSfPtr_)
         {
@@ -244,13 +205,7 @@ public:
     };
 
     // This function returns a pointer to the face area vectors field
-    const deviceField<vector>& Sf() const
-    {
-        return Sf_;
-    };
-
-    // This function returns a pointer to the face area vectors field
-    const deviceSurfaceField<deviceField, vector>& Sf__geom() const
+    const deviceSurfaceField<deviceField, vector>& Sf() const
     {
         if (!SfPtr_)
         {
@@ -263,19 +218,31 @@ public:
     // This function returns a pointer to the distances between the cell centres of the two adjacent cells to a face
     const deviceField<scalar>& cellCentreDist() const
     {
-        return cellCentreDist_;
+        if (!cellCentreDist_)
+        {
+            makeCellCentreDist();
+        }
+        return *cellCentreDist_;
     };
 
     // This function returns a pointer to the distances between the cell centre of the owner cell and the face centres
-    const deviceField<scalar>& ownerFaceDist() const
+    const deviceSurfaceField<deviceField, scalar>& ownerFaceDist() const
     {
-        return ownerFaceDist_;
+        if (!ownerFaceDist_)
+        {
+            makeOwnerFaceDist();
+        }
+        return *ownerFaceDist_;
     };
 
     // This function returns a pointer to the distances between the cell centre of the neighbour cell and the face centres
     const deviceField<scalar>& neighFaceDist() const
     {
-        return neighFaceDist_;
+        if (!neighFaceDist_)
+        {
+            makeNeighFaceDist();
+        }
+        return *neighFaceDist_;
     };
 
     // This function returns the number of faces in the grid
@@ -327,11 +294,17 @@ public:
 
   private:
 
-    /// This function is used to update the values of the distances and face areas.
-    void computeDistancesAndFaceAreas();
+    //- Compute distance between face centre and owner cell centre
+    void makeOwnerFaceDist() const;
+
+    //- Compute distance between face centre and neighbour cell centre
+    void makeNeighFaceDist() const;
+
+    //- Compute distance between the centres of neighbouring cells
+    void makeCellCentreDist() const;
 
     // This function computes lists for cell loops.
-    void computeCellLoopLists();
+    void computeCellLoopLists() const;
 
 };
 

@@ -27,24 +27,26 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "zero.H"
+
 #include "deviceMesh.H"
 #include "kernels.H"
 #include "cudaField.H"
 #include "global.cuh"
+#include "deviceSurfaceField.H"
+#include "deviceVolumeField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void cudaMeshComputeDistancesInternal
+void cudaMakeOwnerFaceDistInternal
 (
     const int            nInternalFaces,
     const int    * const owners,
     const int    * const neighs,
     const double * const Cf,
     const double * const C,
-          double * const cellCentreDist,
-          double * const ownerFaceDist,
-          double * const neighFaceDist
+          double * const ownerFaceDist
 )
 {
     // Computation
@@ -57,30 +59,22 @@ void cudaMeshComputeDistancesInternal
 
         // Compute distance along x direction
         double xofDist = Cf[3*facei  + 0] - C[3*own + 0];
-        double xnfDist = Cf[3*facei  + 0] - C[3*nei + 0];
-        double xccDist = C[3*own + 0] - C[3*nei + 0];
 
         // Compute distance along y direction
         double yofDist = Cf[3*facei  + 1] - C[3*own + 1];
-        double ynfDist = Cf[3*facei  + 1] - C[3*nei + 1];
-        double yccDist = C[3*own + 1] - C[3*nei + 1];
 
         // Compute distance along z direction
         double zofDist = Cf[3*facei  + 2] - C[3*own + 2];
-        double znfDist = Cf[3*facei  + 2] - C[3*nei + 2];
-        double zccDist = C[3*own + 2] - C[3*nei + 2];
 
         // Store the distance
         ownerFaceDist[facei]  = sqrt(xofDist*xofDist + yofDist*yofDist + zofDist*zofDist);
-        neighFaceDist[facei]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
-        cellCentreDist[facei] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
     }
 
     return;
 }
 
 __global__
-void cudaMeshComputeDistancesBoundary
+void cudaMakeOwnerFaceDistBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -93,11 +87,12 @@ void cudaMeshComputeDistancesBoundary
 )
 {
     // Computation
-    int facei = beginFace + blockIdx.x * blockDim.x + threadIdx.x;
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    int faceiAbs = facei + beginFace;
     if (facei <= endFace)
     {
         // Extract indices
-        int own = owners[facei];
+        int own = owners[faceiAbs];
 
         // Compute distance component by component
         double xofDist = Cf[3*facei + 0] - C[3*own + 0];
@@ -111,14 +106,83 @@ void cudaMeshComputeDistancesBoundary
         double nz = Sf[3*facei  + 2]*magSfCoeff;
 
         // Store the distances
-        ownerFaceDist[facei]  = xofDist*nx + yofDist*ny + zofDist*nz;
+        ownerFaceDist[faceiAbs]  = xofDist*nx + yofDist*ny + zofDist*nz;
     }
 
     return;
 }
 
 __global__
-void cudaMeshComputeFaceAreasInternal
+void cudaMakeNeighFaceDistInternal
+(
+    const int            nInternalFaces,
+    const int    * const owners,
+    const int    * const neighs,
+    const double * const Cf,
+    const double * const C,
+          double * const neighFaceDist
+)
+{
+    // Computation
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
+    {
+        // Extract indices
+        int own = owners[facei];
+        int nei = neighs[facei];
+
+        // Compute distance along x direction
+        double xnfDist = Cf[3*facei  + 0] - C[3*nei + 0];
+
+        // Compute distance along y direction
+        double ynfDist = Cf[3*facei  + 1] - C[3*nei + 1];
+
+        // Compute distance along z direction
+        double znfDist = Cf[3*facei  + 2] - C[3*nei + 2];
+
+        // Store the distance
+        neighFaceDist[facei]  = sqrt(xnfDist*xnfDist + ynfDist*ynfDist + znfDist*znfDist);
+    }
+
+    return;
+}
+
+__global__
+void cudaMakeCellCentreDistInternal
+(
+    const int            nInternalFaces,
+    const int    * const owners,
+    const int    * const neighs,
+    const double * const C,
+          double * const cellCentreDist
+)
+{
+    // Computation
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
+    {
+        // Extract indices
+        int own = owners[facei];
+        int nei = neighs[facei];
+
+        // Compute distance along x direction
+        double xccDist = C[3*own + 0] - C[3*nei + 0];
+
+        // Compute distance along y direction
+        double yccDist = C[3*own + 1] - C[3*nei + 1];
+
+        // Compute distance along z direction
+        double zccDist = C[3*own + 2] - C[3*nei + 2];
+
+        // Store the distance
+        cellCentreDist[facei] = sqrt(xccDist*xccDist + yccDist*yccDist + zccDist*zccDist);
+    }
+
+    return;
+}
+
+/* __global__
+void cudaMakeSfInternal
 (
     const int            nInternalFaces,
     const double * const Sf,
@@ -138,7 +202,7 @@ void cudaMeshComputeFaceAreasInternal
 }
 
 __global__
-void cudaMeshComputeFaceAreasBoundary
+void cudaMakeSfBoundary
 (
     const int            beginFace,
     const int            endFace,
@@ -155,59 +219,41 @@ void cudaMeshComputeFaceAreasBoundary
     }
 
     return;
-}
+} */
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-// This function is used to update the values of the distances and face areas.
+//- Compute distance between face centre and owner cell centre
 template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
+void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
 {
+    this->ownerFaceDist_ = new deviceSurfaceField<deviceField, scalar>("ownerFaceDist", *this);
     int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaMeshComputeDistancesInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaMakeOwnerFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces_,
         owner_.cdata(),
         neighbour_.cdata(),
-        reinterpret_cast<const double*>(Cf_.cdata()),
-        reinterpret_cast<const double*>(C_.cdata()),
-        cellCentreDist_.data(),
-        ownerFaceDist_.data(),
-        neighFaceDist_.data()
+        reinterpret_cast<const double*>(Cf().internalField().cdata()),
+        reinterpret_cast<const double*>(C().internalField().cdata()),
+        this->ownerFaceDist_->internalField().data()
     );
     CHECK_LAST_CUDA_ERROR();
-    cudaMeshComputeFaceAreasInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nInternalFaces_,
-        reinterpret_cast<const double*>(Sf_.cdata()),
-        magSf_.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-
     for (int patchId = 0; patchId < boundaryMesh_.size(); patchId++)
     {
         const int beginFace = boundaryMesh_[patchId].begin();
         const int endFace = boundaryMesh_[patchId].end();
         int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-         cudaMeshComputeFaceAreasBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
-            reinterpret_cast<const double*>(Sf_.cdata()),
-            magSf_.data()
-        );
-        CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
-        cudaMeshComputeDistancesBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        cudaMakeOwnerFaceDistBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
             endFace,
             owner_.cdata(),
-            reinterpret_cast<const double*>(Cf_.cdata()),
-            reinterpret_cast<const double*>(C_.cdata()),
-            reinterpret_cast<const double*>(Sf_.cdata()),
-            magSf_.cdata(),
-            ownerFaceDist_.data()
+            reinterpret_cast<const double*>(Cf().boundaryField()[patchId].cdata()),
+            reinterpret_cast<const double*>(C().internalField().cdata()),
+            reinterpret_cast<const double*>(Sf().boundaryField()[patchId].cdata()),
+            magSf().boundaryField()[patchId].cdata(),
+            this->ownerFaceDist_->boundaryField()[patchId].data()
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
@@ -215,9 +261,46 @@ void Foam::deviceMesh<deviceField>::computeDistancesAndFaceAreas()
     return;
 };
 
+//- Compute distance between face centre and neighbour cell centre
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeNeighFaceDist() const
+{
+    this->neighFaceDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
+    int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaMakeNeighFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces_,
+        owner_.cdata(),
+        neighbour_.cdata(),
+        reinterpret_cast<const double*>(Cf().internalField().cdata()),
+        reinterpret_cast<const double*>(C().internalField().cdata()),
+        neighFaceDist_->data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+};
+
+//- Compute distance between the centres of neighbouring cells
+template <template <class> class deviceField>
+void Foam::deviceMesh<deviceField>::makeCellCentreDist() const
+{
+    this->cellCentreDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
+    int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaMakeCellCentreDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces_,
+        owner_.cdata(),
+        neighbour_.cdata(),
+        reinterpret_cast<const double*>(C().internalField().cdata()),
+        cellCentreDist_->data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+};
+
 // This function computes lists for cell loops.
 template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeCellLoopLists()
+void Foam::deviceMesh<deviceField>::computeCellLoopLists() const
 {
 #ifdef __CELLLOOPGRADIENT__
     /* kernels::ComputeCellLoopLists
@@ -246,7 +329,10 @@ void Foam::deviceMesh<deviceField>::computeCellLoopLists()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template void Foam::deviceMesh<Foam::cudaField>::computeDistancesAndFaceAreas();
-template void Foam::deviceMesh<Foam::cudaField>::computeCellLoopLists();
+template void Foam::deviceMesh<Foam::cudaField>::makeOwnerFaceDist() const;
+template void Foam::deviceMesh<Foam::cudaField>::makeNeighFaceDist() const;
+template void Foam::deviceMesh<Foam::cudaField>::makeCellCentreDist() const;
+
+template void Foam::deviceMesh<Foam::cudaField>::computeCellLoopLists() const;
 
 // ************************************************************************* //

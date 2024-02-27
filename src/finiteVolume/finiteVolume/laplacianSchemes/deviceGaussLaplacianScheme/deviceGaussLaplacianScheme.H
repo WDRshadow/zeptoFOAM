@@ -119,7 +119,7 @@ public:
 
         tmp<deviceSurfaceField<deviceField, Type>> gammaSnGradCorr
         (
-            const deviceField<vector>& SfGammaCorr,
+            const deviceSurfaceField<deviceField, vector>& SfGammaCorr,
             const deviceVolumeField<deviceField, Type>& vf
         );
 

@@ -47,7 +47,7 @@ template<template<class> class deviceField, class Type, class GType>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
 (
-    const deviceField<vector>& SfGammaCorr,
+    const deviceSurfaceField<deviceField, vector>& SfGammaCorr,
     const deviceVolumeField<deviceField, Type>& vf
 )
 {
@@ -98,9 +98,10 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     // (
     //     SfGamma & Sn
     // );*/
-    const deviceField<vector> SfGammaCorr
+    const deviceSurfaceField<deviceField, vector> SfGammaCorr
     (
-        vf.mesh().nFaces(),
+        "SfGammaCorr",
+        vf.mesh(),
         Zero
     ); //(SfGamma - SfGammaSn*Sn);
 

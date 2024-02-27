@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
     // --------------------------------------------------------
     // Cell volumes
     InfoIfVerbose << nl << nl << "Copying cell volumes..." << endl;
-    const deviceField<scalar>& V_New = devMesh.V__geom();
+    const deviceField<scalar>& V_New = devMesh.V();
 
     // Error estimate (internal)
     scalar fldError = 0;
@@ -118,7 +118,7 @@ int main(int argc, char *argv[])
     // --------------------------------------------------------
     // Cell centres
     InfoIfVerbose << "Copying cell centres..." << endl;
-    const deviceVolumeField<deviceField, vector>& C_New = devMesh.C__geom();
+    const deviceVolumeField<deviceField, vector>& C_New = devMesh.C();
 
     // Error estimate (internal)
     fldError = 0;
@@ -183,7 +183,7 @@ int main(int argc, char *argv[])
     // --------------------------------------------------------
     // Face centres
     InfoIfVerbose << "Copying face centres..." << endl;
-    const deviceSurfaceField<deviceField, vector>& Cf_New = devMesh.Cf__geom();
+    const deviceSurfaceField<deviceField, vector>& Cf_New = devMesh.Cf();
 
     // Error estimate (internal)
     fldError = 0;
@@ -248,7 +248,7 @@ int main(int argc, char *argv[])
     // --------------------------------------------------------
     // Face area vectors
     InfoIfVerbose << "Copying face area vectors..." << endl;
-    const deviceSurfaceField<deviceField, vector>& Sf_New = devMesh.Sf__geom();
+    const deviceSurfaceField<deviceField, vector>& Sf_New = devMesh.Sf();
 
     // Error estimate (internal)
     fldError = 0;
@@ -313,7 +313,7 @@ int main(int argc, char *argv[])
     // --------------------------------------------------------
     // Face areas
     InfoIfVerbose << "Copying face areas..." << endl;
-    const deviceSurfaceField<deviceField, scalar>& magSf_New = devMesh.magSf__geom();
+    const deviceSurfaceField<deviceField, scalar>& magSf_New = devMesh.magSf();
 
     // Error estimate (internal)
     fldError = 0;

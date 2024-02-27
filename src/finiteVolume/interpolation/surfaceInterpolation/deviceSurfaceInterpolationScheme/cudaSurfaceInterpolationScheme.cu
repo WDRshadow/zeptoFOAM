@@ -123,21 +123,19 @@ template <int nComps>
 __global__
 void cudaDotInterpolateBoundary
 (
-    const int            beginFace,
-    const int            endFace,
+    const int            nPatchFaces,
     const double * const Sf,
     const double * const vf,
           double * const sf
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
-    int facei = beginFace + iLocFace;
-    if (facei < endFace)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nPatchFaces)
     {
-        sf[iLocFace] = 0.;
+        sf[facei] = 0.;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            sf[iLocFace] += Sf[cmpt + facei*3] * vf[cmpt + iLocFace*nComps];
+            sf[facei] += Sf[cmpt + facei*3] * vf[cmpt + facei*nComps];
         }
     }
 }
@@ -155,7 +153,7 @@ Foam::tmp
 >
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const deviceField<Foam::vector>& Sf,
+    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
@@ -198,7 +196,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
-        reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
+        reinterpret_cast<const double*>(vf.mesh().Sf().internalField().cdata()),
         reinterpret_cast<const double*>(vf.internalField().cdata()),
         reinterpret_cast<const double*>(this->weights(vf).internalField().cdata()),
         reinterpret_cast<double*>(tsf.ref().internalField().data())
@@ -208,17 +206,17 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
-        int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-        cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
-            reinterpret_cast<const double*>(vf.mesh().Sf().cdata()),
-            reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
-            reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
-        );
+        if (vf.mesh().boundaryMesh()[patchi].type() != "empty")
+        {
+            int numBlocks = (vf.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                vf.mesh().boundaryMesh()[patchi].size(),
+                reinterpret_cast<const double*>(vf.mesh().Sf().boundaryField()[patchi].cdata()),
+                reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
+                reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
+            );
+        }
         CHECK_LAST_CUDA_ERROR();
     }
     deviceSynchronize();
@@ -315,7 +313,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     >                                                                                   \
     Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::dotInterpolate \
     (                                                                                   \
-        const cudaField<Foam::vector>& Sf,                                              \
+        const deviceSurfaceField<cudaField, Foam::vector>& Sf,                          \
         const deviceVolumeField<cudaField, Foam::Type>& vf                              \
     ) const;
 

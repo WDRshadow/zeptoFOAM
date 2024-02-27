@@ -90,7 +90,7 @@ void cudaFvmLaplacianUncorrectedBoundary
         // Extract indices
         int own = owners[facei];
 
-        double gammaMagSf = gamma[iLocFace]*faceAreas[facei];
+        double gammaMagSf = gamma[iLocFace]*faceAreas[iLocFace];
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
@@ -139,7 +139,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
         gamma.internalField().cdata(),
-        vf.mesh().magSf().cdata(),
+        vf.mesh().magSf().internalField().cdata(),
         deltaCoeffs.internalField().cdata(),
         fvm.diag().data(),
         fvm.upper().data()
@@ -164,7 +164,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
                 endFace,
                 vf.mesh().owner().cdata(),
                 gamma.boundaryField()[patchi].cdata(),
-                vf.mesh().magSf().cdata(),
+                vf.mesh().magSf().boundaryField()[patchi].cdata(),
                 deltaCoeffs.boundaryField()[patchi].cdata(),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs(pDeltaCoeffs).cref().cdata()),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs(pDeltaCoeffs).cref().cdata()),
@@ -182,7 +182,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
                 endFace,
                 vf.mesh().owner().cdata(),
                 gamma.boundaryField()[patchi].cdata(),
-                vf.mesh().magSf().cdata(),
+                vf.mesh().magSf().boundaryField()[patchi].cdata(),
                 deltaCoeffs.boundaryField()[patchi].cdata(),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),

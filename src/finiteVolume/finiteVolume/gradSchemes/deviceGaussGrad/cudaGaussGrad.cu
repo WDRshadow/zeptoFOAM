@@ -97,9 +97,9 @@ void cudaComputeGaussGradBoundary
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[facei*3];
-            Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[facei*3 + 1];
-            Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[facei*3 + 2];
+            Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3];
+            Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 1];
+            Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 2];
         }
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -115,8 +115,7 @@ template<int nComps>
 __global__
 void cudaCorrectGaussGradBoundary
 (
-    const int            beginFace,
-    const int            endFace,
+    const int            nPatchFaces,
     const int *    const owner,
     const double * const Sf,
     const double * const magSf,
@@ -124,9 +123,8 @@ void cudaCorrectGaussGradBoundary
           double * const gGradbf
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
-    int facei = beginFace + iLocFace;
-    if (facei < endFace)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nPatchFaces)
     {
         double magSfInverse = 1.0/magSf[facei];
         double nx = Sf[3*facei+0]*magSfInverse;
@@ -135,13 +133,13 @@ void cudaCorrectGaussGradBoundary
 
         for (int cmpt=0; cmpt<nComps; ++cmpt)
         {
-            double gGradbfDotN = gGradbf[(3*iLocFace+0)*nComps+cmpt]*nx;
-            gGradbfDotN += gGradbf[(3*iLocFace+1)*nComps+cmpt]*ny;
-            gGradbfDotN += gGradbf[(3*iLocFace+2)*nComps+cmpt]*nz;
+            double gGradbfDotN = gGradbf[(3*facei+0)*nComps+cmpt]*nx;
+            gGradbfDotN += gGradbf[(3*facei+1)*nComps+cmpt]*ny;
+            gGradbfDotN += gGradbf[(3*facei+2)*nComps+cmpt]*nz;
 
-            gGradbf[(3*iLocFace+0)*nComps+cmpt] += nx*(snGrad[nComps*iLocFace+cmpt] - gGradbfDotN);
-            gGradbf[(3*iLocFace+1)*nComps+cmpt] += ny*(snGrad[nComps*iLocFace+cmpt] - gGradbfDotN);
-            gGradbf[(3*iLocFace+2)*nComps+cmpt] += nz*(snGrad[nComps*iLocFace+cmpt] - gGradbfDotN);
+            gGradbf[(3*facei+0)*nComps+cmpt] += nx*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
+            gGradbf[(3*facei+1)*nComps+cmpt] += ny*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
+            gGradbf[(3*facei+2)*nComps+cmpt] += nz*(snGrad[nComps*facei+cmpt] - gGradbfDotN);
         }
     }
 }
@@ -189,7 +187,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
         ssf.mesh().nInternalFaces(),
         ssf.mesh().owner().cdata(),
         ssf.mesh().neighbour().cdata(),
-        reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
+        reinterpret_cast<const double *>(ssf.mesh().Sf().internalField().cdata()),
         reinterpret_cast<const double *>(ssf.internalField().cdata()),
         reinterpret_cast<double *>(gGrad.internalField().data())
     );
@@ -207,7 +205,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
             beginFace,
             endFace,
             ssf.mesh().owner().cdata(),
-            reinterpret_cast<const double *>(ssf.mesh().Sf().cdata()),
+            reinterpret_cast<const double *>(ssf.mesh().Sf().boundaryField()[patchi].cdata()),
             reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata()),
             reinterpret_cast<double *>(gGrad.internalField().data())
         );
@@ -237,19 +235,16 @@ void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
 
     for (label patchi=0; patchi < vsf.boundaryField().numPatches(); ++patchi)
     {
-        if (!vsf.boundaryField()[patchi].coupled())
+        if (!vsf.boundaryField()[patchi].coupled() && vsf.mesh().boundaryMesh()[patchi].size())
         {
             const label nComps = pTraits<Type>::nComponents;
-            int beginFace = vsf.mesh().boundaryMesh()[patchi].begin();
-            int endFace = vsf.mesh().boundaryMesh()[patchi].end();
-            int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+            int numBlocks = (vsf.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
             cudaCorrectGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
-                beginFace,
-                endFace,
+                vsf.mesh().boundaryMesh()[patchi].size(),
                 vsf.mesh().owner().cdata(),
-                reinterpret_cast<const double *>(vsf.mesh().Sf().cdata()),
-                vsf.mesh().magSf().cdata(),
+                reinterpret_cast<const double *>(vsf.mesh().Sf().boundaryField()[patchi].cdata()),
+                vsf.mesh().magSf().boundaryField()[patchi].cdata(),
                 reinterpret_cast<const double *>(vsf.boundaryField()[patchi].snGrad()().cdata()),
                 reinterpret_cast<double *>(gGradbf[patchi].data())
             );

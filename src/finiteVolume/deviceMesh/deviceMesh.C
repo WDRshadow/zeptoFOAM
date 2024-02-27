@@ -59,19 +59,14 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     neighList_(mesh.nInternalFaces(), nullptr),
     neighStart_((mesh.nCells() + 1), nullptr),
 #endif
-    V_(mesh.nCells(), const_cast<scalar*>(mesh.cellVolumes().cdata())),
     VPtr_(nullptr),
-    C_(mesh.nCells(), const_cast<vector*>(mesh.cellCentres().cdata())),
     CPtr_(nullptr),
-    magSf_(mesh.nFaces(), nullptr), // const_cast<scalar*>(mesh.magSf().cdata())),
     magSfPtr_(nullptr),
-    Cf_(mesh.nFaces(), const_cast<vector*>(mesh.faceCentres().cdata())),
     CfPtr_(nullptr),
-    Sf_(mesh.nFaces(), const_cast<vector*>(mesh.faceAreas().cdata())),
     SfPtr_(nullptr),
-    cellCentreDist_(mesh.nInternalFaces(), nullptr),
-    ownerFaceDist_(mesh.nFaces(), nullptr),
-    neighFaceDist_(mesh.nInternalFaces(), nullptr)
+    cellCentreDist_(nullptr),
+    ownerFaceDist_(nullptr),
+    neighFaceDist_(nullptr)
 {
 /*----------------------------------------------------------------------------------------------------------------*\
         The reason calls to MemPool's template member functions requires the template keyword is given in
@@ -81,9 +76,6 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
             explicitly depends on a template-parameter (14.6.2), the member template name must be prefixed
             by the keyword template. Otherwise the name is assumed to name a non-template.
 \*----------------------------------------------------------------------------------------------------------------*/
-
-    // Compute distances used in the schemes
-    computeDistancesAndFaceAreas();
 
     // Compute lists for cell loops
 #if defined(__CELLLOOPGRADIENT__)

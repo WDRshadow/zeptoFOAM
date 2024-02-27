@@ -160,7 +160,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
         const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
 
-	const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
+        const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
         if (nPatchFaces)
         {
             int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;

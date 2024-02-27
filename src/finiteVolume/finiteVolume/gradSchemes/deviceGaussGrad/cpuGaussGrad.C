@@ -70,7 +70,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     const label nComps = pTraits<Type>::nComponents;
     const int* owner = ssf.mesh().owner().cdata();
     const int* neighbour = ssf.mesh().neighbour().cdata();
-    const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().cdata());
+    const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().internalField().cdata());
     const double* sf = reinterpret_cast<const double*>(ssf.internalField().cdata());
     double* gGradPtr = reinterpret_cast<double*>(gGrad.internalField().data());
 
@@ -106,6 +106,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
         const int beginFace = ssf.mesh().boundaryMesh()[patchi].begin();
         const int endFace = ssf.mesh().boundaryMesh()[patchi].end();
         const double* sf = reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata());
+        const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().boundaryField()[patchi].cdata());
         for(int facei=beginFace; facei < endFace; ++facei)
         {
             // Extract indices
@@ -115,9 +116,10 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
             double Sfssf[3*nComps];
             for(int cmpt=0; cmpt < nComps; ++cmpt)
             {
-                Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[facei*3];
-                Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[facei*3 + 1];
-                Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[facei*3 + 2];
+                Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3];
+                Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 1];
+                Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 2];
+
             }
 
             for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -151,14 +153,14 @@ void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
     for (label patchi=0; patchi < vsf.boundaryField().numPatches(); ++patchi)
     {
         tmp<deviceField<Type>> snGrad = tmp<deviceField<Type>>::New(vsf.boundaryField()[patchi].snGrad());
+        const Type* snGradPtr = vsf.boundaryField()[patchi].snGrad()().cdata();
+        const vector* Sf = vsf.mesh().Sf().boundaryField()[patchi].cdata();
+        const scalar* magSf  = vsf.mesh().magSf().boundaryField()[patchi].cdata();
         if (!vsf.boundaryField()[patchi].coupled())
         {
             for (label facei = 0; facei < vsf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
-                label faceiAbs = facei + vsf.mesh().boundaryMesh()[patchi].begin();
-                const vector n = vsf.mesh().Sf()[faceiAbs]
-                               / vsf.mesh().magSf()[faceiAbs];
-
+                const vector n = Sf[facei] / magSf[facei];
                 gGradbf[patchi][facei] += n *
                 (
                     snGrad.ref()[facei] - (n & gGradbf[patchi][facei])
