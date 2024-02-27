@@ -141,6 +141,9 @@ public:
     //- copy constructor from a tmp object
     deviceSurfaceField(const word name, tmp<deviceSurfaceField<deviceField, T>> tvf);
 
+    //- Clone
+    inline tmp<deviceSurfaceField<deviceField, T>> clone() const;
+
     //- Destructors
 
         // Default destructor (Memory deletion)

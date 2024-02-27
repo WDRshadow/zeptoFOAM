@@ -130,6 +130,9 @@ public:
         const word patchFieldType = "calculated"
     );
 
+    //- Clone
+    inline tmp<deviceVolumeField<deviceField, T>> clone() const;
+
     //- copy constructor
     deviceVolumeField(const deviceVolumeField<deviceField, T>& vf);
 

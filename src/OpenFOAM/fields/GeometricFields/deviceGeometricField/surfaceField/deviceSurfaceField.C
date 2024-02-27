@@ -157,6 +157,16 @@ Foam::deviceSurfaceField<deviceField, T>::~deviceSurfaceField()
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 template <template<class> class deviceField, typename T>
+inline Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::deviceSurfaceField<deviceField, T>::clone() const
+{
+    tmp<Foam::deviceSurfaceField<deviceField, T>> fld
+    (
+        new Foam::deviceSurfaceField<deviceField, T>(*this)
+    );
+    return fld;
+}
+
+template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::replace
 (
     const label direction,

@@ -353,6 +353,16 @@ Foam::deviceVolumeField<deviceField, T>::reciprocal() const
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 template <template<class> class deviceField, typename T>
+inline Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::deviceVolumeField<deviceField, T>::clone() const
+{
+    tmp<Foam::deviceVolumeField<deviceField, T>> fld
+    (
+        new Foam::deviceVolumeField<deviceField, T>(*this)
+    );
+    return fld;
+}
+
+template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::operator=
 (
     const Foam::deviceVolumeField<deviceField, T>& vf
