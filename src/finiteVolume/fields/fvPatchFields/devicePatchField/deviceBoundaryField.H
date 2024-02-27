@@ -94,6 +94,12 @@ public:
         const word patchFieldType = "calculated"
     );
 
+    // Copy constructor
+    deviceBoundaryField
+    (
+        const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+    );
+
     // Destructor for the class
     ~deviceBoundaryField();
 

@@ -119,6 +119,30 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     }
 }
 
+// Copy constructor
+template <template<class> class deviceField, typename T, class boundarySrcField>
+Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+(
+    const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+)
+{
+    label numPatches = bdryFld.numPatches();
+    patchFields_.resize(numPatches);
+
+    // Initialization loop for the boundary patches
+    for (label patchi = 0; patchi < numPatches; patchi++)
+    {
+        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+        (
+            bdryFld[patchi].type(),
+            bdryFld[patchi].internalField(),
+            bdryFld[patchi].mesh(),
+            bdryFld[patchi].mesh().boundaryMesh()[patchi],
+            bdryFld[patchi].cdata()
+        );
+    }
+}
+
 // Destructor for the class
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryField()
