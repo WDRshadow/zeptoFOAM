@@ -451,10 +451,36 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::vector>;
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::tensor>;
+
+makeSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, +)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, vector, vector, +)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, tensor, tensor, +)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, -)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, vector, vector, -)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, tensor, tensor, -)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, *)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, vector, scalar, *)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, tensor, scalar, *)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, /)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, vector, scalar, /)
+makeSurfaceFieldGlobalOperator(Foam::cudaField, tensor, scalar, /)
 #else
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::vector>;
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::tensor>;
+
+makeSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, +)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, vector, vector, +)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, tensor, tensor, +)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, -)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, vector, vector, -)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, tensor, tensor, -)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, *)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, vector, scalar, *)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, tensor, scalar, *)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, /)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, vector, scalar, /)
+makeSurfaceFieldGlobalOperator(Foam::cpuField, tensor, scalar, /)
 #endif
 
 // ************************************************************************* //
