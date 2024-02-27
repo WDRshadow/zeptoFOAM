@@ -39,7 +39,7 @@ __global__
 void cudaSetReference
 (
     const int celli,
-    const double value,
+    const double * value,
           double * const source,
           double * const diag
 )
@@ -175,9 +175,9 @@ void Foam::deviceFvMatrix<deviceField, Type>::setReference
         cudaSetReference<nComps><<<1, 1>>>
         (
             celli,
-	    value,
-	    reinterpret_cast<const double*>(source().data()),
-            diag.data()
+            &value,
+            reinterpret_cast<double *>(this->source().data()),
+            this->diag().data()
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
@@ -279,7 +279,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
 template void Foam::deviceFvMatrix<Foam::cudaField, Foam::scalar>::setReference
 (
     const label celli,
-    const Type& value,
+    const scalar& value,
     const bool forceReference
 );
 
