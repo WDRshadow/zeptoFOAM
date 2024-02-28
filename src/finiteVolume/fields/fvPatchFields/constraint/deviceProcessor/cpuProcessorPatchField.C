@@ -30,6 +30,7 @@ License
 #include "deviceProcessorPatchField.C"
 #include "cpuField.H"
 #include "kernels.H"
+#include "deviceTransform.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
@@ -145,9 +146,8 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
 
     if (pTraits<T>::rank)
     {
-        NotImplemented;
         // Transform non-scalar data according to the transformation tensor
-        //transformCoupleField(scalarRecvBuf_, cmpt);
+        this->transformCoupleField(scalarRecvBuf_, cmpt);
     }
 
     // Multiply the field by coefficients and add into the result
@@ -184,6 +184,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
      const Pstream::commsTypes commsType
 ) const
 {
+    NotImplemented;
 }
 
 template <template<class> class deviceField, typename T>
@@ -198,6 +199,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     const Pstream::commsTypes commsType
 ) const
 {
+    NotImplemented;
 }
 
 template <template<class> class deviceField, typename T>
@@ -291,10 +293,19 @@ void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
         }
 
         //TODO implement transformations
-        //if (doTransform())
-        //{
-        //    transform(*this, procPatch_.forwardT(), *this);
-        //}
+        if (doTransform())
+        {
+        	//Raising error in case Type is a Tensor. Should not happen anyway in processor patch fields.
+        	if (pTraits<T>::rank > 1)
+        	{
+        		Info << "Tensor transformation not implemented in CUDA" << endl;
+        		NotImplemented;
+        	}
+
+        	deviceField<T>& thisField = *this;
+        	transform(this->forwardT(), thisField);
+            //transform(*this, procPatch_.forwardT(), *this);
+        }
     }
 }
 

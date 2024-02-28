@@ -38,8 +38,10 @@ SourceFiles
 */
 
 #include "devicePatch.H"
+#include "deviceTransform.H"
 #include "deviceProcessorPatch.H"
 #include "deviceCoupledPatchField.H"
+#include "deviceProcessorLduInterfaceField.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #else
@@ -63,7 +65,8 @@ class deviceCoupledPatchField;
 template <template<class> class deviceField, typename T>
 class deviceProcessorPatchField
 :
-    public deviceCoupledPatchField<deviceField, T>
+    public deviceCoupledPatchField<deviceField, T>,
+    public deviceProcessorLduInterfaceField<deviceField>
 {
 
 private:
@@ -91,6 +94,12 @@ private:
 
             //- Scalar recv buffer
             mutable deviceField<scalar> scalarRecvBuf_;
+
+            //- Face transformation tensor
+            mutable deviceField<tensor> forwardT_;
+
+            //- Neighbour-cell transformation tensor
+            mutable deviceField<tensor> reverseT_;
 
     // Private Member Functions
 
@@ -145,11 +154,11 @@ public:
         //- Evaluate the patch field
         virtual void evaluate(const Pstream::commsTypes commsType);
 //
-//        //- Return patch-normal gradient
-//        virtual tmp<Field<Type>> snGrad
-//        (
-//            const scalarField& deltaCoeffs
-//        ) const;
+        //- Return patch-normal gradient
+        virtual tmp<deviceField<T>> snGrad
+        (
+            const deviceField<scalar>& deltaCoeffs
+        ) const;
 //
 //
         // Coupled interface functionality
@@ -224,19 +233,45 @@ public:
         {
             return procPatch_.neighbProcNo();
         }
-//
-//        //- Does the patch field perform the transformation
-//        virtual bool doTransform() const
-//        {
-//            return (pTraits<Type>::rank && !procPatch_.parallel());
-//        }
-//
-//        //- Return face transformation tensor
-//        virtual const tensorField& forwardT() const
-//        {
-//            return procPatch_.forwardT();
-//        }
-//
+
+        //- Does the patch field perform the transformation
+        virtual bool doTransform() const
+        {
+            return (pTraits<T>::rank && !procPatch_.parallel());
+        }
+
+        //- Return face transformation tensor
+        virtual const deviceField<tensor>& forwardT() const
+        {
+        	//Assuming fixed mesh, we can copy the transformation tensor from the original patch
+        	if (forwardT_.size() < 1)
+        	{
+        		const tensorField& originalFT= procPatch_.origPatch().forwardT();
+                tmp<tensorField> tfld
+                (
+                    new tensorField(originalFT)
+                );
+        		forwardT_ = deviceField<tensor>(tfld.ref().size(), reinterpret_cast<tensor*>(tfld.ref().data()));
+        	}
+            return forwardT_;
+        }
+
+        //- Return reverse face transformation tensor
+        virtual const deviceField<tensor>& reverseT() const
+        {
+        	//Assuming fixed mesh, we can copy the transformation tensor from the original patch
+        	if (reverseT_.size() < 1)
+        	{
+        		const tensorField& originalRT= procPatch_.origPatch().reverseT();
+                tmp<tensorField> tfld
+                (
+                    new tensorField(originalRT)
+                );
+        		reverseT_ = deviceField<tensor>(tfld.ref().size(), reinterpret_cast<tensor*>(tfld.ref().data()));
+        	}
+            return reverseT_;
+        }
+
         //- Return rank of component for transform
         virtual int rank() const
         {

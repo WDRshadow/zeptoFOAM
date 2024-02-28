@@ -116,6 +116,18 @@ Foam::deviceProcessorPatchField<deviceField,T>::patchNeighbourField() const
     return *this;
 }
 
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>>
+Foam::deviceProcessorPatchField<deviceField,T>::snGrad
+(
+    const deviceField<Foam::scalar>& deltaCoeffs
+) const
+{
+	NotImplemented;
+}
+
+
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
