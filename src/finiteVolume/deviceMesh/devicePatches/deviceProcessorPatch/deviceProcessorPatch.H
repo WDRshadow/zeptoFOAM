@@ -121,6 +121,18 @@ public:
             return UPstream::parRun();
         }
 
+        //- Are the cyclic planes parallel
+        const processorFvPatch& origPatch() const
+        {
+            return origPatch_;
+        }
+
+        //- Are the cyclic planes parallel
+        bool parallel() const
+        {
+            return origPatch_.parallel();
+        }
+
         //- Return processor number
         int myProcNo() const noexcept
         {
