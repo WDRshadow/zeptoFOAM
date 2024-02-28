@@ -146,8 +146,17 @@ Foam::deviceCoupledPatchField<deviceField,T>::valueInternalCoeffs
     const tmp<deviceField<scalar>>& w
 ) const
 {
-    NotImplemented;
-    return nullptr;
+    tmp<deviceField<T>> tfld
+    (
+        new deviceField<T>(this->size(), T(pTraits<T>::one))
+    );
+    for (label cmpt = 0; cmpt <pTraits<T>::nComponents; ++cmpt)
+    {
+        tmp<deviceField<scalar>> temp_1 = tfld.ref().component(cmpt);
+        temp_1.ref() *= w.cref();
+        tfld.ref().replace(cmpt, temp_1.ref());
+    }
+    return tfld;
     //return T(pTraits<T>::one)*w;
 }
 
@@ -159,8 +168,17 @@ Foam::deviceCoupledPatchField<deviceField,T>::valueBoundaryCoeffs
     const tmp<deviceField<scalar>>& w
 ) const
 {
-    NotImplemented;
-    return nullptr;
+    tmp<deviceField<T>> tfld
+    (
+        new deviceField<T>(this->size(), T(pTraits<T>::one))
+    );
+    for (label cmpt = 0; cmpt <pTraits<T>::nComponents; ++cmpt)
+    {
+        tmp<deviceField<scalar>> temp_1 = tfld.ref().component(cmpt);
+        temp_1.ref() *= (temp_1.ref() - w.cref());
+        tfld.ref().replace(cmpt, temp_1.ref());
+    }
+    return tfld;
     //return T(pTraits<T>::one)*(1.0 - w);
 }
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
