@@ -241,6 +241,16 @@ public:
             void Tmul
             (
                 deviceField<scalar>&,
+                const deviceField<scalar>&,
+                const FieldField<deviceField, scalar>&,
+                const UPtrList<const devicelduInterfaceField<deviceField>>&,
+                const direction cmpt
+            ) const;
+
+            //- Matrix transpose multiplication with updated interfaces.
+            void Tmul
+            (
+                deviceField<scalar>&,
                 const deviceField<scalar>&
                 /* const FieldField<Field, scalar>&,
                 const UPtrList<const devicelduInterfaceField<deviceField>>&,

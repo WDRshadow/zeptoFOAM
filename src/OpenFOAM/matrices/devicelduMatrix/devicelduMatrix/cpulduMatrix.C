@@ -237,6 +237,67 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     return;
 }
 
+//- Matrix transpose multiplication with updated interfaces.
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::Tmul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const direction cmpt
+) const
+{
+    const int*  owner = this->mesh_.owner().cdata();
+    const int*  neighbour = this->mesh_.neighbour().cdata();
+    const double*  diag = this->diagPtr_->cdata();
+    const double*  upper = this->upperPtr_->cdata();
+    const double*  lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
+    const double*  psiPtr = psi.cdata();
+    double* ApsiPtr = Apsi.data();
+
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceIntCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
+
+    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    {
+        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
+    }
+
+    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    {
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        ApsiPtr[own] += lower[facei]*psiPtr[nei];
+        ApsiPtr[nei] += upper[facei]*psiPtr[own];
+    }
+
+    // Update interface interfaces
+    updateMatrixInterfaces
+    (
+        true,
+        interfaceIntCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt,
+        startRequest
+    );
+
+    return;
+}
+
+
 //- Return the matrix norm used to normalise the residual for the
 //- stopping criterion
 template<template<class> class deviceField>
@@ -314,6 +375,15 @@ template void Foam::devicelduMatrix<Foam::cpuField>::Tmul
     /* const FieldField<Field, scalar>&,
     const lduInterfaceFieldPtrsList&,
     const direction cmpt */
+) const;
+
+template void Foam::devicelduMatrix<Foam::cpuField>::Tmul
+(
+    cpuField<scalar>& Apsi,
+    const cpuField<scalar>& psi,
+    const FieldField<cpuField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<cpuField>>& interfaces,
+    const direction cmpt
 ) const;
 
 template Foam::scalar Foam::devicelduMatrix<Foam::cpuField>::solver::normFactor
