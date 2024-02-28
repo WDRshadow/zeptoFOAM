@@ -345,7 +345,7 @@ Foam::deviceFvMatrix<deviceField, Type>::H() const
     }
 
     Hphi.internalField() += devicelduMatrix<deviceField>::H(psi_.internalField()).ref() + source_;
-    // addBoundarySource(Hphi.primitiveFieldRef()); TODO: fix it, missing function
+    addBoundarySource(Hphi.internalField()); 
 
     Hphi.internalField() /= psi_.mesh().V();
     Hphi.correctBoundaryConditions();
@@ -370,6 +370,40 @@ Foam::deviceFvMatrix<deviceField, Type>::H() const
     return tHphi;
 }
 
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::deviceFvMatrix<deviceField, Type>::flux() const
+{
+    /* if (!psi_.mesh().fluxRequired(psi_.name()))
+    {
+        FatalErrorInFunction
+            << "flux requested but " << psi_.name()
+            << " not specified in the fluxRequired sub-dictionary"
+               " of fvSchemes."
+            << abort(FatalError);
+    }*/
+
+    /* if (nMatrices() > 1)
+    {
+        FatalErrorInFunction
+            << "Flux requested but " << psi_.name()
+            << " can't handle multiple fvMatrix."
+            << abort(FatalError);
+    }*/
+
+    tmp<deviceSurfaceField<deviceField, Type>> tfieldFlux
+    (
+        new deviceSurfaceField<deviceField, Type>
+	(
+            "flux(" + psi_.name() + ')',
+            psi_.mesh()
+	)
+    );
+    
+    auto& fieldFlux = tfieldFlux.ref();
+
+    return tfieldFlux;
+}
 
 // * * * * * * * * * * * * * * * Members Operators  * * * * * * * * * * * * * //
 

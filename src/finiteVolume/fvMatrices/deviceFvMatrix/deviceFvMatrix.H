@@ -191,12 +191,6 @@ public:
             //  Solver controls read from fvSolution
             SolverPerformance<Type> solve();
 
-            //- Return the solver dictionary (from fvSolution) for \p name
-            const dictionary& solverDict(const word& name) const;
-
-            //- Return the solver dictionary taking into account finalIteration
-            const dictionary& solverDict() const;
-
             //- Return the matrix scalar diagonal
             tmp<deviceField<scalar>> D() const;
 
@@ -205,6 +199,16 @@ public:
 
             //- Return the H operation source
             tmp<deviceVolumeField<deviceField, Type>> H() const;
+
+	    //- Return the face-flux field from the matrix
+            tmp<deviceSurfaceField<deviceField, Type>> flux() const;
+
+	    //- Return the solver dictionary (from fvSolution) for \p name
+            const dictionary& solverDict(const word& name) const;
+
+            //- Return the solver dictionary taking into account finalIteration
+            const dictionary& solverDict() const;
+
 
     // Matrix completion functionality
 

@@ -176,7 +176,7 @@ int main(int argc, char *argv[])
 
                 if (piso.finalNonOrthogonalIter())
                 {
-                    devphi = phiHbyA; // - pEqn.flux();
+                    devphi = phiHbyA - pEqn.flux();
                 }
             }
 
