@@ -404,6 +404,18 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
 }
 
 template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const tmp<deviceSurfaceField<deviceField, T>>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tC.ref() += tB.ref();
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
 (
     const deviceSurfaceField<deviceField, T>& tA,
@@ -412,6 +424,18 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
 {
     tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
     tC.ref() -= tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const tmp<deviceSurfaceField<deviceField, T>>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tC.ref() -= tB.ref();
     return tC;
 }
 
@@ -441,11 +465,19 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define makeSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                    \
+#define makeSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                          \
     template Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::TypeA>> Foam::operator Op ( \
         const Foam::deviceSurfaceField<deviceField, Foam::TypeA>& tA,                          \
         const Foam::deviceSurfaceField<deviceField, Foam::TypeB>& tB                           \
     );
+
+#define maketmpSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                       \
+    template Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::TypeA>> Foam::operator Op ( \
+        const Foam::deviceSurfaceField<deviceField, Foam::TypeA>& tA,                          \
+        const Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::TypeB>>& tB                \
+    );
+
+
 
 #ifdef have_cuda
 template class Foam::deviceSurfaceField<Foam::cudaField, Foam::scalar>;
@@ -464,6 +496,13 @@ makeSurfaceFieldGlobalOperator(Foam::cudaField, tensor, scalar, *)
 makeSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, /)
 makeSurfaceFieldGlobalOperator(Foam::cudaField, vector, scalar, /)
 makeSurfaceFieldGlobalOperator(Foam::cudaField, tensor, scalar, /)
+
+maketmpSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, +)
+maketmpSurfaceFieldGlobalOperator(Foam::cudaField, vector, vector, +)
+maketmpSurfaceFieldGlobalOperator(Foam::cudaField, tensor, tensor, +)
+maketmpSurfaceFieldGlobalOperator(Foam::cudaField, scalar, scalar, -)
+maketmpSurfaceFieldGlobalOperator(Foam::cudaField, vector, vector, -)
+maketmpSurfaceFieldGlobalOperator(Foam::cudaField, tensor, tensor, -)
 #else
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceSurfaceField<Foam::cpuField, Foam::vector>;
@@ -481,6 +520,13 @@ makeSurfaceFieldGlobalOperator(Foam::cpuField, tensor, scalar, *)
 makeSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, /)
 makeSurfaceFieldGlobalOperator(Foam::cpuField, vector, scalar, /)
 makeSurfaceFieldGlobalOperator(Foam::cpuField, tensor, scalar, /)
+
+maketmpSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, +)
+maketmpSurfaceFieldGlobalOperator(Foam::cpuField, vector, vector, +)
+maketmpSurfaceFieldGlobalOperator(Foam::cpuField, tensor, tensor, +)
+maketmpSurfaceFieldGlobalOperator(Foam::cpuField, scalar, scalar, -)
+maketmpSurfaceFieldGlobalOperator(Foam::cpuField, vector, vector, -)
+maketmpSurfaceFieldGlobalOperator(Foam::cpuField, tensor, tensor, -)
 #endif
 
 // ************************************************************************* //
