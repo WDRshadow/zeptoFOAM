@@ -64,6 +64,8 @@ Description
 
 #include "fvCFD.H"
 #include "deviceConstrainHbyA.H"
+#include "deviceAdjustPhi.H"
+#include "deviceConstrainPressure.H"
 #include "pisoControl.H"
 #include "fvOptions.H"
 
@@ -154,10 +156,10 @@ int main(int argc, char *argv[])
               // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
             );
 
-            // adjustPhi(phiHbyA, devU, devp);
+            adjustPhi(phiHbyA, devU, devp);
 
             // Update the pressure BCs to ensure flux consistency
-            // constrainPressure(devp, devU, phiHbyA, rAU);
+            constrainPressure(devp, devU, phiHbyA, rAU);
 
             // Non-orthogonal pressure corrector loop
             while (piso.correctNonOrthogonal())
@@ -180,7 +182,7 @@ int main(int argc, char *argv[])
 
             // #include "continuityErrs.H"
 
-            devU = HbyA; // - rAU*devicefvc::grad(devp);
+            devU = HbyA - rAU*devicefvc::grad(devp);
             devU.correctBoundaryConditions();
         }
 

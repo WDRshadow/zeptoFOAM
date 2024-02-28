@@ -302,6 +302,13 @@ tmp<deviceVolumeField<deviceField, T>> operator+
 );
 
 template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator+
+(
+    const deviceVolumeField<deviceField, T>&,
+    const tmp<deviceVolumeField<deviceField, T>>&
+);
+
+template <template<class> class deviceField, typename T>
 tmp<deviceVolumeField<deviceField, T>> operator-
 (
     const deviceVolumeField<deviceField, T>&,
@@ -309,10 +316,24 @@ tmp<deviceVolumeField<deviceField, T>> operator-
 );
 
 template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator-
+(
+    const deviceVolumeField<deviceField, T>&,
+    const tmp<deviceVolumeField<deviceField, T>>&
+);
+
+template <template<class> class deviceField, typename T>
 tmp<deviceVolumeField<deviceField, T>> operator*
 (
     const deviceVolumeField<deviceField, T>&,
     const deviceVolumeField<deviceField, scalar>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator*
+(
+    const deviceVolumeField<deviceField, scalar>&,
+    const tmp<deviceVolumeField<deviceField, T>>&
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
