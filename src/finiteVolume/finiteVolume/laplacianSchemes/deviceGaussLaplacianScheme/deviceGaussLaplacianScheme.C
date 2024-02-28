@@ -87,51 +87,46 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     const deviceVolumeField<deviceField, Type>&  vf
 )
 {
-    const deviceSurfaceField<deviceField, vector> Sn
+    Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
+
+    deviceSurfaceField<deviceField, scalar> gammaMagSf
     (
-        vf.mesh().Sf()/vf.mesh().magSf()
+        gamma*vf.mesh().magSf()
     );
-
-    /* const deviceSurfaceField<deviceField, vector> SfGamma
-    (
-        vf.mesh().Sf() & gamma
-    ); */
-
-    /* const  deviceSurfaceField<deviceField, scalar> SfGammaSn
-    (
-        SfGamma & Sn
-    ); */
-
-    const deviceSurfaceField<deviceField, vector> SfGammaCorr
-    (
-        "SfGammaCorr",
-        vf.mesh(),
-        Zero
-    );
-    /* (
-        SfGamma - SfGammaSn*Sn
-    ); */
 
     tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacianUncorrected
     (
-        gamma,
+        gammaMagSf,
         this->tsnGradScheme_().deltaCoeffs(vf),
         vf
     );
     deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
 
-    // TODO:: substitute Sf with SfGammaCorr
-    tmp<deviceSurfaceField<deviceField, Type>> tfaceFluxCorrection
-        = gammaSnGradCorr(SfGammaCorr, vf);
-
     if (this->tsnGradScheme_().corrected())
     {
-        tfaceFluxCorrection.ref() +=
-            this->tsnGradScheme_().correction(vf).ref(); // SfGammaSn*
+        // if (vf.mesh().fluxRequired(vf.name()))
+        // {
+        //     fvm.faceFluxCorrectionPtr() = new
+        //     deviceSurfaceField<deviceField, Type>
+        //     (
+        //         this->tsnGradScheme_().correction(vf).ref()*gammaMagSf
+        //     );
 
+        //     fvm.source() -=
+        //         devicefvc::div
+        //         (
+        //             *fvm.faceFluxCorrectionPtr()
+        //         )().internalField()*vf.mesh().V();
+        // }
+        // else
+        // {
+            fvm.source() -=
+                devicefvc::div
+                (
+                    this->tsnGradScheme_().correction(vf).ref()*gammaMagSf
+                )().internalField()*vf.mesh().V();
+        // }
     }
-
-    // fvm.source() -= devicefvc::div(tfaceFluxCorrection())().internalField()*vf.mesh().V();
 
     return tfvm;
 }
