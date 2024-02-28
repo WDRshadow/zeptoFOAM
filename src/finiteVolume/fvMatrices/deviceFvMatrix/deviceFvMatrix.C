@@ -147,7 +147,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         {
             tmpBouCoeffsCmpt.ref().set(i, deviceField<Type>::
                     NewCalculatedType(boundaryCoeffs_[i]).ref().component(cmpt).ptr());
-            tmpBouCoeffsCmpt.ref()[i].component(cmpt).ref() = boundaryCoeffs_[i].component(cmpt).cref();
+            tmpBouCoeffsCmpt.ref()[i] = boundaryCoeffs_[i].component(cmpt).cref();
         }
 
         const label len2 = internalCoeffs_.size();
@@ -156,7 +156,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
         {
             tmpIntCoeffsCmpt.ref().set(i, deviceField<Type>::
                     NewCalculatedType(internalCoeffs_[i]).ref().component(cmpt).ptr());
-            tmpIntCoeffsCmpt.ref()[i].component(cmpt).ref() = internalCoeffs_[i].component(cmpt).cref();
+            tmpIntCoeffsCmpt.ref()[i] = internalCoeffs_[i].component(cmpt).cref();
         }
 
         FieldField<deviceField, scalar> bouCoeffsCmpt
