@@ -148,14 +148,14 @@ int main(int argc, char *argv[])
         while (piso.correct())
         {
             deviceVolumeField<deviceField, scalar> rAU(UEqn.A().ref().reciprocal());
-            deviceVolumeField<deviceField, vector> HbyA(constrainHbyA(UEqn.H(), devU, devp));
+            deviceVolumeField<deviceField, vector> HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
             deviceSurfaceField<deviceField, scalar> phiHbyA
             (
                 "phiHbyA",
                 devicefvc::flux(HbyA)
               // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
             );
-
+	     
             adjustPhi(phiHbyA, devU, devp);
 
             // Update the pressure BCs to ensure flux consistency
