@@ -41,47 +41,48 @@ bool Foam::adjustPhi
     deviceVolumeField<deviceField, scalar>& p
 )
 {
-    /* if (p.needReference())
+    if (p.needReference())
     {
         scalar massIn = 0.0;
         scalar fixedMassOut = 0.0;
         scalar adjustableMassOut = 0.0;
 
-        surfaceScalarField::Boundary& bphi =
-            phi.boundaryFieldRef();
-
-        forAll(bphi, patchi)
+        label numPatches = phi.boundaryField().numPatches();
+        for (label patchi=0; patchi<numPatches; ++patchi)
         {
-            const fvPatchVectorField& Up = U.boundaryField()[patchi];
-            const fvsPatchScalarField& phip = bphi[patchi];
-
-            if (!phip.coupled())
-            {
-                if (Up.fixesValue() && !isA<inletOutletFvPatchVectorField>(Up))
+            if (!phi.boundaryField()[patchi].coupled())
+	    {
+	        if (U.boundaryField()[patchi].fixesValue() && true /*&& !isA<inletOutletFvPatchVectorField>(Up)*/)
                 {
-                    forAll(phip, i)
+                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    const label nPatchFaces = phi.boundaryField()[patchi].size();
+
+                    for (label i=0; i<nPatchFaces; ++i)
                     {
-                        if (phip[i] < 0.0)
+                        if (phiPtr[i] < 0.0)
                         {
-                            massIn -= phip[i];
+                            massIn -= phiPtr[i];
                         }
                         else
                         {
-                            fixedMassOut += phip[i];
+                            fixedMassOut += phiPtr[i];
                         }
-                    }
+		    }
                 }
                 else
                 {
-                    forAll(phip, i)
+                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    const label nPatchFaces = phi.boundaryField()[patchi].size();
+
+                    for (label i=0; i<nPatchFaces; ++i)
                     {
-                        if (phip[i] < 0.0)
+                        if (phiPtr[i] < 0.0)
                         {
-                            massIn -= phip[i];
+                            massIn -= phiPtr[i];
                         }
                         else
                         {
-                            adjustableMassOut += phip[i];
+                            adjustableMassOut += phiPtr[i];
                         }
                     }
                 }
@@ -89,7 +90,7 @@ bool Foam::adjustPhi
         }
 
         // Calculate the total flux in the domain, used for normalisation
-        scalar totalFlux = VSMALL + sum(mag(phi)).value();
+        scalar totalFlux =  VSMALL + phi.internalField().normL1();
 
         reduce(massIn, sumOp<scalar>());
         reduce(fixedMassOut, sumOp<scalar>());
@@ -119,24 +120,20 @@ bool Foam::adjustPhi
                 << exit(FatalError);
         }
 
-        forAll(bphi, patchi)
+        for (label patchi=0; patchi<numPatches; ++patchi)
         {
-            const fvPatchVectorField& Up = U.boundaryField()[patchi];
-            fvsPatchScalarField& phip = bphi[patchi];
-
-            if (!phip.coupled())
+            if (!phi.boundaryField()[patchi].coupled())
             {
-                if
-                (
-                    !Up.fixesValue()
-                 || isA<inletOutletFvPatchVectorField>(Up)
-                )
+                if (!U.boundaryField()[patchi].fixesValue() || false /*|| isA<inletOutletFvPatchVectorField>(Up)*/)
                 {
-                    forAll(phip, i)
+                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    const label nPatchFaces = phi.boundaryField()[patchi].size();
+
+                    for (label i=0; i<nPatchFaces; ++i)
                     {
-                        if (phip[i] > 0.0)
+                        if (phiPtr[i] > 0.0)
                         {
-                            phip[i] *= massCorr;
+                            phiPtr[i] *= massCorr;
                         }
                     }
                 }
@@ -146,27 +143,18 @@ bool Foam::adjustPhi
         return mag(massIn)/totalFlux < SMALL
             && mag(fixedMassOut)/totalFlux < SMALL
             && mag(adjustableMassOut)/totalFlux < SMALL;
-    } */
+    }
 
     return false;
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
-template bool Foam::adjustPhi
-(
-    deviceSurfaceField<cudaField, scalar>& phi,
-    const deviceVolumeField<cudaField, vector>& U,
-    deviceVolumeField<cudaField, scalar>& p
-);
-#else
 template bool Foam::adjustPhi
 (
     deviceSurfaceField<cpuField, scalar>& phi,
     const deviceVolumeField<cpuField, vector>& U,
     deviceVolumeField<cpuField, scalar>& p
 );
-#endif
 
 // ************************************************************************* //

@@ -1,0 +1,160 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2019 OpenCFD Ltd.
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+\*---------------------------------------------------------------------------*/
+
+#include "deviceAdjustPhi.H"
+// #include "volFields.H"
+// #include "surfaceFields.H"
+// #include "inletOutletFvPatchFields.H"
+
+// * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
+
+template<template<class> class deviceField>
+bool Foam::adjustPhi
+(
+    deviceSurfaceField<deviceField, scalar>& phi,
+    const deviceVolumeField<deviceField, vector>& U,
+    deviceVolumeField<deviceField, scalar>& p
+)
+{
+    if (p.needReference())
+    {
+        scalar massIn = 0.0;
+        scalar fixedMassOut = 0.0;
+        scalar adjustableMassOut = 0.0;
+
+        label numPatches = phi.boundaryField().numPatches();
+        for (label patchi=0; patchi<numPatches; ++patchi)
+        {
+            if (!phi.boundaryField()[patchi].coupled())
+	    {
+	        if (U.boundaryField()[patchi].fixesValue() && true /*&& !isA<inletOutletFvPatchVectorField>(Up)*/)
+                {
+                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    const label nPatchFaces = phi.boundaryField()[patchi].size();
+
+                    /* for (label i=0; i<nPatchFaces; ++i)
+                    {
+                        if (phiPtr[i] < 0.0)
+                        {
+                            massIn -= phiPtr[i];
+                        }
+                        else
+                        {
+                            fixedMassOut += phiPtr[i];
+                        }
+		    } */
+                }
+                else
+                {
+                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    const label nPatchFaces = phi.boundaryField()[patchi].size();
+
+                    /* for (label i=0; i<nPatchFaces; ++i)
+                    {
+                        if (phiPtr[i] < 0.0)
+                        {
+                            massIn -= phiPtr[i];
+                        }
+                        else
+                        {
+                            adjustableMassOut += phiPtr[i];
+                        }
+                    } */
+                }
+            }
+        }
+
+        // Calculate the total flux in the domain, used for normalisation
+        scalar totalFlux =  VSMALL + phi.internalField().normL1();
+
+        reduce(massIn, sumOp<scalar>());
+        reduce(fixedMassOut, sumOp<scalar>());
+        reduce(adjustableMassOut, sumOp<scalar>());
+
+        scalar massCorr = 1.0;
+        scalar magAdjustableMassOut = mag(adjustableMassOut);
+
+        if
+        (
+            magAdjustableMassOut > VSMALL
+         && magAdjustableMassOut/totalFlux > SMALL
+        )
+        {
+            massCorr = (massIn - fixedMassOut)/adjustableMassOut;
+        }
+        else if (mag(fixedMassOut - massIn)/totalFlux > 1e-8)
+        {
+            FatalErrorInFunction
+                << "Continuity error cannot be removed by adjusting the"
+                   " outflow.\nPlease check the velocity boundary conditions"
+                   " and/or run potentialFoam to initialise the outflow." << nl
+                << "Total flux              : " << totalFlux << nl
+                << "Specified mass inflow   : " << massIn << nl
+                << "Specified mass outflow  : " << fixedMassOut << nl
+                << "Adjustable mass outflow : " << adjustableMassOut << nl
+                << exit(FatalError);
+        }
+
+        for (label patchi=0; patchi<numPatches; ++patchi)
+        {
+            if (!phi.boundaryField()[patchi].coupled())
+            {
+                if (!U.boundaryField()[patchi].fixesValue() || false /*|| isA<inletOutletFvPatchVectorField>(Up)*/)
+                {
+                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    const label nPatchFaces = phi.boundaryField()[patchi].size();
+
+                    /* for (label i=0; i<nPatchFaces; ++i)
+                    {
+                        if (phiPtr[i] > 0.0)
+                        {
+                            phiPtr[i] *= massCorr;
+                        }
+                    } */
+                }
+            }
+        }
+
+        return mag(massIn)/totalFlux < SMALL
+            && mag(fixedMassOut)/totalFlux < SMALL
+            && mag(adjustableMassOut)/totalFlux < SMALL;
+    }
+
+    return false;
+}
+
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template bool Foam::adjustPhi
+(
+    deviceSurfaceField<cudaField, scalar>& phi,
+    const deviceVolumeField<cudaField, vector>& U,
+    deviceVolumeField<cudaField, scalar>& p
+);
+
+// ************************************************************************* //
