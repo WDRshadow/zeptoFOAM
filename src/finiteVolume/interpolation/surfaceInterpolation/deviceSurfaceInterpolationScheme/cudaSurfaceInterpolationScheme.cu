@@ -167,8 +167,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
             << endl;
     }
 
-    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
-
     tmp
     <
         deviceSurfaceField
@@ -248,8 +246,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
             << " from cells to faces"
             << endl;
     }
-
-    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate" << nl;
 
     tmp<deviceSurfaceField<deviceField, Type>> tsf
     (

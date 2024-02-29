@@ -52,8 +52,6 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
     const deviceVolumeField<deviceField, Type>& vf
 )
 {
-    Info << "Foam::fv::deviceEulerDdtScheme<deviceField, Type>::fvmDdt" << nl;
-
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
     (
         new deviceFvMatrix<deviceField, Type>

@@ -104,8 +104,6 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     const deviceVolumeField<deviceField, Type>& vf
 ) const
 {
-    Info << "Foam::fv::deviceGaussConvectionScheme<deviceField, Type>::fvmDiv" << nl;
-
     const label nIntFaces = vf.mesh().nInternalFaces();
     const label numPatches = vf.mesh().boundaryMesh().size();
     const deviceField<label> owner = vf.mesh().owner();

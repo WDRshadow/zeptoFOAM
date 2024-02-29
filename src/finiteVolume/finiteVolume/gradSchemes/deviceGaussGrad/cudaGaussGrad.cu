@@ -166,8 +166,6 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 
     const deviceMesh<deviceField>& mesh = ssf.mesh();
 
-    Info << "Foam::fv::deviceGaussGrad<deviceField, Type>::gradf" << nl;
-
     tmp<GradFieldType> tgGrad
     (
         new GradFieldType

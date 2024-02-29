@@ -58,8 +58,6 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
             new deviceField<Type>(psi.mesh().boundaryMesh()[patchi].size(), Zero)
         );
     }
-
-    Info << "deviceFvMatrix::constructor I" << nl;
 }
 
 template<template<class> class deviceField, class Type>
@@ -74,7 +72,6 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     internalCoeffs_(mat.internalCoeffs_),
     boundaryCoeffs_(mat.boundaryCoeffs_)
 {
-    Info << "deviceFvMatrix::constructor II" << nl;
 }
 
 template<template<class> class deviceField, class Type>
@@ -89,7 +86,6 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     internalCoeffs_(tmat.constCast().internalCoeffs_, tmat.movable()),
     boundaryCoeffs_(tmat.constCast().boundaryCoeffs_, tmat.movable())
 {
-    Info << "deviceFvMatrix::constructor III" << nl;
 }
 
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //

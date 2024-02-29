@@ -209,6 +209,7 @@ Type Foam::cpuField<Type>::sum() const
     }
     return temp;
 }
+
 //- Returns reciprocal of the field
 template<class Type>
 void Foam::cpuField<Type>::reciprocal()
