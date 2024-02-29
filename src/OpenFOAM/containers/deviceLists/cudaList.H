@@ -125,6 +125,16 @@ private:
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+//- Write List to Ostream, as per UList::writeList() with default length.
+//  The default short-length is given by Detail::ListPolicy::short_length
+template<class T>
+Ostream& operator<<(Ostream& os, const cudaList<T>& list)
+{
+	List<T> tmpList(list.size());
+	list.copyOut(tmpList.data(), uint64(list.size()));
+    os << tmpList;
+    return os;
+}
 
 } // End namespace Foam
 

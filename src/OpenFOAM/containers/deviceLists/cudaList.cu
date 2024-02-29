@@ -243,6 +243,9 @@ template class Foam::cudaList<Foam::vector>;
 template class Foam::cudaList<Foam::tensor>;
 template class Foam::cudaList<char>;
 
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaList<Foam::scalar>& list);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaList<Foam::vector>& list);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaList<Foam::tensor>& list);
 // ************************************************************************* //
 
 

@@ -889,7 +889,21 @@ Foam::tmp<Foam::cudaField<Type>> Foam::operator/
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
+template<class Type>
+Foam::Ostream& Foam::operator<<(Ostream& os, const cudaField<Type>& f)
+{
+    os  << static_cast<const cudaList<Type>&>(f);
+    return os;
+}
 
+
+template<class Type>
+Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<cudaField<Type>>& tf)
+{
+    os  << tf();
+    tf.clear();
+    return os;
+}
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // #include "FieldFunctions.C"
@@ -905,6 +919,14 @@ template class Foam::cudaField<Foam::tensor>;
         const Foam::deviceField<Foam::TypeA>& tA,                             \
         const Foam::deviceField<Foam::TypeB>& tB                              \
     );
+
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cudaField<Foam::scalar>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cudaField<Foam::vector>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cudaField<Foam::tensor>>& tf);
+
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaField<Foam::scalar>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaField<Foam::vector>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaField<Foam::tensor>& f);
 
 makeFieldGlobalOperator(cudaField, scalar, scalar, +)
 makeFieldGlobalOperator(cudaField, vector, vector, +)

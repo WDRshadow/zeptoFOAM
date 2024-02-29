@@ -235,6 +235,12 @@ tmp<cudaField<Type>> operator/
     const cudaField<scalar>&
 );
 
+template<class Type>
+Ostream& operator<< (Ostream&, const cudaField<Type>&);
+
+template<class Type>
+Ostream& operator<< (Ostream&, const tmp<cudaField<Type>>&);
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
