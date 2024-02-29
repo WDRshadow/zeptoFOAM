@@ -49,20 +49,12 @@ Foam::tmp
 >
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-    const deviceVolumeField<deviceField, Type>& vf
-) const
+     const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+     const Foam::tmp<Foam::deviceVolumeField<deviceField, Type>>& vfTmp,
+     const Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::scalar>>& tlambdas
+)
 {
-    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
-    {
-        InfoInFunction
-            << "Interpolating "
-            // << vf.type() << " "
-            << vf.name()
-            << " from cells to faces"
-            << endl;
-    }
-
+	const deviceVolumeField<deviceField,Type>& vf = vfTmp.cref();
     tmp
     <
         deviceSurfaceField
@@ -87,7 +79,8 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     const int* neighbour = vf.mesh().neighbour().cdata();
     const double* SfPtr = reinterpret_cast<const double*>(Sf.internalField().cdata());
     const double* vfPtr = reinterpret_cast<const double*>(vf.internalField().cdata());
-    const double* weights = reinterpret_cast<const double*>(this->weights(vf).internalField().cdata());
+//    const double* weights = reinterpret_cast<const double*>(this->weights(vf).internalField().cdata());
+    const double* weights = reinterpret_cast<const double*>(tlambdas.cref().internalField().cdata());
     double* sf = reinterpret_cast<double*>(tsf.ref().internalField().data());
     for (int facei = 0; facei < vf.mesh().nInternalFaces(); ++facei)
     {
@@ -109,15 +102,76 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         const double* vfPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata());
         const double* SfPtr = reinterpret_cast<const double*>(Sf.boundaryField()[patchi].cdata());
         double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
-        for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
-        {
-            sf[facei] = 0.0;
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
+
+        if (vf.boundaryField()[patchi].coupled())
+    	{
+            const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].internalField().cdata());
+            const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField().cref().cdata());
+            const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
+            for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
-                sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
+                sf[facei] = 0.0;
+                const scalar t = pLambda[facei];
+                for (int cmpt = 0; cmpt < nComps; ++cmpt)
+                {
+                	const scalar rightElem = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
+                    sf[facei] += SfPtr[cmpt + facei*3] * rightElem;
+                }
             }
-        }
+
+    	}
+    	else
+    	{
+            for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
+            {
+                sf[facei] = 0.0;
+                for (int cmpt = 0; cmpt < nComps; ++cmpt)
+                {
+                    sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
+                }
+            }
+    	}
     }
+
+    return tsf;
+}
+
+
+template<template<class> class deviceField, class Type>
+Foam::tmp
+<
+    Foam::deviceSurfaceField
+    <
+        deviceField,
+        typename Foam::innerProduct<Foam::vector, Type>::type
+    >
+>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+(
+    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+    const deviceVolumeField<deviceField, Type>& vf
+) const
+{
+    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    {
+        InfoInFunction
+            << "Interpolating "
+            // << vf.type() << " "
+            << vf.name()
+            << " from cells to faces"
+            << endl;
+    }
+
+    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
+
+    tmp
+    <
+        deviceSurfaceField
+        <
+            deviceField,
+            typename Foam::innerProduct<Foam::vector, Type>::type
+        >
+    > tsf = dotInterpolate(Sf, vf, weights(vf));
 
     // tsf.ref().oriented() = Sf.oriented();
 

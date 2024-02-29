@@ -161,22 +161,20 @@ public:
 
         //- Return the face-interpolate of the given cell field
         //  with the given weighting factors dotted with given field Sf
-        /*template<class SFType>
         static tmp
         <
-            GeometricField
+            deviceSurfaceField
             <
-                typename innerProduct<typename SFType::value_type, Type>::type,
-                fvsPatchField,
-                surfaceMesh
+                deviceField,
+                typename innerProduct<vector, Type>::type
             >
         >
         dotInterpolate
         (
-            const SFType& Sf,
-            const GeometricField<Type, fvPatchField, volMesh>& vf,
-            const tmp<surfaceScalarField>& tlambdas
-        );*/
+            const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+            const tmp<deviceVolumeField<deviceField, Type>>& vfTmp,
+            const tmp<deviceSurfaceField<deviceField, scalar>>& tlambdas
+        );
 
         //- Return the face-interpolate of the given cell field
         //  with the given weighting factors
