@@ -25,9 +25,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "devicefvcDiv.H"
 #include "fvMesh.H"
-// #include "fvcSurfaceIntegrate.H"
+#include "devicefvcDiv.H"
+#include "devicefvcSurfaceIntegrate.H"
 #include "deviceDivScheme.H"
 // #include "convectionScheme.H"
 
@@ -55,8 +55,7 @@ div
         new deviceVolumeField<deviceField, Type>
         (
             "div("+ssf.name()+')',
-            ssf.mesh()
-            // fvc::surfaceIntegrate(ssf)
+            devicefvc::surfaceIntegrate(ssf)
         )
     );
 }
