@@ -41,7 +41,7 @@ SourceFiles
 #include "uncollatedFileOperation.H"
 #include "deviceCsrMatrix.H"
 #include "devicelduMatrix.H"
-#include "cuPCGSolver.H"
+#include "cspCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -72,8 +72,7 @@ public:
 
     // Public Members
 
-        cuPCGSolver<deviceField> cupcg;
-        deviceCsrMatrix<deviceField> Amat;
+        cspCsrMatrix<deviceField> cspCsrA;
 
         static const word packageName;
 
@@ -85,7 +84,7 @@ public:
             linearSolverContext(eqName),
             loaded_(false)
         {
-            cupcg.initialize(); 
+            cspCsrA.initialize(); 
 
             Info << "Initializing context cuPCG-" << eqName << nl;
             loaded_ = 1;
@@ -106,8 +105,7 @@ public:
             if (loaded_ > 0)
             {
                 Info<< "Finalizing cuPCG-" << eqName << nl;
-                cupcg.finalize();
-                // Amat.finalize();
+                cspCsrA.finalize();
                 loaded_ = 0;
             }
             else if (!loaded_)

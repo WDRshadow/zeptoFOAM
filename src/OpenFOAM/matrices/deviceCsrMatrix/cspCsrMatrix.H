@@ -26,20 +26,21 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::cuPCGSolver
+    Foam::cspCsrMatrix
 
 Description
-     Lorem ipsum.
+    Class of CSR matrices described as operators of the cuSParse lybrary
+    of Cuda.
 
 SourceFiles
-    cuPCGSolver.H
-    cuPCGSolver.C
+    cspCsrMatrix.H
+    cspCsrMatrix.C
 
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_cuPCGSolver_H
-#define Foam_cuPCGSolver_H
+#ifndef Foam_cspCsrMatrix_H
+#define Foam_cspCsrMatrix_H
 
 // CUDA
 // #include <cuda_runtime.h>
@@ -64,19 +65,21 @@ namespace Foam
 
 
 /*---------------------------------------------------------------------------*\
-                           Class cuPCGSolver Declaration
+                           Class cspCsrMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
 template<template<class> class deviceField>
-class cuPCGSolver
+class cspCsrMatrix
+:
+    public deviceCsrMatrix<deviceField>
 {
     public:
 
         /** \brief Default constructor */
-        cuPCGSolver() = default;
+        cspCsrMatrix() = default;
 
         /** \brief Destructor */
-        ~cuPCGSolver();
+        ~cspCsrMatrix();
 
         /** \brief Initialize a AmgXSolver instance */
         void initialize();
@@ -85,10 +88,7 @@ class cuPCGSolver
         void finalize();
 
         /** \brief Set up the matrix used by HPPCG. */
-        void setOperator
-        (
-            const deviceCsrMatrix<deviceField>& matrix
-        );
+        void setOperator();
 
         /** \brief  Solve the linear system.
          *

@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cuPCGSolver.H"
+#include "cspCsrMatrix.H"
 #include <limits>
 
 #ifdef have_cuda
@@ -37,8 +37,8 @@ License
 #include "cpuField.H"
 #endif
 
-// initialize cuPCGSolver::count to 0
-template<template<class> class deviceField> int Foam::cuPCGSolver<deviceField>::count = 0;
+// initialize cspCsrMatrix::count to 0
+template<template<class> class deviceField> int Foam::cspCsrMatrix<deviceField>::count = 0;
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -47,21 +47,21 @@ template<template<class> class deviceField> int Foam::cuPCGSolver<deviceField>::
 
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
-/* \implements cuPCGSolver::~cuPCGSolver */
+/* \implements cspCsrMatrix::~cspCsrMatrix */
 template<template<class> class deviceField>
-Foam::cuPCGSolver<deviceField>::~cuPCGSolver()
+Foam::cspCsrMatrix<deviceField>::~cspCsrMatrix()
 {
     if (isInitialised)
             finalize();
-    }
+}
 
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
-/* \implements cuPCGSolver::initialize*/
+/* \implements cspCsrMatrix::initialize*/
 template<template<class> class deviceField>
-void Foam::cuPCGSolver<deviceField>::initialize()
+void Foam::cspCsrMatrix<deviceField>::initialize()
 {
-    // increase the number of cuPCGSolver instances
+    // increase the number of cspCsrMatrix instances
     count += 1;
 
     cusparseCreate(& cspHandle);
@@ -70,9 +70,9 @@ void Foam::cuPCGSolver<deviceField>::initialize()
     isInitialised = true;
 }
 
-/* \implements cuPCGSolver::finalize */
+/* \implements cspCsrMatrix::finalize */
 template<template<class> class deviceField>
-void Foam::cuPCGSolver<deviceField>::finalize()
+void Foam::cspCsrMatrix<deviceField>::finalize()
 {
     // skip if this instance has not been initialised
     if (!isInitialised)
@@ -96,27 +96,24 @@ void Foam::cuPCGSolver<deviceField>::finalize()
     isInitialised = false;
 }
 
-/* \implements cuPCGSolver::setOperator */
+/* \implements cspCsrMatrix::setOperator */
 template<template<class> class deviceField>
-void Foam::cuPCGSolver<deviceField>::setOperator
-(
-    const deviceCsrMatrix<deviceField>& matrix
-)
+void Foam::cspCsrMatrix<deviceField>::setOperator()
 {
-    const label nNz = matrix.values().size();
-    const label nRows = matrix.ownerStart().size()-1;
+    const label nNz = this->values().size();
+    const label nRows = this->ownerStart().size()-1;
 
     CHECK_CUSPARSE(
         cusparseCreateCsr(&cspA, (int64_t)nRows, (int64_t)nRows, (int64_t)nNz,
-                          (void*)matrix.ownerStart().cdata(), (void*)matrix.colIndices().cdata(), (void*)matrix.values().cdata(),
+                          (void*)this->ownerStart().cdata(), (void*)this->colIndices().cdata(), (void*)this->values().cdata(),
                           CUSPARSE_INDEX_32I, CUSPARSE_INDEX_32I, CUSPARSE_INDEX_BASE_ZERO, CUDA_R_64F)
     );
 }
 
 
-/* \implements cuPCGSolver::setOperator */
+/* \implements cspCsrMatrix::setOperator */
 template<template<class> class deviceField>
-void Foam::cuPCGSolver<deviceField>::cspSpMV
+void Foam::cspCsrMatrix<deviceField>::cspSpMV
 (
     const deviceField<Foam::scalar>& xVec,
     deviceField<Foam::scalar>& yVec
@@ -161,9 +158,9 @@ void Foam::cuPCGSolver<deviceField>::cspSpMV
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #ifdef have_cuda
-template class Foam::cuPCGSolver<Foam::cudaField>;
+template class Foam::cspCsrMatrix<Foam::cudaField>;
 #else
-template class Foam::cuPCGSolver<Foam::cpuField>;
+template class Foam::cspCsrMatrix<Foam::cpuField>;
 #endif
 
 // ************************************************************************* //

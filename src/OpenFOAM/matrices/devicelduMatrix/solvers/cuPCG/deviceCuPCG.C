@@ -31,7 +31,7 @@ License
 #include "devicelduMatrix.H"
 #include "cuPCGLinearSolverContext.H"
 #include "linearSolverContextTable.H"
-#include "cuPCGSolver.H"
+#include "cspCsrMatrix.H"
 #ifdef have_cuda
 #include "cudaField.H"
 #include "global.cuh"
@@ -113,8 +113,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
             << "Could not initialize cuPCG" << nl << abort(FatalError);
     }
 
-    cuPCGSolver<deviceField>& cupcg = ctx.cupcg;
-    deviceCsrMatrix<deviceField>& Amat = ctx.Amat;
+    cspCsrMatrix<deviceField>& Amat = ctx.cspCsrA;
 
     Amat.applyPermutation(this->matrix_);
 
@@ -125,16 +124,10 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     {
         Info<< "Initializing CuPCG Linear Solver " << eqName_ << nl;
 
-        cupcg.setOperator(Amat);
-
-        // Amat.clearAddressing();
+        Amat.setOperator();
 
         ctx.initialized() = true;
     }
-    // else
-    // {
-    //     cupcg.updateOperator(Amat);
-    // }
 
     #define L1(field) field.normL1()
     #define isLog3 this->log_ >= 3
@@ -149,7 +142,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     // --- Calculate A.psi
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA (initial)", wArA);
     
-    cupcg.cspSpMV(psi, wA);
+    Amat.cspSpMV(psi, wA);
     // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*psi|_L1", L1(wA));
@@ -231,7 +224,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
 
 
             // --- Update preconditioned residual
-            cupcg.cspSpMV(pA, wA);
+            Amat.cspSpMV(pA, wA);
             // this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
 
