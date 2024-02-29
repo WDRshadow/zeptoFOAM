@@ -46,52 +46,62 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!weights_)
     {
+        surfaceScalarField weightsOr(this->mesh_.openFoamMesh().weights());
         this->weights_.reset
         (
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "weights",
-                this->mesh_
+                this->mesh_,
+                weightsOr
             )
         );
+        //this->weights_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    (
+        //        "weights",
+        //        this->mesh_
+        //    )
+        //);
 
-        const int* owner = this->mesh_.owner().cdata();
-        const int* neighbour = this->mesh_.neighbour().cdata();
-        const double* C = reinterpret_cast<const double*>(this->mesh_.C().internalField().cdata());
-        const double* Cf = reinterpret_cast<const double*>(this->mesh_.Cf().internalField().cdata());
-        const double* Sf = reinterpret_cast<const double*>(this->mesh_.Sf().internalField().cdata());
-        double* w = this->weights_.ref().internalField().data();
-        // Computation
-        for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-        {
-            // Extract indices
-            int own = owner[facei];
-            int nei = neighbour[facei];
+        //const int* owner = this->mesh_.owner().cdata();
+        //const int* neighbour = this->mesh_.neighbour().cdata();
+        //const double* C = reinterpret_cast<const double*>(this->mesh_.C().internalField().cdata());
+        //const double* Cf = reinterpret_cast<const double*>(this->mesh_.Cf().internalField().cdata());
+        //const double* Sf = reinterpret_cast<const double*>(this->mesh_.Sf().internalField().cdata());
+        //double* w = this->weights_.ref().internalField().data();
+        //// Computation
+        //for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        //{
+        //    // Extract indices
+        //    int own = owner[facei];
+        //    int nei = neighbour[facei];
 
-            double SfdOwn  = Sf[3*facei + 0] * (Cf[3*facei + 0] - C[3*own + 0]);
-                SfdOwn += Sf[3*facei + 1] * (Cf[3*facei + 1] - C[3*own + 1]);
-                SfdOwn += Sf[3*facei + 2] * (Cf[3*facei + 2] - C[3*own + 2]);
-            double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
-                SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
-                SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
-            SfdOwn = std::abs(SfdOwn);
-            SfdNei = std::abs(SfdNei);
-            if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
-            {
-                w[facei] = SfdNei/(SfdOwn + SfdNei);
-            }
-            else
-            {
-                w[facei] = 0.5;
-            }
-        }
+        //    double SfdOwn  = Sf[3*facei + 0] * (Cf[3*facei + 0] - C[3*own + 0]);
+        //        SfdOwn += Sf[3*facei + 1] * (Cf[3*facei + 1] - C[3*own + 1]);
+        //        SfdOwn += Sf[3*facei + 2] * (Cf[3*facei + 2] - C[3*own + 2]);
+        //    double SfdNei  = Sf[3*facei + 0] * (C[3*nei + 0] - Cf[3*facei + 0]);
+        //        SfdNei += Sf[3*facei + 1] * (C[3*nei + 1] - Cf[3*facei + 1]);
+        //        SfdNei += Sf[3*facei + 2] * (C[3*nei + 2] - Cf[3*facei + 2]);
+        //    SfdOwn = std::abs(SfdOwn);
+        //    SfdNei = std::abs(SfdNei);
+        //    if (std::abs(SfdOwn + SfdNei) > 1.0e-12)
+        //    {
+        //        w[facei] = SfdNei/(SfdOwn + SfdNei);
+        //    }
+        //    else
+        //    {
+        //        w[facei] = 0.5;
+        //    }
+        //}
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi<numPatches; ++patchi)
-        {
-            scalar one(1.0);
-            this->weights_.ref().boundaryField()[patchi] = one;
-        }
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi<numPatches; ++patchi)
+        //{
+        //    scalar one(1.0);
+        //    this->weights_.ref().boundaryField()[patchi] = one;
+        //}
     }
 
     return weights_();
@@ -253,62 +263,72 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
 {
     if (!nonOrthCorrectionVectors_)
     {
+        surfaceVectorField noCorrV(this->mesh_.openFoamMesh().nonOrthCorrectionVectors());
         this->nonOrthCorrectionVectors_.reset
         (
             new deviceSurfaceField<deviceField, Foam::vector>
             (
-                "nonOrthoDeltaCoeffs",
-                this->mesh_
+                "nonOrthCorrectionVectors",
+                this->mesh_,
+                noCorrV
             )
         );
+        //this->nonOrthCorrectionVectors_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::vector>
+        //    (
+        //        "nonOrthoDeltaCoeffs",
+        //        this->mesh_
+        //    )
+        //);
 
-        auto& corrVecs = nonOrthCorrectionVectors_().internalField();
-        // corrVecs.setOriented();
+        //auto& corrVecs = nonOrthCorrectionVectors_().internalField();
+        //// corrVecs.setOriented();
 
-        // Set local references to mesh data
-        const deviceField<vector>& C = this->mesh_.C().internalField();
-        const deviceField<label>& owner = this->mesh_.owner();
-        const deviceField<label>& neighbour = this->mesh_.neighbour();
-        const deviceField<vector>& Sf = this->mesh_.Sf().internalField();
-        const deviceField<scalar>& magSf = this->mesh_.magSf().internalField();
-        tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
-        const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
+        //// Set local references to mesh data
+        //const deviceField<vector>& C = this->mesh_.C().internalField();
+        //const deviceField<label>& owner = this->mesh_.owner();
+        //const deviceField<label>& neighbour = this->mesh_.neighbour();
+        //const deviceField<vector>& Sf = this->mesh_.Sf().internalField();
+        //const deviceField<scalar>& magSf = this->mesh_.magSf().internalField();
+        //tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
+        //const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
 
-        for (label facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-        {
-            vector unitArea(Sf[facei]/magSf[facei]);
-            vector delta(C[neighbour[facei]] - C[owner[facei]]);
+        //for (label facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+        //{
+        //    vector unitArea(Sf[facei]/magSf[facei]);
+        //    vector delta(C[neighbour[facei]] - C[owner[facei]]);
 
-            corrVecs[facei] = unitArea - delta*NonOrthoDeltaCoeffs[facei];
-        }
+        //    corrVecs[facei] = unitArea - delta*NonOrthoDeltaCoeffs[facei];
+        //}
 
-        // Boundary correction vectors set to zero for boundary patches
-        // and calculated consistently with internal corrections for
-        // coupled patches
+        //// Boundary correction vectors set to zero for boundary patches
+        //// and calculated consistently with internal corrections for
+        //// coupled patches
 
-        auto& corrVecsBf = nonOrthCorrectionVectors_().boundaryField();
+        //auto& corrVecsBf = nonOrthCorrectionVectors_().boundaryField();
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            devicePatchField<deviceField, vector>& patchCorrVecs = corrVecsBf[patchi];
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi < numPatches; ++patchi)
+        //{
+        //    devicePatchField<deviceField, vector>& patchCorrVecs = corrVecsBf[patchi];
 
-            const devicePatch& p = patchCorrVecs.patch();
+        //    const devicePatch& p = patchCorrVecs.patch();
 
-            if (!patchCorrVecs.coupled())
-            {
-                patchCorrVecs = Zero;
-            }
-            else
-            {
-                // TODO: coupled patches implementation
-                patchCorrVecs = Zero;
-                NotImplemented;
-            }
+        //    if (!patchCorrVecs.coupled())
+        //    {
+        //        patchCorrVecs = Zero;
+        //    }
+        //    else
+        //    {
+        //        // TODO: coupled patches implementation
+        //        patchCorrVecs = Zero;
+        //        NotImplemented;
+        //    }
 
-            // Optionally correct
-            p.makeNonOrthoCorrVectors<deviceField>(patchCorrVecs);
-        }
+        //    // Optionally correct
+        //    p.makeNonOrthoCorrVectors<deviceField>(patchCorrVecs);
+        //}
     }
 
     return nonOrthCorrectionVectors_();
