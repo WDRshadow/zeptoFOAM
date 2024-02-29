@@ -143,11 +143,29 @@ public:
 
     // Member functions
 
+    // Attributes
+
     //- True if the value of the patch field is altered by assignment
     virtual bool assignable() const
     {
         return true;
     }
+
+    //- True if the patch field fixes a value.
+    //  Needed to check if a level has to be specified while solving
+    //  Poissons equations.
+    virtual bool fixesValue() const
+    {
+        return false;
+    }
+
+    // Return true if the patch is coupled with other sub-domains
+    virtual bool coupled() const
+    {
+        return false;
+    }
+
+    //-
 
     //- Set updated state
     void setUpdated(bool state) noexcept
@@ -159,12 +177,6 @@ public:
     bool updated() const noexcept
     {
         return updated_;
-    }
-
-    // Return true if the patch is coupled with other sub-domains
-    virtual bool coupled() const
-    {
-        return false;
     }
 
     // Returns the number of components in the field

@@ -139,6 +139,9 @@ public:
     //- copy constructor from a tmp object
     deviceVolumeField(tmp<deviceVolumeField<deviceField, T>> tvf);
 
+    //- copy constructor from a string and a tmp object
+    deviceVolumeField(const word name, tmp<deviceVolumeField<deviceField, T>> tvf);
+
     //- Destructors
 
         //- Default destructor.
@@ -240,6 +243,9 @@ public:
     //- Store the old-time field
     void storeOldTimes() const;
 
+    //- Does the field need a reference level for solution
+    bool needReference() const;
+
     //- Correct boundary field
     void correctBoundaryConditions();
 
@@ -254,7 +260,7 @@ public:
     void reset();
 
     //- Compute the reciprocal of a deviceVolumeField
-    tmp<deviceVolumeField<deviceField, T>> reciprocal() const;
+    deviceVolumeField<deviceField, T>& reciprocal();
 
     // Member Operators
 

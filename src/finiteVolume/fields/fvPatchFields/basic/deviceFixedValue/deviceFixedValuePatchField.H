@@ -95,8 +95,11 @@ public:
 
     // Member Functions
 
+    //- True: this patch field fixes a value.
+    virtual bool fixesValue() const { return true; }
+
     //- False: this patch field is not altered by assignment.
-    virtual bool assignable() const { return false; }
+    virtual bool assignable() const { return false; }    
 
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the value of this patchField with given weights

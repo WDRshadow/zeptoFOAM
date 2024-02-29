@@ -135,6 +135,22 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
 {
 }
 
+template <template<class> class deviceField, typename T>
+Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
+(
+    const word name,
+    tmp<deviceVolumeField<deviceField, T>> vf
+):
+    Foam::deviceGeometricField<deviceField>::deviceGeometricField(name, vf.ref().mesh()),
+    volumeField_(nullptr),
+    srcCellData_(nullptr),
+    internalField_(vf.ref().internalField()),
+    boundaryField_(vf.ref().boundaryField()),
+    field0Ptr_(nullptr),
+    timeIndex_(vf.ref().timeIndex())
+{
+}
+
 // * * * * * * * * * * * * * Destructor  * * * * * * * * * * * //
 
 // Destructor of the class (clear memory)
@@ -146,6 +162,27 @@ Foam::deviceVolumeField<deviceField, T>::~deviceVolumeField()
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+template <template<class> class deviceField, typename T>
+bool Foam::deviceVolumeField<deviceField, T>::needReference() const
+{
+    // Search all boundary conditions, if any are
+    // fixed-value or mixed (Robin) do not set reference level for solution.
+
+    bool needRef = true;
+
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        if (this->boundaryField_[patchi].fixesValue())
+        {
+            needRef = false;
+            break;
+        }
+    }
+
+    return returnReduceAnd(needRef);
+}
 
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::replace
@@ -325,30 +362,18 @@ void Foam::deviceVolumeField<deviceField, T>::reset()
 }
 
 template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceVolumeField<deviceField, T>>
-Foam::deviceVolumeField<deviceField, T>::reciprocal() const
+Foam::deviceVolumeField<deviceField, T>&
+Foam::deviceVolumeField<deviceField, T>::reciprocal()
 {
-    tmp<deviceVolumeField<deviceField, T>> tvf
-    (
-        new deviceVolumeField<deviceField, T>
-        (
-           this->name() + "-reciprocal",
-           this->mesh()
-        )
-    );
-
-    deviceVolumeField<deviceField, T>& vf = tvf.ref();
-
-    vf.internalField().reciprocal();
+    this->internalField().reciprocal();
     const label numPatches = this->boundaryField_.numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        vf.boundaryField()[patchi].reciprocal();
+        this->boundaryField()[patchi].reciprocal();
     }
 
-    return tvf;
+    return *this;
 }
-
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 

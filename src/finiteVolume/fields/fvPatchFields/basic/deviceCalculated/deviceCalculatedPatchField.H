@@ -91,6 +91,11 @@ public:
     // Default destructor for the class
     ~deviceCalculatedPatchField();
 
+    // Member Functions
+
+    //- True: this patch field fixes a value.
+    virtual bool fixesValue() const { return true; }
+
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the value of this patchField with given weights
     virtual tmp<deviceField<T>> valueInternalCoeffs
