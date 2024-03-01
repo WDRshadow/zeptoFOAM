@@ -35,7 +35,8 @@ License
 
 template<template<class> class deviceField>
 template<class Type>
-Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceField<Type>& psi) const
+Foam::tmp<deviceField<Type>> 
+Foam::devicelduMatrix<deviceField>::H(const deviceField<Type>& psi) const
 {
     tmp<deviceField<Type>> tHpsi
     (
@@ -62,6 +63,59 @@ Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceF
     return tHpsi;
 }
 
+template<template<class> class deviceField>
+template<class Type>
+Foam::tmp<deviceField<Type>>
+Foam::devicelduMatrix<deviceField>::faceH(const deviceField<Type>& psi) const
+{
+    if (this->lowerPtr_ || this->upperPtr_)
+    {
+        const Type* __restrict__ psiPtr = psi.cdata();
+
+        const label* __restrict__ uPtr = this->mesh().neighbour().cdata();
+        const label* __restrict__ lPtr = this->mesh().owner().cdata(); 
+
+	const scalar* __restrict__ lowerPtr = this->lower().cdata();
+        const scalar* __restrict__ upperPtr = this->upper().cdata();
+
+        const label nInternalFaces = this->mesh().nInternalFaces();
+        tmp<deviceField<Type>> tfaceHpsi
+        (
+            new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
+        );
+
+        Type* __restrict__ faceHpsiPtr = tfaceHpsi.ref().data();
+
+        for (label facei=0; facei<nInternalFaces; ++facei)
+        {
+            faceHpsiPtr[facei] =
+                upperPtr[facei]*psiPtr[uPtr[facei]]
+              - lowerPtr[facei]*psiPtr[lPtr[facei]];
+        }
+
+        return tfaceHpsi;
+    }
+
+    FatalErrorInFunction
+        << "Cannot calculate faceH"
+           " the matrix does not have any off-diagonal coefficients."
+        << exit(FatalError);
+
+    return nullptr;
+}
+
+
+template<template<class> class deviceField>
+template<class Type>
+Foam::tmp<deviceField<Type>>
+Foam::devicelduMatrix<deviceField>::faceH(const tmp<deviceField<Type>>& tpsi) const
+{
+    tmp<deviceField<Type>> tfaceHpsi(faceH(tpsi()));
+    tpsi.clear();
+    return tfaceHpsi;
+}
+
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template Foam::tmp<Foam::cpuField<Foam::scalar>>
@@ -76,6 +130,29 @@ Foam::devicelduMatrix<Foam::cpuField>::H
     const cpuField<vector>& psi
 ) const;
 
+template Foam::tmp<Foam::cpuField<Foam::scalar>>
+Foam::devicelduMatrix<Foam::cpuField>::faceH
+(
+    const cpuField<scalar>& psi
+) const;
+
+template Foam::tmp<Foam::cpuField<Foam::vector>>
+Foam::devicelduMatrix<Foam::cpuField>::faceH
+(
+    const cpuField<vector>& psi
+) const;
+
+template Foam::tmp<Foam::cpuField<Foam::scalar>>
+Foam::devicelduMatrix<Foam::cpuField>::faceH
+(
+    const tmp<cpuField<scalar>>& tpsi
+) const;
+
+template Foam::tmp<Foam::cpuField<Foam::vector>>
+Foam::devicelduMatrix<Foam::cpuField>::faceH
+(
+    const tmp<cpuField<vector>>& tpsi
+) const;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

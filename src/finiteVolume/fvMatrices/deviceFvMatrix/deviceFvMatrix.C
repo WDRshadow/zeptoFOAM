@@ -43,7 +43,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     psi_(psi),
     source_(psi.internalField().size(), Zero),
     internalCoeffs_(psi.mesh().boundaryMesh().size()),
-    boundaryCoeffs_(psi.mesh().boundaryMesh().size())
+    boundaryCoeffs_(psi.mesh().boundaryMesh().size()),
+    faceFluxCorrectionPtr_(nullptr)
 {
     for(int patchi=0; patchi<psi.mesh().boundaryMesh().size(); ++patchi)
     {
@@ -70,7 +71,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     psi_(mat.psi_),
     source_(mat.source_),
     internalCoeffs_(mat.internalCoeffs_),
-    boundaryCoeffs_(mat.boundaryCoeffs_)
+    boundaryCoeffs_(mat.boundaryCoeffs_),
+    faceFluxCorrectionPtr_(nullptr)
 {
 }
 
@@ -84,7 +86,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     psi_(tmat().psi_),
     source_(tmat.constCast().source_, tmat.movable()),
     internalCoeffs_(tmat.constCast().internalCoeffs_, tmat.movable()),
-    boundaryCoeffs_(tmat.constCast().boundaryCoeffs_, tmat.movable())
+    boundaryCoeffs_(tmat.constCast().boundaryCoeffs_, tmat.movable()),
+    faceFluxCorrectionPtr_(tmat().faceFluxCorrectionPtr_)
 {
 }
 
@@ -397,6 +400,58 @@ Foam::deviceFvMatrix<deviceField, Type>::flux() const
     );
     
     auto& fieldFlux = tfieldFlux.ref();
+
+    // fieldFlux.setOriented();
+    
+    for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; cmpt++)
+    {
+        fieldFlux.internalField().replace
+        (
+            cmpt,
+            devicelduMatrix<deviceField>::faceH(psi_.internalField().component(cmpt))
+        );
+    }
+
+    FieldField<deviceField, Type> InternalContrib = internalCoeffs_;
+
+    label numPatches = psi_.boundaryField().numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        InternalContrib[patchi] *= psi_.boundaryField()[patchi].patchInternalField();
+            /* = cmptMultiply
+            (
+                InternalContrib[patchi],
+                psi_.boundaryField()[patchi].patchInternalField()
+            );*/
+    }
+
+    FieldField<deviceField, Type> NeighbourContrib = boundaryCoeffs_;
+
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        if (psi_.boundaryField()[patchi].coupled())
+        {
+            NeighbourContrib[patchi] *= psi_.boundaryField()[patchi].patchNeighbourField();
+                /* = cmptMultiply
+                (
+                    NeighbourContrib[patchi],
+                    psi_.boundaryField()[patchi].patchNeighbourField()
+                ); */
+        }
+    }
+
+    // typename GeometricField<Type, fvsPatchField, surfaceMesh>::
+    //    Boundary& ffbf = fieldFlux.boundaryFieldRef();
+
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        fieldFlux.boundaryField()[patchi] = InternalContrib[patchi] - NeighbourContrib[patchi];
+    }
+
+    if (faceFluxCorrectionPtr_)
+    {
+        fieldFlux += *faceFluxCorrectionPtr_;
+    }
 
     return tfieldFlux;
 }

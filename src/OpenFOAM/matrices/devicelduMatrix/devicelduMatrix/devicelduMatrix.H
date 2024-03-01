@@ -322,11 +322,11 @@ public:
 
             // tmp<scalarField> H1() const;
 
-            // template<class Type>
-            // tmp<Field<Type>> faceH(const Field<Type>&) const;
+            template<class Type>
+            tmp<deviceField<Type>> faceH(const deviceField<Type>&) const;
 
-            // template<class Type>
-            // tmp<Field<Type>> faceH(const tmp<Field<Type>>&) const;
+            template<class Type>
+            tmp<deviceField<Type>> faceH(const tmp<deviceField<Type>>&) const;
 
 
     // Info

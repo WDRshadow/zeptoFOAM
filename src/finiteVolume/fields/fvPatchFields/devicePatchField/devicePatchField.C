@@ -219,7 +219,7 @@ void Foam::devicePatchField<deviceField, T>::evaluate
 
     setUpdated(false);
     return;
-};
+}
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
@@ -232,6 +232,12 @@ template <template<class> class deviceField, typename T>
 void Foam::devicePatchField<deviceField, T>::operator=(const devicePatchField<deviceField, T>& patchFld)
 {
     deviceField<T>::operator=(patchFld);
+}
+
+template <template<class> class deviceField, typename T>
+void Foam::devicePatchField<deviceField, T>::operator=(const tmp<deviceField<T>>& tfld)
+{
+    deviceField<T>::operator=(tfld);
 }
 
 //- Copies a constant value to the whole patch

@@ -192,6 +192,9 @@ public:
         return internalField_;
     }
 
+    //- Return internal field next to patch
+    virtual tmp<deviceField<T>> patchInternalField() const;
+
     //- Return patchField on the opposite patch of a coupled patch
     virtual tmp<deviceField<T>> patchNeighbourField() const
     {
@@ -316,7 +319,10 @@ public:
     // Member Operators
 
     //- Copies data from one patch to another already initialized
-    void operator=(const devicePatchField<deviceField, T>& patch);
+    void operator=(const devicePatchField<deviceField, T>& patchFld);
+
+    //- Copies data from one field to another already initialized
+    void operator=(const tmp<deviceField<T>>& tfld);
 
     //- Copies a constant value to the whole patch
     void operator=(const T& value);

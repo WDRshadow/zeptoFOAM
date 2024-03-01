@@ -71,6 +71,10 @@ public:
 
     // Public Types
 
+        //- Field type for face flux (for non-orthogonal correction)
+        typedef
+            deviceSurfaceField<deviceField, Type> faceFluxFieldType;
+
 private:
 
     // Private Data
@@ -89,6 +93,9 @@ private:
         //- Boundary scalar field containing pseudo-matrix coeffs
         //- for boundary cells
         FieldField<deviceField, Type> boundaryCoeffs_;
+
+        //- Face flux field for non-orthogonal correction
+        mutable faceFluxFieldType* faceFluxCorrectionPtr_;
 
 protected:
 

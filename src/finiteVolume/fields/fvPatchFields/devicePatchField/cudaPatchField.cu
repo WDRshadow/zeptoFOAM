@@ -65,6 +65,30 @@ void cudaComputeGradientOnBoundaryFace
     }
 }
 
+template <int nComps>
+__global__
+void cudaComputePatchInternalField
+(
+    const int            beginFace,
+    const int            endFace,
+    const int    * const owner,
+    const double * const internalFld,
+          double * const pfld
+)
+{
+    // Computation
+    int nBoundaryFaces = endFace - beginFace;
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nBoundaryFaces)
+    {
+        int globFacei = facei + beginFace;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+	    pfld[facei] = internalFld[owner[globFacei]];
+        }
+    }
+}
+
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template <template<class> class deviceField, typename T>
@@ -94,6 +118,37 @@ Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::snGrad() const
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     return tfld;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::patchInternalField() const
+{
+    tmp<deviceField<T>> tpfld
+    (
+        new deviceField<T>
+        (
+            this->patch().size()
+        )
+    );
+    deviceField<T>& pfld = tpfld.ref();
+
+    const label nComps = pTraits<T>::nComponents;
+    const int beginFace = this->patch().begin();
+    const int endFace = this->patch().end();
+    const int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+
+    cudaComputePatchInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        beginFace,
+        endFace,
+        this->mesh().owner().cdata(),
+        reinterpret_cast<const double *>(this->internalField().cdata()),
+        reinterpret_cast<double *>(pfld.data())
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+
+    return tpfld;
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //

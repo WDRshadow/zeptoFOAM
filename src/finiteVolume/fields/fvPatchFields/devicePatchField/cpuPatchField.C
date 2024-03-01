@@ -56,6 +56,29 @@ Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::snGrad() const
     return tfld;
 }
 
+template <template<class> class deviceField, typename T>
+Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::patchInternalField() const
+{
+    tmp<deviceField<T>> tpfld
+    (
+        new deviceField<T>
+        (
+            this->patch().size()
+        )
+    );
+
+    deviceField<T>& pfld = tpfld.ref();
+    const deviceField<label>& owner = this->mesh().owner();
+    const label beginFace = this->patch().begin();
+    for (label facei=0; facei<this->patch().size(); ++facei)
+    {
+        const label globFacei = facei + beginFace;
+        pfld[facei] = this->internalField_[owner[globFacei]];
+    }
+
+    return tpfld;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template class Foam::devicePatchField<Foam::cpuField, Foam::scalar>;

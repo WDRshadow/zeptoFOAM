@@ -52,8 +52,33 @@ void cudaComputeH
     {
         for (int iCompt=0; iCompt<nComps; ++iCompt)
         {
-            HpsiPtr[iCompt + nComps*uPtr[facei]] -= lowerPtr[facei]*psiPtr[iCompt + nComps*lPtr[facei]];
-            HpsiPtr[iCompt + nComps*lPtr[facei]] -= upperPtr[facei]*psiPtr[iCompt + nComps*uPtr[facei]];
+            atomicAdd(&HpsiPtr[iCompt + nComps*uPtr[facei]], -lowerPtr[facei]*psiPtr[iCompt + nComps*lPtr[facei]]);
+            atomicAdd(&HpsiPtr[iCompt + nComps*lPtr[facei]], -upperPtr[facei]*psiPtr[iCompt + nComps*uPtr[facei]]);
+        }
+    }
+}
+
+template<int nComps>
+__global__
+void cudaComputeFaceH
+(
+    const int nInternalFaces,
+    const int* const uPtr,
+    const int* const lPtr,
+    const double* const lowerPtr,
+    const double* const upperPtr,
+    const double* const psiPtr,
+          double* const faceHpsiPtr
+)
+{
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
+    {
+        for (int iCompt=0; iCompt<nComps; ++iCompt)
+        {
+           faceHpsiPtr[iCompt + nComps*facei] =
+                upperPtr[facei]*psiPtr[iCompt + nComps*uPtr[facei]]
+              - lowerPtr[facei]*psiPtr[iCompt + nComps*lPtr[facei]];
         }
     }
 }
@@ -89,6 +114,53 @@ Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceF
     return tHpsi;
 }
 
+template<template<class> class deviceField>
+template<class Type>
+Foam::tmp<deviceField<Type>>
+Foam::devicelduMatrix<deviceField>::faceH(const deviceField<Type>& psi) const
+{
+    if (this->lowerPtr_ || this->upperPtr_)
+    {
+        tmp<deviceField<Type>> tfaceHpsi
+        (
+            new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
+        );
+
+        const label nComps = pTraits<Type>::nComponents;
+        const int numBlocks = (this->mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaComputeFaceH<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            this->mesh().nInternalFaces(),
+            this->mesh().neighbour().cdata(),
+            this->mesh().owner().cdata(),
+            this->lower().cdata(),
+            this->upper().cdata(),
+            reinterpret_cast<const double*>(psi.cdata()),
+            reinterpret_cast<double*>(tfaceHpsi.ref().data())
+        );
+        deviceSynchronize();
+
+        return tfaceHpsi;
+    }
+
+    FatalErrorInFunction
+        << "Cannot calculate faceH"
+           " the matrix does not have any off-diagonal coefficients."
+        << exit(FatalError);
+
+    return nullptr;
+}
+
+template<template<class> class deviceField>
+template<class Type>
+Foam::tmp<deviceField<Type>>
+Foam::devicelduMatrix<deviceField>::faceH(const tmp<deviceField<Type>>& tpsi) const
+{
+    tmp<deviceField<Type>> tfaceHpsi(faceH(tpsi()));
+    tpsi.clear();
+    return tfaceHpsi;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template Foam::tmp<Foam::cudaField<Foam::scalar>>
@@ -103,6 +175,29 @@ Foam::devicelduMatrix<Foam::cudaField>::H
     const cudaField<vector>& psi
 ) const;
 
+template Foam::tmp<Foam::cudaField<Foam::scalar>>
+Foam::devicelduMatrix<Foam::cudaField>::faceH
+(
+    const cudaField<scalar>& psi
+) const;
+
+template Foam::tmp<Foam::cudaField<Foam::vector>>
+Foam::devicelduMatrix<Foam::cudaField>::faceH
+(
+    const cudaField<vector>& psi
+) const;
+
+template Foam::tmp<Foam::cudaField<Foam::scalar>>
+Foam::devicelduMatrix<Foam::cudaField>::faceH
+(
+    const tmp<cudaField<scalar>>& tpsi
+) const;
+
+template Foam::tmp<Foam::cudaField<Foam::vector>>
+Foam::devicelduMatrix<Foam::cudaField>::faceH
+(
+    const tmp<cudaField<vector>>& tpsi
+) const;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
