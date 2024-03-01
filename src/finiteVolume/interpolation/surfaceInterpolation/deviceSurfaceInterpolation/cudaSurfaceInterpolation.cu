@@ -193,6 +193,35 @@ void cudaComputeNonOrthoDeltaCoeffsBoundary
     return;
 }
 
+__global__
+void cudaNonOrthCorrectionVectors
+(
+    const int nInternalFaces,
+    const double * const C,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const Sf,
+    const double * const magSf,
+    const double * const NonOrthoDeltaCoeffs,
+    double * const corrVecs
+)
+{
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nInternalFaces)
+    {
+        double invMagSf = 1.0 / magSf[facei];
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        for (int cmpt = 0; cmpt < 3; ++cmpt)
+        {
+            corrVecs[3*facei+cmpt] = Sf[3*facei+cmpt]*invMagSf
+                                    - (C[3*nei+cmpt] - C[3*own+cmpt])
+                                    *NonOrthoDeltaCoeffs[facei];
+        }
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template <template<class> class deviceField>
@@ -366,6 +395,8 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
 
         auto& corrVecs = nonOrthCorrectionVectors_().internalField();
         // corrVecs.setOriented();
+        tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
+        // const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
 
         // Set local references to mesh data
         const deviceField<vector>& C = this->mesh_.C().internalField();
@@ -373,23 +404,26 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
         const deviceField<label>& neighbour = this->mesh_.neighbour();
         const deviceField<vector>& Sf = this->mesh_.Sf().internalField();
         const deviceField<scalar>& magSf = this->mesh_.magSf().internalField();
-        tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
-        const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
 
         // Kernel computing internal field
-        NotImplemented;
-        // for (label facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-        // {
-        //     vector unitArea(Sf[facei]/magSf[facei]);
-        //     vector delta(C[neighbour[facei]] - C[owner[facei]]);
-
-        //     corrVecs[facei] = unitArea - delta*NonOrthoDeltaCoeffs[facei];
-        // }
+        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaNonOrthCorrectionVectors<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            this->mesh_.nInternalFaces(),
+            reinterpret_cast<const double *>(this->mesh_.C().internalField().cdata()),
+            this->mesh_.owner().cdata(),
+            this->mesh_.neighbour().cdata(),
+            reinterpret_cast<const double *>(this->mesh_.Sf().internalField().cdata()),
+            this->mesh_.magSf().internalField().cdata(),
+            tNonOrthoDeltaCoeffs().internalField().cdata(),
+            reinterpret_cast<double *>(corrVecs.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
 
         // Boundary correction vectors set to zero for boundary patches
         // and calculated consistently with internal corrections for
         // coupled patches
-
         auto& corrVecsBf = nonOrthCorrectionVectors_().boundaryField();
 
         label numPatches = this->mesh_.boundaryMesh().size();
