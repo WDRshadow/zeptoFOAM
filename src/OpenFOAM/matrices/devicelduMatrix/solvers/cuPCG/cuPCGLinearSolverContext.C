@@ -25,41 +25,20 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cuPCGLinearSolverContext.H"
-
 #ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+
+#include "cuPCGLinearSolverContext.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-    #ifdef have_cuda
-    //defineTypeNameAndDebug(cuPCGLinearSolverContext<cudaField>, 0);
-    defineTemplateTypeNameAndDebugWithName
-    (
-        cuPCGLinearSolverContext<cudaField>,
-        "CudaCuPCGLinearSolverContext",
-        0
-    );
+    defineTypeNameAndDebug(cuPCGLinearSolverContext, 0);
+    const word cuPCGLinearSolverContext::packageName = "cuPCG";
 
-    template<> const word cuPCGLinearSolverContext<cudaField>::packageName = "cuPCG";
-
-    //template class Foam::cuPCGLinearSolverContext<Foam::cudaField>;
-    #else
-    defineTemplateTypeNameAndDebugWithName
-    (
-        cuPCGLinearSolverContext<cpuField>,
-        "CpuCuPCGLinearSolverContext",
-        0
-    );
-
-    template<> const word cuPCGLinearSolverContext<cpuField>::packageName = "cuPCG";
-    #endif
 
 }
+
+#endif
 
 // ************************************************************************* //

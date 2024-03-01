@@ -38,6 +38,7 @@ License
 
 namespace Foam
 {
+    #ifdef have_cuda
     #ifdef have_amgx
     defineTemplateTypeNameAndDebugWithName
     (
@@ -46,10 +47,9 @@ namespace Foam
         0
     );
     #endif
-    #ifdef have_cuda
     defineTemplateTypeNameAndDebugWithName
     (
-        linearSolverContextTable<cuPCGLinearSolverContext<cudaField>>,
+        linearSolverContextTable<cuPCGLinearSolverContext>,
         "cuPCGLinearSolverContextTable",
         0
     );

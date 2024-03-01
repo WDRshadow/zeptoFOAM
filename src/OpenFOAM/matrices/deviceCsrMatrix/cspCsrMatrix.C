@@ -27,18 +27,15 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_cuda
+
 #include "cspCsrMatrix.H"
 #include <limits>
-
-#ifdef have_cuda
 #include "cudaField.H"
 #include "global.cuh"
-#else
-#include "cpuField.H"
-#endif
 
-// initialize cspCsrMatrix::count to 0
-template<template<class> class deviceField> int Foam::cspCsrMatrix<deviceField>::count = 0;
+/* initialize cspCsrMatrix::count to 0 */
+int Foam::cspCsrMatrix::count = 0;
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -48,8 +45,7 @@ template<template<class> class deviceField> int Foam::cspCsrMatrix<deviceField>:
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
 /* \implements cspCsrMatrix::~cspCsrMatrix */
-template<template<class> class deviceField>
-Foam::cspCsrMatrix<deviceField>::~cspCsrMatrix()
+Foam::cspCsrMatrix::~cspCsrMatrix()
 {
     if (isInitialised)
             finalize();
@@ -58,8 +54,7 @@ Foam::cspCsrMatrix<deviceField>::~cspCsrMatrix()
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
 /* \implements cspCsrMatrix::initialize*/
-template<template<class> class deviceField>
-void Foam::cspCsrMatrix<deviceField>::initialize()
+void Foam::cspCsrMatrix::initialize()
 {
     // increase the number of cspCsrMatrix instances
     count += 1;
@@ -71,8 +66,7 @@ void Foam::cspCsrMatrix<deviceField>::initialize()
 }
 
 /* \implements cspCsrMatrix::finalize */
-template<template<class> class deviceField>
-void Foam::cspCsrMatrix<deviceField>::finalize()
+void Foam::cspCsrMatrix::finalize()
 {
     // skip if this instance has not been initialised
     if (!isInitialised)
@@ -97,8 +91,7 @@ void Foam::cspCsrMatrix<deviceField>::finalize()
 }
 
 /* \implements cspCsrMatrix::setOperator */
-template<template<class> class deviceField>
-void Foam::cspCsrMatrix<deviceField>::setOperator()
+void Foam::cspCsrMatrix::setOperator()
 {
     const label nNz = this->values().size();
     const label nRows = this->ownerStart().size()-1;
@@ -112,11 +105,10 @@ void Foam::cspCsrMatrix<deviceField>::setOperator()
 
 
 /* \implements cspCsrMatrix::setOperator */
-template<template<class> class deviceField>
-void Foam::cspCsrMatrix<deviceField>::cspSpMV
+void Foam::cspCsrMatrix::cspSpMV
 (
-    const deviceField<Foam::scalar>& xVec,
-    deviceField<Foam::scalar>& yVec
+    const cudaField<Foam::scalar>& xVec,
+    cudaField<Foam::scalar>& yVec
 )
 {
     label nRows = xVec.size();
@@ -157,10 +149,6 @@ void Foam::cspCsrMatrix<deviceField>::cspSpMV
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#ifdef have_cuda
-template class Foam::cspCsrMatrix<Foam::cudaField>;
-#else
-template class Foam::cspCsrMatrix<Foam::cpuField>;
-#endif
-
 // ************************************************************************* //
+
+#endif

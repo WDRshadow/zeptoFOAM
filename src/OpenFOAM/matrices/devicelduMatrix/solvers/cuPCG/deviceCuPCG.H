@@ -38,10 +38,13 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_cuda
+
 #ifndef device_cuPCG_H
 #define device_cuPCG_H
 
 #include "devicelduMatrix.H"
+#include "cudaField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -53,10 +56,9 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 
-template<template<class> class deviceField>
 class deviceCuPCG
 :
-    public devicelduMatrix<deviceField>::solver
+    public devicelduMatrix<cudaField>::solver
 {
     // Private Data
 
@@ -67,7 +69,7 @@ class deviceCuPCG
     // Private Member Data
 
         //- Cached preconditioner
-        mutable autoPtr<typename devicelduMatrix<deviceField>::preconditioner> preconPtr_;
+        mutable autoPtr<typename devicelduMatrix<cudaField>::preconditioner> preconPtr_;
 
     // Private Member Functions
 
@@ -90,7 +92,7 @@ public:
         deviceCuPCG
         (
             const word& fieldName,
-            const devicelduMatrix<deviceField>& matrix,
+            const devicelduMatrix<cudaField>& matrix,
             // const FieldField<Field, scalar>& interfaceBouCoeffs,
             // const FieldField<Field, scalar>& interfaceIntCoeffs,
             // const lduInterfaceFieldPtrsList& interfaces,
@@ -115,8 +117,8 @@ public:
         //- Solve the matrix with this solver
         virtual solverPerformance solve
         (
-            deviceField<Foam::scalar>& psi,
-            const deviceField<Foam::scalar>& source,
+            cudaField<Foam::scalar>& psi,
+            const cudaField<Foam::scalar>& source,
             const direction cmpt=0
         ) const;
 
@@ -128,6 +130,8 @@ public:
 } // End namespace Foam
 
 #endif
+
+#endif //endif of have_cuda
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

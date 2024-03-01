@@ -26,52 +26,40 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_cuda
+
 #include "deviceCuPCG.H"
 #include "direction.H"
 #include "devicelduMatrix.H"
 #include "cuPCGLinearSolverContext.H"
 #include "linearSolverContextTable.H"
 #include "cspCsrMatrix.H"
-#ifdef have_cuda
-#include "cudaField.H"
 #include "global.cuh"
-#else
-#include "cpuField.H"
-#endif
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-#ifndef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceCuPCG<cpuField>, "cuPCG", 0);
+    defineTypeNameAndDebug(deviceCuPCG, 0);
 
-    devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<deviceCuPCG<cpuField>>
+    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceCuPCG>
         addcpudeviceCuPCGSymMatrixConstructorToTable_;
-
-#else
-    defineTemplateTypeNameAndDebugWithName(deviceCuPCG<cudaField>, "cuPCG", 0);
-
-    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceCuPCG<cudaField>>
-        addcudadeviceCuPCGSymMatrixConstructorToTable_;
-#endif
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::deviceCuPCG<deviceField>::deviceCuPCG
+Foam::deviceCuPCG::deviceCuPCG
 (
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix<cudaField>& matrix,
     // const FieldField<Field, scalar>& interfaceBouCoeffs,
     // const FieldField<Field, scalar>& interfaceIntCoeffs,
     // const lduInterfaceFieldPtrsList& interfaces,
     const dictionary& solverControls
 )
 :
-    devicelduMatrix<deviceField>::solver
+    devicelduMatrix<cudaField>::solver
     (
         fieldName,
         matrix,
@@ -86,26 +74,25 @@ Foam::deviceCuPCG<deviceField>::deviceCuPCG
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
+Foam::solverPerformance Foam::deviceCuPCG::solve
 (
-    deviceField<Foam::scalar>& psi,
-    const deviceField<Foam::scalar>& source,
+    cudaField<Foam::scalar>& psi,
+    const cudaField<Foam::scalar>& source,
     const direction cmpt
 ) const
 {
     solverPerformance solverPerf
     (
-        devicelduMatrix<deviceField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
+        devicelduMatrix<cudaField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
 
     const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
 
-    const linearSolverContextTable<cuPCGLinearSolverContext<deviceField>>& contexts =
-        linearSolverContextTable<cuPCGLinearSolverContext<deviceField>>::New(fvm);
+    const linearSolverContextTable<cuPCGLinearSolverContext>& contexts =
+        linearSolverContextTable<cuPCGLinearSolverContext>::New(fvm);
 
-    cuPCGLinearSolverContext<deviceField>& ctx = contexts.getContext(eqName_);
+    cuPCGLinearSolverContext& ctx = contexts.getContext(eqName_);
 
     if (!ctx.loaded())
     {
@@ -113,7 +100,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
             << "Could not initialize cuPCG" << nl << abort(FatalError);
     }
 
-    cspCsrMatrix<deviceField>& Amat = ctx.cspCsrA;
+    cspCsrMatrix& Amat = ctx.cspCsrA;
 
     Amat.applyPermutation(this->matrix_);
 
@@ -132,9 +119,9 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     #define L1(field) field.normL1()
     #define isLog3 this->log_ >= 3
 
-    deviceField<Foam::scalar> pA(nCells, scalar(0.0));
+    cudaField<Foam::scalar> pA(nCells, scalar(0.0));
 
-    deviceField<Foam::scalar> wA(nCells, scalar(0.0));
+    cudaField<Foam::scalar> wA(nCells, scalar(0.0));
 
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;
@@ -149,7 +136,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
 
     // --- Calculate initial residual field
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|source|_L1", L1(source));
-    deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
+    cudaField<Foam::scalar> rA(nCells); // cudaField<Foam::scalar> rA(source - wA);
     rA = source;
     rA -= wA;
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
@@ -186,7 +173,7 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
         // --- Select and construct the preconditioner
         if (!this->preconPtr_)
         {
-            this->preconPtr_ = devicelduMatrix<deviceField>::preconditioner::New
+            this->preconPtr_ = devicelduMatrix<cudaField>::preconditioner::New
             (
                 *this,
                 this->controlDict_
@@ -279,12 +266,6 @@ Foam::solverPerformance Foam::deviceCuPCG<deviceField>::solve
     return ctx.performance;
 }
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::deviceCuPCG<Foam::cudaField>;
-#else
-template class Foam::deviceCuPCG<Foam::cpuField>;
 #endif
 
 // ************************************************************************* //

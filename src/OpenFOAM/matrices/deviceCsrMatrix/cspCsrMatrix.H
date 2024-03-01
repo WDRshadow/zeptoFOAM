@@ -39,11 +39,11 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
+
+#ifdef have_cuda
+
 #ifndef Foam_cspCsrMatrix_H
 #define Foam_cspCsrMatrix_H
-
-// CUDA
-// #include <cuda_runtime.h>
 
 // cuPCG
 #include <cusparse.h>
@@ -55,6 +55,7 @@ SourceFiles
 #include "label.H"
 #include "IOstreams.H"
 #include "deviceCsrMatrix.H"
+#include "cudaField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -68,10 +69,9 @@ namespace Foam
                            Class cspCsrMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class cspCsrMatrix
 :
-    public deviceCsrMatrix<deviceField>
+    public deviceCsrMatrix<cudaField>
 {
     public:
 
@@ -118,8 +118,8 @@ class cspCsrMatrix
          */
         void cspSpMV
         (
-            const deviceField<Foam::scalar>& xVec,
-            deviceField<Foam::scalar>& yVec
+            const cudaField<Foam::scalar>& xVec,
+            cudaField<Foam::scalar>& yVec
         );
 
 
@@ -143,10 +143,10 @@ class cspCsrMatrix
         cusparseSpMatDescr_t    cspA;
 
         /** \brief Cusparse X vector descriptive object. */
-        cusparseDnVecDescr_t    cspXvec;
+        cusparseDnVecDescr_t    cspXvec = nullptr;
 
         /** \brief Cusparse Y vector descriptive object. */
-        cusparseDnVecDescr_t    cspYvec;
+        cusparseDnVecDescr_t    cspYvec = nullptr;
 
         /** \brief Cusparse buffer */
         void *                  buffer = nullptr;
@@ -162,7 +162,7 @@ class cspCsrMatrix
 
 #endif
 
-
+#endif //endif off have_cuda
 
 // ************************************************************************* //
 

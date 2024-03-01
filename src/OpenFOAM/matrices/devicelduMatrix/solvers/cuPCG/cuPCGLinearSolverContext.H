@@ -34,12 +34,13 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
+#ifdef have_cuda
+
 #ifndef cuPCGFoamLinearSolverContext_H
 #define cuPCGFoamLinearSolverContext_H
 
 #include "linearSolverContext.H"
 #include "uncollatedFileOperation.H"
-#include "deviceCsrMatrix.H"
 #include "devicelduMatrix.H"
 #include "cspCsrMatrix.H"
 
@@ -49,14 +50,12 @@ namespace Foam
 {
 
 // Forward Declarations
-template<template<class> class deviceField>
 class cuPCGLinearSolverContext;
 
 /*---------------------------------------------------------------------------*\
                      Class cuPCGLinearSolverContext Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class cuPCGLinearSolverContext
 :
     public linearSolverContext
@@ -72,7 +71,7 @@ public:
 
     // Public Members
 
-        cspCsrMatrix<deviceField> cspCsrA;
+        cspCsrMatrix cspCsrA;
 
         static const word packageName;
 
@@ -128,6 +127,8 @@ public:
 } // End namespace Foam
 
 #endif
+
+#endif  //endif di have_cuda
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
