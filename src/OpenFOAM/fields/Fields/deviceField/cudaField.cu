@@ -847,16 +847,19 @@ Foam::tmp<Foam::cudaField<Type>> Foam::operator-
 )
 {
     const label nComps = pTraits<Type>::nComponents;
-    label numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    label numBlocks = (tA.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)
-        return;
+        return tA;
+    
     cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->size(),
+        tA.size(),
         reinterpret_cast<scalar*>(tA.data())
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
+
+    return tA;
 }
 
 template<class Type>

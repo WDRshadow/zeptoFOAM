@@ -368,6 +368,7 @@ Foam::tmp<Foam::cpuField<Type>> Foam::operator-
 )
 {
     tA.negate();
+    return tA;
 }
 
 template<class Type>
