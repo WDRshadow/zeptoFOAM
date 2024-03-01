@@ -124,8 +124,6 @@ public:
         }
     // Member Functions
 
-#ifdef have_cuda
-
         //- change the sign of all values of the field
         void negate();
 
@@ -172,8 +170,6 @@ public:
 
         // Return the sum of the field elements
         Type sum() const;
-
-#endif
 
     // Member Operators
 
