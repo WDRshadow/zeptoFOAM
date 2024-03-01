@@ -53,9 +53,9 @@ Foam::deviceCuPCG::deviceCuPCG
 (
     const word& fieldName,
     const devicelduMatrix<cudaField>& matrix,
-    // const FieldField<Field, scalar>& interfaceBouCoeffs,
-    // const FieldField<Field, scalar>& interfaceIntCoeffs,
-    // const lduInterfaceFieldPtrsList& interfaces,
+    const FieldField<cudaField, scalar>& interfaceBouCoeffs,
+    const FieldField<cudaField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,
     const dictionary& solverControls
 )
 :
@@ -63,9 +63,9 @@ Foam::deviceCuPCG::deviceCuPCG
     (
         fieldName,
         matrix,
-        // interfaceBouCoeffs,
-        // interfaceIntCoeffs,
-        // interfaces,
+        interfaceBouCoeffs,
+        interfaceIntCoeffs,
+        interfaces,
         solverControls
     ),
     eqName_(fieldName)
