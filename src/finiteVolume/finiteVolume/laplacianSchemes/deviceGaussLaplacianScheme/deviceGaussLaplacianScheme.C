@@ -131,7 +131,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 
     }
 
-    fvm.source() -= devicefvc::div(tfaceFluxCorrection())().internalField()*vf.mesh().V();
+    // fvm.source() -= devicefvc::div(tfaceFluxCorrection())().internalField()*vf.mesh().V();
 
     return tfvm;
 }
