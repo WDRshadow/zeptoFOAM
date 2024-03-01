@@ -203,8 +203,13 @@ public:
 
         void operator*=(const scalar& value);
         void operator/=(const scalar& value);
-
 };
+
+template<class Type>
+tmp<cpuField<Type>> operator-
+(
+    cpuField<Type>&
+);
 
 template<class Type>
 tmp<cpuField<Type>> operator+

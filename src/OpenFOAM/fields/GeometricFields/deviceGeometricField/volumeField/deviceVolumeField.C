@@ -452,6 +452,24 @@ void Foam::deviceVolumeField<deviceField, T>::operator/=(const deviceField<scala
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator-
+(
+    const tmp<deviceVolumeField<deviceField, T>>& tA
+)
+{
+    tmp<deviceVolumeField<deviceField, T>> tC(tA.ptr());
+
+    tC.ref().internalField().negate();
+    label numPatches = tC.ref().boundaryField().numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        tC.ref().boundaryField()[patchi].negate();
+    }
+
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator+
 (
     const deviceVolumeField<deviceField, T>& tA,
@@ -529,6 +547,11 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator*
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
+#define maketmpVolumeFieldUnaryGlobalOperator(deviceField, TypeA, Op)                          \
+    template Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::TypeA>> Foam::operator Op (  \
+        const tmp<Foam::deviceVolumeField<deviceField, Foam::TypeA>>& tA                       \
+    );
+
 #define makeVolumeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                           \
     template Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::TypeA>> Foam::operator Op (  \
         const Foam::deviceVolumeField<deviceField, Foam::TypeA>& tA,                           \
@@ -545,6 +568,10 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator*
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::scalar>;
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::vector>;
 template class Foam::deviceVolumeField<Foam::cudaField, Foam::tensor>;
+
+maketmpVolumeFieldUnaryGlobalOperator(Foam::cudaField, scalar, -)
+maketmpVolumeFieldUnaryGlobalOperator(Foam::cudaField, vector, -)
+maketmpVolumeFieldUnaryGlobalOperator(Foam::cudaField, tensor, -)
 
 makeVolumeFieldGlobalOperator(Foam::cudaField, scalar, scalar, +)
 makeVolumeFieldGlobalOperator(Foam::cudaField, vector, vector, +)
@@ -569,6 +596,10 @@ maketmpVolumeFieldGlobalOperator(Foam::cudaField, scalar, tensor, *)
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::scalar>;
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::vector>;
 template class Foam::deviceVolumeField<Foam::cpuField, Foam::tensor>;
+
+maketmpVolumeFieldUnaryGlobalOperator(Foam::cpuField, scalar, -)
+maketmpVolumeFieldUnaryGlobalOperator(Foam::cpuField, vector, -)
+maketmpVolumeFieldUnaryGlobalOperator(Foam::cpuField, tensor, -)
 
 makeVolumeFieldGlobalOperator(Foam::cpuField, scalar, scalar, +)
 makeVolumeFieldGlobalOperator(Foam::cpuField, vector, vector, +)

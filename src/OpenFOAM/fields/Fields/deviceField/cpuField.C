@@ -362,6 +362,15 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template<class Type>
+Foam::tmp<Foam::cpuField<Type>> Foam::operator-
+(
+    cpuField<Type>& tA
+)
+{
+    tA.negate();
+}
+
+template<class Type>
 Foam::tmp<Foam::cpuField<Type>> Foam::operator+
 (
     const cpuField<Type>& tA,
@@ -436,6 +445,11 @@ template class Foam::cpuField<Foam::scalar>;
 template class Foam::cpuField<Foam::vector>;
 template class Foam::cpuField<Foam::tensor>;
 
+#define makeFieldUnaryGlobalOperator(deviceField, TypeA, Op)                  \
+    template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
+        Foam::deviceField<Foam::TypeA>& tA                                    \
+    );
+
 #define makeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                \
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
         const Foam::deviceField<Foam::TypeA>& tA,                             \
@@ -449,6 +463,10 @@ template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::scalar>& f);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::vector>& f);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::tensor>& f);
+
+makeFieldUnaryGlobalOperator(cpuField, scalar, -)
+makeFieldUnaryGlobalOperator(cpuField, vector, -)
+makeFieldUnaryGlobalOperator(cpuField, tensor, -)
 
 makeFieldGlobalOperator(cpuField, scalar, scalar, +)
 makeFieldGlobalOperator(cpuField, vector, vector, +)

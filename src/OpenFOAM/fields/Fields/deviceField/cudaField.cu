@@ -841,6 +841,25 @@ void Foam::cudaField<Type>::operator/=(const scalar& value)
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template<class Type>
+Foam::tmp<Foam::cudaField<Type>> Foam::operator-
+(
+    cudaField<Type>& tA
+)
+{
+    const label nComps = pTraits<Type>::nComponents;
+    label numBlocks = (this->size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    if (numBlocks <= 0)
+        return;
+    cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        this->size(),
+        reinterpret_cast<scalar*>(tA.data())
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+}
+
+template<class Type>
 Foam::tmp<Foam::cudaField<Type>> Foam::operator+
 (
     const cudaField<Type>& tA,
@@ -914,6 +933,11 @@ template class Foam::cudaField<Foam::scalar>;
 template class Foam::cudaField<Foam::vector>;
 template class Foam::cudaField<Foam::tensor>;
 
+#define makeFieldUnaryGlobalOperator(deviceField, TypeA, Op)                  \
+    template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
+        Foam::deviceField<Foam::TypeA>& tA                                    \
+    );
+
 #define makeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                \
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
         const Foam::deviceField<Foam::TypeA>& tA,                             \
@@ -927,6 +951,10 @@ template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaField<Foam::scalar>& f);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaField<Foam::vector>& f);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cudaField<Foam::tensor>& f);
+
+makeFieldUnaryGlobalOperator(cudaField, scalar, -)
+makeFieldUnaryGlobalOperator(cudaField, vector, -)
+makeFieldUnaryGlobalOperator(cudaField, tensor, -)
 
 makeFieldGlobalOperator(cudaField, scalar, scalar, +)
 makeFieldGlobalOperator(cudaField, vector, vector, +)

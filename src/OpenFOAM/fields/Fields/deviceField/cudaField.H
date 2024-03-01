@@ -208,6 +208,12 @@ public:
 };
 
 template<class Type>
+tmp<cudaField<Type>> operator-
+(
+    cudaField<Type>&
+);
+
+template<class Type>
 tmp<cudaField<Type>> operator+
 (
     const cudaField<Type>&,

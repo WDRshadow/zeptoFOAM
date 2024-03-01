@@ -301,6 +301,12 @@ public:
 };
 
 template <template<class> class deviceField, typename T>
+tmp<deviceVolumeField<deviceField, T>> operator-
+(
+    const tmp<deviceVolumeField<deviceField, T>>&
+);
+
+template <template<class> class deviceField, typename T>
 tmp<deviceVolumeField<deviceField, T>> operator+
 (
     const deviceVolumeField<deviceField, T>&,
