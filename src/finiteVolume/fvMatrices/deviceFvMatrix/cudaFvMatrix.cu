@@ -169,21 +169,21 @@ void Foam::deviceFvMatrix<deviceField, Type>::setReference
 {
     if ((forceReference || true /*psi_.needReference()*/) && celli >= 0)
     {
+        deviceField<Type> dValue(1);
+        dValue.copyIn(&value);
+
         const label nComps = pTraits<Type>::nComponents;
 
         // serial execution on the device
         cudaSetReference<nComps><<<1, 1>>>
         (
             celli,
-            &value,
+            reinterpret_cast<const double*>(dValue.cdata()),
             reinterpret_cast<double *>(this->source().data()),
             this->diag().data()
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
-
-        // this->source()[celli] += this->diag()[celli]*value;
-        // this->diag()[celli] += this->diag()[celli];
     }
 }
 
