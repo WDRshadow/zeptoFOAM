@@ -87,8 +87,6 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
     const deviceVolumeField<deviceField, Type>&  vf
 )
 {
-    Info << "Foam::fv::deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian" << nl;
-
     deviceSurfaceField<deviceField, scalar> gammaMagSf
     (
         gamma*vf.mesh().magSf()

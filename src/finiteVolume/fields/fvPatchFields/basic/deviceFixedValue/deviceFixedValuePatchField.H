@@ -123,6 +123,19 @@ public:
     //  evaluation of the gradient of this patchField
     virtual tmp<deviceField<T>> gradientBoundaryCoeffs() const;
 
+    //- Member Operators
+
+        //- Copies data from one patch to another already initialized
+        virtual void operator=(const devicePatchField<deviceField, T>& fld) {}
+
+        //- Copies data from one patch to another already initialized
+        virtual void operator=(const deviceField<T>& fld) {}
+
+        //- Copies data from one field to another already initialized
+        virtual void operator=(const tmp<deviceField<T>>& tfld) {}
+
+        //- Copies a constant value to the whole patch
+        virtual void operator=(const T& value) {}
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

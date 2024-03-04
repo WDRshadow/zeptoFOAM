@@ -316,20 +316,20 @@ public:
             Pstream::commsTypes::blocking
     )
     {}
+    
     // Member Operators
 
-    //- Copies data from one patch to another already initialized
-    void operator=(const devicePatchField<deviceField, T>& patchFld);
+        //- Copies data from one patch to another already initialized
+        virtual void operator=(const devicePatchField<deviceField, T>& fld);
 
-    //- Copies data from a tmp field to a patch already initialized
-    void operator=(const tmp<deviceField<T>>& tfld);
+        //- Copies data from one patch to another already initialized
+        virtual void operator=(const deviceField<T>& fld);
 
-    //- Copies data from a field to a patch already initialized
-    void operator=(const deviceField<T>& fld);
+        //- Copies data from one field to another already initialized
+        virtual void operator=(const tmp<deviceField<T>>& tfld);
 
-    //- Copies a constant value to the whole patch
-    void operator=(const T& value);
-
+        //- Copies a constant value to the whole patch
+        virtual void operator=(const T& value);
 };
 
 

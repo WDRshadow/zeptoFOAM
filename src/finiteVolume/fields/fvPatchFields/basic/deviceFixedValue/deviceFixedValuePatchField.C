@@ -125,7 +125,7 @@ Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::grad
         tfld.ref().replace(cmpt, temp_1.ref());
     }
     return tfld;
-};
+}
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the gradient of this patchField
@@ -144,7 +144,7 @@ Foam::tmp<deviceField<T>> Foam::deviceFixedValuePatchField<deviceField, T>::grad
         tfld.ref().replace(cmpt, temp_1.ref());
     }
     return tfld;
-};
+}
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
