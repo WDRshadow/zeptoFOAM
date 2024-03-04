@@ -32,7 +32,8 @@ Description
     Abstract base class for processor coupled interfaces.
 
 SourceFiles
-    deviceProcessorLduIntefaceField.C
+    cpuProcessorLduIntefaceField.C
+    cudaProcessorLduIntefaceField.cu
 
 */
 
