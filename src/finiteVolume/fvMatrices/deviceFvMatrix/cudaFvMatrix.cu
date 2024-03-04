@@ -183,16 +183,19 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
 {
     for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaAddBoundaryDiagToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            psi_.mesh().boundaryMesh()[patchi].begin(),
-            psi_.mesh().boundaryMesh()[patchi].end(),
-            psi_.mesh().owner().cdata(),
-            this->internalCoeffs_[patchi].component(cmpt).ref().data(),
-            diag.data()
-        );
-        CHECK_LAST_CUDA_ERROR();
+        if (psi_.mesh().boundaryMesh()[patchi].size())
+        {
+            label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaAddBoundaryDiagToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                psi_.mesh().boundaryMesh()[patchi].begin(),
+                psi_.mesh().boundaryMesh()[patchi].end(),
+                psi_.mesh().owner().cdata(),
+                this->internalCoeffs_[patchi].component(cmpt).ref().data(),
+                diag.data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 }
@@ -206,16 +209,19 @@ void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
     const label nComps = pTraits<Type>::nComponents;
     for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaAddCmptAvBoundaryDiagToInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            psi_.mesh().boundaryMesh()[patchi].begin(),
-            psi_.mesh().boundaryMesh()[patchi].end(),
-            psi_.mesh().owner().cdata(),
-            reinterpret_cast<const double*>(this->internalCoeffs_[patchi].cdata()),
-            diag.data()
-        );
-        CHECK_LAST_CUDA_ERROR();
+        if (psi_.mesh().boundaryMesh()[patchi].size())
+        {
+            label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaAddCmptAvBoundaryDiagToInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                psi_.mesh().boundaryMesh()[patchi].begin(),
+                psi_.mesh().boundaryMesh()[patchi].end(),
+                psi_.mesh().owner().cdata(),
+                reinterpret_cast<const double*>(this->internalCoeffs_[patchi].cdata()),
+                diag.data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 }
@@ -231,31 +237,34 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
     const label nComps = pTraits<Type>::nComponents;
     for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        if (!psi_.boundaryField()[patchi].coupled())
+        if (psi_.mesh().boundaryMesh()[patchi].size())
         {
-            cudaAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                psi_.mesh().boundaryMesh()[patchi].begin(),
-                psi_.mesh().boundaryMesh()[patchi].end(),
-                psi_.mesh().owner().cdata(),
-                reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
-                reinterpret_cast<double *>(source.data())
-            );
-            CHECK_LAST_CUDA_ERROR();
-        }
-        else if (couples)
-        {
-            cudaCoupledAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                psi_.mesh().boundaryMesh()[patchi].begin(),
-                psi_.mesh().boundaryMesh()[patchi].end(),
-                psi_.mesh().owner().cdata(),
-                reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
-                reinterpret_cast<const double*>(psi_.boundaryField()[patchi].patchNeighbourField().cref().cdata()),
-                reinterpret_cast<double*>(source.data())
-            );
-            CHECK_LAST_CUDA_ERROR();
+            int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            if (!psi_.boundaryField()[patchi].coupled())
+            {
+                cudaAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    psi_.mesh().boundaryMesh()[patchi].begin(),
+                    psi_.mesh().boundaryMesh()[patchi].end(),
+                    psi_.mesh().owner().cdata(),
+                    reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
+                    reinterpret_cast<double *>(source.data())
+                );
+                CHECK_LAST_CUDA_ERROR();
+            }
+            else if (couples)
+            {
+                cudaCoupledAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    psi_.mesh().boundaryMesh()[patchi].begin(),
+                    psi_.mesh().boundaryMesh()[patchi].end(),
+                    psi_.mesh().owner().cdata(),
+                    reinterpret_cast<const double *>(this->boundaryCoeffs_[patchi].cdata()),
+                    reinterpret_cast<const double*>(psi_.boundaryField()[patchi].patchNeighbourField().cref().cdata()),
+                    reinterpret_cast<double*>(source.data())
+                );
+                CHECK_LAST_CUDA_ERROR();
+            }
         }
     }
     deviceSynchronize();

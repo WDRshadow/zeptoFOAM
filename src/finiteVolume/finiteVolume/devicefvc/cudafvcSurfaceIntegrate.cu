@@ -112,19 +112,21 @@ void surfaceIntegrate
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-        const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
-        const label endFace = vf.mesh().boundaryMesh()[patchi].end();
-        numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-
-        cudaFvcSurfaceIntegrateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
-            vf.mesh().owner().cdata(),
-            reinterpret_cast<double*>(vf.internalField().data()),
-            reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata())
-        );
-        CHECK_LAST_CUDA_ERROR();
+        if (vf.mesh().boundaryMesh()[patchi].size())
+        {
+            const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
+            const label endFace = vf.mesh().boundaryMesh()[patchi].end();
+            numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaFvcSurfaceIntegrateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                beginFace,
+                endFace,
+                vf.mesh().owner().cdata(),
+                reinterpret_cast<double*>(vf.internalField().data()),
+                reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 
