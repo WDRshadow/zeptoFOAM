@@ -82,11 +82,10 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
             vf.mesh()
         )
     );
-
     const label nComps = pTraits<Type>::nComponents;
     const int* owner = vf.mesh().owner().cdata();
     const int* neighbour = vf.mesh().neighbour().cdata();
-    const double* SfPtr = reinterpret_cast<const double*>(vf.mesh().Sf().internalField().cdata());
+    const double* SfPtr = reinterpret_cast<const double*>(Sf.internalField().cdata());
     const double* vfPtr = reinterpret_cast<const double*>(vf.internalField().cdata());
     const double* weights = reinterpret_cast<const double*>(this->weights(vf).internalField().cdata());
     double* sf = reinterpret_cast<double*>(tsf.ref().internalField().data());
@@ -108,7 +107,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
         const double* vfPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata());
-        const double* SfPtr = reinterpret_cast<const double*>(vf.mesh().Sf().boundaryField()[patchi].cdata());
+        const double* SfPtr = reinterpret_cast<const double*>(Sf.boundaryField()[patchi].cdata());
         double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
         for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
         {

@@ -194,7 +194,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         vf.mesh().nInternalFaces(),
         vf.mesh().owner().cdata(),
         vf.mesh().neighbour().cdata(),
-        reinterpret_cast<const double*>(vf.mesh().Sf().internalField().cdata()),
+        reinterpret_cast<const double*>(Sf.internalField().cdata()),
         reinterpret_cast<const double*>(vf.internalField().cdata()),
         reinterpret_cast<const double*>(this->weights(vf).internalField().cdata()),
         reinterpret_cast<double*>(tsf.ref().internalField().data())
@@ -210,7 +210,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
             cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 vf.mesh().boundaryMesh()[patchi].size(),
-                reinterpret_cast<const double*>(vf.mesh().Sf().boundaryField()[patchi].cdata()),
+                reinterpret_cast<const double*>(Sf.boundaryField()[patchi].cdata()),
                 reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
                 reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
             );
