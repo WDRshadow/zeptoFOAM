@@ -256,7 +256,7 @@ void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
 {
-    this->operator+=(fld.ref());
+    this->operator+=(fld());
 }
 
 //- Subtracts a field from field
@@ -273,7 +273,7 @@ void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
 {
-    this->operator-=(fld.ref());
+    this->operator-=(fld());
 }
 
 //- Multiplies a field with field
@@ -290,7 +290,7 @@ void Foam::cpuField<Type>::operator*=(const cpuField<scalar>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator*=(const tmp<cpuField<scalar>>& fld)
 {
-    this->operator*=(fld.ref());
+    this->operator*=(fld());
 }
 
 //- Divides field by a field
@@ -313,7 +313,7 @@ void Foam::cpuField<Type>::operator/=(const cpuField<scalar>& fld)
 template<class Type>
 void Foam::cpuField<Type>::operator/=(const tmp<cpuField<scalar>>& fld)
 {
-    this->operator/=(fld.ref());
+    this->operator/=(fld());
 }
 
 //- Sums a scalar value to field

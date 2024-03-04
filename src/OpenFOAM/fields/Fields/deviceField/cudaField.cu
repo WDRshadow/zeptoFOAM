@@ -699,7 +699,7 @@ void Foam::cudaField<Type>::operator+=(const cudaField<Type>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator+=(const tmp<cudaField<Type>>& fld)
 {
-    this->operator+=(fld.ref());
+    this->operator+=(fld());
 }
 
 //- Subtracts a field from field
@@ -726,7 +726,7 @@ void Foam::cudaField<Type>::operator-=(const cudaField<Type>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator-=(const tmp<cudaField<Type>>& fld)
 {
-    this->operator-=(fld.ref());
+    this->operator-=(fld());
 }
 
 //- Multiplies a field with field
@@ -753,7 +753,7 @@ void Foam::cudaField<Type>::operator*=(const cudaField<scalar>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator*=(const tmp<cudaField<scalar>>& fld)
 {
-    this->operator*=(fld.ref());
+    this->operator*=(fld());
 }
 
 //- Divides field by a field
@@ -780,7 +780,7 @@ void Foam::cudaField<Type>::operator/=(const cudaField<scalar>& fld)
 template<class Type>
 void Foam::cudaField<Type>::operator/=(const tmp<cudaField<scalar>>& fld)
 {
-    this->operator/=(fld.ref());
+    this->operator/=(fld());
 }
 
 //- Sums a scalar value to field
