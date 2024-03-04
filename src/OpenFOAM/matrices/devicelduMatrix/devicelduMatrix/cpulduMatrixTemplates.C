@@ -35,7 +35,7 @@ License
 
 template<template<class> class deviceField>
 template<class Type>
-Foam::tmp<deviceField<Type>> 
+Foam::tmp<deviceField<Type>>
 Foam::devicelduMatrix<deviceField>::H(const deviceField<Type>& psi) const
 {
     tmp<deviceField<Type>> tHpsi
@@ -73,9 +73,9 @@ Foam::devicelduMatrix<deviceField>::faceH(const deviceField<Type>& psi) const
         const Type* __restrict__ psiPtr = psi.cdata();
 
         const label* __restrict__ uPtr = this->mesh().neighbour().cdata();
-        const label* __restrict__ lPtr = this->mesh().owner().cdata(); 
+        const label* __restrict__ lPtr = this->mesh().owner().cdata();
 
-	const scalar* __restrict__ lowerPtr = this->lower().cdata();
+        const scalar* __restrict__ lowerPtr = this->lower().cdata();
         const scalar* __restrict__ upperPtr = this->upper().cdata();
 
         const label nInternalFaces = this->mesh().nInternalFaces();

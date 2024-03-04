@@ -134,8 +134,8 @@ void cudaCoupledAddToSource
     {
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            atomicAdd(&source[cmpt + owner[facei]*nComps], 
-		      pnf[cmpt+iLocFace*nComps]*pbc[cmpt + iLocFace*nComps]);
+            atomicAdd(&source[cmpt + owner[facei]*nComps],
+                             pnf[cmpt+iLocFace*nComps]*pbc[cmpt + iLocFace*nComps]);
         }
     }
 }

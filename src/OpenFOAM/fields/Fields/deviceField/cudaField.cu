@@ -850,7 +850,7 @@ Foam::tmp<Foam::cudaField<Type>> Foam::operator-
     label numBlocks = (tA.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)
         return tA;
-    
+
     cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         tA.size(),

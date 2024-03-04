@@ -344,7 +344,7 @@ Foam::deviceFvMatrix<deviceField, Type>::H() const
     }
 
     Hphi.internalField() += devicelduMatrix<deviceField>::H(psi_.internalField()).ref() + source_;
-    addBoundarySource(Hphi.internalField()); 
+    addBoundarySource(Hphi.internalField());
 
     Hphi.internalField() /= psi_.mesh().V();
     Hphi.correctBoundaryConditions();
@@ -393,16 +393,16 @@ Foam::deviceFvMatrix<deviceField, Type>::flux() const
     tmp<deviceSurfaceField<deviceField, Type>> tfieldFlux
     (
         new deviceSurfaceField<deviceField, Type>
-	(
+        (
             "flux(" + psi_.name() + ')',
             psi_.mesh()
-	)
+        )
     );
-    
+
     auto& fieldFlux = tfieldFlux.ref();
 
     // fieldFlux.setOriented();
-    
+
     for (direction cmpt=0; cmpt<pTraits<Type>::nComponents; cmpt++)
     {
         fieldFlux.internalField().replace

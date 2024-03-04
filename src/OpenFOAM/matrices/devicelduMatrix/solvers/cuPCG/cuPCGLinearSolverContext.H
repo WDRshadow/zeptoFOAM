@@ -83,7 +83,7 @@ public:
             linearSolverContext(eqName),
             loaded_(false)
         {
-            cspCsrA.initialize(); 
+            cspCsrA.initialize();
 
             Info << "Initializing context cuPCG-" << eqName << nl;
             loaded_ = 1;

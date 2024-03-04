@@ -45,7 +45,7 @@ void Foam::constrainPressure
     const MRFType& MRF
 )
 {
-    // TODO: The correction is needed for the following BC: 
+    // TODO: The correction is needed for the following BC:
     // prghPermeableAlphaTotalPressureFvPatchScalarField.H
     // fixedFluxPressureFvPatchScalarField.H
 

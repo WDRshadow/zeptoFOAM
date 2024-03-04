@@ -112,7 +112,7 @@ class cspCsrMatrix
         );*/
 
         /** \brief Create a cuSparse dense vector descriptor.
-         * 
+         *
          * \param xVec [in] vector that multiply the matrix.
          * \param yVec [in, out] result vector.
          */

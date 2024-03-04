@@ -51,8 +51,8 @@ bool Foam::adjustPhi
         for (label patchi=0; patchi<numPatches; ++patchi)
         {
             if (!phi.boundaryField()[patchi].coupled())
-	    {
-	        if (U.boundaryField()[patchi].fixesValue() && true /*&& !isA<inletOutletFvPatchVectorField>(Up)*/)
+            {
+                if (U.boundaryField()[patchi].fixesValue() && true /*&& !isA<inletOutletFvPatchVectorField>(Up)*/)
                 {
                     scalar* phiPtr = phi.boundaryField()[patchi].data();
                     const label nPatchFaces = phi.boundaryField()[patchi].size();
@@ -67,7 +67,7 @@ bool Foam::adjustPhi
                         {
                             fixedMassOut += phiPtr[i];
                         }
-		    } */
+                    } */
                 }
                 else
                 {

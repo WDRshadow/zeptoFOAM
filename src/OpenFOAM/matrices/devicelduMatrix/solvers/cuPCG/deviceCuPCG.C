@@ -128,7 +128,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
 
     // --- Calculate A.psi
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA (initial)", wArA);
-    
+
     Amat.cspSpMV(psi, wA);
     // this->matrix_.Amul(wA, psi); //, interfaceBouCoeffs_, interfaces_, cmpt
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));

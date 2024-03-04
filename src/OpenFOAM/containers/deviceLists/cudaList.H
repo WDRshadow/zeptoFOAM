@@ -130,8 +130,8 @@ private:
 template<class T>
 Ostream& operator<<(Ostream& os, const cudaList<T>& list)
 {
-	List<T> tmpList(list.size());
-	list.copyOut(tmpList.data(), uint64(list.size()));
+               List<T> tmpList(list.size());
+        list.copyOut(tmpList.data(), uint64(list.size()));
     os << tmpList;
     return os;
 }

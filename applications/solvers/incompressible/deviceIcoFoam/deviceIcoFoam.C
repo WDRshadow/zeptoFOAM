@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
                 devicefvc::flux(HbyA)
               // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
             );
-	     
+
             adjustPhi(phiHbyA, devU, devp);
 
             // Update the pressure BCs to ensure flux consistency
