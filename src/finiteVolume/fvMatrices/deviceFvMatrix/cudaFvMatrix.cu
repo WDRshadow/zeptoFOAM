@@ -65,10 +65,7 @@ void cudaAddBoundaryDiagToInternalField
     int facei = beginFace + iLocFace;
     if (facei < endFace)
     {
-        // Extract indices
-        int own = owner[facei];
-
-        atomicAdd(&diag[own], internalCoeffs[iLocFace]);
+        atomicAdd(&diag[owner[facei]], internalCoeffs[iLocFace]);
     }
 }
 
@@ -87,16 +84,13 @@ void cudaAddCmptAvBoundaryDiagToInternalField
     int facei = beginFace + iLocFace;
     if (facei < endFace)
     {
-        // Extract indices
-        int own = owner[facei];
-
         double cmptAv = 0.;
         for(int iComp=0; iComp<nComps; ++iComp)
         {
             cmptAv += internalCoeffs[iComp + iLocFace*nComps];
         }
-        cmptAv /= 3;
-        atomicAdd(&diag[own], cmptAv);
+        cmptAv /= nComps;
+        atomicAdd(&diag[owner[facei]], cmptAv);
     }
 }
 
@@ -106,7 +100,7 @@ void cudaAddToSource
 (
     const int beginFace,
     const int endFace,
-    const int * const owners,
+    const int * const owner,
     const double * const pbc,
           double * const source
 )
@@ -115,15 +109,11 @@ void cudaAddToSource
     int facei = beginFace + iLocFace;
     if (facei < endFace)
     {
-        // Extract indices
-        int own = owners[facei];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            atomicAdd(&source[cmpt + own*nComps], pbc[cmpt + iLocFace*nComps]);
+            atomicAdd(&source[cmpt + owner[facei]*nComps], pbc[cmpt + iLocFace*nComps]);
         }
     }
-
-    return;
 }
 
 template <int nComps>
@@ -132,7 +122,7 @@ void cudaCoupledAddToSource
 (
     const int beginFace,
     const int endFace,
-    const int * const owners,
+    const int * const owner,
     const double * const pbc,
     const double * const pnf,
           double * const source
@@ -142,15 +132,12 @@ void cudaCoupledAddToSource
     int facei = beginFace + iLocFace;
     if (facei < endFace)
     {
-        // Extract indices
-        int own = owners[facei];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            atomicAdd(&source[cmpt + own*nComps], pnf[cmpt+iLocFace*nComps]*pbc[cmpt + iLocFace*nComps]);
+            atomicAdd(&source[cmpt + owner[facei]*nComps], 
+		      pnf[cmpt+iLocFace*nComps]*pbc[cmpt + iLocFace*nComps]);
         }
     }
-
-    return;
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -196,7 +183,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
 {
     for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaAddBoundaryDiagToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             psi_.mesh().boundaryMesh()[patchi].begin(),
@@ -219,7 +206,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
     const label nComps = pTraits<Type>::nComponents;
     for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        label numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaAddCmptAvBoundaryDiagToInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             psi_.mesh().boundaryMesh()[patchi].begin(),
@@ -244,7 +231,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
     const label nComps = pTraits<Type>::nComponents;
     for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
     {
-        int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + 1) / NUM_THREADS_PER_BLOCK + 1;
+        int numBlocks = (psi_.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         if (!psi_.boundaryField()[patchi].coupled())
         {
             cudaAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
