@@ -69,7 +69,8 @@ void cudaFvmGaussDivBoundary
     const double * const valueInternalCoeffs,
     const double * const valueBoundaryCoeffs,
           double * const internalCoeffs,
-          double * const source
+          double * const boundaryCoeffs
+//          double * const source
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
@@ -79,7 +80,8 @@ void cudaFvmGaussDivBoundary
         for(int iComp=0; iComp<nComps; ++iComp)
         {
             internalCoeffs[iComp + iLocFace*nComps] = faceFlux[iLocFace] * valueInternalCoeffs[iComp + iLocFace*nComps];
-            atomicAdd(&source[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
+//            atomicAdd(&source[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
+            atomicAdd(&boundaryCoeffs[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
         }
     }
 }
@@ -126,7 +128,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     deviceField<scalar>& diag = fvm.diag();
     deviceField<scalar>& upper = fvm.upper();
     deviceField<scalar>& lower = fvm.lower();
-    deviceField<Type>& source = fvm.source();
+    //deviceField<Type>& source = fvm.source();
 
     int numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvmGaussDivInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -149,6 +151,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
         deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
+        deviceField<Type>& boundaryCoeffs = fvm.boundaryCoeffs()[patchi];
         const deviceField<Type>& bvf = vf.boundaryField()[patchi];
         const deviceField<scalar>& bfaceFlux = faceFlux.boundaryField()[patchi];
         const deviceField<scalar>& bweights = weights.boundaryField()[patchi];
@@ -171,7 +174,8 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
                 reinterpret_cast<const double*>(valueInternalCoeffs.cdata()),
                 reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
                 reinterpret_cast<double*>(internalCoeffs.data()),
-                reinterpret_cast<double*>(source.data())
+                reinterpret_cast<double*>(boundaryCoeffs.data())
+               // reinterpret_cast<double*>(source.data())
             );
             CHECK_LAST_CUDA_ERROR();
         }
