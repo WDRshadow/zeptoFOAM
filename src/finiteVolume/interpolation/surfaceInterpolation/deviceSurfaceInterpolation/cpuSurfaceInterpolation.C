@@ -155,7 +155,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
     if (!nonOrthoDeltaCoeffs_)
     {
         surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
-        this->deltaCoeffs_.reset
+        this->nonOrthoDeltaCoeffs_.reset
         (
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
