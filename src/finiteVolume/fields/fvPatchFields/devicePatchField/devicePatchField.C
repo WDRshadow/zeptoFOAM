@@ -234,10 +234,18 @@ void Foam::devicePatchField<deviceField, T>::operator=(const devicePatchField<de
     deviceField<T>::operator=(patchFld);
 }
 
+//- Copies data from a tmp field to a patch already initialized
 template <template<class> class deviceField, typename T>
 void Foam::devicePatchField<deviceField, T>::operator=(const tmp<deviceField<T>>& tfld)
 {
     deviceField<T>::operator=(tfld);
+}
+
+//- Copies data from a field to a patch already initialized
+template <template<class> class deviceField, typename T>
+void Foam::devicePatchField<deviceField, T>::operator=(const deviceField<T>& fld)
+{
+    deviceField<T>::operator=(fld);
 }
 
 //- Copies a constant value to the whole patch

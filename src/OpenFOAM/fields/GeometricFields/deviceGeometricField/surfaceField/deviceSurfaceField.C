@@ -201,6 +201,10 @@ Foam::deviceSurfaceField<deviceField, T>::component(const label direction) const
 
     deviceSurfaceField<deviceField, cmptType>& sf = tsf.ref();
     sf.internalField() = this->internalField_.component(direction);
+    for (label patchi = 0; patchi < this->boundaryField_.numPatches(); ++patchi)
+    {
+        sf.boundaryField()[patchi] = this->boundaryField_[patchi].component(direction);
+    }
 
     return tsf;
 }

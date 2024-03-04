@@ -237,6 +237,10 @@ Foam::deviceVolumeField<deviceField, T>::component(const label direction) const
 
     deviceVolumeField<deviceField, cmptType>& vf = tvf.ref();
     vf.internalField() = this->internalField_.component(direction);
+    for (label patchi = 0; patchi < this->boundaryField_.numPatches(); ++patchi)
+    {
+        vf.boundaryField()[patchi] = this->boundaryField_[patchi].component(direction);
+    }
 
     return tvf;
 }

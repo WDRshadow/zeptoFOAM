@@ -321,8 +321,11 @@ public:
     //- Copies data from one patch to another already initialized
     void operator=(const devicePatchField<deviceField, T>& patchFld);
 
-    //- Copies data from one field to another already initialized
+    //- Copies data from a tmp field to a patch already initialized
     void operator=(const tmp<deviceField<T>>& tfld);
+
+    //- Copies data from a field to a patch already initialized
+    void operator=(const deviceField<T>& fld);
 
     //- Copies a constant value to the whole patch
     void operator=(const T& value);
