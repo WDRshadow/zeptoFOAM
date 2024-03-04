@@ -46,7 +46,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     internalField_(mesh.nCells(), reinterpret_cast<T*>(volumeField.data())),
     boundaryField_(internalField_, mesh, volumeField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
-    timeIndex_(volumeField.timeIndex())
+    timeIndex_(volumeField.timeIndex() + 1)
 {
 }
 
@@ -291,8 +291,14 @@ void Foam::deviceVolumeField<deviceField, T>::copyOut(T* const fld)
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::storeOldTimes() const
 {
-    if (field0Ptr_)
+    if 
+    (
+        field0Ptr_
+     && this->timeIndex_ != this->mesh().openFoamMesh().time().timeIndex()
+     && !this->name().ends_with("_0")
+    )
     {
+	this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
         if (field0Ptr_->timeIndex_ < this->timeIndex_)
         {
             field0Ptr_->internalField_ = this->internalField_;
@@ -304,7 +310,6 @@ void Foam::deviceVolumeField<deviceField, T>::storeOldTimes() const
             field0Ptr_->timeIndex_ = this->timeIndex_;
         }
     }
-    return;
 }
 
 //- Return non-const old time field
@@ -335,8 +340,6 @@ const Foam::deviceVolumeField<deviceField, T>& Foam::deviceVolumeField<deviceFie
     {
         storeOldTimes();
     }
-
-    this->timeIndex_ = this->volumeField_->time().timeIndex();
 
     return *field0Ptr_;
 }
