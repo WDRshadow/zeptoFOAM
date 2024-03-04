@@ -97,7 +97,7 @@ Foam::tmp<deviceField<Type>> Foam::devicelduMatrix<deviceField>::H(const deviceF
     if (this->lowerPtr_ || this->upperPtr_)
     {
         const label nComps = pTraits<Type>::nComponents;
-        const int numBlocks = (this->mesh().nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = (this->mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaComputeH<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             this->mesh().nInternalFaces(),

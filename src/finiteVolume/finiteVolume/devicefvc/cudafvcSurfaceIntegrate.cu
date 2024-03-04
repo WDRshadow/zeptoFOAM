@@ -55,18 +55,12 @@ void cudaFvcSurfaceIntegrateInternal
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nInternalFaces)
     {
-        // Get the indices of the previous and the next cell
-        int own = owner[facei];
-        int nei = neighbour[facei];
-
         for (int iComp=0; iComp<nComps; ++iComp)
         {
-            atomicAdd(&ivf[iComp + own*nComps],  issf[iComp + facei*nComps]);
-            atomicAdd(&ivf[iComp + nei*nComps], -issf[iComp + facei*nComps]);
+            atomicAdd(&ivf[iComp + owner[facei]*nComps],  issf[iComp + facei*nComps]);
+            atomicAdd(&ivf[iComp + neighbour[facei]*nComps], -issf[iComp + facei*nComps]);
         }
     }
-
-    return;
 }
 
 template <int nComps>
@@ -85,16 +79,11 @@ void cudaFvcSurfaceIntegrateBoundary
     int facei = beginFace + locFacei;
     if (locFacei < nFaces)
     {
-        // Get the indices of the previous and the next cell
-        int own = owner[facei];
-
         for (int iComp=0; iComp<nComps; ++iComp)
         {
-            atomicAdd(&ivf[iComp + own*nComps],  bssf[iComp + locFacei*nComps]);
+            atomicAdd(&ivf[iComp + owner[facei]*nComps],  bssf[iComp + locFacei*nComps]);
         }
     }
-
-    return;
 }
 
 
@@ -125,7 +114,7 @@ void surfaceIntegrate
     {
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
-        numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
         cudaFvcSurfaceIntegrateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
