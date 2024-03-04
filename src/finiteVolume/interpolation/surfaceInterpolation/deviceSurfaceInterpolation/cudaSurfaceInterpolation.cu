@@ -229,34 +229,44 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 {
     if (!weights_)
     {
+        surfaceScalarField weightsOr(this->mesh_.openFoamMesh().weights());
         this->weights_.reset
         (
             new deviceSurfaceField<deviceField, Foam::scalar>
             (
                 "weights",
-                this->mesh_
+                this->mesh_,
+                weightsOr
             )
         );
-        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaComputeWeightsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-                this->mesh_.nInternalFaces(),
-                this->mesh_.owner().cdata(),
-                this->mesh_.neighbour().cdata(),
-                reinterpret_cast<const double*>(this->mesh_.C().internalField().cdata()),
-                reinterpret_cast<const double*>(this->mesh_.Cf().internalField().cdata()),
-                reinterpret_cast<const double*>(this->mesh_.Sf().internalField().cdata()),
-                this->weights_.ref().internalField().data()
-        );
-        CHECK_LAST_CUDA_ERROR();
+        //this->weights_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    (
+        //        "weights",
+        //        this->mesh_
+        //    )
+        //);
+        //int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        //cudaComputeWeightsInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        //(
+        //        this->mesh_.nInternalFaces(),
+        //        this->mesh_.owner().cdata(),
+        //        this->mesh_.neighbour().cdata(),
+        //        reinterpret_cast<const double*>(this->mesh_.C().internalField().cdata()),
+        //        reinterpret_cast<const double*>(this->mesh_.Cf().internalField().cdata()),
+        //        reinterpret_cast<const double*>(this->mesh_.Sf().internalField().cdata()),
+        //        this->weights_.ref().internalField().data()
+        //);
+        //CHECK_LAST_CUDA_ERROR();
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi<numPatches; ++patchi)
-        {
-            scalar one(1.0);
-            this->weights_.ref().boundaryField()[patchi] = one;
-        }
-        deviceSynchronize();
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi<numPatches; ++patchi)
+        //{
+        //    scalar one(1.0);
+        //    this->weights_.ref().boundaryField()[patchi] = one;
+        //}
+        //deviceSynchronize();
     }
 
     return weights_();
@@ -384,69 +394,79 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
 {
     if (!nonOrthCorrectionVectors_)
     {
+        surfaceVectorField noCorrV(this->mesh_.openFoamMesh().nonOrthCorrectionVectors());
         this->nonOrthCorrectionVectors_.reset
         (
             new deviceSurfaceField<deviceField, Foam::vector>
             (
-                "nonOrthoDeltaCoeffs",
-                this->mesh_
+                "nonOrthCorrectionVectors",
+                this->mesh_,
+                noCorrV
             )
         );
+        //this->nonOrthCorrectionVectors_.reset
+        //(
+        //    new deviceSurfaceField<deviceField, Foam::vector>
+        //    (
+        //        "nonOrthoDeltaCoeffs",
+        //        this->mesh_
+        //    )
+        //);
 
-        auto& corrVecs = nonOrthCorrectionVectors_().internalField();
-        // corrVecs.setOriented();
-        tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
-        // const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
+//        auto& corrVecs = nonOrthCorrectionVectors_().internalField();
+//        // corrVecs.setOriented();
+//        tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
+//        // const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
+//
+//        // Set local references to mesh data
+//        const deviceField<vector>& C = this->mesh_.C().internalField();
+//        const deviceField<label>& owner = this->mesh_.owner();
+//        const deviceField<label>& neighbour = this->mesh_.neighbour();
+//        const deviceField<vector>& Sf = this->mesh_.Sf().internalField();
+//        const deviceField<scalar>& magSf = this->mesh_.magSf().internalField();
+//
+//        // Kernel computing internal field
+//        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+//        cudaNonOrthCorrectionVectors<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+//        (
+//            this->mesh_.nInternalFaces(),
+//            reinterpret_cast<const double *>(this->mesh_.C().internalField().cdata()),
+//            this->mesh_.owner().cdata(),
+//            this->mesh_.neighbour().cdata(),
+//            reinterpret_cast<const double *>(this->mesh_.Sf().internalField().cdata()),
+//            this->mesh_.magSf().internalField().cdata(),
+//            tNonOrthoDeltaCoeffs().internalField().cdata(),
+//            reinterpret_cast<double *>(corrVecs.data())
+//        );
+//        CHECK_LAST_CUDA_ERROR();
+//        deviceSynchronize();
+//
+//        // Boundary correction vectors set to zero for boundary patches
+//        // and calculated consistently with internal corrections for
+//        // coupled patches
+//        auto& corrVecsBf = nonOrthCorrectionVectors_().boundaryField();
 
-        // Set local references to mesh data
-        const deviceField<vector>& C = this->mesh_.C().internalField();
-        const deviceField<label>& owner = this->mesh_.owner();
-        const deviceField<label>& neighbour = this->mesh_.neighbour();
-        const deviceField<vector>& Sf = this->mesh_.Sf().internalField();
-        const deviceField<scalar>& magSf = this->mesh_.magSf().internalField();
+        //label numPatches = this->mesh_.boundaryMesh().size();
+        //for (label patchi = 0; patchi < numPatches; ++patchi)
+        //{
+        //    devicePatchField<deviceField, vector>& patchCorrVecs = corrVecsBf[patchi];
 
-        // Kernel computing internal field
-        int numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaNonOrthCorrectionVectors<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            this->mesh_.nInternalFaces(),
-            reinterpret_cast<const double *>(this->mesh_.C().internalField().cdata()),
-            this->mesh_.owner().cdata(),
-            this->mesh_.neighbour().cdata(),
-            reinterpret_cast<const double *>(this->mesh_.Sf().internalField().cdata()),
-            this->mesh_.magSf().internalField().cdata(),
-            tNonOrthoDeltaCoeffs().internalField().cdata(),
-            reinterpret_cast<double *>(corrVecs.data())
-        );
-        CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
+        //    const devicePatch& p = patchCorrVecs.patch();
 
-        // Boundary correction vectors set to zero for boundary patches
-        // and calculated consistently with internal corrections for
-        // coupled patches
-        auto& corrVecsBf = nonOrthCorrectionVectors_().boundaryField();
+        //    if (!patchCorrVecs.coupled())
+        //    {
+        //        patchCorrVecs = Zero;
+        //    }
+        //    else
+        //    {
+        //        // TODO: coupled patches implementation
+        //        patchCorrVecs = Zero;
+        //        NotImplemented;
+        //    }
 
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            devicePatchField<deviceField, vector>& patchCorrVecs = corrVecsBf[patchi];
-
-            const devicePatch& p = patchCorrVecs.patch();
-
-            if (!patchCorrVecs.coupled())
-            {
-                patchCorrVecs = Zero;
-            }
-            else
-            {
-                // TODO: coupled patches implementation
-                patchCorrVecs = Zero;
-                NotImplemented;
-            }
-
-            // Optionally correct
-            p.makeNonOrthoCorrVectors<deviceField>(patchCorrVecs);
-        }
+        //    // Optionally correct
+        //    p.makeNonOrthoCorrVectors<deviceField>(patchCorrVecs);
+        //}
     }
 
     return nonOrthCorrectionVectors_();
