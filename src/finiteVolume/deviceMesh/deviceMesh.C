@@ -123,7 +123,7 @@ void Foam::deviceMesh<deviceField>::makeMagSf() const
 template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::makeC() const
 {
-    this->CPtr_ = new deviceVolumeField<deviceField, vector>("Sf", *this);
+    this->CPtr_ = new deviceVolumeField<deviceField, vector>("C", *this);
     this->CPtr_->copyIn(this->mesh_.C());
     return;
 }
@@ -131,7 +131,7 @@ void Foam::deviceMesh<deviceField>::makeC() const
 template <template <class> class deviceField>
 void Foam::deviceMesh<deviceField>::makeCf() const
 {
-    this->CfPtr_ = new deviceSurfaceField<deviceField, vector>("Sf", *this);
+    this->CfPtr_ = new deviceSurfaceField<deviceField, vector>("Cf", *this);
     this->CfPtr_->copyIn(this->mesh_.Cf());
     return;
 }
