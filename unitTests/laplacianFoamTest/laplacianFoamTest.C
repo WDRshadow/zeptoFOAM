@@ -105,91 +105,63 @@ int main(int argc, char *argv[])
 
     InfoIfVerbose<< "\nStarting time loop\n" << endl;
 
+    // ------------------------------------------------
+    // Compare T Field before solution
+    InfoIfVerbose << "T Field before solution" << nl << nl;
+    compareDeviceVolumeFields<deviceField, scalar>(T, devT, verbose);
+    InfoIfVerbose << nl;
+
     while (simple.loop())
     {
         InfoIfVerbose<< "Time = " << runTime.timeName() << nl << endl;
 
         // ------------------------------------------------
-        // Solve FOAM iteration
+        // Initialize linear system
         fvScalarMatrix TEqn
         (
             fvm::ddt(T) - fvm::laplacian(DT, T)
             ==
             fvOptions(T)
         );
-        auto sp = TEqn.solve();
-
-        // ------------------------------------------------
-        // Solve iteration on device
         deviceFvMatrix<deviceField, scalar> devTEqn
         (
             devicefvm::ddt<deviceField, scalar>(devT) -
             devicefvm::laplacian<deviceField, scalar, scalar>(devDT, devT)
         );
+
+        // ------------------------------------------------
+        // Compare matrices
+        InfoIfVerbose << "T linear system matrices:" << nl << nl;
+        compareFvMatrices<deviceField, scalar>(TEqn, devTEqn, verbose);
+        InfoIfVerbose << nl;
+
+        // ------------------------------------------------
+        // Solve linear system
+        auto sp = TEqn.solve();
         auto devSp = devTEqn.solve();
 
         // ------------------------------------------------
-        // Compare results
+        // Compare Residuals
         scalar initialResidualError = std::abs(sp.initialResidual()-devSp.initialResidual());
         printfIfVerbose("FOAM initial residual   : %23.16e\nDevice initial residual : %23.16e\nDifference              : %23.16e\n",
             sp.initialResidual(), devSp.initialResidual(), initialResidualError);
         Info << "\tInitial residual test for iteration " << T.timeIndex() << ": "
              << testPassedWord(initialResidualError, sp.initialResidual(), devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
-
-        // Error estimate (internal)
-        scalar* checkSclPtr;
-        scalar  fldError = 0;
-        scalar  hstL2Norm = 0;
-        scalar  devL2Norm = 0;
-        InfoIfVerbose << "\tChecking T internal field at iteration " << T.timeIndex() << ": " << nl;
-        checkSclPtr = new scalar[devMesh.nCells()];
-        devT.internalField().copyOut(checkSclPtr);
-        for (label celli = 0; celli < devMesh.nCells(); ++celli)
-        {
-            fldError  += std::abs(checkSclPtr[celli] - T[celli]);
-            hstL2Norm += std::abs(T[celli]);
-            devL2Norm += std::abs(checkSclPtr[celli]);
-        }
-        printfIfVerbose("\t\t OpenFOAM T (L1 Norm): %23.16e\n", hstL2Norm);
-        printfIfVerbose("\t\tzeptoFOAM T (L1 Norm): %23.16e\n", devL2Norm);
-        printfIfVerbose("\t\tTotal error (L1 Norm): %23.16e\n", fldError);
-        Info << "\tT internal field test for iteration " << T.timeIndex() << ": "
-             << testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)) << nl << nl;
-        delete [] checkSclPtr;
-
-        // Error estimate (patches)
-        for (label patchi = 0; patchi < T.boundaryField().size(); ++patchi)
-        {
-            fldError  = 0;
-            hstL2Norm = 0;
-            devL2Norm = 0;
-            InfoIfVerbose << "\tChecking T patch " << patchi << " at iteration " << T.timeIndex() << ": " << nl;
-            checkSclPtr = new scalar[T.boundaryField()[patchi].size()];
-            devT.boundaryField()[patchi].copyOut(checkSclPtr);
-            for (label facei = 0; facei < T.boundaryField()[patchi].size(); ++facei)
-            {
-                fldError  += std::abs(checkSclPtr[facei] - T.boundaryField()[patchi].cdata()[facei]);
-                hstL2Norm += std::abs(T.boundaryField()[patchi].cdata()[facei]);
-                devL2Norm += std::abs(checkSclPtr[facei]);
-            }
-            printfIfVerbose("\t\t OpenFOAM T (L1 Norm): %23.16e\n", hstL2Norm);
-            printfIfVerbose("\t\tzeptoFOAM T (L1 Norm): %23.16e\n", devL2Norm);
-            printfIfVerbose("\t\tTotal error (L1 Norm): %23.16e\n", fldError);
-            Info << "\tT patch " << patchi << " test for iteration " << T.timeIndex() << ": "
-                 << testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)) << nl << nl;
-            delete [] checkSclPtr;
-        }
-        InfoIfVerbose << nl;
-
         scalar finalResidualError = std::abs(sp.finalResidual()-devSp.finalResidual());
         printfIfVerbose("FOAM final residual   : %23.16e\nDevice final residual : %23.16e\nDifference            : %23.16e\n",
             sp.finalResidual(), devSp.finalResidual(), finalResidualError);
         Info << "\tFinal residual test for iteration " << T.timeIndex() << ": "
              << testPassedWord(finalResidualError, sp.initialResidual(), devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
 
-        /* runTime.write();
-        Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
-        runTime.printExecutionTime(Info); */
+        // ------------------------------------------------
+        // Compare T Field after solution
+        InfoIfVerbose << "T Field after iteration " << T.timeIndex() << ": " << nl << nl;
+        compareDeviceVolumeFields<deviceField, scalar>(T, devT, verbose);
+        InfoIfVerbose << nl;
+
+        // runTime.write();
+        InfoIfVerbose << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
+        // runTime.printExecutionTime(Info);
     }
 
     InfoIfVerbose << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())

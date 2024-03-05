@@ -125,68 +125,10 @@ int main(int argc, char *argv[])
     timeElapsed = timer_.toc();
     InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
-    // Error estimate (internal)
-    vector* checkVecPtr;
-    scalar* checkSclPtr;
-    scalar  gradError = 0;
-    scalar  hstL2Norm = 0;
-    scalar  devL2Norm = 0;
-    InfoIfVerbose << "Checking gradient internal field:" << nl;
-    checkVecPtr = new vector[devMesh.nCells()];
-    devGradT().internalField().copyOut(checkVecPtr);
-    for (label celli = 0; celli < devMesh.nCells(); ++celli)
-    {
-        scalar tmpVal1 = 0;
-        scalar tmpVal2 = 0;
-        scalar tmpVal3 = 0;
-        for (label cmpt = 0; cmpt < 3; ++cmpt)
-        {
-            tmpVal1 += std::pow(checkVecPtr[celli][cmpt] - gradT()[celli][cmpt], 2);
-            tmpVal2 += std::pow(checkVecPtr[celli][cmpt], 2);
-            tmpVal3 += std::pow(gradT()[celli][cmpt], 2);
-        }
-        gradError += std::sqrt(tmpVal1);
-        hstL2Norm += std::sqrt(tmpVal3);
-        devL2Norm += std::sqrt(tmpVal2);
-    }
-    printfIfVerbose("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
-    printfIfVerbose("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
-    printfIfVerbose("\tTotal error        (L1 Norm): %23.16e\n", gradError);
-    Info << "\tGradient internal field test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
-    delete [] checkVecPtr;
-
-    // Error estimate (patches)
-    for (label patchi = 0; patchi < devGradT().boundaryField().numPatches(); ++patchi)
-    {
-        gradError = 0;
-        hstL2Norm = 0;
-        devL2Norm = 0;
-        InfoIfVerbose << "Checking gradient patch " << patchi << ":" << nl;
-        checkVecPtr = new vector[devGradT().boundaryField()[patchi].size()];
-        devGradT().boundaryField()[patchi].copyOut(checkVecPtr);
-        for (label facei = 0; facei < devGradT().boundaryField()[patchi].size(); ++facei)
-        {
-            scalar tmpVal1 = 0;
-            scalar tmpVal2 = 0;
-            scalar tmpVal3 = 0;
-            for (label cmpt = 0; cmpt < 3; ++cmpt)
-            {
-                tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - gradT().boundaryField()[patchi].cdata()[facei][cmpt], 2);
-                tmpVal2 += std::pow(checkVecPtr[facei][cmpt], 2);
-                tmpVal3 += std::pow(gradT().boundaryField()[patchi].cdata()[facei][cmpt], 2);
-            }
-            gradError += std::sqrt(tmpVal1);
-            hstL2Norm += std::sqrt(tmpVal3);
-            devL2Norm += std::sqrt(tmpVal2);
-        }
-        printfIfVerbose("\t OpenFOAM gradient (L1 Norm): %23.16e\n", hstL2Norm);
-        printfIfVerbose("\tzeptoFOAM gradient (L1 Norm): %23.16e\n", devL2Norm);
-        printfIfVerbose("\tTotal error        (L1 Norm): %23.16e\n", gradError);
-        Info << "\tGradient patch " << patchi << " test: " << testPassedWord(gradError, hstL2Norm, devL2Norm) << nl << nl;
-        delete [] checkVecPtr;
-    }
+    // Error estimate (gradient)
+    InfoIfVerbose << "Checking error on grad(T): " << nl << nl;
+    compareDeviceVolumeFields<deviceField, vector>(gradT, devGradT, verbose);
     InfoIfVerbose << nl;
-
 
     // --------------------------------------------------------
     // Divergence
@@ -219,49 +161,12 @@ int main(int argc, char *argv[])
         timeElapsed = timer_.toc();
         InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
 
-        // Error estimate (internal)
-        scalar  divError  = 0;
-        hstL2Norm = 0;
-        devL2Norm = 0;
-        InfoIfVerbose << "Checking divergence internal field:" << nl;
-        checkSclPtr = new scalar[devMesh.nCells()];
-        devLaplacianT().internalField().copyOut(checkSclPtr);
-        for (label celli = 0; celli < devMesh.nCells(); ++celli)
-        {
-            divError  += std::abs(checkSclPtr[celli] - laplacianT()[celli]);
-            hstL2Norm += std::abs(laplacianT()[celli]);
-            devL2Norm += std::abs(checkSclPtr[celli]);
-        }
-        printfIfVerbose("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
-        printfIfVerbose("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
-        printfIfVerbose("\tTotal error          (L1 Norm): %23.16e\n", divError);
-        Info << "\tDivergence internal field test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
-        delete [] checkSclPtr;
-
-        // Error estimate (patches)
-        for (label patchi = 0; patchi < devLaplacianT().boundaryField().numPatches(); ++patchi)
-        {
-            divError  = 0;
-            hstL2Norm = 0;
-            devL2Norm = 0;
-            InfoIfVerbose << "Checking divergence patch " << patchi << ":" << nl;
-            checkSclPtr = new scalar[devLaplacianT().boundaryField()[patchi].size()];
-            devLaplacianT().boundaryField()[patchi].copyOut(checkSclPtr);
-            for (label facei = 0; facei < devLaplacianT().boundaryField()[patchi].size(); ++facei)
-            {
-                divError  += std::abs(checkSclPtr[facei] - laplacianT().boundaryField()[patchi].cdata()[facei]);
-                hstL2Norm += std::abs(laplacianT().boundaryField()[patchi].cdata()[facei]);
-                devL2Norm += std::abs(checkSclPtr[facei]);
-            }
-            printfIfVerbose("\t OpenFOAM divergence (L1 Norm): %23.16e\n", hstL2Norm);
-            printfIfVerbose("\tzeptoFOAM divergence (L1 Norm): %23.16e\n", devL2Norm);
-            printfIfVerbose("\tTotal error          (L1 Norm): %23.16e\n", divError);
-            Info << "\tDivergence patch " << patchi << " test: " << testPassedWord(divError, hstL2Norm, devL2Norm) << nl << nl;
-            delete [] checkSclPtr;
-        }
+        // Error estimate (divergence)
+        InfoIfVerbose << "Checking error on div(grad(T)): " << nl << nl;
+        compareDeviceVolumeFields<deviceField, scalar>(laplacianT, devLaplacianT, verbose);
         InfoIfVerbose << nl;
-    }
 
+    }
 
     InfoIfVerbose << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
           << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;

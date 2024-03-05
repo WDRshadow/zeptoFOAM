@@ -27,6 +27,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifndef unitTestTools_H
+#define unitTestTools_H
+
 #define UNIT_TEST_TOLERANCE 7.105427357601002e-15
 
 #define InfoIfVerbose \
@@ -67,5 +70,230 @@ inline word testPassedWord(scalar difference, scalar value1, scalar value2 = 0, 
     else
         return "FAIL";
 }
+
+template<template<class> class deviceField, class T>
+inline void compareDeviceFields
+(
+    const T* hstField,
+    const deviceField<T>& devField,
+    const label numValues,
+    const word testName,
+    const bool verbose = false,
+    const word devName = "zeptoFOAM",
+    const word hstName = " OpenFOAM"
+)
+{
+
+    T* devFieldPtr;
+    scalar  fldError = 0;
+    scalar  hstL2Norm = 0;
+    scalar  devL2Norm = 0;
+    InfoIfVerbose << "\tChecking " << testName << ": " << nl;
+    devFieldPtr = new T[numValues];
+    devField.copyOut(devFieldPtr);
+    const label nComps = pTraits<T>::nComponents;
+    const scalar* devFieldCmptPtr = reinterpret_cast<const scalar*>(devFieldPtr);
+    const scalar* hstFieldCmptPtr = reinterpret_cast<const scalar*>(hstField);
+    for (label ii = 0; ii < numValues; ++ii)
+    {
+        scalar hstL2NormCmpt = 0.0;
+        scalar devL2NormCmpt = 0.0;
+        scalar fldErrorCmpt = 0.0;
+        for (label cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            hstL2NormCmpt += std::pow(hstFieldCmptPtr[nComps*ii + cmpt], 2);
+            devL2NormCmpt += std::pow(devFieldCmptPtr[nComps*ii + cmpt], 2);
+            fldErrorCmpt  += std::pow(devFieldCmptPtr[nComps*ii + cmpt]
+                                    - hstFieldCmptPtr[nComps*ii + cmpt], 2);
+        }
+        hstL2Norm += hstL2NormCmpt;
+        devL2Norm += devL2NormCmpt;
+        fldError  += fldErrorCmpt;
+    }
+    printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", hstName.c_str(), hstL2Norm);
+    printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", devName.c_str(), devL2Norm);
+    printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", "Total error", fldError);
+    Info << "\t" << testName << ": "
+            << testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)) << nl << nl;
+    delete [] devFieldPtr;
+    return;
+}
+
+template<template<class> class deviceField, class T>
+inline void compareDeviceVolumeFields
+(
+    const GeometricField<T, fvPatchField, volMesh>& hstField,
+    const deviceVolumeField<deviceField, T>& devField,
+    const bool verbose = false
+)
+{
+    // Error estimate (internal field)
+    compareDeviceFields
+    (
+        hstField.primitiveField().cdata(),
+        devField.internalField(),
+        devField.mesh().nCells(),
+        word(devField.name() + " internal field"),
+        verbose,
+        word(devField.name() + " zeptoFOAM"),
+        word(devField.name() + "  OpenFOAM")
+    );
+
+    // Error estimate (patches)
+    for (label patchi = 0; patchi < hstField.boundaryField().size(); ++patchi)
+    {
+        compareDeviceFields
+        (
+            hstField.boundaryField()[patchi].cdata(),
+            devField.boundaryField()[patchi],
+            devField.boundaryField()[patchi].patch().size(),
+            word(devField.name() + " patch " + std::to_string(patchi) + " field"),
+            verbose,
+            word(devField.name() + " zeptoFOAM"),
+            word(devField.name() + "  OpenFOAM")
+        );
+    }
+    return;
+}
+
+template<template<class> class deviceField, class T>
+inline void compareDeviceSurfaceFields
+(
+    const GeometricField<T, fvsPatchField, surfaceMesh>& hstField,
+    const deviceSurfaceField<deviceField, T>& devField,
+    const bool verbose = false
+)
+{
+    // Error estimate (internal field)
+    compareDeviceFields
+    (
+        hstField.primitiveField().cdata(),
+        devField.internalField(),
+        devField.mesh().nInternalFaces(),
+        word(devField.name() + " internal field"),
+        verbose,
+        word(devField.name() + " zeptoFOAM"),
+        word(devField.name() + "  OpenFOAM")
+    );
+
+    // Error estimate (patches)
+    for (label patchi = 0; patchi < hstField.boundaryField().size(); ++patchi)
+    {
+        compareDeviceFields
+        (
+            hstField.boundaryField()[patchi].cdata(),
+            devField.boundaryField()[patchi],
+            devField.boundaryField()[patchi].patch().size(),
+            word(devField.name() + " patch " + std::to_string(patchi) + " field"),
+            verbose,
+            word(devField.name() + " zeptoFOAM"),
+            word(devField.name() + "  OpenFOAM")
+        );
+    }
+    return;
+}
+
+template<template<class> class deviceField, class T>
+inline void compareFvMatrices
+(
+    const fvMatrix<T>& hstMatrix,
+    const deviceFvMatrix<deviceField, T>& devMatrix,
+    const bool verbose = false
+)
+{
+
+    // Error estimate (diagonal)
+    if (hstMatrix.hasDiag() && devMatrix.hasDiag())
+    {
+        compareDeviceFields<deviceField, scalar>
+        (
+            hstMatrix.diag().cdata(),
+            devMatrix.diag(),
+            hstMatrix.psi().mesh().nCells(),
+            word("Matrix diagonal"),
+            verbose,
+            word("diag zeptoFOAM"),
+            word("diag  OpenFOAM")
+        );
+    }
+
+    // Error estimate (upper)
+    if (hstMatrix.hasUpper() && devMatrix.hasUpper())
+    {
+        compareDeviceFields<deviceField, scalar>
+        (
+            hstMatrix.upper().cdata(),
+            devMatrix.upper(),
+            hstMatrix.psi().mesh().nInternalFaces(),
+            word("Matrix upper triangular part"),
+            verbose,
+            word("upper zeptoFOAM"),
+            word("upper  OpenFOAM")
+        );
+    }
+
+    // Error estimate (lower)
+    if (hstMatrix.hasLower() && devMatrix.hasLower())
+    {
+        compareDeviceFields<deviceField, scalar>
+        (
+            hstMatrix.lower().cdata(),
+            devMatrix.lower(),
+            hstMatrix.psi().mesh().nInternalFaces(),
+            word("Matrix lower triangular part"),
+            verbose,
+            word("lower zeptoFOAM"),
+            word("lower  OpenFOAM")
+        );
+    }
+
+    // Error estimate (internalCoeffs patches)
+    for (label patchi = 0; patchi < hstMatrix.internalCoeffs().size(); ++patchi)
+    {
+        compareDeviceFields<deviceField, T>
+        (
+            hstMatrix.internalCoeffs()[patchi].cdata(),
+            devMatrix.internalCoeffs()[patchi],
+            hstMatrix.internalCoeffs()[patchi].size(),
+            word("Matrix internal coefficients for patch " + std::to_string(patchi) + " field"),
+            verbose,
+            word("ic patch " + std::to_string(patchi) + " zeptoFOAM"),
+            word("ic patch " + std::to_string(patchi) + "  OpenFOAM")
+        );
+    }
+
+    // Error estimate (source)
+    {
+        compareDeviceFields<deviceField, T>
+        (
+            hstMatrix.source().cdata(),
+            devMatrix.source(),
+            hstMatrix.psi().mesh().nCells(),
+            word("Linear system source term"),
+            verbose,
+            word("source zeptoFOAM"),
+            word("source  OpenFOAM")
+        );
+    }
+
+    // Error estimate (boundaryCoeffs patches)
+    for (label patchi = 0; patchi < hstMatrix.boundaryCoeffs().size(); ++patchi)
+    {
+        compareDeviceFields<deviceField, T>
+        (
+            hstMatrix.boundaryCoeffs()[patchi].cdata(),
+            devMatrix.boundaryCoeffs()[patchi],
+            devMatrix.boundaryCoeffs()[patchi].size(),
+            word("Matrix boundary coefficients for patch " + std::to_string(patchi) + " field"),
+            verbose,
+            word("bc patch " + std::to_string(patchi) + " zeptoFOAM"),
+            word("bc patch " + std::to_string(patchi) + "  OpenFOAM")
+        );
+    }
+
+    return;
+}
+
+#endif
 
 // ************************************************************************* //
