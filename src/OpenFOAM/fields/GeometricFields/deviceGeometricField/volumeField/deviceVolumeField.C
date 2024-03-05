@@ -291,14 +291,14 @@ void Foam::deviceVolumeField<deviceField, T>::copyOut(T* const fld)
 template <template<class> class deviceField, typename T>
 void Foam::deviceVolumeField<deviceField, T>::storeOldTimes() const
 {
-    if 
+    if
     (
         field0Ptr_
      && this->timeIndex_ != this->mesh().openFoamMesh().time().timeIndex()
      && !this->name().ends_with("_0")
     )
     {
-	this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
+        this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
         if (field0Ptr_->timeIndex_ < this->timeIndex_)
         {
             field0Ptr_->internalField_ = this->internalField_;

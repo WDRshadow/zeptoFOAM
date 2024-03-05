@@ -316,7 +316,7 @@ public:
             Pstream::commsTypes::blocking
     )
     {}
-    
+
     // Member Operators
 
         //- Copies data from one patch to another already initialized
