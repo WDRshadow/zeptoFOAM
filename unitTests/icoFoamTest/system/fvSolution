@@ -21,6 +21,7 @@ solvers
         solver          PCG;
         preconditioner  diagonal;
         tolerance       1e-07;
+        maxIter         10;
         relTol          0.05;
     }
 

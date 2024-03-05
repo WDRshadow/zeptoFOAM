@@ -1,3 +1,4 @@
+deviceIcoWrappers.C
 icoFoamTest.C
 
 EXE = ./icoFoamTest

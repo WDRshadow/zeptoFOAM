@@ -76,6 +76,8 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 
+#include "deviceIcoWrappers.H"
+
 #include "unitTestTools.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -126,6 +128,18 @@ int main(int argc, char *argv[])
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+    // ------------------------------------------------
+    // Compare U before execution
+    InfoIfVerbose << "U before execution: " << nl << nl;
+    compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose);
+    InfoIfVerbose << nl;
+
+    // ------------------------------------------------
+    // Compare p before execution
+    InfoIfVerbose << "p before execution: " << nl << nl;
+    compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose);
+    InfoIfVerbose << nl;
+
     InfoIfVerbose<< "\nStarting time loop\n" << endl;
 
     while (runTime.loop())
@@ -134,33 +148,36 @@ int main(int argc, char *argv[])
 
         #include "CourantNo.H"
 
-        // ================================================================================================
-        // Momentum predictor
-
         // ------------------------------------------------
-        // Solve FOAM iteration
+        // Velocity equaiton matrix
         fvVectorMatrix UEqn
         (
             fvm::ddt(U)
           + fvm::div(phi, U)
           - fvm::laplacian(nu, U)
+          == -fvc::grad(p)
         );
-        auto sp = UEqn.solve();
-
-        // ------------------------------------------------
-        // Solve iteration on device
         deviceFvMatrix<deviceField, vector> devUEqn
         (
               devicefvm::ddt<deviceField, vector>(devU)
             + devicefvm::div<deviceField, vector>(devphi, devU)
             - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
-            == devicefvc::grad(devp)
+            == -devicefvc::grad(devp)
         );
+
+        // ------------------------------------------------
+        // Compare U equation linear systems
+        InfoIfVerbose << "U equation linear system matrices at iteration " << U.timeIndex() << ":" << nl << nl;
+        compareFvMatrices<deviceField, vector>(UEqn, devUEqn, verbose);
+        InfoIfVerbose << nl;
+
+        // ------------------------------------------------
+        // Solve U equation linear systems
+        auto sp = UEqn.solve();
         auto devSp = devUEqn.solve();
 
         // ------------------------------------------------
-        // Compare results
-
+        // Compare Residuals for U linear system
         for (label cmpt = 0; cmpt < 3; ++cmpt)
         {
             scalar initialResidualError = std::abs(sp.initialResidual()[cmpt]-devSp.initialResidual()[cmpt]);
@@ -169,73 +186,6 @@ int main(int argc, char *argv[])
                 sp.initialResidual()[cmpt], devSp.initialResidual()[cmpt], initialResidualError);
             Info << "\tInitial residual test for iteration " << U.timeIndex() << " of component " << cmpt << ": "
                 << testPassedWord(initialResidualError, sp.initialResidual()[cmpt], devSp.initialResidual()[cmpt], 1.0 / (1<<29)) << nl << nl;
-        }
-
-        // Error estimate (internal)
-        vector* checkVecPtr;
-        scalar  fldError = 0;
-        scalar  hstL2Norm = 0;
-        scalar  devL2Norm = 0;
-        InfoIfVerbose << "\tChecking U internal field at iteration " << U.timeIndex() << ": " << nl;
-        checkVecPtr = new vector[devMesh.nCells()];
-        devU.internalField().copyOut(checkVecPtr);
-        for (label celli = 0; celli < devMesh.nCells(); ++celli)
-        {
-            scalar tmpVal1 = 0;
-            scalar tmpVal2 = 0;
-            scalar tmpVal3 = 0;
-            for (label cmpt = 0; cmpt < 3; ++cmpt)
-            {
-                tmpVal1 += std::pow(checkVecPtr[celli][cmpt] - U[celli][cmpt], 2);
-                tmpVal2 += std::pow(U[celli][cmpt], 2);
-                tmpVal3 += std::pow(checkVecPtr[celli][cmpt], 2);
-            }
-            fldError  += std::sqrt(tmpVal1);
-            hstL2Norm += std::sqrt(tmpVal2);
-            devL2Norm += std::sqrt(tmpVal3);
-        }
-        printfIfVerbose("\t\t OpenFOAM U (L1 Norm): %23.16e\n", hstL2Norm);
-        printfIfVerbose("\t\tzeptoFOAM U (L1 Norm): %23.16e\n", devL2Norm);
-        printfIfVerbose("\t\tTotal error (L1 Norm): %23.16e\n", fldError);
-        Info << "\tU internal field test for iteration " << U.timeIndex() << ": "
-             << testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)) << nl << nl;
-        delete [] checkVecPtr;
-
-        // Error estimate (patches)
-        for (label patchi = 0; patchi < U.boundaryField().size(); ++patchi)
-        {
-            fldError  = 0;
-            hstL2Norm = 0;
-            devL2Norm = 0;
-            InfoIfVerbose << "\tChecking U patch " << patchi << " at iteration " << U.timeIndex() << ": " << nl;
-            checkVecPtr = new vector[U.boundaryField()[patchi].size()];
-            devU.boundaryField()[patchi].copyOut(checkVecPtr);
-            for (label facei = 0; facei < U.boundaryField()[patchi].size(); ++facei)
-            {
-                scalar tmpVal1 = 0;
-                scalar tmpVal2 = 0;
-                scalar tmpVal3 = 0;
-                for (label cmpt = 0; cmpt < 3; ++cmpt)
-                {
-                    tmpVal1 += std::pow(checkVecPtr[facei][cmpt] - U.boundaryField()[patchi].cdata()[facei][cmpt], 2);
-                    tmpVal2 += std::pow(U.boundaryField()[patchi].cdata()[facei][cmpt], 2);
-                    tmpVal3 += std::pow(checkVecPtr[facei][cmpt], 2);
-                }
-                fldError  += std::sqrt(tmpVal1);
-                hstL2Norm += std::sqrt(tmpVal2);
-                devL2Norm += std::sqrt(tmpVal3);
-            }
-            printfIfVerbose("\t\t OpenFOAM U (L1 Norm): %23.16e\n", hstL2Norm);
-            printfIfVerbose("\t\tzeptoFOAM U (L1 Norm): %23.16e\n", devL2Norm);
-            printfIfVerbose("\t\tTotal error (L1 Norm): %23.16e\n", fldError);
-            Info << "\tU patch " << patchi << " test for iteration " << U.timeIndex() << ": "
-                 << testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)) << nl << nl;
-            delete [] checkVecPtr;
-        }
-        InfoIfVerbose << nl;
-
-        for (label cmpt = 0; cmpt < 3; ++cmpt)
-        {
             scalar finalResidualError = std::abs(sp.finalResidual()[cmpt]-devSp.finalResidual()[cmpt]);
             Info << "For component " <<  cmpt << ": " << endl;
             printfIfVerbose("FOAM final residual   : %23.16e\nDevice final residual : %23.16e\nDifference            : %23.16e\n",
@@ -244,24 +194,187 @@ int main(int argc, char *argv[])
                 << testPassedWord(finalResidualError, sp.initialResidual()[cmpt], devSp.initialResidual()[cmpt], 1.0 / (1<<29)) << nl << nl;
         }
 
-        // ================================================================================================
+        // ------------------------------------------------
+        // Compare U after linear system solution
+        InfoIfVerbose << "U after linear system solution at iteration " << U.timeIndex() << ":" << nl << nl;
+        compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose);
+        InfoIfVerbose << nl;
+
         // --- PISO loop
-        // while (piso.correct())
-        if (false)
+        while (piso.correct())
         {
-            deviceVolumeField<deviceField, scalar> rAU(devUEqn.A().ref().reciprocal());
-            deviceVolumeField<deviceField, vector> HbyA(constrainHbyA(devUEqn.H(), devU, devp));
+
+            // ------------------------------------------------
+            // Compute rAU
+            volScalarField rAU(1.0/UEqn.A());
+            deviceVolumeField<deviceField, scalar> devrAU(devUEqn.A().ref().reciprocal());
+
+            // ------------------------------------------------
+            // Compare rAU
+            InfoIfVerbose << "rAU at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceVolumeFields<deviceField, scalar>(rAU, devrAU, verbose);
+            InfoIfVerbose << nl;
+
+            // ------------------------------------------------
+            // Compute HbyA
+            volVectorField HbyA(constrainHbyA(rAU*UEqn.H(), U, p));
+            deviceVolumeField<deviceField, vector> devHbyA(constrainHbyA(devrAU*devUEqn.H(), devU, devp));
+
+            // ------------------------------------------------
+            // Compare HbyA
+            InfoIfVerbose << "HbyA at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceVolumeFields<deviceField, vector>(HbyA, devHbyA, verbose);
+            InfoIfVerbose << nl;
+
+            // ------------------------------------------------
+            // Compute phiHbyA
+            surfaceScalarField phiHbyA
+            (
+                "phiHbyA",
+                fvc::flux(HbyA)
+              // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
+            );
+            deviceSurfaceField<deviceField, scalar> devPhiHbyA
+            (
+                "devPhiHbyA",
+                devicefvc::flux(devHbyA)
+              // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
+            );
+
+            // ------------------------------------------------
+            // Compare phiHbyA
+            InfoIfVerbose << "phiHbyA at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceSurfaceFields<deviceField, scalar>(phiHbyA, devPhiHbyA, verbose);
+            InfoIfVerbose << nl;
+
+            // ------------------------------------------------
+            // adjust Phi
+            adjustPhi(phiHbyA, U, p);
+            deviceAdjustPhi(devPhiHbyA, devU, devp);
+
+            // ------------------------------------------------
+            // Compare phiHbyA after adjustPhi
+            InfoIfVerbose << "phiHbyA after adjustPhi at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceSurfaceFields<deviceField, scalar>(phiHbyA, devPhiHbyA, verbose);
+            InfoIfVerbose << nl;
+
+            // ------------------------------------------------
+            // Compare p after adjustPhi
+            InfoIfVerbose << "p after adjustPhi at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose);
+            InfoIfVerbose << nl;
+
+            // ------------------------------------------------
+            // Update the pressure BCs to ensure flux consistency
+            constrainPressure(p, U, phiHbyA, rAU);
+            deviceConstrainPressure(devp, devU, devPhiHbyA, devrAU);
+
+            // ------------------------------------------------
+            // Compare p after constrainPressure
+            InfoIfVerbose << "p after constrainPressure at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose);
+            InfoIfVerbose << nl;
 
             // Non-orthogonal pressure corrector loop
             while (piso.correctNonOrthogonal())
             {
 
+                // ------------------------------------------------
+                // Pressure corrector matrix
+                fvScalarMatrix pEqn
+                    (
+                    fvm::laplacian(rAU, p) == fvc::div(phiHbyA)
+                );
+                deviceFvMatrix<deviceField, scalar> devpEqn
+                (
+                    devicefvm::laplacian<deviceField, scalar, scalar>(devrAU, devp) == devicefvc::div(devPhiHbyA)
+                );
+
+                // ------------------------------------------------
+                // Compare pressure equation linear system
+                InfoIfVerbose << "Pressure equation linear system matrices at iteration " << U.timeIndex() << ":" << nl << nl;
+                compareFvMatrices<deviceField, scalar>(pEqn, devpEqn, verbose);
+                InfoIfVerbose << nl;
+
+                // ------------------------------------------------
+                // Set pressure reference
+                pEqn.setReference(pRefCell, pRefValue);
+                devpEqn.setReference(pRefCell, pRefValue);
+
+                // ------------------------------------------------
+                // Compare pressure equation linear system after setReference
+                InfoIfVerbose << "Pressure equation linear system matrices after setReference at iteration " << U.timeIndex() << ":" << nl << nl;
+                compareFvMatrices<deviceField, scalar>(pEqn, devpEqn, verbose);
+                InfoIfVerbose << nl;
+
+                // ------------------------------------------------
+                // Solve linear systems
+                auto spp = pEqn.solve(p.select(piso.finalInnerIter()));
+                auto devSpp = devpEqn.solve(p.select(piso.finalInnerIter()));
+
+                // ------------------------------------------------
+                // Compare residuals after p linear system solution
+                scalar initialResidualError = std::abs(spp.initialResidual()-devSpp.initialResidual());
+                printfIfVerbose("FOAM initial residual   : %23.16e\nDevice initial residual : %23.16e\nDifference              : %23.16e\n",
+                    spp.initialResidual(), devSpp.initialResidual(), initialResidualError);
+                Info << "\tInitial residual test for iteration " << U.timeIndex() << ": "
+                    << testPassedWord(initialResidualError, spp.initialResidual(), devSpp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
+                scalar finalResidualError = std::abs(spp.finalResidual()-devSpp.finalResidual());
+                printfIfVerbose("FOAM final residual   : %23.16e\nDevice final residual : %23.16e\nDifference            : %23.16e\n",
+                    spp.finalResidual(), devSpp.finalResidual(), finalResidualError);
+                Info << "\tFinal residual test for iteration " << U.timeIndex() << ": "
+                    << testPassedWord(finalResidualError, spp.initialResidual(), devSpp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
+
+                // ------------------------------------------------
+                // Compare p after linear system solution
+                InfoIfVerbose << "p after linear system solution at iteration " << U.timeIndex() << ":" << nl << nl;
+                compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose);
+                InfoIfVerbose << nl;
+
+                if (piso.finalNonOrthogonalIter())
+                {
+
+                    // ------------------------------------------------
+                    // Correct fluxes
+                    phi = phiHbyA - pEqn.flux();
+                    devphi = devPhiHbyA - devpEqn.flux();
+
+                    // ------------------------------------------------
+                    // Compare phi after correcting fluxes
+                    InfoIfVerbose << "phi after correcting fluxes at iteration " << U.timeIndex() << ":" << nl << nl;
+                    compareDeviceSurfaceFields<deviceField, scalar>(phi, devphi, verbose);
+                    InfoIfVerbose << nl;
+
+                }
             }
+
+            // ------------------------------------------------
+            // Correct fluxes
+            U = HbyA - rAU*fvc::grad(p);
+            devU = devHbyA - devrAU*devicefvc::grad(devp);
+
+            // ------------------------------------------------
+            // Compare U after correcting fluxes
+            InfoIfVerbose << "U after correcting fluxes at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose);
+            InfoIfVerbose << nl;
+
+            // ------------------------------------------------
+            // Correct boundary conditions
+            U.correctBoundaryConditions();
+            devU.correctBoundaryConditions();
+
+            // ------------------------------------------------
+            // Compare U after correcting boundary conditions
+            InfoIfVerbose << "U after correcting boundary conditions at iteration " << U.timeIndex() << ":" << nl << nl;
+            compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose);
+            InfoIfVerbose << nl;
+
         }
 
-        /* runTime.write();
-        Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
-        runTime.printExecutionTime(Info); */
+        // runTime.write();
+        InfoIfVerbose << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
+        // runTime.printExecutionTime(Info);
     }
 
     InfoIfVerbose << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
