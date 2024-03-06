@@ -243,6 +243,17 @@ public:
         void operator-=(const tmp<deviceFvMatrix<deviceField, Type>>&);
 };
 
+// * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
+
+//- Solve returning the solution statistics given convergence tolerance,
+//- deleting temporary matrix after solution.
+//  Uses solver controls from fvSolution
+template<template<class> class deviceField, class Type>
+SolverPerformance<Type> solve
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>&
+);
+
 template<template<class> class deviceField, class Type>
 tmp<deviceFvMatrix<deviceField, Type>> operator+
 (

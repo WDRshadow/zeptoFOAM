@@ -492,6 +492,22 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const tmp<deviceFvMatri
 
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
+//- Solve returning the solution statistics given convergence tolerance,
+//- deleting temporary matrix after solution.
+//  Uses solver controls from fvSolution
+template<template<class> class deviceField, class Type>
+Foam::SolverPerformance<Type> Foam::solve
+(
+    const tmp<deviceFvMatrix<deviceField, Type>>& tmat
+)
+{
+    SolverPerformance<Type> solverPerf(tmat.constCast().solve());
+
+    tmat.clear();
+
+    return solverPerf;
+}
+
 template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator+
 (
