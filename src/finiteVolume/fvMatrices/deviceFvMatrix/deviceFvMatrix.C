@@ -67,12 +67,12 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const deviceFvMatrix<deviceField, Type>& mat
 )
 :
-    Foam::devicelduMatrix<deviceField>::devicelduMatrix(mat.psi_.mesh()),
+    Foam::devicelduMatrix<deviceField>::devicelduMatrix(mat),
     psi_(mat.psi_),
     source_(mat.source_),
     internalCoeffs_(mat.internalCoeffs_),
     boundaryCoeffs_(mat.boundaryCoeffs_),
-    faceFluxCorrectionPtr_(nullptr)
+    faceFluxCorrectionPtr_(mat.faceFluxCorrectionPtr_)
 {
 }
 
