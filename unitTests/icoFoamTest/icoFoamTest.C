@@ -155,14 +155,13 @@ int main(int argc, char *argv[])
             fvm::ddt(U)
           + fvm::div(phi, U)
           - fvm::laplacian(nu, U)
-          == -fvc::grad(p)
         );
+
         deviceFvMatrix<deviceField, vector> devUEqn
         (
               devicefvm::ddt<deviceField, vector>(devU)
             + devicefvm::div<deviceField, vector>(devphi, devU)
             - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
-            == -devicefvc::grad(devp)
         );
 
         // ------------------------------------------------
@@ -173,8 +172,8 @@ int main(int argc, char *argv[])
 
         // ------------------------------------------------
         // Solve U equation linear systems
-        auto sp = UEqn.solve();
-        auto devSp = devUEqn.solve();
+        auto sp = solve(UEqn == -fvc::grad(p));
+        auto devSp = solve(devUEqn == -devicefvc::grad(devp));
 
         // ------------------------------------------------
         // Compare Residuals for U linear system
@@ -238,7 +237,7 @@ int main(int argc, char *argv[])
             (
                 "devPhiHbyA",
                 devicefvc::flux(devHbyA)
-              // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
+              // + devicefvc::interpolate(rAU)*devicefvc::ddtCorr(U, phi)
             );
 
             // ------------------------------------------------
@@ -282,7 +281,7 @@ int main(int argc, char *argv[])
                 // ------------------------------------------------
                 // Pressure corrector matrix
                 fvScalarMatrix pEqn
-                    (
+                (
                     fvm::laplacian(rAU, p) == fvc::div(phiHbyA)
                 );
                 deviceFvMatrix<deviceField, scalar> devpEqn

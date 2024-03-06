@@ -140,9 +140,8 @@ int main(int argc, char *argv[])
               devicefvm::ddt<deviceField, vector>(devU)
             + devicefvm::div<deviceField, vector>(devphi, devU)
             - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
-            == -devicefvc::grad(devp)
         );
-        UEqn.solve();
+        solve(UEqn == -devicefvc::grad(devp));
 
         // --- PISO loop
         while (piso.correct())
