@@ -550,3 +550,16 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
     return tC;
 }
 
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
+(
+    const deviceFvMatrix<deviceField, Type>& tA,
+    const tmp<deviceVolumeField<deviceField, Type>>& tb
+)
+{
+    // checkMethod(tA(), tb(), "+");
+    tmp<deviceFvMatrix<deviceField, Type>> tC = tmp<deviceFvMatrix<deviceField, Type>>::New(tA);
+    tC.ref().source() += tb().internalField() * tb().mesh().V();
+    tb.clear();
+    return tC;
+}

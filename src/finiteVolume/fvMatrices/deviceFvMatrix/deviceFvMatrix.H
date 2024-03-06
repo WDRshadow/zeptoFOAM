@@ -275,6 +275,13 @@ tmp<deviceFvMatrix<deviceField, Type>> operator==
     const tmp<deviceVolumeField<deviceField, Type>>&
 );
 
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>> operator==
+(
+    const deviceFvMatrix<deviceField, Type>&,
+    const tmp<deviceVolumeField<deviceField, Type>>&
+);
+
 #define defineDeviceFvMatrixSolve(Type)                                        \
                                                                                \
 template<>                                                                     \
