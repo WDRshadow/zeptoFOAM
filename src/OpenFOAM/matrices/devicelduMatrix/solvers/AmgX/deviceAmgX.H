@@ -44,6 +44,7 @@ SourceFiles
 #define device_AmgX_H
 
 #include "devicelduMatrix.H"
+#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -77,6 +78,12 @@ class deviceAmgX
 
         //- No copy assignment
         void operator=(const deviceAmgX&) = delete;
+
+        //- Offload matrix for AmgX use
+        void offLoadMatrix
+        (
+            deviceCsrMatrix<deviceField>& csrMatrix
+        ) const;
 
 
 public:

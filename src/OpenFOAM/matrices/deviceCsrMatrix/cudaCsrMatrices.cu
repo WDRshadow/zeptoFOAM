@@ -95,6 +95,65 @@ void cudaInitializeAddr
 
 
 __global__
+void cudaInitializeAddrExt
+(
+    const int   nCells,
+    const int   nInternalFaces,
+    const int   nnzExt,
+    const int * const extRows,
+    const int * const extCols,
+          int * rowIndTmp,
+          int * colIndTmp
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(iNnz < nnzExt)
+    {
+        rowIndTmp[nCells + 2*nInternalFaces + iNnz] = extRows[iNnz];
+        colIndTmp[nCells + 2*nInternalFaces + iNnz] = extCols[iNnz];
+    }
+}
+
+
+__global__ 
+void cudaLocToGlobD
+(
+    const int   nRows,
+    const int   diagIndexGlobal,
+          int * colIndicesGlobal
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(iNnz < nRows)
+    {
+        colIndicesGlobal[iNnz] += diagIndexGlobal;
+    }
+}
+
+
+__global__ 
+void cudaLocToGlobON
+(
+    const int   nRows,
+    const int   nIntFaces,
+    const int   lowOffGlobal,
+    const int   uppOffGlobal,
+          int * colIndicesGlobal
+)
+{
+    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(iNnz < nIntFaces)
+    {
+        colIndicesGlobal[nRows + iNnz] += uppOffGlobal;
+        colIndicesGlobal[nRows + nIntFaces + iNnz] += lowOffGlobal;
+    }
+}
+
+
+__global__
 void cudaComputeNNZ
 (
     const int   totNnz,
@@ -163,6 +222,24 @@ void cudaInitializeValueUL
     }
 }
 
+__global__
+void cudaInitializeValueExt
+(
+    const int   nCells,
+    const int   nIntFaces,
+    const int   nnzExt,
+    const double * const extValues,
+          double * valuesTmp
+)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(i < nnzExt)
+    {
+        valuesTmp[nCells + 2*nIntFaces + i] = extValues[i];
+    }
+}
+
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
@@ -186,8 +263,8 @@ inline void initializeAddressing
         tmpPerm
     );
 
-    // Initialize: rowIndecesTmp = [0, ... totNnz-1, (owner), (neighbour)]
-    //             colIndecesTmp = [0, ... totNnz-1, (neighbour), (owner)]
+    // Initialize: rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
+    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
     numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
     cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -203,6 +280,55 @@ inline void initializeAddressing
         nInternalFaces,
         owner,
         neighbour,
+        rowIndTmp,
+        colIndTmp
+    );
+
+    cudaDeviceSynchronize();
+
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+inline void initializeAddressingExt
+(
+    const int   nCells,
+    const int   nInternalFaces,
+    const int   nnzExt,
+    const int   totNnz,
+    const int * const owner,
+    const int * const neighbour,
+    const int * const extRows,
+    const int * const extCols,
+          int * tmpPerm,
+          int * rowIndTmp,
+          int * colIndTmp
+)
+{
+    // Initialize tmpPerm = [0, 1, ... totNnz-1]
+    // Initialize: rowindicesTmp = [0, ... nCells-1, (owner), (neighbour), (extrows)]
+    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
+    initializeAddressing
+    (
+        nCells,
+        nInternalFaces,
+        totNnz,
+        owner,
+        neighbour,
+        tmpPerm,
+        rowIndTmp,
+        colIndTmp
+    );
+
+    int numBlocks = (nnzExt + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaInitializeAddrExt<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nCells,
+        nInternalFaces,
+        nnzExt,
+        extRows,
+        extCols,
         rowIndTmp,
         colIndTmp
     );
@@ -245,6 +371,41 @@ inline void computeSorting
 }
 
 
+inline void localToGlobalColIndices
+(
+    const int nRows,
+    const int nIntFaces,
+    const int diagIndexGlobal,
+    const int lowOffGlobal,
+    const int uppOffGlobal,
+    int *colIndicesGlobal
+)
+{
+    int numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaLocToGlobD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nRows,
+        diagIndexGlobal,
+        colIndicesGlobal
+    );
+
+    numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaLocToGlobON<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nRows,
+        nIntFaces,
+        lowOffGlobal,
+        uppOffGlobal,
+        colIndicesGlobal
+    );
+
+    cudaDeviceSynchronize();
+    CHECK_LAST_CUDA_ERROR();
+
+    return;
+}
+
+
 inline void applyAddressingPermutation
 (
     const int   nCells,
@@ -271,15 +432,15 @@ inline void applyAddressingPermutation
     cudaDeviceSynchronize();
 
     // Determine temporary device storage requirements for exclusive prefix scan
-        void     *d_temp_storage = NULL;
-        size_t   temp_storage_bytes = 0;
-        cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
+    void     *d_temp_storage = NULL;
+    size_t   temp_storage_bytes = 0;
+    cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
 
-        // Allocate temporary storage for exclusive prefix scan
-        cudaMalloc(&d_temp_storage, temp_storage_bytes);
+    // Allocate temporary storage for exclusive prefix scan
+    cudaMalloc(&d_temp_storage, temp_storage_bytes);
 
-        // Run exclusive prefix min-scan
-        cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
+    // Run exclusive prefix min-scan
+    cub::DeviceScan::ExclusiveSum(d_temp_storage, temp_storage_bytes, nnz.data(), ownStart, nCells + 1);
 
     cudaApplyPermutation<int><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -309,6 +470,8 @@ inline void initializeValue
           double * valuesTmp
 )
 {
+    // Initialize valuesTmp = [(diag), (upper), (lower)]
+
     int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -326,6 +489,47 @@ inline void initializeValue
         lower,
         valuesTmp
     );
+
+    cudaDeviceSynchronize();
+
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+
+inline void initializeValueExt
+(
+    const int   nCells,
+    const int   nIntFaces,
+    const int   nnzExt,
+    const double * const diag,
+    const double * const upper,
+    const double * const lower,
+    const double * const extValue,
+          double * valuesTmp
+)
+{
+    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
+    initializeValue
+    (
+        nCells,
+        nIntFaces,
+        diag,
+        upper,
+        lower,
+        valuesTmp
+    );
+
+    int numBlocks = (nnzExt + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaInitializeValueExt<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nCells,
+        nIntFaces,
+        nnzExt,
+        extValue,
+        valuesTmp
+    );
+
     cudaDeviceSynchronize();
 
     CHECK_LAST_CUDA_ERROR();
@@ -358,8 +562,9 @@ inline void applyValuePermutation
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-//- Find permutation array and new addressing vectors
-void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
+//- Find permutation array and new addressing vectors (no interface)
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {
     const label nCells = lduMatrix.mesh().nCells();
     const label nIntFaces = lduMatrix.mesh().nInternalFaces();
@@ -415,8 +620,90 @@ void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
     );
 }
 
-//- Apply permutation to LDU values
-void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
+//- Find permutation array and new addressing vectors
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>::computePermutation
+(
+    const devicelduMatrix<deviceField>& lduMatrix,
+    const label diagIndexGlobal,
+    const label lowOffGlobal,
+    const label uppOffGlobal,
+    const deviceField<label>& extRows,
+    const deviceField<label>& extCols
+)
+{
+    const label nCells = lduMatrix.mesh().nCells();
+    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    const label nnzExt = extRows.size();
+    const label totNnz = nCells + 2*nIntFaces + nnzExt;
+
+    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
+    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
+
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells+1, Foam::Zero);
+    ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
+    colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
+
+    deviceField<Foam::label> rowIndices(totNnz);
+    deviceField<Foam::label> tmpPerm(totNnz);
+    deviceField<Foam::label> rowindicesTmp(totNnz);
+    deviceField<Foam::label> colindicesTmp(totNnz);
+
+    // Initialize: tmpPerm = [0, 1, ... totNnz-1]
+    //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour), (extrows)]
+    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
+    initializeAddressingExt
+    (
+        nCells,
+        nIntFaces,
+        nnzExt,
+        totNnz,
+        own.cdata(),
+        neigh.cdata(),
+        extRows.cdata(),
+        extCols.cdata(),
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        colindicesTmp.data()
+    );
+
+    // Compute sorting to obtain permutation
+    computeSorting
+    (
+        totNnz,
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        rowIndices.data(),
+        ldu2csrPerm_->data()
+    );
+
+    // Make column indices from local to global
+    localToGlobalColIndices
+    (
+        nCells,
+        nIntFaces,
+        diagIndexGlobal,
+        lowOffGlobal,
+        uppOffGlobal,
+        colindicesTmp.data()
+    );
+
+    // Apply permutation vector to find colIndices + compute ownerStart
+    applyAddressingPermutation
+    (
+        nCells,
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        colindicesTmp.cdata(),
+        rowIndices.cdata(),
+        colIndicesPtr_->data(),
+        ownerStartPtr_->data()
+    );
+}
+
+//- Apply permutation to LDU values (no permutation)
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<deviceField>& lduMatrix)
 {
     // Verify that the permutation has already been computed
     if(!ldu2csrPerm_)
@@ -458,6 +745,70 @@ void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
         valuesTmp.cdata(),
         valuesPtr_->data()
     );
+}
+
+//- Apply permutation from LDU to CSR considering the interface values
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>:: applyPermutation
+(
+    const devicelduMatrix<deviceField>& lduMatrix,
+    const label diagIndexGlobal,
+    const label lowOffGlobal,
+    const label uppOffGlobal,
+    const deviceField<label>& extRows,
+    const deviceField<label>& extCols,
+    const deviceField<scalar>& extVals
+)
+{
+    // Verify that the permutation has already been computed
+    if(!ldu2csrPerm_)
+    {
+        computePermutation(
+            lduMatrix,
+            diagIndexGlobal,
+            lowOffGlobal,
+            uppOffGlobal,
+            extRows,
+            extCols
+        );
+    }
+
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nCells = lduMatrix.mesh().nCells();
+    label nnzExt = extVals.size();
+    label totNnz = nCells + 2*nIntFaces + nnzExt;
+
+    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
+
+    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
+    deviceField<Foam::scalar> valuesTmp(totNnz);
+
+    initializeValueExt
+    (
+        nCells,
+        nIntFaces,
+        nnzExt,
+        diag.cdata(),
+        upper.cdata(),
+        lower.cdata(),
+        extVals.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
+
+    // make 
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //

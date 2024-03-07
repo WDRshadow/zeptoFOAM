@@ -96,6 +96,17 @@ class deviceCsrMatrix
         //- Computation of the permutatrion array
         void computePermutation(const devicelduMatrix& lduMatrix);
 
+        //- Computation of the permutatrion array
+        void computePermutation
+        (
+            const devicelduMatrix<deviceField>& lduMatrix,
+            const label diagIndexGlobal,
+            const label lowOffGlobal,
+            const label uppOffGlobal,
+            const deviceField<label>& extRows,
+            const deviceField<label>& extCols
+        );
+
 public:
 
     // Public Types
@@ -159,7 +170,19 @@ public:
         // Operations
 
             //- Apply permutation from LDU to CSR
-            void applyPermutation(const devicelduMatrix& lduMatrix);
+            void applyPermutation(const devicelduMatrix<deviceField>& lduMatrix);
+
+            //- Apply permutation from LDU to CSR considering the interface values
+            void applyPermutation
+            (
+                const devicelduMatrix<deviceField>& lduMatrix,
+                const label diagIndexGlobal,
+                const label lowOffGlobal,
+                const label uppOffGlobal,
+                const deviceField<label>& extRows,
+                const deviceField<label>& extCols,
+                const deviceField<scalar>& extVals
+            );
 
             //- Deallocate useless addressing pointer
             void clearAddressing();
