@@ -177,6 +177,16 @@ public:
                 return boundaryCoeffs_;
             }
 
+            //- Declare return type of the faceFluxCorrectionPtr() function
+            typedef deviceSurfaceField<deviceField, Type>
+                *faceFluxFieldPtrType;
+
+            //- Return pointer to face-flux non-orthogonal correction field
+            faceFluxFieldPtrType& faceFluxCorrectionPtr() noexcept
+            {
+                return faceFluxCorrectionPtr_;
+            }
+
         // Operations
 
             //- Set reference level for solution

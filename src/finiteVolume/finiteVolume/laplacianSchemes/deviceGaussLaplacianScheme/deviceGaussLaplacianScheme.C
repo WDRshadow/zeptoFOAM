@@ -102,28 +102,29 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 
     if (this->tsnGradScheme_().corrected())
     {
-        // if (vf.mesh().fluxRequired(vf.name()))
-        // {
-        //     fvm.faceFluxCorrectionPtr() = new
-        //     deviceSurfaceField<deviceField, Type>
-        //     (
-        //         this->tsnGradScheme_().correction(vf).ref()*gammaMagSf
-        //     );
+        if (vf.mesh().openFoamMesh().fluxRequired(vf.name()))
+        {
+            Info << "\n\t\t\tFlux required!\n\n" << endl;
+            fvm.faceFluxCorrectionPtr() = new
+            deviceSurfaceField<deviceField, Type>
+            (
+                this->tsnGradScheme_().correction(vf).ref()*gammaMagSf
+            );
 
-        //     fvm.source() -=
-        //         devicefvc::div
-        //         (
-        //             *fvm.faceFluxCorrectionPtr()
-        //         )().internalField()*vf.mesh().V();
-        // }
-        // else
-        // {
+            fvm.source() -=
+                devicefvc::div
+                (
+                    *fvm.faceFluxCorrectionPtr()
+                )().internalField()*vf.mesh().V();
+        }
+        else
+        {
             fvm.source() -=
                 devicefvc::div
                 (
                     this->tsnGradScheme_().correction(vf).ref()*gammaMagSf
                 )().internalField()*vf.mesh().V();
-        // }
+        }
     }
 
     return tfvm;
