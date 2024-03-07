@@ -172,18 +172,18 @@ public:
         dotInterpolate
         (
             const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-            const tmp<deviceVolumeField<deviceField, Type>>& vfTmp,
+            const deviceVolumeField<deviceField, Type>& vfTmp,
             const tmp<deviceSurfaceField<deviceField, scalar>>& tlambdas
         );
 
         //- Return the face-interpolate of the given cell field
         //  with the given weighting factors
-        /*static tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>
+        static tmp<deviceSurfaceField<deviceField, Type>>
         interpolate
         (
-            const GeometricField<Type, fvPatchField, volMesh>&,
-            const tmp<surfaceScalarField>&
-        );*/
+            const deviceVolumeField<deviceField,Type>&,
+            const tmp<deviceSurfaceField<deviceField,scalar>>&
+        );
 
         //- Return the interpolation weighting factors for the given field
         virtual const deviceSurfaceField<deviceField, scalar>& weights
@@ -245,11 +245,11 @@ public:
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction
-        /*tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>
+        tmp<deviceSurfaceField<deviceField, Type>>
         interpolate
         (
-            const tmp<GeometricField<Type, fvPatchField, volMesh>>&
-        ) const;*/
+            const tmp<deviceVolumeField<deviceField,Type>>&
+        ) const;
 };
 
 

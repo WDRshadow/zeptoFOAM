@@ -224,8 +224,8 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         int numBlocks = (vf.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         if (vf.boundaryField()[patchi].coupled())
     	{
-            const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].internalField().cdata());
-            const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField().cref().cdata());
+            const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
+            const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
             cudaDotInterpolateCoupledBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (

@@ -142,4 +142,16 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     return tSfDotinterpVf;
 }
 
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField,Type>>
+Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
+(
+    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+) const
+{
+    tmp<deviceSurfaceField<deviceField,Type>> tinterpVf
+        = interpolate(tvf());
+    tvf.clear();
+    return tinterpVf;
+}
 // ************************************************************************* //
