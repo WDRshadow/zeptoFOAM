@@ -40,8 +40,7 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
     const deviceVolumeField<deviceField, Foam::scalar>& p
 )
 {
-    // TODO: I skipped this part
-    /* tmp<volVectorField> tHbyANew;
+    tmp<deviceVolumeField<deviceField,vector>> tHbyANew;
 
     if (tHbyA.movable())
     {
@@ -51,13 +50,13 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
     else
     {
         // Clone and use given name
-        tHbyANew.reset(new volVectorField("HbyA", tHbyA));
-    } */
+        tHbyANew.reset(new deviceVolumeField<deviceField,vector>("HbyA", tHbyA));
+    }
 
     const label numPatches = U.mesh().boundaryMesh().size();
     for(label patchi=0; patchi<numPatches; ++patchi)
     {
-        devicePatchField<deviceField, vector>& HbyAbf = tHbyA.ref().boundaryField()[patchi];
+        devicePatchField<deviceField, vector>& HbyAbf = tHbyANew.ref().boundaryField()[patchi];
         if
         (
            !U.boundaryField()[patchi].assignable()
@@ -72,7 +71,7 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
         }
     }
 
-    return tHbyA;
+    return tHbyANew;
 }
 
 
