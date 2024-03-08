@@ -216,7 +216,7 @@ Foam::solverPerformance Foam::devicePBiCG<deviceField>::solve
             // --- Update preconditioned residual
             this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
-            this->matrix_.Tmul(wT, pT, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
+            this->matrix_.Tmul(wT, pT, this->interfaceIntCoeffs_, this->interfaces_, cmpt);
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wT|_L1 = |A*pT|_L1", L1(wT));
 
             scalar wApT = wA.dot(pT);
