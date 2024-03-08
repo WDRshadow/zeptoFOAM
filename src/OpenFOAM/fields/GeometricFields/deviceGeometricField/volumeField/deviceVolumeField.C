@@ -114,7 +114,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(vf.internalField()),
-    boundaryField_(vf.boundaryField()),
+    boundaryField_(internalField_, vf.boundaryField()),
     field0Ptr_(nullptr),
     timeIndex_(vf.timeIndex())
 {
@@ -129,7 +129,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(tvf.ref().internalField()),
-    boundaryField_(tvf.ref().boundaryField()),
+    boundaryField_(internalField_, tvf.ref().boundaryField()),
     field0Ptr_(nullptr),
     timeIndex_(tvf.ref().timeIndex())
 {
@@ -145,7 +145,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(vf.ref().internalField()),
-    boundaryField_(vf.ref().boundaryField()),
+    boundaryField_(internalField_, vf.ref().boundaryField()),
     field0Ptr_(nullptr),
     timeIndex_(vf.ref().timeIndex())
 {

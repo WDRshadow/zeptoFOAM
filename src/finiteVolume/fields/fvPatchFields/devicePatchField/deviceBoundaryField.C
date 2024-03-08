@@ -55,9 +55,14 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
      // Initialization loop for the boundary patches
      for (label patchi=0; patchi<numPatches; patchi++)
      {
+        word inPatchFieldType = patchFieldType;
+        if (mesh.boundaryMesh()[patchi].type() == "processor")
+        {
+        	inPatchFieldType = "processor";
+        }
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
-            patchFieldType,
+            inPatchFieldType,
             internalField,
             mesh,
             mesh.boundaryMesh()[patchi],
@@ -105,12 +110,18 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     label numPatches = mesh.boundaryMesh().size();
     patchFields_.resize(numPatches);
 
+
     // Initialization loop for the boundary patches
     for (label patchi = 0; patchi < numPatches; patchi++)
     {
+        word inPatchFieldType = patchFieldType;
+        if (mesh.boundaryMesh()[patchi].type() == "processor")
+        {
+        	inPatchFieldType = "processor";
+        }
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
-            patchFieldType,
+            inPatchFieldType,
             internalField,
             mesh,
             mesh.boundaryMesh()[patchi],
@@ -119,10 +130,34 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     }
 }
 
+//// Copy constructor
+//template <template<class> class deviceField, typename T, class boundarySrcField>
+//Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+//(
+//    const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+//)
+//{
+//    label numPatches = bdryFld.numPatches();
+//    patchFields_.resize(numPatches);
+//
+//    // Initialization loop for the boundary patches
+//    for (label patchi = 0; patchi < numPatches; patchi++)
+//    {
+//        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+//        (
+//            bdryFld[patchi].type(),
+//            bdryFld[patchi].internalField(),
+//            bdryFld[patchi].mesh(),
+//            bdryFld[patchi].mesh().boundaryMesh()[patchi],
+//            bdryFld[patchi].cdata()
+//        );
+//    }
+//}
 // Copy constructor
 template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
+    const deviceField<T>& field,
     const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
 )
 {
@@ -135,7 +170,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
             bdryFld[patchi].type(),
-            bdryFld[patchi].internalField(),
+            field,
             bdryFld[patchi].mesh(),
             bdryFld[patchi].mesh().boundaryMesh()[patchi],
             bdryFld[patchi].cdata()

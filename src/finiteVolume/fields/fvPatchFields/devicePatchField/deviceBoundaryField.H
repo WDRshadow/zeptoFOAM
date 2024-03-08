@@ -54,6 +54,9 @@ namespace Foam
 template <template<class> class deviceField>
 class devicelduInterfaceField;
 
+// Forward Declarations
+template <template<class> class deviceField, typename T>
+class deviceVolumeField;
 /*---------------------------------------------------------------------------*\
                   Class deviceBoundaryField Declaration
 \*---------------------------------------------------------------------------*/
@@ -95,11 +98,17 @@ public:
     );
 
     // Copy constructor
+//    deviceBoundaryField
+//    (
+//        const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+//    );
+
+    // Copy constructor
     deviceBoundaryField
     (
+    	const deviceField<T>& field,
         const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
     );
-
     // Destructor for the class
     ~deviceBoundaryField();
 
