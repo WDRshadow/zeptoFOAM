@@ -100,13 +100,13 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
         {
             label iLocFace = facei - beginFace;
             internalCoeffs[iLocFace] = bfaceFlux[iLocFace] * valueInternalCoeffs[iLocFace];
-//            source[owner[facei]] -= bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
-            boundaryCoeffs[iLocFace] -= bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
+            boundaryCoeffs[iLocFace] = -bfaceFlux[iLocFace] * valueBoundaryCoeffs[iLocFace];
         }
     }
 
     if (tinterpScheme_().corrected())
     {
+        NotImplemented;
         // fvm += fvc::surfaceIntegrate(faceFlux*tinterpScheme_().correction(vf));
     }
 

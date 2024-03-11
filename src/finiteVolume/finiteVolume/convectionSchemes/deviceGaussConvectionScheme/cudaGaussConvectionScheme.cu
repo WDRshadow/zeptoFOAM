@@ -70,7 +70,6 @@ void cudaFvmGaussDivBoundary
     const double * const valueBoundaryCoeffs,
           double * const internalCoeffs,
           double * const boundaryCoeffs
-//          double * const source
 )
 {
     int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
@@ -79,9 +78,8 @@ void cudaFvmGaussDivBoundary
     {
         for(int iComp=0; iComp<nComps; ++iComp)
         {
-            internalCoeffs[iComp + iLocFace*nComps] = faceFlux[iLocFace] * valueInternalCoeffs[iComp + iLocFace*nComps];
-//            atomicAdd(&source[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
-            atomicAdd(&boundaryCoeffs[iComp + iLocFace*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
+            internalCoeffs[iComp + iLocFace*nComps] =  faceFlux[iLocFace] * valueInternalCoeffs[iComp + iLocFace*nComps];
+            boundaryCoeffs[iComp + iLocFace*nComps] = -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps];
         }
     }
 }
@@ -175,7 +173,10 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
                 reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
                 reinterpret_cast<double*>(internalCoeffs.data()),
                 reinterpret_cast<double*>(boundaryCoeffs.data())
+<<<<<<< HEAD
                // reinterpret_cast<double*>(source.data())
+=======
+>>>>>>> fd653aa7 (BUG: implicit divergence operator adds boundary condition contributions to boundaryCoeffs instead of source.)
             );
             CHECK_LAST_CUDA_ERROR();
         }
