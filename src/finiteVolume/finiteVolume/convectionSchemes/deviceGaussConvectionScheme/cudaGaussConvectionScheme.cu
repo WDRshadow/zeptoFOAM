@@ -81,7 +81,7 @@ void cudaFvmGaussDivBoundary
         {
             internalCoeffs[iComp + iLocFace*nComps] = faceFlux[iLocFace] * valueInternalCoeffs[iComp + iLocFace*nComps];
 //            atomicAdd(&source[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
-            atomicAdd(&boundaryCoeffs[iComp + owner[facei]*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
+            atomicAdd(&boundaryCoeffs[iComp + iLocFace*nComps], -faceFlux[iLocFace] * valueBoundaryCoeffs[iComp + iLocFace*nComps]);
         }
     }
 }
