@@ -292,6 +292,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     if (corrected())
     {
         Info << "Missing explicit correction implementation" << nl;
+        NotImplemented;
         // tsf.ref() += correction(vf);
     }
 
