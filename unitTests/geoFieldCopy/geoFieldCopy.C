@@ -529,8 +529,9 @@ int main(int argc, char *argv[])
     }
     delete [] TfPtr;
 
-    InfoIfVerbose << endl << "device Pool Max Occupancy: " << static_cast<label>(devPool->maxOccupancy())
-          << " / " << static_cast<label>(devPool->size()) << " [bytes]" << nl << nl;
+    Info << "device Pool Max Occupancy: "; printf("%llu", devPool->maxOccupancy());
+    Info << " / "; printf("%llu", devPool->size()); Info << " [bytes]" << nl << nl;
+
     InfoIfVerbose << "End\n" << endl;
 
     return 0;
