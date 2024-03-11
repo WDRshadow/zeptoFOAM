@@ -20,7 +20,8 @@ solvers
     {
         solver          PCG;
         preconditioner  diagonal;
-        tolerance       1e-07;
+        tolerance       1e-05;
+        maxIter         100;
         relTol          0.05;
     }
 
@@ -44,7 +45,8 @@ solvers
     {
         solver          PBiCG;
         preconditioner  diagonal;
-        tolerance       1e-10;
+        tolerance       1e-5;
+        maxIter         10;
         relTol          0;
     }
 
