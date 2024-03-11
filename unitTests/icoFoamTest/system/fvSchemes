@@ -42,7 +42,7 @@ divSchemes
 
 laplacianSchemes
 {
-    default         Gauss linear orthogonal; // corrected;
+    default         Gauss linear corrected; // orthogonal;
 }
 
 interpolationSchemes
@@ -52,7 +52,7 @@ interpolationSchemes
 
 snGradSchemes
 {
-    default         orthogonal; // corrected;
+    default         corrected; // orthogonal;
 }
 
 //wallDist
