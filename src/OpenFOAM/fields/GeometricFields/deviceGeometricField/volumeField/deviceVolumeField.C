@@ -501,6 +501,18 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator+
 }
 
 template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator+
+(
+    const tmp<deviceVolumeField<deviceField, T>>& tA,
+    const tmp<deviceVolumeField<deviceField, T>>& tB
+)
+{
+    tmp<deviceVolumeField<deviceField, T>> tC = tA.ref().clone();
+    tC.ref() += tB.ref();
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator-
 (
     const deviceVolumeField<deviceField, T>& tA,
@@ -571,9 +583,16 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, T>> Foam::operator*
         const tmp<Foam::deviceVolumeField<deviceField, TypeB>>& tB                       \
     );
 
+#define maketmptmpVolumeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)              \
+    template Foam::tmp<Foam::deviceVolumeField<deviceField, TypeB>> Foam::operator Op ( \
+        const Foam::tmp<Foam::deviceVolumeField<deviceField, TypeA>>& tA,               \
+        const Foam::tmp<Foam::deviceVolumeField<deviceField, TypeB>>& tB                \
+    );
+
 #define makeVolumeFieldGlobalOperators(deviceField, Type)                \
     makeVolumeFieldGlobalOperator(deviceField, Type, Type, +)            \
     maketmpVolumeFieldGlobalOperator(deviceField, Type, Type, +)         \
+    maketmptmpVolumeFieldGlobalOperator(deviceField, Type, Type, +)      \
     makeVolumeFieldGlobalOperator(deviceField, Type, Type, -)            \
     maketmpVolumeFieldGlobalOperator(deviceField, Type, Type, -)         \
     maketmpVolumeFieldUnaryGlobalOperator(deviceField, Type , -)         \
