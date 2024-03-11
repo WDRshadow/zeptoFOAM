@@ -247,6 +247,9 @@ public:
         // Multiply the input field to the internal field.
         void operator*=(const deviceSurfaceField<deviceField, scalar>& sf);
 
+        // Multiply the input value to the internal field.
+        void operator*=(const scalar& sf);
+
         // Divide the input field by the internal field.
         void operator/=(const deviceSurfaceField<deviceField, scalar>& sf);
 };

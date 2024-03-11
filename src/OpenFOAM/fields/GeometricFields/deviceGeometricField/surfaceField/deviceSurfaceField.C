@@ -375,6 +375,20 @@ void Foam::deviceSurfaceField<deviceField, T>::operator*=
 }
 
 template <template<class> class deviceField, typename T>
+void Foam::deviceSurfaceField<deviceField, T>::operator*=
+(
+    const scalar& sf
+)
+{
+    this->internalField_ *= sf;
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] *= sf;
+    }
+}
+
+template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::operator/=
 (
     const Foam::deviceSurfaceField<deviceField, scalar>& sf
