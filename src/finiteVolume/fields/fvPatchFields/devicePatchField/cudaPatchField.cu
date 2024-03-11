@@ -84,7 +84,7 @@ void cudaComputePatchInternalField
         int globFacei = facei + beginFace;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            pfld[facei] = internalFld[owner[globFacei]];
+            pfld[nComps*facei+cmpt] = internalFld[nComps*owner[globFacei]+cmpt];
         }
     }
 }
