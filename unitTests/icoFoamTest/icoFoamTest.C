@@ -140,6 +140,12 @@ int main(int argc, char *argv[])
     compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose);
     InfoIfVerbose << nl;
 
+    // ------------------------------------------------
+    // Compare p before execution
+    InfoIfVerbose << "phi before execution: " << nl << nl;
+    compareDeviceSurfaceFields<deviceField, scalar>(phi, devphi, verbose);
+    InfoIfVerbose << nl;
+
     InfoIfVerbose<< "\nStarting time loop\n" << endl;
 
     while (runTime.loop())
@@ -159,9 +165,9 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> devUEqn
         (
-              devicefvm::ddt<deviceField, vector>(devU)
-            + devicefvm::div<deviceField, vector>(devphi, devU)
-            - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
+            devicefvm::ddt<deviceField, vector>(devU)
+          + devicefvm::div<deviceField, vector>(devphi, devU)
+          - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
         );
 
         // ------------------------------------------------
