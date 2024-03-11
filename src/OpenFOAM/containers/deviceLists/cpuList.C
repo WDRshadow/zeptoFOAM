@@ -37,7 +37,7 @@ template<class T>
 void Foam::cpuList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint64 offset)
 {
     if (this->v_)
-        cpuMemoryPool::getInstance()->template copyIn<T>(this->v_, srcList.cdata(), nElements, offset);
+        fixedSizeMemoryPool::getInstance()->template copyIn<T>(this->v_, srcList.cdata(), nElements, offset);
     return;
 }
 
@@ -46,7 +46,7 @@ template<class T>
 void Foam::cpuList<T>::copyIn(const T* const srcData, uint64 nElements, uint64 offset)
 {
     if (this->v_)
-        cpuMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
+        fixedSizeMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
     return;
 }
 
@@ -55,16 +55,16 @@ template<class T>
 void Foam::cpuList<T>::copyOut(UList<T>& tgtList, uint64 nElements, uint64 offset) const
 {
     if (this->v_)
-        cpuMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtList.data(), nElements, offset);
+        fixedSizeMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtList.data(), nElements, offset);
     return;
 }
 
 // Copies data from pool into tgtData
 template<class T>
-void Foam::cpuList<T>::copyOut(const T* tgtData, uint64 nElements, uint64 offset) const
+void Foam::cpuList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) const
 {
     if (this->v_)
-        cpuMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
+        fixedSizeMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
     return;
 }
 
@@ -73,7 +73,7 @@ template<class T>
 void Foam::cpuList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 {
     if (this->v_)
-        cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
+        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
     return;
 }
 
@@ -85,7 +85,7 @@ void Foam::cpuList<T>::resize_nocopy(const label size)
     {
         if (this->v_)
         {
-            cpuMemoryPool::getInstance()->template free<T>(this->v_);
+            fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
         }
         this->clear();
         this->size_ = size;
@@ -95,7 +95,7 @@ void Foam::cpuList<T>::resize_nocopy(const label size)
                 << "bad size " << size
                 << abort(FatalError);
         }
-        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_);
     }
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -113,7 +113,7 @@ Foam::cpuList<T>::cpuList(const label size, const T* srcData):
     }
     else if (this->size_ > 0)
     {
-        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_, srcData);
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_, srcData);
         memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
     else if (this->size_ == 0)
@@ -133,9 +133,9 @@ Foam::cpuList<T>::cpuList(const label size, const T value):
     }
     else if (this->size_ > 0)
     {
-        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_);
         memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
-        cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
     }
     else if (this->size_ == 0)
         memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
@@ -154,9 +154,9 @@ Foam::cpuList<T>::cpuList(const cpuList<T>& list):
     }
     else if (this->size_ > 0)
     {
-        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_);
         memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
-        cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
     }
     else if (this->size_ == 0)
         memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
@@ -184,9 +184,9 @@ Foam::cpuList<T>::cpuList(cpuList<T>& list, bool reuse):
     }
     else if (this->size_ > 0)
     {
-        this->v_ = cpuMemoryPool::getInstance()->template allocate<T>(this->size_);
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_);
         memPoolDebug("\tAllocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
-        cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
     }
     else if (this->size_ == 0)
         memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
@@ -197,7 +197,7 @@ Foam::cpuList<T>::~cpuList()
 {
     if (this->v_)
     {
-        cpuMemoryPool::getInstance()->template free<T>(this->v_);
+        fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
         memPoolDebug("\tDeallocating list %llu at block %llu\n", reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
     else
@@ -297,7 +297,7 @@ void Foam::cpuList<T>::operator=(const cpuList<T>& list)
 
     // Only assign field contents not ID
     if (this->v_)
-        cpuMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 
 }
 
@@ -306,7 +306,7 @@ template<class T>
 void Foam::cpuList<T>::operator=(const T& value)
 {
     if (this->v_)
-        cpuMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //

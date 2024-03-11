@@ -53,6 +53,9 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "fixedSizeMemoryPool.H"
+
+
 #include "fvCFD.H"
 #include "simpleControl.H"
 #include "fvOptions.H"
@@ -94,7 +97,7 @@ int main(int argc, char *argv[])
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
-    deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
+    fixedSizeMemoryPool* devPool = zeptoFoamCore.device_pool();
 
     Info << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> devMesh(mesh);

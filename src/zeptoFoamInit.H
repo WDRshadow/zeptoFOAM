@@ -30,29 +30,28 @@ License
 #ifndef zeptoFoamInit_H
 #define zeptoFoamInit_H
 
-#include "cpuMemoryPool.H"
+#include "fixedSizeMemoryPool.H"
+
 #ifdef have_cuda
     #include "cudaMemoryPool.H"
     typedef cudaMemoryPool deviceMemoryPool;
     // template <class T> using deviceField = cudaField<T>;
     #define deviceField cudaField
 #else
-    typedef cpuMemoryPool deviceMemoryPool;
-    // template <class T> using deviceField = cpuField<T>;
     #define deviceField cpuField
 #endif
 
 class zeptoFoamInit
 {
     private:
-        deviceMemoryPool* device_pool_;
+	fixedSizeMemoryPool* device_pool_;
 
     public:
 
         // Constructor
         zeptoFoamInit(uint64 bytesRequired)
         {
-            device_pool_ = deviceMemoryPool::getInstance(bytesRequired);
+            device_pool_ = fixedSizeMemoryPool::getInstance(bytesRequired);
         }
 
         // Destructor
@@ -62,7 +61,7 @@ class zeptoFoamInit
         }
 
         // Returns memory pool
-        deviceMemoryPool* device_pool()
+        fixedSizeMemoryPool* device_pool()
         {
             return device_pool_;
         }

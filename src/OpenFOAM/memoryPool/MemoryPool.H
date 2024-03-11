@@ -144,7 +144,7 @@ public:
     // Returns occupancy rate (percent)
     scalar occupancy()
     {
-        return 100 * scalar(this->allocatedSize()) / scalar(size_);
+        return 100 * scalar(this->allocatedSize()) / scalar(this->size());
     };
 
     // Returns max occupancy reached
