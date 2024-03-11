@@ -145,15 +145,15 @@ namespace devicefvc
         const GeometricField<Type, fvPatchField, volMesh>& tvf,
         Istream& schemeData
     );
-
+*/
     //- Interpolate field onto faces using scheme given by name in fvSchemes
-    template<class Type>
-    static tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> interpolate
+    template<template<class> class deviceField, class Type>
+    static tmp<deviceSurfaceField<deviceField, Type>> interpolate
     (
-        const GeometricField<Type, fvPatchField, volMesh>& tvf,
+        const deviceVolumeField<deviceField, Type>& vf,
         const word& name
     );
-
+/*
     //- Interpolate field onto faces using scheme given by name in fvSchemes
     template<class Type>
     static tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> interpolate
@@ -162,14 +162,14 @@ namespace devicefvc
         const word& name
     );
 
-
+*/
     //- Interpolate field onto faces using 'interpolate(\<name\>)'
-    template<class Type>
-    static tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> interpolate
+    template<template<class> class deviceField, class Type>
+    static tmp<deviceSurfaceField<deviceField, Type>> interpolate
     (
-        const GeometricField<Type, fvPatchField, volMesh>& tvf
+        const deviceVolumeField<deviceField, Type>& vf
     );
-
+/*
     //- Interpolate tmp field onto faces using 'interpolate(\<name\>)'
     template<class Type>
     static tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> interpolate

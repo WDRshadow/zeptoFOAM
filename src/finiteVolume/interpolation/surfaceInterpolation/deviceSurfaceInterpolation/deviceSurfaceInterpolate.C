@@ -201,26 +201,32 @@ Foam::fvc::interpolate
 
     return scheme<Type>(vf.mesh(), schemeData)().interpolate(vf);
 }
+*/
 
-template<class Type>
-Foam::tmp<Foam::GeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
-Foam::fvc::interpolate
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::devicefvc::interpolate
 (
-    const GeometricField<Type, fvPatchField, volMesh>& vf,
+    const deviceVolumeField<deviceField, Type>& vf,
     const word& name
 )
 {
     if (surfaceInterpolation::debug)
     {
         InfoInFunction
-            << "interpolating GeometricField<Type, fvPatchField, volMesh> "
+            << "interpolating deviceVolumeField<deviceField, Type> "
             << vf.name() << " using " << name
             << endl;
     }
 
-    return scheme<Type>(vf.mesh(), name)().interpolate(vf);
+    return scheme<deviceField, Type>
+    (
+        vf.mesh().openFoamMesh(),
+        name
+    )().interpolate(vf);
 }
 
+/*
 template<class Type>
 Foam::tmp<Foam::GeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::fvc::interpolate
@@ -236,19 +242,19 @@ Foam::fvc::interpolate
 
     return tsf;
 }
+*/
 
-
-template<class Type>
-Foam::tmp<Foam::GeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
-Foam::fvc::interpolate
+template<template<class> class deviceField, class Type>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::devicefvc::interpolate
 (
-    const GeometricField<Type, fvPatchField, volMesh>& vf
+    const deviceVolumeField<deviceField, Type>& vf
 )
 {
     if (surfaceInterpolation::debug)
     {
         InfoInFunction
-            << "interpolating GeometricField<Type, fvPatchField, volMesh> "
+            << "interpolating deviceVolumeField<deviceField, Type> "
             << vf.name() << " using run-time selected scheme"
             << endl;
     }
@@ -256,7 +262,7 @@ Foam::fvc::interpolate
     return interpolate(vf, "interpolate(" + vf.name() + ')');
 }
 
-
+/*
 template<class Type>
 Foam::tmp<Foam::GeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::fvc::interpolate
