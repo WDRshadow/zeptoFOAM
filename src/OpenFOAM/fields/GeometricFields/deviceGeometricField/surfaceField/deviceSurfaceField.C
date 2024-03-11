@@ -420,6 +420,18 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
 }
 
 template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
+(
+    const tmp<deviceSurfaceField<deviceField, T>>& tA,
+    const tmp<deviceSurfaceField<deviceField, T>>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.ref().clone());
+    tC.ref() += tB.ref();
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
 (
     const deviceSurfaceField<deviceField, T>& tA,
@@ -487,6 +499,7 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
     makeSurfaceFieldGlobalOperator(deviceField, Type, Type, -)            \
     maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, -)         \
     makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)    \
+    maketmptmpSurfaceFieldGlobalOperator(deviceField, Type, Type, +)         \
     makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, /)
 
 #define makeSurfaceField(deviceField, Type)                     \
