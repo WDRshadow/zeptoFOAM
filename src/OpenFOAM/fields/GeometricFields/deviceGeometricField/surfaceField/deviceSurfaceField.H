@@ -293,7 +293,28 @@ template <template<class> class deviceField, typename T>
 tmp<deviceSurfaceField<deviceField, T>> operator*
 (
     const deviceSurfaceField<deviceField, T>&,
+    const scalar&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator*
+(
+    const deviceSurfaceField<deviceField, T>&,
     const deviceSurfaceField<deviceField, scalar>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator*
+(
+    const deviceSurfaceField<deviceField, T>&,
+    const tmp<deviceSurfaceField<deviceField, scalar>>&
+);
+
+template <template<class> class deviceField, typename T>
+tmp<deviceSurfaceField<deviceField, T>> operator*
+(
+    const tmp<deviceSurfaceField<deviceField, T>>&,
+    const tmp<deviceSurfaceField<deviceField, scalar>>&
 );
 
 template <template<class> class deviceField, typename T>

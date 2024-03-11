@@ -473,11 +473,47 @@ template <template<class> class deviceField, typename T>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
 (
     const deviceSurfaceField<deviceField, T>& tA,
+    const scalar& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tC.ref() *= tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+(
+    const deviceSurfaceField<deviceField, T>& tA,
     const deviceSurfaceField<deviceField, scalar>& tB
 )
 {
     tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
     tC.ref() *= tB;
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+(
+    const deviceSurfaceField<deviceField, T>& tA,
+    const tmp<deviceSurfaceField<deviceField, scalar>>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tC.ref() *= tB.ref();
+    return tC;
+}
+
+template <template<class> class deviceField, typename T>
+Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+(
+    const tmp<deviceSurfaceField<deviceField, T>>& tA,
+    const tmp<deviceSurfaceField<deviceField, scalar>>& tB
+)
+{
+    tmp<deviceSurfaceField<deviceField, T>> tC(tA.ref().clone());
+    tC.ref() *= tB.ref();
     return tC;
 }
 
@@ -495,6 +531,12 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
+#define makeValueSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)               \
+    template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
+        const Foam::deviceSurfaceField<deviceField, TypeA>& tA,                          \
+        const TypeB& tB                                                                  \
+    );
+
 #define makeSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                    \
     template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
         const Foam::deviceSurfaceField<deviceField, TypeA>& tA,                          \
@@ -507,13 +549,22 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
         const Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeB>>& tB                \
     );
 
-#define makeSurfaceFieldGlobalOperators(deviceField, Type)                \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Type, +)            \
-    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, +)         \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Type, -)            \
-    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, -)         \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)    \
+#define maketmptmpSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)              \
+    template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
+        const Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>>& tA,               \
+        const Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeB>>& tB                \
+    );
+
+#define makeSurfaceFieldGlobalOperators(deviceField, Type)                   \
+    makeSurfaceFieldGlobalOperator(deviceField, Type, Type, +)               \
+    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, +)            \
     maketmptmpSurfaceFieldGlobalOperator(deviceField, Type, Type, +)         \
+    makeSurfaceFieldGlobalOperator(deviceField, Type, Type, -)               \
+    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, -)            \
+    makeValueSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)  \
+    makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)       \
+    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)    \
+    maketmptmpSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *) \
     makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, /)
 
 #define makeSurfaceField(deviceField, Type)                     \
