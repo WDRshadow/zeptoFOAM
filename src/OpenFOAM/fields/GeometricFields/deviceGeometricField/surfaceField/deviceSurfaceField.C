@@ -110,7 +110,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(sf.internalField()),
-    boundaryField_(sf.boundaryField()),
+    boundaryField_(internalField_, sf.boundaryField()),
     field0Ptr_(nullptr),
     timeIndex_(sf.timeIndex())
 {
@@ -125,7 +125,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(svf.ref().internalField()),
-    boundaryField_(svf.ref().boundaryField()),
+    boundaryField_(internalField_, svf.ref().boundaryField()),
     field0Ptr_(nullptr),
     timeIndex_(svf.ref().timeIndex())
 {
@@ -141,7 +141,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(svf.ref().internalField()),
-    boundaryField_(svf.ref().boundaryField()),
+    boundaryField_(internalField_, svf.ref().boundaryField()),
     field0Ptr_(nullptr),
     timeIndex_(svf.ref().timeIndex())
 {
