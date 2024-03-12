@@ -248,7 +248,10 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<
     const deviceField<Foam::scalar>& upper = lduMatrix.upper();
     const deviceField<Foam::scalar>& lower = lduMatrix.lower();
 
-    valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
+    if(!valuesPtr_)
+    {
+        valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
+    }
 
     // Initialize valuesTmp = [(diag), (upper), (lower)]
     deviceField<Foam::scalar> valuesTmp(totNnz);
