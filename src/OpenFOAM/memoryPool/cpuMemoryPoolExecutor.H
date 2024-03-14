@@ -41,6 +41,7 @@ SourceFiles
 #define cpu_Memory_Pool_Executor_H
 
 #include <iostream>
+#include "memCopyKind.H"
 #include "error.H"
 
 namespace Foam
@@ -66,23 +67,23 @@ public:
     };
 
     template<typename T>
-    void clear(T* v) const
+    void clear(T* ptr) const
     {
-        delete [] v;
+        delete [] ptr;
     };
 
     template<typename T, typename V>
-    void memCopy(T* head, const V* v, uint64 size) const
+    void memCopy(T* dst, const V* src, uint64 size, memCopyKind kind) const
     {
-	std::memcpy(static_cast<void*>(head), 
-		    static_cast<const void*>(v), 
+	std::memcpy(static_cast<void*>(dst), 
+		    static_cast<const void*>(src), 
 		    static_cast<size_t>(size));
     };
 
     template<typename T>
-    void memSet(T* v, const label size, const T& value) const
+    void memSet(T* ptr, const label size, const T& value) const
     {
-        std::fill_n(v, size, value);
+        std::fill_n(ptr, size, value);
     }
 };
 

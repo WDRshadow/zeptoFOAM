@@ -41,10 +41,30 @@ SourceFiles
 #define cuda_Memory_Pool_Executor_H
 
 #include <iostream>
+
+#include <cuda.h>
+#include <cuda_runtime_api.h>
+
 #include "error.H"
+#include "memCopyKind.H"
+#include "global.cuh"
+#include "kernels.H"
+
 
 namespace Foam
 {
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void cudaMemSet(int n, int dataSize, char *target, const char *source)
+{
+    int ii = blockIdx.x * blockDim.x + threadIdx.x;
+    int jj = ii % dataSize;
+    if (ii < (n*dataSize)) target[ii] = source[jj];
+    return;
+}
+
 
 class cudaMemoryPoolExecutor
 {
@@ -62,31 +82,68 @@ public:
     template<typename T>
     T* alloc(uint64 size) const
     {
-        // cudaMallc...
-        // return new T[size];
-    };
+	T* ptr;
+	label err = CHECK_CUDA_ERROR(cudaMalloc((void **) &ptr, size));
+        if (err != 0)
+        {
+            FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
+        }
+	return ptr;
+    }
 
     template<typename T>
-    void clear(T* v) const
+    void clear(T* ptr) const
     {
-	// cudaFree
-        // delete [] v;
-    };
+        if (ptr)
+        {
+            label err = CHECK_CUDA_ERROR(cudaFree((void*) ptr));
+        }
+    }
 
     template<typename T, typename V>
-    void memCopy(T* head, const V* v, uint64 size) const
+    void memCopy(T* dst, const V* src, uint64 size, memCopyKind kind) const
     {
-	// cudaMemCpy
-	// std::memcpy(static_cast<void*>(head), 
-	// 	    static_cast<const void*>(v), 
-	// 	    static_cast<size_t>(size));
-    };
+	label err;
+        if (kind == memCopyKind::memCopyHostToDevice):
+            err = CHECK_CUDA_ERROR(cudaMemcpy((void*) dst, (const void*) src, (size_t) size, cudaMemcpyHostToDevice));
+        else if (kind == memCopyKind::memCopyDeviceToHost):
+            err = CHECK_CUDA_ERROR(cudaMemcpy((void*) dst, (const void*) src, (size_t) size, cudaMemcpyDeviceToHost));
+        else if (kind == memCopyKind::memCopyDeviceToDevice):
+	    err = CHECK_CUDA_ERROR(cudaMemcpy((void*) dst, (const void*) src, (size_t) size, cudaMemcpyDeviceToDevice));
+        else:
+	    FatalErrorInFunction << "ERROR: memCopyKind not found" << abort(FatalError);
+
+	if (err != 0)
+            FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+    }
 
     template<typename T>
-    void memSet(T* v, const label size, const T& value) const
+    void memSet(T* ptr, const label size, const T& value) const
     {
-	// cudaMetSet and cudaZeroMemSet (optimisation)
-        // std::fill_n(v, size, value);
+        label err = CHECK_CUDA_ERROR
+        (
+            cudaMemcpy
+            (
+                (void*) ptr,
+                (const void*) &value,
+                (size_t) sizeof(T),
+                cudaMemcpyHostToDevice
+            )
+        );
+
+        if (err != 0)
+            FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+        
+	int numBlocks = ((size - 1)*sizeof(T) + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size - 1,
+            (int) sizeof(T),
+            (char*) (ptr + 1),
+            (const char*) ptr
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
     }
 };
 

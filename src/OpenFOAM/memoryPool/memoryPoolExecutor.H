@@ -40,13 +40,21 @@ SourceFiles
 #define memory_Pool_Executor_H
 
 #include "cpuMemoryPoolExecutor.H"
-// #include "cudaMemoryPoolExecutor.H"
+#ifdef have_cuda
+#include "cudaMemoryPoolExecutor.H"
+#endif
 #include <variant>
 
 namespace Foam
 {
 
-using memoryPoolExecutor = std::variant<cpuMemoryPoolExecutor>; // add cudaMemoryPoolExecutor
+using memoryPoolExecutor = std::variant
+	<
+	cpuMemoryPoolExecutor
+#ifdef have_cuda
+	,cudaMemoryPoolExecutor
+#endif
+	>;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -18,6 +18,7 @@ License
     (at your option) any later version.
 
     OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+
     ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
     FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
     for more details.
@@ -28,6 +29,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include <cstring>
+#include "memCopyKind.H"
 #include "fixedSizeMemoryPool.H"
 
 
@@ -129,7 +131,7 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
 	    if (ptr != nullptr)
 	    {
                 std::visit([this, head, ptr, size](const auto& exec)
-                    { exec.template memCopy<char, T>(head, ptr, size); },
+                    { exec.template memCopy<char, T>(head, ptr, size, memCopyKind::memCopyHostToDevice); },
                     exec_);
 	    }
 
@@ -231,7 +233,7 @@ void Foam::fixedSizeMemoryPool::copyIn(T* poolPtr, const T* const ptr, uint64 nE
 	    sizeInBytes = nElements;
 
         std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
-                    { exec.template memCopy<T, T>(poolPtr, ptr, sizeInBytes); },
+                    { exec.template memCopy<T, T>(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
                     exec_);
     }
 };
@@ -251,7 +253,7 @@ void Foam::fixedSizeMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, ui
 	    sizeInBytes = nElements;
         
         std::visit([this, ptr, poolPtr, sizeInBytes](const auto& exec)
-                    { exec.template memCopy<T, T>(ptr, poolPtr, sizeInBytes); },
+                    { exec.template memCopy<T, T>(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
                     exec_);
     }
 };
@@ -272,8 +274,6 @@ void Foam::fixedSizeMemoryPool::memSet(T* poolPtr, const T& value, uint64 nEleme
         std::visit([this, poolPtr, size, value](const auto& exec)
                     { exec.template memSet<T>(poolPtr, size, value); },
                     exec_);
-
-        // std::fill_n(poolPtr, size, value);
     }
 }
 
@@ -310,7 +310,7 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, 
     }
     
     std::visit([this, tgtPtr, srcPtr, srcSizeInBytes](const auto& exec)
-               { exec.template memCopy<T, T>(tgtPtr, srcPtr, srcSizeInBytes); },
+               { exec.template memCopy<T, T>(tgtPtr, srcPtr, srcSizeInBytes, memCopyKind::memCopyDeviceToDevice); },
                exec_);
 }
 
