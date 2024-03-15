@@ -92,7 +92,7 @@ int main(int argc, char *argv[])
 
     InfoIfVerbose << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
-    deviceMemoryPool* devPool = zeptoFoamCore.device_pool();
+    fixedSizeMemoryPool* devPool = zeptoFoamCore.device_pool();
 
     InfoIfVerbose << "Copying mesh..." << nl << nl;
     deviceMesh<deviceField> devMesh(mesh);
