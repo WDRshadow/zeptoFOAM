@@ -298,7 +298,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
      const Pstream::commsTypes commsType
 ) const
 {
-	NotImplemented;
+    NotImplemented;
 }
 
 template <template<class> class deviceField, typename T>
@@ -313,7 +313,7 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     const Pstream::commsTypes commsType
 ) const
 {
-	NotImplemented;
+    NotImplemented;
 }
 
 template <template<class> class deviceField, typename T>
@@ -415,15 +415,15 @@ void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
 
         if (doTransform())
         {
-        	//Raising error in case Type is a Tensor. Should not happen anyway in processor patch fields.
-        	if (pTraits<T>::rank > 1)
-        	{
-        		Info << "Tensor transformation not implemented in CUDA" << endl;
-        		NotImplemented;
-        	}
+            //Raising error in case Type is a Tensor. Should not happen anyway in processor patch fields.
+            if (pTraits<T>::rank > 1)
+            {
+                Info << "Tensor transformation not implemented in CUDA" << endl;
+                NotImplemented;
+            }
 
-        	deviceField<T>& thisField = *this;
-        	transform(this->forwardT(), thisField);
+            deviceField<T>& thisField = *this;
+            transform(this->forwardT(), thisField);
         }
     }
 }

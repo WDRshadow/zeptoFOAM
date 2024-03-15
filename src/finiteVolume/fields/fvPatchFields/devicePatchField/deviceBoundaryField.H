@@ -106,7 +106,7 @@ public:
     // Copy constructor
     deviceBoundaryField
     (
-    	const deviceField<T>& field,
+        const deviceField<T>& field,
         const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
     );
     // Destructor for the class

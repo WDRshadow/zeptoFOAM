@@ -114,7 +114,7 @@ void Foam::cudaMemoryPoolExecutor::memSet(T* ptr, const Foam::label size, const 
 
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
-        
+
     label numBlocks = ((size - 1)*sizeof(T) + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     Foam::cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -153,7 +153,7 @@ makecudaMemoryPoolExecutorFunctions2(Foam::label, Foam::label)
 makecudaMemoryPoolExecutorFunctions2(Foam::scalar, Foam::scalar)
 makecudaMemoryPoolExecutorFunctions2(Foam::vector, Foam::vector)
 makecudaMemoryPoolExecutorFunctions2(Foam::tensor, Foam::tensor)
-	
+
 
 // ************************************************************************* //
 

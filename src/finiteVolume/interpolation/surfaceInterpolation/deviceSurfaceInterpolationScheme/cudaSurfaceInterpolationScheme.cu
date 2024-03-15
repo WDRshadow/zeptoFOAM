@@ -247,7 +247,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         if (vf.mesh().boundaryMesh()[patchi].size())
         {
             if (vf.boundaryField()[patchi].coupled())
-    	    {
+            {
                 const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
                 const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
                 const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
@@ -256,11 +256,11 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
                     vf.mesh().boundaryMesh()[patchi].size(),
                     reinterpret_cast<const double*>(Sf.boundaryField()[patchi].cdata()),
                     vfNeiPtr,
-		    		vfIntPtr,
-		    		pLambda,
+                    vfIntPtr,
+                    pLambda,
                     reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
                 );
-    	    }
+            }
             else
             {
                 cudaDotInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -375,7 +375,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         int endFace = vf.mesh().boundaryMesh()[patchi].end();
         int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         if (vf.boundaryField()[patchi].coupled())
-    	{
+        {
             const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
             const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
@@ -383,12 +383,12 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
             (
                 vf.mesh().boundaryMesh()[patchi].size(),
                 vfNeiPtr,
-				vfIntPtr,
-				pLambda,
+                vfIntPtr,
+                pLambda,
                 reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
             );
             CHECK_LAST_CUDA_ERROR();
-    	}
+        }
         else if (vf.mesh().boundaryMesh()[patchi].type() != "empty")
         {
             cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>

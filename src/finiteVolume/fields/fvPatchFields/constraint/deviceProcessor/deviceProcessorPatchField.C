@@ -123,7 +123,7 @@ Foam::deviceProcessorPatchField<deviceField,T>::snGrad
     const deviceField<Foam::scalar>& deltaCoeffs
 ) const
 {
-	NotImplemented;
+    NotImplemented;
 }
 
 

@@ -103,7 +103,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
         double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
 
         if (vf.boundaryField()[patchi].coupled())
-    	{
+        {
             const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
             const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField().cref().cdata());
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
@@ -113,14 +113,14 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
                 const scalar t = pLambda[facei];
                 for (int cmpt = 0; cmpt < nComps; ++cmpt)
                 {
-                	const scalar rightElem = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
+                    const scalar rightElem = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
                     sf[facei] += SfPtr[cmpt + facei*3] * rightElem;
                 }
             }
 
-    	}
-    	else
-    	{
+        }
+        else
+        {
             for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
                 sf[facei] = 0.0;
@@ -129,7 +129,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
                     sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
                 }
             }
-    	}
+        }
     }
 
     return tsf;
@@ -238,7 +238,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
         double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
 
         if (vf.boundaryField()[patchi].coupled())
-    	{
+        {
             const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
             const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
@@ -248,13 +248,13 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
                 const scalar t = pLambda[facei];
                 for (int cmpt = 0; cmpt < nComps; ++cmpt)
                 {
-                	sf[facei] += vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
+                    sf[facei] += vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
                 }
             }
 
-    	}
-    	else
-    	{
+        }
+        else
+        {
             for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
                 sf[facei] = 0.0;
@@ -263,7 +263,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
                     sf[facei] += vfPtr[cmpt + facei*nComps];
                 }
             }
-    	}
+        }
     }
 
     return tsf;

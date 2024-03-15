@@ -243,32 +243,32 @@ public:
         //- Return face transformation tensor
         virtual const deviceField<tensor>& forwardT() const
         {
-        	//Assuming fixed mesh, we can copy the transformation tensor from the original patch
-        	if (forwardT_.size() < 1)
-        	{
-        		const tensorField& originalFT= procPatch_.origPatch().forwardT();
+            //Assuming fixed mesh, we can copy the transformation tensor from the original patch
+            if (forwardT_.size() < 1)
+            {
+                const tensorField& originalFT= procPatch_.origPatch().forwardT();
                 tmp<tensorField> tfld
                 (
                     new tensorField(originalFT)
                 );
-        		forwardT_ = deviceField<tensor>(tfld.ref().size(), reinterpret_cast<tensor*>(tfld.ref().data()));
-        	}
+                forwardT_ = deviceField<tensor>(tfld.ref().size(), reinterpret_cast<tensor*>(tfld.ref().data()));
+            }
             return forwardT_;
         }
 
         //- Return reverse face transformation tensor
         virtual const deviceField<tensor>& reverseT() const
         {
-        	//Assuming fixed mesh, we can copy the transformation tensor from the original patch
-        	if (reverseT_.size() < 1)
-        	{
-        		const tensorField& originalRT= procPatch_.origPatch().reverseT();
+            //Assuming fixed mesh, we can copy the transformation tensor from the original patch
+            if (reverseT_.size() < 1)
+            {
+                const tensorField& originalRT= procPatch_.origPatch().reverseT();
                 tmp<tensorField> tfld
                 (
                     new tensorField(originalRT)
                 );
-        		reverseT_ = deviceField<tensor>(tfld.ref().size(), reinterpret_cast<tensor*>(tfld.ref().data()));
-        	}
+                reverseT_ = deviceField<tensor>(tfld.ref().size(), reinterpret_cast<tensor*>(tfld.ref().data()));
+            }
             return reverseT_;
         }
 

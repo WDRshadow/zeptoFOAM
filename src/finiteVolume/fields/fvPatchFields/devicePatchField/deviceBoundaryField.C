@@ -58,7 +58,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         word inPatchFieldType = patchFieldType;
         if (mesh.boundaryMesh()[patchi].type() == "processor")
         {
-        	inPatchFieldType = "processor";
+            inPatchFieldType = "processor";
         }
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (
@@ -117,7 +117,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         word inPatchFieldType = patchFieldType;
         if (mesh.boundaryMesh()[patchi].type() == "processor")
         {
-        	inPatchFieldType = "processor";
+            inPatchFieldType = "processor";
         }
         this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
         (

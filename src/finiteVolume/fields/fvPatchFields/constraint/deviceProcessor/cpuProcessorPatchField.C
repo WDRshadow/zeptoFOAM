@@ -295,15 +295,15 @@ void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
         //TODO implement transformations
         if (doTransform())
         {
-        	//Raising error in case Type is a Tensor. Should not happen anyway in processor patch fields.
-        	if (pTraits<T>::rank > 1)
-        	{
-        		Info << "Tensor transformation not implemented in CUDA" << endl;
-        		NotImplemented;
-        	}
+                //Raising error in case Type is a Tensor. Should not happen anyway in processor patch fields.
+                if (pTraits<T>::rank > 1)
+                {
+                        Info << "Tensor transformation not implemented in CUDA" << endl;
+                        NotImplemented;
+                }
 
-        	deviceField<T>& thisField = *this;
-        	transform(this->forwardT(), thisField);
+                deviceField<T>& thisField = *this;
+                transform(this->forwardT(), thisField);
             //transform(*this, procPatch_.forwardT(), *this);
         }
     }

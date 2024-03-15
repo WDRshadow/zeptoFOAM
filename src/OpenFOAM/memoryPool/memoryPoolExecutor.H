@@ -50,13 +50,13 @@ namespace Foam
 {
 
 using memoryPoolExecutor = std::variant
-	<
+    <
 #ifdef have_cuda
-	cudaMemoryPoolExecutor
+    cudaMemoryPoolExecutor
 #else
         cpuMemoryPoolExecutor
 #endif
-	>;
+    >;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

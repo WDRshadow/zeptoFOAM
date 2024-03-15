@@ -40,12 +40,12 @@ void Foam::deviceProcessorLduInterfaceField<deviceField>::transformCoupleField
 {
     if (doTransform())
     {
-    	const deviceField<tensor>& forwardT = this->forwardT();
-    	const int rank = this->rank();
-    	for (label tensi = 0; tensi < forwardT.size(); tensi++)
-    	{
-    	    f[tensi] *= pow(forwardT[tensi](cmpt,cmpt),rank);
-    	}
+        const deviceField<tensor>& forwardT = this->forwardT();
+        const int rank = this->rank();
+        for (label tensi = 0; tensi < forwardT.size(); tensi++)
+        {
+            f[tensi] *= pow(forwardT[tensi](cmpt,cmpt),rank);
+        }
     }
 }
 

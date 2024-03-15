@@ -180,9 +180,9 @@ public:
         //- Return element of UList
         inline T& operator[](const label i)
         {
-	    // checkIndex(i);
+            // checkIndex(i);
 #ifdef have_cuda
-	    NotImplemented;
+            NotImplemented;
 #else
             return this->v_[i];
 #endif

@@ -45,18 +45,18 @@ Foam::deviceList<T>::deviceList(const label size, const T* srcData)
     }
     else if (size > 0)
     {
-	this->size_ = size;
+        this->size_ = size;
         this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(size, srcData);
 
-	memPoolDebug("\tAllocating list %llu at block %llu\n",
+        memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
     else
     {
-	this->size_ = 0;
-	this->v_ = nullptr;
+        this->size_ = 0;
+        this->v_ = nullptr;
 
-	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
     }
 }
 
@@ -72,11 +72,11 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
     }
     else if (size > 0)
     {
-	this->size_ = size;
+        this->size_ = size;
         this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(size);
         fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
 
-	memPoolDebug("\tAllocating list %llu at block %llu\n",
+        memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
     else
@@ -84,7 +84,7 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
         this->size_ = 0;
         this->v_ = nullptr;
 
-	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
     }
 }
 
@@ -101,7 +101,7 @@ Foam::deviceList<T>::deviceList(const deviceList<T>& list)
     else if (list.size() > 0)
     {
         this->size_ = list.size();
-	this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
         fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
@@ -113,7 +113,7 @@ Foam::deviceList<T>::deviceList(const deviceList<T>& list)
         this->size_ = 0;
         this->v_ = nullptr;
 
-	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
     }
 }
 
@@ -124,12 +124,12 @@ Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
     if (reuse)
     {
         // Steal content
-	this->size_ = list.size();
+        this->size_ = list.size();
         this->v_ = list.v_;
         list.v_ = nullptr;
         list.size_ = 0;
-    
-    	return;
+
+        return;
     }
 
     if (list.size() < 0)
@@ -141,19 +141,19 @@ Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
     else if (list.size() > 0)
     {
         this->size_ = list.size();
-	this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
         fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 
-	memPoolDebug("\tAllocating list %llu at block %llu\n",
+        memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
 
     }
     else
     {
-	this->size_ = 0;
+        this->size_ = 0;
         this->v_ = nullptr;
 
-	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
     }
 }
 
@@ -165,8 +165,8 @@ Foam::deviceList<T>::~deviceList()
     if (this->v_)
     {
         fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
-        memPoolDebug("\tDeallocating list %llu at block %llu\n", 
-		     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+        memPoolDebug("\tDeallocating list %llu at block %llu\n",
+                            reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
     else
         memPoolDebug("\tDeallocating empty list %llu\n", reinterpret_cast<uint64>(this));
@@ -288,7 +288,7 @@ Foam::Ostream& Foam::deviceList<T>::writeList
     {
         // Single-line output
 
-	// Size and start delimiter
+        // Size and start delimiter
         os << len << token::BEGIN_LIST;
 
         // Contents

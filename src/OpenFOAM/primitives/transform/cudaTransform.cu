@@ -40,19 +40,19 @@ void cudaTransformTensorVector
 )
 {
     for
-	(
+    (
         int i = blockIdx.x * blockDim.x + threadIdx.x;
-    	i < sizeF;
-    	i += blockDim.x * gridDim.x
+        i < sizeF;
+        i += blockDim.x * gridDim.x
     )
     {
-    	const double vxOld = vec[i];
-    	const double vyOld = vec[i+1];
-    	const double vzOld = vec[i+2];
-    	for (int cmpt = 0; cmpt < 3; cmpt++)
-    	{
-    		vec[i+cmpt] = vxOld*tt[i+3*cmpt] + vyOld*tt[i+3*cmpt+1]+vzOld*tt[i+3*cmpt+2];
-    	}
+        const double vxOld = vec[i];
+        const double vyOld = vec[i+1];
+        const double vzOld = vec[i+2];
+        for (int cmpt = 0; cmpt < 3; cmpt++)
+        {
+            vec[i+cmpt] = vxOld*tt[i+3*cmpt] + vyOld*tt[i+3*cmpt+1]+vzOld*tt[i+3*cmpt+2];
+        }
     }
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

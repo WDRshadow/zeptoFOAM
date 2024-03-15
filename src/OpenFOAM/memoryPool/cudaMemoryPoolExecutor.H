@@ -56,7 +56,7 @@ public:
 
     ~cudaMemoryPoolExecutor() {};
 
-    label memAlignBytes() const 
+    label memAlignBytes() const
     {
         return 16;
     }

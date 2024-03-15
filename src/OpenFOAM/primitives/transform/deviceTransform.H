@@ -50,13 +50,13 @@ namespace Foam
 template<template<class> class deviceField>
 void transform(const deviceField<tensor>&, deviceField<scalar>& val)
 {
-	Info << "dummy transformation" << endl;
+    Info << "dummy transformation" << endl;
 }
 
 template<template<class> class deviceField>
 void transform(const deviceField<tensor>&, deviceField<tensor>& val)
 {
-	Info << "dummy transformation" << endl;
+    Info << "dummy transformation" << endl;
 }
 //- Use rotational tensor to transform a vector.
 //  Same as (rot & v)

@@ -39,8 +39,8 @@ __global__
 void cudaTransformCoupleField
 (
     const int sizeF,
-	const int cmpt,
-	const int rank,
+    const int cmpt,
+       const int rank,
     const double * const forwardT,
           double * const result
 )
@@ -63,16 +63,16 @@ void Foam::deviceProcessorLduInterfaceField<deviceField>::transformCoupleField
 {
     if (doTransform())
     {
-    	const deviceField<tensor>& forwardT = this->forwardT();
-    	const int rank = this->rank();
-    	const int sizeF = forwardT.size();
-    	const int cCmpt = int(cmpt);
+        const deviceField<tensor>& forwardT = this->forwardT();
+        const int rank = this->rank();
+        const int sizeF = forwardT.size();
+        const int cCmpt = int(cmpt);
         int numBlocks = (sizeF + 1) / NUM_THREADS_PER_BLOCK + 1;
         cudaTransformCoupleField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             sizeF,
-			cCmpt,
-			rank,
+            cCmpt,
+            rank,
             reinterpret_cast<const double *>(forwardT.cdata()),
             reinterpret_cast<double *>(f.data())
         );

@@ -43,16 +43,16 @@ Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance(uint64 estimat
 #ifdef have_cuda
         cudaMemoryPoolExecutor exec {};
 #else
-	cpuMemoryPoolExecutor exec {};
+    cpuMemoryPoolExecutor exec {};
 #endif
         instance = new fixedSizeMemoryPool(exec, estimatedNumBytes);
     }
     return instance;
 }
 
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance() 
-{ 
-    return instance; 
+Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance()
+{
+    return instance;
 }
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -67,8 +67,8 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const memoryPoolExecutor& exec, u
         std::visit([this, &ptr, estimatedNumBytes](const auto& exec)
                    { ptr = exec.template alloc<char>(estimatedNumBytes); },
                    exec_);
-	this->v_ = static_cast<char*>(ptr);    
-	this->size_ = estimatedNumBytes;
+    this->v_ = static_cast<char*>(ptr);
+    this->size_ = estimatedNumBytes;
     }
 
     this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
@@ -110,32 +110,32 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
 
     for (blockList::iterator ii=this->unusedBlockList_.begin(); ii!=this->unusedBlockList_.end(); ++ii)
     {
-	sizeAvailable = ii->second;
+        sizeAvailable = ii->second;
         if (sizeAligned <= sizeAvailable)
         {
             char* head = ii->first;
             this->usedBlockList_.insert(blockPair(head, size));
-            
-	    memPoolDebug("\t\tAllocated block of size %llu at address %llu\n", 
-			 reinterpret_cast<uint64>(size), reinterpret_cast<uint64>(head));
+
+            memPoolDebug("\t\tAllocated block of size %llu at address %llu\n",
+            reinterpret_cast<uint64>(size), reinterpret_cast<uint64>(head));
             this->unusedBlockList_.erase(head);
-            
-	    if (sizeAvailable - sizeAligned > 0)
+
+            if (sizeAvailable - sizeAligned > 0)
                 this->unusedBlockList_.insert(blockPair(head + sizeAligned, sizeAvailable - sizeAligned));
-            
-	    if (ptr != nullptr)
-	    {
+
+            if (ptr != nullptr)
+            {
                 std::visit([this, head, ptr, size](const auto& exec)
                     { exec.template memCopy<char, T>(head, ptr, size, memCopyKind::memCopyHostToDevice); },
                     exec_);
-	    }
+            }
 
-	    this->allocatedSize_   += sizeAligned;
+            this->allocatedSize_   += sizeAligned;
             this->unallocatedSize_ -= sizeAligned;
 
             uint64 totOccupancy = head + sizeAligned - this->v_;
-            
-	    if (totOccupancy > this->maxOccupancy_)
+
+            if (totOccupancy > this->maxOccupancy_)
             {
                 this->maxOccupancy_ = totOccupancy;
             }
@@ -143,7 +143,7 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
             return reinterpret_cast<T*>(head);
         }
     }
-    
+
     Info << "ERROR: no large enough block in memory in pool!" << nl;
     memPoolDebug("\t\tFailed to allocate block of size %llu\n",
                     reinterpret_cast<uint64>(size));
@@ -155,7 +155,7 @@ template<typename T>
 void Foam::fixedSizeMemoryPool::free(T* ptr)
 {
     blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
-    
+
     if (block == this->usedBlockList_.end())
     {
         memPoolDebug("\t\t");
@@ -171,15 +171,15 @@ void Foam::fixedSizeMemoryPool::free(T* ptr)
     uint64 sizeAligned = memAlignBytes*((block->second + memAlignBytes - 1)/memAlignBytes);
 
     this->unusedBlockList_.insert(blockPair(block->first, sizeAligned));
-    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", 
-		 reinterpret_cast<uint64>(sizeAligned), reinterpret_cast<uint64>(ptr));
-    
+    memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n",
+                 reinterpret_cast<uint64>(sizeAligned), reinterpret_cast<uint64>(ptr));
+
     this->allocatedSize_   -= sizeAligned;
     this->unallocatedSize_ += sizeAligned;
-    
+
     this->usedBlockList_.erase(reinterpret_cast<char*>(ptr));
     block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
-    
+
     // Check if previous empty block is contiguous
     if (block != this->unusedBlockList_.begin())
     {
@@ -192,7 +192,7 @@ void Foam::fixedSizeMemoryPool::free(T* ptr)
             block = block_previous;
         }
     }
-    
+
     // Check if following empty block is contiguous
     if (block != this->unusedBlockList_.end())
     {
@@ -229,12 +229,12 @@ void Foam::fixedSizeMemoryPool::copyIn(T* poolPtr, const T* const ptr, uint64 nE
     {
         poolPtr += offset;
         nElements *= sizeof(T);
-        
-	blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-	uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
-        
-	if (nElements != 0 && nElements <= sizeInBytes) 
-	    sizeInBytes = nElements;
+
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+
+        if (nElements != 0 && nElements <= sizeInBytes)
+            sizeInBytes = nElements;
 
         std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
                     { exec.template memCopy<T, T>(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
@@ -249,13 +249,13 @@ void Foam::fixedSizeMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, ui
     {
         poolPtr += offset;
         nElements *= sizeof(T);
-        
-	blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
-        
-	if (nElements != 0 && nElements <= sizeInBytes) 
-	    sizeInBytes = nElements;
-        
+
+        if (nElements != 0 && nElements <= sizeInBytes)
+            sizeInBytes = nElements;
+
         std::visit([this, ptr, poolPtr, sizeInBytes](const auto& exec)
                     { exec.template memCopy<T, T>(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
                     exec_);
@@ -268,12 +268,12 @@ void Foam::fixedSizeMemoryPool::memSet(T* poolPtr, const T& value, uint64 nEleme
     if (poolPtr != nullptr)
     {
         poolPtr += offset;
-        
-	blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         int size = mapElement->second / sizeof(T) - offset;
-        
-	if (nElements != 0 && nElements <= static_cast<uint64>(size)) 
-	    size = nElements;
+
+        if (nElements != 0 && nElements <= static_cast<uint64>(size))
+            size = nElements;
 
         std::visit([this, poolPtr, size, value](const auto& exec)
                     { exec.template memSet<T>(poolPtr, size, value); },
@@ -290,29 +290,29 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, 
         printf("ERROR: no allocated block found at target address %llu!\n", reinterpret_cast<uint64>(tgtPtr));
         return;
     }
-    
+
     blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
     if (srcElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
         return;
     }
-    
+
     srcPtr += offset;
     nElements *= sizeof(T);
     uint64 srcSizeInBytes = srcElement->second - offset * sizeof(T);
-    
-    if (nElements != 0 && nElements <= srcSizeInBytes) 
+
+    if (nElements != 0 && nElements <= srcSizeInBytes)
         srcSizeInBytes = nElements;
-    
+
     uint64 tgtSizeInBytes = tgtElement->second;
-    
+
     if (tgtSizeInBytes < srcSizeInBytes)
     {
         printf("ERROR: not enough space in target block!\n");
         return;
     }
-    
+
     std::visit([this, tgtPtr, srcPtr, srcSizeInBytes](const auto& exec)
                { exec.template memCopy<T, T>(tgtPtr, srcPtr, srcSizeInBytes, memCopyKind::memCopyDeviceToDevice); },
                exec_);

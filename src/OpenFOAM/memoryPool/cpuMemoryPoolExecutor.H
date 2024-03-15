@@ -55,7 +55,7 @@ public:
 
     ~cpuMemoryPoolExecutor() {};
 
-    label memAlignBytes() const 
+    label memAlignBytes() const
     {
         return 1;
     }
@@ -75,9 +75,9 @@ public:
     template<typename T, typename V>
     void memCopy(T* dst, const V* src, uint64 size, memCopyKind kind) const
     {
-	std::memcpy(static_cast<void*>(dst), 
-		    static_cast<const void*>(src), 
-		    static_cast<size_t>(size));
+        std::memcpy(static_cast<void*>(dst),
+                    static_cast<const void*>(src),
+                    static_cast<size_t>(size));
     };
 
     template<typename T>
