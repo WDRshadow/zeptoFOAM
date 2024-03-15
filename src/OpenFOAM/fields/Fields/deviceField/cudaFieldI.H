@@ -39,31 +39,31 @@ const char* const Foam::cudaField<Type>::typeName("cudaField");
 template<class Type>
 inline Foam::cudaField<Type>::cudaField(const label size, const Foam::zero)
 :
-    cudaList<Type>(size, Zero)
+    deviceList<Type>(size, Zero)
 {}
 
 template<class Type>
 inline Foam::cudaField<Type>::cudaField(const label size, const Type value)
 :
-    cudaList<Type>(size, value)
+    deviceList<Type>(size, value)
 {}
 
 template<class Type>
 inline Foam::cudaField<Type>::cudaField(const label size, const Type* srcData)
 :
-    cudaList<Type>(size, srcData)
+    deviceList<Type>(size, srcData)
 {}
 
 template<class Type>
 inline Foam::cudaField<Type>::cudaField(const cudaField<Type>& fld)
 :
-    cudaList<Type>(fld)
+    deviceList<Type>(fld)
 {}
 
 template<class Type>
 inline Foam::cudaField<Type>::cudaField(cudaField<Type>& fld, bool reuse)
 :
-    cudaList<Type>(fld, reuse)
+    deviceList<Type>(fld, reuse)
 {}
 
 template<class Type>

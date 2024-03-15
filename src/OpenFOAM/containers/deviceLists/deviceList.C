@@ -29,11 +29,299 @@ License
 
 #include "deviceList.H"
 #include "error.H"
-// #ifdef have_cuda
-// #include <openacc.h>
-// #endif
+
+
+// * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
+
+//- Construct with given size initializing from array
+template<class T>
+Foam::deviceList<T>::deviceList(const label size, const T* srcData)
+{
+    if (size < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << size
+            << abort(FatalError);
+    }
+    else if (size > 0)
+    {
+	this->size_ = size;
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(size, srcData);
+
+	memPoolDebug("\tAllocating list %llu at block %llu\n",
+                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+    }
+    else
+    {
+	this->size_ = 0;
+	this->v_ = nullptr;
+
+	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+    }
+}
+
+//- Construct with given size initializing all elements to constant value
+template<class T>
+Foam::deviceList<T>::deviceList(const label size, const T value)
+{
+    if (size < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << size
+            << abort(FatalError);
+    }
+    else if (size > 0)
+    {
+	this->size_ = size;
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(size);
+        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+
+	memPoolDebug("\tAllocating list %llu at block %llu\n",
+                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+    }
+    else
+    {
+        this->size_ = 0;
+        this->v_ = nullptr;
+
+	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+    }
+}
+
+//- Copy constructor
+template<class T>
+Foam::deviceList<T>::deviceList(const deviceList<T>& list)
+{
+    if (list.size() < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << list.size()
+            << abort(FatalError);
+    }
+    else if (list.size() > 0)
+    {
+        this->size_ = list.size();
+	this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+
+        memPoolDebug("\tAllocating list %llu at block %llu\n",
+                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+
+    }
+    else
+    {
+        this->size_ = 0;
+        this->v_ = nullptr;
+
+	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+    }
+}
+
+//- Copy constructor, reuse
+template<class T>
+Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
+{
+    if (reuse)
+    {
+        // Steal content
+	this->size_ = list.size();
+        this->v_ = list.v_;
+        list.v_ = nullptr;
+        list.size_ = 0;
+    
+    	return;
+    }
+
+    if (list.size() < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << list.size()
+            << abort(FatalError);
+    }
+    else if (list.size() > 0)
+    {
+        this->size_ = list.size();
+	this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+
+	memPoolDebug("\tAllocating list %llu at block %llu\n",
+                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+
+    }
+    else
+    {
+	this->size_ = 0;
+        this->v_ = nullptr;
+
+	memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+    }
+}
+
+// * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
+
+template<class T>
+Foam::deviceList<T>::~deviceList()
+{
+    if (this->v_)
+    {
+        fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
+        memPoolDebug("\tDeallocating list %llu at block %llu\n", 
+		     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+    }
+    else
+        memPoolDebug("\tDeallocating empty list %llu\n", reinterpret_cast<uint64>(this));
+
+    this->clear();
+}
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+// Copies data into pool from OpenFOAM UList
+template<class T>
+void Foam::deviceList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint64 offset)
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template copyIn<T>(this->v_, srcList.cdata(), nElements, offset);
+    return;
+}
+
+// Copies data into pool from array
+template<class T>
+void Foam::deviceList<T>::copyIn(const T* const srcData, uint64 nElements, uint64 offset)
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
+    return;
+}
+
+// Copies data from pool into OpenFOAM UList
+template<class T>
+void Foam::deviceList<T>::copyOut(UList<T>& tgtList, uint64 nElements, uint64 offset) const
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtList.data(), nElements, offset);
+    return;
+}
+
+// Copies data from pool into tgtData
+template<class T>
+void Foam::deviceList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) const
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
+    return;
+}
+
+// Set the memory to a value for each byte of specified memory
+template<class T>
+void Foam::deviceList<T>::memSet(T& value, uint64 nElements, uint64 offset)
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
+    return;
+}
+
+template<class T>
+void Foam::deviceList<T>::resize_nocopy(const label size)
+{
+    if (this->size_ != size)
+    {
+        if (this->v_)
+        {
+            fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
+        }
+        this->clear();
+        this->size_ = size;
+        if (this->size_ < 0)
+        {
+            FatalErrorInFunction
+                << "bad size " << size
+                << abort(FatalError);
+        }
+        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_);
+    }
+}
+
+template<class T>
+Foam::Ostream& Foam::deviceList<T>::writeList
+(
+    Ostream& os,
+    const label shortLen
+) const
+{
+#ifdef have_cuda
+    NotImplemented;
+#else
+    const deviceList<T>& list = *this;
+    const label len = list.size();
+
+    if (os.format() == IOstreamOption::BINARY && is_contiguous<T>::value)
+    {
+        // Binary and contiguous
+
+        os << nl << len << nl;
+
+        if (len)
+        {
+            // write(...) includes surrounding start/end delimiters
+            os.write(list.cdata_bytes(), list.size_bytes());
+        }
+    }
+    //else if (len > 1 && is_contiguous<T>::value)
+    //{
+    //    // Two or more entries, and all entries have identical values.
+    //    os  << len << token::BEGIN_BLOCK << list[0] << token::END_BLOCK;
+    //}
+    else if
+    (
+        (len <= 1 || !shortLen)
+     ||
+        (
+            (len <= shortLen)
+         &&
+            (
+                is_contiguous<T>::value
+             || Detail::ListPolicy::no_linebreak<T>::value
+            )
+        )
+    )
+    {
+        // Single-line output
+
+	// Size and start delimiter
+        os << len << token::BEGIN_LIST;
+
+        // Contents
+        for (label i=0; i < len; ++i)
+        {
+            if (i) os << token::SPACE;
+            os << list[i];
+        }
+
+        // End delimiter
+        os << token::END_LIST;
+    }
+    else
+    {
+        // Multi-line output
+
+        // Size and start delimiter
+        os << nl << len << nl << token::BEGIN_LIST << nl;
+
+        // Contents
+        for (label i=0; i < len; ++i)
+        {
+            os << list[i] << nl;
+        }
+
+        // End delimiter
+        os << token::END_LIST << nl;
+    }
+
+    os.check(FUNCTION_NAME);
+    return os;
+#endif
+}
 
 template<class T>
 void Foam::deviceList<T>::clear()
@@ -57,28 +345,6 @@ std::streamsize Foam::deviceList<T>::byteSize() const
     }
     return this->size_bytes();
 }
-// * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
-
-//- Construct with size and data source
-template<class T>
-Foam::deviceList<T>::deviceList(const label size):
-    size_(size),
-    v_(nullptr)
-{
-    if (this->size_ < 0)
-    {
-        FatalErrorInFunction
-            << "bad size " << this->size_
-            << abort(FatalError);
-    }
-}
-
-template<class T>
-Foam::deviceList<T>::~deviceList()
-{
-    this->clear();
-}
-
 
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
@@ -89,29 +355,47 @@ Foam::deviceList<T>::begin() noexcept
     return this->v_;
 }
 
-//template<class T>
-//inline T& Foam::deviceList<T>::back()
-//{
-//    return this->operator[](this->size()-1);
-//}
-//
-//
-//template<class T>
-//inline const T& Foam::deviceList<T>::back() const
-//{
-//    return this->operator[](this->size()-1);
-//}
-//
 template<class T>
 inline std::streamsize Foam::deviceList<T>::size_bytes() const noexcept
 {
     return std::streamsize(size_)*sizeof(T);
 }
+
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+
+//- Copies data from one list to another already initialized
+template<class T>
+void Foam::deviceList<T>::operator=(const deviceList<T>& list)
+{
+    if (this == &list)
+    {
+        return;  // Self-assignment is a no-op
+    }
+
+    // Only assign field contents not ID
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+
+}
+
+//- Copies a constant value to the whole list
+template<class T>
+void Foam::deviceList<T>::operator=(const T& value)
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+}
+
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
+
 template class Foam::deviceList<Foam::label>;
 template class Foam::deviceList<Foam::scalar>;
 template class Foam::deviceList<Foam::vector>;
 template class Foam::deviceList<Foam::tensor>;
 template class Foam::deviceList<char>;
+
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::scalar>& list);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::vector>& list);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::tensor>& list);
 
 // ************************************************************************* //

@@ -52,6 +52,8 @@ SourceFiles
 #include "one.H"
 #include <iterator>
 #include "UList.H"
+#include "fixedSizeMemoryPool.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -77,13 +79,48 @@ class deviceList
 
 public:
 
-    //- Construct with size and data source
-        deviceList(const label size = 0);
+    //- Construct with given size initializing from array
+        deviceList(const label size = 0, const T* srcData = nullptr);
+
+    //- Construct with given size initializing all elements to constant value
+        deviceList(const label size, const T value);
+
+    //- Copy constructor
+        deviceList(const deviceList<T>& list);
+
+    //- Copy constructor, reuse
+        deviceList(deviceList<T>& list, bool reuse);
 
     //- Destructor
         ~deviceList();
 
     // Member Functions
+
+        // Copies data into pool from OpenFOAM UList
+        virtual void copyIn(const UList<T>& srcList, uint64 nElements = 0, uint64 offset = 0);
+
+        // Copies data into pool from array
+        virtual void copyIn(const T* const srcData, uint64 nElements = 0, uint64 offset = 0);
+
+        // Copies data from pool into OpenFOAM UList
+        virtual void copyOut(UList<T>& tgtList, uint64 nElements = 0, uint64 offset = 0) const;
+
+        // Copies data from pool into tgtData
+        virtual void copyOut(T* tgtData, uint64 nElements = 0, uint64 offset = 0) const;
+
+        // Set the memory to a value for each byte of specified memory
+        virtual void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);
+
+        //- Adjust allocated size of list \b without necessarily
+        //  retaining old content.
+        //  If no reallocation is required, the contents remain untouched.
+        //  Otherwise the contents will be uninitialized.
+        void resize_nocopy(const label size);
+
+        //- Write List, with line-breaks in ASCII when length exceeds shortLen.
+        //  Using '0' suppresses line-breaks entirely.
+        Ostream& writeList(Ostream& os, const label shortLen=0) const;
+        // STL type definitions
 
         //- Clear the list, i.e. set size to zero
         void clear();
@@ -121,12 +158,6 @@ public:
             return v_;
         }
 
-        ////- Access last element of the list, position [size()-1]
-        //inline T& back();
-
-        ////- Access last element of the list, position [size()-1]
-        //inline const T& back() const;
-
         //- Number of contiguous bytes for the List data.
         //  \note Only meaningful for contiguous data
         inline std::streamsize size_bytes() const noexcept;
@@ -135,15 +166,46 @@ public:
         //- runtime FatalError if type is not contiguous
         std::streamsize byteSize() const;
 
-        // STL type definitions
+    // STL type definitions
 
-            //- Random access iterator for traversing a UList
-            typedef T* iterator;
+        //- Random access iterator for traversing a UList
+        typedef T* iterator;
 
-            // Random access iterator (non-const)
+        // Random access iterator (non-const)
+        //- Return an iterator to begin traversing the UList
+        inline iterator begin() noexcept;
 
-            //- Return an iterator to begin traversing the UList
-            inline iterator begin() noexcept;
+   // Member Operators
+
+        //- Return element of UList
+        inline T& operator[](const label i)
+        {
+	    // checkIndex(i);
+#ifdef have_cuda
+	    NotImplemented;
+#else
+            return this->v_[i];
+#endif
+        }
+
+        //- Return element of constant UList
+        //  \note bool specialization adds lazy evaluation so reading an
+        //       out-of-range element returns false without ill-effects
+        inline const T& operator[](const label i) const
+        {
+            // checkIndex(i);
+#ifdef have_cuda
+            NotImplemented;
+#else
+            return this->v_[i];
+#endif
+        }
+
+        //- Copies data from one list to another already initialized
+        void operator=(const deviceList<T>& list);
+
+        //- Copies a constant value to the whole list
+        void operator=(const T& value);
 
 protected:
     // Protected Data
@@ -157,6 +219,21 @@ protected:
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+//- Write List to Ostream, as per UList::writeList() with default length.
+//  The default short-length is given by Detail::ListPolicy::short_length
+template<class T>
+Ostream& operator<<(Ostream& os, const deviceList<T>& list)
+{
+#ifdef have_cuda
+    deviceList<T> tmpList(list.size());
+    list.copyOut(tmpList.data(), uint64(list.size()));
+    os << tmpList;
+    return os;
+#else
+    return list.writeList(os, Detail::ListPolicy::short_length<T>::value);
+#endif
+}
 
 } // End namespace Foam
 

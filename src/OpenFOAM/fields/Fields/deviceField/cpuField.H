@@ -54,7 +54,7 @@ SourceFiles
 #include "scalarList.H"
 #include "VectorSpace.H"
 #include "Field.H"
-#include "cpuList.H"
+#include "deviceList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -81,7 +81,7 @@ template<class Type>
 class cpuField
 :
     public refCount,
-    public cpuList<Type>
+    public deviceList<Type>
 {
 public:
 

@@ -39,31 +39,31 @@ const char* const Foam::cpuField<Type>::typeName("cpuField");
 template<class Type>
 inline Foam::cpuField<Type>::cpuField(const label size, const Foam::zero)
 :
-    cpuList<Type>(size, Zero)
+    deviceList<Type>(size, Zero)
 {}
 
 template<class Type>
 inline Foam::cpuField<Type>::cpuField(const label size, const Type value)
 :
-    cpuList<Type>(size, value)
+    deviceList<Type>(size, value)
 {}
 
 template<class Type>
 inline Foam::cpuField<Type>::cpuField(const label size, const Type* srcData)
 :
-    cpuList<Type>(size, srcData)
+    deviceList<Type>(size, srcData)
 {}
 
 template<class Type>
 inline Foam::cpuField<Type>::cpuField(const cpuField<Type>& fld)
 :
-    cpuList<Type>(fld)
+    deviceList<Type>(fld)
 {}
 
 template<class Type>
 inline Foam::cpuField<Type>::cpuField(cpuField<Type>& fld, bool reuse)
 :
-    cpuList<Type>(fld, reuse)
+    deviceList<Type>(fld, reuse)
 {}
 
 template<class Type>

@@ -232,14 +232,14 @@ void Foam::cpuField<Type>::reciprocal()
 template<class Type>
 void Foam::cpuField<Type>::operator=(const cpuField<Type>& fld)
 {
-    cpuList<Type>::operator=(fld);
+    deviceList<Type>::operator=(fld);
 }
 
 //- Copies a constant value to the whole field
 template<class Type>
 void Foam::cpuField<Type>::operator=(const Type& value)
 {
-    cpuList<Type>::operator=(value);
+    deviceList<Type>::operator=(value);
 }
 
 //- Sums a field to field
@@ -423,7 +423,7 @@ Foam::tmp<Foam::cpuField<Type>> Foam::operator/
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const cpuField<Type>& f)
 {
-    os  << static_cast<const cpuList<Type>&>(f);
+    os  << static_cast<const deviceList<Type>&>(f);
     return os;
 }
 

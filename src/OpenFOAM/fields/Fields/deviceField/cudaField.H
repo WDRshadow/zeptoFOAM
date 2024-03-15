@@ -57,7 +57,7 @@ SourceFiles
 #include "scalarList.H"
 #include "VectorSpace.H"
 #include "Field.H"
-#include "cudaList.H"
+#include "deviceList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -84,7 +84,7 @@ template<class Type>
 class cudaField
 :
     public refCount,
-    public cudaList<Type>
+    public deviceList<Type>
 {
 public:
 

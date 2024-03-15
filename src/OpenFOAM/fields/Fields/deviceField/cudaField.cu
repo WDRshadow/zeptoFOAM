@@ -665,14 +665,14 @@ void Foam::cudaField<Type>::reciprocal()
 template<class Type>
 void Foam::cudaField<Type>::operator=(const cudaField<Type>& fld)
 {
-    cudaList<Type>::operator=(fld);
+    deviceList<Type>::operator=(fld);
 }
 
 //- Copies a constant value to the whole field
 template<class Type>
 void Foam::cudaField<Type>::operator=(const Type& value)
 {
-    cudaList<Type>::operator=(value);
+    deviceList<Type>::operator=(value);
 }
 
 //- Sums a field to field
@@ -914,7 +914,7 @@ Foam::tmp<Foam::cudaField<Type>> Foam::operator/
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const cudaField<Type>& f)
 {
-    os  << static_cast<const cudaList<Type>&>(f);
+    os  << static_cast<const deviceList<Type>&>(f);
     return os;
 }
 

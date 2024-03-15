@@ -40,11 +40,7 @@ SourceFiles
 #ifndef device_Processor_Patch_H
 #define device_Processor_Patch_H
 
-#ifdef have_cuda
-#include "cudaList.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceList.H"
 #include "devicePatch.H"
 #include "deviceList.H"
 #include "processorFvPatch.H"
@@ -62,11 +58,7 @@ namespace Foam
 template<typename Type>
 struct devList
 {
-    #ifdef have_cuda
-    typedef cudaList<Type> list;
-    #else
-    typedef cpuList<Type> list;
-    #endif
+    typedef deviceList<Type> list;
 };
 
 /*---------------------------------------------------------------------------*\
