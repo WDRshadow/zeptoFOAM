@@ -145,6 +145,8 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
     }
     
     Info << "ERROR: no large enough block in memory in pool!" << nl;
+    memPoolDebug("\t\tFailed to allocate block of size %llu\n",
+                    reinterpret_cast<uint64>(size));
     return nullptr;
 };
 
@@ -160,13 +162,20 @@ void Foam::fixedSizeMemoryPool::free(T* ptr)
             printf("\t\tWARNING: trying to deallocate non-existent block at address %llu\n", reinterpret_cast<uint64>(ptr));
         return;
     }
-    
-    this->unusedBlockList_.insert(blockPair(block->first, block->second));
+
+    int memAlignBytes = 0;
+    std::visit([this, &memAlignBytes](const auto& exec)
+                   { memAlignBytes = exec.memAlignBytes(); },
+                   exec_);
+
+    uint64 sizeAligned = memAlignBytes*((block->second + memAlignBytes - 1)/memAlignBytes);
+
+    this->unusedBlockList_.insert(blockPair(block->first, sizeAligned));
     memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n", 
-		 reinterpret_cast<uint64>(block->second), reinterpret_cast<uint64>(ptr));
+		 reinterpret_cast<uint64>(sizeAligned), reinterpret_cast<uint64>(ptr));
     
-    this->allocatedSize_   -= block->second;
-    this->unallocatedSize_ += block->second;
+    this->allocatedSize_   -= sizeAligned;
+    this->unallocatedSize_ += sizeAligned;
     
     this->usedBlockList_.erase(reinterpret_cast<char*>(ptr));
     block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
