@@ -45,9 +45,7 @@ SourceFiles
 #include "deviceFvMatrix.H"
 #include "zero.H"
 #include "one.H"
-#include "cpuMemoryPool.H"
 #ifdef have_cuda
-#include "cudaMemoryPool.H"
 #include "cudaField.H"
 #else
 #include "cpuField.H"

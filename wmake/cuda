@@ -7,7 +7,7 @@ ifeq (,$(strip $(NVARCH)))
     NVARCH := 80
 endif
 
-NVCC      := nvcc$(COMPILER_VERSION) -std=c++14 --compiler-options '-fPIC'
+NVCC      := nvcc$(COMPILER_VERSION) -std=c++17 --compiler-options '-fPIC'
 
 cuARCH    :=  -m64 -arch=sm_$(NVARCH)
 cuDBUG    :=

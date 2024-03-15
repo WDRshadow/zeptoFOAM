@@ -46,7 +46,7 @@ SourceFiles
 #define Foam_cudaList_H
 
 #include "deviceList.H"
-#include "cudaMemoryPool.H"
+#include "fixedSizeMemoryPool.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -99,7 +99,7 @@ public:
         virtual void copyOut(UList<T>& tgtList, uint64 nElements = 0, uint64 offset = 0) const;
 
         // Copies data from pool into tgtData
-        virtual void copyOut(const T* tgtData, uint64 nElements = 0, uint64 offset = 0) const;
+        virtual void copyOut(T* tgtData, uint64 nElements = 0, uint64 offset = 0) const;
 
         // Set the memory to a value for each byte of specified memory
         virtual void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);

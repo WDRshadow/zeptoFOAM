@@ -33,9 +33,6 @@ License
 #include "fixedSizeMemoryPool.H"
 
 #ifdef have_cuda
-    #include "cudaMemoryPool.H"
-    typedef cudaMemoryPool deviceMemoryPool;
-    // template <class T> using deviceField = cudaField<T>;
     #define deviceField cudaField
 #else
     #define deviceField cpuField

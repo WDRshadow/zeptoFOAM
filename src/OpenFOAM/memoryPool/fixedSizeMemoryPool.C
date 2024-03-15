@@ -63,15 +63,12 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const memoryPoolExecutor& exec, u
 {
     if (estimatedNumBytes > 0)
     {
-        // Allocates memory pool
-        // this->v_ = new char[estimatedNumBytes];
         void* ptr = nullptr;
         std::visit([this, &ptr, estimatedNumBytes](const auto& exec)
                    { ptr = exec.template alloc<char>(estimatedNumBytes); },
                    exec_);
 	this->v_ = static_cast<char*>(ptr);    
 	this->size_ = estimatedNumBytes;
-	printf("%llu ---- %llu\n", this->size_, estimatedNumBytes);
     }
 
     this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
@@ -84,7 +81,6 @@ Foam::fixedSizeMemoryPool::~fixedSizeMemoryPool()
 {
     if (this->v_)
     {
-        // delete [] this->v_;
         std::visit([this](const auto& exec)
                    { exec.template clear<char>(this->v_); },
                    exec_);
@@ -98,7 +94,6 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
 {
     uint64 sizeAvailable;
     size *= sizeof(T);
-    // TODO
 
     int memAlignBytes = 0;
     std::visit([this, &memAlignBytes](const auto& exec)
