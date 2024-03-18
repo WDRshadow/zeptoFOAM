@@ -63,7 +63,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     internalField_(mesh.nInternalFaces(), reinterpret_cast<T*>(surfaceField)),
     boundaryField_(internalField_, mesh),
     field0Ptr_(nullptr),
-    timeIndex_(0) // WIP: should store the current time index of the simulation
+    timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {};
 
 // Default constructor (initialized with no assigned values)
@@ -80,7 +80,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     internalField_(mesh.nInternalFaces(), Zero),
     boundaryField_(internalField_, mesh, Zero, patchFieldType),
     field0Ptr_(nullptr),
-    timeIndex_(0) // WIP: should store the current time index of the simulation
+    timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {};
 
 // constructor (initialized with a constant value)
@@ -98,7 +98,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     internalField_(mesh.nInternalFaces(), value),
     boundaryField_(internalField_, mesh, value, patchFieldType),
     field0Ptr_(nullptr),
-    timeIndex_(0) // WIP: should store the current time index of the simulation
+    timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {};
 
 template <template<class> class deviceField, typename T>
@@ -249,7 +249,12 @@ void Foam::deviceSurfaceField<deviceField, T>::copyOut(T* const fld)
 template <template<class> class deviceField, typename T>
 void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const
 {
-    if (field0Ptr_)
+    if
+    (
+        field0Ptr_
+        && this->timeIndex_ != this->mesh().openFoamMesh().time().timeIndex()
+        && !this->name().ends_with("_0")
+    )
     {
         if (field0Ptr_->timeIndex_ < this->timeIndex_)
         {
@@ -261,6 +266,7 @@ void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const
             }
             field0Ptr_->timeIndex_ = this->timeIndex_;
         }
+        this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
     }
 }
 
@@ -292,8 +298,6 @@ const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceF
     {
         storeOldTimes();
     }
-
-    this->timeIndex_ = this->surfaceField_->time().timeIndex();
 
     return *field0Ptr_;
 }

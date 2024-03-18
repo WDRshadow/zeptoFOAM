@@ -46,7 +46,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     internalField_(mesh.nCells(), reinterpret_cast<T*>(volumeField.data())),
     boundaryField_(internalField_, mesh, volumeField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
-    timeIndex_(volumeField.timeIndex() + 1)
+    timeIndex_(volumeField.timeIndex())
 {
 }
 
@@ -64,7 +64,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     internalField_(mesh.nCells(), volumeField),
     boundaryField_(internalField_, mesh),
     field0Ptr_(nullptr),
-    timeIndex_(0) // WIP: should store the current time index of the simulation
+    timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
 
@@ -82,7 +82,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     internalField_(mesh.nCells(), Zero),
     boundaryField_(internalField_, mesh, Zero, patchFieldType),
     field0Ptr_(nullptr),
-    timeIndex_(0) // WIP: should store the current time index of the simulation
+    timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
 
@@ -101,7 +101,7 @@ Foam::deviceVolumeField<deviceField, T>::deviceVolumeField
     internalField_(mesh.nCells(), value),
     boundaryField_(internalField_, mesh, value, patchFieldType),
     field0Ptr_(nullptr),
-    timeIndex_(0) // WIP: should store the current time index of the simulation
+    timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
 
@@ -294,11 +294,10 @@ void Foam::deviceVolumeField<deviceField, T>::storeOldTimes() const
     if
     (
         field0Ptr_
-     && this->timeIndex_ != this->mesh().openFoamMesh().time().timeIndex()
-     && !this->name().ends_with("_0")
+        && this->timeIndex_ != this->mesh().openFoamMesh().time().timeIndex()
+        && !this->name().ends_with("_0")
     )
     {
-        this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
         if (field0Ptr_->timeIndex_ < this->timeIndex_)
         {
             field0Ptr_->internalField_ = this->internalField_;
@@ -309,6 +308,7 @@ void Foam::deviceVolumeField<deviceField, T>::storeOldTimes() const
             }
             field0Ptr_->timeIndex_ = this->timeIndex_;
         }
+        this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
     }
 }
 
