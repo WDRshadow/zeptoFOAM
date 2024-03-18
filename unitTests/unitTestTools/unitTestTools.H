@@ -124,9 +124,20 @@ inline void compareDeviceVolumeFields
 (
     const GeometricField<T, fvPatchField, volMesh>& hstField,
     const deviceVolumeField<deviceField, T>& devField,
-    const bool verbose = false
+    const bool verbose = false,
+    bool testTimeIndex = false
 )
 {
+    // Test time index
+    if (testTimeIndex)
+    {
+        printfIfVerbose("zeptoFOAM time index for %s: %d\n", devField.name().c_str(), devField.timeIndex());
+        printfIfVerbose(" OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
+        Info << hstField.name() << " timeIndex test: " <<
+            testPassedWord(std::fabs(hstField.timeIndex() - devField.timeIndex()),
+            hstField.timeIndex(), devField.timeIndex(), 1.0 / (1<<29)) << nl << nl;
+    }
+
     // Error estimate (internal field)
     compareDeviceFields
     (
@@ -161,9 +172,20 @@ inline void compareDeviceSurfaceFields
 (
     const GeometricField<T, fvsPatchField, surfaceMesh>& hstField,
     const deviceSurfaceField<deviceField, T>& devField,
-    const bool verbose = false
+    const bool verbose = false,
+    bool testTimeIndex = false
 )
 {
+    // Test time index
+    if (testTimeIndex)
+    {
+        printfIfVerbose("zeptoFOAM time index for %s: %d\n", devField.name().c_str(), devField.timeIndex());
+        printfIfVerbose(" OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
+        Info << hstField.name() << " timeIndex test: " <<
+            testPassedWord(std::fabs(hstField.timeIndex() - devField.timeIndex()),
+            hstField.timeIndex(), devField.timeIndex(), 1.0 / (1<<29)) << nl << nl;
+    }
+
     // Error estimate (internal field)
     compareDeviceFields
     (

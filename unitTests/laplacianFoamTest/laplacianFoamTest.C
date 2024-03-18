@@ -108,7 +108,7 @@ int main(int argc, char *argv[])
     // ------------------------------------------------
     // Compare T Field before solution
     InfoIfVerbose << "T Field before solution" << nl << nl;
-    compareDeviceVolumeFields<deviceField, scalar>(T, devT, verbose);
+    compareDeviceVolumeFields<deviceField, scalar>(T, devT, verbose, true);
     InfoIfVerbose << nl;
 
     while (simple.loop())
@@ -156,7 +156,7 @@ int main(int argc, char *argv[])
         // ------------------------------------------------
         // Compare T Field after solution
         InfoIfVerbose << "T Field after iteration " << T.timeIndex() << ": " << nl << nl;
-        compareDeviceVolumeFields<deviceField, scalar>(T, devT, verbose);
+        compareDeviceVolumeFields<deviceField, scalar>(T, devT, verbose, true);
         InfoIfVerbose << nl;
 
         // runTime.write();
