@@ -173,10 +173,6 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
                 reinterpret_cast<const double*>(valueBoundaryCoeffs.cdata()),
                 reinterpret_cast<double*>(internalCoeffs.data()),
                 reinterpret_cast<double*>(boundaryCoeffs.data())
-<<<<<<< HEAD
-               // reinterpret_cast<double*>(source.data())
-=======
->>>>>>> fd653aa7 (BUG: implicit divergence operator adds boundary condition contributions to boundaryCoeffs instead of source.)
             );
             CHECK_LAST_CUDA_ERROR();
         }
