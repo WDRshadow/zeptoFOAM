@@ -78,6 +78,7 @@ void Foam::deviceProcessorLduInterfaceField<deviceField>::transformCoupleField
         );
         CHECK_LAST_CUDA_ERROR();
     }
+    deviceSynchronize();
 }
 
 
