@@ -35,9 +35,10 @@ License
 #define InfoIfVerbose \
     if (verbose)      \
         Info
-#define printfIfVerbose \
-    if (verbose)        \
-        printf
+#define printfIfVerbose( ... ) \
+    if (verbose)               \
+        printf( __VA_ARGS__ )
+
 
 inline bool checkVerbosity(int& argc, char *argv[])
 {
@@ -83,7 +84,6 @@ inline void compareDeviceFields
     const word hstName = " OpenFOAM"
 )
 {
-
     T* devFieldPtr;
     scalar  fldError = 0;
     scalar  hstL2Norm = 0;
@@ -106,9 +106,9 @@ inline void compareDeviceFields
             fldErrorCmpt  += std::pow(devFieldCmptPtr[nComps*ii + cmpt]
                                     - hstFieldCmptPtr[nComps*ii + cmpt], 2);
         }
-        hstL2Norm += hstL2NormCmpt;
-        devL2Norm += devL2NormCmpt;
-        fldError  += fldErrorCmpt;
+        hstL2Norm += std::sqrt(hstL2NormCmpt);
+        devL2Norm += std::sqrt(devL2NormCmpt);
+        fldError  += std::sqrt(fldErrorCmpt);
     }
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", hstName.c_str(), hstL2Norm);
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", devName.c_str(), devL2Norm);
@@ -131,9 +131,9 @@ inline void compareDeviceVolumeFields
     // Test time index
     if (testTimeIndex)
     {
-        printfIfVerbose("zeptoFOAM time index for %s: %d\n", devField.name().c_str(), devField.timeIndex());
-        printfIfVerbose(" OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
-        Info << hstField.name() << " timeIndex test: " <<
+        printfIfVerbose("\t\tzeptoFOAM time index for %s: %d\n", devField.name().c_str(), devField.timeIndex());
+        printfIfVerbose("\t\t OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
+        Info << "\t" << hstField.name() << " timeIndex test: " <<
             testPassedWord(std::fabs(hstField.timeIndex() - devField.timeIndex()),
             hstField.timeIndex(), devField.timeIndex(), 1.0 / (1<<29)) << nl << nl;
     }
@@ -179,9 +179,9 @@ inline void compareDeviceSurfaceFields
     // Test time index
     if (testTimeIndex)
     {
-        printfIfVerbose("zeptoFOAM time index for %s: %d\n", devField.name().c_str(), devField.timeIndex());
-        printfIfVerbose(" OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
-        Info << hstField.name() << " timeIndex test: " <<
+        printfIfVerbose("\t\tzeptoFOAM time index for %s: %d\n", devField.name().c_str(), devField.timeIndex());
+        printfIfVerbose("\t\t OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
+        Info << "\t" << hstField.name() << " timeIndex test: " <<
             testPassedWord(std::fabs(hstField.timeIndex() - devField.timeIndex()),
             hstField.timeIndex(), devField.timeIndex(), 1.0 / (1<<29)) << nl << nl;
     }
