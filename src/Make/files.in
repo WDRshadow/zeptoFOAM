@@ -51,5 +51,7 @@ OpenFOAM/matrices/devicelduMatrix/solvers/linearSolverContextTable.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG/devicePBiCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/devicePCG.C
 OpenFOAM/matrices/deviceLduMatrix/deviceLduMatrix/deviceLduInterfaceField/deviceLduInterfaceField.C
+deviceTurbulence/deviceTurbulenceModel/deviceTurbulenceModel.C
+deviceTurbulence/deviceTurbulenceModels/LES/deviceWALE/deviceWALE.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAM
