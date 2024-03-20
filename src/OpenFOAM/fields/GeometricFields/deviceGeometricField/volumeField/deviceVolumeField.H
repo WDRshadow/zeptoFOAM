@@ -63,7 +63,7 @@ class deviceSurfaceField;
 
 template <template<class> class deviceField, typename T>
 class deviceVolumeField:
-    public deviceGeometricField<deviceField>
+    public deviceGeometricField
 {
 
 protected:
@@ -267,9 +267,6 @@ public:
         //- Copies data from one field to another already initialized
         void operator=(const deviceVolumeField<deviceField, T>& vf);
 
-        //- Copies a constant value to the whole field
-        // void operator=(Type& value);
-
         //- Unary operators
 
         // Sum the input field to the internal field.
@@ -281,23 +278,8 @@ public:
         // Multiply the input field to the internal field.
         void operator*=(const deviceVolumeField<deviceField, scalar>& vf);
 
-        // void operator+=(const cpuField<Type>& fld);
-        // void operator+=(const tmp<cpuField<Type>>& fld);
-
-        // void operator-=(const cpuField<Type>& fld);
-        // void operator-=(const tmp<cpuField<Type>>& fld);
-
-        // void operator*=(const cpuField<Type>& fld);
-        // void operator*=(const tmp<cpuField<Type>>& fld);
-
         void operator/=(const deviceField<scalar>& fld);
-        // void operator/=(const tmp<cpuField<scalar>>& fld);
 
-        // void operator+=(const Type& value);
-        // void operator-=(const Type& value);
-
-        // void operator*=(const scalar& value);
-        // void operator/=(const scalar& value);
 };
 
 template <template<class> class deviceField, typename T>

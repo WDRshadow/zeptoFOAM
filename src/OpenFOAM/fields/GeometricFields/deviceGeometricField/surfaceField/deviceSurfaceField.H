@@ -65,7 +65,7 @@ class deviceSurfaceField;
 
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField:
-    public deviceGeometricField<deviceField>
+    public deviceGeometricField
 {
 
 protected:

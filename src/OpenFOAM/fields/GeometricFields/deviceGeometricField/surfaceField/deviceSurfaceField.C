@@ -40,7 +40,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
     surfaceField_(&surfaceField),
     srcFaceData_(reinterpret_cast<T*>(surfaceField.data())),
     internalField_(mesh.nInternalFaces(), reinterpret_cast<T*>(surfaceField.data())),
@@ -57,7 +57,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     T* surfaceField
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
     srcFaceData_(reinterpret_cast<T*>(surfaceField)),
     internalField_(mesh.nInternalFaces(), reinterpret_cast<T*>(surfaceField)),
@@ -74,7 +74,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const deviceMesh<deviceField>& mesh,
     const word patchFieldType
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), Zero),
@@ -92,7 +92,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const T& value,
     const word patchFieldType
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(fieldName, mesh),
+    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(mesh.nInternalFaces(), value),
@@ -106,7 +106,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     const deviceSurfaceField<deviceField, T>& sf
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(sf.name(), sf.mesh()),
+    Foam::deviceGeometricField::deviceGeometricField(sf.name(), sf.mesh()),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(sf.internalField()),
@@ -121,7 +121,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 (
     tmp<deviceSurfaceField<deviceField, T>> svf
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(svf.ref().name(), svf.ref().mesh()),
+    Foam::deviceGeometricField::deviceGeometricField(svf.ref().name(), svf.ref().mesh()),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(svf.ref().internalField()),
@@ -137,7 +137,7 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     const word name,
     tmp<deviceSurfaceField<deviceField, T>> svf
 ):
-    Foam::deviceGeometricField<deviceField>::deviceGeometricField(name, svf.ref().mesh()),
+    Foam::deviceGeometricField::deviceGeometricField(name, svf.ref().mesh()),
     surfaceField_(nullptr),
     srcFaceData_(nullptr),
     internalField_(svf.ref().internalField()),

@@ -48,7 +48,6 @@ namespace Foam
                     Class deviceGeometricField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceGeometricField
 :
     public refCount
