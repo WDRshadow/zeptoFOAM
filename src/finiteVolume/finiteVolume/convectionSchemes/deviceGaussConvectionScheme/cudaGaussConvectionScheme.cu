@@ -29,7 +29,7 @@ License
 #include "devicefvcSurfaceIntegrate.H"
 #include "deviceFvMatrix.H"
 #include "kernels.H"
-#include "cudaField.H"
+#include "deviceField.H"
 #include "global.cuh"
 
 

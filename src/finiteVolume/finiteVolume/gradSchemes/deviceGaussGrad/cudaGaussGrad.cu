@@ -29,7 +29,7 @@ License
 
 #include "deviceGaussGrad.H"
 #include "kernels.H"
-#include "cudaField.H"
+#include "deviceField.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

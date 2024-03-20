@@ -54,7 +54,7 @@ using memoryPoolExecutor = std::variant
 #ifdef have_cuda
     cudaMemoryPoolExecutor
 #else
-        cpuMemoryPoolExecutor
+    cpuMemoryPoolExecutor
 #endif
     >;
 

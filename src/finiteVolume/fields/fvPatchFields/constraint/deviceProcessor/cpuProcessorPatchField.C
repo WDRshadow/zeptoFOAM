@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceProcessorPatchField.C"
-#include "cpuField.H"
+#include "deviceField.H"
 #include "kernels.H"
 #include "deviceTransform.H"
 

@@ -30,7 +30,7 @@ License
 // ************************************************************************* //
 
 #include "deviceCsrMatrix.C"
-#include "cudaField.H"
+#include "deviceField.H"
 #include "kernels.H"
 #include "global.cuh"
 #include <cub/cub.cuh>

@@ -47,11 +47,7 @@ SourceFiles
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
 #include "kernels.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -13,7 +13,7 @@ finiteVolume/fvMatrices/deviceFvMatrix/deviceFvScalarMatrix/cpuFvScalarMatrix.C
 finiteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolation/cpuSurfaceInterpolation.C
 finiteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolationScheme/cpuSurfaceInterpolationScheme.C
 finiteVolume/cfdTools/general/adjustPhi/cpuAdjustPhi.C
-OpenFOAM/fields/Fields/deviceField/cpuField.C
+OpenFOAM/fields/Fields/deviceField/cpuFieldExecutor.C
 OpenFOAM/matrices/deviceCsrMatrix/cpuCsrMatrices.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrix.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrixTemplates.C

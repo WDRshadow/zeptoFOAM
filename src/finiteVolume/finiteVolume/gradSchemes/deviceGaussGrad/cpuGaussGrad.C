@@ -29,7 +29,7 @@ License
 
 #include "deviceGaussGrad.H"
 #include "kernels.H"
-#include "cpuField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 

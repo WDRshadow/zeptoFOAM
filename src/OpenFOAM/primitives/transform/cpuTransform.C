@@ -26,7 +26,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceTransform.H"
-#include "cpuField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 template<template<class> class deviceField>

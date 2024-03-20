@@ -26,29 +26,18 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::cudaField
+    Foam::deviceField
 
 Description
     Generic templated field type.
 
 SourceFiles
-    FieldFunctions.H
-    FieldFunctionsM.H
-    FieldMapper.H
-    FieldI.H
-    FieldM.H
-    Field.C
-    FieldBase.C
-    FieldFunctions.C
-    FieldFunctionsM.C
+    deviceField.C
 
 \*---------------------------------------------------------------------------*/
 
-
-// ************************************************************************* //
-
-#ifndef cudaFoam_Field_H
-#define cudaFoam_Field_H
+#ifndef device_Field_H
+#define device_Field_H
 
 #include "tmp.H"
 #include "direction.H"
@@ -58,6 +47,7 @@ SourceFiles
 #include "VectorSpace.H"
 #include "Field.H"
 #include "deviceList.H"
+#include "deviceFieldExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -69,23 +59,24 @@ class FieldMapper;
 class dictionary;
 class entry;
 
-template<class Type> class cudaField;
-// template<class Type> class SubField;
-
-// template<class Type> Ostream& operator<<(Ostream&, const Field<Type>&);
-// template<class Type> Ostream& operator<<(Ostream&, const tmp<Field<Type>>&);
+template<class Type> class deviceField;
 
 
 /*---------------------------------------------------------------------------*\
-                           Class cudaField Declaration
+                           Class deviceField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class cudaField
+class deviceField
 :
     public refCount,
     public deviceList<Type>
 {
+private:
+
+    // Executor associated with the deviceField. (CPU, GPU, openMP, etc.)
+    static deviceFieldExecutor exec_;
+
 public:
 
     static const char* const typeName;
@@ -98,61 +89,69 @@ public:
     // Constructors
 
         //- Construct given size and initial values of zero
-        inline cudaField(const label size, const Foam::zero);
+        inline deviceField(const label size, const Foam::zero);
 
         //- Construct given size and given initial value
-        inline cudaField(const label size, const Type value);
+        inline deviceField(const label size, const Type value);
 
         //- Construct given size and initial values from array
-        inline cudaField(const label size = 0, const Type* srcData = nullptr);
+        inline deviceField(const label size = 0, const Type* srcData = nullptr);
 
         //- Copy construct
-        inline cudaField(const cudaField<Type>& fld);
+        inline deviceField(const deviceField<Type>& fld);
 
         //- Copy construct, reuse
-        inline cudaField(cudaField<Type>& fld, bool reuse);
+        inline deviceField(deviceField<Type>& fld, bool reuse);
 
         //- Clone
-        inline tmp<cudaField<Type>> clone() const;
+        inline tmp<deviceField<Type>> clone() const;
+
+        //- Returns reciprocal of the field
+        tmp<deviceField<Type>> reciprocal() const;
 
         //- Return a pointer to a new calculatedFvPatchFieldField created on
         //- freestore without setting patchField values
         template<class Type2>
-        static tmp<cudaField<Type>> NewCalculatedType(const cudaField<Type2>& f)
+        static tmp<deviceField<Type>> NewCalculatedType(const deviceField<Type2>& f)
         {
-            return tmp<cudaField<Type>>::New(f.size());
+            return tmp<deviceField<Type>>::New(f.size());
         }
+
     // Member Functions
 
         //- change the sign of all values of the field
         void negate();
 
+        //- Compute the reciprocal of the field
+        void reciprocal();
+
         //- Perform dot product between two fields
-        double dot(const cudaField<Type>& fld) const;
+        double dot(const deviceField<Type>& fld) const;
 
         // y = alpha * x + y
-        void axpy(const scalar alpha, const cudaField<Type>& x);
+        void axpy(const scalar alpha, const deviceField<Type>& x);
 
         // y = x + beta * y
-        void aypx(const scalar beta, const cudaField<Type>& x);
+        void aypx(const scalar beta, const deviceField<Type>& x);
 
         //- Return a component field of the field
-        tmp<cudaField<cmptType>> component(const label direction) const;
+        tmp<deviceField<cmptType>> component(const label direction) const;
 
-        //- Replace a component of the field with field
+        //- Replace a component of the field with a field
         void replace
         (
             const label direction,
-            const cudaField<cmptType>&fldCmpt
+            const deviceField<cmptType>& fldCmpt
         );
 
         //- Replace a component of the field with a tmp field
         void replace
         (
             const label direction,
-            const tmp<cudaField<cmptType>> tfldCmpt
+            const tmp<deviceField<cmptType>> tfldCmpt
         );
 
+        //- Replace a component of the field with a field
         void replace
         (
             const label direction,
@@ -165,83 +164,77 @@ public:
         // Return the average of the field elements
         Type average() const;
 
-        //- Compute the reciprocal of the field
-        void reciprocal();
-
-        // Return the sum of the field elements
+        // Return the average of the field elements
         Type sum() const;
 
     // Member Operators
 
         //- Copies data from one field to another already initialized
-        void operator=(const cudaField<Type>& fld);
+        void operator=(const deviceField<Type>& fld);
 
         //- Copies a constant value to the whole field
         void operator=(const Type& value);
 
         //- Unary operators
 
-        void operator+=(const cudaField<Type>& fld);
-        void operator+=(const tmp<cudaField<Type>>& fld);
+        void operator+=(const deviceField<Type>& fld);
+        void operator+=(const tmp<deviceField<Type>>& fld);
 
-        void operator-=(const cudaField<Type>& fld);
-        void operator-=(const tmp<cudaField<Type>>& fld);
+        void operator-=(const deviceField<Type>& fld);
+        void operator-=(const tmp<deviceField<Type>>& fld);
 
-        void operator*=(const cudaField<scalar>& fld);
-        void operator*=(const tmp<cudaField<scalar>>& fld);
+        void operator*=(const deviceField<scalar>& fld);
+        void operator*=(const tmp<deviceField<scalar>>& fld);
 
-        void operator/=(const cudaField<scalar>& fld);
-        void operator/=(const tmp<cudaField<scalar>>& fld);
+        void operator/=(const deviceField<scalar>& fld);
+        void operator/=(const tmp<deviceField<scalar>>& fld);
 
         void operator+=(const Type& value);
         void operator-=(const Type& value);
 
         void operator*=(const scalar& value);
         void operator/=(const scalar& value);
-
-    // IOstream operators
-
 };
 
 template<class Type>
-tmp<cudaField<Type>> operator-
+tmp<deviceField<Type>> operator-
 (
-    cudaField<Type>&
+    deviceField<Type>&
 );
 
 template<class Type>
-tmp<cudaField<Type>> operator+
+tmp<deviceField<Type>> operator+
 (
-    const cudaField<Type>&,
-    const cudaField<Type>&
+    const deviceField<Type>&,
+    const deviceField<Type>&
 );
 
 template<class Type>
-tmp<cudaField<Type>> operator-
+tmp<deviceField<Type>> operator-
 (
-    const cudaField<Type>&,
-    const cudaField<Type>&
+    const deviceField<Type>&,
+    const deviceField<Type>&
 );
 
 template<class Type>
-tmp<cudaField<Type>> operator*
+tmp<deviceField<Type>> operator*
 (
-    const cudaField<Type>&,
-    const cudaField<scalar>&
+    const deviceField<Type>&,
+    const deviceField<scalar>&
 );
 
 template<class Type>
-tmp<cudaField<Type>> operator/
+tmp<deviceField<Type>> operator/
 (
-    const cudaField<Type>&,
-    const cudaField<scalar>&
+    const deviceField<Type>&,
+    const deviceField<scalar>&
 );
 
 template<class Type>
-Ostream& operator<< (Ostream&, const cudaField<Type>&);
+Ostream& operator<< (Ostream&, const deviceField<Type>&);
 
 template<class Type>
-Ostream& operator<< (Ostream&, const tmp<cudaField<Type>>&);
+Ostream& operator<< (Ostream&, const tmp<deviceField<Type>>&);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -250,7 +243,7 @@ Ostream& operator<< (Ostream&, const tmp<cudaField<Type>>&);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#include "cudaFieldI.H"
+#include "deviceFieldI.H"
 // #include "FieldFunctions.H"
 
 

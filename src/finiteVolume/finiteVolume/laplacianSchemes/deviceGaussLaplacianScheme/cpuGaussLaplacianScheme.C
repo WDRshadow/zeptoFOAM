@@ -29,7 +29,7 @@ License
 
 #include "deviceGaussLaplacianScheme.H"
 #include "kernels.H"
-#include "cpuField.H"
+#include "deviceField.H"
 
 namespace Foam
 {

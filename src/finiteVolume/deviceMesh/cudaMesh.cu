@@ -31,7 +31,7 @@ License
 
 #include "deviceMesh.H"
 #include "kernels.H"
-#include "cudaField.H"
+#include "deviceField.H"
 #include "global.cuh"
 #include "deviceSurfaceField.H"
 #include "deviceVolumeField.H"

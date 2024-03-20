@@ -30,7 +30,7 @@ License
 // ************************************************************************* //
 
 #include "deviceCsrMatrix.C"
-#include "cpuField.H"
+#include "deviceField.H"
 #include "kernels.H"
 #include <cmath>
 #include <bits/stdc++.h>

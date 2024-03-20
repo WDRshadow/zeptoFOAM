@@ -31,11 +31,7 @@ License
 #include "deviceFvMatrix.H"
 #include "deviceLaplacianScheme.H"
 #include "tmp.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

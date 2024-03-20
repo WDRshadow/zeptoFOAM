@@ -31,7 +31,7 @@ License
 #include "deviceFvMatrix.H"
 #include "deviceVolumeField.H"
 #include "kernels.H"
-#include "cpuField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 

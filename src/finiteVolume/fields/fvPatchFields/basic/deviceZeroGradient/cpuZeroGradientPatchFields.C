@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cpuField.H"
+#include "deviceField.H"
 #include "kernels.H"
 #include "deviceZeroGradientPatchField.C"
 

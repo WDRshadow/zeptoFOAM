@@ -55,7 +55,7 @@ SourceFiles
 #include "label.H"
 #include "IOstreams.H"
 #include "deviceCsrMatrix.H"
-#include "cudaField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

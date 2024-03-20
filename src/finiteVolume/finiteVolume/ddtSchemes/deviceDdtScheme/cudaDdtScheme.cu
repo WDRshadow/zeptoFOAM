@@ -29,7 +29,7 @@ License
 
 #include "kernels.H"
 #include "global.cuh"
-#include "cudaField.H"
+#include "deviceField.H"
 #include "deviceDdtScheme.H"
 #include "deviceSurfaceField.H"
 #include "deviceVolumeField.H"

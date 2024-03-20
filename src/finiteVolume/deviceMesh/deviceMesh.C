@@ -29,11 +29,7 @@ License
 
 #include "deviceMesh.H"
 #include "kernels.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 #include "deviceSurfaceField.H"
 #include "deviceVolumeField.H"
 

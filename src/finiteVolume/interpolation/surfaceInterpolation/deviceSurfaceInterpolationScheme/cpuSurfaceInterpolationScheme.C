@@ -31,7 +31,7 @@ License
 // ************************************************************************* //
 
 #include "deviceSurfaceInterpolationScheme.H"
-#include "cpuField.H"
+#include "deviceField.H"
 #include "kernels.H"
 #include <cstdio>
 #include <cmath>

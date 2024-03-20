@@ -43,7 +43,7 @@ Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance(uint64 estimat
 #ifdef have_cuda
         cudaMemoryPoolExecutor exec {};
 #else
-    cpuMemoryPoolExecutor exec {};
+        cpuMemoryPoolExecutor exec {};
 #endif
         instance = new fixedSizeMemoryPool(exec, estimatedNumBytes);
     }
@@ -95,7 +95,7 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
     uint64 sizeAvailable;
     size *= sizeof(T);
 
-    int memAlignBytes = 0;
+    label memAlignBytes;
     std::visit([this, &memAlignBytes](const auto& exec)
                    { memAlignBytes = exec.memAlignBytes(); },
                    exec_);
@@ -163,7 +163,7 @@ void Foam::fixedSizeMemoryPool::free(T* ptr)
         return;
     }
 
-    int memAlignBytes = 0;
+    label memAlignBytes;
     std::visit([this, &memAlignBytes](const auto& exec)
                    { memAlignBytes = exec.memAlignBytes(); },
                    exec_);

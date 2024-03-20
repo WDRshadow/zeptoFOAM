@@ -26,9 +26,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-
 #include "kernels.H"
-#include "cudaField.H"
+#include "deviceField.H"
 #include "deviceFvMatrix.H"
 #include "global.cuh"
 

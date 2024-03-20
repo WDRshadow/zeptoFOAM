@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cudaField.H"
+#include "deviceField.H"
 #include "devicePatchField.C"
 #include "global.cuh"
 #include "kernels.H"

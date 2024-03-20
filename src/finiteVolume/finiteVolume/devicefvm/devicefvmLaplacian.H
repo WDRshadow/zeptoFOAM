@@ -45,11 +45,7 @@ SourceFiles
 #include "deviceFvMatrix.H"
 #include "zero.H"
 #include "one.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

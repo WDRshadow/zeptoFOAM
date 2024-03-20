@@ -27,7 +27,7 @@ License
 
 #include "deviceTransform.H"
 #include "global.cuh"
-#include "cudaField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

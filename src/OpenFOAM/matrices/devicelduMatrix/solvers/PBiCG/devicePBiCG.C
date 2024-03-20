@@ -29,11 +29,7 @@ License
 #include "devicePBiCG.H"
 #include "direction.H"
 #include "devicelduMatrix.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 

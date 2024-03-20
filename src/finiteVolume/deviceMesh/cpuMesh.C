@@ -31,7 +31,7 @@ License
 
 #include "deviceMesh.H"
 #include "kernels.H"
-#include "cpuField.H"
+#include "deviceField.H"
 #include "deviceSurfaceField.H"
 #include "deviceVolumeField.H"
 

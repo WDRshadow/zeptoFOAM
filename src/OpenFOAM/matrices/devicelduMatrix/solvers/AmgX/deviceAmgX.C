@@ -34,11 +34,7 @@ License
 #include "AmgXLinearSolverContext.H"
 #include "linearSolverContextTable.H"
 #include "AmgXSolver.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 

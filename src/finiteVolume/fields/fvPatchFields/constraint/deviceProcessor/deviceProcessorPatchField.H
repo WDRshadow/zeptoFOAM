@@ -42,11 +42,7 @@ SourceFiles
 #include "deviceProcessorPatch.H"
 #include "deviceCoupledPatchField.H"
 #include "deviceProcessorLduInterfaceField.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 #ifndef device_Processor_Patch_Field_H
 #define device_Processor_Patch_Field_H

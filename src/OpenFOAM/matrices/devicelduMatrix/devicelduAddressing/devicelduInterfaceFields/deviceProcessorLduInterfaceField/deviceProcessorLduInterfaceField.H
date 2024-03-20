@@ -37,11 +37,7 @@ SourceFiles
 
 */
 
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 #ifndef device_Processor_Ldu_Interface_Field_H
 #define device_Processor_Ldu_Interface_Field_H

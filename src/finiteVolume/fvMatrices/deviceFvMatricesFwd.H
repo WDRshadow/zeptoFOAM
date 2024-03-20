@@ -32,11 +32,7 @@ Description
 #define Foam_deviceFvMatricesFwd_H
 
 #include "fieldTypes.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

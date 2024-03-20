@@ -30,13 +30,8 @@ License
 #ifdef have_amgx
 
 #include "AmgXSolver.H"
-
-#ifdef have_cuda
-#include "cudaField.H"
+#include "deviceField.H"
 #include "global.cuh"
-#else
-#include "cpuField.H"
-#endif
 
 // initialize AmgXSolver::count to 0
 template<template<class> class deviceField> int Foam::AmgXSolver<deviceField>::count = 0;

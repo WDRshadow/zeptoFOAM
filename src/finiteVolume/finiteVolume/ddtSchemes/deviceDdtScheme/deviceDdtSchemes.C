@@ -28,7 +28,18 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "deviceDdtScheme.H"
+#include "deviceField.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace fv
+{
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
@@ -53,7 +64,10 @@ deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff                            \
     makefvcDdtPhiCoeff(deviceField, vector);
 
 
+} // End namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
 
 // ************************************************************************* //

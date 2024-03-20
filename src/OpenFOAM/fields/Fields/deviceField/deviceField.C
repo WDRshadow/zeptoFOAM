@@ -30,26 +30,42 @@ License
 #include <cstdio>
 #include <cmath>
 
-#include "cpuField.H"
+#include "deviceField.H"
+
+#ifdef have_cuda
+template<class Type> Foam::deviceFieldExecutor Foam::deviceField<Type>::exec_ = cudaFieldExecutor();
+#else
+template<class Type> Foam::deviceFieldExecutor Foam::deviceField<Type>::exec_ = cpuFieldExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-void Foam::cpuField<Type>::negate()
+void Foam::deviceField<Type>::negate()
 {
-    for (label celli = 0; celli < this->size(); ++celli)
-    {
-        this->v_[celli] = -this->v_[celli];
-    }
+    std::visit([this](const auto& exec)
+               { exec.template negate<Type>(*this); },
+                 exec_);
+
+    // for (label celli = 0; celli < this->size(); ++celli)
+    // {
+    //    this->v_[celli] = -this->v_[celli];
+    // }
 }
 
 //- Perform dot product between two fields
 template<class Type>
-double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
+double Foam::deviceField<Type>::dot(const deviceField<Type>& fld) const
 {
-    double result = 0;
+    scalar result;
+    std::visit([this, &fld, &result](const auto& exec)
+               { exec.template dot<Type>(*this, fld, result); },
+                 exec_);
+    return result;
+
+    /* double result = 0;
     label nComps = pTraits<Type>::nComponents;
     const double* fldX = reinterpret_cast<const double*>(this->cdata());
     const double* fldY = reinterpret_cast<const double*>(fld.cdata());
@@ -61,76 +77,93 @@ double Foam::cpuField<Type>::dot(const cpuField<Type>& fld) const
                     * fldY[celli*nComps + cmpt];
         }
     }
-    return result;
+    return result; */
 }
 
 // y = alpha * x + y
 template<class Type>
-void Foam::cpuField<Type>::axpy(const scalar alpha, const cpuField<Type>& x)
+void Foam::deviceField<Type>::axpy(const scalar alpha, const deviceField<Type>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double * fldX = reinterpret_cast<const double*>(x.cdata());
+    std::visit([this, &fld, alpha](const auto& exec)
+               { exec.template axpy<Type>(*this, fld, alpha); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
+    const double * fldX = reinterpret_cast<const double*>(fld.cdata());
     double * fldY = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < nComps*this->size(); ++celli)
     {
         fldY[celli] += alpha*fldX[celli];
-    }
-    return;
+    } */
 }
 
 // y = x + beta * y
 template<class Type>
-void Foam::cpuField<Type>::aypx(const scalar beta, const cpuField<Type>& x)
+void Foam::deviceField<Type>::aypx(const scalar beta, const deviceField<Type>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double* fldX = reinterpret_cast<const double*>(x.cdata());
+    std::visit([this, &fld, beta](const auto& exec)
+               { exec.template aypx<Type>(*this, fld, beta); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
+    const double* fldX = reinterpret_cast<const double*>(fld.cdata());
     double* fldY = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < nComps*this->size(); ++celli)
     {
         fldY[celli] *= beta;
         fldY[celli] += fldX[celli];
     }
-    return;
+    return; */
 }
 
 //- Return a component field of the field
 template<class Type>
-Foam::tmp<Foam::cpuField<typename Foam::cpuField<Type>::cmptType>>
-Foam::cpuField<Type>::component(const label direction) const
+Foam::tmp<Foam::deviceField<typename Foam::deviceField<Type>::cmptType>>
+Foam::deviceField<Type>::component(const label direction) const
 {
-    auto tres = tmp<cpuField<cmptType>>::New(this->size());
-    label nComps = pTraits<Type>::nComponents;
+    tmp<deviceField<cmptType>> tfldCmpt = tmp<deviceField<cmptType>>::New(this->size());
+    deviceField<cmptType>& fldCmpt = tfldCmpt.ref();
+
+    std::visit([this, &fldCmpt, direction](const auto& exec)
+               { exec.template component<Type>(*this, fldCmpt, direction); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
     const double* src = reinterpret_cast<const double*>(this->cdata());
     double* dest = reinterpret_cast<double*>(tres.ref().data());
     for (int celli = 0; celli < this->size(); ++celli)
     {
         dest[celli] = src[nComps*celli + direction];
-    }
-    return tres;
+    }*/
+
+    return tfldCmpt;
 }
 
 template<class Type>
-void Foam::cpuField<Type>::replace
+void Foam::deviceField<Type>::replace
 (
     const label direction,
-    const cpuField<typename Foam::cpuField<Type>::cmptType>& fldCmpt
+    const deviceField<typename Foam::deviceField<Type>::cmptType>& fldCmpt
 )
 {
-    label nComps = pTraits<Type>::nComponents;
+    std::visit([this, &fldCmpt, direction](const auto& exec)
+               { exec.template replace<Type>(*this, fldCmpt, direction); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
     const double* src = reinterpret_cast<const double*>(fldCmpt.cdata());
     double* dest = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < this->size(); ++celli)
     {
         dest[nComps*celli + direction] = src[celli];
-    }
-    return;
+    }*/
 }
 
 template<class Type>
-void Foam::cpuField<Type>::replace
+void Foam::deviceField<Type>::replace
 (
     const label direction,
-    const tmp<cpuField<typename Foam::cpuField<Type>::cmptType>> tfldCmpt
+    const tmp<deviceField<typename Foam::deviceField<Type>::cmptType>> tfldCmpt
 )
 {
     this->replace(direction, tfldCmpt.ref());
@@ -138,26 +171,36 @@ void Foam::cpuField<Type>::replace
 
 //- Replace a component of the field with field
 template<class Type>
-void Foam::cpuField<Type>::replace
+void Foam::deviceField<Type>::replace
 (
     const label direction,
     const scalar value
 )
 {
-    label nComps = pTraits<Type>::nComponents;
+    std::visit([this, direction, value](const auto& exec)
+               { exec.template replace<Type>(*this, direction, value); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
     scalar* fld = reinterpret_cast<scalar*>(this->data());
 
     for (label celli=0; celli<this->size(); ++celli)
     {
         fld[direction + nComps*celli] = value;
-    }
+    } */
 }
 
 // Return the L1 norm of the field
 template<class Type>
-Foam::scalar Foam::cpuField<Type>::normL1() const
+Foam::scalar Foam::deviceField<Type>::normL1() const
 {
-    label nComps = pTraits<Type>::nComponents;
+    scalar result;
+    std::visit([this, &result](const auto& exec)
+               { exec.template normL1<Type>(*this, result); },
+                 exec_);
+    return result;
+
+    /* label nComps = pTraits<Type>::nComponents;
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     scalar result = 0;
     for (int celli = 0; celli < this->size(); ++celli)
@@ -167,14 +210,20 @@ Foam::scalar Foam::cpuField<Type>::normL1() const
             result += std::abs(fld[celli*nComps + cmpt]);
         }
     }
-    return result;
+    return result; */
 }
 
 // Return the average of the field elements
 template<class Type>
-Type Foam::cpuField<Type>::average() const
+Type Foam::deviceField<Type>::average() const
 {
-    Type temp = Zero;
+    Type result;
+    std::visit([this, &result](const auto& exec)
+               { exec.template average<Type>(*this, result); },
+                 exec_);
+    return result;
+
+    /* Type temp = Zero;
     label nComps = pTraits<Type>::nComponents;
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* result = reinterpret_cast<double*>(&temp);
@@ -189,14 +238,20 @@ Type Foam::cpuField<Type>::average() const
     {
         result[cmpt] /= this->size();
     }
-    return temp;
+    return temp; */
 }
 
 // Return the average of the field elements
 template<class Type>
-Type Foam::cpuField<Type>::sum() const
+Type Foam::deviceField<Type>::sum() const
 {
-    Type temp = Zero;
+    Type result;
+    std::visit([this, &result](const auto& exec)
+               { exec.template sum<Type>(*this, result); },
+                 exec_);
+    return result;
+
+    /* Type temp = Zero;
     label nComps = pTraits<Type>::nComponents;
     const double* fld = reinterpret_cast<const double*>(this->cdata());
     double* result = reinterpret_cast<double*>(&temp);
@@ -207,14 +262,18 @@ Type Foam::cpuField<Type>::sum() const
             result[cmpt] += fld[celli];
         }
     }
-    return temp;
+    return temp; */
 }
 
 //- Returns reciprocal of the field
 template<class Type>
-void Foam::cpuField<Type>::reciprocal()
+void Foam::deviceField<Type>::reciprocal()
 {
-    label nComps = pTraits<Type>::nComponents;
+    std::visit([this](const auto& exec)
+               { exec.template reciprocal<Type>(*this); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
     scalar* v = reinterpret_cast<scalar*>(this->data());
 
     for (label celli=0; celli<this->size(); ++celli)
@@ -223,81 +282,97 @@ void Foam::cpuField<Type>::reciprocal()
         {
             v[cmpt + nComps*celli] = 1.0 / (v[cmpt + nComps*celli] + 1.e-20);
         }
-    }
+    }*/
 }
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 //- Copies data from one field to another already initialized
 template<class Type>
-void Foam::cpuField<Type>::operator=(const cpuField<Type>& fld)
+void Foam::deviceField<Type>::operator=(const deviceField<Type>& fld)
 {
     deviceList<Type>::operator=(fld);
 }
 
 //- Copies a constant value to the whole field
 template<class Type>
-void Foam::cpuField<Type>::operator=(const Type& value)
+void Foam::deviceField<Type>::operator=(const Type& value)
 {
     deviceList<Type>::operator=(value);
 }
 
 //- Sums a field to field
 template<class Type>
-void Foam::cpuField<Type>::operator+=(const cpuField<Type>& fld)
+void Foam::deviceField<Type>::operator+=(const deviceField<Type>& fld)
 {
-    for (label celli=0; celli<this->size(); ++celli)
+    std::visit([this, &fld](const auto& exec)
+               { exec.template add<Type>(*this, fld); },
+                 exec_);
+
+    /*for (label celli=0; celli<this->size(); ++celli)
     {
         (*this)[celli] += fld[celli];
-    }
+    }*/
 }
 
 //- Sums a tmp field to field
 template<class Type>
-void Foam::cpuField<Type>::operator+=(const tmp<cpuField<Type>>& fld)
+void Foam::deviceField<Type>::operator+=(const tmp<deviceField<Type>>& fld)
 {
     this->operator+=(fld());
 }
 
 //- Subtracts a field from field
 template<class Type>
-void Foam::cpuField<Type>::operator-=(const cpuField<Type>& fld)
+void Foam::deviceField<Type>::operator-=(const deviceField<Type>& fld)
 {
-    for (label celli=0; celli<this->size(); ++celli)
+    std::visit([this, &fld](const auto& exec)
+               { exec.template subtract<Type>(*this, fld); },
+                 exec_);
+
+    /* for (label celli=0; celli<this->size(); ++celli)
     {
         (*this)[celli] -= fld[celli];
-    }
+    }*/
 }
 
 //- Subtracts a tmp field from field
 template<class Type>
-void Foam::cpuField<Type>::operator-=(const tmp<cpuField<Type>>& fld)
+void Foam::deviceField<Type>::operator-=(const tmp<deviceField<Type>>& fld)
 {
     this->operator-=(fld());
 }
 
 //- Multiplies a field with field
 template<class Type>
-void Foam::cpuField<Type>::operator*=(const cpuField<scalar>& fld)
+void Foam::deviceField<Type>::operator*=(const deviceField<scalar>& fld)
 {
-    for (label celli=0; celli<this->size(); ++celli)
+    std::visit([this, &fld](const auto& exec)
+               { exec.template mul<Type>(*this, fld); },
+                 exec_);
+
+    /* for (label celli=0; celli<this->size(); ++celli)
     {
         (*this)[celli] *= fld[celli];
-    }
+    }*/
 }
 
 //- Multiplies a tmp field with field
 template<class Type>
-void Foam::cpuField<Type>::operator*=(const tmp<cpuField<scalar>>& fld)
+void Foam::deviceField<Type>::operator*=(const tmp<deviceField<scalar>>& fld)
 {
     this->operator*=(fld());
 }
 
 //- Divides field by a field
 template<class Type>
-void Foam::cpuField<Type>::operator/=(const cpuField<scalar>& fld)
+void Foam::deviceField<Type>::operator/=(const deviceField<scalar>& fld)
 {
-    label nComps = pTraits<Type>::nComponents;
+    std::visit([this, &fld](const auto& exec)
+               { exec.template divide<Type>(*this, fld); },
+                 exec_);
+
+    /* label nComps = pTraits<Type>::nComponents;
     const double* fldPtr = reinterpret_cast<const double*>(fld.cdata());
     double* result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < this->size(); ++celli)
@@ -306,21 +381,25 @@ void Foam::cpuField<Type>::operator/=(const cpuField<scalar>& fld)
         {
             result[nComps*celli + cmpt] /= fldPtr[celli];
         }
-    }
+    }*/
 }
 
 //- Divides field by a tmp field
 template<class Type>
-void Foam::cpuField<Type>::operator/=(const tmp<cpuField<scalar>>& fld)
+void Foam::deviceField<Type>::operator/=(const tmp<deviceField<scalar>>& fld)
 {
     this->operator/=(fld());
 }
 
 //- Sums a scalar value to field
 template<class Type>
-void Foam::cpuField<Type>::operator+=(const Type& value)
+void Foam::deviceField<Type>::operator+=(const Type& value)
 {
-    label nComps = pTraits<Type>::nComponents;
+    std::visit([this, &value](const auto& exec)
+               { exec.template add<Type>(*this, value); },
+                 exec_);
+
+    /*label nComps = pTraits<Type>::nComponents;
     const double* offset = reinterpret_cast<const double*>(&value);
     double* result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < this->size(); ++celli)
@@ -329,32 +408,36 @@ void Foam::cpuField<Type>::operator+=(const Type& value)
         {
             result[cmpt + nComps*celli] += offset[cmpt];
         }
-    }
+    }*/
 }
 
 //- Subtracts a scalar value to field
 template<class Type>
-void Foam::cpuField<Type>::operator-=(const Type& value)
+void Foam::deviceField<Type>::operator-=(const Type& value)
 {
     this->operator+=(-value);
 }
 
 //- Multiplies field by a scalar value
 template<class Type>
-void Foam::cpuField<Type>::operator*=(const scalar& value)
+void Foam::deviceField<Type>::operator*=(const scalar& value)
 {
-    label nComps = pTraits<Type>::nComponents;
+    std::visit([this, &value](const auto& exec)
+               { exec.template scale<Type>(*this, value); },
+                 exec_);
+
+    /*label nComps = pTraits<Type>::nComponents;
     const double scalingFactor = static_cast<double>(value);
     double* result = reinterpret_cast<double*>(this->data());
     for (int celli = 0; celli < nComps*this->size(); ++celli)
     {
         result[celli] *= scalingFactor;
-    }
+    }*/
 }
 
 //- Divides field by a scalar value
 template<class Type>
-void Foam::cpuField<Type>::operator/=(const scalar& value)
+void Foam::deviceField<Type>::operator/=(const scalar& value)
 {
     this->operator*=(1.0/(static_cast<double>(value)));
 }
@@ -362,9 +445,9 @@ void Foam::cpuField<Type>::operator/=(const scalar& value)
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::tmp<Foam::cpuField<Type>> Foam::operator-
+Foam::tmp<Foam::deviceField<Type>> Foam::operator-
 (
-    cpuField<Type>& tA
+    deviceField<Type>& tA
 )
 {
     tA.negate();
@@ -372,64 +455,63 @@ Foam::tmp<Foam::cpuField<Type>> Foam::operator-
 }
 
 template<class Type>
-Foam::tmp<Foam::cpuField<Type>> Foam::operator+
+Foam::tmp<Foam::deviceField<Type>> Foam::operator+
 (
-    const cpuField<Type>& tA,
-    const cpuField<Type>& tB
+    const deviceField<Type>& tA,
+    const deviceField<Type>& tB
 )
 {
-    tmp<cpuField<Type>> tC = tA.clone();
+    tmp<deviceField<Type>> tC = tA.clone();
     tC.ref() += tB;
     return tC;
 }
 
 template<class Type>
-Foam::tmp<Foam::cpuField<Type>> Foam::operator-
+Foam::tmp<Foam::deviceField<Type>> Foam::operator-
 (
-    const cpuField<Type>& tA,
-    const cpuField<Type>& tB
+    const deviceField<Type>& tA,
+    const deviceField<Type>& tB
 )
 {
-    tmp<cpuField<Type>> tC = tA.clone();
+    tmp<deviceField<Type>> tC = tA.clone();
     tC.ref() -= tB;
     return tC;
 }
 
 template<class Type>
-Foam::tmp<Foam::cpuField<Type>> Foam::operator*
+Foam::tmp<Foam::deviceField<Type>> Foam::operator*
 (
-    const cpuField<Type>& tA,
-    const cpuField<scalar>& tB
+    const deviceField<Type>& tA,
+    const deviceField<scalar>& tB
 )
 {
-    tmp<cpuField<Type>> tC = tA.clone();
+    tmp<deviceField<Type>> tC = tA.clone();
     tC.ref() *= tB;
     return tC;
 }
 
 template<class Type>
-Foam::tmp<Foam::cpuField<Type>> Foam::operator/
+Foam::tmp<Foam::deviceField<Type>> Foam::operator/
 (
-    const cpuField<Type>& tA,
-    const cpuField<scalar>& tB
+    const deviceField<Type>& tA,
+    const deviceField<scalar>& tB
 )
 {
-    tmp<cpuField<Type>> tC = tA.clone();
+    tmp<deviceField<Type>> tC = tA.clone();
     tC.ref() /= tB;
     return tC;
 }
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 template<class Type>
-Foam::Ostream& Foam::operator<<(Ostream& os, const cpuField<Type>& f)
+Foam::Ostream& Foam::operator<<(Ostream& os, const deviceField<Type>& f)
 {
     os  << static_cast<const deviceList<Type>&>(f);
     return os;
 }
 
-
 template<class Type>
-Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<cpuField<Type>>& tf)
+Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<deviceField<Type>>& tf)
 {
     os  << tf();
     tf.clear();
@@ -442,9 +524,9 @@ Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<cpuField<Type>>& tf)
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::cpuField<Foam::scalar>;
-template class Foam::cpuField<Foam::vector>;
-template class Foam::cpuField<Foam::tensor>;
+template class Foam::deviceField<Foam::scalar>;
+template class Foam::deviceField<Foam::vector>;
+template class Foam::deviceField<Foam::tensor>;
 
 #define makeFieldUnaryGlobalOperator(deviceField, TypeA, Op)                  \
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
@@ -457,32 +539,32 @@ template class Foam::cpuField<Foam::tensor>;
         const Foam::deviceField<Foam::TypeB>& tB                              \
     );
 
-template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cpuField<Foam::scalar>>& tf);
-template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cpuField<Foam::vector>>& tf);
-template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::cpuField<Foam::tensor>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::scalar>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::vector>>& tf);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::tensor>>& tf);
 
-template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::scalar>& f);
-template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::vector>& f);
-template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::cpuField<Foam::tensor>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceField<Foam::scalar>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceField<Foam::vector>& f);
+template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceField<Foam::tensor>& f);
 
-makeFieldUnaryGlobalOperator(cpuField, scalar, -)
-makeFieldUnaryGlobalOperator(cpuField, vector, -)
-makeFieldUnaryGlobalOperator(cpuField, tensor, -)
+makeFieldUnaryGlobalOperator(deviceField, scalar, -)
+makeFieldUnaryGlobalOperator(deviceField, vector, -)
+makeFieldUnaryGlobalOperator(deviceField, tensor, -)
 
-makeFieldGlobalOperator(cpuField, scalar, scalar, +)
-makeFieldGlobalOperator(cpuField, vector, vector, +)
-makeFieldGlobalOperator(cpuField, tensor, tensor, +)
+makeFieldGlobalOperator(deviceField, scalar, scalar, +)
+makeFieldGlobalOperator(deviceField, vector, vector, +)
+makeFieldGlobalOperator(deviceField, tensor, tensor, +)
 
-makeFieldGlobalOperator(cpuField, scalar, scalar, -)
-makeFieldGlobalOperator(cpuField, vector, vector, -)
-makeFieldGlobalOperator(cpuField, tensor, tensor, -)
+makeFieldGlobalOperator(deviceField, scalar, scalar, -)
+makeFieldGlobalOperator(deviceField, vector, vector, -)
+makeFieldGlobalOperator(deviceField, tensor, tensor, -)
 
-makeFieldGlobalOperator(cpuField, scalar, scalar, *)
-makeFieldGlobalOperator(cpuField, vector, scalar, *)
-makeFieldGlobalOperator(cpuField, tensor, scalar, *)
+makeFieldGlobalOperator(deviceField, scalar, scalar, *)
+makeFieldGlobalOperator(deviceField, vector, scalar, *)
+makeFieldGlobalOperator(deviceField, tensor, scalar, *)
 
-makeFieldGlobalOperator(cpuField, scalar, scalar, /)
-makeFieldGlobalOperator(cpuField, vector, scalar, /)
-makeFieldGlobalOperator(cpuField, tensor, scalar, /)
+makeFieldGlobalOperator(deviceField, scalar, scalar, /)
+makeFieldGlobalOperator(deviceField, vector, scalar, /)
+makeFieldGlobalOperator(deviceField, tensor, scalar, /)
 
 // ************************************************************************* //

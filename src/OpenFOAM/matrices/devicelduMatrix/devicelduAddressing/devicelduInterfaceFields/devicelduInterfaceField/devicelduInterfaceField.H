@@ -39,11 +39,7 @@ SourceFiles
 
 #include "Pstream.H"
 #include "devicelduMatrix.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 #ifndef device_ldu_Interface_Field_H
 #define device_ldu_Interface_Field_H

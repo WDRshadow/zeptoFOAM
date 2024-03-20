@@ -44,7 +44,7 @@ SourceFiles
 #define device_cuPCG_H
 
 #include "devicelduMatrix.H"
-#include "cudaField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

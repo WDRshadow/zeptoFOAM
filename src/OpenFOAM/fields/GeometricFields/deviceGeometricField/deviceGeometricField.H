@@ -39,11 +39,7 @@ SourceFiles
 #define device_Geometric_Field_H
 
 #include "deviceMesh.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 namespace Foam
 {

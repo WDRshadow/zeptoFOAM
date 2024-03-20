@@ -40,11 +40,7 @@ SourceFiles
 #include "devicePatch.H"
 #include "devicePatchField.H"
 #include "deviceLduInterfaceField.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
+#include "deviceField.H"
 
 #ifndef device_Coupled_Patch_Field_H
 #define device_Coupled_Patch_Field_H

@@ -29,7 +29,7 @@ License
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 template <typename Type>
-const char* const Foam::cpuField<Type>::typeName("cpuField");
+const char* const Foam::deviceField<Type>::typeName("deviceField");
 
 
 // * * * * * * * * * * * * * Static Member Functions * * * * * * * * * * * * //
@@ -37,41 +37,41 @@ const char* const Foam::cpuField<Type>::typeName("cpuField");
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const label size, const Foam::zero)
+inline Foam::deviceField<Type>::deviceField(const label size, const Foam::zero)
 :
     deviceList<Type>(size, Zero)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const label size, const Type value)
+inline Foam::deviceField<Type>::deviceField(const label size, const Type value)
 :
     deviceList<Type>(size, value)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const label size, const Type* srcData)
+inline Foam::deviceField<Type>::deviceField(const label size, const Type* srcData)
 :
     deviceList<Type>(size, srcData)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(const cpuField<Type>& fld)
+inline Foam::deviceField<Type>::deviceField(const deviceField<Type>& fld)
 :
     deviceList<Type>(fld)
 {}
 
 template<class Type>
-inline Foam::cpuField<Type>::cpuField(cpuField<Type>& fld, bool reuse)
+inline Foam::deviceField<Type>::deviceField(deviceField<Type>& fld, bool reuse)
 :
     deviceList<Type>(fld, reuse)
 {}
 
 template<class Type>
-inline Foam::tmp<Foam::cpuField<Type>> Foam::cpuField<Type>::clone() const
+inline Foam::tmp<Foam::deviceField<Type>> Foam::deviceField<Type>::clone() const
 {
-    tmp<cpuField<Type>> fld
+    tmp<deviceField<Type>> fld
     (
-        new cpuField<Type>(*this)
+        new deviceField<Type>(*this)
     );
     return fld;
 }

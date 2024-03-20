@@ -31,7 +31,7 @@ License
 
 #include "cspCsrMatrix.H"
 #include <limits>
-#include "cudaField.H"
+#include "deviceField.H"
 #include "global.cuh"
 
 /* initialize cspCsrMatrix::count to 0 */

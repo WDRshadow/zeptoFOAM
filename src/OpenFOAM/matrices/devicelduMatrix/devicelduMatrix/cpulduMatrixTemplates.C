@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "devicelduMatrix.H"
-#include "cpuField.H"
+#include "deviceField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //

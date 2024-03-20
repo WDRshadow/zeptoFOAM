@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cpuField.H"
+#include "deviceField.H"
 #include "devicePatchField.C"
 #include "deviceMesh.H"
 #include "deviceSurfaceField.H"
