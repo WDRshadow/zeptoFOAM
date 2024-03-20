@@ -208,6 +208,10 @@ public:
             //  Solver controls read from fvSolution
             SolverPerformance<Type> solve();
 
+            ////- Relax matrix (for steady-state solution).
+            ////  alpha is read from controlDict
+            //void relax();
+
             //- Return the matrix scalar diagonal
             tmp<deviceField<scalar>> D() const;
 
