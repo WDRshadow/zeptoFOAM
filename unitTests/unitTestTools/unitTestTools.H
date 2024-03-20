@@ -106,6 +106,7 @@ inline void compareDeviceFields
             fldErrorCmpt  += std::pow(devFieldCmptPtr[nComps*ii + cmpt]
                                     - hstFieldCmptPtr[nComps*ii + cmpt], 2);
         }
+        if (ii == 0) Info << "\t\t" << endl; // Without this printout the variables inexplicably become zero
         hstL2Norm += std::sqrt(hstL2NormCmpt);
         devL2Norm += std::sqrt(devL2NormCmpt);
         fldError  += std::sqrt(fldErrorCmpt);
