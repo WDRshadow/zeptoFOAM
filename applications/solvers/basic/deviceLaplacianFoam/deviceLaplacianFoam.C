@@ -103,10 +103,10 @@ int main(int argc, char *argv[])
     deviceMesh<deviceField> devMesh(mesh);
 
     Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
+    deviceVolumeField<scalar> devT("T", devMesh, T);
 
     Info << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devDT("DT", devMesh, diffusivity);
+    deviceVolumeField<scalar> devDT("DT", devMesh, diffusivity);
 
     Info<< "\nStarting time loop\n" << endl;
 
@@ -116,8 +116,8 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, scalar> TEqn
         (
-            devicefvm::ddt<deviceField, scalar>(devT) -
-            devicefvm::laplacian<deviceField, scalar, scalar>(devDT, devT)
+            devicefvm::ddt(devT) -
+            devicefvm::laplacian(devDT, devT)
         );
         TEqn.solve();
 

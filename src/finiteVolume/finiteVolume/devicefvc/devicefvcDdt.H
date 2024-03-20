@@ -66,7 +66,7 @@ tmp
 >
 ddtCorr
 (
-    const deviceVolumeField<deviceField, Type>& U,
+    const deviceVolumeField<Type>& U,
     const deviceSurfaceField
     <
         deviceField,

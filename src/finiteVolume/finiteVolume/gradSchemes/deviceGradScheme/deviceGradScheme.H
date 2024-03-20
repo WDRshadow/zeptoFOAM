@@ -134,10 +134,10 @@ public:
         virtual tmp
         <
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>
+            <typename outerProduct<vector, Type>::type>
         > calcGrad
         (
-            const deviceVolumeField<deviceField, Type>&,
+            const deviceVolumeField<Type>&,
             const word& name
         ) const = 0;
 
@@ -146,10 +146,10 @@ public:
         tmp
         <
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>
+            <typename outerProduct<vector, Type>::type>
         > grad
         (
-            const deviceVolumeField<deviceField, Type>&,
+            const deviceVolumeField<Type>&,
             const word& name
         ) const;
 
@@ -159,10 +159,10 @@ public:
         tmp
         <
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>
+            <typename outerProduct<vector, Type>::type>
         > grad
         (
-            const deviceVolumeField<deviceField, Type>&
+            const deviceVolumeField<Type>&
         ) const;
 
         //- Calculate and return the grad of the given field
@@ -171,10 +171,10 @@ public:
         tmp
         <
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>
+            <typename outerProduct<vector, Type>::type>
         > grad
         (
-            const tmp<deviceVolumeField<deviceField, Type>>&
+            const tmp<deviceVolumeField<Type>>&
         ) const;
 };
 

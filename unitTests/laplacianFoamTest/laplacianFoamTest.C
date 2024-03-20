@@ -98,10 +98,10 @@ int main(int argc, char *argv[])
     deviceMesh<deviceField> devMesh(mesh);
 
     InfoIfVerbose << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
+    deviceVolumeField<scalar> devT("T", devMesh, T);
 
     InfoIfVerbose << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devDT("DT", devMesh, diffusivity);
+    deviceVolumeField<scalar> devDT("DT", devMesh, diffusivity);
 
     InfoIfVerbose<< "\nStarting time loop\n" << endl;
 
@@ -125,8 +125,8 @@ int main(int argc, char *argv[])
         );
         deviceFvMatrix<deviceField, scalar> devTEqn
         (
-            devicefvm::ddt<deviceField, scalar>(devT) -
-            devicefvm::laplacian<deviceField, scalar, scalar>(devDT, devT)
+            devicefvm::ddt<scalar>(devT) -
+            devicefvm::laplacian<scalar, scalar>(devDT, devT)
         );
 
         // ------------------------------------------------

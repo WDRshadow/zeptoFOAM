@@ -50,8 +50,7 @@ namespace Foam
 // // Forward declarations
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField;
-template <template<class> class deviceField, typename T>
-class deviceVolumeField;
+template <typename T> class deviceVolumeField;
 
 #undef __CELLLOOPGRADIENT__ //#define
 
@@ -101,7 +100,7 @@ class deviceMesh:
     mutable deviceField<scalar>*  VPtr_;
 
     // Face surface area
-    mutable deviceVolumeField<deviceField, vector>*  CPtr_;
+    mutable deviceVolumeField<vector>*  CPtr_;
 
     // Face surface area
     mutable deviceSurfaceField<deviceField, scalar>*  magSfPtr_;
@@ -172,7 +171,7 @@ public:
     };
 
     // This function returns a pointer to the cell centres field
-    const deviceVolumeField<deviceField, vector>& C() const
+    const deviceVolumeField<vector>& C() const
     {
         if (!CPtr_)
         {

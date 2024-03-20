@@ -52,7 +52,7 @@ namespace fv
 template tmp<deviceSurfaceField<deviceField, scalar>>                         \
 deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff                            \
 (                                                                             \
-    const deviceVolumeField<deviceField, Type>& U,                            \
+    const deviceVolumeField<Type>& U,                            \
     const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phi,    \
     const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phiCorr \
 )

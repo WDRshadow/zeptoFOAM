@@ -41,11 +41,11 @@ namespace devicefvm
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 ddt
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     return fv::deviceDdtScheme<deviceField, Type>::New

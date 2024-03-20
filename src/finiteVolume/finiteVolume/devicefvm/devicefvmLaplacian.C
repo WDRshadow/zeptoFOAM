@@ -43,12 +43,12 @@ namespace Foam
 namespace devicefvm
 {
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
-    const deviceVolumeField<deviceField, GType>& gamma,
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<GType>& gamma,
+    const deviceVolumeField<Type>& vf,
     const word& name
 )
 {
@@ -59,15 +59,15 @@ laplacian
     ).ref().fvmLaplacian(gamma, vf);
 }
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 laplacian
 (
-    const deviceVolumeField<deviceField, GType>& gamma,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<GType>& gamma,
+    const deviceVolumeField<Type>& vf
 )
 {
-    return devicefvm::laplacian<deviceField, Type, GType>
+    return devicefvm::laplacian<Type, GType>
     (
         gamma,
         vf,

@@ -151,7 +151,6 @@ Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        deviceField,
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
@@ -162,7 +161,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 )
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<deviceField, GradType> GradFieldType;
+    typedef deviceVolumeField<GradType> GradFieldType;
 
     const deviceMesh<deviceField>& mesh = ssf.mesh();
 
@@ -221,10 +220,9 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 template<template<class> class deviceField, class Type>
 void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
 (
-    const deviceVolumeField<deviceField, Type>& vsf,
+    const deviceVolumeField<Type>& vsf,
     deviceVolumeField
     <
-        deviceField,
         typename outerProduct<vector, Type>::type
     >& gGrad
 )
@@ -259,7 +257,6 @@ template Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        Foam::cudaField,
         typename Foam::outerProduct<Foam::vector, Foam::scalar>::type
     >
 >
@@ -271,10 +268,9 @@ Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::scalar>::gradf
 
 template void Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::scalar>::correctBoundaryConditions
 (
-    const deviceVolumeField<Foam::cudaField, Foam::scalar>& vsf,
+    const deviceVolumeField<Foam::scalar>& vsf,
     deviceVolumeField
     <
-        Foam::cudaField,
         typename outerProduct<Foam::vector, Foam::scalar>::type
     >& gGrad
 );

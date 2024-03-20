@@ -56,8 +56,7 @@ namespace Foam
 template<template<class> class deviceField, class Type>
 class deviceFvMatrix;
 
-template<template<class> class deviceField, class Type>
-class deviceVolumeField;
+template<class Type> class deviceVolumeField;
 
 template<template<class> class deviceField, class Type>
 class deviceSurfaceField;
@@ -159,7 +158,7 @@ public:
 
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmDdt
         (
-            const deviceVolumeField<deviceField, Type>&
+            const deviceVolumeField<Type>&
         ) = 0;
 
         typedef deviceSurfaceField
@@ -170,14 +169,14 @@ public:
 
         tmp<deviceSurfaceField<deviceField, scalar>> fvcDdtPhiCoeff
         (
-            const deviceVolumeField<deviceField, Type>& U,
+            const deviceVolumeField<Type>& U,
             const fluxFieldType& phi,
             const fluxFieldType& phiCorr
         );
 
         virtual tmp<fluxFieldType> fvcDdtPhiCorr
         (
-            const deviceVolumeField<deviceField, Type>& U,
+            const deviceVolumeField<Type>& U,
             const fluxFieldType& phi
         ) = 0;
 

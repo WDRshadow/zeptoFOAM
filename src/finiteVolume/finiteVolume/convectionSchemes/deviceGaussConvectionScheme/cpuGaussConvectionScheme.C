@@ -46,7 +46,7 @@ tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
 (
     const deviceSurfaceField<deviceField, scalar>& faceFlux,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     const label nIntFaces = vf.mesh().nInternalFaces();
@@ -121,7 +121,7 @@ template tmp<deviceFvMatrix<cpuField, Type>>                                \
 deviceGaussConvectionScheme<cpuField, Type>::fvmDiv                      \
 (                                                                           \
     const deviceSurfaceField<cpuField, scalar>& faceFlux,                \
-    const deviceVolumeField<cpuField, Type>& vf                          \
+    const deviceVolumeField<Type>& vf                                     \
 ) const;
 
 makefvmGaussDiv(scalar)

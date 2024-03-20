@@ -30,10 +30,9 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::scalar>> Foam::devicefvc::flux
+Foam::tmp<Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>> Foam::devicefvc::flux
 (
-    const deviceVolumeField<deviceField, vector>& vvf
+    const deviceVolumeField<vector>& vvf
 )
 {
     return scheme<deviceField, vector>
@@ -43,10 +42,9 @@ Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::scalar>> Foam::devicefvc::
     )().dotInterpolate(vvf.mesh().Sf(), vvf);
 }
 
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::scalar>> Foam::devicefvc::flux
+Foam::tmp<Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>> Foam::devicefvc::flux
 (
-    const tmp<deviceVolumeField<deviceField, vector>>& tvvf
+    const tmp<deviceVolumeField<vector>>& tvvf
 )
 {
     tmp<deviceSurfaceField<deviceField, scalar>> Flux(devicefvc::flux(tvvf()));

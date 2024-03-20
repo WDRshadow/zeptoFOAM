@@ -115,13 +115,13 @@ int main(int argc, char *argv[])
     deviceMesh<deviceField> devMesh(mesh);
 
     InfoIfVerbose << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devp("p", devMesh, p);
+    deviceVolumeField<scalar> devp("p", devMesh, p);
 
     InfoIfVerbose << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
+    deviceVolumeField<vector> devU("U", devMesh, U);
 
     InfoIfVerbose << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devnu("nu", devMesh, viscosity);
+    deviceVolumeField<scalar> devnu("nu", devMesh, viscosity);
 
     InfoIfVerbose << "Copying phi field..." << nl << nl;
     deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
@@ -165,9 +165,9 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> devUEqn
         (
-            devicefvm::ddt<deviceField, vector>(devU)
-          + devicefvm::div<deviceField, vector>(devphi, devU)
-          - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
+            devicefvm::ddt<vector>(devU)
+          + devicefvm::div<vector>(devphi, devU)
+          - devicefvm::laplacian<vector, scalar>(devnu, devU)
         );
 
         // ------------------------------------------------
@@ -212,7 +212,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compute rAU
             volScalarField rAU(1.0/UEqn.A());
-            deviceVolumeField<deviceField, scalar> devrAU(devUEqn.A().ref().reciprocal());
+            deviceVolumeField<scalar> devrAU(devUEqn.A().ref().reciprocal());
 
             // ------------------------------------------------
             // Compare rAU
@@ -223,7 +223,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compute HbyA
             volVectorField HbyA(constrainHbyA(rAU*UEqn.H(), U, p));
-            deviceVolumeField<deviceField, vector> devHbyA(constrainHbyA(devrAU*devUEqn.H(), devU, devp));
+            deviceVolumeField<vector> devHbyA(constrainHbyA(devrAU*devUEqn.H(), devU, devp));
 
             // ------------------------------------------------
             // Compare HbyA
@@ -243,7 +243,7 @@ int main(int argc, char *argv[])
             (
                 "devPhiHbyA",
                 devicefvc::flux(devHbyA)
-              + devicefvc::interpolate(devrAU)*devicefvc::ddtCorr(devU, devphi)
+              + devicefvc::interpolate<deviceField, scalar>(devrAU)*devicefvc::ddtCorr(devU, devphi)
             );
 
             // ------------------------------------------------
@@ -292,7 +292,7 @@ int main(int argc, char *argv[])
                 );
                 deviceFvMatrix<deviceField, scalar> devpEqn
                 (
-                    devicefvm::laplacian<deviceField, scalar, scalar>(devrAU, devp) == devicefvc::div(devPhiHbyA)
+                    devicefvm::laplacian<scalar, scalar>(devrAU, devp) == devicefvc::div(devPhiHbyA)
                 );
 
                 // ------------------------------------------------

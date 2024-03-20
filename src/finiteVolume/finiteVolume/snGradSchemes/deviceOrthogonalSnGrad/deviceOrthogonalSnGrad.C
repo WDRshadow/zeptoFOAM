@@ -46,7 +46,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceOrthogonalSnGrad<deviceField, Type>::correction
 (
-    const deviceVolumeField<deviceField, Type>&
+    const deviceVolumeField<Type>&
 ) const
 {
     NotImplemented;

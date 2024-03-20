@@ -48,7 +48,7 @@ tmp<deviceSurfaceField<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
 (
     const deviceSurfaceField<deviceField, vector>& SfGammaCorr,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     tmp<deviceSurfaceField<deviceField, Type>> tgammaSnGradCorr
@@ -84,7 +84,7 @@ tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
     const deviceSurfaceField<deviceField, GType>& gamma,
-    const deviceVolumeField<deviceField, Type>&  vf
+    const deviceVolumeField<Type>&  vf
 )
 {
     deviceSurfaceField<deviceField, scalar> gammaMagSf

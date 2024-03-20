@@ -53,34 +53,34 @@ namespace Foam
 
 namespace devicefvm
 {
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceFvMatrix<deviceField, Type>> div
     (
         const deviceSurfaceField<deviceField, scalar>&,
-        const deviceVolumeField<deviceField, Type>&,
+        const deviceVolumeField<Type>&,
         const word& name
     );
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceFvMatrix<deviceField, Type>> div
     (
         const tmp<deviceSurfaceField<deviceField, scalar>>&,
-        const deviceVolumeField<deviceField, Type>&,
+        const deviceVolumeField<Type>&,
         const word& name
     );
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceFvMatrix<deviceField, Type>> div
     (
         const deviceSurfaceField<deviceField, scalar>&,
-        const deviceVolumeField<deviceField, Type>&
+        const deviceVolumeField<Type>&
     );
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceFvMatrix<deviceField, Type>> div
     (
         const tmp<deviceSurfaceField<deviceField, scalar>>&,
-        const deviceVolumeField<deviceField, Type>&
+        const deviceVolumeField<Type>&
     );
 }
 

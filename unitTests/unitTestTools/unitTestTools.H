@@ -124,7 +124,7 @@ template<template<class> class deviceField, class T>
 inline void compareDeviceVolumeFields
 (
     const GeometricField<T, fvPatchField, volMesh>& hstField,
-    const deviceVolumeField<deviceField, T>& devField,
+    const deviceVolumeField<T>& devField,
     const bool verbose = false,
     bool testTimeIndex = false
 )

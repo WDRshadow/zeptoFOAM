@@ -51,8 +51,7 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField, typename T>
-class deviceVolumeField;
+template <typename T> class deviceVolumeField;
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField;
 
@@ -61,7 +60,7 @@ class deviceSurfaceField;
                 Class deviceVolumeField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceVolumeField:
     public deviceGeometricField
 {
@@ -84,7 +83,7 @@ protected:
     deviceVolumeBoundaryField boundaryField_;
 
     //- Pointer to old time field
-    mutable deviceVolumeField<deviceField, T>* field0Ptr_;
+    mutable deviceVolumeField<T>* field0Ptr_;
 
     //- Current time index.
     //  Used to trigger the storing of the old-time value
@@ -131,16 +130,16 @@ public:
     );
 
     //- Clone
-    inline tmp<deviceVolumeField<deviceField, T>> clone() const;
+    inline tmp<deviceVolumeField<T>> clone() const;
 
     //- copy constructor
-    deviceVolumeField(const deviceVolumeField<deviceField, T>& vf);
+    deviceVolumeField(const deviceVolumeField<T>& vf);
 
     //- copy constructor from a tmp object
-    deviceVolumeField(tmp<deviceVolumeField<deviceField, T>> tvf);
+    deviceVolumeField(tmp<deviceVolumeField<T>> tvf);
 
     //- copy constructor from a string and a tmp object
-    deviceVolumeField(const word name, tmp<deviceVolumeField<deviceField, T>> tvf);
+    deviceVolumeField(const word name, tmp<deviceVolumeField<T>> tvf);
 
     //- Destructors
 
@@ -214,7 +213,7 @@ public:
     void replace
     (
         const label direction,
-        const deviceVolumeField<deviceField, cmptType>& vf
+        const deviceVolumeField<cmptType>& vf
     );
 
     // Replace the internal field and boundary field
@@ -226,7 +225,7 @@ public:
     );
 
     //- Return a component field of the field
-    tmp<deviceVolumeField<deviceField, cmptType>> component(const label direction) const;
+    tmp<deviceVolumeField<cmptType>> component(const label direction) const;
 
     // Copies data in memory pool from OpenFOAM geometric volume field
     void copyIn(const GeometricField<T, fvPatchField, volMesh>& fld);
@@ -250,7 +249,7 @@ public:
     void correctBoundaryConditions();
 
     //- Return non-const old time field
-    const deviceVolumeField<deviceField, T>& oldTime() const;
+    const deviceVolumeField<T>& oldTime() const;
 
     // Set a reference value for the field. This routine works for scalar fields
     // or for vector field but the refValue is the same for all the components.
@@ -260,81 +259,81 @@ public:
     void reset();
 
     //- Compute the reciprocal of a deviceVolumeField
-    deviceVolumeField<deviceField, T>& reciprocal();
+    deviceVolumeField<T>& reciprocal();
 
     // Member Operators
 
         //- Copies data from one field to another already initialized
-        void operator=(const deviceVolumeField<deviceField, T>& vf);
+        void operator=(const deviceVolumeField<T>& vf);
 
         //- Unary operators
 
         // Sum the input field to the internal field.
-        void operator+=(const deviceVolumeField<deviceField, T>& vf);
+        void operator+=(const deviceVolumeField<T>& vf);
 
         // Subtract the input field from the internal field.
-        void operator-=(const deviceVolumeField<deviceField, T>& vf);
+        void operator-=(const deviceVolumeField<T>& vf);
 
         // Multiply the input field to the internal field.
-        void operator*=(const deviceVolumeField<deviceField, scalar>& vf);
+        void operator*=(const deviceVolumeField<scalar>& vf);
 
         void operator/=(const deviceField<scalar>& fld);
 
 };
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator-
+template <typename T>
+tmp<deviceVolumeField<T>> operator-
 (
-    const tmp<deviceVolumeField<deviceField, T>>&
+    const tmp<deviceVolumeField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator+
+template <typename T>
+tmp<deviceVolumeField<T>> operator+
 (
-    const deviceVolumeField<deviceField, T>&,
-    const deviceVolumeField<deviceField, T>&
+    const deviceVolumeField<T>&,
+    const deviceVolumeField<T>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator+
+template <typename T>
+tmp<deviceVolumeField<T>> operator+
 (
-    const deviceVolumeField<deviceField, T>&,
-    const tmp<deviceVolumeField<deviceField, T>>&
+    const deviceVolumeField<T>&,
+    const tmp<deviceVolumeField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator+
+template <typename T>
+tmp<deviceVolumeField<T>> operator+
 (
-    const tmp<deviceVolumeField<deviceField, T>>&,
-    const tmp<deviceVolumeField<deviceField, T>>&
+    const tmp<deviceVolumeField<T>>&,
+    const tmp<deviceVolumeField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator-
+template <typename T>
+tmp<deviceVolumeField<T>> operator-
 (
-    const deviceVolumeField<deviceField, T>&,
-    const deviceVolumeField<deviceField, T>&
+    const deviceVolumeField<T>&,
+    const deviceVolumeField<T>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator-
+template <typename T>
+tmp<deviceVolumeField<T>> operator-
 (
-    const deviceVolumeField<deviceField, T>&,
-    const tmp<deviceVolumeField<deviceField, T>>&
+    const deviceVolumeField<T>&,
+    const tmp<deviceVolumeField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator*
+template <typename T>
+tmp<deviceVolumeField<T>> operator*
 (
-    const deviceVolumeField<deviceField, T>&,
-    const deviceVolumeField<deviceField, scalar>&
+    const deviceVolumeField<T>&,
+    const deviceVolumeField<scalar>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceVolumeField<deviceField, T>> operator*
+template <typename T>
+tmp<deviceVolumeField<T>> operator*
 (
-    const deviceVolumeField<deviceField, scalar>&,
-    const tmp<deviceVolumeField<deviceField, T>>&
+    const deviceVolumeField<scalar>&,
+    const tmp<deviceVolumeField<T>>&
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

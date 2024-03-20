@@ -48,6 +48,7 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 #include "deviceCsrMatrix.H"
+#include "deviceField.H"
 
 #include "timer.H"
 #include "kernels.H"
@@ -95,7 +96,7 @@ int main(int argc, char *argv[])
     deviceMesh<deviceField> devMesh(mesh);
 
     InfoIfVerbose << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devT("T", devMesh, T);
+    deviceVolumeField<scalar> devT("T", devMesh, T);
 
     // --------------------------------------------------------
     // Gradient
@@ -116,9 +117,9 @@ int main(int argc, char *argv[])
     InfoIfVerbose << "Computing gradient on device..." << nl;
     timer_.tic();
     pushProf("Gradient Computation (CUDA)")
-    tmp<deviceVolumeField<deviceField, vector>> devGradT
+    tmp<deviceVolumeField<vector>> devGradT
     (
-        devicefvc::grad<deviceField, scalar>(devT)
+        devicefvc::grad<scalar>(devT)
     );
     deviceSynchronize();
     popProf
@@ -152,7 +153,7 @@ int main(int argc, char *argv[])
         InfoIfVerbose << "Computing divergence on device..." << nl;
         timer_.tic();
         pushProf("Divergence computation (CUDA)")
-        tmp<deviceVolumeField<deviceField, scalar>> devLaplacianT
+        tmp<deviceVolumeField<scalar>> devLaplacianT
         (
             devicefvc::div<deviceField, vector>(devGradT)
         );

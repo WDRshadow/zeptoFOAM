@@ -109,7 +109,7 @@ int main(int argc, char *argv[])
 
     // --------------------------------------------------------
     // Copying test FOAM volume field into device volume field
-    deviceVolumeField<deviceField, scalar>devT("devT", devMesh);
+    deviceVolumeField<scalar>devT("devT", devMesh);
     devT.copyIn(T);
     InfoIfVerbose << endl << "Content copied from T to devT. " << nl << nl;
 

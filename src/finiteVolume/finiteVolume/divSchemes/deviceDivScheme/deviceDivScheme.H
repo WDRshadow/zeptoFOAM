@@ -152,10 +152,10 @@ public:
         virtual tmp
         <
             deviceVolumeField
-            <deviceField, typename innerProduct<vector, Type>::type>
+            <typename innerProduct<vector, Type>::type>
         > fvcDiv
         (
-            const deviceVolumeField<deviceField, Type>&
+            const deviceVolumeField<Type>&
         ) = 0;
 };
 

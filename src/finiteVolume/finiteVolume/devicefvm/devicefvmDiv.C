@@ -42,12 +42,12 @@ namespace devicefvm
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
     const deviceSurfaceField<deviceField, scalar>& flux,
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const word& name
 )
 {
@@ -59,12 +59,12 @@ div
     )().fvmDiv(flux, vf);
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
     const tmp<deviceSurfaceField<deviceField, scalar>>& tflux,
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const word& name
 )
 {
@@ -73,23 +73,23 @@ div
     return Div;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
     const deviceSurfaceField<deviceField, scalar>& flux,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     return devicefvm::div(flux, vf, "div("+flux.name()+','+vf.name()+')');
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
     const tmp<deviceSurfaceField<deviceField, scalar>>& tflux,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     tmp<deviceFvMatrix<deviceField, Type>> Div(devicefvm::div(tflux(), vf));

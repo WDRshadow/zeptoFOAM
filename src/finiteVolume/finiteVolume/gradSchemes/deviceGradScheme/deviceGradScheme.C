@@ -81,18 +81,17 @@ Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        deviceField,
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
 Foam::fv::deviceGradScheme<deviceField, Type>::grad
 (
-    const deviceVolumeField<deviceField, Type>& vsf,
+    const deviceVolumeField<Type>& vsf,
     const word& name
 ) const
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<deviceField, GradType> GradFieldType;
+    typedef deviceVolumeField<GradType> GradFieldType;
 
     GradFieldType* pgGrad =
         mesh().objectRegistry::template getObjectPtr<GradFieldType>(name);
@@ -143,13 +142,12 @@ Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        deviceField,
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
 Foam::fv::deviceGradScheme<deviceField, Type>::grad
 (
-    const deviceVolumeField<deviceField, Type>& vsf
+    const deviceVolumeField<Type>& vsf
 ) const
 {
     return grad(vsf, "grad(" + vsf.name() + ')');
@@ -161,17 +159,16 @@ Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        deviceField,
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
 Foam::fv::deviceGradScheme<deviceField, Type>::grad
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tvsf
+    const tmp<deviceVolumeField<Type>>& tvsf
 ) const
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<deviceField, GradType> GradFieldType;
+    typedef deviceVolumeField<GradType> GradFieldType;
 
     tmp<GradFieldType> tgrad = grad(tvsf());
     tvsf.clear();

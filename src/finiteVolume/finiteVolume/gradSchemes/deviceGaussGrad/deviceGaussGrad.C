@@ -36,18 +36,17 @@ Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        deviceField,
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
 Foam::fv::deviceGaussGrad<deviceField, Type>::calcGrad
 (
-    const deviceVolumeField<deviceField, Type>& vsf,
+    const deviceVolumeField<Type>& vsf,
     const word& name
 ) const
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<deviceField, GradType> GradFieldType;
+    typedef deviceVolumeField<GradType> GradFieldType;
 
     tmp<GradFieldType> tgGrad
     (

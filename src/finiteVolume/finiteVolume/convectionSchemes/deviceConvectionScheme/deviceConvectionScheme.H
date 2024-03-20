@@ -140,19 +140,19 @@ public:
         interpolate
         (
             const deviceSurfaceField<deviceField, scalar>&,
-            const deviceVolumeField<deviceField, Type>&
+            const deviceVolumeField<Type>&
         ) const = 0;
 
         virtual tmp<deviceSurfaceField<deviceField, Type>> flux
         (
             const deviceSurfaceField<deviceField, scalar>&,
-            const deviceVolumeField<deviceField, Type>&
+            const deviceVolumeField<Type>&
         ) const = 0;
 
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmDiv
         (
             const deviceSurfaceField<deviceField, scalar>&,
-            const deviceVolumeField<deviceField, Type>&
+            const deviceVolumeField<Type>&
         ) const = 0;
 
         // virtual tmp<GeometricField<Type, fvPatchField, volMesh>> fvcDiv

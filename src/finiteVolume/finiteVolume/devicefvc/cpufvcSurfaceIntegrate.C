@@ -44,7 +44,7 @@ namespace devicefvc
 template<template<class> class deviceField, class Type>
 void surfaceIntegrate
 (
-    deviceVolumeField<deviceField, Type>& vf,
+    deviceVolumeField<Type>& vf,
     const deviceSurfaceField<deviceField, Type>& ssf
 )
 {
@@ -86,7 +86,7 @@ void surfaceIntegrate
 template void                                                           \
 surfaceIntegrate                                                        \
 (                                                                       \
-    deviceVolumeField<cpuField, Type>& vf,                              \
+    deviceVolumeField<Type>& vf,                                        \
     const deviceSurfaceField<cpuField, Type>& ssf                       \
 );
 

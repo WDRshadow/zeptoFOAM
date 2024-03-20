@@ -78,7 +78,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
@@ -120,13 +120,13 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 template tmp<deviceFvMatrix<cudaField, scalar>>
 deviceEulerDdtScheme<cudaField, scalar>::fvmDdt
 (
-    const deviceVolumeField<cudaField, scalar>& vf
+    const deviceVolumeField<scalar>& vf
 );
 
 template tmp<deviceFvMatrix<cudaField, vector>>
 deviceEulerDdtScheme<cudaField, vector>::fvmDdt
 (
-    const deviceVolumeField<cudaField, vector>& vf
+    const deviceVolumeField<vector>& vf
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

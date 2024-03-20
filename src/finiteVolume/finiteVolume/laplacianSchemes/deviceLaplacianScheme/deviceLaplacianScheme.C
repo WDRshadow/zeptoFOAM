@@ -91,8 +91,8 @@ template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
-    const deviceVolumeField<deviceField, GType>& gamma,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<GType>& gamma,
+    const deviceVolumeField<Type>& vf
 )
 {
     return fvmLaplacian(tinterpGammaScheme_().interpolate(gamma)(), vf);

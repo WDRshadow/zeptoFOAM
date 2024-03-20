@@ -44,15 +44,15 @@ namespace devicefvc
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-tmp<deviceVolumeField<deviceField, Type>>
+tmp<deviceVolumeField<Type>>
 div
 (
     const deviceSurfaceField<deviceField, Type>& ssf
 )
 {
-    return tmp<deviceVolumeField<deviceField, Type>>
+    return tmp<deviceVolumeField<Type>>
     (
-        new deviceVolumeField<deviceField, Type>
+        new deviceVolumeField<Type>
         (
             "div("+ssf.name()+')',
             devicefvc::surfaceIntegrate(ssf)
@@ -62,13 +62,13 @@ div
 
 
 template<template<class> class deviceField, class Type>
-tmp<deviceVolumeField<deviceField, Type>>
+tmp<deviceVolumeField<Type>>
 div
 (
     const tmp<deviceSurfaceField<deviceField, Type>>& tssf
 )
 {
-    tmp<deviceVolumeField<deviceField, Type>> Div(devicefvc::div(tssf()));
+    tmp<deviceVolumeField<Type>> Div(devicefvc::div(tssf()));
     tssf.clear();
     return Div;
 }
@@ -79,12 +79,12 @@ tmp
 <
     deviceVolumeField
     <
-        deviceField, typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const word& name
 )
 {
@@ -101,17 +101,17 @@ tmp
 <
     deviceVolumeField
     <
-        deviceField, typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tvvf,
+    const tmp<deviceVolumeField<Type>>& tvvf,
     const word& name
 )
 {
     typedef typename innerProduct<vector, Type>::type DivType;
-    tmp<deviceVolumeField<deviceField, DivType>> Div
+    tmp<deviceVolumeField<DivType>> Div
     (
         devicefvc::div(tvvf(), name)
     );
@@ -124,15 +124,15 @@ tmp
 <
     deviceVolumeField
     <
-        deviceField, typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
-    return devicefvc::div(vf, "div("+vf.name()+')');
+    return devicefvc::div<deviceField, Type>(vf, "div("+vf.name()+')');
 }
 
 
@@ -141,16 +141,16 @@ tmp
 <
     deviceVolumeField
     <
-        deviceField, typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type
     >
 >
 div
 (
-    const tmp<const deviceVolumeField<deviceField, Type>>& tvvf
+    const tmp<const deviceVolumeField<Type>>& tvvf
 )
 {
     typedef typename innerProduct<vector, Type>::type DivType;
-    tmp<deviceVolumeField<deviceField, DivType>> Div(devicefvc::div(tvvf()));
+    tmp<deviceVolumeField<DivType>> Div(devicefvc::div(tvvf()));
     tvvf.clear();
     return Div;
 }

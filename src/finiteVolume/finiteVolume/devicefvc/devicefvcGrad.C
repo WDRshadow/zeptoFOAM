@@ -42,12 +42,12 @@ namespace devicefvc
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template <template<class> class deviceField, typename Type>
+template <typename Type>
 tmp
 <
     deviceVolumeField
     <
-        deviceField, typename outerProduct<vector, Type>::type
+        typename outerProduct<vector, Type>::type
     >
 >
 grad
@@ -59,12 +59,12 @@ grad
 }
 
 
-template <template<class> class deviceField, typename Type>
+template <typename Type>
 tmp
 <
     deviceVolumeField
     <
-        deviceField, typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type
     >
 >
 grad
@@ -73,7 +73,7 @@ grad
 )
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    tmp<deviceVolumeField<deviceField, GradType>> Grad
+    tmp<deviceVolumeField<GradType>> Grad
     (
         devicefvc::grad(tssf())
     );
@@ -82,17 +82,17 @@ grad
 }
 
 
-template <template<class> class deviceField, typename Type>
+template <typename Type>
 tmp
 <
     deviceVolumeField
     <
-        deviceField, typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type
     >
 >
 grad
 (
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const word& name
 )
 {
@@ -104,17 +104,17 @@ grad
 }
 
 
-template <template<class> class deviceField, typename Type>
+template <typename Type>
 tmp
 <
     deviceVolumeField
     <
-        deviceField, typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type
     >
 >
 grad
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tvf,
+    const tmp<deviceVolumeField<Type>>& tvf,
     const word& name
 )
 {
@@ -122,7 +122,7 @@ grad
     <
         deviceVolumeField
         <
-            deviceField, typename outerProduct<vector, Type>::type
+            typename outerProduct<vector, Type>::type
         >
     > tGrad
     (
@@ -133,38 +133,38 @@ grad
 }
 
 
-template <template<class> class deviceField, typename Type>
+template <typename Type>
 tmp
 <
     deviceVolumeField
     <
-        deviceField, typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type
     >
 >
 grad
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     return devicefvc::grad(vf, "grad(" + vf.name() + ')');
 }
 
 
-template <template<class> class deviceField, typename Type>
+template <typename Type>
 tmp
 <
     deviceVolumeField
     <
-        deviceField, typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type
     >
 >
 grad
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+    const tmp<deviceVolumeField<Type>>& tvf
 )
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    tmp<deviceVolumeField<deviceField, GradType>> Grad
+    tmp<deviceVolumeField<GradType>> Grad
     (
         devicefvc::grad(tvf())
     );

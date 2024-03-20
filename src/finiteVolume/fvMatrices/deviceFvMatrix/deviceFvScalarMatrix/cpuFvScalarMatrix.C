@@ -47,7 +47,7 @@ Foam::solverPerformance Foam::deviceFvMatrix<Foam::cpuField,Foam::scalar>::solve
             solverPerformance::debug
         );
 
-    auto& psi = const_cast<deviceVolumeField<cpuField, scalar>&>(psi_);
+    auto& psi = const_cast<deviceVolumeField<scalar>&>(psi_);
 
     cpuField<scalar> saveDiag(diag());
     addBoundaryDiag(diag(), 0);

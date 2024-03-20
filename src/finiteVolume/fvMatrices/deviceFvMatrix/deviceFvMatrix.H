@@ -81,7 +81,7 @@ private:
 
         //- Const reference to field
         //  Converted into a non-const reference at the point of solution.
-        const deviceVolumeField<deviceField, Type>& psi_;
+        const deviceVolumeField<Type>& psi_;
 
         //- Source term
         deviceField<Type> source_;
@@ -111,7 +111,7 @@ public:
         //- Construct given a field to solve for
         deviceFvMatrix
         (
-            const deviceVolumeField<deviceField, Type>& psi
+            const deviceVolumeField<Type>& psi
         );
 
         //- Copy construct
@@ -134,7 +134,7 @@ public:
 
         // Access
 
-            const deviceVolumeField<deviceField, Type>& psi() const
+            const deviceVolumeField<Type>& psi() const
             {
                 return psi_;
             };
@@ -212,10 +212,10 @@ public:
             tmp<deviceField<scalar>> D() const;
 
             //- Return the central coefficient
-            tmp<deviceVolumeField<deviceField, scalar>> A() const;
+            tmp<deviceVolumeField<scalar>> A() const;
 
             //- Return the H operation source
-            tmp<deviceVolumeField<deviceField, Type>> H() const;
+            tmp<deviceVolumeField<Type>> H() const;
 
             //- Return the face-flux field from the matrix
             tmp<deviceSurfaceField<deviceField, Type>> flux() const;
@@ -282,14 +282,14 @@ template<template<class> class deviceField, class Type>
 tmp<deviceFvMatrix<deviceField, Type>> operator==
 (
     const tmp<deviceFvMatrix<deviceField, Type>>&,
-    const tmp<deviceVolumeField<deviceField, Type>>&
+    const tmp<deviceVolumeField<Type>>&
 );
 
 template<template<class> class deviceField, class Type>
 tmp<deviceFvMatrix<deviceField, Type>> operator==
 (
     const deviceFvMatrix<deviceField, Type>&,
-    const tmp<deviceVolumeField<deviceField, Type>>&
+    const tmp<deviceVolumeField<Type>>&
 );
 
 #define defineDeviceFvMatrixSolve(Type)                                        \

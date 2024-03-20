@@ -37,8 +37,8 @@ template<template<class> class deviceField>
 bool Foam::adjustPhi
 (
     deviceSurfaceField<deviceField, scalar>& phi,
-    const deviceVolumeField<deviceField, vector>& U,
-    deviceVolumeField<deviceField, scalar>& p
+    const deviceVolumeField<vector>& U,
+    deviceVolumeField<scalar>& p
 )
 {
     if (p.needReference())
@@ -153,8 +153,8 @@ bool Foam::adjustPhi
 template bool Foam::adjustPhi
 (
     deviceSurfaceField<cpuField, scalar>& phi,
-    const deviceVolumeField<cpuField, vector>& U,
-    deviceVolumeField<cpuField, scalar>& p
+    const deviceVolumeField<vector>& U,
+    deviceVolumeField<scalar>& p
 );
 
 // ************************************************************************* //

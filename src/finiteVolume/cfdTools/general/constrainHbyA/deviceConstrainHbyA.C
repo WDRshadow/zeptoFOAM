@@ -31,16 +31,14 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-
-template<template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHbyA
+Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
 (
-    const tmp<deviceVolumeField<deviceField, Foam::vector>>& tHbyA,
-    const deviceVolumeField<deviceField, Foam::vector>& U,
-    const deviceVolumeField<deviceField, Foam::scalar>& p
+    const tmp<deviceVolumeField<Foam::vector>>& tHbyA,
+    const deviceVolumeField<Foam::vector>& U,
+    const deviceVolumeField<Foam::scalar>& p
 )
 {
-    tmp<deviceVolumeField<deviceField,vector>> tHbyANew;
+    tmp<deviceVolumeField<vector>> tHbyANew;
 
     if (tHbyA.movable())
     {
@@ -50,7 +48,7 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
     else
     {
         // Clone and use given name
-        tHbyANew.reset(new deviceVolumeField<deviceField,vector>("HbyA", tHbyA));
+        tHbyANew.reset(new deviceVolumeField<vector>("HbyA", tHbyA));
     }
 
     const label numPatches = U.mesh().boundaryMesh().size();
@@ -73,24 +71,5 @@ Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::vector>> Foam::constrainHby
 
     return tHbyANew;
 }
-
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-#ifdef have_cuda
-template Foam::tmp<Foam::deviceVolumeField<Foam::cudaField, Foam::vector>> Foam::constrainHbyA
-(
-    const tmp<deviceVolumeField<Foam::cudaField, Foam::vector>>& tHbyA,
-    const deviceVolumeField<Foam::cudaField, Foam::vector>& U,
-    const deviceVolumeField<Foam::cudaField, Foam::scalar>& p
-);
-#else
-template Foam::tmp<Foam::deviceVolumeField<Foam::cpuField, Foam::vector>> Foam::constrainHbyA
-(
-    const tmp<deviceVolumeField<Foam::cpuField, Foam::vector>>& tHbyA,
-    const deviceVolumeField<Foam::cpuField, Foam::vector>& U,
-    const deviceVolumeField<Foam::cpuField, Foam::scalar>& p
-);
-#endif
 
 // ************************************************************************* //

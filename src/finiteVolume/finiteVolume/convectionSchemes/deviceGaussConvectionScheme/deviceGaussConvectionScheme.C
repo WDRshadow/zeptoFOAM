@@ -54,7 +54,7 @@ tmp<deviceSurfaceField<deviceField, Type>>
 deviceGaussConvectionScheme<deviceField, Type>::interpolate
 (
     const deviceSurfaceField<deviceField, scalar>&,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     return tinterpScheme_().interpolate(vf);
@@ -66,7 +66,7 @@ tmp<deviceSurfaceField<deviceField, Type>>
 deviceGaussConvectionScheme<deviceField, Type>::flux
 (
     const deviceSurfaceField<deviceField, scalar>& faceFlux,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     tmp<deviceSurfaceField<deviceField, Type>> sf

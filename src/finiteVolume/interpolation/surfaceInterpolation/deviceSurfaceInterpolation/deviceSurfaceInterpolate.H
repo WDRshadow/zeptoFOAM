@@ -145,7 +145,7 @@ namespace devicefvc
     template<template<class> class deviceField, class Type>
     static tmp<deviceSurfaceField<deviceField, Type>> interpolate
     (
-        const deviceVolumeField<deviceField, Type>& vf,
+        const deviceVolumeField<Type>& vf,
         const word& name
     );
 /*
@@ -162,7 +162,7 @@ namespace devicefvc
     template<template<class> class deviceField, class Type>
     static tmp<deviceSurfaceField<deviceField, Type>> interpolate
     (
-        const deviceVolumeField<deviceField, Type>& vf
+        const deviceVolumeField<Type>& vf
     );
 /*
     //- Interpolate tmp field onto faces using 'interpolate(\<name\>)'
@@ -208,7 +208,7 @@ namespace devicefvc
     > dotInterpolate
     (
         const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-        const deviceVolumeField<deviceField, Type>& tvf
+        const deviceVolumeField<Type>& tvf
     );
 
     //- Interpolate tmp field onto faces
@@ -225,7 +225,7 @@ namespace devicefvc
     > dotInterpolate
     (
         const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-        const tmp<deviceVolumeField<deviceField, Type>>& tvf
+        const tmp<deviceVolumeField<Type>>& tvf
     );
 }
 

@@ -172,7 +172,7 @@ public:
         dotInterpolate
         (
             const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-            const deviceVolumeField<deviceField, Type>& vfTmp,
+            const deviceVolumeField<Type>& vfTmp,
             const tmp<deviceSurfaceField<deviceField, scalar>>& tlambdas
         );
 
@@ -181,14 +181,14 @@ public:
         static tmp<deviceSurfaceField<deviceField, Type>>
         interpolate
         (
-            const deviceVolumeField<deviceField,Type>&,
+            const deviceVolumeField<Type>&,
             const tmp<deviceSurfaceField<deviceField,scalar>>&
         );
 
         //- Return the interpolation weighting factors for the given field
         virtual const deviceSurfaceField<deviceField, scalar>& weights
         (
-            const deviceVolumeField<deviceField, Type>& vf
+            const deviceVolumeField<Type>& vf
         ) const = 0;
 
         //- Return true if this scheme uses an explicit correction
@@ -219,7 +219,7 @@ public:
         dotInterpolate
         (
             const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-            const deviceVolumeField<deviceField, Type>& vf
+            const deviceVolumeField<Type>& vf
         ) const;
 
         //- Return the face-interpolate of the given tmp cell field
@@ -235,20 +235,20 @@ public:
         dotInterpolate
         (
             const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-            const tmp<deviceVolumeField<deviceField, Type>>& vf
+            const tmp<deviceVolumeField<Type>>& vf
         ) const;
 
         //- Return the face-interpolate of the given cell field
         //  with explicit correction
         virtual tmp<deviceSurfaceField<deviceField, Type>>
-        interpolate(const deviceVolumeField<deviceField, Type>&) const;
+        interpolate(const deviceVolumeField<Type>&) const;
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction
         tmp<deviceSurfaceField<deviceField, Type>>
         interpolate
         (
-            const tmp<deviceVolumeField<deviceField,Type>>&
+            const tmp<deviceVolumeField<Type>>&
         ) const;
 };
 

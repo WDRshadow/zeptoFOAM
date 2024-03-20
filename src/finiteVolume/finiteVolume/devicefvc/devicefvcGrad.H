@@ -52,66 +52,66 @@ namespace Foam
 
 namespace devicefvc
 {
-    template <template<class> class deviceField, typename Type>
+    template <typename Type>
     tmp
     <
         deviceVolumeField
-        <deviceField, typename outerProduct<vector, Type>::type>
+        <typename outerProduct<vector, Type>::type>
     > grad
     (
         const deviceSurfaceField<deviceField, Type>&
     );
 
-    template <template<class> class deviceField, typename Type>
+    template <typename Type>
     tmp
     <
         deviceVolumeField
-        <deviceField, typename outerProduct<vector, Type>::type>
+        <typename outerProduct<vector, Type>::type>
     > grad
     (
         const tmp<deviceSurfaceField<deviceField, Type>>&
     );
 
-    template <template<class> class deviceField, typename Type>
+    template <typename Type>
     tmp
     <
         deviceVolumeField
-        <deviceField, typename outerProduct<vector, Type>::type>
+        <typename outerProduct<vector, Type>::type>
     > grad
     (
-        const deviceVolumeField<deviceField, Type>&,
+        const deviceVolumeField<Type>&,
         const word& name
     );
 
-    template <template<class> class deviceField, typename Type>
+    template <typename Type>
     tmp
     <
         deviceVolumeField
-        <deviceField, typename outerProduct<vector, Type>::type>
+        <typename outerProduct<vector, Type>::type>
     > grad
     (
-        const tmp<deviceVolumeField<deviceField, Type>>&,
+        const tmp<deviceVolumeField<Type>>&,
         const word& name
     );
 
-    template <template<class> class deviceField, typename Type>
+    template <typename Type>
     tmp
     <
         deviceVolumeField
-        <deviceField, typename outerProduct<vector, Type>::type>
+        <typename outerProduct<vector, Type>::type>
     > grad
     (
-        const deviceVolumeField<deviceField, Type>&
+        const deviceVolumeField<Type>&
     );
 
-    template <template<class> class deviceField, typename Type>
+    template <typename Type>
     tmp
     <
         deviceVolumeField
-        <deviceField, typename outerProduct<vector, Type>::type>
+        <typename outerProduct<vector, Type>::type>
     > grad
     (
-        const tmp<deviceVolumeField<deviceField, Type>>&
+        const tmp<deviceVolumeField<Type>>&
     );
 }
 

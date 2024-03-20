@@ -112,13 +112,13 @@ int main(int argc, char *argv[])
     deviceMesh<deviceField> devMesh(mesh);
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devp("p", devMesh, p);
+    deviceVolumeField<scalar> devp("p", devMesh, p);
 
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
+    deviceVolumeField<vector> devU("U", devMesh, U);
 
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devnu("nu", devMesh, viscosity);
+    deviceVolumeField<scalar> devnu("nu", devMesh, viscosity);
 
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
@@ -137,22 +137,22 @@ int main(int argc, char *argv[])
 
         deviceFvMatrix<deviceField, vector> UEqn
         (
-              devicefvm::ddt<deviceField, vector>(devU)
-            + devicefvm::div<deviceField, vector>(devphi, devU)
-            - devicefvm::laplacian<deviceField, vector, scalar>(devnu, devU)
+              devicefvm::ddt(devU)
+            + devicefvm::div(devphi, devU)
+            - devicefvm::laplacian(devnu, devU)
         );
         solve(UEqn == -devicefvc::grad(devp));
 
         // --- PISO loop
         while (piso.correct())
         {
-            deviceVolumeField<deviceField, scalar> rAU(UEqn.A().ref().reciprocal());
-            deviceVolumeField<deviceField, vector> HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
+            deviceVolumeField<scalar> rAU(UEqn.A().ref().reciprocal());
+            deviceVolumeField<vector> HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
             deviceSurfaceField<deviceField, scalar> phiHbyA
             (
                 "phiHbyA",
                 devicefvc::flux(HbyA)
-              + devicefvc::interpolate(rAU)*devicefvc::ddtCorr(devU, devphi)
+              + devicefvc::interpolate<deviceField, scalar>(rAU)*devicefvc::ddtCorr(devU, devphi)
             );
 
             adjustPhi(phiHbyA, devU, devp);
@@ -166,7 +166,7 @@ int main(int argc, char *argv[])
                 // Pressure corrector
                 deviceFvMatrix<deviceField, scalar> pEqn
                 (
-                    devicefvm::laplacian<deviceField, scalar, scalar>(rAU, devp) == devicefvc::div(phiHbyA)
+                    devicefvm::laplacian(rAU, devp) == devicefvc::div(phiHbyA)
                 );
 
                 pEqn.setReference(pRefCell, pRefValue);

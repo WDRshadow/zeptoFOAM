@@ -44,14 +44,14 @@ template<template<class> class deviceField, class Type>
 tmp
 <
     deviceVolumeField
-    <deviceField, typename innerProduct<vector, Type>::type>
+    <typename innerProduct<vector, Type>::type>
 >
 deviceGaussDivScheme<deviceField, Type>::fvcDiv
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
-    deviceVolumeField<deviceField, scalar> vsf
+    deviceVolumeField<scalar> vsf
     (
         "vsf",
         vf.mesh(),
@@ -61,7 +61,7 @@ deviceGaussDivScheme<deviceField, Type>::fvcDiv
     tmp
     <
         deviceVolumeField
-        <deviceField, typename innerProduct<vector, Type>::type>
+        <typename innerProduct<vector, Type>::type>
     > tDiv
     (
         devicefvc::surfaceIntegrate

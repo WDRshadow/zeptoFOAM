@@ -128,7 +128,7 @@ public:
         tmp
         <
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>
+            <typename outerProduct<vector, Type>::type>
         > gradf
         (
             const deviceSurfaceField<deviceField, Type>&,
@@ -140,10 +140,10 @@ public:
         virtual tmp
         <
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>
+            <typename outerProduct<vector, Type>::type>
         > calcGrad
         (
-            const deviceVolumeField<deviceField, Type>& vsf,
+            const deviceVolumeField<Type>& vsf,
             const word& name
         ) const;
 
@@ -151,9 +151,9 @@ public:
         //- snGrad functions
         static void correctBoundaryConditions
         (
-            const deviceVolumeField<deviceField, Type>&,
+            const deviceVolumeField<Type>&,
             deviceVolumeField
-            <deviceField, typename outerProduct<vector, Type>::type>&
+            <typename outerProduct<vector, Type>::type>&
         );
 };
 

@@ -50,7 +50,7 @@ Foam::tmp
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
      const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-     const Foam::deviceVolumeField<deviceField, Type>& vf,
+     const Foam::deviceVolumeField<Type>& vf,
      const Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::scalar>>& tlambdas
 )
 {
@@ -148,7 +148,7 @@ Foam::tmp
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
     const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
@@ -187,7 +187,7 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const tmp<deviceSurfaceField<deviceField,scalar>>& tlambdas
 )
 {
@@ -273,7 +273,7 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
@@ -312,14 +312,14 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::Type>::dotInterpolate \
     (                                                                                  \
         const deviceSurfaceField<cpuField, Foam::vector>& Sf,                          \
-        const deviceVolumeField<cpuField, Foam::Type>& vf                              \
+        const deviceVolumeField<Foam::Type>& vf                                        \
     ) const;
 
 #define makecpuSurfaceInterpolationSchemeInterpolate(Type)                          \
     template Foam::tmp<Foam::deviceSurfaceField<Foam::cpuField, Foam::Type>>        \
     Foam::deviceSurfaceInterpolationScheme<Foam::cpuField, Foam::Type>::interpolate \
     (                                                                               \
-        const deviceVolumeField<Foam::cpuField, Foam::Type>& vf                     \
+        const deviceVolumeField<Foam::Type>& vf                                     \
     ) const;
 
 #define makecpuSurfaceInterpolationScheme(Type)           \

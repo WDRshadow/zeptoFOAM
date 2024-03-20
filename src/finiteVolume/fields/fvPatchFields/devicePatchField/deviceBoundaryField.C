@@ -35,9 +35,6 @@ License
 #include "fvsPatchField.H"
 #include "deviceMesh.H"
 
-//// Forward Declarations
-//template <template<class> class deviceField, typename T>
-//class deviceProcessorPatchField;
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 

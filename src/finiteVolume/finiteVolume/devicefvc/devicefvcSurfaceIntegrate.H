@@ -56,19 +56,19 @@ namespace devicefvc
     template<template<class> class deviceField, class Type>
     void surfaceIntegrate
     (
-        deviceVolumeField<deviceField, Type>&,
+        deviceVolumeField<Type>&,
         const deviceSurfaceField<deviceField, Type>&
     );
 
     template<template<class> class deviceField, class Type>
-    tmp<deviceVolumeField<deviceField, Type>>
+    tmp<deviceVolumeField<Type>>
     surfaceIntegrate
     (
         const deviceSurfaceField<deviceField, Type>&
     );
 
     template<template<class> class deviceField, class Type>
-    tmp<deviceVolumeField<deviceField, Type>>
+    tmp<deviceVolumeField<Type>>
     surfaceIntegrate
     (
         const tmp<deviceSurfaceField<deviceField, Type>>&

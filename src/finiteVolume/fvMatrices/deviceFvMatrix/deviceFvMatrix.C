@@ -36,7 +36,7 @@ License
 template<template<class> class deviceField, class Type>
 Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 (
-    const deviceVolumeField<deviceField, Type>& psi
+    const deviceVolumeField<Type>& psi
 )
 :
     Foam::devicelduMatrix<deviceField>::devicelduMatrix(psi.mesh()),
@@ -113,7 +113,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
             SolverPerformance<Type>::debug
         );
 
-    auto& psi = const_cast<deviceVolumeField<deviceField, Type>&>(psi_);
+    auto& psi = const_cast<deviceVolumeField<Type>&>(psi_);
 
     SolverPerformance<Type> solverPerfVec
     (
@@ -295,12 +295,12 @@ Foam::tmp<deviceField<Foam::scalar>> Foam::deviceFvMatrix<deviceField, Type>::D(
 
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceVolumeField<deviceField, Foam::scalar>>
+Foam::tmp<Foam::deviceVolumeField<Foam::scalar>>
 Foam::deviceFvMatrix<deviceField, Type>::A() const
 {
-    tmp<deviceVolumeField<deviceField, scalar>> tAphi
+    tmp<deviceVolumeField<scalar>> tAphi
     (
-        new deviceVolumeField<deviceField, scalar>
+        new deviceVolumeField<scalar>
         (
             "A(" + psi_.name() + ')',
             psi_.mesh(),
@@ -316,19 +316,19 @@ Foam::deviceFvMatrix<deviceField, Type>::A() const
 
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceVolumeField<deviceField, Type>>
+Foam::tmp<Foam::deviceVolumeField<Type>>
 Foam::deviceFvMatrix<deviceField, Type>::H() const
 {
-    tmp<deviceVolumeField<deviceField, Type>> tHphi
+    tmp<deviceVolumeField<Type>> tHphi
     (
-        new deviceVolumeField<deviceField, Type>
+        new deviceVolumeField<Type>
         (
             "H(" + psi_.name() + ')',
             psi_.mesh(),
             "zeroGradient"
         )
     );
-    deviceVolumeField<deviceField, Type>& Hphi = tHphi.ref();
+    deviceVolumeField<Type>& Hphi = tHphi.ref();
 
     // Loop over field components
     for (direction cmpt=0; cmpt<Type::nComponents; cmpt++)
@@ -540,7 +540,7 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
 (
     const tmp<deviceFvMatrix<deviceField, Type>>& tA,
-    const tmp<deviceVolumeField<deviceField, Type>>& tb
+    const tmp<deviceVolumeField<Type>>& tb
 )
 {
     // checkMethod(tA(), tb(), "+");
@@ -554,7 +554,7 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
 (
     const deviceFvMatrix<deviceField, Type>& tA,
-    const tmp<deviceVolumeField<deviceField, Type>>& tb
+    const tmp<deviceVolumeField<Type>>& tb
 )
 {
     // checkMethod(tA(), tb(), "+");

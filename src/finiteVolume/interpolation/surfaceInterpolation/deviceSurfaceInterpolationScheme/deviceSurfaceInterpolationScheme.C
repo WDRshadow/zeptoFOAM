@@ -126,7 +126,7 @@ Foam::tmp
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
     const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+    const tmp<deviceVolumeField<Type>>& tvf
 ) const
 {
     tmp
@@ -146,7 +146,7 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField,Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+    const tmp<deviceVolumeField<Type>>& tvf
 ) const
 {
     tmp<deviceSurfaceField<deviceField,Type>> tinterpVf

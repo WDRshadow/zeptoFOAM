@@ -207,14 +207,14 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
 Foam::devicefvc::interpolate
 (
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const word& name
 )
 {
     if (surfaceInterpolation::debug)
     {
         InfoInFunction
-            << "interpolating deviceVolumeField<deviceField, Type> "
+            << "interpolating deviceVolumeField<Type> "
             << vf.name() << " using " << name
             << endl;
     }
@@ -248,18 +248,18 @@ template<template<class> class deviceField, class Type>
 Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
 Foam::devicefvc::interpolate
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     if (surfaceInterpolation::debug)
     {
         InfoInFunction
-            << "interpolating deviceVolumeField<deviceField, Type> "
+            << "interpolating deviceVolumeField<Type> "
             << vf.name() << " using run-time selected scheme"
             << endl;
     }
 
-    return interpolate(vf, "interpolate(" + vf.name() + ')');
+    return interpolate<deviceField, Type>(vf, "interpolate(" + vf.name() + ')');
 }
 
 /*
@@ -328,7 +328,7 @@ Foam::tmp
 Foam::devicefvc::dotInterpolate
 (
     const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-    const Foam::deviceVolumeField<deviceField, Type>& vf
+    const Foam::deviceVolumeField<Type>& vf
 )
 {
     /*if (surfaceInterpolation::debug)
@@ -359,7 +359,7 @@ Foam::tmp
 Foam::devicefvc::dotInterpolate
 (
     const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
-    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+    const tmp<deviceVolumeField<Type>>& tvf
 )
 {
     tmp

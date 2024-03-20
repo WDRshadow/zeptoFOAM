@@ -53,8 +53,8 @@ template<template<class> class deviceField>
 bool adjustPhi
 (
     deviceSurfaceField<deviceField, scalar>& phi,
-    const deviceVolumeField<deviceField, vector>& U,
-    deviceVolumeField<deviceField, scalar>& p
+    const deviceVolumeField<vector>& U,
+    deviceVolumeField<scalar>& p
 );
 
 } // End namespace Foam

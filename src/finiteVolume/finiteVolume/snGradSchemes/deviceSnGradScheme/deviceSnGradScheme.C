@@ -91,7 +91,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceSnGradScheme<deviceField, Type>::snGrad
 (
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const deviceSurfaceField<deviceField, scalar>& tdeltaCoeffs,
     const word& snGradName
 )
@@ -148,7 +148,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceSnGradScheme<deviceField, Type>::sndGrad
 (
-    const deviceVolumeField<deviceField, Type>& vf,
+    const deviceVolumeField<Type>& vf,
     const word& sndGradName
 )
 {
@@ -160,7 +160,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceSnGradScheme<deviceField, Type>::snGrad
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     tmp<deviceSurfaceField<deviceField, Type>> tsf
@@ -187,7 +187,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceSnGradScheme<deviceField, Type>::snGrad
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tvf
+    const tmp<deviceVolumeField<Type>>& tvf
 ) const
 {
     tmp<deviceSurfaceField<deviceField, Type>> tsf

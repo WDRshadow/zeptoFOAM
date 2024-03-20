@@ -48,7 +48,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     const deviceMesh<deviceField>& mesh = vf.mesh();
@@ -73,7 +73,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceSurfaceField<deviceField, Type>>
 deviceCorrectedSnGrad<deviceField, Type>::correction
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 ) const
 {
     const deviceMesh<deviceField>& mesh = vf.mesh();

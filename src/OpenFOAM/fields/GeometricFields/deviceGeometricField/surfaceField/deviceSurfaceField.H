@@ -54,8 +54,7 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField, typename T>
-class deviceVolumeField;
+template <typename T> class deviceVolumeField;
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField;
 

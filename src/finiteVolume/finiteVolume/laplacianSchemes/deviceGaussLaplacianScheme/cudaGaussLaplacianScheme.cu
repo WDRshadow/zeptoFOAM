@@ -118,7 +118,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 (
     const deviceSurfaceField<deviceField, GType>& gamma,
     const deviceSurfaceField<deviceField, GType>& deltaCoeffs,
-    const deviceVolumeField<deviceField, Type>&  vf
+    const deviceVolumeField<Type>&  vf
 )
 {
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
@@ -200,7 +200,7 @@ deviceGaussLaplacianScheme<cudaField, Type, scalar>::fvmLaplacianUncorrected \
 (                                                                            \
     const deviceSurfaceField<cudaField, scalar>& gamma,                      \
     const deviceSurfaceField<cudaField, scalar>& deltaCoeffs,                \
-    const deviceVolumeField<cudaField, Type>&  vf                            \
+    const deviceVolumeField<Type>&  vf                                       \
 );
 
 makefvmLaplacianUncorrected(scalar)

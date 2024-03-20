@@ -48,7 +48,7 @@ template<template<class> class deviceField, class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceSteadyStateDdtScheme<deviceField, Type>::fvmDdt
 (
-    const deviceVolumeField<deviceField, Type>& vf
+    const deviceVolumeField<Type>& vf
 )
 {
     tmp<deviceFvMatrix<deviceField, Type>> tfvm
@@ -69,7 +69,7 @@ template<template<class> class deviceField, class Type>
 tmp<typename deviceSteadyStateDdtScheme<deviceField, Type>::fluxFieldType>
 deviceSteadyStateDdtScheme<deviceField, Type>::fvcDdtPhiCorr
 (
-    const deviceVolumeField<deviceField, Type>& U,
+    const deviceVolumeField<Type>& U,
     const fluxFieldType& phi
 )
 {

@@ -26,7 +26,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "devicefvc.H"
+#include "deviceSurfaceInterpolate.H"
 #include "deviceEulerDdtScheme.H"
 #include "deviceFvMatrix.H"
 #include "deviceVolumeField.H"
@@ -49,7 +49,7 @@ template<template<class> class deviceField, class Type>
 tmp<typename deviceEulerDdtScheme<deviceField, Type>::fluxFieldType>
 deviceEulerDdtScheme<deviceField, Type>::fvcDdtPhiCorr
 (
-    const deviceVolumeField<deviceField, Type>& U,
+    const deviceVolumeField<Type>& U,
     const fluxFieldType& phi
 )
 {
