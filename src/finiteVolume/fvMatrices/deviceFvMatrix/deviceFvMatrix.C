@@ -33,8 +33,8 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
+template<class Type>
+Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
     const deviceVolumeField<Type>& psi
 )
@@ -61,10 +61,10 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     }
 }
 
-template<template<class> class deviceField, class Type>
-Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
+template<class Type>
+Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
-    const deviceFvMatrix<deviceField, Type>& mat
+    const deviceFvMatrix<Type>& mat
 )
 :
     Foam::devicelduMatrix::devicelduMatrix(mat),
@@ -76,10 +76,10 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 {
 }
 
-template<template<class> class deviceField, class Type>
-Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
+template<class Type>
+Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>& tmat
+    const tmp<deviceFvMatrix<Type>>& tmat
 )
 :
     Foam::devicelduMatrix::devicelduMatrix(tmat.constCast(), tmat.movable()),
@@ -93,8 +93,8 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
 
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
+template<class Type>
+Foam::deviceFvMatrix<Type>::~deviceFvMatrix()
 {
 }
 
@@ -103,8 +103,8 @@ Foam::deviceFvMatrix<deviceField, Type>::~deviceFvMatrix()
 
 
 
-template<template<class> class deviceField, class Type>
-Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const dictionary& solverControls)
+template<class Type>
+Foam::SolverPerformance<Type> Foam::deviceFvMatrix<Type>::solve(const dictionary& solverControls)
 {
     const int logLevel =
         solverControls.getOrDefault<int>
@@ -233,22 +233,22 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
 }
 
 
-template<template<class> class deviceField, class Type>
-Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(const word& name)
+template<class Type>
+Foam::SolverPerformance<Type> Foam::deviceFvMatrix<Type>::solve(const word& name)
 {
     return this->solve(solverDict(name));
 }
 
 
-template<template<class> class deviceField, class Type>
-Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve()
+template<class Type>
+Foam::SolverPerformance<Type> Foam::deviceFvMatrix<Type>::solve()
 {
     return this->solve(solverDict());
 }
 
 
-template<template<class> class deviceField, class Type>
-const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict
+template<class Type>
+const Foam::dictionary& Foam::deviceFvMatrix<Type>::solverDict
 (
     const word& name
 ) const
@@ -257,8 +257,8 @@ const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict
 }
 
 
-template<template<class> class deviceField, class Type>
-const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() const
+template<class Type>
+const Foam::dictionary& Foam::deviceFvMatrix<Type>::solverDict() const
 {
     return psi_.volumeField().mesh().solverDict
     (
@@ -278,8 +278,8 @@ const Foam::dictionary& Foam::deviceFvMatrix<deviceField, Type>::solverDict() co
 }
 
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<deviceField<Foam::scalar>> Foam::deviceFvMatrix<deviceField, Type>::D() const
+template<class Type>
+Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::deviceFvMatrix<Type>::D() const
 {
     tmp<deviceField<scalar>> tdiag
     (
@@ -294,9 +294,9 @@ Foam::tmp<deviceField<Foam::scalar>> Foam::deviceFvMatrix<deviceField, Type>::D(
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp<Foam::deviceVolumeField<Foam::scalar>>
-Foam::deviceFvMatrix<deviceField, Type>::A() const
+Foam::deviceFvMatrix<Type>::A() const
 {
     tmp<deviceVolumeField<scalar>> tAphi
     (
@@ -315,9 +315,9 @@ Foam::deviceFvMatrix<deviceField, Type>::A() const
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp<Foam::deviceVolumeField<Type>>
-Foam::deviceFvMatrix<deviceField, Type>::H() const
+Foam::deviceFvMatrix<Type>::H() const
 {
     tmp<deviceVolumeField<Type>> tHphi
     (
@@ -369,9 +369,9 @@ Foam::deviceFvMatrix<deviceField, Type>::H() const
     return tHphi;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp<Foam::deviceSurfaceField<Type>>
-Foam::deviceFvMatrix<deviceField, Type>::flux() const
+Foam::deviceFvMatrix<Type>::flux() const
 {
     /* if (!psi_.mesh().fluxRequired(psi_.name()))
     {
@@ -458,8 +458,8 @@ Foam::deviceFvMatrix<deviceField, Type>::flux() const
 
 // * * * * * * * * * * * * * * * Members Operators  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const deviceFvMatrix<deviceField, Type>& fvmv)
+template<class Type>
+void Foam::deviceFvMatrix<Type>::operator+=(const deviceFvMatrix<Type>& fvmv)
 {
     internalCoeffs_ += fvmv.internalCoeffs_;
     boundaryCoeffs_ += fvmv.boundaryCoeffs_;
@@ -467,15 +467,15 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const deviceFvMatrix<de
     devicelduMatrix::operator+=(fvmv);
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const tmp<deviceFvMatrix<deviceField, Type>>& tfvmv)
+template<class Type>
+void Foam::deviceFvMatrix<Type>::operator+=(const tmp<deviceFvMatrix<Type>>& tfvmv)
 {
     operator+=(tfvmv());
     tfvmv.clear();
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const deviceFvMatrix<deviceField, Type>& fvmv)
+template<class Type>
+void Foam::deviceFvMatrix<Type>::operator-=(const deviceFvMatrix<Type>& fvmv)
 {
     internalCoeffs_ -= fvmv.internalCoeffs_;
     boundaryCoeffs_ -= fvmv.boundaryCoeffs_;
@@ -483,8 +483,8 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const deviceFvMatrix<de
     devicelduMatrix::operator-=(fvmv);
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const tmp<deviceFvMatrix<deviceField, Type>>& tfvmv)
+template<class Type>
+void Foam::deviceFvMatrix<Type>::operator-=(const tmp<deviceFvMatrix<Type>>& tfvmv)
 {
     operator-=(tfvmv());
     tfvmv.clear();
@@ -495,10 +495,10 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const tmp<deviceFvMatri
 //- Solve returning the solution statistics given convergence tolerance,
 //- deleting temporary matrix after solution.
 //  Uses solver controls from fvSolution
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::SolverPerformance<Type> Foam::solve
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>& tmat
+    const tmp<deviceFvMatrix<Type>>& tmat
 )
 {
     SolverPerformance<Type> solverPerf(tmat.constCast().solve());
@@ -508,57 +508,57 @@ Foam::SolverPerformance<Type> Foam::solve
     return solverPerf;
 }
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator+
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator+
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>& tA,
-    const tmp<deviceFvMatrix<deviceField, Type>>& tB
+    const tmp<deviceFvMatrix<Type>>& tA,
+    const tmp<deviceFvMatrix<Type>>& tB
 )
 {
     // checkMethod(tA(), tB(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
     tC.ref() += tB();
     tB.clear();
     return tC;
 }
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>& tA,
-    const tmp<deviceFvMatrix<deviceField, Type>>& tB
+    const tmp<deviceFvMatrix<Type>>& tA,
+    const tmp<deviceFvMatrix<Type>>& tB
 )
 {
     // checkMethod(tA(), tB(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
     tC.ref() -= tB();
     tB.clear();
     return tC;
 }
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>& tA,
+    const tmp<deviceFvMatrix<Type>>& tA,
     const tmp<deviceVolumeField<Type>>& tb
 )
 {
     // checkMethod(tA(), tb(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
     tC.ref().source() += tb().internalField() * tb().mesh().V();
     tb.clear();
     return tC;
 }
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
 (
-    const deviceFvMatrix<deviceField, Type>& tA,
+    const deviceFvMatrix<Type>& tA,
     const tmp<deviceVolumeField<Type>>& tb
 )
 {
     // checkMethod(tA(), tb(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC = tmp<deviceFvMatrix<deviceField, Type>>::New(tA);
+    tmp<deviceFvMatrix<Type>> tC = tmp<deviceFvMatrix<Type>>::New(tA);
     tC.ref().source() += tb().internalField() * tb().mesh().V();
     tb.clear();
     return tC;

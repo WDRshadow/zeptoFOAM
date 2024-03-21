@@ -43,7 +43,7 @@ namespace devicefvm
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 div
 (
     const deviceSurfaceField<scalar>& flux,
@@ -60,7 +60,7 @@ div
 }
 
 template<class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 div
 (
     const tmp<deviceSurfaceField<scalar>>& tflux,
@@ -68,13 +68,13 @@ div
     const word& name
 )
 {
-    tmp<deviceFvMatrix<deviceField, Type>> Div(devicefvm::div(tflux(), vf, name));
+    tmp<deviceFvMatrix<Type>> Div(devicefvm::div(tflux(), vf, name));
     tflux.clear();
     return Div;
 }
 
 template<class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 div
 (
     const deviceSurfaceField<scalar>& flux,
@@ -85,14 +85,14 @@ div
 }
 
 template<class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 div
 (
     const tmp<deviceSurfaceField<scalar>>& tflux,
     const deviceVolumeField<Type>& vf
 )
 {
-    tmp<deviceFvMatrix<deviceField, Type>> Div(devicefvm::div(tflux(), vf));
+    tmp<deviceFvMatrix<Type>> Div(devicefvm::div(tflux(), vf));
     tflux.clear();
     return Div;
 }

@@ -80,7 +80,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
 
 
 template<template<class> class deviceField, class Type, class GType>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
     const deviceSurfaceField<GType>& gamma,
@@ -92,13 +92,13 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         gamma*vf.mesh().magSf()
     );
 
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm = fvmLaplacianUncorrected
+    tmp<deviceFvMatrix<Type>> tfvm = fvmLaplacianUncorrected
     (
         gammaMagSf,
         this->tsnGradScheme_().deltaCoeffs(vf),
         vf
     );
-    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
 
     if (this->tsnGradScheme_().corrected())
     {

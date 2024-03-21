@@ -34,7 +34,7 @@ License
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<>
-Foam::solverPerformance Foam::deviceFvMatrix<Foam::cpuField,Foam::scalar>::solve
+Foam::solverPerformance Foam::deviceFvMatrix<Foam::scalar>::solve
 (
     const Foam::dictionary& solverControls
 )

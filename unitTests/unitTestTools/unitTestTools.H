@@ -220,7 +220,7 @@ template<template<class> class deviceField, class T>
 inline void compareFvMatrices
 (
     const fvMatrix<T>& hstMatrix,
-    const deviceFvMatrix<deviceField, T>& devMatrix,
+    const deviceFvMatrix<T>& devMatrix,
     const bool verbose = false
 )
 {

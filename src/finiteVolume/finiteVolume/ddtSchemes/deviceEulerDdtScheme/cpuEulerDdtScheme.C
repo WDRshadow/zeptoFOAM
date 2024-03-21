@@ -46,21 +46,21 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 (
     const deviceVolumeField<Type>& vf
 )
 {
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm
+    tmp<deviceFvMatrix<Type>> tfvm
     (
-        new deviceFvMatrix<deviceField, Type>
+        new deviceFvMatrix<Type>
         (
             vf
         )
     );
 
-    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
 
     scalar rDeltaT = 1.0/mesh().time().deltaTValue();
 
@@ -85,13 +85,13 @@ deviceEulerDdtScheme<deviceField, Type>::fvmDdt
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template tmp<deviceFvMatrix<cpuField, scalar>>
+template tmp<deviceFvMatrix<scalar>>
 deviceEulerDdtScheme<cpuField, scalar>::fvmDdt
 (
     const deviceVolumeField<scalar>& vf
 );
 
-template tmp<deviceFvMatrix<cpuField, vector>>
+template tmp<deviceFvMatrix<vector>>
 deviceEulerDdtScheme<cpuField, vector>::fvmDdt
 (
     const deviceVolumeField<vector>& vf

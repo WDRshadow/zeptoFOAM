@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
 
         // Momentum predictor
 
-        deviceFvMatrix<deviceField, vector> UEqn
+        deviceFvMatrix<vector> UEqn
         (
               devicefvm::ddt(devU)
             + devicefvm::div(devphi, devU)
@@ -164,7 +164,7 @@ int main(int argc, char *argv[])
             while (piso.correctNonOrthogonal())
             {
                 // Pressure corrector
-                deviceFvMatrix<deviceField, scalar> pEqn
+                deviceFvMatrix<scalar> pEqn
                 (
                     devicefvm::laplacian(rAU, devp) == devicefvc::div(phiHbyA)
                 );

@@ -123,7 +123,7 @@ int main(int argc, char *argv[])
             ==
             fvOptions(T)
         );
-        deviceFvMatrix<deviceField, scalar> devTEqn
+        deviceFvMatrix<scalar> devTEqn
         (
             devicefvm::ddt<scalar>(devT) -
             devicefvm::laplacian<scalar, scalar>(devDT, devT)

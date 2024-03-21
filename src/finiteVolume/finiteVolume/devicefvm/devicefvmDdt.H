@@ -53,7 +53,7 @@ namespace Foam
 namespace devicefvm
 {
     template<class Type>
-    tmp<deviceFvMatrix<deviceField, Type>> ddt
+    tmp<deviceFvMatrix<Type>> ddt
     (
         const deviceVolumeField<Type>&
     );

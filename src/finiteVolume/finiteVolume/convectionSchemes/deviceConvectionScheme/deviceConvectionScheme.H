@@ -51,10 +51,8 @@ SourceFiles
 namespace Foam
 {
 
-template<template<class> class deviceField, class Type>
-class deviceFvMatrix;
-
-
+// Forward declarations
+template<class Type> class deviceFvMatrix;
 class fvMesh;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -149,7 +147,7 @@ public:
             const deviceVolumeField<Type>&
         ) const = 0;
 
-        virtual tmp<deviceFvMatrix<deviceField, Type>> fvmDiv
+        virtual tmp<deviceFvMatrix<Type>> fvmDiv
         (
             const deviceSurfaceField<scalar>&,
             const deviceVolumeField<Type>&

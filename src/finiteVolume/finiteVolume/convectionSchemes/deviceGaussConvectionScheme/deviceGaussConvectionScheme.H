@@ -129,7 +129,7 @@ public:
             const deviceVolumeField<Type>&
         ) const;
 
-        tmp<deviceFvMatrix<deviceField, Type>> fvmDiv
+        tmp<deviceFvMatrix<Type>> fvmDiv
         (
             const deviceSurfaceField<scalar>&,
             const deviceVolumeField<Type>&

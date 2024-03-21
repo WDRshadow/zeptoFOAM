@@ -33,8 +33,8 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::setReference
+template<class Type>
+void Foam::deviceFvMatrix<Type>::setReference
 (
     const label celli,
     const Type& value,
@@ -48,8 +48,8 @@ void Foam::deviceFvMatrix<deviceField, Type>::setReference
     }
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
+template<class Type>
+void Foam::deviceFvMatrix<Type>::addBoundaryDiag
 (
     deviceField<scalar>& diag,
     const direction cmpt
@@ -73,8 +73,8 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundaryDiag
     }
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
+template<class Type>
+void Foam::deviceFvMatrix<Type>::addCmptAvBoundaryDiag
 (
     deviceField<scalar>& diag
 ) const
@@ -97,8 +97,8 @@ void Foam::deviceFvMatrix<deviceField, Type>::addCmptAvBoundaryDiag
     }
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
+template<class Type>
+void Foam::deviceFvMatrix<Type>::addBoundarySource
 (
     deviceField<Type>& source,
     const bool couples
@@ -147,44 +147,44 @@ void Foam::deviceFvMatrix<deviceField, Type>::addBoundarySource
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::setReference
+template void Foam::deviceFvMatrix<Foam::scalar>::setReference
 (
     const label celli,
     const scalar& value,
     const bool forceReference
 );
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addBoundaryDiag
+template void Foam::deviceFvMatrix<Foam::scalar>::addBoundaryDiag
 (
-    cpuField<scalar>& diag,
+    deviceField<scalar>& diag,
     const direction cmpt
 ) const;
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addBoundaryDiag
+template void Foam::deviceFvMatrix<Foam::vector>::addBoundaryDiag
 (
-    cpuField<scalar>& diag,
+    deviceField<scalar>& diag,
     const direction cmpt
 ) const;
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addCmptAvBoundaryDiag
+template void Foam::deviceFvMatrix<Foam::scalar>::addCmptAvBoundaryDiag
 (
-    cpuField<scalar>& diag
+    deviceField<scalar>& diag
 ) const;
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addCmptAvBoundaryDiag
+template void Foam::deviceFvMatrix<Foam::vector>::addCmptAvBoundaryDiag
 (
-    cpuField<scalar>& diag
+    deviceField<scalar>& diag
 ) const;
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::scalar>::addBoundarySource
+template void Foam::deviceFvMatrix<Foam::scalar>::addBoundarySource
 (
-    cpuField<scalar>& source,
+    deviceField<scalar>& source,
     const bool couples
 ) const;
 
-template void Foam::deviceFvMatrix<Foam::cpuField, Foam::vector>::addBoundarySource
+template void Foam::deviceFvMatrix<Foam::vector>::addBoundarySource
 (
-    cpuField<vector>& source,
+    deviceField<vector>& source,
     const bool couples
 ) const;
 // ************************************************************************* //

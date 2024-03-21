@@ -110,7 +110,7 @@ public:
 
     // Member Functions
 
-        tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacianUncorrected
+        tmp<deviceFvMatrix<Type>> fvmLaplacianUncorrected
         (
             const deviceSurfaceField<GType>& gamma,
             const deviceSurfaceField<GType>& deltaCoeffs,
@@ -135,7 +135,7 @@ public:
             const GeometricField<Type, fvPatchField, volMesh>&
         ); */
 
-        tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
+        tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
             const deviceSurfaceField<GType>& gamma,
             const deviceVolumeField<Type>& vf
@@ -155,7 +155,7 @@ public:
 #define definedeviceFvmLaplacianScalarGamma(deviceField, Type)                                                \
                                                                                                               \
 template<>                                                                                                    \
-tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvmLaplacian    \
+tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvmLaplacian                 \
 (                                                                                                             \
     const deviceSurfaceField<scalar>& gamma,                                                                  \
     const deviceVolumeField<Type>& vf                                                                         \

@@ -41,21 +41,13 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type> class deviceFvMatrix;
+template<class Type> class deviceFvMatrix;
 
-#ifndef have_cuda
-typedef deviceFvMatrix<cpuField, scalar> cpuFvScalarMatrix;
-typedef deviceFvMatrix<cpuField, vector> cpuFvVectorMatrix;
-typedef deviceFvMatrix<cpuField, sphericalTensor> cpuFvSphericalTensorMatrix;
-typedef deviceFvMatrix<cpuField, symmTensor> cpuFvSymmTensorMatrix;
-typedef deviceFvMatrix<cpuField, tensor> cpuFvTensorMatrix;
-#else
-typedef deviceFvMatrix<cudaField, scalar> cudaFvScalarMatrix;
-typedef deviceFvMatrix<cudaField, vector> cudaFvVectorMatrix;
-typedef deviceFvMatrix<cudaField, sphericalTensor> cudaFvSphericalTensorMatrix;
-typedef deviceFvMatrix<cudaField, symmTensor> cudaFvSymmTensorMatrix;
-typedef deviceFvMatrix<cudaField, tensor> cudaFvTensorMatrix;
-#endif
+typedef deviceFvMatrix<scalar> deviceFvScalarMatrix;
+typedef deviceFvMatrix<vector> deviceFvVectorMatrix;
+typedef deviceFvMatrix<sphericalTensor> deviceFvSphericalTensorMatrix;
+typedef deviceFvMatrix<symmTensor> deviceFvSymmTensorMatrix;
+typedef deviceFvMatrix<tensor> deviceFvTensorMatrix;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

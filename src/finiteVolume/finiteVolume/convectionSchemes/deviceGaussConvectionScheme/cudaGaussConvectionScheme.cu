@@ -97,7 +97,7 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
 (
     const deviceSurfaceField<scalar>& faceFlux,
@@ -114,14 +114,14 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
     const deviceField<scalar>& iweights = weights.internalField();
     const deviceField<scalar>& ifaceFlux = faceFlux.internalField();
 
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm
+    tmp<deviceFvMatrix<Type>> tfvm
     (
-        new deviceFvMatrix<deviceField, Type>
+        new deviceFvMatrix<Type>
         (
             vf
         )
     );
-    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
 
     deviceField<scalar>& diag = fvm.diag();
     deviceField<scalar>& upper = fvm.upper();
@@ -191,7 +191,7 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #define makefvmGaussDiv(Type)                                               \
-template tmp<deviceFvMatrix<cudaField, Type>>                               \
+template tmp<deviceFvMatrix<Type>>                                          \
 deviceGaussConvectionScheme<cudaField, Type>::fvmDiv                        \
 (                                                                           \
     const deviceSurfaceField<scalar>& faceFlux,                             \

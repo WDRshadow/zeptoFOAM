@@ -42,7 +42,7 @@ namespace devicefvm
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 ddt
 (
     const deviceVolumeField<Type>& vf

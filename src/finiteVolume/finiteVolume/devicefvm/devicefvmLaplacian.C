@@ -44,7 +44,7 @@ namespace devicefvm
 {
 
 template<class Type, class GType>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 laplacian
 (
     const deviceVolumeField<GType>& gamma,
@@ -60,7 +60,7 @@ laplacian
 }
 
 template<class Type, class GType>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 laplacian
 (
     const deviceVolumeField<GType>& gamma,

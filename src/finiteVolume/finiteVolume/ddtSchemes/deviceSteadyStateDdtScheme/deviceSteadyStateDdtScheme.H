@@ -88,7 +88,7 @@ public:
             return fv::deviceDdtScheme<deviceField, Type>::mesh();
         }
 
-        tmp<deviceFvMatrix<deviceField, Type>> fvmDdt
+        tmp<deviceFvMatrix<Type>> fvmDdt
         (
             const deviceVolumeField<Type>&
         );

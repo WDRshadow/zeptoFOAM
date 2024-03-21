@@ -88,7 +88,7 @@ tmp<deviceLaplacianScheme<deviceField, Type, GType>> deviceLaplacianScheme<devic
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type, class GType>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
     const deviceVolumeField<GType>& gamma,

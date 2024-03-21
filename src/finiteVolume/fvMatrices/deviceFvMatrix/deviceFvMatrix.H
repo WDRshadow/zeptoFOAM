@@ -61,7 +61,7 @@ namespace Foam
                            Class deviceFvMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceFvMatrix
 :
     public refCount,
@@ -115,15 +115,15 @@ public:
         );
 
         //- Copy construct
-        deviceFvMatrix(const deviceFvMatrix<deviceField, Type>&);
+        deviceFvMatrix(const deviceFvMatrix<Type>&);
 
         //- Copy/move construct from tmp<fvMatrix<Type>>
-        deviceFvMatrix(const tmp<deviceFvMatrix<deviceField, Type>>&);
+        deviceFvMatrix(const tmp<deviceFvMatrix<Type>>&);
 
         //- Construct and return a clone
-        tmp<deviceFvMatrix<deviceField, Type>> clone() const
+        tmp<deviceFvMatrix<Type>> clone() const
         {
-            return tmp<deviceFvMatrix<deviceField, Type>>::New(*this);
+            return tmp<deviceFvMatrix<Type>>::New(*this);
         }
 
 
@@ -246,11 +246,11 @@ public:
 
      // Member Operators
 
-        void operator+=(const deviceFvMatrix<deviceField, Type>&);
-        void operator+=(const tmp<deviceFvMatrix<deviceField, Type>>&);
+        void operator+=(const deviceFvMatrix<Type>&);
+        void operator+=(const tmp<deviceFvMatrix<Type>>&);
 
-        void operator-=(const deviceFvMatrix<deviceField, Type>&);
-        void operator-=(const tmp<deviceFvMatrix<deviceField, Type>>&);
+        void operator-=(const deviceFvMatrix<Type>&);
+        void operator-=(const tmp<deviceFvMatrix<Type>>&);
 };
 
 // * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
@@ -258,49 +258,49 @@ public:
 //- Solve returning the solution statistics given convergence tolerance,
 //- deleting temporary matrix after solution.
 //  Uses solver controls from fvSolution
-template<template<class> class deviceField, class Type>
+template<class Type>
 SolverPerformance<Type> solve
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>&
+    const tmp<deviceFvMatrix<Type>>&
 );
 
-template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>> operator+
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator+
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>&,
-    const tmp<deviceFvMatrix<deviceField, Type>>&
+    const tmp<deviceFvMatrix<Type>>&,
+    const tmp<deviceFvMatrix<Type>>&
 );
 
-template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>> operator-
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator-
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>&,
-    const tmp<deviceFvMatrix<deviceField, Type>>&
+    const tmp<deviceFvMatrix<Type>>&,
+    const tmp<deviceFvMatrix<Type>>&
 );
 
-template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>> operator==
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator==
 (
-    const tmp<deviceFvMatrix<deviceField, Type>>&,
+    const tmp<deviceFvMatrix<Type>>&,
     const tmp<deviceVolumeField<Type>>&
 );
 
-template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>> operator==
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator==
 (
-    const deviceFvMatrix<deviceField, Type>&,
+    const deviceFvMatrix<Type>&,
     const tmp<deviceVolumeField<Type>>&
 );
 
-#define defineDeviceFvMatrixSolve(Type)                                        \
+#define defineDeviceFvMatrixSolve()                                            \
                                                                                \
 template<>                                                                     \
-solverPerformance deviceFvMatrix<Type, scalar>::solve                          \
+solverPerformance deviceFvMatrix<scalar>::solve                                \
 (                                                                              \
     const dictionary& solverControls                                           \
 );                                                                             \
 
-defineDeviceFvMatrixSolve(deviceField);
+defineDeviceFvMatrixSolve();
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

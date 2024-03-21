@@ -45,21 +45,21 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-tmp<deviceFvMatrix<deviceField, Type>>
+tmp<deviceFvMatrix<Type>>
 deviceSteadyStateDdtScheme<deviceField, Type>::fvmDdt
 (
     const deviceVolumeField<Type>& vf
 )
 {
-    tmp<deviceFvMatrix<deviceField, Type>> tfvm
+    tmp<deviceFvMatrix<Type>> tfvm
     (
-        new deviceFvMatrix<deviceField, Type>
+        new deviceFvMatrix<Type>
         (
             vf
         )
     );
 
-    deviceFvMatrix<deviceField, Type>& fvm = tfvm.ref();
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
     fvm.diag() = scalar(Zero);
 
     return tfvm;

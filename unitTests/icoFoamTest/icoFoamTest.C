@@ -163,7 +163,7 @@ int main(int argc, char *argv[])
           - fvm::laplacian(nu, U)
         );
 
-        deviceFvMatrix<deviceField, vector> devUEqn
+        deviceFvMatrix<vector> devUEqn
         (
             devicefvm::ddt<vector>(devU)
           + devicefvm::div<vector>(devphi, devU)
@@ -290,7 +290,7 @@ int main(int argc, char *argv[])
                 (
                     fvm::laplacian(rAU, p) == fvc::div(phiHbyA)
                 );
-                deviceFvMatrix<deviceField, scalar> devpEqn
+                deviceFvMatrix<scalar> devpEqn
                 (
                     devicefvm::laplacian<scalar, scalar>(devrAU, devp) == devicefvc::div(devPhiHbyA)
                 );

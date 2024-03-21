@@ -38,13 +38,8 @@ namespace Foam
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
-#ifdef have_cuda
-defineTemplateTypeNameAndDebug(cudaFvScalarMatrix, 0);
-defineTemplateTypeNameAndDebug(cudaFvVectorMatrix, 0);
-#else
-defineTemplateTypeNameAndDebug(cpuFvScalarMatrix, 0);
-defineTemplateTypeNameAndDebug(cpuFvVectorMatrix, 0);
-#endif
+defineTemplateTypeNameAndDebug(deviceFvScalarMatrix, 0);
+defineTemplateTypeNameAndDebug(deviceFvVectorMatrix, 0);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
