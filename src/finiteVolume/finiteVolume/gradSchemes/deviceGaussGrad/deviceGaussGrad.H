@@ -131,7 +131,7 @@ public:
             <typename outerProduct<vector, Type>::type>
         > gradf
         (
-            const deviceSurfaceField<deviceField, Type>&,
+            const deviceSurfaceField<Type>&,
             const word& name
         );
 

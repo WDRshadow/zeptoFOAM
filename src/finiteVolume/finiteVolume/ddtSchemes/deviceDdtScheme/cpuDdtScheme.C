@@ -43,7 +43,7 @@ namespace fv
 {
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff
+tmp<deviceSurfaceField<scalar>> deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff
 (
     const deviceVolumeField<Type>& U,
     const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phi,
@@ -55,9 +55,9 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
         InfoInFunction << "Using standard version" << endl;
     }
 
-    tmp<deviceSurfaceField<deviceField, scalar>> tddtCouplingCoeff
+    tmp<deviceSurfaceField<scalar>> tddtCouplingCoeff
     (
-        new deviceSurfaceField<deviceField, scalar>
+        new deviceSurfaceField<scalar>
         (
             "ddtCouplingCoeff",
             U.mesh(),
@@ -65,7 +65,7 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
         )
     );
 
-    deviceSurfaceField<deviceField, scalar>& ddtCouplingCoeff = tddtCouplingCoeff.ref();
+    deviceSurfaceField<scalar>& ddtCouplingCoeff = tddtCouplingCoeff.ref();
 
     if (ddtPhiCoeff_ < 0)
     {
@@ -137,7 +137,7 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
 
 #include "deviceDdtSchemes.C"
 
-makedeviceDdtScheme(cpuField);
+makedeviceDdtScheme(deviceField);
 
 } // End namespace fv
 

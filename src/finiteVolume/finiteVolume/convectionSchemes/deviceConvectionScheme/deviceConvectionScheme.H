@@ -91,7 +91,7 @@ public:
             Istream,
             (
                 const fvMesh& mesh,
-                const deviceSurfaceField<deviceField, scalar>& faceFlux,
+                const deviceSurfaceField<scalar>& faceFlux,
                 Istream& schemeData
             ),
             (mesh, faceFlux, schemeData)
@@ -106,7 +106,7 @@ public:
         deviceConvectionScheme
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<deviceField, scalar>&
+            const deviceSurfaceField<scalar>&
         )
         :
             mesh_(mesh)
@@ -119,7 +119,7 @@ public:
         static tmp<deviceConvectionScheme<deviceField, Type>> New
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<deviceField, scalar>& faceFlux,
+            const deviceSurfaceField<scalar>& faceFlux,
             Istream& schemeData
         );
 
@@ -136,22 +136,22 @@ public:
             return mesh_;
         }
 
-        virtual tmp<deviceSurfaceField<deviceField, Type>>
+        virtual tmp<deviceSurfaceField<Type>>
         interpolate
         (
-            const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<scalar>&,
             const deviceVolumeField<Type>&
         ) const = 0;
 
-        virtual tmp<deviceSurfaceField<deviceField, Type>> flux
+        virtual tmp<deviceSurfaceField<Type>> flux
         (
-            const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<scalar>&,
             const deviceVolumeField<Type>&
         ) const = 0;
 
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmDiv
         (
-            const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<scalar>&,
             const deviceVolumeField<Type>&
         ) const = 0;
 

@@ -88,20 +88,20 @@ tmp<deviceSnGradScheme<deviceField, Type>> deviceSnGradScheme<deviceField, Type>
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceSnGradScheme<deviceField, Type>::snGrad
 (
     const deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<deviceField, scalar>& tdeltaCoeffs,
+    const deviceSurfaceField<scalar>& tdeltaCoeffs,
     const word& snGradName
 )
 {
     // const fvMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
-    tmp<deviceSurfaceField<deviceField, Type>> tsf
+    tmp<deviceSurfaceField<Type>> tsf
     (
-       new deviceSurfaceField<deviceField, Type>
+       new deviceSurfaceField<Type>
         (
             vf.name(),
             vf.mesh()
@@ -145,7 +145,7 @@ deviceSnGradScheme<deviceField, Type>::snGrad
 
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceSnGradScheme<deviceField, Type>::sndGrad
 (
     const deviceVolumeField<Type>& vf,
@@ -157,13 +157,13 @@ deviceSnGradScheme<deviceField, Type>::sndGrad
 
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceSnGradScheme<deviceField, Type>::snGrad
 (
     const deviceVolumeField<Type>& vf
 ) const
 {
-    tmp<deviceSurfaceField<deviceField, Type>> tsf
+    tmp<deviceSurfaceField<Type>> tsf
     (
         snGrad(vf, deltaCoeffs(vf))
     );
@@ -184,13 +184,13 @@ deviceSnGradScheme<deviceField, Type>::snGrad
 
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceSnGradScheme<deviceField, Type>::snGrad
 (
     const tmp<deviceVolumeField<Type>>& tvf
 ) const
 {
-    tmp<deviceSurfaceField<deviceField, Type>> tsf
+    tmp<deviceSurfaceField<Type>> tsf
     (
         snGrad(tvf())
     );

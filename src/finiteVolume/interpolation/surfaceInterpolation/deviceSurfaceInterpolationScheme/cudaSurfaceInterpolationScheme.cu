@@ -194,29 +194,26 @@ Foam::tmp
 <
     Foam::deviceSurfaceField
     <
-        deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-     const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+     const Foam::deviceSurfaceField<Foam::vector>& Sf,
      const Foam::deviceVolumeField<Type>& vf,
-     const Foam::tmp<Foam::deviceSurfaceField<deviceField, Foam::scalar>>& tlambdas
+     const Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>& tlambdas
 )
 {
     tmp
     <
         deviceSurfaceField
         <
-            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tsf
     (
         new deviceSurfaceField
         <
-            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
         (
@@ -284,13 +281,12 @@ Foam::tmp
 <
     Foam::deviceSurfaceField
     <
-        deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+    const Foam::deviceSurfaceField<Foam::vector>& Sf,
     const deviceVolumeField<Type>& vf
 ) const
 {
@@ -310,7 +306,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     <
         deviceSurfaceField
         <
-            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tsf = dotInterpolate(Sf, vf, weights(vf));
@@ -327,25 +322,23 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 }
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
     const deviceVolumeField<Type>& vf,
-    const tmp<deviceSurfaceField<deviceField,scalar>>& tlambdas
+    const tmp<deviceSurfaceField<scalar>>& tlambdas
 )
 {
     tmp
     <
         deviceSurfaceField
         <
-            deviceField,
             Type
         >
     > tsf
     (
         new deviceSurfaceField
         <
-            deviceField,
             Type
         >
         (
@@ -407,7 +400,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 }
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
     const deviceVolumeField<Type>& vf
@@ -423,7 +416,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
             << endl;
     }
 
-    tmp<deviceSurfaceField<deviceField,Type>> tsf
+    tmp<deviceSurfaceField<Type>> tsf
         = interpolate(vf, weights(vf));
 
     if (corrected())
@@ -441,18 +434,17 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     <                                                                                   \
         Foam::deviceSurfaceField                                                        \
         <                                                                               \
-            Foam::cudaField,                                                            \
             typename Foam::innerProduct<Foam::vector, Foam::Type>::type                 \
         >                                                                               \
     >                                                                                   \
     Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::dotInterpolate \
     (                                                                                   \
-        const deviceSurfaceField<cudaField, Foam::vector>& Sf,                          \
+        const deviceSurfaceField<Foam::vector>& Sf,                                     \
         const deviceVolumeField<Foam::Type>& vf                                         \
     ) const;
 
 #define makecudaSurfaceInterpolationSchemeInterpolate(Type)                          \
-    template Foam::tmp<Foam::deviceSurfaceField<Foam::cudaField, Foam::Type>>        \
+    template Foam::tmp<Foam::deviceSurfaceField<Foam::Type>>                         \
     Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::interpolate \
     (                                                                                \
         const deviceVolumeField<Foam::Type>& vf                                      \

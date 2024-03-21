@@ -44,16 +44,16 @@ namespace fv
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<template<class> class deviceField, class Type, class GType>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
 (
-    const deviceSurfaceField<deviceField, vector>& SfGammaCorr,
+    const deviceSurfaceField<vector>& SfGammaCorr,
     const deviceVolumeField<Type>& vf
 )
 {
-    tmp<deviceSurfaceField<deviceField, Type>> tgammaSnGradCorr
+    tmp<deviceSurfaceField<Type>> tgammaSnGradCorr
     (
-        new deviceSurfaceField<deviceField, Type>
+        new deviceSurfaceField<Type>
         (
             "gammaSnGradCorr("+vf.name()+')',
             vf.mesh()
@@ -83,11 +83,11 @@ template<template<class> class deviceField, class Type, class GType>
 tmp<deviceFvMatrix<deviceField, Type>>
 deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
 (
-    const deviceSurfaceField<deviceField, GType>& gamma,
+    const deviceSurfaceField<GType>& gamma,
     const deviceVolumeField<Type>&  vf
 )
 {
-    deviceSurfaceField<deviceField, scalar> gammaMagSf
+    deviceSurfaceField<scalar> gammaMagSf
     (
         gamma*vf.mesh().magSf()
     );
@@ -106,7 +106,7 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
         {
             Info << "\n\t\t\tFlux required!\n\n" << endl;
             fvm.faceFluxCorrectionPtr() = new
-            deviceSurfaceField<deviceField, Type>
+            deviceSurfaceField<Type>
             (
                 this->tsnGradScheme_().correction(vf).ref()*gammaMagSf
             );

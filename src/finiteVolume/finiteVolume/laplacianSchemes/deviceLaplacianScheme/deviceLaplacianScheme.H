@@ -163,7 +163,7 @@ public:
 
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
         (
-            const deviceSurfaceField<deviceField, GType>&,
+            const deviceSurfaceField<GType>&,
             const deviceVolumeField<Type>&
         ) = 0;
 

@@ -42,14 +42,14 @@ License
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::weights() const
+const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::weights() const
 {
     if (!weights_)
     {
         surfaceScalarField weightsOr(this->mesh_.openFoamMesh().weights());
         this->weights_.reset
         (
-            new deviceSurfaceField<deviceField, Foam::scalar>
+            new deviceSurfaceField<Foam::scalar>
             (
                 "weights",
                 this->mesh_,
@@ -58,7 +58,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
         );
         //this->weights_.reset
         //(
-        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    new deviceSurfaceField<Foam::scalar>
         //    (
         //        "weights",
         //        this->mesh_
@@ -108,14 +108,14 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 }
 
 template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::deltaCoeffs() const
+const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::deltaCoeffs() const
 {
     if (!deltaCoeffs_)
     {
         surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
         this->deltaCoeffs_.reset
         (
-            new deviceSurfaceField<deviceField, Foam::scalar>
+            new deviceSurfaceField<Foam::scalar>
             (
                 "deltaCoeffs",
                 this->mesh_,
@@ -125,7 +125,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 
         //this->deltaCoeffs_.reset
         //(
-        //    new deviceSurfaceField<deviceField, Foam::scalar>
+        //    new deviceSurfaceField<Foam::scalar>
         //    (
         //        "deltaCoeffs",
         //        this->mesh_
@@ -160,14 +160,14 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 }
 
 template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::nonOrthoDeltaCoeffs() const
+const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::nonOrthoDeltaCoeffs() const
 {
     if (!nonOrthoDeltaCoeffs_)
     {
         surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
         this->nonOrthoDeltaCoeffs_.reset
         (
-            new deviceSurfaceField<deviceField, Foam::scalar>
+            new deviceSurfaceField<Foam::scalar>
             (
                 "nonOrthoDeltaCoeffs",
                 this->mesh_,
@@ -180,7 +180,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
     //{
     //    this->nonOrthoDeltaCoeffs_.reset
     //    (
-    //        new deviceSurfaceField<deviceField, Foam::scalar>
+    //        new deviceSurfaceField<Foam::scalar>
     //        (
     //            "nonOrthoDeltaCoeffs",
     //            this->mesh_
@@ -258,7 +258,7 @@ const Foam::deviceSurfaceField<deviceField, Foam::scalar>& Foam::deviceSurfaceIn
 }
 
 template <template<class> class deviceField>
-const Foam::deviceSurfaceField<deviceField, Foam::vector>&
+const Foam::deviceSurfaceField<Foam::vector>&
 Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
 {
     if (!nonOrthCorrectionVectors_)
@@ -266,7 +266,7 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
         surfaceVectorField noCorrV(this->mesh_.openFoamMesh().nonOrthCorrectionVectors());
         this->nonOrthCorrectionVectors_.reset
         (
-            new deviceSurfaceField<deviceField, Foam::vector>
+            new deviceSurfaceField<Foam::vector>
             (
                 "nonOrthCorrectionVectors",
                 this->mesh_,
@@ -275,7 +275,7 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
         );
         //this->nonOrthCorrectionVectors_.reset
         //(
-        //    new deviceSurfaceField<deviceField, Foam::vector>
+        //    new deviceSurfaceField<Foam::vector>
         //    (
         //        "nonOrthoDeltaCoeffs",
         //        this->mesh_
@@ -291,7 +291,7 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
         //const deviceField<label>& neighbour = this->mesh_.neighbour();
         //const deviceField<vector>& Sf = this->mesh_.Sf().internalField();
         //const deviceField<scalar>& magSf = this->mesh_.magSf().internalField();
-        //tmp<deviceSurfaceField<deviceField, Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
+        //tmp<deviceSurfaceField<Foam::scalar>> tNonOrthoDeltaCoeffs(this->nonOrthoDeltaCoeffs());
         //const deviceField<Foam::scalar>& NonOrthoDeltaCoeffs = tNonOrthoDeltaCoeffs().internalField();
 
         //for (label facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
@@ -338,9 +338,9 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template const Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::weights() const;
-template const Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::deltaCoeffs() const;
-template const Foam::deviceSurfaceField<Foam::cpuField, Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::nonOrthoDeltaCoeffs() const;
-template const Foam::deviceSurfaceField<Foam::cpuField, Foam::vector>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::nonOrthCorrectionVectors() const;
+template const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::weights() const;
+template const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::deltaCoeffs() const;
+template const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::nonOrthoDeltaCoeffs() const;
+template const Foam::deviceSurfaceField<Foam::vector>& Foam::deviceSurfaceInterpolation<Foam::cpuField>::nonOrthCorrectionVectors() const;
 
 // ************************************************************************* //

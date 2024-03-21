@@ -73,7 +73,7 @@ public:
 
         //- Field type for face flux (for non-orthogonal correction)
         typedef
-            deviceSurfaceField<deviceField, Type> faceFluxFieldType;
+            deviceSurfaceField<Type> faceFluxFieldType;
 
 private:
 
@@ -178,7 +178,7 @@ public:
             }
 
             //- Declare return type of the faceFluxCorrectionPtr() function
-            typedef deviceSurfaceField<deviceField, Type>
+            typedef deviceSurfaceField<Type>
                 *faceFluxFieldPtrType;
 
             //- Return pointer to face-flux non-orthogonal correction field
@@ -218,7 +218,7 @@ public:
             tmp<deviceVolumeField<Type>> H() const;
 
             //- Return the face-flux field from the matrix
-            tmp<deviceSurfaceField<deviceField, Type>> flux() const;
+            tmp<deviceSurfaceField<Type>> flux() const;
 
             //- Return the solver dictionary (from fvSolution) for \p name
             const dictionary& solverDict(const word& name) const;
@@ -300,12 +300,7 @@ solverPerformance deviceFvMatrix<Type, scalar>::solve                          \
     const dictionary& solverControls                                           \
 );                                                                             \
 
-#ifdef have_cuda
-defineDeviceFvMatrixSolve(cudaField);
-#else
-defineDeviceFvMatrixSolve(cpuField);
-#endif
-
+defineDeviceFvMatrixSolve(deviceField);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

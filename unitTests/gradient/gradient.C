@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
         pushProf("Divergence computation (CUDA)")
         tmp<deviceVolumeField<scalar>> devLaplacianT
         (
-            devicefvc::div<deviceField, vector>(devGradT)
+            devicefvc::div<vector>(devGradT)
         );
         deviceSynchronize();
         popProf

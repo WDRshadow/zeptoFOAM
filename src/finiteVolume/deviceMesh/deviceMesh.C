@@ -88,13 +88,13 @@ void Foam::deviceMesh::makeV() const
 void Foam::deviceMesh::makeSf() const
 {
     // Copying in the surface area vectors from OpenFOAM mesh
-    this->SfPtr_ = new deviceSurfaceField<deviceField, vector>("Sf", *this);
+    this->SfPtr_ = new deviceSurfaceField<vector>("Sf", *this);
     this->SfPtr_->copyIn(this->mesh_.Sf());
 }
 
 void Foam::deviceMesh::makeMagSf() const
 {
-    this->magSfPtr_ = new deviceSurfaceField<deviceField, scalar>("magSf", *this);
+    this->magSfPtr_ = new deviceSurfaceField<scalar>("magSf", *this);
     this->magSfPtr_->copyIn(this->mesh_.magSf());
 }
 
@@ -106,7 +106,7 @@ void Foam::deviceMesh::makeC() const
 
 void Foam::deviceMesh::makeCf() const
 {
-    this->CfPtr_ = new deviceSurfaceField<deviceField, vector>("Cf", *this);
+    this->CfPtr_ = new deviceSurfaceField<vector>("Cf", *this);
     this->CfPtr_->copyIn(this->mesh_.Cf());
 }
 

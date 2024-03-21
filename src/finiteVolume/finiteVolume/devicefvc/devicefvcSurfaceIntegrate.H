@@ -53,25 +53,25 @@ namespace Foam
 
 namespace devicefvc
 {
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     void surfaceIntegrate
     (
         deviceVolumeField<Type>&,
-        const deviceSurfaceField<deviceField, Type>&
+        const deviceSurfaceField<Type>&
     );
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceVolumeField<Type>>
     surfaceIntegrate
     (
-        const deviceSurfaceField<deviceField, Type>&
+        const deviceSurfaceField<Type>&
     );
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceVolumeField<Type>>
     surfaceIntegrate
     (
-        const tmp<deviceSurfaceField<deviceField, Type>>&
+        const tmp<deviceSurfaceField<Type>>&
     );
 
     /*template<class Type>

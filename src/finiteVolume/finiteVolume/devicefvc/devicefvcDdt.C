@@ -47,15 +47,11 @@ namespace devicefvc
 
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, typename flux<Type>::type>>
+tmp<deviceSurfaceField<typename flux<Type>::type>>
 ddtCorr
 (
     const deviceVolumeField<Type>& U,
-    const deviceSurfaceField
-    <
-        deviceField,
-        typename flux<Type>::type
-    >& phi
+    const deviceSurfaceField<typename flux<Type>::type>& phi
 )
 {
     return fv::deviceDdtScheme<deviceField,Type>::New

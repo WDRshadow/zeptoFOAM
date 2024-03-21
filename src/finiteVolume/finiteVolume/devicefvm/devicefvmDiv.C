@@ -46,7 +46,7 @@ template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
-    const deviceSurfaceField<deviceField, scalar>& flux,
+    const deviceSurfaceField<scalar>& flux,
     const deviceVolumeField<Type>& vf,
     const word& name
 )
@@ -63,7 +63,7 @@ template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
-    const tmp<deviceSurfaceField<deviceField, scalar>>& tflux,
+    const tmp<deviceSurfaceField<scalar>>& tflux,
     const deviceVolumeField<Type>& vf,
     const word& name
 )
@@ -77,7 +77,7 @@ template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
-    const deviceSurfaceField<deviceField, scalar>& flux,
+    const deviceSurfaceField<scalar>& flux,
     const deviceVolumeField<Type>& vf
 )
 {
@@ -88,7 +88,7 @@ template<class Type>
 tmp<deviceFvMatrix<deviceField, Type>>
 div
 (
-    const tmp<deviceSurfaceField<deviceField, scalar>>& tflux,
+    const tmp<deviceSurfaceField<scalar>>& tflux,
     const deviceVolumeField<Type>& vf
 )
 {

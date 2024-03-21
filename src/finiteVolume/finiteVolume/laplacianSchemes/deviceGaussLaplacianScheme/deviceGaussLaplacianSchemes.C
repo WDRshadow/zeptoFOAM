@@ -39,7 +39,7 @@ template<template<class> class deviceField, class Type> \
 Foam::tmp<Foam::deviceFvMatrix<Foam::deviceField, Foam::Type>>                                    \
 Foam::fv::deviceGaussLaplacianScheme<Foam::deviceField, Foam::Type, Foam::scalar>::fvmLaplacian   \
 (                                                                              \
-    const Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>& gamma,    \
+    const Foam::deviceSurfaceField<Foam::scalar>& gamma,    \
     const Foam::deviceVolumeField<Foam::Type>& vf                              \
 )                                                                              \
 {                                                                              \

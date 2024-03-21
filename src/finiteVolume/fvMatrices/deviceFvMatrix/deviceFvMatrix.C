@@ -370,7 +370,7 @@ Foam::deviceFvMatrix<deviceField, Type>::H() const
 }
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::deviceFvMatrix<deviceField, Type>::flux() const
 {
     /* if (!psi_.mesh().fluxRequired(psi_.name()))
@@ -390,9 +390,9 @@ Foam::deviceFvMatrix<deviceField, Type>::flux() const
             << abort(FatalError);
     }*/
 
-    tmp<deviceSurfaceField<deviceField, Type>> tfieldFlux
+    tmp<deviceSurfaceField<Type>> tfieldFlux
     (
-        new deviceSurfaceField<deviceField, Type>
+        new deviceSurfaceField<Type>
         (
             "flux(" + psi_.name() + ')',
             psi_.mesh()

@@ -89,7 +89,7 @@ public:
         deviceLinear
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<scalar>&,
             Istream&
         )
         :
@@ -100,7 +100,7 @@ public:
     // Member Functions
 
         //- Return the interpolation weighting factors
-        const deviceSurfaceField<deviceField, scalar>& weights
+        const deviceSurfaceField<scalar>& weights
         (
             const deviceVolumeField<Type>& vf
         ) const

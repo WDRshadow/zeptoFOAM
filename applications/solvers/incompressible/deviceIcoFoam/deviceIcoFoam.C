@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
     deviceVolumeField<scalar> devnu("nu", devMesh, viscosity);
 
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
+    deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -148,11 +148,11 @@ int main(int argc, char *argv[])
         {
             deviceVolumeField<scalar> rAU(UEqn.A().ref().reciprocal());
             deviceVolumeField<vector> HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
-            deviceSurfaceField<deviceField, scalar> phiHbyA
+            deviceSurfaceField<scalar> phiHbyA
             (
                 "phiHbyA",
                 devicefvc::flux(HbyA)
-              + devicefvc::interpolate<deviceField, scalar>(rAU)*devicefvc::ddtCorr(devU, devphi)
+              + devicefvc::interpolate(rAU)*devicefvc::ddtCorr<deviceField, vector>(devU, devphi)
             );
 
             adjustPhi(phiHbyA, devU, devp);

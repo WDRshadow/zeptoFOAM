@@ -51,8 +51,7 @@ namespace Foam
 
 // Forward Declarations
 class deviceMesh;
-template <template<class> class deviceField, typename T>
-class deviceSurfaceField;
+template <typename T> class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                     Class deviceSurfaceInterpolation Declaration
@@ -69,16 +68,16 @@ class deviceSurfaceInterpolation
         // Demand-driven data
 
             //- Linear difference weighting factors
-            mutable autoPtr<deviceSurfaceField<deviceField, scalar>> weights_;
+            mutable autoPtr<deviceSurfaceField<scalar>> weights_;
 
             //- Cell-centre difference coefficients
-            mutable autoPtr<deviceSurfaceField<deviceField, scalar>> deltaCoeffs_;
+            mutable autoPtr<deviceSurfaceField<scalar>> deltaCoeffs_;
 
             //- Cell-centre non-orthogonal difference coefficients
-            mutable autoPtr<deviceSurfaceField<deviceField, scalar>> nonOrthoDeltaCoeffs_;
+            mutable autoPtr<deviceSurfaceField<scalar>> nonOrthoDeltaCoeffs_;
 
             //- Non-orthogonality correction vectors
-            mutable autoPtr<deviceSurfaceField<deviceField, vector>> nonOrthCorrectionVectors_;
+            mutable autoPtr<deviceSurfaceField<vector>> nonOrthCorrectionVectors_;
 
 protected:
 
@@ -105,16 +104,16 @@ public:
     // Member Functions
 
         //- Return reference to linear difference weighting factors
-        virtual const deviceSurfaceField<deviceField, scalar>& weights() const;
+        virtual const deviceSurfaceField<scalar>& weights() const;
 
         //- Return reference to cell-centre difference coefficients
-        virtual const deviceSurfaceField<deviceField, scalar>& deltaCoeffs() const;
+        virtual const deviceSurfaceField<scalar>& deltaCoeffs() const;
 
         //- Return reference to cell-centre non-orthogonal difference coefficients
-        virtual const deviceSurfaceField<deviceField, scalar>& nonOrthoDeltaCoeffs() const;
+        virtual const deviceSurfaceField<scalar>& nonOrthoDeltaCoeffs() const;
 
         //- Return reference to non-orthogonality correction vectors
-        virtual const deviceSurfaceField<deviceField, vector>& nonOrthCorrectionVectors() const;
+        virtual const deviceSurfaceField<vector>& nonOrthCorrectionVectors() const;
 
     // Storage Management
 

@@ -225,7 +225,7 @@ void cudaMakeSfBoundary
 
 void Foam::deviceMesh::makeOwnerFaceDist() const
 {
-    this->ownerFaceDist_ = new deviceSurfaceField<deviceField, scalar>("ownerFaceDist", *this);
+    this->ownerFaceDist_ = new deviceSurfaceField<scalar>("ownerFaceDist", *this);
     int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaMakeOwnerFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (

@@ -49,10 +49,9 @@ namespace Foam
 //- Adjust the balance of fluxes to obey continuity.
 //  For cases which do not have a pressure boundary.
 //  Return true if the domain is closed.
-template<template<class> class deviceField>
 bool adjustPhi
 (
-    deviceSurfaceField<deviceField, scalar>& phi,
+    deviceSurfaceField<scalar>& phi,
     const deviceVolumeField<vector>& U,
     deviceVolumeField<scalar>& p
 );

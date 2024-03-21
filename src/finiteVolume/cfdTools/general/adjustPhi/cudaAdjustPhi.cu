@@ -27,16 +27,13 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceAdjustPhi.H"
-// #include "volFields.H"
-// #include "surfaceFields.H"
 // #include "inletOutletFvPatchFields.H"
 
 // * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
 bool Foam::adjustPhi
 (
-    deviceSurfaceField<deviceField, scalar>& phi,
+    deviceSurfaceField<scalar>& phi,
     const deviceVolumeField<vector>& U,
     deviceVolumeField<scalar>& p
 )
@@ -147,14 +144,5 @@ bool Foam::adjustPhi
 
     return false;
 }
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template bool Foam::adjustPhi
-(
-    deviceSurfaceField<cudaField, scalar>& phi,
-    const deviceVolumeField<vector>& U,
-    deviceVolumeField<scalar>& p
-);
 
 // ************************************************************************* //

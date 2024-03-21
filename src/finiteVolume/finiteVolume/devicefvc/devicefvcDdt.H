@@ -58,20 +58,12 @@ namespace devicefvc
 template<template<class> class deviceField, class Type>
 tmp
 <
-    deviceSurfaceField
-    <
-        deviceField,
-        typename Foam::flux<Type>::type
-    >
+    deviceSurfaceField<typename Foam::flux<Type>::type>
 >
 ddtCorr
 (
     const deviceVolumeField<Type>& U,
-    const deviceSurfaceField
-    <
-        deviceField,
-        typename Foam::flux<Type>::type
-    >& phi
+    const deviceSurfaceField<typename Foam::flux<Type>::type>& phi
 );
 
 }

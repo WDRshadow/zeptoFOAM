@@ -43,7 +43,7 @@ Foam::tmp
 >
 Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
 (
-    const deviceSurfaceField<deviceField, Type>& ssf,
+    const deviceSurfaceField<Type>& ssf,
     const word& name
 )
 {
@@ -177,7 +177,7 @@ template Foam::tmp
 >
 Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::scalar>::gradf
 (
-    const deviceSurfaceField<Foam::cpuField, Foam::scalar>& ssf,
+    const deviceSurfaceField<Foam::scalar>& ssf,
     const word& name
 );
 

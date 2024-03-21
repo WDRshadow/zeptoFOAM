@@ -172,7 +172,7 @@ template<template<class> class deviceField, class T>
 inline void compareDeviceSurfaceFields
 (
     const GeometricField<T, fvsPatchField, surfaceMesh>& hstField,
-    const deviceSurfaceField<deviceField, T>& devField,
+    const deviceSurfaceField<T>& devField,
     const bool verbose = false,
     bool testTimeIndex = false
 )

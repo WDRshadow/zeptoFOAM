@@ -52,20 +52,20 @@ namespace Foam
 
 namespace devicefvc
 {
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceVolumeField<Type>> div
     (
-        const deviceSurfaceField<deviceField, Type>&
+        const deviceSurfaceField<Type>&
     );
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp<deviceVolumeField<Type>> div
     (
-        const tmp<deviceSurfaceField<deviceField, Type>>&
+        const tmp<deviceSurfaceField<Type>>&
     );
 
 
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     tmp
     <
         deviceVolumeField

@@ -110,7 +110,7 @@ public:
     // Member Functions
 
         //- Return the interpolation weighting factors for the given field
-        virtual const deviceSurfaceField<deviceField, scalar>& deltaCoeffs
+        virtual const deviceSurfaceField<scalar>& deltaCoeffs
         (
             const deviceVolumeField<Type>& vf
         ) const
@@ -126,7 +126,7 @@ public:
 
         //- Return the explicit correction to the orthogonalSnGrad
         //- for the given field
-        virtual tmp<deviceSurfaceField<deviceField, Type>>
+        virtual tmp<deviceSurfaceField<Type>>
         correction(const deviceVolumeField<Type>&) const;
 };
 

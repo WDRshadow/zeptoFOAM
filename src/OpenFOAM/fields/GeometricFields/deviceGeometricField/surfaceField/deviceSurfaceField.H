@@ -55,14 +55,13 @@ namespace Foam
 
 // Forward Declarations
 template <typename T> class deviceVolumeField;
-template <template<class> class deviceField, typename T>
-class deviceSurfaceField;
+template <typename T> class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                         Class deviceSurfaceField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceSurfaceField:
     public deviceGeometricField
 {
@@ -85,7 +84,7 @@ protected:
     deviceSurfaceBoundaryField boundaryField_;
 
     //- Pointer to old time field
-    mutable deviceSurfaceField<deviceField, T>* field0Ptr_;
+    mutable deviceSurfaceField<T>* field0Ptr_;
 
     //- Current time index.
     //  Used to trigger the storing of the old-time value
@@ -132,16 +131,16 @@ public:
     );
 
     //- copy constructor
-    deviceSurfaceField(const deviceSurfaceField<deviceField, T>& vf);
+    deviceSurfaceField(const deviceSurfaceField<T>& vf);
 
     //- copy constructor from a tmp object
-    deviceSurfaceField(tmp<deviceSurfaceField<deviceField, T>> tvf);
+    deviceSurfaceField(tmp<deviceSurfaceField<T>> tvf);
 
     //- copy constructor from a tmp object
-    deviceSurfaceField(const word name, tmp<deviceSurfaceField<deviceField, T>> tvf);
+    deviceSurfaceField(const word name, tmp<deviceSurfaceField<T>> tvf);
 
     //- Clone
-    inline tmp<deviceSurfaceField<deviceField, T>> clone() const;
+    inline tmp<deviceSurfaceField<T>> clone() const;
 
     //- Destructors
 
@@ -202,11 +201,11 @@ public:
     void replace
     (
         const label direction,
-        const deviceSurfaceField<deviceField, cmptType>& sf
+        const deviceSurfaceField<cmptType>& sf
     );
 
     //- Return a component field of the field
-    tmp<deviceSurfaceField<deviceField, cmptType>> component(const label direction) const;
+    tmp<deviceSurfaceField<cmptType>> component(const label direction) const;
 
     // Copies data in memory pool from OpenFOAM geometric surface field
     void copyIn(const GeometricField<T, fvsPatchField, surfaceMesh>& fld);
@@ -227,7 +226,7 @@ public:
     void correctBoundaryConditions();
 
     //- Return non-const old time field
-    const deviceSurfaceField<deviceField, T>& oldTime() const;
+    const deviceSurfaceField<T>& oldTime() const;
 
     // Reset to zero the field and the boundary patches
     void reset();
@@ -235,92 +234,92 @@ public:
     // Member Operators
 
         //- Copies data from one field to another already initialized
-        void operator=(const deviceSurfaceField<deviceField, T>& sf);
+        void operator=(const deviceSurfaceField<T>& sf);
 
         // Sum the input field to the internal field.
-        void operator+=(const deviceSurfaceField<deviceField, T>& sf);
+        void operator+=(const deviceSurfaceField<T>& sf);
 
         // Subtract the input field from the internal field.
-        void operator-=(const deviceSurfaceField<deviceField, T>& sf);
+        void operator-=(const deviceSurfaceField<T>& sf);
 
         // Multiply the input field to the internal field.
-        void operator*=(const deviceSurfaceField<deviceField, scalar>& sf);
+        void operator*=(const deviceSurfaceField<scalar>& sf);
 
         // Multiply the input value to the internal field.
         void operator*=(const scalar& sf);
 
         // Divide the input field by the internal field.
-        void operator/=(const deviceSurfaceField<deviceField, scalar>& sf);
+        void operator/=(const deviceSurfaceField<scalar>& sf);
 };
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator+
+template <typename T>
+tmp<deviceSurfaceField<T>> operator+
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const deviceSurfaceField<deviceField, T>&
+    const deviceSurfaceField<T>&,
+    const deviceSurfaceField<T>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator+
+template <typename T>
+tmp<deviceSurfaceField<T>> operator+
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const tmp<deviceSurfaceField<deviceField, T>>&
+    const deviceSurfaceField<T>&,
+    const tmp<deviceSurfaceField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator+
+template <typename T>
+tmp<deviceSurfaceField<T>> operator+
 (
-    const tmp<deviceSurfaceField<deviceField, T>>&,
-    const tmp<deviceSurfaceField<deviceField, T>>&
+    const tmp<deviceSurfaceField<T>>&,
+    const tmp<deviceSurfaceField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator-
+template <typename T>
+tmp<deviceSurfaceField<T>> operator-
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const deviceSurfaceField<deviceField, T>&
+    const deviceSurfaceField<T>&,
+    const deviceSurfaceField<T>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator-
+template <typename T>
+tmp<deviceSurfaceField<T>> operator-
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const tmp<deviceSurfaceField<deviceField, T>>&
+    const deviceSurfaceField<T>&,
+    const tmp<deviceSurfaceField<T>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator*
+template <typename T>
+tmp<deviceSurfaceField<T>> operator*
 (
-    const deviceSurfaceField<deviceField, T>&,
+    const deviceSurfaceField<T>&,
     const scalar&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator*
+template <typename T>
+tmp<deviceSurfaceField<T>> operator*
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const deviceSurfaceField<deviceField, scalar>&
+    const deviceSurfaceField<T>&,
+    const deviceSurfaceField<scalar>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator*
+template <typename T>
+tmp<deviceSurfaceField<T>> operator*
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const tmp<deviceSurfaceField<deviceField, scalar>>&
+    const deviceSurfaceField<T>&,
+    const tmp<deviceSurfaceField<scalar>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator*
+template <typename T>
+tmp<deviceSurfaceField<T>> operator*
 (
-    const tmp<deviceSurfaceField<deviceField, T>>&,
-    const tmp<deviceSurfaceField<deviceField, scalar>>&
+    const tmp<deviceSurfaceField<T>>&,
+    const tmp<deviceSurfaceField<scalar>>&
 );
 
-template <template<class> class deviceField, typename T>
-tmp<deviceSurfaceField<deviceField, T>> operator/
+template <typename T>
+tmp<deviceSurfaceField<T>> operator/
 (
-    const deviceSurfaceField<deviceField, T>&,
-    const deviceSurfaceField<deviceField, scalar>&
+    const deviceSurfaceField<T>&,
+    const deviceSurfaceField<scalar>&
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

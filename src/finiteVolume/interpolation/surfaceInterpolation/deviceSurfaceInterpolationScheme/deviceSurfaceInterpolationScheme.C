@@ -75,7 +75,7 @@ Foam::tmp<Foam::deviceSurfaceInterpolationScheme<deviceField, Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 (
     const fvMesh& mesh,
-    const deviceSurfaceField<deviceField, scalar>& faceFlux,
+    const deviceSurfaceField<scalar>& faceFlux,
     Istream& schemeData
 )
 {
@@ -119,13 +119,12 @@ Foam::tmp
 <
     Foam::deviceSurfaceField
     <
-        deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 (
-    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+    const Foam::deviceSurfaceField<Foam::vector>& Sf,
     const tmp<deviceVolumeField<Type>>& tvf
 ) const
 {
@@ -133,7 +132,6 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     <
         deviceSurfaceField
         <
-            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tSfDotinterpVf = dotInterpolate(Sf, tvf());
@@ -143,13 +141,13 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
 }
 
 template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceField<deviceField,Type>>
+Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 (
     const tmp<deviceVolumeField<Type>>& tvf
 ) const
 {
-    tmp<deviceSurfaceField<deviceField,Type>> tinterpVf
+    tmp<deviceSurfaceField<Type>> tinterpVf
         = interpolate(tvf());
     tvf.clear();
     return tinterpVf;

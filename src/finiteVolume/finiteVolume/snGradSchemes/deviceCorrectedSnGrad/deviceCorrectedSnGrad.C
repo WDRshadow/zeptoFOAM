@@ -45,7 +45,7 @@ namespace fv
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
 (
     const deviceVolumeField<Type>& vf
@@ -54,7 +54,7 @@ deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
     const deviceMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
-    tmp<deviceSurfaceField<deviceField, Type>> tssf =
+    tmp<deviceSurfaceField<Type>> tssf =
         deviceLinear<deviceField, typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
         (
             mesh.nonOrthCorrectionVectors(),
@@ -70,7 +70,7 @@ deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
 }
 
 template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<deviceField, Type>>
+tmp<deviceSurfaceField<Type>>
 deviceCorrectedSnGrad<deviceField, Type>::correction
 (
     const deviceVolumeField<Type>& vf
@@ -79,15 +79,15 @@ deviceCorrectedSnGrad<deviceField, Type>::correction
     const deviceMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
-    tmp<deviceSurfaceField<deviceField, Type>> tssf
+    tmp<deviceSurfaceField<Type>> tssf
     (
-        new deviceSurfaceField<deviceField, Type>
+        new deviceSurfaceField<Type>
         (
             "tssf",
             mesh
         )
     );
-    deviceSurfaceField<deviceField, Type>& ssf = tssf.ref();
+    deviceSurfaceField<Type>& ssf = tssf.ref();
     // ssf.setOriented(); TODO
 
     for (label cmpt = 0; cmpt < pTraits<Type>::nComponents; ++cmpt)

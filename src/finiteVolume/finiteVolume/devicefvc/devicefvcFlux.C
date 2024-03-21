@@ -30,7 +30,7 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>> Foam::devicefvc::flux
+Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
 (
     const deviceVolumeField<vector>& vvf
 )
@@ -42,12 +42,12 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>> Foam::devic
     )().dotInterpolate(vvf.mesh().Sf(), vvf);
 }
 
-Foam::tmp<Foam::deviceSurfaceField<Foam::deviceField, Foam::scalar>> Foam::devicefvc::flux
+Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
 (
     const tmp<deviceVolumeField<vector>>& tvvf
 )
 {
-    tmp<deviceSurfaceField<deviceField, scalar>> Flux(devicefvc::flux(tvvf()));
+    tmp<deviceSurfaceField<scalar>> Flux(devicefvc::flux(tvvf()));
     tvvf.clear();
     return Flux;
 }

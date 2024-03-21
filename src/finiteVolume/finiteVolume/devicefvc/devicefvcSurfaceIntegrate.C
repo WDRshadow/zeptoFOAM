@@ -41,11 +41,11 @@ namespace devicefvc
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceVolumeField<Type>>
 surfaceIntegrate
 (
-    const deviceSurfaceField<deviceField, Type>& ssf
+    const deviceSurfaceField<Type>& ssf
 )
 {
     // const fvMesh& mesh = ssf.mesh();
@@ -68,11 +68,11 @@ surfaceIntegrate
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceVolumeField<Type>>
 surfaceIntegrate
 (
-    const tmp<deviceSurfaceField<deviceField, Type>>& tssf
+    const tmp<deviceSurfaceField<Type>>& tssf
 )
 {
     tmp<deviceVolumeField<Type>> tvf

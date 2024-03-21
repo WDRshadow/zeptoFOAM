@@ -59,7 +59,7 @@ namespace devicefvc
         <typename outerProduct<vector, Type>::type>
     > grad
     (
-        const deviceSurfaceField<deviceField, Type>&
+        const deviceSurfaceField<Type>&
     );
 
     template <typename Type>
@@ -69,7 +69,7 @@ namespace devicefvc
         <typename outerProduct<vector, Type>::type>
     > grad
     (
-        const tmp<deviceSurfaceField<deviceField, Type>>&
+        const tmp<deviceSurfaceField<Type>>&
     );
 
     template <typename Type>

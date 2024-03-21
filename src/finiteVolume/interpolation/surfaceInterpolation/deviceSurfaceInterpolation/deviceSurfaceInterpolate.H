@@ -142,8 +142,8 @@ namespace devicefvc
     );
 */
     //- Interpolate field onto faces using scheme given by name in fvSchemes
-    template<template<class> class deviceField, class Type>
-    static tmp<deviceSurfaceField<deviceField, Type>> interpolate
+    template<class Type>
+    static tmp<deviceSurfaceField<Type>> interpolate
     (
         const deviceVolumeField<Type>& vf,
         const word& name
@@ -159,8 +159,8 @@ namespace devicefvc
 
 */
     //- Interpolate field onto faces using 'interpolate(\<name\>)'
-    template<template<class> class deviceField, class Type>
-    static tmp<deviceSurfaceField<deviceField, Type>> interpolate
+    template<class Type>
+    static tmp<deviceSurfaceField<Type>> interpolate
     (
         const deviceVolumeField<Type>& vf
     );
@@ -196,35 +196,33 @@ namespace devicefvc
 
     //- Interpolate field onto faces
     //  and 'dot' with given surfaceVectorField Sf
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     static
     tmp
     <
         deviceSurfaceField
         <
-            deviceField,
             typename innerProduct<vector, Type>::type
         >
     > dotInterpolate
     (
-        const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+        const Foam::deviceSurfaceField<Foam::vector>& Sf,
         const deviceVolumeField<Type>& tvf
     );
 
     //- Interpolate tmp field onto faces
     //  and 'dot' with given surfaceVectorField Sf
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     static
     tmp
     <
         deviceSurfaceField
         <
-            deviceField,
             typename innerProduct<vector, Type>::type
         >
     > dotInterpolate
     (
-        const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+        const Foam::deviceSurfaceField<Foam::vector>& Sf,
         const tmp<deviceVolumeField<Type>>& tvf
     );
 }

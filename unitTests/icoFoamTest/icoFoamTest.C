@@ -124,7 +124,7 @@ int main(int argc, char *argv[])
     deviceVolumeField<scalar> devnu("nu", devMesh, viscosity);
 
     InfoIfVerbose << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
+    deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -239,11 +239,11 @@ int main(int argc, char *argv[])
                 fvc::flux(HbyA)
               + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
             );
-            deviceSurfaceField<deviceField, scalar> devPhiHbyA
+            deviceSurfaceField<scalar> devPhiHbyA
             (
                 "devPhiHbyA",
                 devicefvc::flux(devHbyA)
-              + devicefvc::interpolate<deviceField, scalar>(devrAU)*devicefvc::ddtCorr(devU, devphi)
+              + devicefvc::interpolate(devrAU)*devicefvc::ddtCorr<deviceField, vector>(devU, devphi)
             );
 
             // ------------------------------------------------

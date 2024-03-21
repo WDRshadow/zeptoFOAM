@@ -144,16 +144,16 @@ public:
 
         //- Return the snGrad of the given cell field
         //- by using the given deltaCoeffs
-        static tmp<deviceSurfaceField<deviceField, Type>>
+        static tmp<deviceSurfaceField<Type>>
         snGrad
         (
             const deviceVolumeField<Type>&,
-            const deviceSurfaceField<deviceField, scalar>&,
+            const deviceSurfaceField<scalar>&,
             const word& snGradName = "snGrad"
         );
 
         //- Return the sndGrad of the given cell field
-        static tmp<deviceSurfaceField<deviceField, Type>>
+        static tmp<deviceSurfaceField<Type>>
         sndGrad
         (
             const deviceVolumeField<Type>&,
@@ -161,7 +161,7 @@ public:
         );
 
         //- Return the interpolation weighting factors for the given field
-        virtual const deviceSurfaceField<deviceField, scalar>& deltaCoeffs
+        virtual const deviceSurfaceField<scalar>& deltaCoeffs
         (
             const deviceVolumeField<Type>&
         ) const = 0;
@@ -173,7 +173,7 @@ public:
         }
 
         //- Return the explicit correction to the snGrad for the given field
-        virtual tmp<deviceSurfaceField<deviceField, Type>>
+        virtual tmp<deviceSurfaceField<Type>>
         correction(const deviceVolumeField<Type>&) const
         {
             return nullptr;
@@ -181,12 +181,12 @@ public:
 
         //- Return the snGrad of the given cell field
         //- with explicit correction
-        virtual tmp<deviceSurfaceField<deviceField, Type>>
+        virtual tmp<deviceSurfaceField<Type>>
         snGrad(const deviceVolumeField<Type>&) const;
 
         //- Return the snGrad of the given tmp cell field
         //- with explicit correction
-        tmp<deviceSurfaceField<deviceField, Type>>
+        tmp<deviceSurfaceField<Type>>
         snGrad
         (
             const tmp<deviceVolumeField<Type>>&

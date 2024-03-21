@@ -43,11 +43,11 @@ namespace devicefvc
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceVolumeField<Type>>
 div
 (
-    const deviceSurfaceField<deviceField, Type>& ssf
+    const deviceSurfaceField<Type>& ssf
 )
 {
     return tmp<deviceVolumeField<Type>>
@@ -60,12 +60,11 @@ div
     );
 }
 
-
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceVolumeField<Type>>
 div
 (
-    const tmp<deviceSurfaceField<deviceField, Type>>& tssf
+    const tmp<deviceSurfaceField<Type>>& tssf
 )
 {
     tmp<deviceVolumeField<Type>> Div(devicefvc::div(tssf()));
@@ -73,8 +72,7 @@ div
     return Div;
 }
 
-
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp
 <
     deviceVolumeField
@@ -96,7 +94,7 @@ div
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp
 <
     deviceVolumeField
@@ -119,7 +117,7 @@ div
     return Div;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp
 <
     deviceVolumeField
@@ -132,11 +130,11 @@ div
     const deviceVolumeField<Type>& vf
 )
 {
-    return devicefvc::div<deviceField, Type>(vf, "div("+vf.name()+')');
+    return devicefvc::div(vf, "div("+vf.name()+')');
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp
 <
     deviceVolumeField

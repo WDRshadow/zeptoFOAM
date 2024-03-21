@@ -112,14 +112,14 @@ public:
 
         tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacianUncorrected
         (
-            const deviceSurfaceField<deviceField, GType>& gamma,
-            const deviceSurfaceField<deviceField, GType>& deltaCoeffs,
+            const deviceSurfaceField<GType>& gamma,
+            const deviceSurfaceField<GType>& deltaCoeffs,
             const deviceVolumeField<Type>&  vf
         );
 
-        tmp<deviceSurfaceField<deviceField, Type>> gammaSnGradCorr
+        tmp<deviceSurfaceField<Type>> gammaSnGradCorr
         (
-            const deviceSurfaceField<deviceField, vector>& SfGammaCorr,
+            const deviceSurfaceField<vector>& SfGammaCorr,
             const deviceVolumeField<Type>& vf
         );
 
@@ -137,7 +137,7 @@ public:
 
         tmp<deviceFvMatrix<deviceField, Type>> fvmLaplacian
         (
-            const deviceSurfaceField<deviceField, GType>& gamma,
+            const deviceSurfaceField<GType>& gamma,
             const deviceVolumeField<Type>& vf
         );
 
@@ -157,7 +157,7 @@ public:
 template<>                                                                                                    \
 tmp<deviceFvMatrix<deviceField, Type>> deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvmLaplacian    \
 (                                                                                                             \
-    const deviceSurfaceField<deviceField, scalar>& gamma,                                                     \
+    const deviceSurfaceField<scalar>& gamma,                                                                  \
     const deviceVolumeField<Type>& vf                                                                         \
 );
 

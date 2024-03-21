@@ -33,8 +33,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default constructor (providing geometric field)
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -50,8 +50,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 {};
 
 // Default constructor (providing pointer to data)
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -67,8 +67,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 {};
 
 // Default constructor (initialized with no assigned values)
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -84,8 +84,8 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 {};
 
 // constructor (initialized with a constant value)
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -101,10 +101,10 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {};
 
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
-    const deviceSurfaceField<deviceField, T>& sf
+    const deviceSurfaceField<T>& sf
 ):
     Foam::deviceGeometricField::deviceGeometricField(sf.name(), sf.mesh()),
     surfaceField_(nullptr),
@@ -116,10 +116,10 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 {
 }
 
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
-    tmp<deviceSurfaceField<deviceField, T>> svf
+    tmp<deviceSurfaceField<T>> svf
 ):
     Foam::deviceGeometricField::deviceGeometricField(svf.ref().name(), svf.ref().mesh()),
     surfaceField_(nullptr),
@@ -131,11 +131,11 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 {
 }
 
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
+template <typename T>
+Foam::deviceSurfaceField<T>::deviceSurfaceField
 (
     const word name,
-    tmp<deviceSurfaceField<deviceField, T>> svf
+    tmp<deviceSurfaceField<T>> svf
 ):
     Foam::deviceGeometricField::deviceGeometricField(name, svf.ref().mesh()),
     surfaceField_(nullptr),
@@ -150,28 +150,28 @@ Foam::deviceSurfaceField<deviceField, T>::deviceSurfaceField
 
 // * * * * * * * * * * * * * Destructors  * * * * * * * * * * * //
 
-template <template<class> class deviceField, typename T>
-Foam::deviceSurfaceField<deviceField, T>::~deviceSurfaceField()
+template <typename T>
+Foam::deviceSurfaceField<T>::~deviceSurfaceField()
 {
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-template <template<class> class deviceField, typename T>
-inline Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::deviceSurfaceField<deviceField, T>::clone() const
+template <typename T>
+inline Foam::tmp<Foam::deviceSurfaceField<T>> Foam::deviceSurfaceField<T>::clone() const
 {
-    tmp<Foam::deviceSurfaceField<deviceField, T>> fld
+    tmp<Foam::deviceSurfaceField<T>> fld
     (
-        new Foam::deviceSurfaceField<deviceField, T>(*this)
+        new Foam::deviceSurfaceField<T>(*this)
     );
     return fld;
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::replace
+template <typename T>
+void Foam::deviceSurfaceField<T>::replace
 (
     const label direction,
-    const deviceSurfaceField<deviceField, cmptType>& sf
+    const deviceSurfaceField<cmptType>& sf
 )
 {
     label numPatches = this->boundaryField_.numPatches();
@@ -186,20 +186,20 @@ void Foam::deviceSurfaceField<deviceField, T>::replace
     }
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, typename Foam::deviceSurfaceField<deviceField, T>::cmptType>>
-Foam::deviceSurfaceField<deviceField, T>::component(const label direction) const
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<typename Foam::deviceSurfaceField<T>::cmptType>>
+Foam::deviceSurfaceField<T>::component(const label direction) const
 {
-    tmp<deviceSurfaceField<deviceField, cmptType>> tsf
+    tmp<deviceSurfaceField<cmptType>> tsf
     (
-        new deviceSurfaceField<deviceField, cmptType>
+        new deviceSurfaceField<cmptType>
         (
             "sf-component",
             this->mesh()
         )
     );
 
-    deviceSurfaceField<deviceField, cmptType>& sf = tsf.ref();
+    deviceSurfaceField<cmptType>& sf = tsf.ref();
     sf.internalField() = this->internalField_.component(direction);
     for (label patchi = 0; patchi < this->boundaryField_.numPatches(); ++patchi)
     {
@@ -210,8 +210,8 @@ Foam::deviceSurfaceField<deviceField, T>::component(const label direction) const
 }
 
 // Copies data in memory pool from OpenFOAM geometric surface field
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::copyIn(const GeometricField<T, fvsPatchField, surfaceMesh>& fld)
+template <typename T>
+void Foam::deviceSurfaceField<T>::copyIn(const GeometricField<T, fvsPatchField, surfaceMesh>& fld)
 {
     this->internalField_.copyIn(fld.cdata());
     this->boundaryField_.copyIn(fld.boundaryField());
@@ -219,8 +219,8 @@ void Foam::deviceSurfaceField<deviceField, T>::copyIn(const GeometricField<T, fv
 }
 
 // Copies data in memory pool from array
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::copyIn(const T* const fld)
+template <typename T>
+void Foam::deviceSurfaceField<T>::copyIn(const T* const fld)
 {
     this->internalField_.copyIn(fld);
     this->boundaryField_.copyIn(fld+this->mesh_.nInternalFaces());
@@ -228,8 +228,8 @@ void Foam::deviceSurfaceField<deviceField, T>::copyIn(const T* const fld)
 }
 
 // Copies data from memory pool to OpenFOAM geometric surface field
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::copyOut(GeometricField<T, fvsPatchField, surfaceMesh>& fld)
+template <typename T>
+void Foam::deviceSurfaceField<T>::copyOut(GeometricField<T, fvsPatchField, surfaceMesh>& fld)
 {
     this->internalField_.copyOut(fld.data());
     this->boundaryField_.copyOut(fld.boundaryFieldRef(false));
@@ -237,8 +237,8 @@ void Foam::deviceSurfaceField<deviceField, T>::copyOut(GeometricField<T, fvsPatc
 }
 
 // Copies data from memory pool to array
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::copyOut(T* const fld)
+template <typename T>
+void Foam::deviceSurfaceField<T>::copyOut(T* const fld)
 {
     this->internalField_.copyOut(fld);
     this->boundaryField_.copyOut(fld+this->mesh_.nInternalFaces());
@@ -246,8 +246,8 @@ void Foam::deviceSurfaceField<deviceField, T>::copyOut(T* const fld)
 }
 
 //- Store the old-time field
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const
+template <typename T>
+void Foam::deviceSurfaceField<T>::storeOldTimes() const
 {
     if
     (
@@ -271,14 +271,14 @@ void Foam::deviceSurfaceField<deviceField, T>::storeOldTimes() const
 }
 
 //- Return non-const old time field
-template <template<class> class deviceField, typename T>
-const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceField, T>::oldTime() const
+template <typename T>
+const Foam::deviceSurfaceField<T>& Foam::deviceSurfaceField<T>::oldTime() const
 {
     if (!field0Ptr_)
     {
         if (surfaceField_)
         {
-            field0Ptr_ = new deviceSurfaceField<deviceField, T>
+            field0Ptr_ = new deviceSurfaceField<T>
             (
                 this->name_ + "_0",
                 this->mesh_,
@@ -287,7 +287,7 @@ const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceF
         }
         else
         {
-            field0Ptr_ = new deviceSurfaceField<deviceField, T>
+            field0Ptr_ = new deviceSurfaceField<T>
             (
                 this->name_ + "_0",
                 this->mesh_
@@ -302,8 +302,8 @@ const Foam::deviceSurfaceField<deviceField, T>& Foam::deviceSurfaceField<deviceF
     return *field0Ptr_;
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::correctBoundaryConditions()
+template <typename T>
+void Foam::deviceSurfaceField<T>::correctBoundaryConditions()
 {
     // this->setUpToDate();
     storeOldTimes();
@@ -312,8 +312,8 @@ void Foam::deviceSurfaceField<deviceField, T>::correctBoundaryConditions()
 
 
 // Reset to zero the field and the boundary patches
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::reset()
+template <typename T>
+void Foam::deviceSurfaceField<T>::reset()
 {
     NotImplemented;
     return;
@@ -321,10 +321,10 @@ void Foam::deviceSurfaceField<deviceField, T>::reset()
 
 // * * * * * * * * * * * * * Member operators  * * * * * * * * * * * //
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::operator=
+template <typename T>
+void Foam::deviceSurfaceField<T>::operator=
 (
-    const Foam::deviceSurfaceField<deviceField, T>& sf
+    const Foam::deviceSurfaceField<T>& sf
 )
 {
     this->internalField_ = sf.internalField();
@@ -336,10 +336,10 @@ void Foam::deviceSurfaceField<deviceField, T>::operator=
 }
 
 // Sum the input field to the internal field
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::operator+=
+template <typename T>
+void Foam::deviceSurfaceField<T>::operator+=
 (
-    const Foam::deviceSurfaceField<deviceField, T>& sf
+    const Foam::deviceSurfaceField<T>& sf
 )
 {
     this->internalField_ += sf.internalField();
@@ -350,10 +350,10 @@ void Foam::deviceSurfaceField<deviceField, T>::operator+=
     }
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::operator-=
+template <typename T>
+void Foam::deviceSurfaceField<T>::operator-=
 (
-    const Foam::deviceSurfaceField<deviceField, T>& sf
+    const Foam::deviceSurfaceField<T>& sf
 )
 {
     this->internalField_ -= sf.internalField();
@@ -364,10 +364,10 @@ void Foam::deviceSurfaceField<deviceField, T>::operator-=
     }
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::operator*=
+template <typename T>
+void Foam::deviceSurfaceField<T>::operator*=
 (
-    const Foam::deviceSurfaceField<deviceField, scalar>& sf
+    const Foam::deviceSurfaceField<scalar>& sf
 )
 {
     this->internalField_ *= sf.internalField();
@@ -378,8 +378,8 @@ void Foam::deviceSurfaceField<deviceField, T>::operator*=
     }
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::operator*=
+template <typename T>
+void Foam::deviceSurfaceField<T>::operator*=
 (
     const scalar& sf
 )
@@ -392,10 +392,10 @@ void Foam::deviceSurfaceField<deviceField, T>::operator*=
     }
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceSurfaceField<deviceField, T>::operator/=
+template <typename T>
+void Foam::deviceSurfaceField<T>::operator/=
 (
-    const Foam::deviceSurfaceField<deviceField, scalar>& sf
+    const Foam::deviceSurfaceField<scalar>& sf
 )
 {
     this->internalField_ /= sf.internalField();
@@ -413,177 +413,170 @@ void Foam::deviceSurfaceField<deviceField, T>::operator/=
 
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator+
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const deviceSurfaceField<deviceField, T>& tB
+    const deviceSurfaceField<T>& tA,
+    const deviceSurfaceField<T>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() += tB;
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator+
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const tmp<deviceSurfaceField<deviceField, T>>& tB
+    const deviceSurfaceField<T>& tA,
+    const tmp<deviceSurfaceField<T>>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() += tB.ref();
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator+
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator+
 (
-    const tmp<deviceSurfaceField<deviceField, T>>& tA,
-    const tmp<deviceSurfaceField<deviceField, T>>& tB
+    const tmp<deviceSurfaceField<T>>& tA,
+    const tmp<deviceSurfaceField<T>>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.ref().clone());
+    tmp<deviceSurfaceField<T>> tC(tA.ref().clone());
     tC.ref() += tB.ref();
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator-
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const deviceSurfaceField<deviceField, T>& tB
+    const deviceSurfaceField<T>& tA,
+    const deviceSurfaceField<T>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() -= tB;
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator-
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator-
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const tmp<deviceSurfaceField<deviceField, T>>& tB
+    const deviceSurfaceField<T>& tA,
+    const tmp<deviceSurfaceField<T>>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() -= tB.ref();
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
-    const deviceSurfaceField<deviceField, T>& tA,
+    const deviceSurfaceField<T>& tA,
     const scalar& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() *= tB;
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const deviceSurfaceField<deviceField, scalar>& tB
+    const deviceSurfaceField<T>& tA,
+    const deviceSurfaceField<scalar>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() *= tB;
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const tmp<deviceSurfaceField<deviceField, scalar>>& tB
+    const deviceSurfaceField<T>& tA,
+    const tmp<deviceSurfaceField<scalar>>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.clone());
+    tmp<deviceSurfaceField<T>> tC(tA.clone());
     tC.ref() *= tB.ref();
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator*
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
-    const tmp<deviceSurfaceField<deviceField, T>>& tA,
-    const tmp<deviceSurfaceField<deviceField, scalar>>& tB
+    const tmp<deviceSurfaceField<T>>& tA,
+    const tmp<deviceSurfaceField<scalar>>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC(tA.ref().clone());
+    tmp<deviceSurfaceField<T>> tC(tA.ref().clone());
     tC.ref() *= tB.ref();
     return tC;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, T>> Foam::operator/
+template <typename T>
+Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator/
 (
-    const deviceSurfaceField<deviceField, T>& tA,
-    const deviceSurfaceField<deviceField, scalar>& tB
+    const deviceSurfaceField<T>& tA,
+    const deviceSurfaceField<scalar>& tB
 )
 {
-    tmp<deviceSurfaceField<deviceField, T>> tC = tA.clone();
+    tmp<deviceSurfaceField<T>> tC = tA.clone();
     tC.ref() /= tB;
     return tC;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define makeValueSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)               \
-    template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
-        const Foam::deviceSurfaceField<deviceField, TypeA>& tA,                          \
+#define makeValueSurfaceFieldGlobalOperator(TypeA, TypeB, Op)               \
+    template Foam::tmp<Foam::deviceSurfaceField<TypeA>> Foam::operator Op ( \
+        const Foam::deviceSurfaceField<TypeA>& tA,                          \
         const TypeB& tB                                                                  \
     );
 
-#define makeSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                    \
-    template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
-        const Foam::deviceSurfaceField<deviceField, TypeA>& tA,                          \
-        const Foam::deviceSurfaceField<deviceField, TypeB>& tB                           \
+#define makeSurfaceFieldGlobalOperator(TypeA, TypeB, Op)                    \
+    template Foam::tmp<Foam::deviceSurfaceField<TypeA>> Foam::operator Op ( \
+        const Foam::deviceSurfaceField<TypeA>& tA,                          \
+        const Foam::deviceSurfaceField<TypeB>& tB                           \
     );
 
-#define maketmpSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                 \
-    template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
-        const Foam::deviceSurfaceField<deviceField, TypeA>& tA,                          \
-        const Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeB>>& tB                \
+#define maketmpSurfaceFieldGlobalOperator(TypeA, TypeB, Op)                 \
+    template Foam::tmp<Foam::deviceSurfaceField<TypeA>> Foam::operator Op ( \
+        const Foam::deviceSurfaceField<TypeA>& tA,                          \
+        const Foam::tmp<Foam::deviceSurfaceField<TypeB>>& tB                \
     );
 
-#define maketmptmpSurfaceFieldGlobalOperator(deviceField, TypeA, TypeB, Op)              \
-    template Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>> Foam::operator Op ( \
-        const Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeA>>& tA,               \
-        const Foam::tmp<Foam::deviceSurfaceField<deviceField, TypeB>>& tB                \
+#define maketmptmpSurfaceFieldGlobalOperator(TypeA, TypeB, Op)              \
+    template Foam::tmp<Foam::deviceSurfaceField<TypeA>> Foam::operator Op ( \
+        const Foam::tmp<Foam::deviceSurfaceField<TypeA>>& tA,               \
+        const Foam::tmp<Foam::deviceSurfaceField<TypeB>>& tB                \
     );
 
-#define makeSurfaceFieldGlobalOperators(deviceField, Type)                   \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Type, +)               \
-    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, +)            \
-    maketmptmpSurfaceFieldGlobalOperator(deviceField, Type, Type, +)         \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Type, -)               \
-    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Type, -)            \
-    makeValueSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)  \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)       \
-    maketmpSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *)    \
-    maketmptmpSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, *) \
-    makeSurfaceFieldGlobalOperator(deviceField, Type, Foam::scalar, /)
+#define makeSurfaceFieldGlobalOperators(Type)                   \
+    makeSurfaceFieldGlobalOperator(Type, Type, +)               \
+    maketmpSurfaceFieldGlobalOperator(Type, Type, +)            \
+    maketmptmpSurfaceFieldGlobalOperator(Type, Type, +)         \
+    makeSurfaceFieldGlobalOperator(Type, Type, -)               \
+    maketmpSurfaceFieldGlobalOperator(Type, Type, -)            \
+    makeValueSurfaceFieldGlobalOperator(Type, Foam::scalar, *)  \
+    makeSurfaceFieldGlobalOperator(Type, Foam::scalar, *)       \
+    maketmpSurfaceFieldGlobalOperator(Type, Foam::scalar, *)    \
+    maketmptmpSurfaceFieldGlobalOperator(Type, Foam::scalar, *) \
+    makeSurfaceFieldGlobalOperator(Type, Foam::scalar, /)
 
-#define makeSurfaceField(deviceField, Type)                     \
-    template class Foam::deviceSurfaceField<deviceField, Type>; \
-    makeSurfaceFieldGlobalOperators(deviceField, Type)          \
+#define makeSurfaceField(Type)                     \
+    template class Foam::deviceSurfaceField<Type>; \
+    makeSurfaceFieldGlobalOperators(Type)          \
 
-#define makeSurfaceFields(deviceField)          \
-    makeSurfaceField(deviceField, Foam::scalar) \
-    makeSurfaceField(deviceField, Foam::vector) \
-    makeSurfaceField(deviceField, Foam::tensor) \
-
-#ifdef have_cuda
-makeSurfaceFields(Foam::cudaField)
-#else
-makeSurfaceFields(Foam::cpuField)
-#endif
+makeSurfaceField(Foam::scalar)
+makeSurfaceField(Foam::vector)
+makeSurfaceField(Foam::tensor)
 
 // ************************************************************************* //

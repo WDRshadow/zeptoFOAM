@@ -203,8 +203,8 @@ Foam::fvc::interpolate
 }
 */
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+template<class Type>
+Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::devicefvc::interpolate
 (
     const deviceVolumeField<Type>& vf,
@@ -244,8 +244,8 @@ Foam::fvc::interpolate
 }
 */
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceField<deviceField, Type>>
+template<class Type>
+Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::devicefvc::interpolate
 (
     const deviceVolumeField<Type>& vf
@@ -259,7 +259,7 @@ Foam::devicefvc::interpolate
             << endl;
     }
 
-    return interpolate<deviceField, Type>(vf, "interpolate(" + vf.name() + ')');
+    return interpolate(vf, "interpolate(" + vf.name() + ')');
 }
 
 /*
@@ -316,18 +316,17 @@ Foam::fvc::interpolate
 }
 */
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceSurfaceField
     <
-        deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
 Foam::devicefvc::dotInterpolate
 (
-    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+    const Foam::deviceSurfaceField<Foam::vector>& Sf,
     const Foam::deviceVolumeField<Type>& vf
 )
 {
@@ -347,18 +346,17 @@ Foam::devicefvc::dotInterpolate
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceSurfaceField
     <
-        deviceField,
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
 Foam::devicefvc::dotInterpolate
 (
-    const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+    const Foam::deviceSurfaceField<Foam::vector>& Sf,
     const tmp<deviceVolumeField<Type>>& tvf
 )
 {
@@ -366,7 +364,6 @@ Foam::devicefvc::dotInterpolate
     <
         deviceSurfaceField
         <
-            deviceField,
             typename Foam::innerProduct<Foam::vector, Type>::type
         >
     > tsf = dotInterpolate(Sf, tvf());

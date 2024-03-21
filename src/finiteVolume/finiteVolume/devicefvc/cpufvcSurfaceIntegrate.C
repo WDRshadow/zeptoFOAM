@@ -41,11 +41,11 @@ namespace devicefvc
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 void surfaceIntegrate
 (
     deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<deviceField, Type>& ssf
+    const deviceSurfaceField<Type>& ssf
 )
 {
     const label* owner = vf.mesh().owner().cdata();
@@ -87,7 +87,7 @@ template void                                                           \
 surfaceIntegrate                                                        \
 (                                                                       \
     deviceVolumeField<Type>& vf,                                        \
-    const deviceSurfaceField<cpuField, Type>& ssf                       \
+    const deviceSurfaceField<Type>& ssf                                 \
 );
 
 makedevicefvcSurfaceIntegrate(scalar)

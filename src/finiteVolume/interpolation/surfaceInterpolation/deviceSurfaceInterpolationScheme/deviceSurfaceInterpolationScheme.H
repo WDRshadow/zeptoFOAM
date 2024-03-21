@@ -102,7 +102,7 @@ public:
             MeshFlux,
             (
                 const fvMesh& mesh,
-                const deviceSurfaceField<deviceField, scalar>& faceFlux,
+                const deviceSurfaceField<scalar>& faceFlux,
                 Istream& schemeData
             ),
             (mesh, faceFlux, schemeData)
@@ -131,7 +131,7 @@ public:
         static tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> New
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<deviceField, scalar>& faceFlux,
+            const deviceSurfaceField<scalar>& faceFlux,
             Istream& schemeData
         );
 
@@ -165,28 +165,27 @@ public:
         <
             deviceSurfaceField
             <
-                deviceField,
                 typename innerProduct<vector, Type>::type
             >
         >
         dotInterpolate
         (
-            const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+            const deviceSurfaceField<vector>& Sf,
             const deviceVolumeField<Type>& vfTmp,
-            const tmp<deviceSurfaceField<deviceField, scalar>>& tlambdas
+            const tmp<deviceSurfaceField<scalar>>& tlambdas
         );
 
         //- Return the face-interpolate of the given cell field
         //  with the given weighting factors
-        static tmp<deviceSurfaceField<deviceField, Type>>
+        static tmp<deviceSurfaceField<Type>>
         interpolate
         (
             const deviceVolumeField<Type>&,
-            const tmp<deviceSurfaceField<deviceField,scalar>>&
+            const tmp<deviceSurfaceField<scalar>>&
         );
 
         //- Return the interpolation weighting factors for the given field
-        virtual const deviceSurfaceField<deviceField, scalar>& weights
+        virtual const deviceSurfaceField<scalar>& weights
         (
             const deviceVolumeField<Type>& vf
         ) const = 0;
@@ -212,13 +211,12 @@ public:
         <
             deviceSurfaceField
             <
-                deviceField,
                 typename innerProduct<vector, Type>::type
             >
         >
         dotInterpolate
         (
-            const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+            const deviceSurfaceField<vector>& Sf,
             const deviceVolumeField<Type>& vf
         ) const;
 
@@ -228,24 +226,23 @@ public:
         <
             deviceSurfaceField
             <
-                deviceField,
                 typename innerProduct<vector, Type>::type
             >
         >
         dotInterpolate
         (
-            const Foam::deviceSurfaceField<deviceField, Foam::vector>& Sf,
+            const deviceSurfaceField<vector>& Sf,
             const tmp<deviceVolumeField<Type>>& vf
         ) const;
 
         //- Return the face-interpolate of the given cell field
         //  with explicit correction
-        virtual tmp<deviceSurfaceField<deviceField, Type>>
+        virtual tmp<deviceSurfaceField<Type>>
         interpolate(const deviceVolumeField<Type>&) const;
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction
-        tmp<deviceSurfaceField<deviceField, Type>>
+        tmp<deviceSurfaceField<Type>>
         interpolate
         (
             const tmp<deviceVolumeField<Type>>&

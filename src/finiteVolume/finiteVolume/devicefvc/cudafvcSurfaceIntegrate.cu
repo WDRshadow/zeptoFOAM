@@ -89,11 +89,11 @@ void cudaFvcSurfaceIntegrateBoundary
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 void surfaceIntegrate
 (
     deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<deviceField, Type>& ssf
+    const deviceSurfaceField<Type>& ssf
 )
 {
     const label nComps = pTraits<Type>::nComponents;
@@ -142,7 +142,7 @@ template void                                                           \
 surfaceIntegrate                                                        \
 (                                                                       \
     deviceVolumeField<Type>& vf,                                        \
-    const deviceSurfaceField<cudaField, Type>& ssf                      \
+    const deviceSurfaceField<Type>& ssf                                 \
 );
 
 makedevicefvcSurfaceIntegrate(scalar)

@@ -53,10 +53,10 @@ namespace Foam
 namespace devicefvc
 {
     //- Return the face-flux field obtained from the given volVectorField
-    tmp<deviceSurfaceField<deviceField, scalar>> flux(const deviceVolumeField<vector>& vvf);
+    tmp<deviceSurfaceField<scalar>> flux(const deviceVolumeField<vector>& vvf);
 
     //- Return the face-flux field obtained from the given tmp volVectorField
-    tmp<deviceSurfaceField<deviceField, scalar>> flux(const tmp<deviceVolumeField<vector>>& tvvf);
+    tmp<deviceSurfaceField<scalar>> flux(const tmp<deviceVolumeField<vector>>& tvvf);
 
     /* template<class Type>
     tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> flux

@@ -52,7 +52,7 @@ tmp
 >
 grad
 (
-    const deviceSurfaceField<deviceField, Type>& ssf
+    const deviceSurfaceField<Type>& ssf
 )
 {
     return fv::deviceGaussGrad<deviceField, Type>::gradf(ssf, "grad(" + ssf.name() + ')');
@@ -69,7 +69,7 @@ tmp
 >
 grad
 (
-    const tmp<deviceSurfaceField<deviceField, Type>>& tssf
+    const tmp<deviceSurfaceField<Type>>& tssf
 )
 {
     typedef typename outerProduct<vector, Type>::type GradType;
