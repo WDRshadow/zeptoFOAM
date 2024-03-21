@@ -26,24 +26,24 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-// #include "devicelduMatrix.H"
+#include "devicelduMatrix.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
-/* namespace Foam
+namespace Foam
 {
-    defineTypeNameAndDebug(devicelduMatrix, 1);
-} */
+    defineTypeNameAndDebug(devicelduMatrix, 0);
+}
 
 
 /* // const Foam::scalar Foam::devicelduMatrix::defaultTolerance = 1e-6;
 // template<template<class> class deviceField>
 const Foam::Enum
 <
-    Foam::devicelduMatrix<deviceField>::normTypes
+    Foam::devicelduMatrix::normTypes
 >
-Foam::devicelduMatrix<deviceField>normTypesNames_
+Foam::devicelduMatrixnormTypesNames_
 ({
     { normTypes::NO_NORM, "none" },
     { normTypes::DEFAULT_NORM, "default" },
@@ -53,8 +53,7 @@ Foam::devicelduMatrix<deviceField>normTypesNames_
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::devicelduMatrix<deviceField>::devicelduMatrix(const deviceMesh<deviceField>& mesh)
+Foam::devicelduMatrix::devicelduMatrix(const deviceMesh& mesh)
 :
     mesh_(mesh),
     lowerPtr_(nullptr),
@@ -62,9 +61,7 @@ Foam::devicelduMatrix<deviceField>::devicelduMatrix(const deviceMesh<deviceField
     upperPtr_(nullptr)
 {}
 
-
-template<template<class> class deviceField>
-Foam::devicelduMatrix<deviceField>::devicelduMatrix(const devicelduMatrix<deviceField>& A)
+Foam::devicelduMatrix::devicelduMatrix(const devicelduMatrix& A)
 :
     mesh_(A.mesh_),
     lowerPtr_(nullptr),
@@ -87,9 +84,7 @@ Foam::devicelduMatrix<deviceField>::devicelduMatrix(const devicelduMatrix<device
     }
 }
 
-
-template<template<class> class deviceField>
-Foam::devicelduMatrix<deviceField>::devicelduMatrix(devicelduMatrix<deviceField>& A, bool reuse)
+Foam::devicelduMatrix::devicelduMatrix(devicelduMatrix& A, bool reuse)
 :
     mesh_(A.mesh_),
     lowerPtr_(nullptr),
@@ -135,7 +130,6 @@ Foam::devicelduMatrix<deviceField>::devicelduMatrix(devicelduMatrix<deviceField>
     }
 }
 
-
 /* Foam::devicelduMatrix::devicelduMatrix(const lduMesh& mesh, Istream& is)
 :
     lduMesh_(mesh),
@@ -161,9 +155,7 @@ Foam::devicelduMatrix<deviceField>::devicelduMatrix(devicelduMatrix<deviceField>
     }
 } */
 
-
-template<template<class> class deviceField>
-Foam::devicelduMatrix<deviceField>::~devicelduMatrix()
+Foam::devicelduMatrix::~devicelduMatrix()
 {
     if (lowerPtr_)
     {
@@ -181,9 +173,7 @@ Foam::devicelduMatrix<deviceField>::~devicelduMatrix()
     }
 }
 
-
-template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower()
+Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::lower()
 {
     if (!lowerPtr_)
     {
@@ -200,8 +190,7 @@ deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower()
     return *lowerPtr_;
 }
 
-template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag()
+Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::diag()
 {
     if (!diagPtr_)
     {
@@ -211,9 +200,7 @@ deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag()
     return *diagPtr_;
 }
 
-
-template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper()
+Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::upper()
 {
     if (!upperPtr_)
     {
@@ -230,9 +217,7 @@ deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper()
     return *upperPtr_;
 }
 
-
-template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower(const label nCoeffs)
+Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::lower(const label nCoeffs)
 {
     if (!lowerPtr_)
     {
@@ -249,9 +234,7 @@ deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower(const label
     return *lowerPtr_;
 }
 
-
-template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag(const label size)
+Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::diag(const label size)
 {
     if (!diagPtr_)
     {
@@ -261,9 +244,7 @@ deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag(const label 
     return *diagPtr_;
 }
 
-
-template<template<class> class deviceField>
-deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper(const label nCoeffs)
+Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::upper(const label nCoeffs)
 {
     if (!upperPtr_)
     {
@@ -280,9 +261,7 @@ deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper(const label
     return *upperPtr_;
 }
 
-
-template<template<class> class deviceField>
-const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower() const
+const Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::lower() const
 {
     if (!lowerPtr_ && !upperPtr_)
     {
@@ -301,9 +280,7 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::lower() con
     }
 }
 
-
-template<template<class> class deviceField>
-const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag() const
+const Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::diag() const
 {
     if (!diagPtr_)
     {
@@ -315,9 +292,7 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::diag() cons
     return *diagPtr_;
 }
 
-
-template<template<class> class deviceField>
-const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() const
+const Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::upper() const
 {
     if (!lowerPtr_ && !upperPtr_)
     {
@@ -481,9 +456,3 @@ const deviceField<Foam::scalar>& Foam::devicelduMatrix<deviceField>::upper() con
 
 // ************************************************************************* //
 
-#include "devicelduMatrixSolver.C"
-#include "devicelduMatrixPreconditioner.C"
-#include "devicelduMatrixOperations.C"
-#include "devicelduMatrixTemplates.C"
-
-// ************************************************************************* //

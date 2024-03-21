@@ -37,7 +37,7 @@ template <typename T>
 Foam::deviceVolumeField<T>::deviceVolumeField
 (
     const word& fieldName,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     GeometricField<T, fvPatchField, volMesh>& volumeField
 ):
     Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
@@ -55,7 +55,7 @@ template <typename T>
 Foam::deviceVolumeField<T>::deviceVolumeField
 (
     const word& fieldName,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     T* volumeField
 ):
     Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
@@ -73,7 +73,7 @@ template <typename T>
 Foam::deviceVolumeField<T>::deviceVolumeField
 (
     const word& fieldName,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const word patchFieldType
 ):
     Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
@@ -91,7 +91,7 @@ template <typename T>
 Foam::deviceVolumeField<T>::deviceVolumeField
 (
     const word& fieldName,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const T& value,
     const word patchFieldType
 ):

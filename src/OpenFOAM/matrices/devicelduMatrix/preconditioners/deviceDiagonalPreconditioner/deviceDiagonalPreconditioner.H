@@ -43,8 +43,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef deviceDiagonalPreconditioner_H
-#define deviceDiagonalPreconditioner_H
+#ifndef device_Diagonal_Preconditioner_H
+#define device_Diagonal_Preconditioner_H
 
 #include "direction.H"
 #include "devicelduMatrix.H"
@@ -59,10 +59,9 @@ namespace Foam
                 Class deviceDiagonalPreconditioner Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceDiagonalPreconditioner
 :
-    public devicelduMatrix<deviceField>::preconditioner
+    public devicelduMatrix::preconditioner
 {
     // Private data
 
@@ -90,7 +89,7 @@ public:
         //- Construct from matrix components and preconditioner solver controls
         deviceDiagonalPreconditioner
         (
-            const typename devicelduMatrix<deviceField>::solver&,
+            const typename devicelduMatrix::solver&,
             const dictionary& solverControlsUnused
         );
 

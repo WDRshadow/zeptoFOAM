@@ -33,13 +33,10 @@ License
 #include "deviceSurfaceField.H"
 #include "deviceVolumeField.H"
 
-// #include "fvCFD.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-// Constructor of the class
-template <template<class> class deviceField>
-Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
+Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     deviceSurfaceInterpolation<deviceField>(*this),
     mesh_(mesh),
     boundaryMesh_(mesh),
@@ -64,84 +61,56 @@ Foam::deviceMesh<deviceField>::deviceMesh( fvMesh& mesh ):
     ownerFaceDist_(nullptr),
     neighFaceDist_(nullptr)
 {
-/*----------------------------------------------------------------------------------------------------------------*\
-        The reason calls to MemPool's template member functions requires the template keyword is given in
-        ISO C++03 14.2/4:
-            When the name of a member template specialization appears after . or -> in a postfix-expression,
-            or after nested-name-specifier in a qualified-id, and the postfix-expression or qualified-id
-            explicitly depends on a template-parameter (14.6.2), the member template name must be prefixed
-            by the keyword template. Otherwise the name is assumed to name a non-template.
-\*----------------------------------------------------------------------------------------------------------------*/
-
     // Compute lists for cell loops
 #if defined(__CELLLOOPGRADIENT__)
     computeCellLoopLists();
 #endif
 
-    return;
 };
 
-// Destructor of the class (clear memory)
-template <template <class> class deviceField>
-Foam::deviceMesh<deviceField>::~deviceMesh()
-{
+// * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
 
-    return;
+Foam::deviceMesh::~deviceMesh()
+{
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-    // Make geometric data
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeV() const
+void Foam::deviceMesh::makeV() const
 {
-    this->VPtr_ = new deviceField<scalar>(this->mesh_.nCells(), const_cast<scalar*>(this->mesh_.cellVolumes().cdata()));
-    return;
+    this->VPtr_ = new deviceField<scalar>
+    (
+        this->mesh_.nCells(),
+        const_cast<scalar*>(this->mesh_.cellVolumes().cdata())
+    );
 }
 
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeSf() const
+void Foam::deviceMesh::makeSf() const
 {
     // Copying in the surface area vectors from OpenFOAM mesh
     this->SfPtr_ = new deviceSurfaceField<deviceField, vector>("Sf", *this);
     this->SfPtr_->copyIn(this->mesh_.Sf());
-    return;
 }
 
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeMagSf() const
+void Foam::deviceMesh::makeMagSf() const
 {
     this->magSfPtr_ = new deviceSurfaceField<deviceField, scalar>("magSf", *this);
     this->magSfPtr_->copyIn(this->mesh_.magSf());
-    return;
 }
 
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeC() const
+void Foam::deviceMesh::makeC() const
 {
     this->CPtr_ = new deviceVolumeField<vector>("C", *this);
     this->CPtr_->copyIn(this->mesh_.C());
-    return;
 }
 
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeCf() const
+void Foam::deviceMesh::makeCf() const
 {
     this->CfPtr_ = new deviceSurfaceField<deviceField, vector>("Cf", *this);
     this->CfPtr_->copyIn(this->mesh_.Cf());
-    return;
 }
 
-
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
-
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::deviceMesh<Foam::cudaField>;
-#else
-template class Foam::deviceMesh<Foam::cpuField>;
-#endif
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 

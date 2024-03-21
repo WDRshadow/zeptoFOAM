@@ -39,7 +39,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const deviceVolumeField<Type>& psi
 )
 :
-    Foam::devicelduMatrix<deviceField>::devicelduMatrix(psi.mesh()),
+    Foam::devicelduMatrix::devicelduMatrix(psi.mesh()),
     psi_(psi),
     source_(psi.internalField().size(), Zero),
     internalCoeffs_(psi.mesh().boundaryMesh().size()),
@@ -67,7 +67,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const deviceFvMatrix<deviceField, Type>& mat
 )
 :
-    Foam::devicelduMatrix<deviceField>::devicelduMatrix(mat),
+    Foam::devicelduMatrix::devicelduMatrix(mat),
     psi_(mat.psi_),
     source_(mat.source_),
     internalCoeffs_(mat.internalCoeffs_),
@@ -82,7 +82,7 @@ Foam::deviceFvMatrix<deviceField, Type>::deviceFvMatrix
     const tmp<deviceFvMatrix<deviceField, Type>>& tmat
 )
 :
-    Foam::devicelduMatrix<deviceField>::devicelduMatrix(tmat.constCast(), tmat.movable()),
+    Foam::devicelduMatrix::devicelduMatrix(tmat.constCast(), tmat.movable()),
     psi_(tmat().psi_),
     source_(tmat.constCast().source_, tmat.movable()),
     internalCoeffs_(tmat.constCast().internalCoeffs_, tmat.movable()),
@@ -205,7 +205,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<deviceField, Type>::solve(con
 
 
         // Solver call
-        solverPerf = devicelduMatrix<deviceField>::solver::New
+        solverPerf = devicelduMatrix::solver::New
         (
             psi.name() + pTraits<Type>::componentNames[cmpt],
             *this,
@@ -343,7 +343,7 @@ Foam::deviceFvMatrix<deviceField, Type>::H() const
         Hphi.internalField().replace(cmpt, boundaryDiagCmpt*psiCmpt);
     }
 
-    Hphi.internalField() += devicelduMatrix<deviceField>::H(psi_.internalField()).ref() + source_;
+    Hphi.internalField() += devicelduMatrix::H(psi_.internalField()).ref() + source_;
     addBoundarySource(Hphi.internalField());
 
     Hphi.internalField() /= psi_.mesh().V();
@@ -408,7 +408,7 @@ Foam::deviceFvMatrix<deviceField, Type>::flux() const
         fieldFlux.internalField().replace
         (
             cmpt,
-            devicelduMatrix<deviceField>::faceH(psi_.internalField().component(cmpt))
+            devicelduMatrix::faceH(psi_.internalField().component(cmpt))
         );
     }
 
@@ -464,7 +464,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator+=(const deviceFvMatrix<de
     internalCoeffs_ += fvmv.internalCoeffs_;
     boundaryCoeffs_ += fvmv.boundaryCoeffs_;
     source_ += fvmv.source_;
-    devicelduMatrix<deviceField>::operator+=(fvmv);
+    devicelduMatrix::operator+=(fvmv);
 }
 
 template<template<class> class deviceField, class Type>
@@ -480,7 +480,7 @@ void Foam::deviceFvMatrix<deviceField, Type>::operator-=(const deviceFvMatrix<de
     internalCoeffs_ -= fvmv.internalCoeffs_;
     boundaryCoeffs_ -= fvmv.boundaryCoeffs_;
     source_ -= fvmv.source_;
-    devicelduMatrix<deviceField>::operator-=(fvmv);
+    devicelduMatrix::operator-=(fvmv);
 }
 
 template<template<class> class deviceField, class Type>

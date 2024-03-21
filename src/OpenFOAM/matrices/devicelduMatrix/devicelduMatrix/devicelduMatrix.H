@@ -57,6 +57,7 @@ SourceFiles
 #include "FieldField.H"
 #include "deviceProcessorPatchField.H"
 #include "devicelduInterfaceField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -64,18 +65,13 @@ namespace Foam
 {
 
 // Forward Declarations
-template<template<class> class deviceField>
 class devicelduMatrix;
-
-// Ostream& operator<<(Ostream&, const devicelduMatrix&);
-// Ostream& operator<<(Ostream&, const InfoProxy<devicelduMatrix>&);
 
 
 /*---------------------------------------------------------------------------*\
                            Class devicelduMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class devicelduMatrix
 {
     // Private Data
@@ -83,7 +79,7 @@ class devicelduMatrix
         //- LDU mesh reference
         //const lduMesh& lduMesh_;
         // std::reference_wrapper<const lduMesh> lduMesh_;
-        const deviceMesh<deviceField>& mesh_;
+        const deviceMesh& mesh_;
 
         //- Coefficients (not including interfaces)
         deviceField<Foam::scalar> *lowerPtr_, *diagPtr_, *upperPtr_;
@@ -119,7 +115,7 @@ public:
 
         //- Construct given an LDU addressed mesh.
         //  The coefficients are initially empty for subsequent setting.
-        devicelduMatrix(const deviceMesh<deviceField>& mesh);
+        devicelduMatrix(const deviceMesh& mesh);
 
         //- Construct as copy
         devicelduMatrix(const devicelduMatrix& A);
@@ -141,7 +137,7 @@ public:
         // Access to addressing
 
             //- Return the LDU mesh from which the addressing is obtained
-            const deviceMesh<deviceField>& mesh() const noexcept
+            const deviceMesh& mesh() const noexcept
             {
                 return mesh_;
             }
@@ -374,7 +370,7 @@ public:
         // Protected Data
 
             word fieldName_;
-            const devicelduMatrix<deviceField>& matrix_;
+            const devicelduMatrix& matrix_;
             const FieldField<deviceField, scalar>& interfaceBouCoeffs_;
             FieldField<deviceField, scalar> interfaceIntCoeffs_;
             UPtrList<const devicelduInterfaceField<deviceField>> interfaces_;
@@ -468,7 +464,7 @@ public:
             solver
             (
                 const word& fieldName,
-                const devicelduMatrix<deviceField>& matrix,
+                const devicelduMatrix& matrix,
                 const FieldField<deviceField, scalar>& interfaceBouCoeffs,
                 const FieldField<deviceField, scalar>& interfaceIntCoeffs,
                 const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
@@ -478,11 +474,11 @@ public:
          // Selectors
 
             //- Return a new solver of given type
-            static autoPtr<devicelduMatrix<deviceField>::solver> New
+            static autoPtr<devicelduMatrix::solver> New
             (
                 const word& solverName,
                 const word& fieldName,
-                const devicelduMatrix<deviceField>& matrix,
+                const devicelduMatrix& matrix,
                 const FieldField<deviceField, scalar>& interfaceBouCoeffs,
                 const FieldField<deviceField, scalar>& interfaceIntCoeffs,
                 const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
@@ -490,10 +486,10 @@ public:
             );
 
             //- Return a new solver given dictionary
-            static autoPtr<devicelduMatrix<deviceField>::solver> New
+            static autoPtr<devicelduMatrix::solver> New
             (
                 const word& fieldName,
-                const devicelduMatrix<deviceField>& matrix,
+                const devicelduMatrix& matrix,
                 const FieldField<deviceField, scalar>& interfaceBouCoeffs,
                 const FieldField<deviceField, scalar>& interfaceIntCoeffs,
                 const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
@@ -834,8 +830,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "devicelduMatrix.C"
-    #include "devicelduMatrixUpdateMatrixInterfaces.C"
+    #include "devicelduMatrixTemplates.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

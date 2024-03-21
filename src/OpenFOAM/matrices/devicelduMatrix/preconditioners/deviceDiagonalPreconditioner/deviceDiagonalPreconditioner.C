@@ -34,41 +34,28 @@ License
 namespace Foam
 {
 
-#ifdef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceDiagonalPreconditioner<cudaField>, "diagonal", 0);
+defineTypeNameAndDebug(deviceDiagonalPreconditioner, 0);
 
-    devicelduMatrix<cudaField>::preconditioner::
-        addsymMatrixConstructorToTable<deviceDiagonalPreconditioner<cudaField>>
-        addcudadeviceDiagonalPreconditionerSymMatrixConstructorToTable_;
+devicelduMatrix::preconditioner::
+    addsymMatrixConstructorToTable<deviceDiagonalPreconditioner>
+    adddeviceDiagonalPreconditionerSymMatrixConstructorToTable_;
 
-   devicelduMatrix<cudaField>::preconditioner::
-        addasymMatrixConstructorToTable<deviceDiagonalPreconditioner<cudaField>>
-        addcudadeviceDiagonalPreconditionerAsymMatrixConstructorToTable_;
-#else
-    defineTemplateTypeNameAndDebugWithName(deviceDiagonalPreconditioner<cpuField>, "diagonal", 0);
-
-    devicelduMatrix<cpuField>::preconditioner::
-        addsymMatrixConstructorToTable<deviceDiagonalPreconditioner<cpuField>>
-        addcpudeviceDiagonalPreconditionerSymMatrixConstructorToTable_;
-
-    devicelduMatrix<cpuField>::preconditioner::
-        addasymMatrixConstructorToTable<deviceDiagonalPreconditioner<cpuField>>
-        addcpudeviceDiagonalPreconditionerAsymMatrixConstructorToTable_;
-#endif
+devicelduMatrix::preconditioner::
+    addasymMatrixConstructorToTable<deviceDiagonalPreconditioner>
+    adddeviceDiagonalPreconditionerAsymMatrixConstructorToTable_;
 
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-Foam::deviceDiagonalPreconditioner<deviceField>::deviceDiagonalPreconditioner
+Foam::deviceDiagonalPreconditioner::deviceDiagonalPreconditioner
 (
-    const typename devicelduMatrix<deviceField>::solver& sol,
+    const typename devicelduMatrix::solver& sol,
     const dictionary&
 )
 :
-    devicelduMatrix<deviceField>::preconditioner(sol),
+    devicelduMatrix::preconditioner(sol),
     rD(sol.matrix().diag().size(), 1.0)
 {
     // Generate reciprocal diagonal
@@ -78,8 +65,7 @@ Foam::deviceDiagonalPreconditioner<deviceField>::deviceDiagonalPreconditioner
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-void Foam::deviceDiagonalPreconditioner<deviceField>::precondition
+void Foam::deviceDiagonalPreconditioner::precondition
 (
     deviceField<scalar>& wA,
     const deviceField<scalar>& rA,
@@ -89,13 +75,5 @@ void Foam::deviceDiagonalPreconditioner<deviceField>::precondition
     wA = rA;
     wA *= rD;
 }
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-#ifdef have_cuda
-template class Foam::deviceDiagonalPreconditioner<Foam::cudaField>;
-#else
-template class Foam::deviceDiagonalPreconditioner<Foam::cpuField>;
-#endif
 
 // ************************************************************************* //

@@ -112,7 +112,7 @@ int main(int argc, char *argv[])
     fixedSizeMemoryPool* devPool = zeptoFoamCore.device_pool();
 
     InfoIfVerbose << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceField> devMesh(mesh);
+    deviceMesh devMesh(mesh);
 
     InfoIfVerbose << "Copying Pressure field..." << nl << nl;
     deviceVolumeField<scalar> devp("p", devMesh, p);

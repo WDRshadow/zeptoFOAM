@@ -65,7 +65,7 @@ template<template<class> class deviceField, class Type>
 class deviceFvMatrix
 :
     public refCount,
-    public devicelduMatrix<deviceField>
+    public devicelduMatrix
 {
 public:
 

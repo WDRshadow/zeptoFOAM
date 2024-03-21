@@ -75,7 +75,7 @@ public:
     deviceBoundaryField
     (
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word patchFieldType = "calculated"
     );
 
@@ -83,7 +83,7 @@ public:
     deviceBoundaryField
     (
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         boundarySrcField& boundaryField
     );
 
@@ -91,7 +91,7 @@ public:
     deviceBoundaryField
     (
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         T value,
         const word patchFieldType = "calculated"
     );

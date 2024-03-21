@@ -58,7 +58,7 @@ namespace Foam
 
 class deviceCuPCG
 :
-    public devicelduMatrix<cudaField>::solver
+    public devicelduMatrix::solver
 {
     // Private Data
 
@@ -69,7 +69,7 @@ class deviceCuPCG
     // Private Member Data
 
         //- Cached preconditioner
-        mutable autoPtr<typename devicelduMatrix<cudaField>::preconditioner> preconPtr_;
+        mutable autoPtr<typename devicelduMatrix::preconditioner> preconPtr_;
 
     // Private Member Functions
 
@@ -92,7 +92,7 @@ public:
         deviceCuPCG
         (
             const word& fieldName,
-            const devicelduMatrix<cudaField>& matrix,
+            const devicelduMatrix& matrix,
             const FieldField<cudaField, scalar>& interfaceBouCoeffs,
             const FieldField<cudaField, scalar>& interfaceIntCoeffs,
             const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,

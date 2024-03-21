@@ -163,9 +163,7 @@ void cudaComputeNormFactor
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-//- Sum the coefficients on each row of the matrix
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::sumA
+void Foam::devicelduMatrix::sumA
 (
     deviceField<scalar>& sumA
 ) const
@@ -194,9 +192,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     return;
 }
 
-//- Sum the coefficients on each row of the matrix
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::sumA
+void Foam::devicelduMatrix::sumA
 (
     deviceField<scalar>& sumA,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
@@ -248,11 +244,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     return;
 }
 
-
-
-//- Matrix multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Amul
+void Foam::devicelduMatrix::Amul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
@@ -287,9 +279,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
     return;
 }
 
-//- Matrix multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Amul
+void Foam::devicelduMatrix::Amul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi,
@@ -348,9 +338,8 @@ void Foam::devicelduMatrix<deviceField>::Amul
     );
     return;
 }
-//- Matrix transpose multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Tmul
+
+void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
@@ -385,9 +374,7 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     return;
 }
 
-//- Matrix transpose multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Tmul
+void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi,
@@ -445,10 +432,8 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     );
     return;
 }
-//- Return the matrix norm used to normalise the residual for the
-//- stopping criterion
-template<template<class> class deviceField>
-Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
+
+Foam::scalar Foam::devicelduMatrix::solver::normFactor
 (
     const deviceField<scalar>& psi,
     const deviceField<scalar>& source,
@@ -488,63 +473,5 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
     // return 2*gSumMag(source) + solverPerformance::small_;
 
 }
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template void Foam::devicelduMatrix<Foam::cudaField>::sumA
-(
-    Foam::cudaField<Foam::scalar>& sumA
-) const;
-
-template void Foam::devicelduMatrix<Foam::cudaField>::sumA
-(
-    cudaField<scalar>& sumA,
-    const FieldField<cudaField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces
-) const;
-
-    template void Foam::devicelduMatrix<Foam::cudaField>::Amul
-(
-    cudaField<scalar>& Apsi,
-    const cudaField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
-) const;
-
-template void Foam::devicelduMatrix<Foam::cudaField>::Amul
-(
-    cudaField<scalar>& Apsi,
-    const cudaField<scalar>& psi,
-    const FieldField<cudaField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,
-    const direction cmpt
-) const;
-
-template void Foam::devicelduMatrix<Foam::cudaField>::Tmul
-(
-    cudaField<scalar>& Apsi,
-    const cudaField<scalar>& psi,
-    const FieldField<cudaField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,
-    const direction cmpt
-) const;
-
-template void Foam::devicelduMatrix<Foam::cudaField>::Tmul
-(
-    cudaField<scalar>& Apsi,
-    const cudaField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
-) const;
-
-template Foam::scalar Foam::devicelduMatrix<Foam::cudaField>::solver::normFactor
-(
-    const cudaField<scalar>& psi,
-    const cudaField<scalar>& source,
-    const cudaField<scalar>& Apsi,
-    cudaField<scalar>& tmpField
-) const;
 
 // ************************************************************************* //

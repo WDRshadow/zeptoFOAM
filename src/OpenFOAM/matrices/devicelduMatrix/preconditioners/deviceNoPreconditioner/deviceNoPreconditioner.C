@@ -36,21 +36,21 @@ namespace Foam
 #ifdef have_cuda
     defineTemplateTypeNameAndDebugWithName(deviceNoPreconditioner<cudaField>, "none", 0);
 
-    devicelduMatrix<cudaField>::preconditioner::
+    devicelduMatrix::preconditioner::
         addsymMatrixConstructorToTable<deviceNoPreconditioner<cudaField>>
         addcudadeviceNoPreconditionerSymMatrixConstructorToTable_;
 
-   devicelduMatrix<cudaField>::preconditioner::
+   devicelduMatrix::preconditioner::
         addasymMatrixConstructorToTable<deviceNoPreconditioner<cudaField>>
         addcudadeviceNoPreconditionerAsymMatrixConstructorToTable_;
 #else
     defineTemplateTypeNameAndDebugWithName(deviceNoPreconditioner<cpuField>, "none", 0);
 
-    devicelduMatrix<cpuField>::preconditioner::
+    devicelduMatrix::preconditioner::
         addsymMatrixConstructorToTable<deviceNoPreconditioner<cpuField>>
         addcpudeviceNoPreconditionerSymMatrixConstructorToTable_;
 
-    devicelduMatrix<cpuField>::preconditioner::
+    devicelduMatrix::preconditioner::
         addasymMatrixConstructorToTable<deviceNoPreconditioner<cpuField>>
         addcpudeviceNoPreconditionerAsymMatrixConstructorToTable_;
 #endif
@@ -62,11 +62,11 @@ namespace Foam
 template<template<class> class deviceField>
 Foam::deviceNoPreconditioner<deviceField>::deviceNoPreconditioner
 (
-    const typename devicelduMatrix<deviceField>::solver& sol,
+    const typename devicelduMatrix::solver& sol,
     const dictionary&
 )
 :
-    devicelduMatrix<deviceField>::preconditioner(sol)
+    devicelduMatrix::preconditioner(sol)
 {}
 
 

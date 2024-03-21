@@ -28,25 +28,21 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "lduMatrix.H"
+#include "devicelduMatrix.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
-#define makedeviceSymPreconditioner(deviceField)                                                       \
-    typedef devicelduMatrix<deviceField>::preconditioner devicelduMatrix##deviceField##preconditioner; \
-    defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##preconditioner, symMatrix);
 
-#define makedeviceAsymPreconditioner(deviceField)                                                      \
-    typedef devicelduMatrix<deviceField>::preconditioner devicelduMatrix##deviceField##preconditioner; \
-    defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##preconditioner, asymMatrix);
+defineRunTimeSelectionTable(devicelduMatrix::preconditioner, symMatrix);
+defineRunTimeSelectionTable(devicelduMatrix::preconditioner, asymMatrix);
 
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::word Foam::devicelduMatrix<deviceField>::preconditioner::getName
+Foam::word Foam::devicelduMatrix::preconditioner::getName
 (
     const dictionary& solverControls
 )
@@ -70,9 +66,8 @@ Foam::word Foam::devicelduMatrix<deviceField>::preconditioner::getName
 }
 
 
-template<template<class> class deviceField>
-Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::preconditioner>
-Foam::devicelduMatrix<deviceField>::preconditioner::New
+Foam::autoPtr<typename Foam::devicelduMatrix::preconditioner>
+Foam::devicelduMatrix::preconditioner::New
 (
     const solver& sol,
     const dictionary& solverControls
@@ -112,7 +107,7 @@ Foam::devicelduMatrix<deviceField>::preconditioner::New
             ) << exit(FatalIOError);
         }
 
-        return autoPtr<typename devicelduMatrix<deviceField>::preconditioner>
+        return autoPtr<typename devicelduMatrix::preconditioner>
         (
             ctorPtr
             (
@@ -137,7 +132,7 @@ Foam::devicelduMatrix<deviceField>::preconditioner::New
             ) << exit(FatalIOError);
         }
 
-        return autoPtr<typename devicelduMatrix<deviceField>::preconditioner>
+        return autoPtr<typename devicelduMatrix::preconditioner>
         (
             ctorPtr
             (

@@ -42,7 +42,7 @@ namespace Foam
 {
     defineTypeNameAndDebug(deviceCuPCG, 0);
 
-    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceCuPCG>
+    devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceCuPCG>
         addcpudeviceCuPCGSymMatrixConstructorToTable_;
 }
 
@@ -52,14 +52,14 @@ namespace Foam
 Foam::deviceCuPCG::deviceCuPCG
 (
     const word& fieldName,
-    const devicelduMatrix<cudaField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<cudaField, scalar>& interfaceBouCoeffs,
     const FieldField<cudaField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,
     const dictionary& solverControls
 )
 :
-    devicelduMatrix<cudaField>::solver
+    devicelduMatrix::solver
     (
         fieldName,
         matrix,
@@ -83,7 +83,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
 {
     solverPerformance solverPerf
     (
-        devicelduMatrix<cudaField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
+        devicelduMatrix::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
 
@@ -152,7 +152,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     scalar normFactor = this->normFactor(psi, source, wA, pA);
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "Normalisation factor", normFactor);
 
-    if ((this->log_ >= 2) || (lduMatrix::debug >= 2))
+    if ((this->log_ >= 2) || (devicelduMatrix::debug >= 2))
     {
         Info<< "   Normalisation factor = " << normFactor << endl;
     }
@@ -173,7 +173,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
         // --- Select and construct the preconditioner
         if (!this->preconPtr_)
         {
-            this->preconPtr_ = devicelduMatrix<cudaField>::preconditioner::New
+            this->preconPtr_ = devicelduMatrix::preconditioner::New
             (
                 *this,
                 this->controlDict_

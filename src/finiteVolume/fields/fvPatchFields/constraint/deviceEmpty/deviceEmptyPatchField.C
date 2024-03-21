@@ -38,7 +38,7 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const word&           type,
     const T* srcData
 ):
@@ -60,7 +60,7 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
               T               value
 ):

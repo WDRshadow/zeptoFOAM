@@ -52,10 +52,9 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 
-template<template<class> class deviceField>
 class deviceDiagonalSolver
 :
-    public devicelduMatrix<deviceField>::solver
+    public devicelduMatrix::solver
 {
 public:
 
@@ -78,7 +77,7 @@ public:
         deviceDiagonalSolver
         (
             const word& fieldName,
-            const devicelduMatrix<deviceField>& matrix,
+            const devicelduMatrix& matrix,
             const FieldField<deviceField, scalar>& interfaceBouCoeffs,
             const FieldField<deviceField, scalar>& interfaceIntCoeffs,
             const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,

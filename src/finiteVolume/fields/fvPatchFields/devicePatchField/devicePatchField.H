@@ -47,7 +47,7 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField> class deviceMesh;
+class deviceMesh;
 
 /*---------------------------------------------------------------------------*\
               Class devicePatchField Declaration
@@ -73,7 +73,7 @@ private:
     const deviceField<T>& internalField_;
 
     // Reference to the mesh
-    const deviceMesh<deviceField>& mesh_;
+    const deviceMesh& mesh_;
 
     // Type of the boundary condition
     word type_;
@@ -90,7 +90,7 @@ public:
     (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
         const T* srcData
     );
@@ -101,7 +101,7 @@ public:
     (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
               T               value
     );
@@ -122,7 +122,7 @@ public:
     (
         const word&           patchFieldType,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const devicePatch&    patch,
         const T* srcData
     );
@@ -132,7 +132,7 @@ public:
     (
         const word&           patchFieldType,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const devicePatch&    patch,
               T               value
     );
@@ -199,7 +199,7 @@ public:
     }
 
     // Return reference to the mesh
-    const deviceMesh<deviceField>& mesh() const
+    const deviceMesh& mesh() const
     {
         return mesh_;
     }

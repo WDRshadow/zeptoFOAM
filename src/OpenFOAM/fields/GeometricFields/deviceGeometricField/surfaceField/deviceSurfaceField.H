@@ -102,7 +102,7 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField
     );
 
@@ -110,7 +110,7 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         T* surfaceField
     );
 
@@ -118,7 +118,7 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word patchFieldType = "calculated"
     );
 
@@ -126,7 +126,7 @@ public:
     deviceSurfaceField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const T& value,
         const word patchFieldType = "calculated"
     );

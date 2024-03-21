@@ -39,7 +39,7 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const word&           type,
     const T* srcData
 ):
@@ -60,7 +60,7 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
               T               value
 ):

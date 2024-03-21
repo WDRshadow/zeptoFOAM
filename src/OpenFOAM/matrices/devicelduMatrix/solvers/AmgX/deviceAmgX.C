@@ -43,13 +43,13 @@ namespace Foam
 #ifndef have_cuda
     defineTemplateTypeNameAndDebugWithName(deviceAmgX<cpuField>, "AmgX", 0);
 
-    devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<deviceAmgX<cpuField>>
+    devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX<cpuField>>
         addcpudeviceAmgXSymMatrixConstructorToTable_;
 
 #else
     defineTemplateTypeNameAndDebugWithName(deviceAmgX<cudaField>, "AmgX", 0);
 
-    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceAmgX<cudaField>>
+    devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX<cudaField>>
         addcudadeviceAmgXSymMatrixConstructorToTable_;
 #endif
 }
@@ -61,14 +61,14 @@ template<template<class> class deviceField>
 Foam::deviceAmgX<deviceField>::deviceAmgX
 (
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 :
-    devicelduMatrix<deviceField>::solver
+    devicelduMatrix::solver
     (
         fieldName,
         matrix,

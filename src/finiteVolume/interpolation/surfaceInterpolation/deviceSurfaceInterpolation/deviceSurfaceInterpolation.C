@@ -36,7 +36,7 @@ Description
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
 
 template <template<class> class deviceField>
-Foam::deviceSurfaceInterpolation<deviceField>::deviceSurfaceInterpolation(const deviceMesh<deviceField>& mesh)
+Foam::deviceSurfaceInterpolation<deviceField>::deviceSurfaceInterpolation(const deviceMesh& mesh)
 :
     mesh_(mesh),
     weights_(nullptr),

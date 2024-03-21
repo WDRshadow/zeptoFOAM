@@ -33,10 +33,9 @@ Description
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 
-template<template<class> class deviceField>
 template<class Type>
-Foam::tmp<deviceField<Type>>
-Foam::devicelduMatrix<deviceField>::H(const tmp<deviceField<Type>>& tpsi) const
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::H(const tmp<Foam::deviceField<Type>>& tpsi) const
 {
     tmp<deviceField<Type>> tHpsi(H(tpsi()));
     tpsi.clear();

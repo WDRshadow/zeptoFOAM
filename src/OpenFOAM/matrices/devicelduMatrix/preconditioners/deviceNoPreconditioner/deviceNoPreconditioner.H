@@ -59,7 +59,7 @@ namespace Foam
 template<template<class> class deviceField>
 class deviceNoPreconditioner
 :
-    public devicelduMatrix<deviceField>::preconditioner
+    public devicelduMatrix::preconditioner
 {
     // Private Member Functions
 
@@ -81,7 +81,7 @@ public:
         //- Construct from matrix components and preconditioner solver controls
         deviceNoPreconditioner
         (
-            const typename devicelduMatrix<deviceField>::solver&,
+            const typename devicelduMatrix::solver&,
             const dictionary& solverControlsUnused
         );
 

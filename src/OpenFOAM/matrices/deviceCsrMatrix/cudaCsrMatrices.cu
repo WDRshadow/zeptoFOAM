@@ -360,7 +360,7 @@ inline void applyValuePermutation
 
 //- Find permutation array and new addressing vectors
 template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix<deviceField>& lduMatrix)
+void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix& lduMatrix)
 {
     const label nCells = lduMatrix.mesh().nCells();
     const label nIntFaces = lduMatrix.mesh().nInternalFaces();
@@ -418,7 +418,7 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
 
 //- Apply permutation to LDU values
 template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix<deviceField>& lduMatrix)
+void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix& lduMatrix)
 {
     // Verify that the permutation has already been computed
     if(!ldu2csrPerm_)

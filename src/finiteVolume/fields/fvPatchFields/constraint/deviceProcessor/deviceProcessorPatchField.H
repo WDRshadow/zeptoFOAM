@@ -110,7 +110,7 @@ public:
     (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type = "unknown",
         const T* srcData = nullptr
     );
@@ -121,7 +121,7 @@ public:
     (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
               T               value
     );

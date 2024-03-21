@@ -34,8 +34,7 @@ License
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Sum the coefficients on each row of the matrix
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::sumA
+void Foam::devicelduMatrix::sumA
 (
     deviceField<scalar>& sumA
 
@@ -63,8 +62,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     return;
 }
 //- Sum the coefficients on each row of the matrix
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::sumA
+void Foam::devicelduMatrix::sumA
 (
     deviceField<scalar>& sumA,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
@@ -112,9 +110,7 @@ void Foam::devicelduMatrix<deviceField>::sumA
     return;
 }
 
-//- Matrix multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Amul
+void Foam::devicelduMatrix::Amul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
@@ -145,9 +141,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
     return;
 }
 
-//- Matrix multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Amul
+void Foam::devicelduMatrix::Amul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi,
@@ -204,9 +198,7 @@ void Foam::devicelduMatrix<deviceField>::Amul
     return;
 }
 
-//- Matrix transpose multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Tmul
+void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
@@ -237,9 +229,7 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     return;
 }
 
-//- Matrix transpose multiplication with updated interfaces.
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::Tmul
+void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi,
@@ -297,11 +287,7 @@ void Foam::devicelduMatrix<deviceField>::Tmul
     return;
 }
 
-
-//- Return the matrix norm used to normalise the residual for the
-//- stopping criterion
-template<template<class> class deviceField>
-Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
+Foam::scalar Foam::devicelduMatrix::solver::normFactor
 (
     const deviceField<scalar>& psi,
     const deviceField<scalar>& source,
@@ -338,60 +324,5 @@ Foam::scalar Foam::devicelduMatrix<deviceField>::solver::normFactor
     // return 2*gSumMag(source) + solverPerformance::small_;
 
 }
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template void Foam::devicelduMatrix<Foam::cpuField>::sumA
-(
-    Foam::cpuField<Foam::scalar>& sumA
-) const;
-
-template void Foam::devicelduMatrix<Foam::cpuField>::sumA
-(
-    Foam::cpuField<Foam::scalar>& sumA,
-    const FieldField<cpuField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField<cpuField>>& interfaces
-) const;
-
-template void Foam::devicelduMatrix<Foam::cpuField>::Amul
-(
-    cpuField<scalar>& Apsi,
-    const cpuField<scalar>& psi,
-    const FieldField<cpuField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField<cpuField>>& interfaces,
-    const direction cmpt
-) const;
-
-template void Foam::devicelduMatrix<Foam::cpuField>::Amul
-(
-    cpuField<scalar>& Apsi,
-    const cpuField<scalar>& psi
-) const;
-
-template void Foam::devicelduMatrix<Foam::cpuField>::Tmul
-(
-    cpuField<scalar>& Apsi,
-    const cpuField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
-) const;
-
-template void Foam::devicelduMatrix<Foam::cpuField>::Tmul
-(
-    cpuField<scalar>& Apsi,
-    const cpuField<scalar>& psi,
-    const FieldField<cpuField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<cpuField>>& interfaces,
-    const direction cmpt
-) const;
-
-template Foam::scalar Foam::devicelduMatrix<Foam::cpuField>::solver::normFactor
-(
-    const cpuField<scalar>& psi,
-    const cpuField<scalar>& source,
-    const cpuField<scalar>& Apsi,
-    cpuField<scalar>& tmpField
-) const;
 
 // ************************************************************************* //

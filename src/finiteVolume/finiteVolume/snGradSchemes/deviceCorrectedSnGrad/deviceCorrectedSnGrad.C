@@ -51,7 +51,7 @@ deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
     const deviceVolumeField<Type>& vf
 ) const
 {
-    const deviceMesh<deviceField>& mesh = vf.mesh();
+    const deviceMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
     tmp<deviceSurfaceField<deviceField, Type>> tssf =
@@ -76,7 +76,7 @@ deviceCorrectedSnGrad<deviceField, Type>::correction
     const deviceVolumeField<Type>& vf
 ) const
 {
-    const deviceMesh<deviceField>& mesh = vf.mesh();
+    const deviceMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
     tmp<deviceSurfaceField<deviceField, Type>> tssf

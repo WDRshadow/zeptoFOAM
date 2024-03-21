@@ -30,10 +30,11 @@ Description
 \*---------------------------------------------------------------------------*/
 
 
+#include "devicelduMatrix.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::operator+=(const devicelduMatrix<deviceField>& A)
+void Foam::devicelduMatrix::operator+=(const devicelduMatrix& A)
 {
     if (A.diagPtr_)
     {
@@ -109,8 +110,7 @@ void Foam::devicelduMatrix<deviceField>::operator+=(const devicelduMatrix<device
     }
 }
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::operator-=(const devicelduMatrix<deviceField>& A)
+void Foam::devicelduMatrix::operator-=(const devicelduMatrix& A)
 {
     if (A.diagPtr_)
     {

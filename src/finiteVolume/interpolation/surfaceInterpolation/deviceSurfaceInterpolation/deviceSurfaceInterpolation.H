@@ -50,7 +50,6 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField>
 class deviceMesh;
 template <template<class> class deviceField, typename T>
 class deviceSurfaceField;
@@ -65,7 +64,7 @@ class deviceSurfaceInterpolation
     // Private Data
 
         // Reference to fvMesh
-        const deviceMesh<deviceField>& mesh_;
+        const deviceMesh& mesh_;
 
         // Demand-driven data
 
@@ -96,7 +95,7 @@ public:
     // Constructors
 
         //- Construct given an fvMesh
-        explicit deviceSurfaceInterpolation(const deviceMesh<deviceField>& mesh);
+        explicit deviceSurfaceInterpolation(const deviceMesh& mesh);
 
 
     //- Destructor

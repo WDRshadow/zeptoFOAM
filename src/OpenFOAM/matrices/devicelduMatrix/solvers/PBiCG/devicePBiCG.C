@@ -38,13 +38,13 @@ namespace Foam
 #ifdef have_cuda
     defineTemplateTypeNameAndDebugWithName(devicePBiCG<cudaField>, "PBiCG", 0);
 
-    devicelduMatrix<cudaField>::solver::addasymMatrixConstructorToTable<devicePBiCG<cudaField>>
+    devicelduMatrix::solver::addasymMatrixConstructorToTable<devicePBiCG<cudaField>>
         addcudadevicePBiCGAsymMatrixConstructorToTable_;
 
 #else
     defineTemplateTypeNameAndDebugWithName(devicePBiCG<cpuField>, "PBiCG", 0);
 
-    devicelduMatrix<cpuField>::solver::addasymMatrixConstructorToTable<devicePBiCG<cpuField>>
+    devicelduMatrix::solver::addasymMatrixConstructorToTable<devicePBiCG<cpuField>>
         addcpudevicePBiCGAsymMatrixConstructorToTable_;
 #endif
 }
@@ -56,14 +56,14 @@ template<template<class> class deviceField>
 Foam::devicePBiCG<deviceField>::devicePBiCG
 (
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 :
-    devicelduMatrix<deviceField>::solver
+    devicelduMatrix::solver
     (
         fieldName,
         matrix,
@@ -88,7 +88,7 @@ Foam::solverPerformance Foam::devicePBiCG<deviceField>::solve
 
     solverPerformance solverPerf
     (
-        devicelduMatrix<deviceField>::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
+        devicelduMatrix::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
     #define L1(field) field.normL1()
@@ -123,7 +123,7 @@ Foam::solverPerformance Foam::devicePBiCG<deviceField>::solve
     scalar normFactor = this->normFactor(psi, source, wA, pA);
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "Normalisation factor", normFactor);
 
-    if ((this->log_ >= 2) || (lduMatrix::debug >= 2))
+    if ((this->log_ >= 2) || (devicelduMatrix::debug >= 2))
     {
         Info<< "   Normalisation factor = " << normFactor << endl;
     }
@@ -165,7 +165,7 @@ Foam::solverPerformance Foam::devicePBiCG<deviceField>::solve
         // --- Select and construct the preconditioner
         if (!this->preconPtr_)
         {
-            this->preconPtr_ = devicelduMatrix<deviceField>::preconditioner::New
+            this->preconPtr_ = devicelduMatrix::preconditioner::New
             (
                 *this,
                 this->controlDict_

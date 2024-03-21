@@ -43,7 +43,7 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>&     internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const word patchFieldType
 )
 {
@@ -73,7 +73,7 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     boundarySrcField& boundaryField
 )
 {
@@ -99,7 +99,7 @@ template <template<class> class deviceField, typename T, class boundarySrcField>
 Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     T value,
     const word patchFieldType
 )

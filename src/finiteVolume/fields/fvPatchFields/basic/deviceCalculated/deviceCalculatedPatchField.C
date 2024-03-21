@@ -38,7 +38,7 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const word&           type,
     const T* srcData
 ):
@@ -60,7 +60,7 @@ Foam::deviceCalculatedPatchField<deviceField, T>::deviceCalculatedPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
               T               value
 ):
@@ -127,14 +127,8 @@ Foam::tmp<deviceField<T>> Foam::deviceCalculatedPatchField<deviceField, T>::valu
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
-template class Foam::deviceCalculatedPatchField<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceCalculatedPatchField<Foam::cudaField, Foam::vector>;
-template class Foam::deviceCalculatedPatchField<Foam::cudaField, Foam::tensor>;
-#else
-template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::vector>;
-template class Foam::deviceCalculatedPatchField<Foam::cpuField, Foam::tensor>;
-#endif
+template class Foam::deviceCalculatedPatchField<Foam::deviceField, Foam::scalar>;
+template class Foam::deviceCalculatedPatchField<Foam::deviceField, Foam::vector>;
+template class Foam::deviceCalculatedPatchField<Foam::deviceField, Foam::tensor>;
 
 // ************************************************************************* //

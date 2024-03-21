@@ -100,7 +100,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         GeometricField<T, fvPatchField, volMesh>& volumeField
     );
 
@@ -108,7 +108,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         T* volumeField
     );
 
@@ -116,7 +116,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word patchFieldType = "calculated"
     );
 
@@ -124,7 +124,7 @@ public:
     deviceVolumeField
     (
         const word& fieldName,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const T& value,
         const word patchFieldType = "calculated"
     );

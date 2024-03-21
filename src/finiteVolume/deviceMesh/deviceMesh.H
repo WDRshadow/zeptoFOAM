@@ -39,6 +39,7 @@ SourceFiles
 #ifndef device_Mesh_H
 #define device_Mesh_H
 
+#include "deviceField.H"
 #include "fvMesh.H"
 #include "MemoryPool.H"
 #include "deviceBoundaryMesh.H"
@@ -58,7 +59,6 @@ template <typename T> class deviceVolumeField;
                            Class deviceMesh Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceMesh:
      public deviceSurfaceInterpolation<deviceField>
 {

@@ -96,7 +96,7 @@ class deviceCsrMatrix
     // Private methods
 
         //- Computation of the permutatrion array
-            void computePermutation(const devicelduMatrix<deviceField>& lduMatrix);
+        void computePermutation(const devicelduMatrix& lduMatrix);
 
 public:
 
@@ -161,7 +161,7 @@ public:
         // Operations
 
             //- Apply permutation from LDU to CSR
-            void applyPermutation(const devicelduMatrix<deviceField>& lduMatrix);
+            void applyPermutation(const devicelduMatrix& lduMatrix);
 
             //- Deallocate useless addressing pointer
             void clearAddressing();

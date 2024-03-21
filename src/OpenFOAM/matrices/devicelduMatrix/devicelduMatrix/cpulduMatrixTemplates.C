@@ -33,10 +33,9 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template<template<class> class deviceField>
 template<class Type>
-Foam::tmp<deviceField<Type>>
-Foam::devicelduMatrix<deviceField>::H(const deviceField<Type>& psi) const
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::H(const Foam::deviceField<Type>& psi) const
 {
     tmp<deviceField<Type>> tHpsi
     (
@@ -63,10 +62,9 @@ Foam::devicelduMatrix<deviceField>::H(const deviceField<Type>& psi) const
     return tHpsi;
 }
 
-template<template<class> class deviceField>
 template<class Type>
-Foam::tmp<deviceField<Type>>
-Foam::devicelduMatrix<deviceField>::faceH(const deviceField<Type>& psi) const
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::faceH(const Foam::deviceField<Type>& psi) const
 {
     if (this->lowerPtr_ || this->upperPtr_)
     {
@@ -105,10 +103,9 @@ Foam::devicelduMatrix<deviceField>::faceH(const deviceField<Type>& psi) const
 }
 
 
-template<template<class> class deviceField>
 template<class Type>
-Foam::tmp<deviceField<Type>>
-Foam::devicelduMatrix<deviceField>::faceH(const tmp<deviceField<Type>>& tpsi) const
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::faceH(const tmp<Foam::deviceField<Type>>& tpsi) const
 {
     tmp<deviceField<Type>> tfaceHpsi(faceH(tpsi()));
     tpsi.clear();
@@ -119,37 +116,37 @@ Foam::devicelduMatrix<deviceField>::faceH(const tmp<deviceField<Type>>& tpsi) co
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 template Foam::tmp<Foam::cpuField<Foam::scalar>>
-Foam::devicelduMatrix<Foam::cpuField>::H
+Foam::devicelduMatrix::H
 (
     const cpuField<scalar>& psi
 ) const;
 
 template Foam::tmp<Foam::cpuField<Foam::vector>>
-Foam::devicelduMatrix<Foam::cpuField>::H
+Foam::devicelduMatrix::H
 (
     const cpuField<vector>& psi
 ) const;
 
 template Foam::tmp<Foam::cpuField<Foam::scalar>>
-Foam::devicelduMatrix<Foam::cpuField>::faceH
+Foam::devicelduMatrix::faceH
 (
     const cpuField<scalar>& psi
 ) const;
 
 template Foam::tmp<Foam::cpuField<Foam::vector>>
-Foam::devicelduMatrix<Foam::cpuField>::faceH
+Foam::devicelduMatrix::faceH
 (
     const cpuField<vector>& psi
 ) const;
 
 template Foam::tmp<Foam::cpuField<Foam::scalar>>
-Foam::devicelduMatrix<Foam::cpuField>::faceH
+Foam::devicelduMatrix::faceH
 (
     const tmp<cpuField<scalar>>& tpsi
 ) const;
 
 template Foam::tmp<Foam::cpuField<Foam::vector>>
-Foam::devicelduMatrix<Foam::cpuField>::faceH
+Foam::devicelduMatrix::faceH
 (
     const tmp<cpuField<vector>>& tpsi
 ) const;

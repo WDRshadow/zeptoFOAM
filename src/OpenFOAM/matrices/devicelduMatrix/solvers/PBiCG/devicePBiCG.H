@@ -57,12 +57,12 @@ namespace Foam
 template<template<class> class deviceField>
 class devicePBiCG
 :
-    public devicelduMatrix<deviceField>::solver
+    public devicelduMatrix::solver
 {
     // Private Member Data
 
         //- Cached preconditioner
-        mutable autoPtr<typename devicelduMatrix<deviceField>::preconditioner> preconPtr_;
+        mutable autoPtr<typename devicelduMatrix::preconditioner> preconPtr_;
 
 
     // Private Member Functions
@@ -86,7 +86,7 @@ public:
         devicePBiCG
         (
             const word& fieldName,
-            const devicelduMatrix<deviceField>& matrix,
+            const devicelduMatrix& matrix,
             const FieldField<deviceField, scalar>& interfaceBouCoeffs,
             const FieldField<deviceField, scalar>& interfaceIntCoeffs,
             const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,

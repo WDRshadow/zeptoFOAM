@@ -32,8 +32,7 @@ Description
 #include "devicelduMatrix.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::initMatrixInterfaces
+void Foam::devicelduMatrix::initMatrixInterfaces
 (
     const bool add,
     const FieldField<deviceField, scalar>& interfaceCoeffs,
@@ -108,8 +107,7 @@ void Foam::devicelduMatrix<deviceField>::initMatrixInterfaces
     }
 }
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::updateMatrixInterfaces
+void Foam::devicelduMatrix::updateMatrixInterfaces
 (
     const bool add,
     const FieldField<deviceField, scalar>& interfaceCoeffs,

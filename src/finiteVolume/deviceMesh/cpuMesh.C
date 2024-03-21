@@ -37,12 +37,9 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-//- Compute distance between face centre and owner cell centre
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
+void Foam::deviceMesh::makeOwnerFaceDist() const
 {
     this->ownerFaceDist_ = new deviceSurfaceField<deviceField, scalar>("ownerFaceDist", *this);
-    // Computation
     const vector* CfPtr = Cf().internalField().cdata();
     const vector* CPtr  = C().internalField().cdata();
     scalar* ofDistPtr = this->ownerFaceDist_->internalField().data();
@@ -67,42 +64,31 @@ void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
             ofDistPtr[faceiAbs] = delta & n;
         }
     }
-    return;
 }
 
-//- Compute distance between face centre and neighbour cell centre
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeNeighFaceDist() const
+void Foam::deviceMesh::makeNeighFaceDist() const
 {
     this->neighFaceDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
-    // Computation
     const vector* CfPtr = Cf().internalField().cdata();
     const vector* CPtr  = C().internalField().cdata();
     for (label facei = 0; facei < nInternalFaces_; facei++)
     {
         neighFaceDist_->data()[facei]  = mag(CfPtr[facei] - CPtr[neighbour_[facei]]);
     }
-    return;
 }
 
-//- Compute distance between the centres of neighbouring cells
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeCellCentreDist() const
+void Foam::deviceMesh::makeCellCentreDist() const
 {
     this->cellCentreDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
-    // Computation
     const vector* CfPtr = Cf().internalField().cdata();
     const vector* CPtr  = C().internalField().cdata();
     for (label facei = 0; facei < nInternalFaces_; facei++)
     {
         cellCentreDist_->data()[facei] = mag(CPtr[owner_[facei]] - CPtr[neighbour_[facei]]);
     }
-    return;
 }
 
-// This function computes lists for cell loops.
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeCellLoopLists() const
+void Foam::deviceMesh::computeCellLoopLists() const
 {
 #ifdef __CELLLOOPGRADIENT__
     /* kernels::ComputeCellLoopLists
@@ -128,13 +114,5 @@ void Foam::deviceMesh<deviceField>::computeCellLoopLists() const
 #endif
     return;
 };
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template void Foam::deviceMesh<Foam::cpuField>::makeOwnerFaceDist() const;
-template void Foam::deviceMesh<Foam::cpuField>::makeNeighFaceDist() const;
-template void Foam::deviceMesh<Foam::cpuField>::makeCellCentreDist() const;
-
-template void Foam::deviceMesh<Foam::cpuField>::computeCellLoopLists() const;
 
 // ************************************************************************* //

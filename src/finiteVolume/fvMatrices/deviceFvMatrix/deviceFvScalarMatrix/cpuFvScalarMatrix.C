@@ -65,7 +65,7 @@ Foam::solverPerformance Foam::deviceFvMatrix<Foam::cpuField,Foam::scalar>::solve
         //Info << "zepto diag " << this->diag() << endl;
         //Info << "zepto upper " << this->upper() << endl;
     // Solver call
-    solverPerformance solverPerf = devicelduMatrix<cpuField>::solver::New
+    solverPerformance solverPerf = devicelduMatrix::solver::New
     (
         psi.name(),
         *this,

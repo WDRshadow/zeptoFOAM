@@ -50,7 +50,7 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     typedef typename outerProduct<vector, Type>::type GradType;
     typedef deviceVolumeField<GradType> GradFieldType;
 
-    const deviceMesh<deviceField>& mesh = ssf.mesh();
+    const deviceMesh& mesh = ssf.mesh();
 
     tmp<GradFieldType> tgGrad
     (

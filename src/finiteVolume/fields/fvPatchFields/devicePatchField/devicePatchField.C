@@ -44,7 +44,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
     const devicePatch&    patch,
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const word&           type,
     const T* srcData
 ):
@@ -63,7 +63,7 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
-        const deviceMesh<deviceField>& mesh,
+        const deviceMesh& mesh,
         const word&           type,
               T               value
 ):
@@ -113,7 +113,7 @@ Foam::devicePatchField<deviceField, T>::New
 (
     const word& patchFieldType,
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const devicePatch& patch,
     const T* srcData
 )
@@ -157,7 +157,7 @@ Foam::devicePatchField<deviceField, T>::New
 (
     const word&           patchFieldType,
     const deviceField<T>& internalField,
-    const deviceMesh<deviceField>& mesh,
+    const deviceMesh& mesh,
     const devicePatch&    patch,
           T               value
 )

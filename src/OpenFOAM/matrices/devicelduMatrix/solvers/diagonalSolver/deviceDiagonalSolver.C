@@ -34,34 +34,26 @@ License
 
 namespace Foam
 {
-#ifdef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceDiagonalSolver<cudaField>, "diagonal", 0);
+defineTypeNameAndDebug(deviceDiagonalSolver, 0);
 
-    devicelduMatrix<cudaField>::solver::addsymMatrixConstructorToTable<deviceDiagonalSolver<cudaField>>
-        addcudadeviceDiagonalSolverSymMatrixConstructorToTable_;
-#else
-    defineTemplateTypeNameAndDebugWithName(deviceDiagonalSolver<cpuField>, "diagonal", 0);
-
-    devicelduMatrix<cpuField>::solver::addsymMatrixConstructorToTable<deviceDiagonalSolver<cpuField>>
-        addcpudeviceDiagonalSolverSymMatrixConstructorToTable_;
-#endif
+devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceDiagonalSolver>
+    adddeviceDiagonalSolverSymMatrixConstructorToTable_;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::deviceDiagonalSolver<deviceField>::deviceDiagonalSolver
+Foam::deviceDiagonalSolver::deviceDiagonalSolver
 (
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
     const dictionary& solverControls
 )
 :
-    devicelduMatrix<deviceField>::solver
+    devicelduMatrix::solver
     (
         fieldName,
         matrix,
@@ -75,8 +67,7 @@ Foam::deviceDiagonalSolver<deviceField>::deviceDiagonalSolver
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::solverPerformance Foam::deviceDiagonalSolver<deviceField>::solve
+Foam::solverPerformance Foam::deviceDiagonalSolver::solve
 (
     deviceField<Foam::scalar>& psi,
     const deviceField<Foam::scalar>& source,
@@ -98,13 +89,5 @@ Foam::solverPerformance Foam::deviceDiagonalSolver<deviceField>::solve
         false
     );
 }
-
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::deviceDiagonalSolver<Foam::cudaField>;
-#else
-template class Foam::deviceDiagonalSolver<Foam::cpuField>;
-#endif
 
 // ************************************************************************* //

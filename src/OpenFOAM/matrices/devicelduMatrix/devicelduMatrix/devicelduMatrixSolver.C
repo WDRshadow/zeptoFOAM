@@ -27,6 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "lduMatrix.H"
+#include "devicelduMatrix.H"
 #include "deviceDiagonalSolver.H"
 #include "kernels.H"
 
@@ -35,27 +36,19 @@ License
 
 namespace Foam
 {
-#define makedeviceSymSolver(deviceField)                                                      \
-    typedef devicelduMatrix<deviceField>::solver devicelduMatrix##deviceField##solver;        \
-    defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##solver, symMatrix);
 
-#define makedeviceAsymSolver(deviceField)                                                      \
-    typedef devicelduMatrix<deviceField>::solver devicelduMatrix##deviceField##solver;         \
-    defineTemplateRunTimeSelectionTable(devicelduMatrix##deviceField##solver, asymMatrix);
-
-// Forward Declarations
-template<template<class> class deviceField> class deviceDiagonalSolver;
+defineRunTimeSelectionTable(devicelduMatrix::solver, symMatrix);
+defineRunTimeSelectionTable(devicelduMatrix::solver, asymMatrix);
 
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::devicelduMatrix<deviceField>::solver::solver
+Foam::devicelduMatrix::solver::solver
 (
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
@@ -75,7 +68,7 @@ Foam::devicelduMatrix<deviceField>::solver::solver
     // normType_(lduMatrix::normTypes::DEFAULT_NORM),
     tolerance_(lduMatrix::defaultTolerance),
     relTol_(Zero)
-    // profiling_("devicelduMatrix<deviceField>::solver." + fieldName)
+    // profiling_("devicelduMatrix::solver." + fieldName)
 {
     readControls();
 }
@@ -83,12 +76,11 @@ Foam::devicelduMatrix<deviceField>::solver::solver
 
 // * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicelduMatrix<deviceField>::solver::New
+Foam::autoPtr<typename Foam::devicelduMatrix::solver> Foam::devicelduMatrix::solver::New
 (
     const word& solverName,
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
@@ -97,9 +89,9 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
 {
     if (matrix.diagonal())
     {
-        return autoPtr<devicelduMatrix<deviceField>::solver>
+        return autoPtr<devicelduMatrix::solver>
         (
-            new deviceDiagonalSolver<deviceField>
+            new deviceDiagonalSolver
             (
                 fieldName,
                 matrix,
@@ -125,7 +117,7 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
             ) << exit(FatalIOError);
         }
 
-        return autoPtr<devicelduMatrix<deviceField>::solver>
+        return autoPtr<devicelduMatrix::solver>
         (
             ctorPtr
             (
@@ -153,7 +145,7 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
             ) << exit(FatalIOError);
         }
 
-        return autoPtr<devicelduMatrix<deviceField>::solver>
+        return autoPtr<devicelduMatrix::solver>
         (
             ctorPtr
             (
@@ -175,11 +167,10 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
     return nullptr;
 }
 
-template<template<class> class deviceField>
-Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicelduMatrix<deviceField>::solver::New
+Foam::autoPtr<typename Foam::devicelduMatrix::solver> Foam::devicelduMatrix::solver::New
 (
     const word& fieldName,
-    const devicelduMatrix<deviceField>& matrix,
+    const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
@@ -201,8 +192,7 @@ Foam::autoPtr<typename Foam::devicelduMatrix<deviceField>::solver> Foam::devicel
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::solver::readControls()
+void Foam::devicelduMatrix::solver::readControls()
 {
     log_ = 1;
     minIter_ = 0;
@@ -219,8 +209,7 @@ void Foam::devicelduMatrix<deviceField>::solver::readControls()
     controlDict_.readIfPresent("relTol", relTol_);
 }
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::solver::read(const dictionary& solverControls)
+void Foam::devicelduMatrix::solver::read(const dictionary& solverControls)
 {
     controlDict_ = solverControls;
     readControls();

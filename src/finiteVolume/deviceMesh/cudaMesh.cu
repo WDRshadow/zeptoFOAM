@@ -223,9 +223,7 @@ void cudaMakeSfBoundary
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-//- Compute distance between face centre and owner cell centre
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
+void Foam::deviceMesh::makeOwnerFaceDist() const
 {
     this->ownerFaceDist_ = new deviceSurfaceField<deviceField, scalar>("ownerFaceDist", *this);
     int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
@@ -261,9 +259,7 @@ void Foam::deviceMesh<deviceField>::makeOwnerFaceDist() const
     return;
 };
 
-//- Compute distance between face centre and neighbour cell centre
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeNeighFaceDist() const
+void Foam::deviceMesh::makeNeighFaceDist() const
 {
     this->neighFaceDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
     int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
@@ -280,9 +276,7 @@ void Foam::deviceMesh<deviceField>::makeNeighFaceDist() const
     return;
 };
 
-//- Compute distance between the centres of neighbouring cells
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::makeCellCentreDist() const
+void Foam::deviceMesh::makeCellCentreDist() const
 {
     this->cellCentreDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
     int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
@@ -298,9 +292,7 @@ void Foam::deviceMesh<deviceField>::makeCellCentreDist() const
     return;
 };
 
-// This function computes lists for cell loops.
-template <template <class> class deviceField>
-void Foam::deviceMesh<deviceField>::computeCellLoopLists() const
+void Foam::deviceMesh::computeCellLoopLists() const
 {
 #ifdef __CELLLOOPGRADIENT__
     /* kernels::ComputeCellLoopLists
@@ -326,13 +318,5 @@ void Foam::deviceMesh<deviceField>::computeCellLoopLists() const
 #endif
     return;
 };
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template void Foam::deviceMesh<Foam::cudaField>::makeOwnerFaceDist() const;
-template void Foam::deviceMesh<Foam::cudaField>::makeNeighFaceDist() const;
-template void Foam::deviceMesh<Foam::cudaField>::makeCellCentreDist() const;
-
-template void Foam::deviceMesh<Foam::cudaField>::computeCellLoopLists() const;
 
 // ************************************************************************* //
