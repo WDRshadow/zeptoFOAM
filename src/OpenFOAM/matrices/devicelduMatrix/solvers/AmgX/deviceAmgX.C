@@ -207,6 +207,13 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
         procVals
     );
 
+    /* if(Pstream::myProcNo() == 0)
+    {
+        Info << "Owner start: " << csrMatrix.ownerStart() << nl;
+        Info << "Column indices: " << csrMatrix.colIndices() << nl;
+        Info << "Values: " << csrMatrix.values() << nl;
+    }*/
+
     DebugInfo<< "Offloaded LDU matrix arrays on CUDA device and converted to CSR" << nl;
 
 }

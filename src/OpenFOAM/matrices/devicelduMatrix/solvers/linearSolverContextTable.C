@@ -26,6 +26,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "linearSolverContextTable.H"
+
+#ifdef have_amgx
 #include "AmgXLinearSolverContext.H"
 #include "cuPCGLinearSolverContext.H"
 #include "deviceField.H"
