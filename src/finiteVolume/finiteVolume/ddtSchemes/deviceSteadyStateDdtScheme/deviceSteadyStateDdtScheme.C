@@ -29,6 +29,7 @@ License
 #include "deviceSteadyStateDdtScheme.H"
 #include "deviceFvMatrix.H"
 #include "deviceVolumeField.H"
+#include "deviceSurfaceField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -62,6 +63,29 @@ deviceSteadyStateDdtScheme<deviceField, Type>::fvmDdt
     fvm.diag() = scalar(Zero);
 
     return tfvm;
+}
+
+template<template<class> class deviceField, class Type>
+tmp<typename deviceSteadyStateDdtScheme<deviceField, Type>::fluxFieldType>
+deviceSteadyStateDdtScheme<deviceField, Type>::fvcDdtPhiCorr
+(
+    const deviceVolumeField<deviceField, Type>& U,
+    const fluxFieldType& phi
+)
+{
+    tmp<fluxFieldType> tCorr
+    (
+        new fluxFieldType
+        (
+            "ddtCorr(" + U.name() + ',' + phi.name() + ')',
+            U.mesh(),
+            Zero
+        )
+    );
+
+    // tCorr.ref().setOriented();
+
+    return tCorr;
 }
 
 

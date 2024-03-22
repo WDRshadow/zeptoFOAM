@@ -28,22 +28,7 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceDdtScheme.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-namespace Foam
-{
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-namespace fv
-{
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
@@ -52,23 +37,23 @@ namespace fv
     typedef deviceDdtScheme<deviceField, Type> deviceDdtScheme##deviceField##Type;        \
     defineTemplateRunTimeSelectionTable(deviceDdtScheme##deviceField##Type, Istream);
 
-#define makedeviceDdtScheme(deviceField)                                                  \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, scalar);                              \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector);
+#define makefvcDdtPhiCoeff(deviceField, Type)                                 \
+template tmp<deviceSurfaceField<deviceField, scalar>>                         \
+deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff                            \
+(                                                                             \
+    const deviceVolumeField<deviceField, Type>& U,                            \
+    const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phi,    \
+    const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phiCorr \
+)
+
+#define makedeviceDdtScheme(deviceField)                     \
+    makedeviceDdtdeviceFieldTypeScheme(deviceField, scalar); \
+    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector); \
+    makefvcDdtPhiCoeff(deviceField, scalar);                 \
+    makefvcDdtPhiCoeff(deviceField, vector);
 
 
-#ifdef have_cuda
-makedeviceDdtScheme(cudaField);
-#else
-makedeviceDdtScheme(cpuField);
-#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-} // End namespace fv
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-} // End namespace Foam
 
 // ************************************************************************* //

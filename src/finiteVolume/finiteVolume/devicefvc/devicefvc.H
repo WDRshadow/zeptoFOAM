@@ -39,6 +39,7 @@ Description
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #include "devicefvcGrad.H"
+#include "devicefvcDdt.H"
 #include "devicefvcDiv.H"
 #include "devicefvcFlux.H"
 

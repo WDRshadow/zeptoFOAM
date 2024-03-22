@@ -26,9 +26,11 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "devicefvc.H"
 #include "deviceEulerDdtScheme.H"
 #include "deviceFvMatrix.H"
 #include "deviceVolumeField.H"
+#include "deviceSurfaceField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -42,6 +44,36 @@ namespace fv
 {
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+template<template<class> class deviceField, class Type>
+tmp<typename deviceEulerDdtScheme<deviceField, Type>::fluxFieldType>
+deviceEulerDdtScheme<deviceField, Type>::fvcDdtPhiCorr
+(
+    const deviceVolumeField<deviceField, Type>& U,
+    const fluxFieldType& phi
+)
+{
+    scalar rDeltaT = 1.0/mesh().time().deltaT().value();
+    fluxFieldType phiCorr
+    (
+        phi.oldTime() - devicefvc::dotInterpolate(U.mesh().Sf(), U.oldTime())
+    );
+
+    tmp<fluxFieldType> tCorr
+    (
+        new fluxFieldType
+        (
+            "ddtCorr(" + U.name() + ',' + phi.name() + ')',
+            phiCorr*rDeltaT
+            *this->fvcDdtPhiCoeff(U.oldTime(), phi.oldTime(), phiCorr)
+
+        )
+    );
+
+    // tCorr.ref().setOriented();
+
+    return tCorr;
+}
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

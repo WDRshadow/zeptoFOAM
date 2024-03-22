@@ -70,12 +70,12 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
     if (ddtPhiCoeff_ < 0)
     {
         // Internal field
-        for (label celli = 0; celli < phi.mesh().nCells(); ++celli)
+        for (label facei = 0; facei < phi.mesh().nInternalFaces(); ++facei)
         {
-            ddtCouplingCoeff.internalField()[celli] -= min
+            ddtCouplingCoeff.internalField()[facei] -= min
             (
-                mag(phiCorr.internalField()[celli])
-                /(mag(phi.internalField()[celli]) + SMALL),
+                mag(phiCorr.internalField()[facei])
+                /(mag(phi.internalField()[facei]) + SMALL),
                 scalar(1)
             );
         }
@@ -97,20 +97,16 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
     else
     {
         // Internal field
-        for (label celli = 0; celli < phi.mesh().nCells(); ++celli)
-        {
-            ddtCouplingCoeff.internalField()[celli] -= ddtPhiCoeff_;
-        }
+        ddtCouplingCoeff.internalField() = ddtPhiCoeff_;
 
         // Patch fields
         for (label patchi = 0; patchi < phi.boundaryField().numPatches(); ++patchi)
         {
-            for (label facei = 0; facei < phi.boundaryField()[patchi].size(); ++facei)
-            {
-                ddtCouplingCoeff.boundaryField()[patchi][facei] -= ddtPhiCoeff_;
-            }
+            ddtCouplingCoeff.boundaryField()[patchi] = ddtPhiCoeff_;
         }
     }
+
+    auto& ccbf = ddtCouplingCoeff.boundaryField();
 
     for(label patchi = 0; patchi < U.boundaryField().numPatches(); ++patchi)
     {
@@ -120,7 +116,7 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
          || isA<cyclicAMIFvPatch>(U.mesh().openFoamMesh().boundary()[patchi])
         )
         {
-            ddtCouplingCoeff.boundaryField()[patchi] = 0.0;
+            ccbf[patchi] = 0.0;
         }
     }
 

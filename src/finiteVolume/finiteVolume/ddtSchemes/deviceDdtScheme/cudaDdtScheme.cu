@@ -27,12 +27,46 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "kernels.H"
+#include "global.cuh"
 #include "cudaField.H"
 #include "deviceDdtScheme.H"
 #include "deviceSurfaceField.H"
 #include "deviceVolumeField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+template<int nComps>
+__global__
+void cudaFvcDdtPhiCoeff
+(
+    const int nFaces,
+    const double small,
+    const double * const phiPtr,
+    const double * const phiCorrPtr,
+    double * const ddtCouplingCoeff
+)
+{
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nFaces)
+    {
+        double magPhiCorr = 0.0;
+        double magPhi = 0.0;
+        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            magPhi += phiPtr[nComps*facei+cmpt]*
+                        phiPtr[nComps*facei+cmpt];
+            magPhiCorr += phiCorrPtr[nComps*facei+cmpt]*
+                            phiCorrPtr[nComps*facei+cmpt];
+        }
+        magPhi = std::sqrt(magPhi);
+        magPhiCorr = sqrt(magPhiCorr);
+        ddtCouplingCoeff[facei] -= min
+        (
+            magPhiCorr/(magPhi + small), 1.0
+        );
+    }
+}
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
@@ -64,7 +98,7 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
         (
             "ddtCouplingCoeff",
             U.mesh(),
-            ddtPhiCoeff_
+            scalar(1)
         )
     );
 
@@ -72,13 +106,59 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
 
     if (ddtPhiCoeff_ < 0)
     {
-        /* ddtCouplingCoeff -= min
+        // Internal field
+        const label nComps = pTraits<typename flux<Type>::type>::nComponents;
+        const label nFaces = phi.mesh().nInternalFaces();
+        const double * phiPtr = reinterpret_cast<const double *>(phi.internalField().cdata());
+        const double * phiCorrPtr = reinterpret_cast<const double *>(phiCorr.internalField().cdata());
+        double * ddtCouplingCoeffPtr = ddtCouplingCoeff.internalField().data();
+        int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaFvcDdtPhiCoeff<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
-            mag(phiCorr)
-           /(mag(phi) + dimensionedScalar("small", phi.dimensions(), SMALL)),
-            scalar(1)
-        ); */
+            nFaces,
+            SMALL,
+            phiPtr,
+            phiCorrPtr,
+            ddtCouplingCoeffPtr
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+        // Patch fields
+        for (label patchi = 0; patchi < phi.boundaryField().numPatches(); ++patchi)
+        {
+            const label nFaces = phi.boundaryField()[patchi].size();
+            if (nFaces)
+            {
+                const double * phiPtr = reinterpret_cast<const double *>(phi.boundaryField()[patchi].cdata());
+                const double * phiCorrPtr = reinterpret_cast<const double *>(phiCorr.boundaryField()[patchi].cdata());
+                double * ddtCouplingCoeffPtr = ddtCouplingCoeff.boundaryField()[patchi].data();
+                int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                cudaFvcDdtPhiCoeff<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    nFaces,
+                    SMALL,
+                    phiPtr,
+                    phiCorrPtr,
+                    ddtCouplingCoeffPtr
+                );
+                CHECK_LAST_CUDA_ERROR();
+                deviceSynchronize();
+            }
+        }
     }
+    else
+    {
+        // Internal field
+        ddtCouplingCoeff.internalField() = ddtPhiCoeff_;
+
+        // Patch fields
+        for (label patchi = 0; patchi < phi.boundaryField().numPatches(); ++patchi)
+        {
+            ddtCouplingCoeff.boundaryField()[patchi] = ddtPhiCoeff_;
+        }
+    }
+
+    auto& ccbf = ddtCouplingCoeff.boundaryField();
 
     for(label patchi = 0; patchi < U.boundaryField().numPatches(); ++patchi)
     {
@@ -88,7 +168,7 @@ tmp<deviceSurfaceField<deviceField, scalar>> deviceDdtScheme<deviceField, Type>:
          || isA<cyclicAMIFvPatch>(U.mesh().openFoamMesh().boundary()[patchi])
         )
         {
-            ddtCouplingCoeff.boundaryField()[patchi] = 0.0;
+            ccbf[patchi] = 0.0;
         }
     }
 

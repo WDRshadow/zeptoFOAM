@@ -104,6 +104,15 @@ public:
         (
             const deviceVolumeField<deviceField, Type>&
         );
+
+        typedef typename deviceDdtScheme<deviceField, Type>::fluxFieldType fluxFieldType;
+
+        tmp<fluxFieldType> fvcDdtPhiCorr
+        (
+            const deviceVolumeField<deviceField, Type>& U,
+            const fluxFieldType& phi
+        );
+
 };
 
 

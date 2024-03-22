@@ -59,6 +59,9 @@ class deviceFvMatrix;
 template<template<class> class deviceField, class Type>
 class deviceVolumeField;
 
+template<template<class> class deviceField, class Type>
+class deviceSurfaceField;
+
 class fvMesh;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -157,6 +160,25 @@ public:
         virtual tmp<deviceFvMatrix<deviceField, Type>> fvmDdt
         (
             const deviceVolumeField<deviceField, Type>&
+        ) = 0;
+
+        typedef deviceSurfaceField
+        <
+            deviceField,
+            typename flux<Type>::type
+        >fluxFieldType;
+
+        tmp<deviceSurfaceField<deviceField, scalar>> fvcDdtPhiCoeff
+        (
+            const deviceVolumeField<deviceField, Type>& U,
+            const fluxFieldType& phi,
+            const fluxFieldType& phiCorr
+        );
+
+        virtual tmp<fluxFieldType> fvcDdtPhiCorr
+        (
+            const deviceVolumeField<deviceField, Type>& U,
+            const fluxFieldType& phi
         ) = 0;
 
 };
