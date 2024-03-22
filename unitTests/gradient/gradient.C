@@ -128,7 +128,7 @@ int main(int argc, char *argv[])
 
     // Error estimate (gradient)
     InfoIfVerbose << "Checking error on grad(T): " << nl << nl;
-    compareDeviceVolumeFields<deviceField, vector>(gradT, devGradT, verbose);
+    compareDeviceVolumeFields<vector>(gradT, devGradT, verbose);
     InfoIfVerbose << nl;
 
     // --------------------------------------------------------
@@ -164,7 +164,7 @@ int main(int argc, char *argv[])
 
         // Error estimate (divergence)
         InfoIfVerbose << "Checking error on div(grad(T)): " << nl << nl;
-        compareDeviceVolumeFields<deviceField, scalar>(laplacianT, devLaplacianT, verbose);
+        compareDeviceVolumeFields<scalar>(laplacianT, devLaplacianT, verbose);
         InfoIfVerbose << nl;
 
     }

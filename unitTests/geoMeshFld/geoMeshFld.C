@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
     // Cell volumes
     InfoIfVerbose << nl << nl << "Copying cell volumes..." << endl;
     const deviceField<scalar>& V_New = devMesh.V();
-    compareDeviceFields<deviceField, scalar>
+    compareDeviceFields<scalar>
     (
         mesh.V().cdata(),
         V_New,
@@ -114,25 +114,25 @@ int main(int argc, char *argv[])
     // --------------------------------------------------------
     // Cell centres
     InfoIfVerbose << "Copying cell centres..." << nl << nl;
-    compareDeviceVolumeFields<deviceField, vector>(mesh.C(), devMesh.C(), verbose);
+    compareDeviceVolumeFields<vector>(mesh.C(), devMesh.C(), verbose);
     InfoIfVerbose << nl;
 
     // --------------------------------------------------------
     // Face centres
     InfoIfVerbose << "Copying face centres..." << nl << nl;
-    compareDeviceSurfaceFields<deviceField, vector>(mesh.Cf(), devMesh.Cf(), verbose);
+    compareDeviceSurfaceFields<vector>(mesh.Cf(), devMesh.Cf(), verbose);
     InfoIfVerbose << nl;
 
     // --------------------------------------------------------
     // Face area vectors
     InfoIfVerbose << "Copying face area vectors..." << nl << nl;
-    compareDeviceSurfaceFields<deviceField, vector>(mesh.Sf(), devMesh.Sf(), verbose);
+    compareDeviceSurfaceFields<vector>(mesh.Sf(), devMesh.Sf(), verbose);
     InfoIfVerbose << nl;
 
     // --------------------------------------------------------
     // Face areas
     InfoIfVerbose << "Copying face areas..." << nl << nl;
-    compareDeviceSurfaceFields<deviceField, scalar>(mesh.magSf(), devMesh.magSf(), verbose);
+    compareDeviceSurfaceFields<scalar>(mesh.magSf(), devMesh.magSf(), verbose);
     InfoIfVerbose << nl;
 
     // --------------------------------------------------------

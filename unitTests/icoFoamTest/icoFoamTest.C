@@ -131,19 +131,19 @@ int main(int argc, char *argv[])
     // ------------------------------------------------
     // Compare U before execution
     InfoIfVerbose << "U before execution: " << nl << nl;
-    compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose, true);
+    compareDeviceVolumeFields<vector>(U, devU, verbose, true);
     InfoIfVerbose << nl;
 
     // ------------------------------------------------
     // Compare p before execution
     InfoIfVerbose << "p before execution: " << nl << nl;
-    compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose, true);
+    compareDeviceVolumeFields<scalar>(p, devp, verbose, true);
     InfoIfVerbose << nl;
 
     // ------------------------------------------------
     // Compare p before execution
     InfoIfVerbose << "phi before execution: " << nl << nl;
-    compareDeviceSurfaceFields<deviceField, scalar>(phi, devphi, verbose, true);
+    compareDeviceSurfaceFields<scalar>(phi, devphi, verbose, true);
     InfoIfVerbose << nl;
 
     InfoIfVerbose<< "\nStarting time loop\n" << endl;
@@ -173,7 +173,7 @@ int main(int argc, char *argv[])
         // ------------------------------------------------
         // Compare U equation linear systems
         InfoIfVerbose << "U equation linear system matrices at iteration " << U.timeIndex() << ":" << nl << nl;
-        compareFvMatrices<deviceField, vector>(UEqn, devUEqn, verbose);
+        compareFvMatrices<vector>(UEqn, devUEqn, verbose);
         InfoIfVerbose << nl;
 
         // ------------------------------------------------
@@ -202,7 +202,7 @@ int main(int argc, char *argv[])
         // ------------------------------------------------
         // Compare U after linear system solution
         InfoIfVerbose << "U after linear system solution at iteration " << U.timeIndex() << ":" << nl << nl;
-        compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose, true);
+        compareDeviceVolumeFields<vector>(U, devU, verbose, true);
         InfoIfVerbose << nl;
 
         // --- PISO loop
@@ -217,7 +217,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare rAU
             InfoIfVerbose << "rAU at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceVolumeFields<deviceField, scalar>(rAU, devrAU, verbose);
+            compareDeviceVolumeFields<scalar>(rAU, devrAU, verbose);
             InfoIfVerbose << nl;
 
             // ------------------------------------------------
@@ -228,7 +228,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare HbyA
             InfoIfVerbose << "HbyA at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceVolumeFields<deviceField, vector>(HbyA, devHbyA, verbose);
+            compareDeviceVolumeFields<vector>(HbyA, devHbyA, verbose);
             InfoIfVerbose << nl;
 
             // ------------------------------------------------
@@ -249,7 +249,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare phiHbyA
             InfoIfVerbose << "phiHbyA at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceSurfaceFields<deviceField, scalar>(phiHbyA, devPhiHbyA, verbose);
+            compareDeviceSurfaceFields<scalar>(phiHbyA, devPhiHbyA, verbose);
             InfoIfVerbose << nl;
 
             // ------------------------------------------------
@@ -260,13 +260,13 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare phiHbyA after adjustPhi
             InfoIfVerbose << "phiHbyA after adjustPhi at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceSurfaceFields<deviceField, scalar>(phiHbyA, devPhiHbyA, verbose);
+            compareDeviceSurfaceFields<scalar>(phiHbyA, devPhiHbyA, verbose);
             InfoIfVerbose << nl;
 
             // ------------------------------------------------
             // Compare p after adjustPhi
             InfoIfVerbose << "p after adjustPhi at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose, true);
+            compareDeviceVolumeFields<scalar>(p, devp, verbose, true);
             InfoIfVerbose << nl;
 
             // ------------------------------------------------
@@ -277,7 +277,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare p after constrainPressure
             InfoIfVerbose << "p after constrainPressure at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose, true);
+            compareDeviceVolumeFields<scalar>(p, devp, verbose, true);
             InfoIfVerbose << nl;
 
             // Non-orthogonal pressure corrector loop
@@ -298,7 +298,7 @@ int main(int argc, char *argv[])
                 // ------------------------------------------------
                 // Compare pressure equation linear system
                 InfoIfVerbose << "Pressure equation linear system matrices at iteration " << U.timeIndex() << ":" << nl << nl;
-                compareFvMatrices<deviceField, scalar>(pEqn, devpEqn, verbose);
+                compareFvMatrices<scalar>(pEqn, devpEqn, verbose);
                 InfoIfVerbose << nl;
 
                 // ------------------------------------------------
@@ -309,7 +309,7 @@ int main(int argc, char *argv[])
                 // ------------------------------------------------
                 // Compare pressure equation linear system after setReference
                 InfoIfVerbose << "Pressure equation linear system matrices after setReference at iteration " << U.timeIndex() << ":" << nl << nl;
-                compareFvMatrices<deviceField, scalar>(pEqn, devpEqn, verbose);
+                compareFvMatrices<scalar>(pEqn, devpEqn, verbose);
                 InfoIfVerbose << nl;
 
                 // ------------------------------------------------
@@ -333,7 +333,7 @@ int main(int argc, char *argv[])
                 // ------------------------------------------------
                 // Compare p after linear system solution
                 InfoIfVerbose << "p after linear system solution at iteration " << U.timeIndex() << ":" << nl << nl;
-                compareDeviceVolumeFields<deviceField, scalar>(p, devp, verbose, true);
+                compareDeviceVolumeFields<scalar>(p, devp, verbose, true);
                 InfoIfVerbose << nl;
 
                 if (piso.finalNonOrthogonalIter())
@@ -347,7 +347,7 @@ int main(int argc, char *argv[])
                     // ------------------------------------------------
                     // Compare phi after correcting fluxes
                     InfoIfVerbose << "phi after correcting fluxes at iteration " << U.timeIndex() << ":" << nl << nl;
-                    compareDeviceSurfaceFields<deviceField, scalar>(phi, devphi, verbose, true);
+                    compareDeviceSurfaceFields<scalar>(phi, devphi, verbose, true);
                     InfoIfVerbose << nl;
 
                 }
@@ -361,7 +361,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare U after correcting fluxes
             InfoIfVerbose << "U after correcting fluxes at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose, true);
+            compareDeviceVolumeFields<vector>(U, devU, verbose, true);
             InfoIfVerbose << nl;
 
             // ------------------------------------------------
@@ -372,7 +372,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compare U after correcting boundary conditions
             InfoIfVerbose << "U after correcting boundary conditions at iteration " << U.timeIndex() << ":" << nl << nl;
-            compareDeviceVolumeFields<deviceField, vector>(U, devU, verbose, true);
+            compareDeviceVolumeFields<vector>(U, devU, verbose, true);
             InfoIfVerbose << nl;
 
         }

@@ -72,7 +72,7 @@ inline word testPassedWord(scalar difference, scalar value1, scalar value2 = 0, 
         return "FAIL";
 }
 
-template<template<class> class deviceField, class T>
+template<class T>
 inline void compareDeviceFields
 (
     const T* hstField,
@@ -120,7 +120,7 @@ inline void compareDeviceFields
     return;
 }
 
-template<template<class> class deviceField, class T>
+template<class T>
 inline void compareDeviceVolumeFields
 (
     const GeometricField<T, fvPatchField, volMesh>& hstField,
@@ -168,7 +168,7 @@ inline void compareDeviceVolumeFields
     return;
 }
 
-template<template<class> class deviceField, class T>
+template<class T>
 inline void compareDeviceSurfaceFields
 (
     const GeometricField<T, fvsPatchField, surfaceMesh>& hstField,
@@ -216,7 +216,7 @@ inline void compareDeviceSurfaceFields
     return;
 }
 
-template<template<class> class deviceField, class T>
+template<class T>
 inline void compareFvMatrices
 (
     const fvMatrix<T>& hstMatrix,
@@ -228,7 +228,7 @@ inline void compareFvMatrices
     // Error estimate (diagonal)
     if (hstMatrix.hasDiag() && devMatrix.hasDiag())
     {
-        compareDeviceFields<deviceField, scalar>
+        compareDeviceFields<scalar>
         (
             hstMatrix.diag().cdata(),
             devMatrix.diag(),
@@ -243,7 +243,7 @@ inline void compareFvMatrices
     // Error estimate (upper)
     if (hstMatrix.hasUpper() && devMatrix.hasUpper())
     {
-        compareDeviceFields<deviceField, scalar>
+        compareDeviceFields<scalar>
         (
             hstMatrix.upper().cdata(),
             devMatrix.upper(),
@@ -258,7 +258,7 @@ inline void compareFvMatrices
     // Error estimate (lower)
     if (hstMatrix.hasLower() && devMatrix.hasLower())
     {
-        compareDeviceFields<deviceField, scalar>
+        compareDeviceFields<scalar>
         (
             hstMatrix.lower().cdata(),
             devMatrix.lower(),
@@ -273,7 +273,7 @@ inline void compareFvMatrices
     // Error estimate (internalCoeffs patches)
     for (label patchi = 0; patchi < hstMatrix.internalCoeffs().size(); ++patchi)
     {
-        compareDeviceFields<deviceField, T>
+        compareDeviceFields<T>
         (
             hstMatrix.internalCoeffs()[patchi].cdata(),
             devMatrix.internalCoeffs()[patchi],
@@ -287,7 +287,7 @@ inline void compareFvMatrices
 
     // Error estimate (source)
     {
-        compareDeviceFields<deviceField, T>
+        compareDeviceFields<T>
         (
             hstMatrix.source().cdata(),
             devMatrix.source(),
@@ -302,7 +302,7 @@ inline void compareFvMatrices
     // Error estimate (boundaryCoeffs patches)
     for (label patchi = 0; patchi < hstMatrix.boundaryCoeffs().size(); ++patchi)
     {
-        compareDeviceFields<deviceField, T>
+        compareDeviceFields<T>
         (
             hstMatrix.boundaryCoeffs()[patchi].cdata(),
             devMatrix.boundaryCoeffs()[patchi],
