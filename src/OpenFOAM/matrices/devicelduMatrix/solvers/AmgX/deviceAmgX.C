@@ -86,42 +86,50 @@ Foam::deviceAmgX::deviceAmgX
 template<template<class> class deviceField>
 void Foam::deviceAmgX<deviceField>::offLoadMatrix
 (
-    deviceCsrMatrix<deviceField>& csrMatrix
+    deviceCsrMatrix<deviceField>& csrMatrix,
+    label& nRowsGlobal
 ) const
 {
     const lduInterfacePtrsList interfaces(this->matrix_.mesh().openFoamMesh().interfaces()); 
 
-    const deviceField<Foam::label>& own = this->matrix_.mesh().owner();
-    const deviceField<Foam::label>& neigh = this->matrix_.mesh().neighbour();
+    // const deviceField<Foam::label>& own = this->matrix_.mesh().owner();
+    // const deviceField<Foam::label>& neigh = this->matrix_.mesh().neighbour();
 
-    const deviceField<Foam::scalar>& diag = this->matrix_.diag();
-    const deviceField<Foam::scalar>& upper = this->matrix_.upper();
-    const deviceField<Foam::scalar>& lower = this->matrix_.lower();
+    // const deviceField<Foam::scalar>& diag = this->matrix_.diag();
+    // const deviceField<Foam::scalar>& upper = this->matrix_.upper();
+    // const deviceField<Foam::scalar>& lower = this->matrix_.lower();
+
 
     // Local degrees-of-freedom i.e. number of local rows
-    const label nrows_ = this->matrix_.mesh().nCells();
-    label nRowsLocal = nrows_;
-    label nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
+    const label nLocalRows = this->matrix_.mesh().nCells();
+    label nRowsLocal = nLocalRows;
+    nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
 
     // Number of internal faces (connectivity)
-    const label nIntFaces_ = this->matrix_.mesh().nInternalFaces();    
+    const label nIntFaces = this->matrix_.mesh().nInternalFaces();    
 
-    const globalIndex globalNumbering_(nrows_);
+    const globalIndex globalNumbering(nLocalRows);
 
-    label diagIndexGlobal = globalNumbering_.toGlobal(0);
-    const label firstLowerInd = lower.cdata()[0];
-    label lowOffGlobal = globalNumbering_.toGlobal(firstLowerInd) - firstLowerInd;
-    const label firstUpperInd = upper.cdata()[0];
-    label uppOffGlobal = globalNumbering_.toGlobal(firstUpperInd) - firstUpperInd;
+    const label diagIndexGlobal = globalNumbering.toGlobal(0);
+    printf("---- firstLowerInd = %d\n", this->matrix_.mesh().openFoamMesh().owner()[0]);
+    const label firstLowerInd = this->matrix_.mesh().openFoamMesh().owner()[0]; //lower.cdata()[0];
+    label lowOffGlobal = globalNumbering.toGlobal(firstLowerInd) - firstLowerInd;
+    printf("---- lowOffGlobal = %d\n" , lowOffGlobal);
+    printf("---- firstUpperInd = %d\n", this->matrix_.mesh().openFoamMesh().neighbour()[0]);
+    const label firstUpperInd = this->matrix_.mesh().openFoamMesh().neighbour()[0]; // upper.cdata()[0];
+    label uppOffGlobal = globalNumbering.toGlobal(firstUpperInd) - firstUpperInd;
+    printf("---- uppOffGlobal = %d\n" , uppOffGlobal);
     
     labelList globalCells
     (
         identity
         (
-            globalNumbering_.localSize(),
-            globalNumbering_.localStart()
+            globalNumbering.localSize(),
+            globalNumbering.localStart()
         )
     );
+
+    printf("---- global cells assigned\n");
 
     // Connections to neighbouring processors
     const label nReq = Pstream::nRequests();
@@ -150,8 +158,14 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
 
     deviceField<label> procRows(nProcValues, 0);
     deviceField<label> procCols(nProcValues, 0);
-    deviceField<scalar> procVals(nProcValues, 0.0);
+    deviceField<scalar> procVals(nProcValues, Foam::Zero);
     nProcValues = 0;
+
+    printf("---- Finite le allocazioni ----\n");
+    
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    printf("---- Finite le allocazioni dopo barrier ----\n");
 
     forAll(interfaces, patchi)
     {
@@ -160,6 +174,7 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
             // Processor-local values
             const label len = interfaces[patchi].faceCells().size();
             const deviceField<label> faceCells(len, interfaces[patchi].faceCells().cdata());
+            printf("---- facecells allocato ----\n");
             const deviceField<scalar>& bCoeffs = this->interfaceBouCoeffs_[patchi];
 
             labelList nbrCells
@@ -191,7 +206,7 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
     procVals.negate();  // Change sign for entire field (see previous note)
     
     // Determine the local non-zeros from the internal faces
-    label localNonZeroes = nrows_ + 2 * nIntFaces_;
+    label localNonZeroes = nLocalRows + 2 * nIntFaces;
 
     // Add external non-zeros (communicated halo entries)
     label numberNonZeroes = localNonZeroes + nProcValues;
@@ -437,8 +452,26 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     AmgXSolver& amgx = ctx.amgx;
     deviceCsrMatrix& Amat = ctx.Amat;
 
-    //Amat.applyPermutation(this->matrix_);
-    offLoadMatrix(Amat);
+    label nGlobalCells;
+
+    if(Pstream::nProcs() == 1)
+    {
+        nGlobalCells = nCells;
+        Amat.applyPermutation(this->matrix_);
+    }
+    else
+    {
+        offLoadMatrix(Amat, nGlobalCells);
+
+        deviceField<scalar> test1(100, 0.0);
+        printf("---- test 1\n");
+
+        deviceField<scalar> test2(100, 0.0);
+        printf("---- test 2\n");
+
+        deviceField<scalar> test3(100, 0.0);
+        printf("---- test 3\n");
+    }
 
     label nnz = Amat.values().size();
 
@@ -446,7 +479,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     {
         Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
 
-        amgx.setOperator(nCells, nnz, Amat);
+        amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
 
         Amat.clearAddressing();
 

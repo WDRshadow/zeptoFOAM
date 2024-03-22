@@ -55,6 +55,8 @@ SourceFiles
 #include "IOstreams.H"
 #include "deviceCsrMatrix.H"
 
+#include <mpi.h>
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -100,7 +102,13 @@ class AmgXSolver
          */
         void initialize
         (
-            //const MPI_Comm &comm,
+            const word &modeStr,
+            const string &configStr //fileName &cfgFile
+        );
+
+        void initialize
+        (
+            const MPI_Comm &comm,
             const word &modeStr,
             const string &configStr //fileName &cfgFile
         );
@@ -133,7 +141,7 @@ class AmgXSolver
         void setOperator
         (
             const label nLocalRows,
-            //const label nGlobalRows,
+            const label nGlobalRows,
             const label nLocalNz,
             const deviceCsrMatrix& matrix
         );
@@ -222,10 +230,10 @@ class AmgXSolver
         // word                    nodeName;
 
         /** \brief Number of local GPU devices used by AmgX.*/
-        // PetscMPIInt             nDevs;
+        label                   nDevs_;
 
         /** \brief The ID of corresponding GPU device used by this MPI process. */
-        // PetscMPIInt             devID;
+        label                   devID_;
 
         /** \brief A flag indicating if this process will talk to GPU. */
         // PetscMPIInt             gpuProc = MPI_UNDEFINED;
@@ -237,7 +245,7 @@ class AmgXSolver
         // MPI_Comm                localCpuWorld;
 
         /** \brief A communicator for MPI processes that can talk to GPUs. */
-        // MPI_Comm                gpuWorld;
+        MPI_Comm                   gpuWorld_;
 
         /** \brief A communicator for processes sharing the same devices. */
         // MPI_Comm                devWorld;
@@ -249,7 +257,7 @@ class AmgXSolver
         // PetscMPIInt             localSize;
 
         /** \brief Size of \ref AmgXSolver::gpuWorld "gpuWorld". */
-        // PetscMPIInt             gpuWorldSize;
+        int                     gpuWorldSize_;
 
         /** \brief Size of \ref AmgXSolver::devWorld "devWorld". */
         // PetscMPIInt             devWorldSize;
@@ -261,7 +269,7 @@ class AmgXSolver
         // PetscMPIInt             myLocalRank;
 
         /** \brief Rank in \ref AmgXSolver::gpuWorld "gpuWorld". */
-        // PetscMPIInt             myGpuWorldRank;
+        int                     myGpuWorldRank_;
 
         /** \brief Rank in \ref AmgXSolver::devWorld "devWorld". */
         // PetscMPIInt             myDevWorldRank;
@@ -324,7 +332,7 @@ class AmgXSolver
          * \param comm [in] Global communicator.
          * \return PetscErrorCode.
          */
-        // void initMPIcomms(const MPI_Comm &comm);
+        void initMPIcomms(const MPI_Comm &comm);
 
         /** \brief Perform necessary initialization of AmgX.
          *

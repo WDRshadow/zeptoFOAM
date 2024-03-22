@@ -52,7 +52,8 @@ EXE_INC = \
     -IOpenFOAM/matrices/devicelduMatrix/solvers/PCG \
     -IOpenFOAM/memoryPool \
     -Itools \
-    -Idebug
+    -Idebug \
+    -I$(MPI_ARCH_PATH)/include 
 
 LIB_LIBS = \
     -lfiniteVolume \

@@ -62,11 +62,42 @@ Foam::AmgXSolver::~AmgXSolver()
         finalize();
 }
 
+// * * * * * * * * * * * * * * * Utilities * * * * * * * * * * * * * * * * * * //
+
+void checkAmgXerror(AMGX_RC code, Foam::word function)
+{
+    char buff[256];
+    AMGX_get_error_string(code, buff, 256);
+    if(code != AMGX_RC_OK){
+        AMGX_get_error_string(code, buff, 256);
+        Foam::Info << function << "returned: " << buff << Foam::nl;
+    }
+}
+
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
 /* \implements AmgXSolver::initialize*/
-void Foam::AmgXSolver::initialize(
-    //const MPI_Comm &comm,
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initialize(
+    const word &modeStr,
+    const string &configStr //fileName &cfgFile
+)
+{
+    // increase the number of AmgXSolver instances
+    count += 1;
+
+    // get the mode of AmgX solver
+    setMode(modeStr); //CHK;
+
+    initAmgX(configStr); //CHK;
+
+    isInitialised = true;
+}
+
+/* \implements AmgXSolver::initialize*/
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initialize(
+    const MPI_Comm &comm,
     const word &modeStr,
     const string &configStr //fileName &cfgFile
 )
@@ -88,13 +119,13 @@ void Foam::AmgXSolver::initialize(
     setMode(modeStr); //CHK;
 
     // initialize communicators and corresponding information
-    //ierr = initMPIcomms(comm); CHK;
+    initMPIcomms(comm); //CHK;
 
     // only processes in gpuWorld are required to initialize AmgX
-    /*if (gpuProc == 0)
-    {
-        ierr = initAmgX(cfgFile); CHK;
-    }*/
+    // if (myGpuWorldRank_ == 0)
+    // {
+    //     initAmgX(configStr); // CHK;
+    // }
 
     initAmgX(configStr); //CHK;
 
@@ -123,8 +154,59 @@ void Foam::AmgXSolver::setMode(const word &modeStr)
 }
 
 
+/* \implements AmgXSolver::initMPIcomms */
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initMPIcomms(const MPI_Comm &comm)
+{
+    int ierr;
+
+    //- duplicate the global communicator
+    ierr = MPI_Comm_dup(comm, &gpuWorld_);
+    ierr = MPI_Comm_set_name(gpuWorld_, "gpuWorld");
+    // gpuWorld_ = UPstream::worldComm;
+
+    //- get size and rank for global communicator
+    ierr = MPI_Comm_size(gpuWorld_, &gpuWorldSize_);
+    ierr = MPI_Comm_rank(gpuWorld_, &myGpuWorldRank_);
+    // gpuWorldSize_ = Pstream::nProcs();
+    // myGpuWorldRank_ = Pstream::myProcNo();
+
+    cudaGetDeviceCount(&nDevs_);
+    devID_ = myGpuWorldRank_;
+    printf("---- DeviceID = %d\n", devID_);
+    cudaSetDevice(devID_);
+
+    if(myGpuWorldRank_ == 0) Info << "n tasks = " << gpuWorldSize_ << nl;
+    Info << "my rank = " << myGpuWorldRank_ << nl;
+
+    ierr = MPI_Barrier(gpuWorld_);
+}
+
+
+/* \implements AmgXSolver::initMPIcomms */
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initMPIcomms(const MPI_Comm &comm)
+{
+    int ierr;
+
+    //- duplicate the global communicator
+    ierr = MPI_Comm_dup(comm, &gpuWorld_);
+    ierr = MPI_Comm_set_name(gpuWorld_, "gpuWorld");
+
+    //- get size and rank for global communicator
+    ierr = MPI_Comm_size(gpuWorld_, &gpuWorldSize_);
+    ierr = MPI_Comm_rank(gpuWorld_, &myGpuWorldRank_);
+
+    if(myGpuWorldRank_ == 0) Info << "n tasks = " << gpuWorldSize_ << nl;
+    Info << "my rank = " << myGpuWorldRank_ << nl;
+
+    ierr = MPI_Barrier(gpuWorld_);
+}
+
+
 /* \implements AmgXSolver::initAmgX */
-void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
+template<template<class> class deviceField>
+void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName &cfgFile)
 {
     // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
@@ -136,9 +218,10 @@ void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
         AMGX_SAFE_CALL(AMGX_initialize_plugins());
 
         // only the master process can output something on the screen
-        /*AMGX_SAFE_CALL(AMGX_register_print_callback(
+        AMGX_SAFE_CALL(AMGX_register_print_callback(
                     [](const char *msg, int length)->void
-                    {PetscPrintf(PETSC_COMM_WORLD, "%s", msg);}));*/
+                    {Info << msg << nl;}));
+                    // {petscPrintf(gpuWorld_, "%s", msg);}));
 
         // let AmgX to handle errors returned
         AMGX_SAFE_CALL(AMGX_install_signal_handler());
@@ -158,14 +241,25 @@ void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));
 
     // create an AmgX resource object, only the first instance is in charge
-    if (count == 1) AMGX_resources_create_simple(&rsrc, cfg);
+    if (count == 1) 
+    {
+        if (Pstream::nProcs() == 1)
+        {
+            AMGX_resources_create_simple(&rsrc, cfg);
+        }
+        else
+        {
+            AMGX_resources_create(&rsrc, cfg, &gpuWorld_, 1, &myGpuWorldRank_);
+        }
+    }
 
     // create AmgX vector object for unknowns and RHS
     AMGX_vector_create(&AmgXP, rsrc, mode);
     AMGX_vector_create(&AmgXRHS, rsrc, mode);
 
     // create AmgX matrix object for unknowns and RHS
-    AMGX_matrix_create(&AmgXA, rsrc, mode);
+    Info << "---- Sto per creare la matrice" << nl;
+    checkAmgXerror(AMGX_matrix_create(&AmgXA, rsrc, mode), "MAtrix creation");
 
     // create an AmgX solver object
     AMGX_solver_create(&solver, rsrc, mode, cfg);
@@ -213,9 +307,9 @@ void Foam::AmgXSolver::finalize()
         AMGX_config_destroy(cfg);
     }
 
-        // destroy gpuWorld
-        /*ierr = MPI_Comm_free(&gpuWorld); CHK;
-    }*/
+    // destroy gpuWorld
+    // MPI_Comm_free(&gpuWorld_);  //CHK;
+    // }
 
     // re-set necessary variables in case users want to reuse
     // the variable of this instance for a new instance
@@ -235,7 +329,7 @@ void Foam::AmgXSolver::finalize()
 void Foam::AmgXSolver::setOperator
 (
     const label nLocalRows,
-    //const label nGlobalRows,
+    const label nGlobalRows,
     const label nLocalNz,
     const deviceCsrMatrix& matrix
 )
@@ -267,58 +361,51 @@ void Foam::AmgXSolver::setOperator
     const double * matValDouble = matrix.values().cdata();
     const void * matValues = matrix.values().cdata();
 
-    AMGX_matrix_upload_all(
+    if(Pstream::nProcs() == 1)
+    {
+        AMGX_matrix_upload_all(
         AmgXA, nLocalRows, nLocalNz, 1, 1,
         ownStart, colInd, matValues, nullptr);
 
-    // Info << "Number of rows at initialization: " << nLocalRows << nl;
-    // Info << "Number of non zeros at initialization: " << nLocalNz << nl;
+        // bind the matrix A to the solver
+        AMGX_solver_setup(solver, AmgXA);
 
-    // Info << "owner start:" << nl;
-    // cudaKernels::printDeviceInteger(ownStart, nLocalRows+1);
-
-    // Info << "col indeces:" << nl;
-    // cudaKernels::printDeviceInteger(colInd, nLocalNz);
-
-    /*Info << "mat values:" << nl;
-    cudaKernels::printDeviceDouble(matValDouble, nLocalNz);*/
-
-    // bind the matrix A to the solver
-    AMGX_solver_setup(solver, AmgXA);
-
-    // connect (bind) vectors to the matrix
-    AMGX_vector_bind(AmgXP, AmgXA);
-    AMGX_vector_bind(AmgXRHS, AmgXA);
-
-    /*int ierr;
-
-    // upload matrix A to AmgX
-    if (gpuWorld != MPI_COMM_NULL)
+        // connect (bind) vectors to the matrix
+        AMGX_vector_bind(AmgXP, AmgXA);
+        AMGX_vector_bind(AmgXRHS, AmgXA);
+    }
+    else
     {
-        ierr = MPI_Barrier(gpuWorld); CHK;
+        int ierr;
+
+        // upload matrix A to AmgX
+        // if (gpuWorld_ != MPI_COMM_NULL)
+        // {
+        printf("---- 1 barrier setOperator");
+        ierr = MPI_Barrier(gpuWorld_); // CHK;
+        printf("---- passata 1 barrier setOperator");
 
         AMGX_distribution_handle dist;
         AMGX_distribution_create(&dist, cfg);
 
         // Must persist until after we call upload
-        std::vector<int> offsets(gpuWorldSize + 1, 0);
+        std::vector<int> offsets(gpuWorldSize_ + 1, 0);
 
         // Determine the number of rows per GPU
-        std::vector<int> nRowsPerGPU(gpuWorldSize);
-        ierr = MPI_Allgather(&nRows, 1, MPI_INT, nRowsPerGPU.data(), 1, MPI_INT, gpuWorld); CHK;
+        std::vector<int> nRowsPerGPU(gpuWorldSize_);
+        ierr = MPI_Allgather(&nLocalRows, 1, MPI_INT, nRowsPerGPU.data(), 1, MPI_INT, gpuWorld_); // CHK;
 
         // Calculate the global offsets
         std::partial_sum(nRowsPerGPU.begin(), nRowsPerGPU.end(), offsets.begin() + 1);
 
-        AMGX_distribution_set_partition_data(
-            dist, AMGX_DIST_PARTITION_OFFSETS, offsets.data());
+        AMGX_distribution_set_partition_data(dist, AMGX_DIST_PARTITION_OFFSETS, offsets.data());
 
         // Set the column indices size, 32- / 64-bit
         AMGX_distribution_set_32bit_colindices(dist, true);
 
         AMGX_matrix_upload_distributed(
-            AmgXA, nGlobalRows, nRows, nNz, 1, 1, matrix.getRowOffsets(),
-            matrix.getColIndices(), matrix.getValues(), nullptr, dist);
+            AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, matrix.ownerStart().cdata(),
+            matrix.colIndices().cdata(), matrix.values().cdata(), nullptr, dist);
 
         AMGX_distribution_destroy(dist);
 
@@ -328,10 +415,10 @@ void Foam::AmgXSolver::setOperator
         // connect (bind) vectors to the matrix
         AMGX_vector_bind(AmgXP, AmgXA);
         AMGX_vector_bind(AmgXRHS, AmgXA);
-    }
 
-    ierr = MPI_Barrier(globalCpuWorld); CHK;
-    */
+        ierr = MPI_Barrier(gpuWorld_); //CHK;
+        // }
+    }
 }
 
 

@@ -82,7 +82,8 @@ class deviceAmgX
         //- Offload matrix for AmgX use
         void offLoadMatrix
         (
-            deviceCsrMatrix<deviceField>& csrMatrix
+            deviceCsrMatrix<deviceField>& csrMatrix,
+            label& nRowsGlobal
         ) const;
 
 

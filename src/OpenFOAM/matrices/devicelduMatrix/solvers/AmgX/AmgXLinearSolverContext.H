@@ -45,6 +45,8 @@ SourceFiles
 #include "devicelduMatrix.H"
 #include "AmgXSolver.H"
 
+#include <mpi.h>
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -167,10 +169,18 @@ public:
             word mode = "dDDI";
 
             if (isFile(optionsFile))
-            {
+            {               
                 // AMGx initialize
-                amgx.initialize(mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
-                // MPI_Barrier(PETSC_COMM_WORLD);
+                if(Pstream::nProcs() == 1)
+                {
+                    amgx.initialize(mode, optionsFile);
+                }
+                else
+                {
+                    amgx.initialize(MPI_COMM_WORLD, mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+                    MPI_Barrier(MPI_COMM_WORLD);
+                }
+                
             }
             else
             {
@@ -201,7 +211,15 @@ public:
 
             string configStr = writeConfigurationString(solverDict.subDict("AmgXconfig"));
 
-            amgx.initialize(mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+            if(Pstream::nProcs() == 1)
+            {
+                amgx.initialize(mode, configStr);
+            }
+            else
+            {
+                amgx.initialize(MPI_COMM_WORLD, mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+                MPI_Barrier(MPI_COMM_WORLD);
+            }
 
             Info<< "Initializing AmgX-" << eqName << nl;
             loaded_ = 1;
