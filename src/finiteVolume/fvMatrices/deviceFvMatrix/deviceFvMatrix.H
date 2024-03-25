@@ -253,6 +253,9 @@ public:
         void operator+=(const deviceFvMatrix<Type>&);
         void operator+=(const tmp<deviceFvMatrix<Type>>&);
 
+        //- Inplace negate
+        void negate();
+
         void operator-=(const deviceFvMatrix<Type>&);
         void operator-=(const tmp<deviceFvMatrix<Type>>&);
 };
@@ -282,8 +285,20 @@ tmp<deviceFvMatrix<Type>> operator-
     const tmp<deviceFvMatrix<Type>>&
 );
 
+<<<<<<< HEAD
 template<class Type>
 tmp<deviceFvMatrix<Type>> operator==
+=======
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>> operator-
+(
+    const tmp<deviceVolumeField<deviceField, Type>>&,
+    const tmp<deviceFvMatrix<deviceField, Type>>&
+);
+
+template<template<class> class deviceField, class Type>
+tmp<deviceFvMatrix<deviceField, Type>> operator==
+>>>>>>> 2e8965b (negate and new version of - operator implemented in deviceFvMatrix)
 (
     const tmp<deviceFvMatrix<Type>>&,
     const tmp<deviceVolumeField<Type>>&
