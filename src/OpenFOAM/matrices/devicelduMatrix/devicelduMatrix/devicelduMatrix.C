@@ -313,6 +313,26 @@ const Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::upper() const
 
 // Operations
 
+template<template<class> class deviceField>
+void Foam::devicelduMatrix<deviceField>::negate()
+{
+    if (lowerPtr_)
+    {
+        lowerPtr_->negate();
+    }
+
+    if (upperPtr_)
+    {
+        upperPtr_->negate();
+    }
+
+    if (diagPtr_)
+    {
+        diagPtr_->negate();
+    }
+}
+
+
 /* void Foam::devicelduMatrix::setResidualField
 (
     const scalarField& residual,
