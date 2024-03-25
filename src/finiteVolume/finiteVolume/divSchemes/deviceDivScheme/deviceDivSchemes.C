@@ -51,7 +51,6 @@ namespace fv
 makedeviceDivSchemes(vector);
 
 
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace fv
