@@ -55,6 +55,8 @@ SourceFiles
 
 */
 
+#include "devicefvm.H"
+#include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
 #include "incompressibleTurbulenceModel.H"
 #include "WALE.H"
@@ -86,8 +88,8 @@ class deviceWALE
 
 private:
 
-	static const scalar Ck_ = 0.094;
-    static const scalar Cw_ = 0.325;
+	static constexpr scalar Ck_ = 0.094;
+    static constexpr scalar Cw_ = 0.325;
 
     //- Hardcoded delta. WARNING -> not corrected (moving mesh)
     deviceVolumeField<deviceField,scalar> delta_;

@@ -79,62 +79,6 @@ Foam::deviceWALE<deviceField>::~deviceWALE()
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template <template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::tensor>> Foam::deviceWALE<deviceField>::Sd
-(
-    const deviceVolumeField<deviceField,tensor>& gradU
-) const
-{
-	NotImplemented;
-	return tmp<deviceVolumeField<deviceField,tensor>>();
-    //return devSymm(gradU & gradU);
-}
-
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<deviceField>::k
-(
-    const deviceVolumeField<deviceField,tensor>& gradU
-) const
-{
-	NotImplemented;
-	return tmp<deviceVolumeField<deviceField,scalar>>();
-    //deviceVolumeField<deviceField,scalar> magSqrSd(magSqr(Sd(gradU)));
-
-    //return tmp<deviceVolumeField<deviceField,scalar>>
-    //(
-    //    new deviceVolumeField<deviceField,scalar>
-    //    (
-    //        sqr(sqr(Cw_)*this->delta()/Ck_)*
-    //        (
-    //            pow3(magSqrSd)
-    //           /(
-    //               sqr
-    //               (
-    //                   pow(magSqr(symm(gradU)), 5.0/2.0)
-    //                 + pow(magSqrSd, 5.0/4.0)
-    //               )
-    //             + SMALL
-    //           )
-    //        )
-    //    )
-    //);
-}
-
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceFvMatrix<deviceField,Foam::vector>> Foam::deviceWALE<deviceField>::divDevReff
-(
-    const deviceVolumeField<deviceField,vector>& U
-)
-{
-	NotImplemented;
-	return tmp<deviceFvMatrix<deviceField,vector>>();
-    //return
-    //(
-    //  - fvc::div(this->nuEff()*dev2(T(fvc::grad(U))))
-    //  - fvm::laplacian(this->nuEff(), U)
-    //);
-}
-
-template <template<class> class deviceField>
 void Foam::deviceWALE<deviceField>::correct
 (
 )
@@ -143,25 +87,10 @@ void Foam::deviceWALE<deviceField>::correct
     correctNut();
 }
 
-template <template<class> class deviceField>
-void Foam::deviceWALE<deviceField>::correctNut()
-{
-	NotImplemented;
-    //this->nut_ = Ck_*this->delta()*sqrt(this->k(fvc::grad(this->U_)));
-    //this->nut_.correctBoundaryConditions();
-
-    //BasicTurbulenceModel::correctNut();
-}
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-#ifdef have_cuda
-template class Foam::deviceWALE<Foam::cudaField>;
-#else
-template class Foam::deviceWALE<Foam::cpuField>;
-#endif
 
 // ************************************************************************* //

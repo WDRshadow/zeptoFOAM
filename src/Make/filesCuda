@@ -21,4 +21,5 @@ OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cudalduMatrixTemplates.cu
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/deviceProcessorLduInterfaceField/cudaProcessorLduInterfaceField.cu
 OpenFOAM/primitives/transform/cudaTransform.cu
 OpenFOAM/memoryPool/cudaMemoryPoolExecutor.cu
+deviceTurbulence/deviceTurbulenceModels/LES/deviceWALE/cudaWALE.cu
 tools/cudaTaylorGreen.cu
