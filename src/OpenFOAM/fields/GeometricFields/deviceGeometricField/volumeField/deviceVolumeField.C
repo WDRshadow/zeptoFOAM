@@ -506,8 +506,8 @@ Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator+
     const tmp<deviceVolumeField<T>>& tB
 )
 {
-    tmp<deviceVolumeField<T>> tC = tA.ref().clone();
-    tC.ref() += tB.ref();
+    tmp<deviceVolumeField<deviceField, T>> tC = tA().clone();
+    tC.ref() += tB();
     return tC;
 }
 
