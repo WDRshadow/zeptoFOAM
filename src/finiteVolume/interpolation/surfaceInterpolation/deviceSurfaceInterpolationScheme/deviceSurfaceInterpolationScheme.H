@@ -289,7 +289,8 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 
 #define makeDeviceSurfaceInterpolationScheme(SS)         \
     makeDeviceSurfaceInterpolationTypeScheme(SS, scalar) \
-    makeDeviceSurfaceInterpolationTypeScheme(SS, vector)
+    makeDeviceSurfaceInterpolationTypeScheme(SS, vector) \
+    makeDeviceSurfaceInterpolationTypeScheme(SS, tensor)
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

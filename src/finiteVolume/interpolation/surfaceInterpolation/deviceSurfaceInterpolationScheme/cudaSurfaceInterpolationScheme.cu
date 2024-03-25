@@ -456,5 +456,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 
 makecudaSurfaceInterpolationScheme(scalar)
 makecudaSurfaceInterpolationScheme(vector)
+makecudaSurfaceInterpolationScheme(tensor)
 
 // ************************************************************************* //
