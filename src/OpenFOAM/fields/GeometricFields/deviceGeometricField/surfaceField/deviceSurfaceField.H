@@ -233,6 +233,9 @@ public:
 
     // Member Operators
 
+        //- Negate the field inplace. See notes in Field
+        void negate();
+
         //- Copies data from one field to another already initialized
         void operator=(const deviceSurfaceField<T>& sf);
 
