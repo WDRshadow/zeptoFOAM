@@ -80,9 +80,9 @@ Foam::fv::deviceGaussGrad<Type>::gradf
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*cmpt + 0] = sf[cmpt + facei*nComps] * Sf[facei*3];
-            Sfssf[3*cmpt + 1] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
-            Sfssf[3*cmpt + 2] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
+            Sfssf[nComps*0 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3];
+            Sfssf[nComps*1 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
+            Sfssf[nComps*2 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
         }
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -111,17 +111,20 @@ Foam::fv::deviceGaussGrad<Type>::gradf
             int iLocFace = facei - beginFace;
 
             double Sfssf[3*nComps];
-            for(int cmpt=0; cmpt < nComps; ++cmpt)
-            {
-                Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3];
-                Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 1];
-                Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 2];
 
+            for (int cmpt=0; cmpt<nComps; cmpt++)
+            {
+                   //Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3];
+                   //Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 1];
+                   //Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 2];
+                   Sfssf[nComps*0 + cmpt] = Sf[iLocFace*3 + 0] * sf[cmpt + iLocFace*nComps];
+                   Sfssf[nComps*1 + cmpt] = Sf[iLocFace*3 + 1] * sf[cmpt + iLocFace*nComps];
+                   Sfssf[nComps*2 + cmpt] = Sf[iLocFace*3 + 2] * sf[cmpt + iLocFace*nComps];
             }
 
             for(int cmpt=0; cmpt < nComps; ++cmpt)
             {
-                gGradPtr[3*cmpt +     3*nComps*own] += Sfssf[3*cmpt + 0];
+                gGradPtr[3*cmpt + 0 + 3*nComps*own] += Sfssf[3*cmpt + 0];
                 gGradPtr[3*cmpt + 1 + 3*nComps*own] += Sfssf[3*cmpt + 1];
                 gGradPtr[3*cmpt + 2 + 3*nComps*own] += Sfssf[3*cmpt + 2];
             }
@@ -187,6 +190,30 @@ template void Foam::fv::deviceGaussGrad<Foam::scalar>::correctBoundaryConditions
     deviceVolumeField
     <
         typename outerProduct<Foam::vector, Foam::scalar>::type
+    >& gGrad
+);
+
+template Foam::tmp
+<
+    Foam::deviceVolumeField
+    <
+        Foam::cpuField,
+        typename Foam::outerProduct<Foam::vector, Foam::vector>::type
+    >
+>
+Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::vector>::gradf
+(
+    const deviceSurfaceField<Foam::cpuField, Foam::vector>& ssf,
+    const word& name
+);
+
+template void Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::vector>::correctBoundaryConditions
+(
+    const deviceVolumeField<Foam::cpuField, Foam::vector>& vsf,
+    deviceVolumeField
+    <
+        Foam::cpuField,
+        typename outerProduct<Foam::vector, Foam::vector>::type
     >& gGrad
 );
 

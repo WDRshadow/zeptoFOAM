@@ -275,4 +275,27 @@ template void Foam::fv::deviceGaussGrad<Foam::scalar>::correctBoundaryConditions
     >& gGrad
 );
 
+template Foam::tmp
+<
+    Foam::deviceVolumeField
+    <
+        Foam::cudaField,
+        typename Foam::outerProduct<Foam::vector, Foam::vector>::type
+    >
+>
+Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::vector>::gradf
+(
+    const deviceSurfaceField<Foam::cudaField, Foam::vector>& ssf,
+    const word& name
+);
+
+template void Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::vector>::correctBoundaryConditions
+(
+    const deviceVolumeField<Foam::cudaField, Foam::vector>& vsf,
+    deviceVolumeField
+    <
+        Foam::cudaField,
+        typename outerProduct<Foam::vector, Foam::vector>::type
+    >& gGrad
+);
 // ************************************************************************* //
