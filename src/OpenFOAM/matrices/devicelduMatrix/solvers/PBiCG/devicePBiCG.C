@@ -186,8 +186,8 @@ Foam::solverPerformance Foam::devicePBiCG::solve
                 if (isLog3) printf("\t====\tNo beta for the first iteration!\n");
                 pA = wA;
                 pT = wT;
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pA|_L1 = |wA|_L1", L1(wA));
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pT|_L1 = |wT|_L1", L1(wT));
+                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pA|_L1 = |wA|_L1", L1(pA));
+                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pT|_L1 = |wT|_L1", L1(pT));
             }
             else
             {
