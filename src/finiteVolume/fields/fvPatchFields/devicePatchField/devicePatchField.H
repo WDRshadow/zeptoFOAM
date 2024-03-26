@@ -53,7 +53,7 @@ class deviceMesh;
               Class devicePatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class devicePatchField
 :
     public deviceField<T>
@@ -109,7 +109,7 @@ public:
     // Field boundary patch copy constructor
     devicePatchField
     (
-        const devicePatchField<deviceField, T>& patchField
+        const devicePatchField<T>& patchField
     );
 
     // Default destructor for the class
@@ -118,7 +118,7 @@ public:
     // Selectors
 
     //- Return a pointer to a new devicePatchField with data source
-    static tmp<devicePatchField<deviceField,T>> New
+    static tmp<devicePatchField<T>> New
     (
         const word&           patchFieldType,
         const deviceField<T>& internalField,
@@ -128,7 +128,7 @@ public:
     );
 
     //- Return a pointer to a new devicePatchField with constant value
-    static tmp<devicePatchField<deviceField,T>> New
+    static tmp<devicePatchField<T>> New
     (
         const word&           patchFieldType,
         const deviceField<T>& internalField,
@@ -316,7 +316,7 @@ public:
     // Member Operators
 
         //- Copies data from one patch to another already initialized
-        virtual void operator=(const devicePatchField<deviceField, T>& fld);
+        virtual void operator=(const devicePatchField<T>& fld);
 
         //- Copies data from one patch to another already initialized
         virtual void operator=(const deviceField<T>& fld);

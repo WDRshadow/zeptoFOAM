@@ -449,7 +449,7 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
         //label numPatches = this->mesh_.boundaryMesh().size();
         //for (label patchi = 0; patchi < numPatches; ++patchi)
         //{
-        //    devicePatchField<deviceField, vector>& patchCorrVecs = corrVecsBf[patchi];
+        //    devicePatchField<vector>& patchCorrVecs = corrVecsBf[patchi];
 
         //    const devicePatch& p = patchCorrVecs.patch();
 

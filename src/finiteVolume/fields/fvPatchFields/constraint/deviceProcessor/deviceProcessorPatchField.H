@@ -51,17 +51,17 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceCoupledPatchField;
 
 /*---------------------------------------------------------------------------*\
               Class deviceProcessorPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceProcessorPatchField
 :
-    public deviceCoupledPatchField<deviceField, T>,
+    public deviceCoupledPatchField<T>,
     public deviceProcessorLduInterfaceField<deviceField>
 {
 

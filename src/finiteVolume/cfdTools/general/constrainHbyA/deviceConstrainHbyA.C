@@ -54,7 +54,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
     const label numPatches = U.mesh().boundaryMesh().size();
     for(label patchi=0; patchi<numPatches; ++patchi)
     {
-        devicePatchField<deviceField, vector>& HbyAbf = tHbyANew.ref().boundaryField()[patchi];
+        devicePatchField<vector>& HbyAbf = tHbyANew.ref().boundaryField()[patchi];
         if
         (
            !U.boundaryField()[patchi].assignable()

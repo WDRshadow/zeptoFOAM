@@ -128,7 +128,7 @@ void Foam::deviceFvMatrix<Type>::addBoundarySource
         }
         else if (couples)
         {
-            const devicePatchField<deviceField,Type>& ptf = psi_.boundaryField()[patchi];
+            const devicePatchField<Type>& ptf = psi_.boundaryField()[patchi];
             const tmp<deviceField<Type>> tpnf = ptf.patchNeighbourField();
             const double* pnf = reinterpret_cast<const double*>(tpnf().cdata());
             for(int facei=beginFace; facei<endFace; ++facei)

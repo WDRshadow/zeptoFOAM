@@ -61,8 +61,8 @@ void cudaCopyInternalToBoundary
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Evaluate the patch field, sets updated() to false
-template <template<class> class deviceField, typename T>
-void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
+template <typename T>
+void Foam::deviceZeroGradientPatchField<T>::evaluate
 (
     const Pstream::commsTypes commsType
 )
@@ -86,14 +86,14 @@ void Foam::deviceZeroGradientPatchField<deviceField, T>::evaluate
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
-    devicePatchField<deviceField, T>::evaluate();
+    devicePatchField<T>::evaluate();
     return;
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::vector>;
-template class Foam::deviceZeroGradientPatchField<Foam::cudaField, Foam::tensor>;
+template class Foam::deviceZeroGradientPatchField<Foam::scalar>;
+template class Foam::deviceZeroGradientPatchField<Foam::vector>;
+template class Foam::deviceZeroGradientPatchField<Foam::tensor>;
 
 // ************************************************************************* //

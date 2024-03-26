@@ -53,10 +53,10 @@ namespace Foam
               Class deviceEmptyPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceEmptyPatchField
 :
-    public devicePatchField<deviceField, T>
+    public devicePatchField<T>
 {
 
 private:

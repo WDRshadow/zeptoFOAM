@@ -34,8 +34,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template <template<class> class deviceField, typename T>
-Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
+template <typename T>
+Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
@@ -43,7 +43,7 @@ Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
     const word&           type,
     const T* srcData
 ):
-    Foam::devicePatchField<deviceField, T>::devicePatchField
+    Foam::devicePatchField<T>::devicePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -51,14 +51,14 @@ Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
         type,
         srcData
     ),
-    Foam::deviceLduInterfaceField<deviceField,T>::deviceLduInterfaceField()
+    Foam::deviceLduInterfaceField<deviceField, T>::deviceLduInterfaceField()
 {
 }
 
 // Initialize a field boundary patch. This constructor assumes that
 // the boundary condition does not need internal states.
-template <template<class> class deviceField, typename T>
-Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
+template <typename T>
+Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
@@ -66,7 +66,7 @@ Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
         const word&           type,
               T               value
 ):
-    Foam::devicePatchField<deviceField, T>::devicePatchField
+    Foam::devicePatchField<T>::devicePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -74,14 +74,14 @@ Foam::deviceCoupledPatchField<deviceField, T>::deviceCoupledPatchField
         type,
         value
     ),
-    Foam::deviceLduInterfaceField<deviceField,T>::deviceLduInterfaceField()
+    Foam::deviceLduInterfaceField<deviceField, T>::deviceLduInterfaceField()
 {
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField,T>::gradientInternalCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientInternalCoeffs
 (
     const deviceField<Foam::scalar>& deltaCoeffs
 ) const
@@ -101,8 +101,8 @@ Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField,T>::gradient
 }
 
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField,T>::gradientInternalCoeffs() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientInternalCoeffs() const
 {
     NotImplemented;
     return *this;
@@ -110,8 +110,8 @@ Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField,T>::gradient
 }
 
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField,T>::gradientBoundaryCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientBoundaryCoeffs
 (
     const deviceField<Foam::scalar>& deltaCoeffs
 ) const
@@ -131,17 +131,17 @@ Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField,T>::gradient
 }
 
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceCoupledPatchField<deviceField, T>::gradientBoundaryCoeffs() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientBoundaryCoeffs() const
 {
     NotImplemented;
     return *this;
 //    return -this->gradientInternalCoeffs();
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>>
-Foam::deviceCoupledPatchField<deviceField,T>::valueInternalCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>>
+Foam::deviceCoupledPatchField<T>::valueInternalCoeffs
 (
     const tmp<deviceField<scalar>>& w
 ) const
@@ -161,9 +161,9 @@ Foam::deviceCoupledPatchField<deviceField,T>::valueInternalCoeffs
 }
 
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>>
-Foam::deviceCoupledPatchField<deviceField,T>::valueBoundaryCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>>
+Foam::deviceCoupledPatchField<T>::valueBoundaryCoeffs
 (
     const tmp<deviceField<scalar>>& w
 ) const
@@ -189,13 +189,13 @@ Foam::deviceCoupledPatchField<deviceField,T>::valueBoundaryCoeffs
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda
-template class Foam::deviceCoupledPatchField<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceCoupledPatchField<Foam::cudaField, Foam::vector>;
-template class Foam::deviceCoupledPatchField<Foam::cudaField, Foam::tensor>;
+template class Foam::deviceCoupledPatchField<Foam::scalar>;
+template class Foam::deviceCoupledPatchField<Foam::vector>;
+template class Foam::deviceCoupledPatchField<Foam::tensor>;
 #else
-template class Foam::deviceCoupledPatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceCoupledPatchField<Foam::cpuField, Foam::vector>;
-template class Foam::deviceCoupledPatchField<Foam::cpuField, Foam::tensor>;
+template class Foam::deviceCoupledPatchField<Foam::scalar>;
+template class Foam::deviceCoupledPatchField<Foam::vector>;
+template class Foam::deviceCoupledPatchField<Foam::tensor>;
 #endif
 
 // ************************************************************************* //

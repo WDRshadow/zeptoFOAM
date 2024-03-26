@@ -77,7 +77,7 @@ protected:
     // Face data
     deviceField<T> internalField_;
 
-    typedef deviceBoundaryField<deviceField, T,
+    typedef deviceBoundaryField<T,
         GeometricBoundaryField<T, fvsPatchField, surfaceMesh>> deviceSurfaceBoundaryField;
 
     // Boundary object

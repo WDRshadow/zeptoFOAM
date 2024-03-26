@@ -39,8 +39,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Constructor from mesh only
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+template <typename T, class boundarySrcField>
+Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>&     internalField,
     const deviceMesh& mesh,
@@ -57,7 +57,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         {
             inPatchFieldType = "processor";
         }
-        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<T>::New
         (
             inPatchFieldType,
             internalField,
@@ -69,8 +69,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 }
 
 // Constructor from OpenFOAM field
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+template <typename T, class boundarySrcField>
+Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>& internalField,
     const deviceMesh& mesh,
@@ -83,7 +83,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for (label patchi=0; patchi<numPatches; patchi++)
     {
-        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<T>::New
         (
             boundaryField[patchi].type(),
             internalField,
@@ -95,8 +95,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 }
 
 // Constructor from reference value
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+template <typename T, class boundarySrcField>
+Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>& internalField,
     const deviceMesh& mesh,
@@ -116,7 +116,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
         {
             inPatchFieldType = "processor";
         }
-        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<T>::New
         (
             inPatchFieldType,
             internalField,
@@ -128,10 +128,10 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 }
 
 //// Copy constructor
-//template <template<class> class deviceField, typename T, class boundarySrcField>
-//Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+//template <typename T, class boundarySrcField>
+//Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 //(
-//    const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+//    const deviceBoundaryField<T, boundarySrcField>& bdryFld
 //)
 //{
 //    label numPatches = bdryFld.numPatches();
@@ -140,7 +140,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 //    // Initialization loop for the boundary patches
 //    for (label patchi = 0; patchi < numPatches; patchi++)
 //    {
-//        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+//        this->patchFields_[patchi] = devicePatchField<T>::New
 //        (
 //            bdryFld[patchi].type(),
 //            bdryFld[patchi].internalField(),
@@ -151,11 +151,11 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 //    }
 //}
 // Copy constructor
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
+template <typename T, class boundarySrcField>
+Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>& field,
-    const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+    const deviceBoundaryField<T, boundarySrcField>& bdryFld
 )
 {
     label numPatches = bdryFld.numPatches();
@@ -164,7 +164,7 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for (label patchi = 0; patchi < numPatches; patchi++)
     {
-        this->patchFields_[patchi] = devicePatchField<deviceField, T>::New
+        this->patchFields_[patchi] = devicePatchField<T>::New
         (
             bdryFld[patchi].type(),
             field,
@@ -176,8 +176,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::deviceBoundaryField
 }
 
 // Destructor for the class
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryField()
+template <typename T, class boundarySrcField>
+Foam::deviceBoundaryField<T, boundarySrcField>::~deviceBoundaryField()
 {
     patchFields_.resize(0);
 }
@@ -185,8 +185,8 @@ Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::~deviceBoundaryFiel
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Evaluate the patch field, sets updated() to false
-template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::evaluate
 (
 )
 {
@@ -246,9 +246,9 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::evaluate
     return;
 }
 
-template <template<class> class deviceField, typename T, class boundarySrcField>
-Foam::UPtrList<const Foam::devicelduInterfaceField<deviceField>>
-Foam::deviceBoundaryField<deviceField,T,boundarySrcField>::scalarInterfaces()
+template <typename T, class boundarySrcField>
+Foam::UPtrList<const Foam::devicelduInterfaceField<Foam::deviceField>>
+Foam::deviceBoundaryField<T, boundarySrcField>::scalarInterfaces()
 const
 {
     UPtrList<const devicelduInterfaceField<deviceField>> list(this->numPatches());
@@ -266,8 +266,8 @@ const
 }
 
 // For each patch, copies boundary patch data from source pointer
-template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const boundarySrcField& boundaryField)
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::copyIn(const boundarySrcField& boundaryField)
 {
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
@@ -277,8 +277,8 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const b
 }
 
 // For each patch, copies boundary patch data from array
-template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const T* const boundaryField)
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::copyIn(const T* const boundaryField)
 {
     int offset = 0;
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
@@ -290,8 +290,8 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyIn(const T
 }
 
 // For each patch, copies boundary patch data to OpenFOAM boundary field
-template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(boundarySrcField& boundaryField)
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::copyOut(boundarySrcField& boundaryField)
 {
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
@@ -301,8 +301,8 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(bounda
 }
 
 // For each patch, copies boundary patch data to array
-template <template<class> class deviceField, typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(T* const boundaryField)
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::copyOut(T* const boundaryField)
 {
     int offset = 0;
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
@@ -324,9 +324,9 @@ void Foam::deviceBoundaryField<deviceField, T, boundarySrcField>::copyOut(T* con
 
 // Instantiate explicitly for all data types
 #define makeDeviceBoundaryField(Field, bdryField)                                           \
-    template class Foam::deviceBoundaryField<Field, Foam::scalar, bdryField(Foam::scalar)>; \
-    template class Foam::deviceBoundaryField<Field, Foam::vector, bdryField(Foam::vector)>; \
-    template class Foam::deviceBoundaryField<Field, Foam::tensor, bdryField(Foam::tensor)>;
+    template class Foam::deviceBoundaryField<Foam::scalar, bdryField(Foam::scalar)>; \
+    template class Foam::deviceBoundaryField<Foam::vector, bdryField(Foam::vector)>; \
+    template class Foam::deviceBoundaryField<Foam::tensor, bdryField(Foam::tensor)>;
 
 #ifdef have_cuda
 makeDeviceBoundaryField(Foam::cudaField, devVolGeomBdryField)

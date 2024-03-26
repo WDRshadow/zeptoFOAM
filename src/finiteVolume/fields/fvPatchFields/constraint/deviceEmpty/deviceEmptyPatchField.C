@@ -33,8 +33,8 @@ License
 
 // Construct a specific field boundary definition
 // by explicitly passing all the needed data.
-template <template<class> class deviceField, typename T>
-Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
+template <typename T>
+Foam::deviceEmptyPatchField<T>::deviceEmptyPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
@@ -42,7 +42,7 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
     const word&           type,
     const T* srcData
 ):
-    Foam::devicePatchField<deviceField, T>::devicePatchField
+    Foam::devicePatchField<T>::devicePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -55,8 +55,8 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 
 // Initialize a field boundary patch. This constructor assumes
 // that the boundary condition does not need internal states.
-template <template<class> class deviceField, typename T>
-Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
+template <typename T>
+Foam::deviceEmptyPatchField<T>::deviceEmptyPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
@@ -64,7 +64,7 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
         const word&           type,
               T               value
 ):
-    Foam::devicePatchField<deviceField, T>::devicePatchField
+    Foam::devicePatchField<T>::devicePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -76,8 +76,8 @@ Foam::deviceEmptyPatchField<deviceField, T>::deviceEmptyPatchField
 }
 
 // Default destructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceEmptyPatchField<deviceField, T>::~deviceEmptyPatchField()
+template <typename T>
+Foam::deviceEmptyPatchField<T>::~deviceEmptyPatchField()
 {
 }
 
@@ -85,8 +85,8 @@ Foam::deviceEmptyPatchField<deviceField, T>::~deviceEmptyPatchField()
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueInternalCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceEmptyPatchField<T>::valueInternalCoeffs
 (
     const tmp<deviceField<scalar>>&
 ) const
@@ -99,8 +99,8 @@ Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueInte
 
 //- Return the matrix source coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueBoundaryCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceEmptyPatchField<T>::valueBoundaryCoeffs
 (
     const tmp<deviceField<scalar>>&
 ) const
@@ -119,13 +119,13 @@ Foam::tmp<deviceField<T>> Foam::deviceEmptyPatchField<deviceField, T>::valueBoun
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda
-template class Foam::deviceEmptyPatchField<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceEmptyPatchField<Foam::cudaField, Foam::vector>;
-template class Foam::deviceEmptyPatchField<Foam::cudaField, Foam::tensor>;
+template class Foam::deviceEmptyPatchField<Foam::scalar>;
+template class Foam::deviceEmptyPatchField<Foam::vector>;
+template class Foam::deviceEmptyPatchField<Foam::tensor>;
 #else
-template class Foam::deviceEmptyPatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceEmptyPatchField<Foam::cpuField, Foam::vector>;
-template class Foam::deviceEmptyPatchField<Foam::cpuField, Foam::tensor>;
+template class Foam::deviceEmptyPatchField<Foam::scalar>;
+template class Foam::deviceEmptyPatchField<Foam::vector>;
+template class Foam::deviceEmptyPatchField<Foam::tensor>;
 #endif
 
 // ************************************************************************* //

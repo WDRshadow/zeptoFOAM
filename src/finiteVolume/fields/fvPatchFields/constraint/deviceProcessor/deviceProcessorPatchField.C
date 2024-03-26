@@ -33,8 +33,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template <template<class> class deviceField, typename T>
-Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
+template <typename T>
+Foam::deviceProcessorPatchField<T>::deviceProcessorPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
@@ -42,7 +42,7 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
     const word&           type,
     const T* srcData
 ):
-    deviceCoupledPatchField<deviceField, T>
+    deviceCoupledPatchField<T>
     (
         boundaryMeshPatch,
         internalField,
@@ -58,8 +58,8 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
 
 // Initialize a field boundary patch. This constructor assumes that
 // the boundary condition does not need internal states.
-template <template<class> class deviceField, typename T>
-Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
+template <typename T>
+Foam::deviceProcessorPatchField<T>::deviceProcessorPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
@@ -67,7 +67,7 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
         const word&           type,
               T               value
 ):
-    deviceCoupledPatchField<deviceField, T>
+    deviceCoupledPatchField<T>
     (
         boundaryMeshPatch,
         internalField,
@@ -84,15 +84,15 @@ Foam::deviceProcessorPatchField<deviceField, T>::deviceProcessorPatchField
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 
-template <template<class> class deviceField, typename T>
-bool Foam::deviceProcessorPatchField<deviceField,T>::all_ready() const
+template <typename T>
+bool Foam::deviceProcessorPatchField<T>::all_ready() const
 {
     return UPstream::finishedRequestPair(recvRequest_, sendRequest_);
 }
 
 
-template <template<class> class deviceField, typename T>
-bool Foam::deviceProcessorPatchField<deviceField,T>::ready() const
+template <typename T>
+bool Foam::deviceProcessorPatchField<T>::ready() const
 {
     const bool ok = UPstream::finishedRequest(recvRequest_);
     if (ok)
@@ -103,9 +103,9 @@ bool Foam::deviceProcessorPatchField<deviceField,T>::ready() const
     return ok;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>>
-Foam::deviceProcessorPatchField<deviceField,T>::patchNeighbourField() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>>
+Foam::deviceProcessorPatchField<T>::patchNeighbourField() const
 {
     //if (debug && !this->ready())
     //{
@@ -116,9 +116,9 @@ Foam::deviceProcessorPatchField<deviceField,T>::patchNeighbourField() const
     return *this;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>>
-Foam::deviceProcessorPatchField<deviceField,T>::snGrad
+template <typename T>
+Foam::tmp<Foam::deviceField<T>>
+Foam::deviceProcessorPatchField<T>::snGrad
 (
     const deviceField<Foam::scalar>& deltaCoeffs
 ) const

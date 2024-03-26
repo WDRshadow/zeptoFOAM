@@ -53,10 +53,10 @@ namespace Foam
               Class deviceZeroGradientPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceZeroGradientPatchField
 :
-    public devicePatchField<deviceField, T>
+    public devicePatchField<T>
 {
 
 private:

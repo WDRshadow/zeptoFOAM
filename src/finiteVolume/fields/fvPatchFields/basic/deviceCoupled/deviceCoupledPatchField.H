@@ -56,11 +56,11 @@ class deviceLduInterfaceField;
               Class deviceCoupledPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceCoupledPatchField
 :
     public deviceLduInterfaceField<deviceField, T>,
-    public devicePatchField<deviceField, T>
+    public devicePatchField<T>
 {
 public:
 

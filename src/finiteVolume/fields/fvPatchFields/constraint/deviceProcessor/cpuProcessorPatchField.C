@@ -34,8 +34,8 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::initInterfaceMatrixUpdate
 (
     deviceField<scalar>&,
     const bool add,
@@ -105,8 +105,8 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
     this->updatedMatrix(false);
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::updateInterfaceMatrix
 (
     deviceField<scalar>& result,
     const bool add,
@@ -172,8 +172,8 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     }
     this->updatedMatrix(true);
 }
-template <template<class> class deviceField, typename T>
-void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::initInterfaceMatrixUpdate
 (
      deviceField<T>& result,
      const bool add,
@@ -187,8 +187,8 @@ void Foam::deviceProcessorPatchField<deviceField,T>::initInterfaceMatrixUpdate
     NotImplemented;
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::updateInterfaceMatrix
 (
     deviceField<T>& result,
     const bool add,
@@ -202,8 +202,8 @@ void Foam::deviceProcessorPatchField<deviceField,T>::updateInterfaceMatrix
     NotImplemented;
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::deviceProcessorPatchField<deviceField, T>::initEvaluate
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::initEvaluate
 (
      const Pstream::commsTypes commsType
 )
@@ -265,8 +265,8 @@ void Foam::deviceProcessorPatchField<deviceField, T>::initEvaluate
     }
 }
 //- Evaluate the patch field
-template <template<class> class deviceField, typename T>
-void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::evaluate
 (
      const Pstream::commsTypes commsType
 )
@@ -311,7 +311,7 @@ void Foam::deviceProcessorPatchField<deviceField, T>::evaluate
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceProcessorPatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceProcessorPatchField<Foam::cpuField, Foam::vector>;
-template class Foam::deviceProcessorPatchField<Foam::cpuField, Foam::tensor>;
+template class Foam::deviceProcessorPatchField<Foam::scalar>;
+template class Foam::deviceProcessorPatchField<Foam::vector>;
+template class Foam::deviceProcessorPatchField<Foam::tensor>;
 // ************************************************************************* //

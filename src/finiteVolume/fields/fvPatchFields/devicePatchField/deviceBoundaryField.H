@@ -60,14 +60,14 @@ template <typename T> class deviceVolumeField;
                   Class deviceBoundaryField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T, class boundarySrcField>
+template <typename T, class boundarySrcField>
 class deviceBoundaryField
 {
 
 private:
 
     // List of boundary patches
-    List<tmp<devicePatchField<deviceField, T>>> patchFields_;
+    List<tmp<devicePatchField<T>>> patchFields_;
 
 public:
 
@@ -99,14 +99,14 @@ public:
     // Copy constructor
 //    deviceBoundaryField
 //    (
-//        const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+//        const deviceBoundaryField<T, boundarySrcField>& bdryFld
 //    );
 
     // Copy constructor
     deviceBoundaryField
     (
         const deviceField<T>& field,
-        const deviceBoundaryField<deviceField, T, boundarySrcField>& bdryFld
+        const deviceBoundaryField<T, boundarySrcField>& bdryFld
     );
     // Destructor for the class
     ~deviceBoundaryField();
@@ -118,13 +118,13 @@ public:
     };
 
     // Get the nested patch definition
-    const devicePatchField<deviceField, T>& operator[](label patchi) const
+    const devicePatchField<T>& operator[](label patchi) const
     {
         return patchFields_[patchi]();
     };
 
     // Get the nested patch definition
-    devicePatchField<deviceField, T>& operator[](label patchi)
+    devicePatchField<T>& operator[](label patchi)
     {
         return patchFields_[patchi].ref();
     };

@@ -54,10 +54,10 @@ namespace Foam
               Class deviceFixedValuePatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceFixedValuePatchField
 :
-    public devicePatchField<deviceField, T>
+    public devicePatchField<T>
 {
 
 private:
@@ -122,7 +122,7 @@ public:
     //- Member Operators
 
         //- Copies data from one patch to another already initialized
-        virtual void operator=(const devicePatchField<deviceField, T>& fld) {}
+        virtual void operator=(const devicePatchField<T>& fld) {}
 
         //- Copies data from one patch to another already initialized
         virtual void operator=(const deviceField<T>& fld) {}

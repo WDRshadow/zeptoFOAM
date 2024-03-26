@@ -34,8 +34,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template <template<class> class deviceField, typename T>
-Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
+template <typename T>
+Foam::deviceNoSlipPatchField<T>::deviceNoSlipPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
@@ -43,7 +43,7 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
     const word&           type,
     const T* srcData
 ):
-    Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
+    Foam::deviceFixedValuePatchField<T>::deviceFixedValuePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -55,8 +55,8 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
 }
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
-template <template<class> class deviceField, typename T>
-Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
+template <typename T>
+Foam::deviceNoSlipPatchField<T>::deviceNoSlipPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
@@ -64,7 +64,7 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
         const word&           type,
               T               value
 ):
-    Foam::deviceFixedValuePatchField<deviceField, T>::deviceFixedValuePatchField
+    Foam::deviceFixedValuePatchField<T>::deviceFixedValuePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -76,8 +76,8 @@ Foam::deviceNoSlipPatchField<deviceField, T>::deviceNoSlipPatchField
 }
 
 // Default destructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceNoSlipPatchField<deviceField, T>::~deviceNoSlipPatchField()
+template <typename T>
+Foam::deviceNoSlipPatchField<T>::~deviceNoSlipPatchField()
 {
 }
 
@@ -85,8 +85,8 @@ Foam::deviceNoSlipPatchField<deviceField, T>::~deviceNoSlipPatchField()
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::valueInternalCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceNoSlipPatchField<T>::valueInternalCoeffs
 (
     const tmp<deviceField<scalar>>&
 ) const
@@ -99,8 +99,8 @@ Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::valueInt
 
 //- Return the matrix source coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::valueBoundaryCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceNoSlipPatchField<T>::valueBoundaryCoeffs
 (
     const tmp<deviceField<scalar>>&
 ) const
@@ -110,8 +110,8 @@ Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::valueBou
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the gradient of this patchField
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::gradientInternalCoeffs() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceNoSlipPatchField<T>::gradientInternalCoeffs() const
 {
     tmp<deviceField<T>> tfld
     (
@@ -128,8 +128,8 @@ Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::gradient
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the gradient of this patchField
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::gradientBoundaryCoeffs() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceNoSlipPatchField<T>::gradientBoundaryCoeffs() const
 {
     tmp<deviceField<T>> tfld
     (
@@ -152,13 +152,13 @@ Foam::tmp<deviceField<T>> Foam::deviceNoSlipPatchField<deviceField, T>::gradient
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #ifdef have_cuda
-template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::scalar>;
-template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::vector>;
-template class Foam::deviceNoSlipPatchField<Foam::cudaField, Foam::tensor>;
+template class Foam::deviceNoSlipPatchField<Foam::scalar>;
+template class Foam::deviceNoSlipPatchField<Foam::vector>;
+template class Foam::deviceNoSlipPatchField<Foam::tensor>;
 #else
-template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::vector>;
-template class Foam::deviceNoSlipPatchField<Foam::cpuField, Foam::tensor>;
+template class Foam::deviceNoSlipPatchField<Foam::scalar>;
+template class Foam::deviceNoSlipPatchField<Foam::vector>;
+template class Foam::deviceNoSlipPatchField<Foam::tensor>;
 #endif
 
 // ************************************************************************* //

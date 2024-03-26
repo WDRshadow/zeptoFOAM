@@ -33,8 +33,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template <template<class> class deviceField, typename T>
-Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
+template <typename T>
+Foam::deviceZeroGradientPatchField<T>::deviceZeroGradientPatchField
 (
     const devicePatch&    boundaryMeshPatch,
     const deviceField<T>& internalField,
@@ -42,7 +42,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
     const word&           type,
     const T* srcData
 ):
-    Foam::devicePatchField<deviceField, T>::devicePatchField
+    Foam::devicePatchField<T>::devicePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -55,8 +55,8 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 
 // Initialize a field boundary patch. This constructor assumes that
 // the boundary condition does not need internal states.
-template <template<class> class deviceField, typename T>
-Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
+template <typename T>
+Foam::deviceZeroGradientPatchField<T>::deviceZeroGradientPatchField
 (
         const devicePatch&    boundaryMeshPatch,
         const deviceField<T>& internalField,
@@ -64,7 +64,7 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
         const word&           type,
               T               value
 ):
-    Foam::devicePatchField<deviceField, T>::devicePatchField
+    Foam::devicePatchField<T>::devicePatchField
     (
         boundaryMeshPatch,
         internalField,
@@ -76,8 +76,8 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::deviceZeroGradientPatchField
 }
 
 // Default destructor for the class
-template <template<class> class deviceField, typename T>
-Foam::deviceZeroGradientPatchField<deviceField, T>::~deviceZeroGradientPatchField()
+template <typename T>
+Foam::deviceZeroGradientPatchField<T>::~deviceZeroGradientPatchField()
 {
 }
 
@@ -85,8 +85,8 @@ Foam::deviceZeroGradientPatchField<deviceField, T>::~deviceZeroGradientPatchFiel
 
 //- Return the matrix diagonal coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceZeroGradientPatchField<deviceField, T>::valueInternalCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceZeroGradientPatchField<T>::valueInternalCoeffs
 (
     const tmp<deviceField<scalar>>&
 ) const
@@ -99,8 +99,8 @@ Foam::tmp<deviceField<T>> Foam::deviceZeroGradientPatchField<deviceField, T>::va
 
 //- Return the matrix source coefficients corresponding to the
 //  evaluation of the value of this patchField with given weights
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::deviceZeroGradientPatchField<deviceField, T>::valueBoundaryCoeffs
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::deviceZeroGradientPatchField<T>::valueBoundaryCoeffs
 (
     const tmp<deviceField<scalar>>&
 ) const

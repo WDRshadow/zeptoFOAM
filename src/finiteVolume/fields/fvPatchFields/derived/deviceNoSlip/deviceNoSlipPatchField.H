@@ -53,10 +53,10 @@ namespace Foam
               Class deviceNoSlipPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceNoSlipPatchField
 :
-    public deviceFixedValuePatchField<deviceField, T>
+    public deviceFixedValuePatchField<T>
 {
 
 private:

@@ -34,8 +34,8 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::snGrad() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
 {
     tmp<deviceField<T>> tfld
     (
@@ -56,8 +56,8 @@ Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::snGrad() const
     return tfld;
 }
 
-template <template<class> class deviceField, typename T>
-Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::patchInternalField() const
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::patchInternalField() const
 {
     tmp<deviceField<T>> tpfld
     (
@@ -81,8 +81,8 @@ Foam::tmp<deviceField<T>> Foam::devicePatchField<deviceField, T>::patchInternalF
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::devicePatchField<Foam::cpuField, Foam::scalar>;
-template class Foam::devicePatchField<Foam::cpuField, Foam::vector>;
-template class Foam::devicePatchField<Foam::cpuField, Foam::tensor>;
+template class Foam::devicePatchField<Foam::scalar>;
+template class Foam::devicePatchField<Foam::vector>;
+template class Foam::devicePatchField<Foam::tensor>;
 
 // ************************************************************************* //

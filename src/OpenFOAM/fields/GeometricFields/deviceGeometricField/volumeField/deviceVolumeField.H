@@ -75,7 +75,7 @@ protected:
     // Internal cell data
     deviceField<T> internalField_;
 
-    typedef deviceBoundaryField<deviceField, T,
+    typedef deviceBoundaryField<T,
         GeometricBoundaryField<T, fvPatchField, volMesh>> deviceVolumeBoundaryField;
 
     // Boundary object

@@ -39,8 +39,8 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template <template<class> class deviceField, typename T>
-Foam::devicePatchField<deviceField, T>::devicePatchField
+template <typename T>
+Foam::devicePatchField<T>::devicePatchField
 (
     const devicePatch&    patch,
     const deviceField<T>& internalField,
@@ -58,8 +58,8 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 {}
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
-template <template<class> class deviceField, typename T>
-Foam::devicePatchField<deviceField, T>::devicePatchField
+template <typename T>
+Foam::devicePatchField<T>::devicePatchField
 (
         const devicePatch&    patch,
         const deviceField<T>& internalField,
@@ -77,10 +77,10 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 {}
 
 // Field boundary patch copy constructor
-template <template<class> class deviceField, typename T>
-Foam::devicePatchField<deviceField, T>::devicePatchField
+template <typename T>
+Foam::devicePatchField<T>::devicePatchField
 (
-    const devicePatchField<deviceField, T>& patchField
+    const devicePatchField<T>& patchField
 ):
     deviceField<T>(patchField),
     patch_(patchField.patch_),
@@ -93,9 +93,9 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
 
 // Generic patch field constructor
 #define newtmpPatchField(patchType, source)        \
-    tmp<devicePatchField<deviceField, T>> tmpfield \
+    tmp<devicePatchField<T>> tmpfield \
         (                                          \
-            new patchType<deviceField, T>          \
+            new patchType<T>          \
             (                                      \
                 patch,                             \
                 internalField,                     \
@@ -107,9 +107,9 @@ Foam::devicePatchField<deviceField, T>::devicePatchField
     return tmpfield;
 
 // Static constructor method with data source
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::devicePatchField<deviceField,T>>
-Foam::devicePatchField<deviceField, T>::New
+template <typename T>
+Foam::tmp<Foam::devicePatchField<T>>
+Foam::devicePatchField<T>::New
 (
     const word& patchFieldType,
     const deviceField<T>& internalField,
@@ -151,9 +151,9 @@ Foam::devicePatchField<deviceField, T>::New
 }
 
 // Static constructor method with fixed value
-template <template<class> class deviceField, typename T>
-Foam::tmp<Foam::devicePatchField<deviceField,T>>
-Foam::devicePatchField<deviceField, T>::New
+template <typename T>
+Foam::tmp<Foam::devicePatchField<T>>
+Foam::devicePatchField<T>::New
 (
     const word&           patchFieldType,
     const deviceField<T>& internalField,
@@ -198,16 +198,16 @@ Foam::devicePatchField<deviceField, T>::New
 
 //- Update the coefficients associated with the patch field
 //  Sets Updated to true
-template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::updateCoeffs()
+template <typename T>
+void Foam::devicePatchField<T>::updateCoeffs()
 {
     setUpdated(true);
     return;
 }
 
 //- Evaluate the patch field, sets updated() to false
-template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::evaluate
+template <typename T>
+void Foam::devicePatchField<T>::evaluate
 (
      const Pstream::commsTypes commsType
 )
@@ -227,26 +227,26 @@ void Foam::devicePatchField<deviceField, T>::evaluate
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
-template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::operator=(const devicePatchField<deviceField, T>& fld)
+template <typename T>
+void Foam::devicePatchField<T>::operator=(const devicePatchField<T>& fld)
 {
     deviceField<T>::operator=(fld);
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::operator=(const tmp<deviceField<T>>& tfld)
+template <typename T>
+void Foam::devicePatchField<T>::operator=(const tmp<deviceField<T>>& tfld)
 {
     deviceField<T>::operator=(tfld);
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::operator=(const deviceField<T>& fld)
+template <typename T>
+void Foam::devicePatchField<T>::operator=(const deviceField<T>& fld)
 {
     deviceField<T>::operator=(fld);
 }
 
-template <template<class> class deviceField, typename T>
-void Foam::devicePatchField<deviceField, T>::operator=(const T& value)
+template <typename T>
+void Foam::devicePatchField<T>::operator=(const T& value)
 {
     deviceField<T>::operator=(value);
 }
