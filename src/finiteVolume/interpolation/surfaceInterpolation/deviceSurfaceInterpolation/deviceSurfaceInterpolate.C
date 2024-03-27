@@ -77,8 +77,8 @@ Foam::tmp<Foam::surfaceInterpolationScheme<Type>> Foam::fvc::scheme
 }*/
 
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceInterpolationScheme<deviceField, Type>> Foam::devicefvc::scheme
+template<class Type>
+Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Foam::deviceField, Type>> Foam::devicefvc::scheme
 (
     const fvMesh& mesh,
     const word& name
@@ -219,7 +219,7 @@ Foam::devicefvc::interpolate
             << endl;
     }
 
-    return scheme<deviceField, Type>
+    return scheme<Type>
     (
         vf.mesh().openFoamMesh(),
         name
@@ -338,7 +338,7 @@ Foam::devicefvc::dotInterpolate
             << endl;
     }*/
 
-    return scheme<deviceField, Type>
+    return scheme<Type>
     (
         vf.mesh().openFoamMesh(),
         "dotInterpolate(" + vf.name() + ',' + vf.name() + ')'

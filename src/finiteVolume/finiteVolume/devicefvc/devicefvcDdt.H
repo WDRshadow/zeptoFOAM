@@ -55,7 +55,7 @@ namespace Foam
 namespace devicefvc
 {
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp
 <
     deviceSurfaceField<typename Foam::flux<Type>::type>

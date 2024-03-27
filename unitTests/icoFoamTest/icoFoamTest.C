@@ -243,7 +243,7 @@ int main(int argc, char *argv[])
             (
                 "devPhiHbyA",
                 devicefvc::flux(devHbyA)
-              + devicefvc::interpolate(devrAU)*devicefvc::ddtCorr<deviceField, vector>(devU, devphi)
+              + devicefvc::interpolate(devrAU)*devicefvc::ddtCorr(devU, devphi)
             );
 
             // ------------------------------------------------

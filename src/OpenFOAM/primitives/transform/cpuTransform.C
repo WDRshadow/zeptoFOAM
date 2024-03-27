@@ -26,10 +26,9 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceTransform.H"
-#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-template<template<class> class deviceField>
+
 void Foam::transform
 (
     const deviceField<Foam::tensor>& tt,
@@ -43,23 +42,6 @@ void Foam::transform
     }
 }
 
-
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template void Foam::transform
-(
-    const Foam::cpuField<Foam::tensor>& tt,
-    Foam::cpuField<Foam::scalar>& val
-);
-template void Foam::transform
-(
-    const Foam::cpuField<Foam::tensor>& tt,
-    Foam::cpuField<Foam::vector>& v
-);
-template void Foam::transform
-(
-    const Foam::cpuField<Foam::tensor>& tt,
-    Foam::cpuField<Foam::tensor>& val
-);
 
 // ************************************************************************* //

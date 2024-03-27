@@ -152,7 +152,7 @@ int main(int argc, char *argv[])
             (
                 "phiHbyA",
                 devicefvc::flux(HbyA)
-              + devicefvc::interpolate(rAU)*devicefvc::ddtCorr<deviceField, vector>(devU, devphi)
+              + devicefvc::interpolate(rAU)*devicefvc::ddtCorr(devU, devphi)
             );
 
             adjustPhi(phiHbyA, devU, devp);

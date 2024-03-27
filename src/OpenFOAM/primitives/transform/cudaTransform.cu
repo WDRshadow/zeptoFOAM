@@ -27,7 +27,6 @@ License
 
 #include "deviceTransform.H"
 #include "global.cuh"
-#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -56,7 +55,7 @@ void cudaTransformTensorVector
     }
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-template<template<class> class deviceField>
+
 void Foam::transform
 (
     const deviceField<Foam::tensor>& tt,
@@ -74,23 +73,6 @@ void Foam::transform
     CHECK_LAST_CUDA_ERROR();
 }
 
-
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template void Foam::transform
-(
-    const Foam::cudaField<Foam::tensor>& tt,
-    Foam::cudaField<Foam::scalar>& val
-);
-template void Foam::transform
-(
-    const Foam::cudaField<Foam::tensor>& tt,
-    Foam::cudaField<Foam::vector>& v
-);
-template void Foam::transform
-(
-    const Foam::cudaField<Foam::tensor>& tt,
-    Foam::cudaField<Foam::tensor>& val
-);
 
 // ************************************************************************* //

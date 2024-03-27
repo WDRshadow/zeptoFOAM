@@ -35,7 +35,7 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
     const deviceVolumeField<vector>& vvf
 )
 {
-    return scheme<deviceField, vector>
+    return scheme<vector>
     (
         vvf.mesh().openFoamMesh(),
         "flux(" + vvf.name() + ')'

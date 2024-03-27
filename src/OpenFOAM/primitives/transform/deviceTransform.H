@@ -36,6 +36,7 @@ Description
 #ifndef Foam_device_Transform_H
 #define Foam_device_Transform_H
 
+#include "deviceField.H"
 #include "tensor.H"
 #include "mathematicalConstants.H"
 #include <type_traits>
@@ -47,20 +48,17 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-void transform(const deviceField<tensor>&, deviceField<scalar>& val)
+inline void transform(const deviceField<tensor>& tt, deviceField<scalar>& val)
+{
+    Info << "dummy transformation" << endl;
+}
+inline void transform(const deviceField<tensor>& tt, deviceField<tensor>& val)
 {
     Info << "dummy transformation" << endl;
 }
 
-template<template<class> class deviceField>
-void transform(const deviceField<tensor>&, deviceField<tensor>& val)
-{
-    Info << "dummy transformation" << endl;
-}
 //- Use rotational tensor to transform a vector.
 //  Same as (rot & v)
-template<template<class> class deviceField>
 void transform(const deviceField<tensor>& tt, deviceField<vector>& v);
 
 

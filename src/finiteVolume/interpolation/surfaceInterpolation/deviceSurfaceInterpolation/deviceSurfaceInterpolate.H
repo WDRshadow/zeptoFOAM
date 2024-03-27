@@ -80,7 +80,7 @@ namespace devicefvc
     );*/
 
     //- Return weighting factors for scheme given by name in dictionary
-    template<template<class> class deviceField, class Type>
+    template<class Type>
     static tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> scheme
     (
         const fvMesh& mesh,
