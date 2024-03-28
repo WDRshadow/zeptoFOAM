@@ -1,0 +1,24 @@
+{
+    "config_version": 2,
+    "solver": {
+        "preconditioner": {
+               "scope": "none",
+            "solver": "NOSOLVER",
+            "monitor_residual": 0,
+            "print_solve_stats": 0,
+            "max_iters": 0,
+            "monitor_residual": 0,
+            "store_res_history": 0
+        },
+        "solver": "PCG",
+        "print_solve_stats": 1,
+        "obtain_timings": 1,
+        "max_iters": 10,
+        "monitor_residual": 1,
+    "store_res_history": 1,
+        "convergence": "ABSOLUTE",
+        "scope": "main",
+        "tolerance": 1e-08,
+        "norm": "L1"
+    }
+}
