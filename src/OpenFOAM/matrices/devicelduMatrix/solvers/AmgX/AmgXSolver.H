@@ -67,7 +67,6 @@ namespace Foam
                            Class AmgXSolver Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class AmgXSolver
 {
     public:

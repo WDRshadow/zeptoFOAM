@@ -38,7 +38,7 @@ namespace Foam
     #ifdef have_amgx
     defineTemplateTypeNameAndDebugWithName
     (
-        linearSolverContextTable<AmgXLinearSolverContext<cudaField>>,
+        linearSolverContextTable<AmgXLinearSolverContext>,
         "AmgXLinearSolverContextTable",
         0
     );

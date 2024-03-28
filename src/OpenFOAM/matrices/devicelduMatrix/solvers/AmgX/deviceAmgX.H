@@ -54,8 +54,6 @@ namespace Foam
                              Class deviceAmgX Declaration
 \*---------------------------------------------------------------------------*/
 
-
-template<template<class> class deviceField>
 class deviceAmgX
 :
     public devicelduMatrix::solver

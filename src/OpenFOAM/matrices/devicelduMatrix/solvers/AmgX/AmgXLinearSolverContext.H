@@ -51,14 +51,12 @@ namespace Foam
 {
 
 // Forward Declarations
-template<template<class> class deviceField>
 class AmgXLinearSolverContext;
 
 /*---------------------------------------------------------------------------*\
                      Class AmgXLinearSolverContext Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class AmgXLinearSolverContext
 :
     public linearSolverContext
@@ -150,7 +148,7 @@ public:
 
     // Public Members
 
-        AmgXSolver<deviceField> amgx;
+        AmgXSolver amgx;
         deviceCsrMatrix Amat;
 
         static const word packageName;

@@ -34,10 +34,10 @@ License
 #include "global.cuh"
 
 // initialize AmgXSolver::count to 0
-template<template<class> class deviceField> int Foam::AmgXSolver<deviceField>::count = 0;
+int Foam::AmgXSolver::count = 0;
 
 // initialize AmgXSolver::rsrc to nullptr;
-template<template<class> class deviceField> AMGX_resources_handle Foam::AmgXSolver<deviceField>::rsrc = nullptr;
+AMGX_resources_handle Foam::AmgXSolver::rsrc = nullptr;
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -56,8 +56,7 @@ template<template<class> class deviceField> AMGX_resources_handle Foam::AmgXSolv
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
 
 /* \implements AmgXSolver::~AmgXSolver */
-template<template<class> class deviceField>
-Foam::AmgXSolver<deviceField>::~AmgXSolver()
+Foam::AmgXSolver::~AmgXSolver()
 {
     if (isInitialised)
         finalize();
@@ -66,8 +65,7 @@ Foam::AmgXSolver<deviceField>::~AmgXSolver()
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
 /* \implements AmgXSolver::initialize*/
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initialize(
+void Foam::AmgXSolver::initialize(
     //const MPI_Comm &comm,
     const word &modeStr,
     const string &configStr //fileName &cfgFile
@@ -104,8 +102,7 @@ void Foam::AmgXSolver<deviceField>::initialize(
 }
 
 /* \implements AmgXSolver::setMode */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::setMode(const word &modeStr)
+void Foam::AmgXSolver::setMode(const word &modeStr)
 {
     if (modeStr == "dDDI")
         mode = AMGX_mode_dDDI;
@@ -127,8 +124,7 @@ void Foam::AmgXSolver<deviceField>::setMode(const word &modeStr)
 
 
 /* \implements AmgXSolver::initAmgX */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName &cfgFile)
+void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
 {
     // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
@@ -179,8 +175,7 @@ void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName
 }
 
 /* \implements AmgXSolver::finalize */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::finalize()
+void Foam::AmgXSolver::finalize()
 {
     // skip if this instance has not been initialised
     if (!isInitialised)
@@ -237,8 +232,7 @@ void Foam::AmgXSolver<deviceField>::finalize()
 }
 
 /* \implements AmgXSolver::setOperator */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::setOperator
+void Foam::AmgXSolver::setOperator
 (
     const label nLocalRows,
     //const label nGlobalRows,
@@ -342,8 +336,7 @@ void Foam::AmgXSolver<deviceField>::setOperator
 
 
 /* \implements AmgXSolver::updateOperator */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::updateOperator
+void Foam::AmgXSolver::updateOperator
 (
     const label nLocalRows,
     const label nLocalNz,
@@ -375,8 +368,7 @@ void Foam::AmgXSolver<deviceField>::updateOperator
 }
 
 /* \implements AmgXSolver::solve */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::solve
+void Foam::AmgXSolver::solve
 (
     const label nLocalRows,
     scalar* pscalar,
@@ -491,8 +483,7 @@ void Foam::AmgXSolver<deviceField>::solve
 
 
 /* \implements AmgXSolver::getIters */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::getIters(label &iter)
+void Foam::AmgXSolver::getIters(label &iter)
 {
     // only processes using AmgX will try to get # of iterations
     // if (gpuProc == 0)
@@ -501,8 +492,7 @@ void Foam::AmgXSolver<deviceField>::getIters(label &iter)
 
 
 /* \implements AmgXSolver::getResidual */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::getResidual(const label &iter, scalar &res)
+void Foam::AmgXSolver::getResidual(const label &iter, scalar &res)
 {
     // only processes using AmgX will try to get residual
     //if (gpuProc == 0)
@@ -511,12 +501,6 @@ void Foam::AmgXSolver<deviceField>::getResidual(const label &iter, scalar &res)
 
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::AmgXSolver<Foam::cudaField>;
-#else
-template class Foam::AmgXSolver<Foam::cpuField>;
-#endif
 
 #endif //endif del have_amgx
 

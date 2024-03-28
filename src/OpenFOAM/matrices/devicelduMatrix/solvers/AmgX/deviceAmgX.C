@@ -40,25 +40,16 @@ License
 
 namespace Foam
 {
-#ifndef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceAmgX<cpuField>, "AmgX", 0);
+    defineTypeNameAndDebug(deviceAmgX, 0);
 
-    devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX<cpuField>>
-        addcpudeviceAmgXSymMatrixConstructorToTable_;
-
-#else
-    defineTemplateTypeNameAndDebugWithName(deviceAmgX<cudaField>, "AmgX", 0);
-
-    devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX<cudaField>>
-        addcudadeviceAmgXSymMatrixConstructorToTable_;
-#endif
+    devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX>
+        adddeviceAmgXSymMatrixConstructorToTable_;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::deviceAmgX<deviceField>::deviceAmgX
+Foam::deviceAmgX::deviceAmgX
 (
     const word& fieldName,
     const devicelduMatrix& matrix,
@@ -83,8 +74,7 @@ Foam::deviceAmgX<deviceField>::deviceAmgX
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
+Foam::solverPerformance Foam::deviceAmgX::solve
 (
     deviceField<Foam::scalar>& psi,
     const deviceField<Foam::scalar>& source,
@@ -101,10 +91,10 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 
     const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
 
-    const linearSolverContextTable<AmgXLinearSolverContext<deviceField>>& contexts =
-        linearSolverContextTable<AmgXLinearSolverContext<deviceField>>::New(fvm);
+    const linearSolverContextTable<AmgXLinearSolverContext>& contexts =
+        linearSolverContextTable<AmgXLinearSolverContext>::New(fvm);
 
-    AmgXLinearSolverContext<deviceField>& ctx = contexts.getContext(eqName_);
+    AmgXLinearSolverContext& ctx = contexts.getContext(eqName_);
 
     ctx.performance = solverPerf;
 
@@ -114,7 +104,7 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
             << "Could not initialize AMGx" << nl << abort(FatalError);
     }
 
-    AmgXSolver<deviceField>& amgx = ctx.amgx;
+    AmgXSolver& amgx = ctx.amgx;
     deviceCsrMatrix& Amat = ctx.Amat;
 
     Amat.applyPermutation(this->matrix_);
@@ -154,12 +144,6 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::deviceAmgX<Foam::cudaField>;
-#else
-template class Foam::deviceAmgX<Foam::cpuField>;
-#endif
 
 #endif
 
