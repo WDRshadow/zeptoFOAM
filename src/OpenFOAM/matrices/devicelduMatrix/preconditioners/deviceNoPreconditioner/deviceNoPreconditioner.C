@@ -33,34 +33,21 @@ License
 
 namespace Foam
 {
-#ifdef have_cuda
-    defineTemplateTypeNameAndDebugWithName(deviceNoPreconditioner<cudaField>, "none", 0);
+    defineTypeNameAndDebug(deviceNoPreconditioner, 0);
 
     devicelduMatrix::preconditioner::
-        addsymMatrixConstructorToTable<deviceNoPreconditioner<cudaField>>
-        addcudadeviceNoPreconditionerSymMatrixConstructorToTable_;
-
-   devicelduMatrix::preconditioner::
-        addasymMatrixConstructorToTable<deviceNoPreconditioner<cudaField>>
-        addcudadeviceNoPreconditionerAsymMatrixConstructorToTable_;
-#else
-    defineTemplateTypeNameAndDebugWithName(deviceNoPreconditioner<cpuField>, "none", 0);
+        addsymMatrixConstructorToTable<deviceNoPreconditioner>
+        adddeviceNoPreconditionerSymMatrixConstructorToTable_;
 
     devicelduMatrix::preconditioner::
-        addsymMatrixConstructorToTable<deviceNoPreconditioner<cpuField>>
-        addcpudeviceNoPreconditionerSymMatrixConstructorToTable_;
-
-    devicelduMatrix::preconditioner::
-        addasymMatrixConstructorToTable<deviceNoPreconditioner<cpuField>>
-        addcpudeviceNoPreconditionerAsymMatrixConstructorToTable_;
-#endif
+        addasymMatrixConstructorToTable<deviceNoPreconditioner>
+        adddeviceNoPreconditionerAsymMatrixConstructorToTable_;
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::deviceNoPreconditioner<deviceField>::deviceNoPreconditioner
+Foam::deviceNoPreconditioner::deviceNoPreconditioner
 (
     const typename devicelduMatrix::solver& sol,
     const dictionary&
@@ -72,8 +59,7 @@ Foam::deviceNoPreconditioner<deviceField>::deviceNoPreconditioner
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-void Foam::deviceNoPreconditioner<deviceField>::precondition
+void Foam::deviceNoPreconditioner::precondition
 (
     deviceField<scalar>& wA,
     const deviceField<scalar>& rA,
@@ -84,11 +70,5 @@ void Foam::deviceNoPreconditioner<deviceField>::precondition
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-#ifdef have_cuda
-template class Foam::deviceNoPreconditioner<Foam::cudaField>;
-#else
-template class Foam::deviceNoPreconditioner<Foam::cpuField>;
-#endif
 
 // ************************************************************************* //

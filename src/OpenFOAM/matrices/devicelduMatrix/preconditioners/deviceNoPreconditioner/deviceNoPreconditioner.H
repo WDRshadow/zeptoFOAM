@@ -56,7 +56,6 @@ namespace Foam
                     Class deviceNoPreconditioner Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class deviceNoPreconditioner
 :
     public devicelduMatrix::preconditioner
