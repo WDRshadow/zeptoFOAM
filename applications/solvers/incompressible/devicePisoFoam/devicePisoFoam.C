@@ -117,20 +117,20 @@ int main(int argc, char *argv[])
     fixedSizeMemoryPool* devPool = zeptoFoamCore.device_pool();
 
     Info << "Copying mesh..." << nl << nl;
-    deviceMesh<deviceField> devMesh(mesh);
+    deviceMesh devMesh(mesh);
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<deviceField, scalar> devp("p", devMesh, p);
+    deviceVolumeField<scalar> devp("p", devMesh, p);
 
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<deviceField, vector> devU("U", devMesh, U);
+    deviceVolumeField<vector> devU("U", devMesh, U);
 
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
+    deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
 
     Info << "Creating device turbulence model" << nl << nl;
     volScalarField nutFoam(turbulence().nut()());
-    autoPtr<deviceTurbulenceModel<deviceField>> deviceTurb(deviceTurbulenceModel<deviceField>::New
+    autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
     (
         "WALE",
 		turbulence(),

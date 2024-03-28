@@ -1,9 +1,9 @@
 // Momentum predictor
 
-deviceFvMatrix<deviceField, vector> UEqn
+deviceFvMatrix<vector> UEqn
 (
-      devicefvm::ddt<deviceField, vector>(devU)
-    + devicefvm::div<deviceField, vector>(devphi, devU)
+      devicefvm::ddt<vector>(devU)
+    + devicefvm::div<vector>(devphi, devU)
     + deviceTurb->divDevReff(devU)
 );
 
