@@ -79,12 +79,12 @@ namespace fv
 {
 
 
-template<template<class> class deviceField, class Type>
-tmp<deviceSurfaceField<scalar>> deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff
+template<class Type>
+tmp<deviceSurfaceField<scalar>> deviceDdtScheme<Type>::fvcDdtPhiCoeff
 (
     const deviceVolumeField<Type>& U,
-    const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phi,
-    const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phiCorr
+    const typename deviceDdtScheme<Type>::fluxFieldType& phi,
+    const typename deviceDdtScheme<Type>::fluxFieldType& phiCorr
 )
 {
     if (fv::debug)
@@ -188,8 +188,7 @@ tmp<deviceSurfaceField<scalar>> deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoe
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #include "deviceDdtSchemes.C"
-
-makedeviceDdtScheme(deviceField);
+makedeviceDdtScheme;
 
 } // End namespace fv
 

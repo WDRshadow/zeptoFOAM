@@ -45,9 +45,9 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-tmp<typename deviceEulerDdtScheme<deviceField, Type>::fluxFieldType>
-deviceEulerDdtScheme<deviceField, Type>::fvcDdtPhiCorr
+template<class Type>
+tmp<typename deviceEulerDdtScheme<Type>::fluxFieldType>
+deviceEulerDdtScheme<Type>::fvcDdtPhiCorr
 (
     const deviceVolumeField<Type>& U,
     const fluxFieldType& phi

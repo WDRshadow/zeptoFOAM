@@ -48,7 +48,7 @@ ddt
     const deviceVolumeField<Type>& vf
 )
 {
-    return fv::deviceDdtScheme<deviceField, Type>::New
+    return fv::deviceDdtScheme<Type>::New
     (
         vf.mesh().openFoamMesh(),
         vf.mesh().openFoamMesh().ddtScheme("ddt(" + vf.name() + ')')

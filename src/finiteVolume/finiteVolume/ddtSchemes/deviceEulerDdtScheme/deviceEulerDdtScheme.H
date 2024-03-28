@@ -57,10 +57,10 @@ namespace fv
                        Class deviceEulerDdtScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceEulerDdtScheme
 :
-    public deviceDdtScheme<deviceField, Type>
+    public deviceDdtScheme<Type>
 {
     // Private Member Functions
 
@@ -82,13 +82,13 @@ public:
         //- Construct from mesh
         deviceEulerDdtScheme(const fvMesh& mesh)
         :
-            deviceDdtScheme<deviceField, Type>(mesh)
+            deviceDdtScheme<Type>(mesh)
         {}
 
         //- Construct from mesh and Istream
         deviceEulerDdtScheme(const fvMesh& mesh, Istream& is)
         :
-            deviceDdtScheme<deviceField, Type>(mesh, is)
+            deviceDdtScheme<Type>(mesh, is)
         {}
 
 
@@ -97,7 +97,7 @@ public:
         //- Return mesh reference
         const fvMesh& mesh() const
         {
-            return fv::deviceDdtScheme<deviceField, Type>::mesh();
+            return fv::deviceDdtScheme<Type>::mesh();
         }
 
         tmp<deviceFvMatrix<Type>> fvmDdt
@@ -105,7 +105,7 @@ public:
             const deviceVolumeField<Type>&
         );
 
-        typedef typename deviceDdtScheme<deviceField, Type>::fluxFieldType fluxFieldType;
+        typedef typename deviceDdtScheme<Type>::fluxFieldType fluxFieldType;
 
         tmp<fluxFieldType> fvcDdtPhiCorr
         (

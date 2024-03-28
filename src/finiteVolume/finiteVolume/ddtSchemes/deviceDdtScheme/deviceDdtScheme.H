@@ -69,7 +69,7 @@ namespace fv
                            Class deviceDdtScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField,  class Type>
+template<class Type>
 class deviceDdtScheme
 :
     public refCount
@@ -134,7 +134,7 @@ public:
     // Selectors
 
         //- Return a pointer to a new ddtScheme created on freestore
-        static tmp<deviceDdtScheme<deviceField, Type>> New
+        static tmp<deviceDdtScheme<Type>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
@@ -191,27 +191,26 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceFvDdtTypeScheme(SS, deviceField, Type)                                                 \
-    typedef Foam::fv::SS<Foam::deviceField, Foam::Type> SS##deviceField##Type;                           \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                       \
-                                                                                                         \
-    namespace Foam                                                                                       \
-    {                                                                                                    \
-        namespace fv                                                                                     \
-        {                                                                                                \
-            deviceDdtScheme<deviceField, Type>::addIstreamConstructorToTable<SS<deviceField, Type>>      \
-                add##SS##deviceField##Type##IstreamConstructorToTable_;                                  \
-        }                                                                                                \
+#define makedeviceFvDdtTypeScheme(SS, Type)                               \
+    typedef Foam::fv::SS<Foam::Type> SS##Type;                            \
+    defineNamedTemplateTypeNameAndDebug(SS##Type, 0);                     \
+                                                                          \
+    namespace Foam                                                        \
+    {                                                                     \
+        namespace fv                                                      \
+        {                                                                 \
+            deviceDdtScheme<Type>::addIstreamConstructorToTable<SS<Type>> \
+                add##SS##Type##IstreamConstructorToTable_;                \
+        }                                                                 \
     }
 
-#define makedeviceFvDdtScheme(SS, deviceField)                                                           \
-                                                                                                         \
-makedeviceFvDdtTypeScheme(SS, deviceField, scalar)                                                       \
-makedeviceFvDdtTypeScheme(SS, deviceField, vector)                                                       /* \
-makedeviceFvDdtTypeScheme(SS, deviceField, sphericalTensor)                                              \
-makedeviceFvDdtTypeScheme(SS, deviceField, symmTensor)                                                   \
-makedeviceFvDdtTypeScheme(SS, deviceField, tensor)                                                       \
-                                                                                                         \
+#define makedeviceFvDdtScheme(SS)              \
+                                               \
+makedeviceFvDdtTypeScheme(SS, scalar)          \
+makedeviceFvDdtTypeScheme(SS, vector)          /* \
+makedeviceFvDdtTypeScheme(SS, sphericalTensor) \
+makedeviceFvDdtTypeScheme(SS, symmTensor)      \
+makedeviceFvDdtTypeScheme(SS, tensor)
 */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

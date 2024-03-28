@@ -31,9 +31,9 @@ License
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef have_cuda
-makedeviceFvDdtScheme(deviceSteadyStateDdtScheme, cudaField)
+makedeviceFvDdtScheme(deviceSteadyStateDdtScheme)
 #else
-makedeviceFvDdtScheme(deviceSteadyStateDdtScheme, cpuField)
+makedeviceFvDdtScheme(deviceSteadyStateDdtScheme)
 #endif
 
 // ************************************************************************* //

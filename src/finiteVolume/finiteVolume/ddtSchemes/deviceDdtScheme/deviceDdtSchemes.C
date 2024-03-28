@@ -44,24 +44,24 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
 
-#define makedeviceDdtdeviceFieldTypeScheme(deviceField, Type)                             \
-    typedef deviceDdtScheme<deviceField, Type> deviceDdtScheme##deviceField##Type;        \
-    defineTemplateRunTimeSelectionTable(deviceDdtScheme##deviceField##Type, Istream);
+#define makedeviceDdtdeviceFieldTypeScheme(Type)                         \
+    typedef deviceDdtScheme<Type> deviceDdtScheme##Type;                 \
+    defineTemplateRunTimeSelectionTable(deviceDdtScheme##Type, Istream);
 
-#define makefvcDdtPhiCoeff(deviceField, Type)                                 \
-template tmp<deviceSurfaceField<scalar>>                                      \
-deviceDdtScheme<deviceField, Type>::fvcDdtPhiCoeff                            \
-(                                                                             \
-    const deviceVolumeField<Type>& U,                                         \
-    const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phi,    \
-    const typename deviceDdtScheme<deviceField, Type>::fluxFieldType& phiCorr \
+#define makefvcDdtPhiCoeff(Type)                                 \
+template tmp<deviceSurfaceField<scalar>>                         \
+deviceDdtScheme<Type>::fvcDdtPhiCoeff                            \
+(                                                                \
+    const deviceVolumeField<Type>& U,                            \
+    const typename deviceDdtScheme<Type>::fluxFieldType& phi,    \
+    const typename deviceDdtScheme<Type>::fluxFieldType& phiCorr \
 )
 
-#define makedeviceDdtScheme(deviceField)                     \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, scalar); \
-    makedeviceDdtdeviceFieldTypeScheme(deviceField, vector); \
-    makefvcDdtPhiCoeff(deviceField, scalar);                 \
-    makefvcDdtPhiCoeff(deviceField, vector);
+#define makedeviceDdtScheme                     \
+    makedeviceDdtdeviceFieldTypeScheme(scalar); \
+    makedeviceDdtdeviceFieldTypeScheme(vector); \
+    makefvcDdtPhiCoeff(scalar);                 \
+    makefvcDdtPhiCoeff(vector);
 
 
 } // End namespace fv

@@ -47,8 +47,8 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-tmp<deviceDdtScheme<deviceField, Type>> deviceDdtScheme<deviceField, Type>::New
+template<class Type>
+tmp<deviceDdtScheme<Type>> deviceDdtScheme<Type>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -56,7 +56,7 @@ tmp<deviceDdtScheme<deviceField, Type>> deviceDdtScheme<deviceField, Type>::New
 {
     if (fv::debug)
     {
-        InfoInFunction << "Constructing deviceDdtScheme<deviceField, Type>" << endl;
+        InfoInFunction << "Constructing deviceDdtScheme<Type>" << endl;
     }
 
     if (schemeData.eof())

@@ -44,9 +44,9 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<Type>>
-deviceSteadyStateDdtScheme<deviceField, Type>::fvmDdt
+deviceSteadyStateDdtScheme<Type>::fvmDdt
 (
     const deviceVolumeField<Type>& vf
 )
@@ -65,9 +65,9 @@ deviceSteadyStateDdtScheme<deviceField, Type>::fvmDdt
     return tfvm;
 }
 
-template<template<class> class deviceField, class Type>
-tmp<typename deviceSteadyStateDdtScheme<deviceField, Type>::fluxFieldType>
-deviceSteadyStateDdtScheme<deviceField, Type>::fvcDdtPhiCorr
+template<class Type>
+tmp<typename deviceSteadyStateDdtScheme<Type>::fluxFieldType>
+deviceSteadyStateDdtScheme<Type>::fvcDdtPhiCorr
 (
     const deviceVolumeField<Type>& U,
     const fluxFieldType& phi

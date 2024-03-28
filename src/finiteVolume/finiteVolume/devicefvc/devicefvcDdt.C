@@ -54,7 +54,7 @@ ddtCorr
     const deviceSurfaceField<typename flux<Type>::type>& phi
 )
 {
-    return fv::deviceDdtScheme<deviceField,Type>::New
+    return fv::deviceDdtScheme<Type>::New
     (
         U.mesh().openFoamMesh(),
         U.mesh().openFoamMesh().ddtScheme("ddt(" + U.name() + ')')
