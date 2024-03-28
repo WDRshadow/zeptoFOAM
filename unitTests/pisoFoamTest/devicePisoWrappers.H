@@ -42,31 +42,30 @@ namespace Foam
 {
 
 
-template<template<class> class deviceField>
 bool deviceAdjustPhi
 (
-    deviceSurfaceField<deviceField, scalar>& phi,
-    const deviceVolumeField<deviceField, vector>& U,
-    deviceVolumeField<deviceField, scalar>& p
+    deviceSurfaceField<scalar>& phi,
+    const deviceVolumeField<vector>& U,
+    deviceVolumeField<scalar>& p
 );
 
-template<template<class> class deviceField, /*class RhoType,*/ class RAUType, class MRFType>
+template<template<class> /*class RhoType,*/ class RAUType, class MRFType>
 void deviceConstrainPressure
 (
-    deviceVolumeField<deviceField, scalar>& p,
+    deviceVolumeField<scalar>& p,
     // const RhoType& rho,
-    const deviceVolumeField<deviceField, vector>& U,
-    const deviceSurfaceField<deviceField, scalar>& phiHbyA,
+    const deviceVolumeField<vector>& U,
+    const deviceSurfaceField<scalar>& phiHbyA,
     const RAUType& rhorAU,
     const MRFType& MRF
 );
 
-template<template<class> class deviceField, class RAUType>
+template<template<class>class RAUType>
 void deviceConstrainPressure
 (
-    deviceVolumeField<deviceField, scalar>& p,
-    const deviceVolumeField<deviceField, vector>& U,
-    const deviceSurfaceField<deviceField, scalar>& phiHbyA,
+    deviceVolumeField<scalar>& p,
+    const deviceVolumeField<vector>& U,
+    const deviceSurfaceField<scalar>& phiHbyA,
     const RAUType& rAU
 );
 
