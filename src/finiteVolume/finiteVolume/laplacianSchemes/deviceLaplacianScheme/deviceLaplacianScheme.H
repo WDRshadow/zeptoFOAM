@@ -69,7 +69,7 @@ namespace fv
                            Class deviceLaplacianScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 class deviceLaplacianScheme
 :
     public refCount
@@ -141,7 +141,7 @@ public:
         }
 
         //- Return a pointer to a new laplacianScheme created on freestore
-        static tmp<deviceLaplacianScheme<deviceField, Type, GType>> New
+        static tmp<deviceLaplacianScheme<Type, GType>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
@@ -186,49 +186,41 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceFvLaplacianTypeScheme(SS, deviceField, Type, GType)                                          \
-    typedef Foam::fv::SS<Foam::deviceField, Foam::Type, Foam::GType> SS##deviceField##Type##GType;             \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type##GType, 0);                                      \
-                                                                                                               \
-    namespace Foam                                                                                             \
-    {                                                                                                          \
-        namespace fv                                                                                           \
-        {                                                                                                      \
-            typedef SS<deviceField, Type, GType> SS##deviceField##Type##GType;                                 \
-                                                                                                               \
-            deviceLaplacianScheme<deviceField, Type, GType>::                                                  \
-                addIstreamConstructorToTable<SS<deviceField, Type, GType>>                                     \
-                add##SS##deviceField##Type##GType##IstreamConstructorToTable_;                                 \
-        }                                                                                                      \
+#define makedeviceFvLaplacianTypeScheme(SS, Type, GType)           \
+    typedef Foam::fv::SS<Foam::Type, Foam::GType> SS##Type##GType; \
+    defineNamedTemplateTypeNameAndDebug(SS##Type##GType, 0);       \
+                                                                   \
+    namespace Foam                                                 \
+    {                                                              \
+        namespace fv                                               \
+        {                                                          \
+            typedef SS<Type, GType> SS##Type##GType;               \
+                                                                   \
+            deviceLaplacianScheme<Type, GType>::                   \
+                addIstreamConstructorToTable<SS<Type, GType>>      \
+                add##SS##Type##GType##IstreamConstructorToTable_;  \
+        }                                                          \
     }
 
 
-#define makedeviceFvLaplacianScheme_dev(SS, deviceField)                \
-                                                                        \
-makedeviceFvLaplacianTypeScheme(SS, deviceField, scalar, scalar)        \
-makedeviceFvLaplacianTypeScheme(SS, deviceField, vector, scalar)        /* \
-makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, scalar)          \
-makeFvLaplacianTypeScheme(SS, deviceField, tensor, scalar)              \
-makeFvLaplacianTypeScheme(SS, deviceField, scalar, vector)              \
-makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, vector)          \
-makeFvLaplacianTypeScheme(SS, deviceField, tensor, vector)              \
-makeFvLaplacianTypeScheme(SS, deviceField, scalar, sphericalTensor)     \
-makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, sphericalTensor) \
-makeFvLaplacianTypeScheme(SS, deviceField, tensor, sphericalTensor)     \
-makeFvLaplacianTypeScheme(SS, deviceField, scalar, symmTensor)          \
-makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, symmTensor)      \
-makeFvLaplacianTypeScheme(SS, deviceField, tensor, symmTensor)          \
-makeFvLaplacianTypeScheme(SS, deviceField, scalar, tensor)              \
-makeFvLaplacianTypeScheme(SS, deviceField, symmTensor, tensor)          \
-makeFvLaplacianTypeScheme(SS, deviceField, tensor, tensor) */
-
-#ifdef have_cuda
-#define makedeviceFvLaplacianScheme(SS)                \
-        makedeviceFvLaplacianScheme_dev(SS, cudaField)
-#else
-#define makedeviceFvLaplacianScheme(SS)                \
-        makedeviceFvLaplacianScheme_dev(SS, cpuField)
-#endif
+#define makedeviceFvLaplacianScheme(SS)                    \
+                                                           \
+makedeviceFvLaplacianTypeScheme(SS, scalar, scalar)        \
+makedeviceFvLaplacianTypeScheme(SS, vector, scalar)        /* \
+makeFvLaplacianTypeScheme(SS, symmTensor, scalar)          \
+makeFvLaplacianTypeScheme(SS, tensor, scalar)              \
+makeFvLaplacianTypeScheme(SS, scalar, vector)              \
+makeFvLaplacianTypeScheme(SS, symmTensor, vector)          \
+makeFvLaplacianTypeScheme(SS, tensor, vector)              \
+makeFvLaplacianTypeScheme(SS, scalar, sphericalTensor)     \
+makeFvLaplacianTypeScheme(SS, symmTensor, sphericalTensor) \
+makeFvLaplacianTypeScheme(SS, tensor, sphericalTensor)     \
+makeFvLaplacianTypeScheme(SS, scalar, symmTensor)          \
+makeFvLaplacianTypeScheme(SS, symmTensor, symmTensor)      \
+makeFvLaplacianTypeScheme(SS, tensor, symmTensor)          \
+makeFvLaplacianTypeScheme(SS, scalar, tensor)              \
+makeFvLaplacianTypeScheme(SS, symmTensor, tensor)          \
+makeFvLaplacianTypeScheme(SS, tensor, tensor) */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

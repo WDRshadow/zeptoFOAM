@@ -59,10 +59,10 @@ namespace fv
                        Class deviceGaussLaplacianScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 class deviceGaussLaplacianScheme
 :
-    public fv::deviceLaplacianScheme<deviceField, Type, GType>
+    public fv::deviceLaplacianScheme<Type, GType>
 {
     // Private Member Functions
 
@@ -83,13 +83,13 @@ public:
         //- Construct null
         deviceGaussLaplacianScheme(const fvMesh& mesh)
         :
-            deviceLaplacianScheme<deviceField, Type, GType>(mesh)
+            deviceLaplacianScheme<Type, GType>(mesh)
         {}
 
         //- Construct from Istream
         deviceGaussLaplacianScheme(const fvMesh& mesh, Istream& is)
         :
-            deviceLaplacianScheme<deviceField, Type, GType>(mesh, is)
+            deviceLaplacianScheme<Type, GType>(mesh, is)
         {}
 
         //- Construct from mesh, interpolation and snGradScheme schemes
@@ -152,21 +152,21 @@ public:
 // Use macros to emulate partial-specialisation of the Laplacian functions
 // for scalar diffusivity gamma
 
-#define definedeviceFvmLaplacianScalarGamma(deviceField, Type)                                                \
-                                                                                                              \
-template<>                                                                                                    \
-tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvmLaplacian                 \
-(                                                                                                             \
-    const deviceSurfaceField<scalar>& gamma,                                                                  \
-    const deviceVolumeField<Type>& vf                                                                         \
+#define definedeviceFvmLaplacianScalarGamma(Type)                                \
+                                                                                 \
+template<>                                                                       \
+tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacian \
+(                                                                                \
+    const deviceSurfaceField<scalar>& gamma,                                     \
+    const deviceVolumeField<Type>& vf                                            \
 );
 
-/* template<>                                                                   \
-tmp<GeometricField<Type, fvPatchField, volMesh>>                              \
-deviceGaussLaplacianScheme<deviceField, Type, scalar>::fvcLaplacian           \
-(                                                                             \
-   const GeometricField<scalar, fvsPatchField, surfaceMesh>&,                 \
-   const GeometricField<Type, fvPatchField, volMesh>&                         \
+/* template<>                                                 \
+tmp<GeometricField<Type, fvPatchField, volMesh>>              \
+deviceGaussLaplacianScheme<Type, scalar>::fvcLaplacian        \
+(                                                             \
+   const GeometricField<scalar, fvsPatchField, surfaceMesh>&, \
+   const GeometricField<Type, fvPatchField, volMesh>&         \
 ); */
 
 

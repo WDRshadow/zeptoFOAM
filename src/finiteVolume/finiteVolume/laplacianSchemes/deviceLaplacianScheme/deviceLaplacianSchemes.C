@@ -40,22 +40,19 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
 
-#define makedeviceLaplacianGTypeScheme(deviceField, Type, GType)                                    \
-    typedef deviceLaplacianScheme<deviceField, Type, GType> deviceLaplacianScheme##deviceField##Type##GType;     \
-    defineTemplateRunTimeSelectionTable(deviceLaplacianScheme##deviceField##Type##GType, Istream);
+#define makedeviceLaplacianGTypeScheme(Type, GType)                                    \
+    typedef deviceLaplacianScheme<Type, GType> deviceLaplacianScheme##Type##GType;     \
+    defineTemplateRunTimeSelectionTable(deviceLaplacianScheme##Type##GType, Istream);
 
-#define makedeviceLaplacianScheme(deviceField, Type)                                                \
-    makedeviceLaplacianGTypeScheme(deviceField, Type, scalar);                                      \
-    makedeviceLaplacianGTypeScheme(deviceField, Type, symmTensor);                                  \
-    makedeviceLaplacianGTypeScheme(deviceField, Type, tensor);
+#define makedeviceLaplacianScheme(Type)                                                \
+    makedeviceLaplacianGTypeScheme(Type, scalar);                                      \
+    makedeviceLaplacianGTypeScheme(Type, symmTensor);                                  \
+    makedeviceLaplacianGTypeScheme(Type, tensor);
 
-#ifdef have_cuda
-makedeviceLaplacianScheme(cudaField, scalar);
-makedeviceLaplacianScheme(cudaField, vector);
-#else
-makedeviceLaplacianScheme(cpuField, scalar);
-makedeviceLaplacianScheme(cpuField, vector);
-#endif
+
+makedeviceLaplacianScheme(scalar);
+makedeviceLaplacianScheme(vector);
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

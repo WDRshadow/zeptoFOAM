@@ -45,8 +45,8 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type, class GType>
-tmp<deviceLaplacianScheme<deviceField, Type, GType>> deviceLaplacianScheme<deviceField, Type, GType>::New
+template<class Type, class GType>
+tmp<deviceLaplacianScheme<Type, GType>> deviceLaplacianScheme<Type, GType>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -54,7 +54,7 @@ tmp<deviceLaplacianScheme<deviceField, Type, GType>> deviceLaplacianScheme<devic
 {
     if (fv::debug)
     {
-        InfoInFunction << "Constructing deviceLaplacianScheme<deviceField, Type, GType>" << endl;
+        InfoInFunction << "Constructing deviceLaplacianScheme<Type, GType>" << endl;
     }
 
     if (schemeData.eof())
@@ -87,9 +87,9 @@ tmp<deviceLaplacianScheme<deviceField, Type, GType>> deviceLaplacianScheme<devic
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
-deviceLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
+deviceLaplacianScheme<Type, GType>::fvmLaplacian
 (
     const deviceVolumeField<GType>& gamma,
     const deviceVolumeField<Type>& vf

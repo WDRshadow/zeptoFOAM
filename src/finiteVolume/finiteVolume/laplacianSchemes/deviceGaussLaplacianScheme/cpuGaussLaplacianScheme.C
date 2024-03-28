@@ -41,9 +41,9 @@ namespace fv
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
-deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
+deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 (
     const deviceSurfaceField<GType>& gamma,
     const deviceSurfaceField<GType>& deltaCoeffs,
@@ -150,13 +150,13 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacianUncorrected
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#define makefvmLaplacianUncorrected(Type)                                   \
-template tmp<deviceFvMatrix<Type>>                                          \
-deviceGaussLaplacianScheme<cpuField, Type, scalar>::fvmLaplacianUncorrected \
-(                                                                           \
-    const deviceSurfaceField<scalar>& gamma,                                \
-    const deviceSurfaceField<scalar>& deltaCoeffs,                          \
-    const deviceVolumeField<Type>&  vf                                      \
+#define makefvmLaplacianUncorrected(Type)                         \
+template tmp<deviceFvMatrix<Type>>                                \
+deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacianUncorrected \
+(                                                                 \
+    const deviceSurfaceField<scalar>& gamma,                      \
+    const deviceSurfaceField<scalar>& deltaCoeffs,                \
+    const deviceVolumeField<Type>&  vf                            \
 );
 
 makefvmLaplacianUncorrected(scalar)

@@ -52,7 +52,7 @@ laplacian
     const word& name
 )
 {
-    return fv::deviceLaplacianScheme<deviceField, Type, GType>::New
+    return fv::deviceLaplacianScheme<Type, GType>::New
     (
         vf.mesh().openFoamMesh(),
         vf.mesh().openFoamMesh().laplacianScheme(name) // rename into vf.deviceMesh().mesh()

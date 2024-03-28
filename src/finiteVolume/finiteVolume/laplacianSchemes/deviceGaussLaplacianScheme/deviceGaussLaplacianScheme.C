@@ -43,9 +43,9 @@ namespace fv
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 tmp<deviceSurfaceField<Type>>
-deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
+deviceGaussLaplacianScheme<Type, GType>::gammaSnGradCorr
 (
     const deviceSurfaceField<vector>& SfGammaCorr,
     const deviceVolumeField<Type>& vf
@@ -79,9 +79,9 @@ deviceGaussLaplacianScheme<deviceField, Type, GType>::gammaSnGradCorr
 }
 
 
-template<template<class> class deviceField, class Type, class GType>
+template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
-deviceGaussLaplacianScheme<deviceField, Type, GType>::fvmLaplacian
+deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian
 (
     const deviceSurfaceField<GType>& gamma,
     const deviceVolumeField<Type>&  vf
