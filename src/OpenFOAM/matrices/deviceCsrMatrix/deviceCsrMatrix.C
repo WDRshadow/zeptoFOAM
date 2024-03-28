@@ -42,12 +42,11 @@ License
 
 
 /* // const Foam::scalar Foam::deviceCsrMatrix::defaultTolerance = 1e-6;
-// template<template<class> class deviceField>
 const Foam::Enum
 <
-    Foam::deviceCsrMatrix<deviceField>::normTypes
+    Foam::deviceCsrMatrix::normTypes
 >
-Foam::deviceCsrMatrix<deviceField>normTypesNames_
+Foam::deviceCsrMatrixnormTypesNames_
 ({
     { normTypes::NO_NORM, "none" },
     { normTypes::DEFAULT_NORM, "default" },
@@ -57,8 +56,7 @@ Foam::deviceCsrMatrix<deviceField>normTypesNames_
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix()
+Foam::deviceCsrMatrix::deviceCsrMatrix()
 :
     valuesPtr_(nullptr),
     ownerStartPtr_(nullptr),
@@ -66,9 +64,7 @@ Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix()
     ldu2csrPerm_(nullptr)
 {}
 
-
-template<template<class> class deviceField>
-Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(const deviceCsrMatrix<deviceField>& A)
+Foam::deviceCsrMatrix::deviceCsrMatrix(const deviceCsrMatrix& A)
 :
     valuesPtr_(nullptr),
     ownerStartPtr_(nullptr),
@@ -97,8 +93,7 @@ Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(const deviceCsrMatrix<device
 }
 
 
-template<template<class> class deviceField>
-Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(deviceCsrMatrix<deviceField>& A, bool reuse)
+Foam::deviceCsrMatrix::deviceCsrMatrix(deviceCsrMatrix& A, bool reuse)
 :
     valuesPtr_(nullptr),
     ownerStartPtr_(nullptr),
@@ -182,8 +177,7 @@ Foam::deviceCsrMatrix<deviceField>::deviceCsrMatrix(deviceCsrMatrix<deviceField>
 } */
 
 
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::finalize()
+void Foam::deviceCsrMatrix::finalize()
 {
     if (valuesPtr_)
     {
@@ -208,8 +202,7 @@ void Foam::deviceCsrMatrix<deviceField>::finalize()
 }
 
 
-template<template<class> class deviceField>
-const deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values() const
+const Foam::deviceField<Foam::scalar>& Foam::deviceCsrMatrix::values() const
 {
     if (!valuesPtr_)
     {
@@ -225,8 +218,7 @@ const deviceField<Foam::scalar>& Foam::deviceCsrMatrix<deviceField>::values() co
 // Operations
 
 //- Deallocate useless addressing pointer
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::clearAddressing()
+void Foam::deviceCsrMatrix::clearAddressing()
 {
     if (ownerStartPtr_)
     {

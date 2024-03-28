@@ -243,7 +243,7 @@ void Foam::AmgXSolver<deviceField>::setOperator
     const label nLocalRows,
     //const label nGlobalRows,
     const label nLocalNz,
-    const deviceCsrMatrix<deviceField>& matrix
+    const deviceCsrMatrix& matrix
 )
 {
     /// Check the matrix size is not larger than tolerated by AmgX
@@ -347,7 +347,7 @@ void Foam::AmgXSolver<deviceField>::updateOperator
 (
     const label nLocalRows,
     const label nLocalNz,
-    const deviceCsrMatrix<deviceField>& matrix
+    const deviceCsrMatrix& matrix
 )
 {
     const void * matValues = matrix.values().cdata();
@@ -381,7 +381,7 @@ void Foam::AmgXSolver<deviceField>::solve
     const label nLocalRows,
     scalar* pscalar,
     const scalar* bscalar
-    // const deviceCsrMatrix<deviceField>& matrix
+    // const deviceCsrMatrix& matrix
 )
 {
     // Upload vectors to AmgX

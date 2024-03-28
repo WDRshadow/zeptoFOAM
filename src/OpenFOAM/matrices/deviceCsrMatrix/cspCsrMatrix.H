@@ -71,7 +71,7 @@ namespace Foam
 
 class cspCsrMatrix
 :
-    public deviceCsrMatrix<cudaField>
+    public deviceCsrMatrix
 {
     public:
 
@@ -107,7 +107,7 @@ class cspCsrMatrix
             deviceField<Foam::scalar>& psi,
             const deviceField<Foam::scalar>& source,
             const direction cmpt,
-            deviceCsrMatrix<deviceField>& matrix,
+            deviceCsrMatrix& matrix,
             solverPerformance& solverPerf
         );*/
 

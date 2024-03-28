@@ -48,7 +48,6 @@ namespace Foam
 {
 
 // Forward Declarations
-template<template<class> class deviceField>
 class deviceLduMatrix;
 
 /*---------------------------------------------------------------------------*\

@@ -151,7 +151,7 @@ public:
     // Public Members
 
         AmgXSolver<deviceField> amgx;
-        deviceCsrMatrix<deviceField> Amat;
+        deviceCsrMatrix Amat;
 
         static const word packageName;
 

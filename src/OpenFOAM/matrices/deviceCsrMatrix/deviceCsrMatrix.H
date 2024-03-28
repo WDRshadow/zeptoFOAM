@@ -64,7 +64,6 @@ namespace Foam
 {
 
 // Forward Declarations
-template<template<class> class deviceField>
 class deviceCsrMatrix;
 
 // Ostream& operator<<(Ostream&, const devicelduMatrix&);
@@ -75,7 +74,6 @@ class deviceCsrMatrix;
                            Class deviceCsrMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class deviceCsrMatrix
 {
     // Private Data

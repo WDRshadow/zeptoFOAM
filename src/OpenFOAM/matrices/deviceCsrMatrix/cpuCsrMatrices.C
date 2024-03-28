@@ -169,8 +169,7 @@ inline void applyValuePermutation
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Find permutation array and new addressing vectors
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatrix& lduMatrix)
+void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
 {
     const label nCells = lduMatrix.mesh().nCells();
     const label nCellsPlusOne = nCells + 2;
@@ -231,8 +230,7 @@ void Foam::deviceCsrMatrix<deviceField>::computePermutation(const devicelduMatri
 }
 
 //- Apply permutation to LDU values
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix& lduMatrix)
+void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 {
     // Verify that the permutation has already been computed
     if(!ldu2csrPerm_)
@@ -277,7 +275,5 @@ void Foam::deviceCsrMatrix<deviceField>::applyPermutation(const devicelduMatrix&
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //
-
-template class Foam::deviceCsrMatrix<Foam::cpuField>;
 
 // ************************************************************************* //

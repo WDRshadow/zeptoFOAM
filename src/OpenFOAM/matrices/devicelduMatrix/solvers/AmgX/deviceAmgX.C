@@ -115,7 +115,7 @@ Foam::solverPerformance Foam::deviceAmgX<deviceField>::solve
     }
 
     AmgXSolver<deviceField>& amgx = ctx.amgx;
-    deviceCsrMatrix<deviceField>& Amat = ctx.Amat;
+    deviceCsrMatrix& Amat = ctx.Amat;
 
     Amat.applyPermutation(this->matrix_);
 

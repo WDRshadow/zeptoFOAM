@@ -136,7 +136,7 @@ class AmgXSolver
             const label nLocalRows,
             //const label nGlobalRows,
             const label nLocalNz,
-            const deviceCsrMatrix<deviceField>& matrix
+            const deviceCsrMatrix& matrix
         );
 
         /** \brief Re-sets up an existing AmgX matrix.
@@ -154,7 +154,7 @@ class AmgXSolver
         (
             const label nLocalRows,
             const label nLocalNz,
-            const deviceCsrMatrix<deviceField>& matrix
+            const deviceCsrMatrix& matrix
         );
 
         /** \brief Solve the linear system.
@@ -178,7 +178,7 @@ class AmgXSolver
             const label nLocalRows,
             scalar* pscalar,
             const scalar* bscalar
-            // const deviceCsrMatrix<deviceField>& matrix
+            // const deviceCsrMatrix& matrix
         );
 
         /** \brief Get the number of iterations of the last solving.
