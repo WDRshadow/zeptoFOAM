@@ -778,23 +778,23 @@ void Foam::cudaFieldExecutor::scale
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define makecudaFieldExecutorFunctions(Type)                                                                                       \
-template void Foam::cudaFieldExecutor::negate(Foam::deviceField<Type>&) const;                                                       \
-template void Foam::cudaFieldExecutor::dot(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&, Foam::scalar&) const;      \
-template void Foam::cudaFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&, const Foam::scalar) const;       \
-template void Foam::cudaFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&, const Foam::scalar) const;       \
+#define makecudaFieldExecutorFunctions(Type)                                                                                     \
+template void Foam::cudaFieldExecutor::negate(Foam::deviceField<Type>&) const;                                                   \
+template void Foam::cudaFieldExecutor::dot(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&, Foam::scalar&) const; \
+template void Foam::cudaFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&, const Foam::scalar) const; \
+template void Foam::cudaFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&, const Foam::scalar) const; \
 template void Foam::cudaFieldExecutor::component(const Foam::deviceField<Type>&, Foam::deviceField<typename Foam::deviceField<Type>::cmptType> &, const Foam::label) const; \
 template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::deviceField<typename Foam::deviceField<Type>::cmptType>&, const Foam::label) const;    \
 template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
-template void Foam::cudaFieldExecutor::normL1(const Foam::deviceField<Type>&, Foam::scalar&) const; \
-template void Foam::cudaFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const; \
-template void Foam::cudaFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const; \
-template void Foam::cudaFieldExecutor::reciprocal(Foam::deviceField<Type>&) const; \
-template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const; \
-template void Foam::cudaFieldExecutor::subtract(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const; \
-template void Foam::cudaFieldExecutor::mul(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const; \
-template void Foam::cudaFieldExecutor::divide(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const; \
-template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const; \
+template void Foam::cudaFieldExecutor::normL1(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
+template void Foam::cudaFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
+template void Foam::cudaFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \
+template void Foam::cudaFieldExecutor::reciprocal(Foam::deviceField<Type>&) const;                                     \
+template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const;            \
+template void Foam::cudaFieldExecutor::subtract(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const;       \
+template void Foam::cudaFieldExecutor::mul(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;          \
+template void Foam::cudaFieldExecutor::divide(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;       \
+template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
 template void Foam::cudaFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;
 
 makecudaFieldExecutorFunctions(Foam::scalar)
