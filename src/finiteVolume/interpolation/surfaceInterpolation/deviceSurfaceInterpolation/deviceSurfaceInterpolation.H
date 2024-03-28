@@ -57,7 +57,6 @@ template <typename T> class deviceSurfaceField;
                     Class deviceSurfaceInterpolation Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceSurfaceInterpolation
 {
     // Private Data

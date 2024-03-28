@@ -65,7 +65,7 @@ class deviceGaussConvectionScheme
 {
     // Private data
 
-        tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> tinterpScheme_;
+        tmp<deviceSurfaceInterpolationScheme<Type>> tinterpScheme_;
 
 
     // Private Member Functions
@@ -90,7 +90,7 @@ public:
         (
             const fvMesh& mesh,
             const deviceSurfaceField<scalar>& faceFlux,
-            const tmp<deviceSurfaceInterpolationScheme<deviceField, Type>>& scheme
+            const tmp<deviceSurfaceInterpolationScheme<Type>>& scheme
         )
         :
             deviceConvectionScheme<Type>(mesh, faceFlux),
@@ -108,14 +108,14 @@ public:
             deviceConvectionScheme<Type>(mesh, faceFlux),
             tinterpScheme_
             (
-                deviceSurfaceInterpolationScheme<deviceField, Type>::New(mesh, faceFlux, is)
+                deviceSurfaceInterpolationScheme<Type>::New(mesh, faceFlux, is)
             )
         {}
 
 
     // Member Functions
 
-        const deviceSurfaceInterpolationScheme<deviceField, Type>& interpScheme() const;
+        const deviceSurfaceInterpolationScheme<Type>& interpScheme() const;
 
         tmp<deviceSurfaceField<Type>> interpolate
         (

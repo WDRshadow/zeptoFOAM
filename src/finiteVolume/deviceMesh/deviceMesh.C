@@ -37,7 +37,7 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
-    deviceSurfaceInterpolation<deviceField>(*this),
+    deviceSurfaceInterpolation(*this),
     mesh_(mesh),
     boundaryMesh_(mesh),
     nCells_(mesh.nCells()),

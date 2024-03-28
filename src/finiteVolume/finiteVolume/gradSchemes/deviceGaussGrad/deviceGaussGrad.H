@@ -68,7 +68,7 @@ class deviceGaussGrad
     // Private Data
 
         //- Interpolation scheme
-        tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> tinterpScheme_;
+        tmp<deviceSurfaceInterpolationScheme<Type>> tinterpScheme_;
 
 
     // Private Member Functions
@@ -92,7 +92,7 @@ public:
         deviceGaussGrad(const fvMesh& mesh)
         :
             deviceGradScheme<Type>(mesh),
-            tinterpScheme_(new deviceLinear<deviceField, Type>(mesh))
+            tinterpScheme_(new deviceLinear<Type>(mesh))
         {}
 
         //- Construct from mesh and Istream
@@ -104,17 +104,17 @@ public:
             if (is.eof())
             {
                 tinterpScheme_ =
-                    tmp<deviceSurfaceInterpolationScheme<deviceField, Type>>
+                    tmp<deviceSurfaceInterpolationScheme<Type>>
                     (
-                        new deviceLinear<deviceField, Type>(mesh)
+                        new deviceLinear<Type>(mesh)
                     );
             }
             else
             {
                 tinterpScheme_ =
-                    tmp<deviceSurfaceInterpolationScheme<deviceField, Type>>
+                    tmp<deviceSurfaceInterpolationScheme<Type>>
                     (
-                        deviceSurfaceInterpolationScheme<deviceField, Type>::New(mesh, is)
+                        deviceSurfaceInterpolationScheme<Type>::New(mesh, is)
                     );
             }
         }

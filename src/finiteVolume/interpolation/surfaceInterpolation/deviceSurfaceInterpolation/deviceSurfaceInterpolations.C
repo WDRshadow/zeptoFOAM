@@ -35,12 +35,7 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#ifdef have_cuda
-defineTemplateTypeNameAndDebug(deviceSurfaceInterpolation<cudaField>, 0);
-#else
-defineTemplateTypeNameAndDebug(deviceSurfaceInterpolation<cpuField>, 0);
-#endif
-
+defineTemplateTypeNameAndDebug(deviceSurfaceInterpolation, 0);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -224,8 +224,7 @@ void cudaNonOrthCorrectionVectors
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::weights() const
+const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::weights() const
 {
     if (!weights_)
     {
@@ -272,8 +271,7 @@ const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<d
     return weights_();
 }
 
-template <template<class> class deviceField>
-const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::deltaCoeffs() const
+const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::deltaCoeffs() const
 {
     if (!deltaCoeffs_)
     {
@@ -326,8 +324,7 @@ const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<d
     return deltaCoeffs_();
 }
 
-template <template<class> class deviceField>
-const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<deviceField>::nonOrthoDeltaCoeffs() const
+const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::nonOrthoDeltaCoeffs() const
 {
     if (!nonOrthoDeltaCoeffs_)
     {
@@ -388,9 +385,8 @@ const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<d
     return nonOrthoDeltaCoeffs_();
 }
 
-template <template<class> class deviceField>
 const Foam::deviceSurfaceField<Foam::vector>&
-Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
+Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
 {
     if (!nonOrthCorrectionVectors_)
     {
@@ -473,10 +469,5 @@ Foam::deviceSurfaceInterpolation<deviceField>::nonOrthCorrectionVectors() const
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-template const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::weights() const;
-template const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::deltaCoeffs() const;
-template const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::nonOrthoDeltaCoeffs() const;
-template const Foam::deviceSurfaceField<Foam::vector>& Foam::deviceSurfaceInterpolation<Foam::cudaField>::nonOrthCorrectionVectors() const;
 
 // ************************************************************************* //

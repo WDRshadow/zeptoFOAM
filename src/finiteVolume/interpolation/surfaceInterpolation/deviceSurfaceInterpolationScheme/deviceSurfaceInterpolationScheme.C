@@ -30,9 +30,9 @@ License
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceInterpolationScheme<deviceField, Type>>
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
+template<class Type>
+Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Type>>
+Foam::deviceSurfaceInterpolationScheme<Type>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -49,7 +49,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 
     const word schemeName(schemeData);
 
-    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    if (deviceSurfaceInterpolationScheme<Type>::debug)
     {
         InfoInFunction << "Discretisation scheme = " << schemeName << endl;
     }
@@ -70,9 +70,9 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
     return ctorPtr(mesh, schemeData);
 }
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceSurfaceInterpolationScheme<deviceField, Type>>
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
+template<class Type>
+Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Type>>
+Foam::deviceSurfaceInterpolationScheme<Type>::New
 (
     const fvMesh& mesh,
     const deviceSurfaceField<scalar>& faceFlux,
@@ -91,7 +91,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 
     const word schemeName(schemeData);
 
-    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    if (deviceSurfaceInterpolationScheme<Type>::debug)
     {
         InfoInFunction << "Discretisation scheme = " << schemeName << endl;
     }
@@ -114,7 +114,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::New
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceSurfaceField
@@ -122,7 +122,7 @@ Foam::tmp
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
     const Foam::deviceSurfaceField<Foam::vector>& Sf,
     const tmp<deviceVolumeField<Type>>& tvf
@@ -140,9 +140,9 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     return tSfDotinterpVf;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp<Foam::deviceSurfaceField<Type>>
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
+Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
     const tmp<deviceVolumeField<Type>>& tvf
 ) const

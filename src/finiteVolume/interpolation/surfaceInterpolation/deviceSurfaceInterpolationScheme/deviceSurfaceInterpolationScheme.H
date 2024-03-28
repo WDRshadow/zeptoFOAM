@@ -55,7 +55,7 @@ class fvMesh;
                  Class deviceSurfaceInterpolationScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceSurfaceInterpolationScheme
 :
     public refCount
@@ -121,14 +121,14 @@ public:
     // Selectors
 
         //- Return new tmp interpolation scheme
-        static tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> New
+        static tmp<deviceSurfaceInterpolationScheme<Type>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
         );
 
         //- Return new tmp interpolation scheme
-        static tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> New
+        static tmp<deviceSurfaceInterpolationScheme<Type>> New
         (
             const fvMesh& mesh,
             const deviceSurfaceField<scalar>& faceFlux,
@@ -275,27 +275,21 @@ surfaceInterpolationScheme<scalar>::dotInterpolate
 
 // Add the patch constructor functions to the hash tables
 
-#define makeDeviceSurfaceInterpolationTypeScheme(SS, deviceField, Type)                                            \
-                                                                                                                   \
-    typedef SS<deviceField, Type> SS##deviceField##Type;                                                           \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                                 \
-                                                                                                                   \
-    deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField, Type>>          \
-        add##SS##deviceField##Type##MeshConstructorToTable_;                                                       \
-                                                                                                                   \
-    deviceSurfaceInterpolationScheme<deviceField, Type>::addMeshFluxConstructorToTable<SS<deviceField, Type>>      \
-        add##SS##deviceField##Type##MeshFluxConstructorToTable_;
+#define makeDeviceSurfaceInterpolationTypeScheme(SS, Type)                          \
+                                                                                    \
+    typedef SS<Type> SS##Type;                                                      \
+    defineNamedTemplateTypeNameAndDebug(SS##Type, 0);                               \
+                                                                                    \
+    deviceSurfaceInterpolationScheme<Type>::addMeshConstructorToTable<SS<Type>>     \
+        add##SS##Type##MeshConstructorToTable_;                                     \
+                                                                                    \
+    deviceSurfaceInterpolationScheme<Type>::addMeshFluxConstructorToTable<SS<Type>> \
+        add##SS##Type##MeshFluxConstructorToTable_;
 
 
-#ifdef have_cuda
-    #define makeDeviceSurfaceInterpolationScheme(SS)                        \
-        makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, scalar)     \
-        makeDeviceSurfaceInterpolationTypeScheme(SS, cudaField, vector)
-#else
-    #define makeDeviceSurfaceInterpolationScheme(SS)                        \
-        makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, scalar)      \
-        makeDeviceSurfaceInterpolationTypeScheme(SS, cpuField, vector)
-#endif
+#define makeDeviceSurfaceInterpolationScheme(SS)         \
+    makeDeviceSurfaceInterpolationTypeScheme(SS, scalar) \
+    makeDeviceSurfaceInterpolationTypeScheme(SS, vector)
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

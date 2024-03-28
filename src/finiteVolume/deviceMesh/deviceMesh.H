@@ -59,7 +59,7 @@ template <typename T> class deviceVolumeField;
 \*---------------------------------------------------------------------------*/
 
 class deviceMesh:
-     public deviceSurfaceInterpolation<deviceField>
+     public deviceSurfaceInterpolation
 {
   private:
 

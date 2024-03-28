@@ -189,7 +189,7 @@ void cudaInterpolateCoupledBoundary
 }
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceSurfaceField
@@ -197,7 +197,7 @@ Foam::tmp
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
      const Foam::deviceSurfaceField<Foam::vector>& Sf,
      const Foam::deviceVolumeField<Type>& vf,
@@ -276,7 +276,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     return tsf;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceSurfaceField
@@ -284,13 +284,13 @@ Foam::tmp
         typename Foam::innerProduct<Foam::vector, Type>::type
     >
 >
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
+Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
     const Foam::deviceSurfaceField<Foam::vector>& Sf,
     const deviceVolumeField<Type>& vf
 ) const
 {
-    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    if (deviceSurfaceInterpolationScheme<Type>::debug)
     {
         InfoInFunction
             << "Interpolating "
@@ -300,7 +300,7 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
             << endl;
     }
 
-    Info << "Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate" << nl;
+    Info << "Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate" << nl;
 
     tmp
     <
@@ -321,9 +321,9 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::dotInterpolate
     return tsf;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp<Foam::deviceSurfaceField<Type>>
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
+Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
     const deviceVolumeField<Type>& vf,
     const tmp<deviceSurfaceField<scalar>>& tlambdas
@@ -399,14 +399,14 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
     return tsf;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp<Foam::deviceSurfaceField<Type>>
-Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
+Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
     const deviceVolumeField<Type>& vf
 ) const
 {
-    if (deviceSurfaceInterpolationScheme<deviceField, Type>::debug)
+    if (deviceSurfaceInterpolationScheme<Type>::debug)
     {
         InfoInFunction
             << "Interpolating "
@@ -429,25 +429,25 @@ Foam::deviceSurfaceInterpolationScheme<deviceField, Type>::interpolate
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#define makecudaSurfaceInterpolationSchemeDotInterpolate(Type)                          \
-    template Foam::tmp                                                                  \
-    <                                                                                   \
-        Foam::deviceSurfaceField                                                        \
-        <                                                                               \
-            typename Foam::innerProduct<Foam::vector, Foam::Type>::type                 \
-        >                                                                               \
-    >                                                                                   \
-    Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::dotInterpolate \
-    (                                                                                   \
-        const deviceSurfaceField<Foam::vector>& Sf,                                     \
-        const deviceVolumeField<Foam::Type>& vf                                         \
+#define makecudaSurfaceInterpolationSchemeDotInterpolate(Type)          \
+    template Foam::tmp                                                  \
+    <                                                                   \
+        Foam::deviceSurfaceField                                        \
+        <                                                               \
+            typename Foam::innerProduct<Foam::vector, Foam::Type>::type \
+        >                                                               \
+    >                                                                   \
+    Foam::deviceSurfaceInterpolationScheme<Foam::Type>::dotInterpolate  \
+    (                                                                   \
+        const deviceSurfaceField<Foam::vector>& Sf,                     \
+        const deviceVolumeField<Foam::Type>& vf                         \
     ) const;
 
-#define makecudaSurfaceInterpolationSchemeInterpolate(Type)                          \
-    template Foam::tmp<Foam::deviceSurfaceField<Foam::Type>>                         \
-    Foam::deviceSurfaceInterpolationScheme<Foam::cudaField, Foam::Type>::interpolate \
-    (                                                                                \
-        const deviceVolumeField<Foam::Type>& vf                                      \
+#define makecudaSurfaceInterpolationSchemeInterpolate(Type)         \
+    template Foam::tmp<Foam::deviceSurfaceField<Foam::Type>>        \
+    Foam::deviceSurfaceInterpolationScheme<Foam::Type>::interpolate \
+    (                                                               \
+        const deviceVolumeField<Foam::Type>& vf                     \
     ) const;
 
 #define makecudaSurfaceInterpolationScheme(Type)           \

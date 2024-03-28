@@ -55,7 +55,7 @@ deviceCorrectedSnGrad<Type>::fullGradCorrection
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
     tmp<deviceSurfaceField<Type>> tssf =
-        deviceLinear<deviceField, typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
+        deviceLinear<typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
         (
             mesh.nonOrthCorrectionVectors(),
             deviceGradScheme<Type>::New

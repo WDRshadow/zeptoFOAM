@@ -80,7 +80,7 @@ protected:
     // Protected data
 
         const fvMesh& mesh_;
-        tmp<deviceSurfaceInterpolationScheme<deviceField, Type>> tinterpScheme_;
+        tmp<deviceSurfaceInterpolationScheme<Type>> tinterpScheme_;
 
 
     // Private Member Functions
@@ -116,14 +116,14 @@ public:
         deviceDivScheme(const fvMesh& mesh)
         :
             mesh_(mesh),
-            tinterpScheme_(new deviceLinear<deviceField, Type>(mesh))
+            tinterpScheme_(new deviceLinear<Type>(mesh))
         {}
 
         //- Construct from mesh and Istream
         deviceDivScheme(const fvMesh& mesh, Istream& is)
         :
             mesh_(mesh),
-            tinterpScheme_(deviceSurfaceInterpolationScheme<deviceField, Type>::New(mesh, is))
+            tinterpScheme_(deviceSurfaceInterpolationScheme<Type>::New(mesh, is))
         {}
 
 

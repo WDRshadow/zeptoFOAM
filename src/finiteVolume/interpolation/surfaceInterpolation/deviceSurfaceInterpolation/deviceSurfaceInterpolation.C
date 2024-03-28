@@ -35,8 +35,7 @@ Description
 
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-Foam::deviceSurfaceInterpolation<deviceField>::deviceSurfaceInterpolation(const deviceMesh& mesh)
+Foam::deviceSurfaceInterpolation::deviceSurfaceInterpolation(const deviceMesh& mesh)
 :
     mesh_(mesh),
     weights_(nullptr),
@@ -46,19 +45,11 @@ Foam::deviceSurfaceInterpolation<deviceField>::deviceSurfaceInterpolation(const 
 
 // * * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-Foam::deviceSurfaceInterpolation<deviceField>::~deviceSurfaceInterpolation()
+Foam::deviceSurfaceInterpolation::~deviceSurfaceInterpolation()
 {}
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::deviceSurfaceInterpolation<Foam::cudaField>;
-#else
-template class Foam::deviceSurfaceInterpolation<Foam::cpuField>;
-#endif
-
 
 // ************************************************************************* //

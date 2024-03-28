@@ -42,7 +42,7 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-const deviceSurfaceInterpolationScheme<deviceField, Type>&
+const deviceSurfaceInterpolationScheme<Type>&
 deviceGaussConvectionScheme<Type>::interpScheme() const
 {
     return tinterpScheme_();

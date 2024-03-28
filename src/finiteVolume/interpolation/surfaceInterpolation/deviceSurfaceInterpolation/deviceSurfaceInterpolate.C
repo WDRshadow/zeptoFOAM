@@ -78,13 +78,13 @@ Foam::tmp<Foam::surfaceInterpolationScheme<Type>> Foam::fvc::scheme
 
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Foam::deviceField, Type>> Foam::devicefvc::scheme
+Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Type>> Foam::devicefvc::scheme
 (
     const fvMesh& mesh,
     const word& name
 )
 {
-    return deviceSurfaceInterpolationScheme<deviceField, Type>::New
+    return deviceSurfaceInterpolationScheme<Type>::New
     (
         mesh,
         mesh.interpolationScheme(name)

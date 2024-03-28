@@ -52,10 +52,10 @@ namespace Foam
                            Class deviceLinear Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceLinear
 :
-    public deviceSurfaceInterpolationScheme<deviceField, Type>
+    public deviceSurfaceInterpolationScheme<Type>
 {
     // Private Member Functions
 
@@ -74,14 +74,14 @@ public:
         //- Construct from mesh
         deviceLinear(const fvMesh& mesh)
         :
-            deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
+            deviceSurfaceInterpolationScheme<Type>(mesh)
         {
         }
 
         //- Construct from Istream
         deviceLinear(const fvMesh& mesh, Istream&)
         :
-            deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
+            deviceSurfaceInterpolationScheme<Type>(mesh)
         {
         }
 
@@ -93,7 +93,7 @@ public:
             Istream&
         )
         :
-            deviceSurfaceInterpolationScheme<deviceField, Type>(mesh)
+            deviceSurfaceInterpolationScheme<Type>(mesh)
         {}
 
 
@@ -105,7 +105,7 @@ public:
             const deviceVolumeField<Type>& vf
         ) const
         {
-            return vf.mesh().deviceSurfaceInterpolation<deviceField>::weights();
+            return vf.mesh().deviceSurfaceInterpolation::weights();
         }
 };
 
