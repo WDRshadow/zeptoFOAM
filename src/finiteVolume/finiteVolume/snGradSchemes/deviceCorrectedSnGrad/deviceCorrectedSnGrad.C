@@ -44,9 +44,9 @@ namespace fv
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
+deviceCorrectedSnGrad<Type>::fullGradCorrection
 (
     const deviceVolumeField<Type>& vf
 ) const
@@ -69,9 +69,9 @@ deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
     return tssf;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceCorrectedSnGrad<deviceField, Type>::correction
+deviceCorrectedSnGrad<Type>::correction
 (
     const deviceVolumeField<Type>& vf
 ) const
@@ -95,7 +95,7 @@ deviceCorrectedSnGrad<deviceField, Type>::correction
         ssf.replace
         (
             cmpt,
-            deviceCorrectedSnGrad<deviceField, typename pTraits<Type>::cmptType>(mesh.openFoamMesh())
+            deviceCorrectedSnGrad<typename pTraits<Type>::cmptType>(mesh.openFoamMesh())
            .fullGradCorrection(vf.component(cmpt))
         );
     }

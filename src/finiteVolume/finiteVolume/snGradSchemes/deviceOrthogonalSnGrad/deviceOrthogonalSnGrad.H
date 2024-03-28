@@ -71,10 +71,10 @@ namespace fv
                         Class deviceOrthogonalSnGrad Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceOrthogonalSnGrad
 :
-    public deviceSnGradScheme<deviceField, Type>
+    public deviceSnGradScheme<Type>
 {
     // Private Member Functions
 
@@ -93,13 +93,13 @@ public:
         //- Construct from mesh
         deviceOrthogonalSnGrad(const fvMesh& mesh)
         :
-            deviceSnGradScheme<deviceField, Type>(mesh)
+            deviceSnGradScheme<Type>(mesh)
         {}
 
         //- Construct from mesh and data stream
         deviceOrthogonalSnGrad(const fvMesh& mesh, Istream&)
         :
-            deviceSnGradScheme<deviceField, Type>(mesh)
+            deviceSnGradScheme<Type>(mesh)
         {}
 
 

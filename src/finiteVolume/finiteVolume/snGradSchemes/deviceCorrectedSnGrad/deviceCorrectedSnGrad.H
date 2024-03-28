@@ -70,10 +70,10 @@ namespace fv
                         Class deviceCorrectedSnGrad Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceCorrectedSnGrad
 :
-    public deviceSnGradScheme<deviceField, Type>
+    public deviceSnGradScheme<Type>
 {
     // Private Member Functions
 
@@ -92,13 +92,13 @@ public:
         //- Construct from mesh
         deviceCorrectedSnGrad(const fvMesh& mesh)
         :
-            deviceSnGradScheme<deviceField, Type>(mesh)
+            deviceSnGradScheme<Type>(mesh)
         {}
 
         //- Construct from mesh and data stream
         deviceCorrectedSnGrad(const fvMesh& mesh, Istream&)
         :
-            deviceSnGradScheme<deviceField, Type>(mesh)
+            deviceSnGradScheme<Type>(mesh)
         {}
 
 

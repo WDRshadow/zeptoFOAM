@@ -42,9 +42,9 @@ namespace fv
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceOrthogonalSnGrad<deviceField, Type>::correction
+deviceOrthogonalSnGrad<Type>::correction
 (
     const deviceVolumeField<Type>&
 ) const

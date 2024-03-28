@@ -42,17 +42,13 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
 
-#define makedeviceSnGradSchemes(deviceField, Type)                                            \
-    typedef deviceSnGradScheme<deviceField, Type> deviceSnGradScheme##deviceField##Type;       \
-    defineTemplateRunTimeSelectionTable(deviceSnGradScheme##deviceField##Type, Mesh);
+#define makedeviceSnGradSchemes(Type)                                    \
+    typedef deviceSnGradScheme<Type> deviceSnGradScheme##Type;           \
+    defineTemplateRunTimeSelectionTable(deviceSnGradScheme##Type, Mesh);
 
-#ifdef have_cuda
-    makedeviceSnGradSchemes(cudaField, scalar);
-    makedeviceSnGradSchemes(cudaField, vector);
-#else
-    makedeviceSnGradSchemes(cpuField, scalar);
-    makedeviceSnGradSchemes(cpuField, vector);
-#endif
+makedeviceSnGradSchemes(scalar);
+makedeviceSnGradSchemes(vector);
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

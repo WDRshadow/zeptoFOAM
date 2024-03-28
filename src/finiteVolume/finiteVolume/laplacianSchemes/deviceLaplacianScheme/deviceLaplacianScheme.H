@@ -81,7 +81,7 @@ protected:
 
         const fvMesh& mesh_;
         tmp<deviceSurfaceInterpolationScheme<deviceField, GType>> tinterpGammaScheme_;
-        tmp<deviceSnGradScheme<deviceField, Type>> tsnGradScheme_;
+        tmp<deviceSnGradScheme<Type>> tsnGradScheme_;
 
 
 private:
@@ -119,7 +119,7 @@ public:
         :
             mesh_(mesh),
             tinterpGammaScheme_(new deviceLinear<deviceField, GType>(mesh)),
-            tsnGradScheme_(new deviceOrthogonalSnGrad<deviceField, Type>(mesh))  // default should be deviceCorrectedSnGrad
+            tsnGradScheme_(new deviceOrthogonalSnGrad<Type>(mesh))  // default should be deviceCorrectedSnGrad
         {}
 
         //- Construct from mesh and Istream
@@ -134,9 +134,9 @@ public:
                 deviceSurfaceInterpolationScheme<deviceField, GType>::New(mesh, is)
             );
 
-            tsnGradScheme_ = tmp<deviceSnGradScheme<deviceField, Type>>
+            tsnGradScheme_ = tmp<deviceSnGradScheme<Type>>
             (
-                deviceSnGradScheme<deviceField, Type>::New(mesh, is)
+                deviceSnGradScheme<Type>::New(mesh, is)
             );
         }
 

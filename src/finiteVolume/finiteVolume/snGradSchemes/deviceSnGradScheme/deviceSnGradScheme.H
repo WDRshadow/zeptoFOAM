@@ -73,7 +73,7 @@ namespace fv
                         Class deviceSnGradScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceSnGradScheme
 :
     public refCount
@@ -123,7 +123,7 @@ public:
     // Selectors
 
         //- Return new tmp interpolation scheme
-        static tmp<deviceSnGradScheme<deviceField, Type>> New
+        static tmp<deviceSnGradScheme<Type>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
@@ -206,31 +206,23 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceSnGradTypeScheme(SS, deviceField, Type)                                                   \
-    typedef Foam::fv::SS<Foam::deviceField, Foam::Type> SS##deviceField##Type;                              \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                          \
-                                                                                                            \
-    namespace Foam                                                                                          \
-    {                                                                                                       \
-        namespace fv                                                                                        \
-        {                                                                                                   \
-            deviceSnGradScheme<deviceField, Type>::addMeshConstructorToTable<SS<deviceField,Type>>          \
-                add##SS##deviceField##Type##MeshConstructorToTable_;                                        \
-        }                                                                                                   \
+#define makedeviceSnGradTypeScheme(SS, Type)                              \
+    typedef Foam::fv::SS<Foam::Type> SS##Type;                            \
+    defineNamedTemplateTypeNameAndDebug(SS##Type, 0);                     \
+                                                                          \
+    namespace Foam                                                        \
+    {                                                                     \
+        namespace fv                                                      \
+        {                                                                 \
+            deviceSnGradScheme<Type>::addMeshConstructorToTable<SS<Type>> \
+                add##SS##Type##MeshConstructorToTable_;                   \
+        }                                                                 \
     }
 
-#ifdef have_cuda
-#define makedeviceSnGradScheme(SS)                                                                          \
-                                                                                                            \
-makedeviceSnGradTypeScheme(SS, cudaField, scalar)                                                           \
-makedeviceSnGradTypeScheme(SS, cudaField, vector)
-#else
-#define makedeviceSnGradScheme(SS)                                                                          \
-                                                                                                            \
-makedeviceSnGradTypeScheme(SS, cpuField, scalar)                                                            \
-makedeviceSnGradTypeScheme(SS, cpuField, vector)
-#endif
-
+#define makedeviceSnGradScheme(SS)     \
+                                       \
+makedeviceSnGradTypeScheme(SS, scalar) \
+makedeviceSnGradTypeScheme(SS, vector)
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

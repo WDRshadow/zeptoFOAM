@@ -44,8 +44,8 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-tmp<deviceSnGradScheme<deviceField, Type>> deviceSnGradScheme<deviceField, Type>::New
+template<class Type>
+tmp<deviceSnGradScheme<Type>> deviceSnGradScheme<Type>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -87,9 +87,9 @@ tmp<deviceSnGradScheme<deviceField, Type>> deviceSnGradScheme<deviceField, Type>
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceSnGradScheme<deviceField, Type>::snGrad
+deviceSnGradScheme<Type>::snGrad
 (
     const deviceVolumeField<Type>& vf,
     const deviceSurfaceField<scalar>& tdeltaCoeffs,
@@ -144,9 +144,9 @@ deviceSnGradScheme<deviceField, Type>::snGrad
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceSnGradScheme<deviceField, Type>::sndGrad
+deviceSnGradScheme<Type>::sndGrad
 (
     const deviceVolumeField<Type>& vf,
     const word& sndGradName
@@ -156,9 +156,9 @@ deviceSnGradScheme<deviceField, Type>::sndGrad
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceSnGradScheme<deviceField, Type>::snGrad
+deviceSnGradScheme<Type>::snGrad
 (
     const deviceVolumeField<Type>& vf
 ) const
@@ -183,9 +183,9 @@ deviceSnGradScheme<deviceField, Type>::snGrad
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceSnGradScheme<deviceField, Type>::snGrad
+deviceSnGradScheme<Type>::snGrad
 (
     const tmp<deviceVolumeField<Type>>& tvf
 ) const
