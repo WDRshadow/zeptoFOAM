@@ -59,7 +59,7 @@ template <template<class> class deviceField>
 class deviceTurbulenceModel
 {
 
-private:
+protected:
 
     const deviceVolumeField<deviceField,vector>& U_;
 	deviceVolumeField<deviceField,scalar> nut_;
@@ -73,7 +73,8 @@ public:
     deviceTurbulenceModel
     (
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<deviceField,vector>& devU
+	    const deviceVolumeField<deviceField,vector>& devU,
+		volScalarField& nutFoam
     );
 
     // Default destructor for the class
@@ -86,7 +87,8 @@ public:
     (
         const word& modelType,
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<deviceField,vector>& devU
+	    const deviceVolumeField<deviceField,vector>& devU,
+		volScalarField& nutFoam
     );
 
 

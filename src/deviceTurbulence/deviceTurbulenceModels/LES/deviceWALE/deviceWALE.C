@@ -47,12 +47,14 @@ template <template<class> class deviceField>
 Foam::deviceWALE<deviceField>::deviceWALE
 (
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<deviceField,vector>& devU
+	const deviceVolumeField<deviceField,vector>& devU,
+	volScalarField& nutFoam
 ):
     Foam::deviceTurbulenceModel<deviceField>::deviceTurbulenceModel
     (
         foamModel,
-		devU
+		devU,
+		nutFoam
     ),
 	delta_(deviceVolumeField<deviceField,scalar>("delta",devU.mesh(),0.0))
 {

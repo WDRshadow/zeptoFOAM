@@ -129,11 +129,13 @@ int main(int argc, char *argv[])
     deviceSurfaceField<deviceField, scalar> devphi("phi", devMesh, phi);
 
     Info << "Creating device turbulence model" << nl << nl;
+    volScalarField nutFoam(turbulence().nut()());
     autoPtr<deviceTurbulenceModel<deviceField>> deviceTurb(deviceTurbulenceModel<deviceField>::New
     (
         "WALE",
 		turbulence(),
-		devU
+		devU,
+		nutFoam
     ));
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

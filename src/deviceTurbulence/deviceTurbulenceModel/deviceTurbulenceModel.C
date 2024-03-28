@@ -38,18 +38,19 @@ template<template<class> class deviceField>
 Foam::deviceTurbulenceModel<deviceField>::deviceTurbulenceModel
 (
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<deviceField,vector>& devU
+	const deviceVolumeField<deviceField,vector>& devU,
+	volScalarField& nutFoam
 ):
     U_(devU),
-	nut_(deviceVolumeField<deviceField,scalar>("nut", devU.mesh(), 0.0)),
+	nut_(deviceVolumeField<deviceField,scalar>("nut", devU.mesh(), nutFoam)),
 	nu_(deviceVolumeField<deviceField,scalar>("nu", devU.mesh(), 0.0))
 {
-    Info << "Copying nut field..." << nl << nl;
-    volScalarField nut = foamModel.nut()();
-    nut_ = deviceVolumeField<deviceField, scalar>("nut", devU.mesh(), nut);
+    //Info << "Copying nut field..." << nl << nl;
+    //volScalarField nut(foamModel.nut()());
+    //nut_ = deviceVolumeField<deviceField, scalar>("nut", devU.mesh(), nut);
 
     Info << "Copying nu field..." << nl << nl;
-    volScalarField nu = foamModel.nu()();
+    volScalarField nu(foamModel.nu()());
     nu_ = deviceVolumeField<deviceField, scalar>("nu", devU.mesh(), nu);
 }
 
@@ -72,10 +73,11 @@ Foam::deviceTurbulenceModel<deviceField>::New
 (
     const word& modelType,
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<deviceField,vector>& devU
+	const deviceVolumeField<deviceField,vector>& devU,
+	volScalarField& nutFoam
 )
 {
-	return autoPtr<deviceTurbulenceModel<deviceField>>(new deviceWALE<deviceField>(foamModel,devU));
+	return autoPtr<deviceTurbulenceModel<deviceField>>(new deviceWALE<deviceField>(foamModel,devU,nutFoam));
     //if (modelType == "WALE")
     //{
     //    newtmpTurbModel(deviceWALE, foamModel, devU)

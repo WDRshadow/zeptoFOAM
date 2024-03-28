@@ -101,7 +101,8 @@ public:
     deviceWALE
     (
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<deviceField,vector>& devU
+	    const deviceVolumeField<deviceField,vector>& devU,
+		volScalarField& nutFoam
     );
 
     // Default destructor for the class
