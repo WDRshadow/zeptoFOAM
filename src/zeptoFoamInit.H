@@ -32,14 +32,6 @@ License
 
 #include "fixedSizeMemoryPool.H"
 
-#ifdef have_cuda
-    #define deviceField deviceField
-    #define cudaField deviceField
-#else
-    #define deviceField deviceField
-    #define cpuField deviceField
-#endif
-
 class zeptoFoamInit
 {
     private:

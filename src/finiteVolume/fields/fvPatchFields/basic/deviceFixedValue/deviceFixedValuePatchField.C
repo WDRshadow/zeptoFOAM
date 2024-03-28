@@ -152,14 +152,8 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceFixedValuePatchField<T>::gradientBou
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
 template class Foam::deviceFixedValuePatchField<Foam::scalar>;
 template class Foam::deviceFixedValuePatchField<Foam::vector>;
 template class Foam::deviceFixedValuePatchField<Foam::tensor>;
-#else
-template class Foam::deviceFixedValuePatchField<Foam::scalar>;
-template class Foam::deviceFixedValuePatchField<Foam::vector>;
-template class Foam::deviceFixedValuePatchField<Foam::tensor>;
-#endif
 
 // ************************************************************************* //

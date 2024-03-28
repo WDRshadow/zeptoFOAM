@@ -188,14 +188,8 @@ Foam::deviceCoupledPatchField<T>::valueBoundaryCoeffs
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
 template class Foam::deviceCoupledPatchField<Foam::scalar>;
 template class Foam::deviceCoupledPatchField<Foam::vector>;
 template class Foam::deviceCoupledPatchField<Foam::tensor>;
-#else
-template class Foam::deviceCoupledPatchField<Foam::scalar>;
-template class Foam::deviceCoupledPatchField<Foam::vector>;
-template class Foam::deviceCoupledPatchField<Foam::tensor>;
-#endif
 
 // ************************************************************************* //

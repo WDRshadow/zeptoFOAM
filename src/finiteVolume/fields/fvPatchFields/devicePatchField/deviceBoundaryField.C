@@ -328,12 +328,7 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::copyOut(T* const boundaryFi
     template class Foam::deviceBoundaryField<Foam::vector, bdryField(Foam::vector)>; \
     template class Foam::deviceBoundaryField<Foam::tensor, bdryField(Foam::tensor)>;
 
-#ifdef have_cuda
-makeDeviceBoundaryField(Foam::cudaField, devVolGeomBdryField)
-makeDeviceBoundaryField(Foam::cudaField, devSurfGeomBdryField)
-#else
-makeDeviceBoundaryField(Foam::cpuField, devVolGeomBdryField)
-makeDeviceBoundaryField(Foam::cpuField, devSurfGeomBdryField)
-#endif
+makeDeviceBoundaryField(Foam::deviceField, devVolGeomBdryField)
+makeDeviceBoundaryField(Foam::deviceField, devSurfGeomBdryField)
 
 // ************************************************************************* //

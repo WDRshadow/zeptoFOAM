@@ -45,7 +45,7 @@ namespace Foam
 {
 
 #define deviceField deviceField
-#define cudaField deviceField
+#define deviceField deviceField
 
 
 // Forward Declarations

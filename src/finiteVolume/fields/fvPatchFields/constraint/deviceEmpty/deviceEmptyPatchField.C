@@ -118,14 +118,8 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceEmptyPatchField<T>::valueBoundaryCoe
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
 template class Foam::deviceEmptyPatchField<Foam::scalar>;
 template class Foam::deviceEmptyPatchField<Foam::vector>;
 template class Foam::deviceEmptyPatchField<Foam::tensor>;
-#else
-template class Foam::deviceEmptyPatchField<Foam::scalar>;
-template class Foam::deviceEmptyPatchField<Foam::vector>;
-template class Foam::deviceEmptyPatchField<Foam::tensor>;
-#endif
 
 // ************************************************************************* //

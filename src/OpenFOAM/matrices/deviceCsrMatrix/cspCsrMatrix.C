@@ -107,8 +107,8 @@ void Foam::cspCsrMatrix::setOperator()
 /* \implements cspCsrMatrix::setOperator */
 void Foam::cspCsrMatrix::cspSpMV
 (
-    const cudaField<Foam::scalar>& xVec,
-    cudaField<Foam::scalar>& yVec
+    const deviceField<Foam::scalar>& xVec,
+    deviceField<Foam::scalar>& yVec
 )
 {
     label nRows = xVec.size();

@@ -256,7 +256,7 @@ inline void applyAddressingPermutation
           int * ownStart
 )
 {
-    Foam::cudaField<Foam::label> nnz(nCells + 1, Foam::Zero);
+    Foam::deviceField<Foam::label> nnz(nCells + 1, Foam::Zero);
     // int * nnz;
     // cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
     // cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));

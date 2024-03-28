@@ -44,24 +44,24 @@ Foam::devicelduInterfaceField::devicelduInterfaceField()
 
 //template void Foam::devicelduInterfaceField::initInterfaceMatrixUpdate
 //(
-//    cpuField<scalar>& result,
+//    deviceField<scalar>& result,
 //    const bool add,
 //    //const lduAddressing& lduAddr,
 //    const label patchi,
-//    const cpuField<scalar>& psiInternal,
-//    const cpuField<scalar>& coeffs,
+//    const deviceField<scalar>& psiInternal,
+//    const deviceField<scalar>& coeffs,
 //    const direction cmpt,
 //    const Pstream::commsTypes commsType
 //) const;
 //
 //template void Foam::devicelduInterfaceField::updateInterfaceMatrix
 //(
-//    cpuField<scalar>& result,
+//    deviceField<scalar>& result,
 //    const bool add,
 //    //const lduAddressing& lduAddr,
 //    const label patchi,
-//    const cpuField<scalar>& psiInternal,
-//    const cpuField<scalar>& coeffs,
+//    const deviceField<scalar>& psiInternal,
+//    const deviceField<scalar>& coeffs,
 //    const direction cmpt,
 //    const Pstream::commsTypes commsType
 //) const;

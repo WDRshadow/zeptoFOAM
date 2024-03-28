@@ -93,8 +93,8 @@ public:
         (
             const word& fieldName,
             const devicelduMatrix& matrix,
-            const FieldField<cudaField, scalar>& interfaceBouCoeffs,
-            const FieldField<cudaField, scalar>& interfaceIntCoeffs,
+            const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+            const FieldField<deviceField, scalar>& interfaceIntCoeffs,
             const UPtrList<const devicelduInterfaceField>& interfaces,
             const dictionary& solverControls
         );
@@ -117,8 +117,8 @@ public:
         //- Solve the matrix with this solver
         virtual solverPerformance solve
         (
-            cudaField<Foam::scalar>& psi,
-            const cudaField<Foam::scalar>& source,
+            deviceField<Foam::scalar>& psi,
+            const deviceField<Foam::scalar>& source,
             const direction cmpt=0
         ) const;
 

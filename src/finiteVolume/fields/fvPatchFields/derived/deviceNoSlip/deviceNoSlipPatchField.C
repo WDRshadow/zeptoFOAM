@@ -151,14 +151,8 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceNoSlipPatchField<T>::gradientBoundar
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
 template class Foam::deviceNoSlipPatchField<Foam::scalar>;
 template class Foam::deviceNoSlipPatchField<Foam::vector>;
 template class Foam::deviceNoSlipPatchField<Foam::tensor>;
-#else
-template class Foam::deviceNoSlipPatchField<Foam::scalar>;
-template class Foam::deviceNoSlipPatchField<Foam::vector>;
-template class Foam::deviceNoSlipPatchField<Foam::tensor>;
-#endif
 
 // ************************************************************************* //

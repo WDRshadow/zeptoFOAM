@@ -53,8 +53,8 @@ Foam::deviceCuPCG::deviceCuPCG
 (
     const word& fieldName,
     const devicelduMatrix& matrix,
-    const FieldField<cudaField, scalar>& interfaceBouCoeffs,
-    const FieldField<cudaField, scalar>& interfaceIntCoeffs,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
     const UPtrList<const devicelduInterfaceField>& interfaces,
     const dictionary& solverControls
 )
@@ -76,8 +76,8 @@ Foam::deviceCuPCG::deviceCuPCG
 
 Foam::solverPerformance Foam::deviceCuPCG::solve
 (
-    cudaField<Foam::scalar>& psi,
-    const cudaField<Foam::scalar>& source,
+    deviceField<Foam::scalar>& psi,
+    const deviceField<Foam::scalar>& source,
     const direction cmpt
 ) const
 {
@@ -119,9 +119,9 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     #define L1(field) field.normL1()
     #define isLog3 this->log_ >= 3
 
-    cudaField<Foam::scalar> pA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> pA(nCells, scalar(0.0));
 
-    cudaField<Foam::scalar> wA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> wA(nCells, scalar(0.0));
 
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;
@@ -136,7 +136,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
 
     // --- Calculate initial residual field
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|source|_L1", L1(source));
-    cudaField<Foam::scalar> rA(nCells); // cudaField<Foam::scalar> rA(source - wA);
+    deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
     rA = source;
     rA -= wA;
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));

@@ -170,7 +170,7 @@ deviceGaussLaplacianScheme<Type, scalar>::fvcLaplacian        \
 ); */
 
 
-/* definedeviceFvmLaplacianScalarGamma(cpuField, scalar);
+/* definedeviceFvmLaplacianScalarGamma(deviceField, scalar);
 defineFvmLaplacianScalarGamma(vector);
 defineFvmLaplacianScalarGamma(sphericalTensor);
 defineFvmLaplacianScalarGamma(symmTensor);

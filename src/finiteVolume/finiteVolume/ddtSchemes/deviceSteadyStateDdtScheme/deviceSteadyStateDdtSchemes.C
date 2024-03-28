@@ -30,10 +30,6 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#ifdef have_cuda
 makedeviceFvDdtScheme(deviceSteadyStateDdtScheme)
-#else
-makedeviceFvDdtScheme(deviceSteadyStateDdtScheme)
-#endif
 
 // ************************************************************************* //

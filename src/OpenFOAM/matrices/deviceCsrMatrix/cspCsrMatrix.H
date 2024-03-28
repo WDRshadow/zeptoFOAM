@@ -118,8 +118,8 @@ class cspCsrMatrix
          */
         void cspSpMV
         (
-            const cudaField<Foam::scalar>& xVec,
-            cudaField<Foam::scalar>& yVec
+            const deviceField<Foam::scalar>& xVec,
+            deviceField<Foam::scalar>& yVec
         );
 
 

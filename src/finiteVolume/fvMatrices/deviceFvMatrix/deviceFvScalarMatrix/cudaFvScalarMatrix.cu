@@ -49,10 +49,10 @@ Foam::solverPerformance Foam::deviceFvMatrix<Foam::scalar>::solve
 
     auto& psi = const_cast<deviceVolumeField<scalar>&>(psi_);
 
-    cudaField<scalar> saveDiag(diag());
+    deviceField<scalar> saveDiag(diag());
     addBoundaryDiag(diag(), 0);
 
-    cudaField<scalar> totalSource(source());
+    deviceField<scalar> totalSource(source());
     addBoundarySource(totalSource, false);
 
     UPtrList<const devicelduInterfaceField> interfaces;
