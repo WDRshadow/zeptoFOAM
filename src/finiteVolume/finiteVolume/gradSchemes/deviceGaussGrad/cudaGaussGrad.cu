@@ -56,9 +56,9 @@ void cudaComputeGaussGradInternal
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*cmpt + 0] = sf[cmpt + facei*nComps] * Sf[facei*3];
-            Sfssf[3*cmpt + 1] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
-            Sfssf[3*cmpt + 2] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
+            Sfssf[nComps*0 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3];
+            Sfssf[nComps*1 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
+            Sfssf[nComps*2 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
         }
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -97,9 +97,9 @@ void cudaComputeGaussGradBoundary
         double Sfssf[3*nComps];
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3];
-            Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 1];
-            Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 2];
+            Sfssf[nComps*0 + cmpt] = Sf[iLocFace*3 + 0] * sf[cmpt + iLocFace*nComps];
+            Sfssf[nComps*1 + cmpt] = Sf[iLocFace*3 + 1] * sf[cmpt + iLocFace*nComps];
+            Sfssf[nComps*2 + cmpt] = Sf[iLocFace*3 + 2] * sf[cmpt + iLocFace*nComps];
         }
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
@@ -279,22 +279,20 @@ template Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        Foam::cudaField,
         typename Foam::outerProduct<Foam::vector, Foam::vector>::type
     >
 >
 Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::vector>::gradf
 (
-    const deviceSurfaceField<Foam::cudaField, Foam::vector>& ssf,
+    const deviceSurfaceField<Foam::vector>& ssf,
     const word& name
 );
 
 template void Foam::fv::deviceGaussGrad<Foam::cudaField, Foam::vector>::correctBoundaryConditions
 (
-    const deviceVolumeField<Foam::cudaField, Foam::vector>& vsf,
+    const deviceVolumeField<Foam::vector>& vsf,
     deviceVolumeField
     <
-        Foam::cudaField,
         typename outerProduct<Foam::vector, Foam::vector>::type
     >& gGrad
 );
