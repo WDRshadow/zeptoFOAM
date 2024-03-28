@@ -55,7 +55,7 @@ Foam::solverPerformance Foam::deviceFvMatrix<Foam::scalar>::solve
     cpuField<scalar> totalSource(source());
     addBoundarySource(totalSource, false);
 
-    UPtrList<const devicelduInterfaceField<cpuField>> interfaces;
+    UPtrList<const devicelduInterfaceField> interfaces;
     interfaces = psi_.boundaryField().scalarInterfaces();
 
         //Info << "zepto scalar SOURCE final " << totalSource << endl;

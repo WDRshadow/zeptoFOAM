@@ -51,7 +51,7 @@ Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
         type,
         srcData
     ),
-    Foam::deviceLduInterfaceField<deviceField, T>::deviceLduInterfaceField()
+    Foam::deviceLduInterfaceField<T>::deviceLduInterfaceField()
 {
 }
 
@@ -74,7 +74,7 @@ Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
         type,
         value
     ),
-    Foam::deviceLduInterfaceField<deviceField, T>::deviceLduInterfaceField()
+    Foam::deviceLduInterfaceField<T>::deviceLduInterfaceField()
 {
 }
 

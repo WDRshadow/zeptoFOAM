@@ -31,23 +31,18 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-template <template<class> class deviceField>
-Foam::devicelduInterfaceField<deviceField>::devicelduInterfaceField()
+Foam::devicelduInterfaceField::devicelduInterfaceField()
 :
     updatedMatrix_(false)
-        {}
+{}
+
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#ifdef have_cuda
-template class Foam::devicelduInterfaceField<Foam::cudaField>;
-#else
-template class Foam::devicelduInterfaceField<Foam::cpuField>;
-#endif
-//template void Foam::devicelduInterfaceField<Foam::cpuField>::initInterfaceMatrixUpdate
+//template void Foam::devicelduInterfaceField::initInterfaceMatrixUpdate
 //(
 //    cpuField<scalar>& result,
 //    const bool add,
@@ -59,7 +54,7 @@ template class Foam::devicelduInterfaceField<Foam::cpuField>;
 //    const Pstream::commsTypes commsType
 //) const;
 //
-//template void Foam::devicelduInterfaceField<Foam::cpuField>::updateInterfaceMatrix
+//template void Foam::devicelduInterfaceField::updateInterfaceMatrix
 //(
 //    cpuField<scalar>& result,
 //    const bool add,

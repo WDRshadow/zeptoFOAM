@@ -55,7 +55,6 @@ class deviceLduMatrix;
               Class devicelduInterfaceField Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField>
 class devicelduInterfaceField
 {
 

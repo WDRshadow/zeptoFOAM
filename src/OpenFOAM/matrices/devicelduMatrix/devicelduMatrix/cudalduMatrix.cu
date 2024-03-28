@@ -196,7 +196,7 @@ void Foam::devicelduMatrix::sumA
 (
     deviceField<scalar>& sumA,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces
+    const UPtrList<const devicelduInterfaceField>& interfaces
 
 ) const
 {
@@ -284,7 +284,7 @@ void Foam::devicelduMatrix::Amul
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const direction cmpt
 ) const
 {
@@ -379,7 +379,7 @@ void Foam::devicelduMatrix::Tmul
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const direction cmpt
 ) const
 {

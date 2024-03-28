@@ -51,7 +51,7 @@ Foam::devicelduMatrix::solver::solver
     const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const dictionary& solverControls
 )
 :
@@ -83,7 +83,7 @@ Foam::autoPtr<typename Foam::devicelduMatrix::solver> Foam::devicelduMatrix::sol
     const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const dictionary& solverControls
 )
 {
@@ -173,7 +173,7 @@ Foam::autoPtr<typename Foam::devicelduMatrix::solver> Foam::devicelduMatrix::sol
     const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const dictionary& solverControls
 )
 {

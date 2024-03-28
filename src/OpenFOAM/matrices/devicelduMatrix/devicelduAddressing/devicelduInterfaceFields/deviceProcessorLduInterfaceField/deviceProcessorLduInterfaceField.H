@@ -49,7 +49,6 @@ namespace Foam
               Class deviceProcessorLduInterfaceField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceProcessorLduInterfaceField
 {
 

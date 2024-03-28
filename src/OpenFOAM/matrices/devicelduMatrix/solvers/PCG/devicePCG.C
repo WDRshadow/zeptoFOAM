@@ -59,7 +59,7 @@ Foam::devicePCG<deviceField>::devicePCG
     const devicelduMatrix& matrix,
     const FieldField<deviceField, scalar>& interfaceBouCoeffs,
     const FieldField<deviceField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const dictionary& solverControls
 )
 :

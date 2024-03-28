@@ -30,22 +30,17 @@ License
 #include "deviceLduInterfaceField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
-template <template<class> class deviceField, typename T>
-Foam::deviceLduInterfaceField<deviceField,T>::deviceLduInterfaceField()
+template <typename T>
+Foam::deviceLduInterfaceField<T>::deviceLduInterfaceField()
 :
-    devicelduInterfaceField<deviceField>()
+    devicelduInterfaceField()
 {}
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
-#ifdef have_cuda
-template class Foam::deviceLduInterfaceField<Foam::cudaField,Foam::scalar>;
-template class Foam::deviceLduInterfaceField<Foam::cudaField,Foam::vector>;
-template class Foam::deviceLduInterfaceField<Foam::cudaField,Foam::tensor>;
-#else
-template class Foam::deviceLduInterfaceField<Foam::cpuField,Foam::scalar>;
-template class Foam::deviceLduInterfaceField<Foam::cpuField,Foam::vector>;
-template class Foam::deviceLduInterfaceField<Foam::cpuField,Foam::tensor>;
-#endif
+template class Foam::deviceLduInterfaceField<Foam::scalar>;
+template class Foam::deviceLduInterfaceField<Foam::vector>;
+template class Foam::deviceLduInterfaceField<Foam::tensor>;
+
 // ************************************************************************* //

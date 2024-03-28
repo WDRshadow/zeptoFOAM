@@ -62,7 +62,7 @@ template <typename T>
 class deviceProcessorPatchField
 :
     public deviceCoupledPatchField<T>,
-    public deviceProcessorLduInterfaceField<deviceField>
+    public deviceProcessorLduInterfaceField
 {
 
 private:

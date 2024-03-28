@@ -247,15 +247,15 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::evaluate
 }
 
 template <typename T, class boundarySrcField>
-Foam::UPtrList<const Foam::devicelduInterfaceField<Foam::deviceField>>
+Foam::UPtrList<const Foam::devicelduInterfaceField>
 Foam::deviceBoundaryField<T, boundarySrcField>::scalarInterfaces()
 const
 {
-    UPtrList<const devicelduInterfaceField<deviceField>> list(this->numPatches());
+    UPtrList<const devicelduInterfaceField> list(this->numPatches());
     forAll(list, patchi)
     {
         const auto* lduPtr =
-            isA<devicelduInterfaceField<deviceField>>(this->operator[](patchi));
+            isA<devicelduInterfaceField>(this->operator[](patchi));
 
         if (lduPtr)
         {

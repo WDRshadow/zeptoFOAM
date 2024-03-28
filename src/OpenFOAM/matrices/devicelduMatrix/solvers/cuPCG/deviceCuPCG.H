@@ -95,7 +95,7 @@ public:
             const devicelduMatrix& matrix,
             const FieldField<cudaField, scalar>& interfaceBouCoeffs,
             const FieldField<cudaField, scalar>& interfaceIntCoeffs,
-            const UPtrList<const devicelduInterfaceField<cudaField>>& interfaces,
+            const UPtrList<const devicelduInterfaceField>& interfaces,
             const dictionary& solverControls
         );
 

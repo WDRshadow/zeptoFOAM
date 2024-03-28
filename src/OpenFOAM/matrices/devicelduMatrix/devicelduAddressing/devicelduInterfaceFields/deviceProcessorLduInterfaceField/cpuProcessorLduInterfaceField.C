@@ -31,8 +31,7 @@ License
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-void Foam::deviceProcessorLduInterfaceField<deviceField>::transformCoupleField
+void Foam::deviceProcessorLduInterfaceField::transformCoupleField
 (
     deviceField<Foam::scalar>& f,
     const Foam::direction cmpt
@@ -51,7 +50,5 @@ void Foam::deviceProcessorLduInterfaceField<deviceField>::transformCoupleField
 
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-template class Foam::deviceProcessorLduInterfaceField<Foam::cpuField>;
 
 // ************************************************************************* //

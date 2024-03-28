@@ -169,7 +169,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<Type>::solve(const dictionary
             tmpIntCoeffsCmpt
         );
 
-        UPtrList<const devicelduInterfaceField<deviceField>> interfaces =
+        UPtrList<const devicelduInterfaceField> interfaces =
                 psi.boundaryField().scalarInterfaces();
 
         // Use the initMatrixInterfaces and updateMatrixInterfaces to correct

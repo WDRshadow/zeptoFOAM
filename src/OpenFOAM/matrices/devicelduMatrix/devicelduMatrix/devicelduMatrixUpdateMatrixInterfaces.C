@@ -36,7 +36,7 @@ void Foam::devicelduMatrix::initMatrixInterfaces
 (
     const bool add,
     const FieldField<deviceField, scalar>& interfaceCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const deviceField<scalar>& psiif,
     deviceField<scalar>& result,
     const direction cmpt
@@ -111,7 +111,7 @@ void Foam::devicelduMatrix::updateMatrixInterfaces
 (
     const bool add,
     const FieldField<deviceField, scalar>& interfaceCoeffs,
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
     const deviceField<scalar>& psiif,
     deviceField<scalar>& result,
     const direction cmpt,

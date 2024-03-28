@@ -52,7 +52,6 @@ namespace Foam
 template<template<class> class deviceField>
 class deviceLduMatrix;
 
-template<template<class> class deviceField>
 class devicelduInterfaceField;
 
 
@@ -60,10 +59,10 @@ class devicelduInterfaceField;
               Class deviceLduInterfaceField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField, typename T>
+template <typename T>
 class deviceLduInterfaceField
 :
-    public devicelduInterfaceField<deviceField>
+    public devicelduInterfaceField
 {
 
 private:

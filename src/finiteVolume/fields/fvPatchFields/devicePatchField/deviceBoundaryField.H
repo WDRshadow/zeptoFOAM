@@ -51,7 +51,6 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField>
 class devicelduInterfaceField;
 
 // Forward Declarations
@@ -136,7 +135,7 @@ public:
 
     //- Return a list of pointers for each patch field with only those
     //- pointing to interfaces being set
-    UPtrList<const devicelduInterfaceField<deviceField>> scalarInterfaces() const;
+    UPtrList<const devicelduInterfaceField> scalarInterfaces() const;
 
     // For each patch, copies boundary patch data from OpenFOAM boundary field
     void copyIn(const boundarySrcField& boundaryField);
