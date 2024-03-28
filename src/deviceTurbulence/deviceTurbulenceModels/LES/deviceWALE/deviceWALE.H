@@ -55,16 +55,9 @@ SourceFiles
 
 */
 
-#include "devicefvm.H"
-#include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
 #include "incompressibleTurbulenceModel.H"
 #include "WALE.H"
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
 
 #ifndef device_WALE_H
 #define device_WALE_H
@@ -73,17 +66,15 @@ namespace Foam
 {
 
 // Forward Declarations
-template <template<class> class deviceField>
 class deviceTurbulenceModel;
 
 /*---------------------------------------------------------------------------*\
               Class deviceWALE Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceWALE
 :
-    public deviceTurbulenceModel<deviceField>
+    public deviceTurbulenceModel
 {
 
 private:
@@ -92,7 +83,7 @@ private:
     static constexpr scalar Cw_ = 0.325;
 
     //- Hardcoded delta. WARNING -> not corrected (moving mesh)
-    deviceVolumeField<deviceField,scalar> delta_;
+    deviceVolumeField<scalar> delta_;
 
 public:
 
@@ -101,7 +92,7 @@ public:
     deviceWALE
     (
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<deviceField,vector>& devU,
+	    const deviceVolumeField<vector>& devU,
 		volScalarField& nutFoam
     );
 
@@ -110,11 +101,11 @@ public:
 
     // Member functions
     //- Return the effective viscosity
-    tmp<deviceVolumeField<deviceField,scalar>> nuEff() const
+    tmp<deviceVolumeField<scalar>> nuEff() const
     {
-        return tmp<deviceVolumeField<deviceField,scalar>>
+        return tmp<deviceVolumeField<scalar>>
         (
-            new deviceVolumeField<deviceField,scalar>
+            new deviceVolumeField<scalar>
             (
                 this->nut() + this->nu()
             )
@@ -123,23 +114,23 @@ public:
 
     //- Return SGS kinetic energy
     //  calculated from the given velocity gradient
-    tmp<deviceVolumeField<deviceField,scalar>> k(const deviceVolumeField<deviceField,tensor>& gradU) const;
+    tmp<deviceVolumeField<scalar>> k(const deviceVolumeField<tensor>& gradU) const;
 
     //- Return the deviatoric symmetric part of the square of the given
     //  velocity gradient field
-    tmp<deviceVolumeField<deviceField,tensor>> Sd(const deviceVolumeField<deviceField,tensor>& gradU) const;
+    tmp<deviceVolumeField<tensor>> Sd(const deviceVolumeField<tensor>& gradU) const;
 
     //- Solve the turbulence equations and correct the turbulence viscosity
     virtual void correct();
 
     //- Return the source term for the momentum equation
-    virtual tmp<deviceFvMatrix<deviceField,vector>> divDevReff(const deviceVolumeField<deviceField,vector>& U);
+    virtual tmp<deviceFvMatrix<vector>> divDevReff(const deviceVolumeField<vector>& U);
 
     //- Update the SGS eddy-viscosity
     void correctNut();
 
     //- Access function to filter width
-    inline const deviceVolumeField<deviceField,scalar>& delta() const
+    inline const deviceVolumeField<scalar>& delta() const
     {
         return delta_;
     }

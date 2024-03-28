@@ -34,7 +34,7 @@ License
 #include "deviceConstrainPressure.H"
 #include "devicePisoWrappers.H"
 
-template<template<class> /*class RhoType,*/ class RAUType, class MRFType>
+template</*class RhoType,*/ class RAUType, class MRFType>
 void Foam::deviceConstrainPressure
 (
     deviceVolumeField<scalar>& p,
@@ -56,7 +56,7 @@ void Foam::deviceConstrainPressure
     );
 }
 
-template<template<class> class RAUType>
+template<class RAUType>
 void Foam::deviceConstrainPressure
 (
     deviceVolumeField<scalar>& p,

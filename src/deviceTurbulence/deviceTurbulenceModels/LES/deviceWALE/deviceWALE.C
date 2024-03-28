@@ -43,20 +43,19 @@ typedef typename Foam::LESModels::WALE<Foam::LESModel<origTurbModel>> origWALE;
 
 // Construct a specific field boundary definition by explicitly
 // passing all the needed data.
-template <template<class> class deviceField>
-Foam::deviceWALE<deviceField>::deviceWALE
+Foam::deviceWALE::deviceWALE
 (
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<deviceField,vector>& devU,
+	const deviceVolumeField<vector>& devU,
 	volScalarField& nutFoam
 ):
-    Foam::deviceTurbulenceModel<deviceField>::deviceTurbulenceModel
+    Foam::deviceTurbulenceModel::deviceTurbulenceModel
     (
         foamModel,
 		devU,
 		nutFoam
     ),
-	delta_(deviceVolumeField<deviceField,scalar>("delta",devU.mesh(),0.0))
+	delta_(deviceVolumeField<scalar>("delta",devU.mesh(),0.0))
 {
     dictionary LESDict = foamModel.subOrEmptyDict("LES");
     autoPtr<Foam::LESdelta> delta
@@ -69,23 +68,21 @@ Foam::deviceWALE<deviceField>::deviceWALE
         )
 	);
     volScalarField deltaTmp = delta();
-	delta_ = deviceVolumeField<deviceField,scalar>(word("delta"), devU.mesh(), deltaTmp);
+	delta_ = deviceVolumeField<scalar>(word("delta"), devU.mesh(), deltaTmp);
 }
 
 // Default destructor for the class
-template <template<class> class deviceField>
-Foam::deviceWALE<deviceField>::~deviceWALE()
+Foam::deviceWALE::~deviceWALE()
 {
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <template<class> class deviceField>
-void Foam::deviceWALE<deviceField>::correct
+void Foam::deviceWALE::correct
 (
 )
 {
-	Foam::deviceTurbulenceModel<deviceField>::correct();
+	Foam::deviceTurbulenceModel::correct();
     correctNut();
 }
 

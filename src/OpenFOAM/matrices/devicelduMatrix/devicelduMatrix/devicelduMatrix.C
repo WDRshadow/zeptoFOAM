@@ -313,8 +313,7 @@ const Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::upper() const
 
 // Operations
 
-template<template<class> class deviceField>
-void Foam::devicelduMatrix<deviceField>::negate()
+void Foam::devicelduMatrix::negate()
 {
     if (lowerPtr_)
     {

@@ -197,22 +197,20 @@ template Foam::tmp
 <
     Foam::deviceVolumeField
     <
-        Foam::cpuField,
         typename Foam::outerProduct<Foam::vector, Foam::vector>::type
     >
 >
 Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::vector>::gradf
 (
-    const deviceSurfaceField<Foam::cpuField, Foam::vector>& ssf,
+    const deviceSurfaceField<Foam::vector>& ssf,
     const word& name
 );
 
 template void Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::vector>::correctBoundaryConditions
 (
-    const deviceVolumeField<Foam::cpuField, Foam::vector>& vsf,
+    const deviceVolumeField<Foam::vector>& vsf,
     deviceVolumeField
     <
-        Foam::cpuField,
         typename outerProduct<Foam::vector, Foam::vector>::type
     >& gGrad
 );

@@ -27,16 +27,16 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "devicefvm.H"
+#include "devicefvc.H"
 #include "deviceWALE.C"
-#include "cpuField.H"
 #include "kernels.H"
 #include "deviceTransform.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::tensor>> Foam::deviceWALE<deviceField>::Sd
+Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
 (
-    const deviceVolumeField<deviceField,tensor>& gradU
+    const deviceVolumeField<tensor>& gradU
 ) const
 {
 		//Tensor & Tensor operator reference
@@ -57,7 +57,7 @@ Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::tensor>> Foam::deviceWALE<de
         //              t.yy() - sph,          0.5*(t.yz() + t.zy()),
         //                                     t.zz() - sph
 
-	tmp<deviceVolumeField<deviceField,tensor>> sdVf(new deviceVolumeField<deviceField,tensor>("sd", gradU.mesh(), tensor()));
+	tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
 	double* sd = reinterpret_cast<double*>(sdVf.ref().internalField().data());
 	const double* gU = reinterpret_cast<const double*>(gradU.internalField().cdata());
 	for (label ti=0; ti<sdVf.ref().internalField().size(); ti++)
@@ -118,10 +118,9 @@ Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::tensor>> Foam::deviceWALE<de
     //return devSymm(gradU & gradU);
 }
 
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<deviceField>::k
+Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 (
-    const deviceVolumeField<deviceField,tensor>& gradU
+    const deviceVolumeField<tensor>& gradU
 ) const
 {
 	// magSqr(tensorField)
@@ -133,9 +132,9 @@ Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<de
 	//                t.yy(),                0.5*(t.yz() + t.zy()),
 	//                                       t.zz()
 
-	tmp<deviceVolumeField<deviceField,scalar>> magSqrSdVf(new deviceVolumeField<deviceField,scalar>("magSqrSd", gradU.mesh(), 0.0));
-	tmp<deviceVolumeField<deviceField,scalar>> magSqrSymmGU(new deviceVolumeField<deviceField,scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
-	tmp<deviceVolumeField<deviceField,tensor>> sdVf(Sd(gradU));
+	tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
+	tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
+	tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
 
 	const double* sd = reinterpret_cast<const double*>(sdVf().internalField().cdata());
 	double* magSqrSd = magSqrSdVf.ref().internalField().data();
@@ -181,7 +180,7 @@ Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<de
 	    }
 	}
 
-    tmp<deviceVolumeField<deviceField,scalar>> kRet(new deviceVolumeField<deviceField,scalar>("kRet", gradU.mesh(), 0.0));
+    tmp<deviceVolumeField<scalar>> kRet(new deviceVolumeField<scalar>("kRet", gradU.mesh(), 0.0));
 	double* kRetInt= kRet.ref().internalField().data();
 	const double* magSqrSdInt = magSqrSdVf().internalField().cdata();
 	const double* deltaInt = this->delta().internalField().cdata();
@@ -227,15 +226,14 @@ Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<de
 	return kRet;
 }
 
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceFvMatrix<deviceField,Foam::vector>> Foam::deviceWALE<deviceField>::divDevReff
+Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 (
-    const deviceVolumeField<deviceField,vector>& U
+    const deviceVolumeField<vector>& U
 )
 {
-    deviceVolumeField<deviceField,tensor> divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
-    tmp<deviceVolumeField<deviceField,scalar>> nuEff(this->nuEff());
-    const tmp<deviceVolumeField<deviceField,tensor>> gradU(devicefvc::grad(U));
+    deviceVolumeField<tensor> divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
+    tmp<deviceVolumeField<scalar>> nuEff(this->nuEff());
+    const tmp<deviceVolumeField<tensor>> gradU(devicefvc::grad(U));
     label internalSize = U.internalField().size();
     label numPatches = U.boundaryField().numPatches();
 
@@ -266,10 +264,9 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField,Foam::vector>> Foam::deviceWALE<devic
     );
 }
 
-template <template<class> class deviceField>
-void Foam::deviceWALE<deviceField>::correctNut()
+void Foam::deviceWALE::correctNut()
 {
-    const tmp<deviceVolumeField<deviceField,scalar>> k(this->k(devicefvc::grad(this->U_)));
+    const tmp<deviceVolumeField<scalar>> k(this->k(devicefvc::grad(this->U_)));
 
     double* nutIntPtr = this->nut_.internalField().data();
     const double* deltaIntPtr = this->delta().internalField().cdata();
@@ -300,5 +297,4 @@ void Foam::deviceWALE<deviceField>::correctNut()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceWALE<Foam::cpuField>;
 // ************************************************************************* //

@@ -30,7 +30,17 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace Foam
+{
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+namespace devicefvc
+{
+
+tmp<deviceSurfaceField<scalar>> flux
 (
     const deviceVolumeField<vector>& vvf
 )
@@ -42,7 +52,7 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
     )().dotInterpolate(vvf.mesh().Sf(), vvf);
 }
 
-Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
+tmp<deviceSurfaceField<scalar>> flux
 (
     const tmp<deviceVolumeField<vector>>& tvvf
 )
@@ -51,5 +61,13 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::devicefvc::flux
     tvvf.clear();
     return Flux;
 }
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace devicefvc
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
 
 // ************************************************************************* //

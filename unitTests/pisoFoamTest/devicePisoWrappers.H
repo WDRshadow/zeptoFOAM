@@ -49,7 +49,7 @@ bool deviceAdjustPhi
     deviceVolumeField<scalar>& p
 );
 
-template<template<class> /*class RhoType,*/ class RAUType, class MRFType>
+template<class RAUType, class MRFType>
 void deviceConstrainPressure
 (
     deviceVolumeField<scalar>& p,
@@ -60,7 +60,7 @@ void deviceConstrainPressure
     const MRFType& MRF
 );
 
-template<template<class>class RAUType>
+template<class RAUType>
 void deviceConstrainPressure
 (
     deviceVolumeField<scalar>& p,

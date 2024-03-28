@@ -34,31 +34,26 @@ License
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
-template<template<class> class deviceField>
-Foam::deviceTurbulenceModel<deviceField>::deviceTurbulenceModel
+Foam::deviceTurbulenceModel::deviceTurbulenceModel
 (
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<deviceField,vector>& devU,
+	const deviceVolumeField<vector>& devU,
 	volScalarField& nutFoam
 ):
     U_(devU),
-	nut_(deviceVolumeField<deviceField,scalar>("nut", devU.mesh(), nutFoam)),
-	nu_(deviceVolumeField<deviceField,scalar>("nu", devU.mesh(), 0.0))
+	nut_(deviceVolumeField<scalar>("nut", devU.mesh(), nutFoam)),
+	nu_(deviceVolumeField<scalar>("nu", devU.mesh(), 0.0))
 {
-    //Info << "Copying nut field..." << nl << nl;
-    //volScalarField nut(foamModel.nut()());
-    //nut_ = deviceVolumeField<deviceField, scalar>("nut", devU.mesh(), nut);
-
     Info << "Copying nu field..." << nl << nl;
     volScalarField nu(foamModel.nu()());
-    nu_ = deviceVolumeField<deviceField, scalar>("nu", devU.mesh(), nu);
+    nu_ = deviceVolumeField<scalar>("nu", devU.mesh(), nu);
 }
 
 // Generic patch field constructor
 #define newtmpTurbModel(modelType, foamModel, devU)   \
-    autoPtr<deviceTurbulenceModel<deviceField>> tmpfield  \
+    autoPtr<deviceTurbulenceModel> tmpfield           \
         (                                             \
-            new modelType<deviceField>                \
+            new modelType                             \
             (                                         \
 			    foamModel,                            \
 			    devU                                  \
@@ -67,17 +62,16 @@ Foam::deviceTurbulenceModel<deviceField>::deviceTurbulenceModel
     return tmpfield;
 
 // Static constructor method with data source
-template <template<class> class deviceField>
-Foam::autoPtr<Foam::deviceTurbulenceModel<deviceField>>
-Foam::deviceTurbulenceModel<deviceField>::New
+Foam::autoPtr<Foam::deviceTurbulenceModel>
+Foam::deviceTurbulenceModel::New
 (
     const word& modelType,
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<deviceField,vector>& devU,
+	const deviceVolumeField<vector>& devU,
 	volScalarField& nutFoam
 )
 {
-	return autoPtr<deviceTurbulenceModel<deviceField>>(new deviceWALE<deviceField>(foamModel,devU,nutFoam));
+	return autoPtr<deviceTurbulenceModel>(new deviceWALE(foamModel,devU,nutFoam));
     //if (modelType == "WALE")
     //{
     //    newtmpTurbModel(deviceWALE, foamModel, devU)
@@ -92,8 +86,7 @@ Foam::deviceTurbulenceModel<deviceField>::New
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template <template<class> class deviceField>
-void Foam::deviceTurbulenceModel<deviceField>::correct
+void Foam::deviceTurbulenceModel::correct
 (
 )
 {
@@ -107,11 +100,4 @@ void Foam::deviceTurbulenceModel<deviceField>::correct
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-#ifdef have_cuda
-template class Foam::deviceTurbulenceModel<Foam::cudaField>;
-#else
-template class Foam::deviceTurbulenceModel<Foam::cpuField>;
-#endif
-
 // ************************************************************************* //

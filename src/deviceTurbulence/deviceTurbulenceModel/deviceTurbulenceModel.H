@@ -39,12 +39,6 @@ SourceFiles
 #include "deviceFvMatrix.H"
 #include "turbulentTransportModel.H"
 
-#ifdef have_cuda
-#include "cudaField.H"
-#else
-#include "cpuField.H"
-#endif
-
 #ifndef device_Turbulence_Model_H
 #define device_Turbulence_Model_H
 
@@ -55,15 +49,14 @@ namespace Foam
               Class deviceTurbulenceModel Declaration
 \*---------------------------------------------------------------------------*/
 
-template <template<class> class deviceField>
 class deviceTurbulenceModel
 {
 
 protected:
 
-    const deviceVolumeField<deviceField,vector>& U_;
-	deviceVolumeField<deviceField,scalar> nut_;
-	deviceVolumeField<deviceField,scalar> nu_;
+    const deviceVolumeField<vector>& U_;
+	deviceVolumeField<scalar> nut_;
+	deviceVolumeField<scalar> nu_;
 
 public:
 
@@ -73,7 +66,7 @@ public:
     deviceTurbulenceModel
     (
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<deviceField,vector>& devU,
+	    const deviceVolumeField<vector>& devU,
 		volScalarField& nutFoam
     );
 
@@ -83,23 +76,23 @@ public:
     // Selectors
 
     //- Return a pointer to a new deviceTurbulenceModel
-    static autoPtr<deviceTurbulenceModel<deviceField>> New
+    static autoPtr<deviceTurbulenceModel> New
     (
         const word& modelType,
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<deviceField,vector>& devU,
+	    const deviceVolumeField<vector>& devU,
 		volScalarField& nutFoam
     );
 
 
     // Member functions
 
-    virtual tmp<deviceVolumeField<deviceField,scalar>> nu() const
+    virtual tmp<deviceVolumeField<scalar>> nu() const
     {
     	return nu_;
     }
 
-    virtual tmp<deviceVolumeField<deviceField,scalar>> nut() const
+    virtual tmp<deviceVolumeField<scalar>> nut() const
     {
     	return nut_;
     }
@@ -108,9 +101,9 @@ public:
     virtual void correct() = 0;
 
     //- Return the source term for the momentum equation
-    virtual tmp<deviceFvMatrix<deviceField,vector>> divDevReff
+    virtual tmp<deviceFvMatrix<vector>> divDevReff
 	(
-	    const deviceVolumeField<deviceField,vector>& U
+	    const deviceVolumeField<vector>& U
 	) = 0;
 };
 

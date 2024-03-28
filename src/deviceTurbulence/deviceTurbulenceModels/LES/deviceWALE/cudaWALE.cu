@@ -27,31 +27,28 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "cudaField.H"
 #include "global.cuh"
 #include "kernels.H"
 #include "deviceWALE.C"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::tensor>> Foam::deviceWALE<deviceField>::Sd
+Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
 (
-    const deviceVolumeField<deviceField,tensor>& gradU
+    const deviceVolumeField<tensor>& gradU
 ) const
 {
 	NotImplemented;
-	return tmp<deviceVolumeField<deviceField,tensor>>();
+	return tmp<deviceVolumeField<tensor>>();
     //return devSymm(gradU & gradU);
 }
 
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<deviceField>::k
+Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 (
-    const deviceVolumeField<deviceField,tensor>& gradU
+    const deviceVolumeField<tensor>& gradU
 ) const
 {
 	NotImplemented;
-	return tmp<deviceVolumeField<deviceField,scalar>>();
+	return tmp<deviceVolumeField<scalar>>();
     //deviceVolumeField<deviceField,scalar> magSqrSd(magSqr(Sd(gradU)));
 
     //return tmp<deviceVolumeField<deviceField,scalar>>
@@ -74,10 +71,9 @@ Foam::tmp<Foam::deviceVolumeField<deviceField,Foam::scalar>> Foam::deviceWALE<de
     //);
 }
 
-template <template<class> class deviceField>
-Foam::tmp<Foam::deviceFvMatrix<deviceField,Foam::vector>> Foam::deviceWALE<deviceField>::divDevReff
+Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 (
-    const deviceVolumeField<deviceField,vector>& U
+    const deviceVolumeField<vector>& U
 )
 {
     //return
@@ -87,8 +83,7 @@ Foam::tmp<Foam::deviceFvMatrix<deviceField,Foam::vector>> Foam::deviceWALE<devic
     //);
 }
 
-template <template<class> class deviceField>
-void Foam::deviceWALE<deviceField>::correctNut()
+void Foam::deviceWALE::correctNut()
 {
 	NotImplemented;
     //this->nut_ = Ck_*this->delta()*sqrt(this->k(fvc::grad(this->U_)));
@@ -99,5 +94,4 @@ void Foam::deviceWALE<deviceField>::correctNut()
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::deviceWALE<Foam::cudaField>;
 // ************************************************************************* //

@@ -461,7 +461,7 @@ Foam::deviceFvMatrix<Type>::flux() const
 template<class Type>
 void Foam::deviceFvMatrix<Type>::negate()
 {
-    devicelduMatrix<deviceField>::negate();
+    devicelduMatrix::negate();
     source_.negate();
     internalCoeffs_.negate();
     boundaryCoeffs_.negate();
@@ -550,28 +550,23 @@ Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
     return tC;
 }
 
-<<<<<<< HEAD
 template<class Type>
-Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
-=======
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator-
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
 (
-    const tmp<deviceVolumeField<deviceField, Type>>& tsu,
-    const tmp<deviceFvMatrix<deviceField, Type>>& tA
+    const tmp<deviceVolumeField<Type>>& tsu,
+    const tmp<deviceFvMatrix<Type>>& tA
 )
 {
     // checkMethod(tA(), tB(), "+");
-    tmp<deviceFvMatrix<deviceField, Type>> tC(tA.ptr());
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
     tC.ref().negate();
     tC.ref().source() -= tsu().internalField()*tsu().mesh().V();
     tsu.clear();
     return tC;
 }
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::deviceFvMatrix<deviceField, Type>> Foam::operator==
->>>>>>> 2e8965b (negate and new version of - operator implemented in deviceFvMatrix)
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
 (
     const tmp<deviceFvMatrix<Type>>& tA,
     const tmp<deviceVolumeField<Type>>& tb
