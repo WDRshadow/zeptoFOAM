@@ -41,17 +41,17 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 const deviceSurfaceInterpolationScheme<deviceField, Type>&
-deviceGaussConvectionScheme<deviceField, Type>::interpScheme() const
+deviceGaussConvectionScheme<Type>::interpScheme() const
 {
     return tinterpScheme_();
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceGaussConvectionScheme<deviceField, Type>::interpolate
+deviceGaussConvectionScheme<Type>::interpolate
 (
     const deviceSurfaceField<scalar>&,
     const deviceVolumeField<Type>& vf
@@ -61,9 +61,9 @@ deviceGaussConvectionScheme<deviceField, Type>::interpolate
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceSurfaceField<Type>>
-deviceGaussConvectionScheme<deviceField, Type>::flux
+deviceGaussConvectionScheme<Type>::flux
 (
     const deviceSurfaceField<scalar>& faceFlux,
     const deviceVolumeField<Type>& vf

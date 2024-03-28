@@ -51,7 +51,7 @@ div
     const word& name
 )
 {
-    return fv::deviceConvectionScheme<deviceField, Type>::New
+    return fv::deviceConvectionScheme<Type>::New
     (
         vf.mesh().openFoamMesh(),
         flux,

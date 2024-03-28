@@ -58,10 +58,10 @@ namespace fv
                        Class deviceGaussConvectionScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceGaussConvectionScheme
 :
-    public fv::deviceConvectionScheme<deviceField, Type>
+    public fv::deviceConvectionScheme<Type>
 {
     // Private data
 
@@ -93,7 +93,7 @@ public:
             const tmp<deviceSurfaceInterpolationScheme<deviceField, Type>>& scheme
         )
         :
-            deviceConvectionScheme<deviceField, Type>(mesh, faceFlux),
+            deviceConvectionScheme<Type>(mesh, faceFlux),
             tinterpScheme_(scheme)
         {}
 
@@ -105,7 +105,7 @@ public:
             Istream& is
         )
         :
-            deviceConvectionScheme<deviceField, Type>(mesh, faceFlux),
+            deviceConvectionScheme<Type>(mesh, faceFlux),
             tinterpScheme_
             (
                 deviceSurfaceInterpolationScheme<deviceField, Type>::New(mesh, faceFlux, is)

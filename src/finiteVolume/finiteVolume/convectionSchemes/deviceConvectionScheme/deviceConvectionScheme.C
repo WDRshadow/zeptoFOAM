@@ -46,8 +46,8 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-deviceConvectionScheme<deviceField, Type>::deviceConvectionScheme(const deviceConvectionScheme& cs)
+template<class Type>
+deviceConvectionScheme<Type>::deviceConvectionScheme(const deviceConvectionScheme& cs)
 :
     refCount(),
     mesh_(cs.mesh_)
@@ -56,8 +56,8 @@ deviceConvectionScheme<deviceField, Type>::deviceConvectionScheme(const deviceCo
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-tmp<deviceConvectionScheme<deviceField, Type>> deviceConvectionScheme<deviceField, Type>::New
+template<class Type>
+tmp<deviceConvectionScheme<Type>> deviceConvectionScheme<Type>::New
 (
     const fvMesh& mesh,
     const deviceSurfaceField<scalar>& faceFlux,
@@ -66,7 +66,7 @@ tmp<deviceConvectionScheme<deviceField, Type>> deviceConvectionScheme<deviceFiel
 {
     if (fv::debug)
     {
-        InfoInFunction << "Constructing deviceConvectionScheme<deviceField, Type>" << endl;
+        InfoInFunction << "Constructing deviceConvectionScheme<Type>" << endl;
     }
 
     if (schemeData.eof())
@@ -103,15 +103,15 @@ tmp<deviceConvectionScheme<deviceField, Type>> deviceConvectionScheme<deviceFiel
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-deviceConvectionScheme<deviceField, Type>::~deviceConvectionScheme()
+template<class Type>
+deviceConvectionScheme<Type>::~deviceConvectionScheme()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-void deviceConvectionScheme<deviceField, Type>::operator=(const deviceConvectionScheme<deviceField, Type>& cs)
+template<class Type>
+void deviceConvectionScheme<Type>::operator=(const deviceConvectionScheme<Type>& cs)
 {
     if (this == &cs)
     {

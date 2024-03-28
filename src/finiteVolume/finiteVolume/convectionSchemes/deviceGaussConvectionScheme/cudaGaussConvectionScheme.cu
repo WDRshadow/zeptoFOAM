@@ -96,9 +96,9 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp<deviceFvMatrix<Type>>
-deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
+deviceGaussConvectionScheme<Type>::fvmDiv
 (
     const deviceSurfaceField<scalar>& faceFlux,
     const deviceVolumeField<Type>& vf
@@ -190,12 +190,12 @@ deviceGaussConvectionScheme<deviceField, Type>::fvmDiv
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#define makefvmGaussDiv(Type)                                               \
-template tmp<deviceFvMatrix<Type>>                                          \
-deviceGaussConvectionScheme<cudaField, Type>::fvmDiv                        \
-(                                                                           \
-    const deviceSurfaceField<scalar>& faceFlux,                             \
-    const deviceVolumeField<Type>& vf                                       \
+#define makefvmGaussDiv(Type)                   \
+template tmp<deviceFvMatrix<Type>>              \
+deviceGaussConvectionScheme<Type>::fvmDiv       \
+(                                               \
+    const deviceSurfaceField<scalar>& faceFlux, \
+    const deviceVolumeField<Type>& vf           \
 ) const;
 
 makefvmGaussDiv(scalar)

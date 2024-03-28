@@ -43,26 +43,19 @@ namespace fv
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 // Define the constructor function hash tables
 
-#define makedeviceBaseConvectionScheme(deviceField, Type)                                              \
-                                                                                                       \
-typedef deviceConvectionScheme<deviceField, Type> deviceConvectionScheme##deviceField##Type;           \
-                                                                                                       \
-defineTemplateRunTimeSelectionTable                                                                    \
-(                                                                                                      \
-    deviceConvectionScheme##deviceField##Type,                                                         \
-    Istream                                                                                            \
+#define makedeviceBaseConvectionScheme(Type)                        \
+                                                                    \
+typedef deviceConvectionScheme<Type> deviceConvectionScheme##Type;  \
+                                                                    \
+defineTemplateRunTimeSelectionTable                                 \
+(                                                                   \
+    deviceConvectionScheme##Type,                                   \
+    Istream                                                         \
 );
 
-#ifdef have_cuda
-makedeviceBaseConvectionScheme(cudaField, scalar)
-makedeviceBaseConvectionScheme(cudaField, vector)
-makedeviceBaseConvectionScheme(cudaField, tensor)
-#else
-makedeviceBaseConvectionScheme(cpuField, scalar)
-makedeviceBaseConvectionScheme(cpuField, vector)
-makedeviceBaseConvectionScheme(cpuField, tensor)
-#endif
-
+makedeviceBaseConvectionScheme(scalar)
+makedeviceBaseConvectionScheme(vector)
+makedeviceBaseConvectionScheme(tensor)
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

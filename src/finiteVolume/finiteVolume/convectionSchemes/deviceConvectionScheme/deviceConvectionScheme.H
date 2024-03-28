@@ -64,7 +64,7 @@ namespace fv
                            Class deviceConvectionScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceConvectionScheme
 :
     public refCount
@@ -114,7 +114,7 @@ public:
     // Selectors
 
         //- Return a pointer to a new convectionScheme created on freestore
-        static tmp<deviceConvectionScheme<deviceField, Type>> New
+        static tmp<deviceConvectionScheme<Type>> New
         (
             const fvMesh& mesh,
             const deviceSurfaceField<scalar>& faceFlux,
@@ -162,7 +162,7 @@ public:
 
     // Member operators
 
-        void operator=(const deviceConvectionScheme<deviceField, Type>&);
+        void operator=(const deviceConvectionScheme<Type>&);
 };
 
 
@@ -178,34 +178,28 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceFvConvectionTypeScheme(SS, deviceField, Type)                                                \
-    typedef Foam::fv::SS<Foam::deviceField, Foam::Type> SS##deviceField##Type;                                 \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                             \
-                                                                                                               \
-    namespace Foam                                                                                             \
-    {                                                                                                          \
-        namespace fv                                                                                           \
-        {                                                                                                      \
-            typedef SS<deviceField, Type> SS##deviceField##Type;                                               \
-                                                                                                               \
-            deviceConvectionScheme<deviceField, Type>::addIstreamConstructorToTable<SS<deviceField, Type>>     \
-                add##SS##deviceField##Type##IstreamConstructorToTable_;                                        \
-        }                                                                                                      \
+#define makedeviceFvConvectionTypeScheme(SS, Type)                                \
+    typedef Foam::fv::SS<Foam::Type> SS##Type;                                    \
+    defineNamedTemplateTypeNameAndDebug(SS##Type, 0);                             \
+                                                                                  \
+    namespace Foam                                                                \
+    {                                                                             \
+        namespace fv                                                              \
+        {                                                                         \
+            typedef SS<Type> SS##Type;                                            \
+                                                                                  \
+            deviceConvectionScheme<Type>::addIstreamConstructorToTable<SS<Type>>  \
+                add##SS##Type##IstreamConstructorToTable_;                        \
+        }                                                                         \
     }
 
-#ifdef have_cuda
-#define makedeviceFvConvectionScheme(SS)                                       \
-                                                                               \
-makedeviceFvConvectionTypeScheme(SS, cudaField, scalar)                        \
-makedeviceFvConvectionTypeScheme(SS, cudaField, vector)                        \
-makedeviceFvConvectionTypeScheme(SS, cudaField, tensor)
-#else
-#define makedeviceFvConvectionScheme(SS)                                       \
-                                                                               \
-makedeviceFvConvectionTypeScheme(SS, cpuField, scalar)                         \
-makedeviceFvConvectionTypeScheme(SS, cpuField, vector)                         \
-makedeviceFvConvectionTypeScheme(SS, cpuField, tensor)
-#endif
+
+#define makedeviceFvConvectionScheme(SS)                            \
+                                                                    \
+makedeviceFvConvectionTypeScheme(SS, scalar)                        \
+makedeviceFvConvectionTypeScheme(SS, vector)                        \
+makedeviceFvConvectionTypeScheme(SS, tensor)
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
