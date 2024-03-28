@@ -58,7 +58,7 @@ deviceCorrectedSnGrad<deviceField, Type>::fullGradCorrection
         deviceLinear<deviceField, typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
         (
             mesh.nonOrthCorrectionVectors(),
-            deviceGradScheme<deviceField, Type>::New
+            deviceGradScheme<Type>::New
             (
                 mesh.openFoamMesh(),
                 mesh.openFoamMesh().gradScheme("grad(" + vf.name() + ')')

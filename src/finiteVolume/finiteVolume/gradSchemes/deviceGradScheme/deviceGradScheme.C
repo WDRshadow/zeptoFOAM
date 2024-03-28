@@ -34,8 +34,8 @@ License
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-Foam::tmp<Foam::fv::deviceGradScheme<deviceField, Type>> Foam::fv::deviceGradScheme<deviceField, Type>::New
+template<class Type>
+Foam::tmp<Foam::fv::deviceGradScheme<Type>> Foam::fv::deviceGradScheme<Type>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
@@ -76,7 +76,7 @@ Foam::tmp<Foam::fv::deviceGradScheme<deviceField, Type>> Foam::fv::deviceGradSch
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceVolumeField
@@ -84,7 +84,7 @@ Foam::tmp
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
-Foam::fv::deviceGradScheme<deviceField, Type>::grad
+Foam::fv::deviceGradScheme<Type>::grad
 (
     const deviceVolumeField<Type>& vsf,
     const word& name
@@ -137,7 +137,7 @@ Foam::fv::deviceGradScheme<deviceField, Type>::grad
     return *pgGrad;
 }
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceVolumeField
@@ -145,7 +145,7 @@ Foam::tmp
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
-Foam::fv::deviceGradScheme<deviceField, Type>::grad
+Foam::fv::deviceGradScheme<Type>::grad
 (
     const deviceVolumeField<Type>& vsf
 ) const
@@ -154,7 +154,7 @@ Foam::fv::deviceGradScheme<deviceField, Type>::grad
 }
 
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceVolumeField
@@ -162,7 +162,7 @@ Foam::tmp
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
-Foam::fv::deviceGradScheme<deviceField, Type>::grad
+Foam::fv::deviceGradScheme<Type>::grad
 (
     const tmp<deviceVolumeField<Type>>& tvsf
 ) const

@@ -60,10 +60,10 @@ namespace fv
                        Class deviceGaussGrad Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceGaussGrad
 :
-    public fv::deviceGradScheme<deviceField, Type>
+    public fv::deviceGradScheme<Type>
 {
     // Private Data
 
@@ -91,14 +91,14 @@ public:
         //- Construct from mesh
         deviceGaussGrad(const fvMesh& mesh)
         :
-            deviceGradScheme<deviceField, Type>(mesh),
+            deviceGradScheme<Type>(mesh),
             tinterpScheme_(new deviceLinear<deviceField, Type>(mesh))
         {}
 
         //- Construct from mesh and Istream
         deviceGaussGrad(const fvMesh& mesh, Istream& is)
         :
-            deviceGradScheme<deviceField, Type>(mesh),
+            deviceGradScheme<Type>(mesh),
             tinterpScheme_(nullptr)
         {
             if (is.eof())

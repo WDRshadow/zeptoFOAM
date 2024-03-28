@@ -31,7 +31,7 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceVolumeField
@@ -39,7 +39,7 @@ Foam::tmp
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
-Foam::fv::deviceGaussGrad<deviceField, Type>::calcGrad
+Foam::fv::deviceGaussGrad<Type>::calcGrad
 (
     const deviceVolumeField<Type>& vsf,
     const word& name

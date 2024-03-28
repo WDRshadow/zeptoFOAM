@@ -33,7 +33,7 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 Foam::tmp
 <
     Foam::deviceVolumeField
@@ -41,7 +41,7 @@ Foam::tmp
         typename Foam::outerProduct<Foam::vector, Type>::type
     >
 >
-Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
+Foam::fv::deviceGaussGrad<Type>::gradf
 (
     const deviceSurfaceField<Type>& ssf,
     const word& name
@@ -135,8 +135,8 @@ Foam::fv::deviceGaussGrad<deviceField, Type>::gradf
     return tgGrad;
 }
 
-template<template<class> class deviceField, class Type>
-void Foam::fv::deviceGaussGrad<deviceField, Type>::correctBoundaryConditions
+template<class Type>
+void Foam::fv::deviceGaussGrad<Type>::correctBoundaryConditions
 (
     const deviceVolumeField<Type>& vsf,
     deviceVolumeField
@@ -175,13 +175,13 @@ template Foam::tmp
         typename Foam::outerProduct<Foam::vector, Foam::scalar>::type
     >
 >
-Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::scalar>::gradf
+Foam::fv::deviceGaussGrad<Foam::scalar>::gradf
 (
     const deviceSurfaceField<Foam::scalar>& ssf,
     const word& name
 );
 
-template void Foam::fv::deviceGaussGrad<Foam::cpuField, Foam::scalar>::correctBoundaryConditions
+template void Foam::fv::deviceGaussGrad<Foam::scalar>::correctBoundaryConditions
 (
     const deviceVolumeField<Foam::scalar>& vsf,
     deviceVolumeField

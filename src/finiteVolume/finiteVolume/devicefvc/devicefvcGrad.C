@@ -55,7 +55,7 @@ grad
     const deviceSurfaceField<Type>& ssf
 )
 {
-    return fv::deviceGaussGrad<deviceField, Type>::gradf(ssf, "grad(" + ssf.name() + ')');
+    return fv::deviceGaussGrad<Type>::gradf(ssf, "grad(" + ssf.name() + ')');
 }
 
 
@@ -96,7 +96,7 @@ grad
     const word& name
 )
 {
-    return fv::deviceGradScheme<deviceField, Type>::New
+    return fv::deviceGradScheme<Type>::New
     (
         vf.mesh().openFoamMesh(),
         vf.mesh().openFoamMesh().gradScheme(name)
