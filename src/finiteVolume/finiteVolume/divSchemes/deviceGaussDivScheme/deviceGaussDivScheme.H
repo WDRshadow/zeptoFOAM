@@ -56,10 +56,10 @@ namespace fv
                        Class deviceGaussDivScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceGaussDivScheme
 :
-    public fv::deviceDivScheme<deviceField, Type>
+    public fv::deviceDivScheme<Type>
 {
     // Private Member Functions
 
@@ -81,13 +81,13 @@ public:
         //- Construct null
         deviceGaussDivScheme(const fvMesh& mesh)
         :
-            deviceDivScheme<deviceField, Type>(mesh)
+            deviceDivScheme<Type>(mesh)
         {}
 
         //- Construct from Istream
         deviceGaussDivScheme(const fvMesh& mesh, Istream& is)
         :
-            deviceDivScheme<deviceField, Type>(mesh, is)
+            deviceDivScheme<Type>(mesh, is)
         {}
 
 

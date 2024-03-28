@@ -69,7 +69,7 @@ namespace fv
                            Class deviceDivScheme Declaration
 \*---------------------------------------------------------------------------*/
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 class deviceDivScheme
 :
     public refCount
@@ -130,7 +130,7 @@ public:
     // Selectors
 
         //- Return a pointer to a new divScheme created on freestore
-        static tmp<deviceDivScheme<deviceField, Type>> New
+        static tmp<deviceDivScheme<Type>> New
         (
             const fvMesh& mesh,
             Istream& schemeData
@@ -172,26 +172,22 @@ public:
 
 // Add the patch constructor functions to the hash tables
 
-#define makedeviceFvDivTypeScheme(SS, deviceField, Type)                                                       \
-    typedef Foam::fv::SS<Foam::deviceField, Foam::Type> SS##deviceField##Type;                                 \
-    defineNamedTemplateTypeNameAndDebug(SS##deviceField##Type, 0);                                             \
-                                                                                                               \
-    namespace Foam                                                                                             \
-    {                                                                                                          \
-        namespace fv                                                                                           \
-        {                                                                                                      \
-            deviceDivScheme<deviceField, Type>::addIstreamConstructorToTable<SS<deviceField, Type>>            \
-                add##SS##deviceField##Type##IstreamConstructorToTable_;                                        \
-        }                                                                                                      \
+#define makedeviceFvDivTypeScheme(SS, Type)                               \
+    typedef Foam::fv::SS<Foam::Type> SS##Type;                            \
+    defineNamedTemplateTypeNameAndDebug(SS##Type, 0);                     \
+                                                                          \
+    namespace Foam                                                        \
+    {                                                                     \
+        namespace fv                                                      \
+        {                                                                 \
+            deviceDivScheme<Type>::addIstreamConstructorToTable<SS<Type>> \
+                add##SS##Type##IstreamConstructorToTable_;                \
+        }                                                                 \
     }
 
-#ifdef have_cuda
-#define makedeviceFvDivScheme(SS)                                                 \
-    makedeviceFvDivTypeScheme(SS, cudaField, vector)
-#else
-#define makedeviceFvDivScheme(SS)                                                 \
-    makedeviceFvDivTypeScheme(SS, cpuField, vector)
-#endif
+
+#define makedeviceFvDivScheme(SS)         \
+    makedeviceFvDivTypeScheme(SS, vector)
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

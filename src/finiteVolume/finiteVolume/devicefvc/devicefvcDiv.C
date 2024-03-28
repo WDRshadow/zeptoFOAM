@@ -86,7 +86,7 @@ div
     const word& name
 )
 {
-    return fv::deviceDivScheme<deviceField, Type>::New
+    return fv::deviceDivScheme<Type>::New
     (
         vf.mesh().openFoamMesh(),
         vf.mesh().openFoamMesh().divScheme(name)

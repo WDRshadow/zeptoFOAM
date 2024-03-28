@@ -40,13 +40,13 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
+template<class Type>
 tmp
 <
     deviceVolumeField
     <typename innerProduct<vector, Type>::type>
 >
-deviceGaussDivScheme<deviceField, Type>::fvcDiv
+deviceGaussDivScheme<Type>::fvcDiv
 (
     const deviceVolumeField<Type>& vf
 )

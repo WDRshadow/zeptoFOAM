@@ -44,15 +44,12 @@ namespace fv
 // Define the constructor function hash tables
 
 
-#define makedeviceDivSchemes(deviceField, Type)                                          \
-    typedef deviceDivScheme<deviceField, Type> deviceDivScheme##deviceField##Type;       \
-    defineTemplateRunTimeSelectionTable(deviceDivScheme##deviceField##Type, Istream);
+#define makedeviceDivSchemes(Type)                                       \
+    typedef deviceDivScheme<Type> deviceDivScheme##Type;                 \
+    defineTemplateRunTimeSelectionTable(deviceDivScheme##Type, Istream);
 
-#ifdef have_cuda
-    makedeviceDivSchemes(cudaField, vector);
-#else
-    makedeviceDivSchemes(cpuField, vector);
-#endif
+makedeviceDivSchemes(vector);
+
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

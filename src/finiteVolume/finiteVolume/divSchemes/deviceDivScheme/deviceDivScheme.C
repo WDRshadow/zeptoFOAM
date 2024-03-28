@@ -46,8 +46,8 @@ namespace fv
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField, class Type>
-tmp<deviceDivScheme<deviceField, Type>> deviceDivScheme<deviceField, Type>::New
+template<class Type>
+tmp<deviceDivScheme<Type>> deviceDivScheme<Type>::New
 (
     const fvMesh& mesh,
     Istream& schemeData
