@@ -54,7 +54,6 @@ namespace Foam
 \*---------------------------------------------------------------------------*/
 
 
-template<template<class> class deviceField>
 class devicePCG
 :
     public devicelduMatrix::solver

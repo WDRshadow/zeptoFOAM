@@ -35,25 +35,17 @@ License
 
 namespace Foam
 {
-#ifdef have_cuda
-    defineTemplateTypeNameAndDebugWithName(devicePBiCG<cudaField>, "PBiCG", 0);
+    defineTypeNameAndDebug(devicePBiCG, 0);
 
-    devicelduMatrix::solver::addasymMatrixConstructorToTable<devicePBiCG<cudaField>>
-        addcudadevicePBiCGAsymMatrixConstructorToTable_;
+    devicelduMatrix::solver::addasymMatrixConstructorToTable<devicePBiCG>
+        adddevicePBiCGAsymMatrixConstructorToTable_;
 
-#else
-    defineTemplateTypeNameAndDebugWithName(devicePBiCG<cpuField>, "PBiCG", 0);
-
-    devicelduMatrix::solver::addasymMatrixConstructorToTable<devicePBiCG<cpuField>>
-        addcpudevicePBiCGAsymMatrixConstructorToTable_;
-#endif
 }
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::devicePBiCG<deviceField>::devicePBiCG
+Foam::devicePBiCG::devicePBiCG
 (
     const word& fieldName,
     const devicelduMatrix& matrix,
@@ -77,8 +69,7 @@ Foam::devicePBiCG<deviceField>::devicePBiCG
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<template<class> class deviceField>
-Foam::solverPerformance Foam::devicePBiCG<deviceField>::solve
+Foam::solverPerformance Foam::devicePBiCG::solve
 (
     deviceField<Foam::scalar>& psi,
     const deviceField<Foam::scalar>& source,
@@ -274,11 +265,5 @@ Foam::solverPerformance Foam::devicePBiCG<deviceField>::solve
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#ifdef have_cuda
-template class Foam::devicePBiCG<Foam::cudaField>;
-#else
-template class Foam::devicePBiCG<Foam::cpuField>;
-#endif
 
 // ************************************************************************* //
