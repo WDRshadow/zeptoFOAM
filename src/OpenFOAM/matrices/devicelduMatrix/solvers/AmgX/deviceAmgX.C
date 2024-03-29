@@ -92,14 +92,6 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
 {
     const lduInterfacePtrsList interfaces(this->matrix_.mesh().openFoamMesh().interfaces()); 
 
-    // const deviceField<Foam::label>& own = this->matrix_.mesh().owner();
-    // const deviceField<Foam::label>& neigh = this->matrix_.mesh().neighbour();
-
-    // const deviceField<Foam::scalar>& diag = this->matrix_.diag();
-    // const deviceField<Foam::scalar>& upper = this->matrix_.upper();
-    // const deviceField<Foam::scalar>& lower = this->matrix_.lower();
-
-
     // Local degrees-of-freedom i.e. number of local rows
     const label nLocalRows = this->matrix_.mesh().nCells();
     label nRowsLocal = nLocalRows;
@@ -111,14 +103,10 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
     const globalIndex globalNumbering(nLocalRows);
 
     const label diagIndexGlobal = globalNumbering.toGlobal(0);
-    printf("---- firstLowerInd = %d\n", this->matrix_.mesh().openFoamMesh().owner()[0]);
     const label firstLowerInd = this->matrix_.mesh().openFoamMesh().owner()[0]; //lower.cdata()[0];
     label lowOffGlobal = globalNumbering.toGlobal(firstLowerInd) - firstLowerInd;
-    printf("---- lowOffGlobal = %d\n" , lowOffGlobal);
-    printf("---- firstUpperInd = %d\n", this->matrix_.mesh().openFoamMesh().neighbour()[0]);
     const label firstUpperInd = this->matrix_.mesh().openFoamMesh().neighbour()[0]; // upper.cdata()[0];
     label uppOffGlobal = globalNumbering.toGlobal(firstUpperInd) - firstUpperInd;
-    printf("---- uppOffGlobal = %d\n" , uppOffGlobal);
     
     labelList globalCells
     (
@@ -128,8 +116,6 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
             globalNumbering.localStart()
         )
     );
-
-    printf("---- global cells assigned\n");
 
     // Connections to neighbouring processors
     const label nReq = Pstream::nRequests();
@@ -161,12 +147,6 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
     deviceField<scalar> procVals(nProcValues, Foam::Zero);
     nProcValues = 0;
 
-    printf("---- Finite le allocazioni ----\n");
-    
-    MPI_Barrier(MPI_COMM_WORLD);
-
-    printf("---- Finite le allocazioni dopo barrier ----\n");
-
     forAll(interfaces, patchi)
     {
         if (interfaces.set(patchi))
@@ -174,7 +154,6 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
             // Processor-local values
             const label len = interfaces[patchi].faceCells().size();
             const deviceField<label> faceCells(len, interfaces[patchi].faceCells().cdata());
-            printf("---- facecells allocato ----\n");
             const deviceField<scalar>& bCoeffs = this->interfaceBouCoeffs_[patchi];
 
             labelList nbrCells
@@ -221,13 +200,6 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
         procCols,
         procVals
     );
-
-    /* if(Pstream::myProcNo() == 0)
-    {
-        Info << "Owner start: " << csrMatrix.ownerStart() << nl;
-        Info << "Column indices: " << csrMatrix.colIndices() << nl;
-        Info << "Values: " << csrMatrix.values() << nl;
-    }*/
 
     DebugInfo<< "Offloaded LDU matrix arrays on CUDA device and converted to CSR" << nl;
 
@@ -462,15 +434,6 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     else
     {
         offLoadMatrix(Amat, nGlobalCells);
-
-        deviceField<scalar> test1(100, 0.0);
-        printf("---- test 1\n");
-
-        deviceField<scalar> test2(100, 0.0);
-        printf("---- test 2\n");
-
-        deviceField<scalar> test3(100, 0.0);
-        printf("---- test 3\n");
     }
 
     label nnz = Amat.values().size();

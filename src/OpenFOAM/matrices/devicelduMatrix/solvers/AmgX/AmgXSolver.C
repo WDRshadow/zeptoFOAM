@@ -172,33 +172,7 @@ void Foam::AmgXSolver<deviceField>::initMPIcomms(const MPI_Comm &comm)
     // myGpuWorldRank_ = Pstream::myProcNo();
 
     cudaGetDeviceCount(&nDevs_);
-    devID_ = myGpuWorldRank_;
-    printf("---- DeviceID = %d\n", devID_);
-    cudaSetDevice(devID_);
-
-    if(myGpuWorldRank_ == 0) Info << "n tasks = " << gpuWorldSize_ << nl;
-    Info << "my rank = " << myGpuWorldRank_ << nl;
-
-    ierr = MPI_Barrier(gpuWorld_);
-}
-
-
-/* \implements AmgXSolver::initMPIcomms */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initMPIcomms(const MPI_Comm &comm)
-{
-    int ierr;
-
-    //- duplicate the global communicator
-    ierr = MPI_Comm_dup(comm, &gpuWorld_);
-    ierr = MPI_Comm_set_name(gpuWorld_, "gpuWorld");
-
-    //- get size and rank for global communicator
-    ierr = MPI_Comm_size(gpuWorld_, &gpuWorldSize_);
-    ierr = MPI_Comm_rank(gpuWorld_, &myGpuWorldRank_);
-
-    if(myGpuWorldRank_ == 0) Info << "n tasks = " << gpuWorldSize_ << nl;
-    Info << "my rank = " << myGpuWorldRank_ << nl;
+    cudaGetDevice(&devID_);
 
     ierr = MPI_Barrier(gpuWorld_);
 }
@@ -361,6 +335,8 @@ void Foam::AmgXSolver::setOperator
     const double * matValDouble = matrix.values().cdata();
     const void * matValues = matrix.values().cdata();
 
+    //- upload matrix A to AmgX
+    // if (gpuWorld_ != MPI_COMM_NULL)
     if(Pstream::nProcs() == 1)
     {
         AMGX_matrix_upload_all(
@@ -378,12 +354,7 @@ void Foam::AmgXSolver::setOperator
     {
         int ierr;
 
-        // upload matrix A to AmgX
-        // if (gpuWorld_ != MPI_COMM_NULL)
-        // {
-        printf("---- 1 barrier setOperator");
         ierr = MPI_Barrier(gpuWorld_); // CHK;
-        printf("---- passata 1 barrier setOperator");
 
         AMGX_distribution_handle dist;
         AMGX_distribution_create(&dist, cfg);
@@ -417,7 +388,6 @@ void Foam::AmgXSolver::setOperator
         AMGX_vector_bind(AmgXRHS, AmgXA);
 
         ierr = MPI_Barrier(gpuWorld_); //CHK;
-        // }
     }
 }
 

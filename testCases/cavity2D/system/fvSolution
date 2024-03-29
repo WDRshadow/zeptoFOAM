@@ -29,7 +29,7 @@ solvers
 
     pcgBSC
     {
-        solver          AmgX; //PCG;
+        solver          AmgX; // PCG;
         preconditioner  none; // diagonal;
         tolerance       1e-09;
         relTol          1e-09;
