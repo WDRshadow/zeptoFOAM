@@ -88,7 +88,7 @@ inline void compareDeviceFields
     scalar  fldError = 0;
     scalar  hstL2Norm = 0;
     scalar  devL2Norm = 0;
-    InfoIfVerbose << "\tChecking " << testName << ": " << nl;
+    printfIfVerbose("\tChecking %s: \n", testName.c_str());
     devFieldPtr = new T[numValues];
     devField.copyOut(devFieldPtr);
     const label nComps = pTraits<T>::nComponents;
@@ -114,8 +114,8 @@ inline void compareDeviceFields
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", hstName.c_str(), hstL2Norm);
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", devName.c_str(), devL2Norm);
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", "Total error", fldError);
-    Info << "\t" << testName << ": "
-            << testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)) << nl << nl;
+    printf("\t%s: %s\n\n", testName.c_str(),
+            testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)).c_str());
     delete [] devFieldPtr;
     return;
 }
