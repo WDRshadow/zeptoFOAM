@@ -113,7 +113,7 @@ void cudaDotInterpolateInternal
         for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
         {
             sf[rcmpt + nCompsRes*facei] = 0.;
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
+            for (int cmpt = 0; cmpt < 3; ++cmpt)
             {
                 sf[rcmpt + nCompsRes*facei] += Sf[cmpt + facei*3] *
                 		(weights[facei] *
@@ -141,7 +141,7 @@ void cudaDotInterpolateBoundary
     	for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
     	{
             sf[rcmpt + nCompsRes*facei] = 0.;
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
+            for (int cmpt = 0; cmpt < 3; ++cmpt)
             {
                 sf[rcmpt + nCompsRes*facei] += Sf[cmpt + facei*3] *
                 		vf[rcmpt + nCompsRes*cmpt + facei*nComps];
@@ -169,7 +169,7 @@ void cudaDotInterpolateCoupledBoundary
     	for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
     	{
             sf[rcmpt + nCompsRes*facei] = 0.;
-            for (int cmpt = 0; cmpt < nComps; ++cmpt)
+            for (int cmpt = 0; cmpt < 3; ++cmpt)
             {
                 const double rightElem = vfNei[rcmpt + nCompsRes*cmpt + facei*nComps]*(1-t) +
                 		vfInt[rcmpt + nCompsRes*cmpt + facei*nComps]*t;
@@ -250,7 +250,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         reinterpret_cast<double*>(tsf.ref().internalField().data())
     );
     CHECK_LAST_CUDA_ERROR();
-
+    deviceSynchronize();
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
@@ -373,7 +373,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         reinterpret_cast<double *>(tsf.ref().internalField().data())
     );
     CHECK_LAST_CUDA_ERROR();
-
+    deviceSynchronize();
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
@@ -407,8 +407,8 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
             );
             CHECK_LAST_CUDA_ERROR();
         }
-    }
     deviceSynchronize();
+    }
 
     return tsf;
 }
