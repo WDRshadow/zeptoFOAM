@@ -314,8 +314,13 @@ int main(int argc, char *argv[])
 
                 // ------------------------------------------------
                 // Solve linear systems
-                auto spp = pEqn.solve(p.select(piso.finalInnerIter()));
-                auto devSpp = devpEqn.solve(p.select(piso.finalInnerIter()));
+#if OPENFOAM >= 2312
+                SolverPerformance<scalar> spp = pEqn.solve(p.select(piso.finalInnerIter()));
+                SolverPerformance<scalar> devSpp = devpEqn.solve(p.select(piso.finalInnerIter()));
+#else
+                SolverPerformance<scalar> spp = pEqn.solve();
+                SolverPerformance<scalar> devSpp = devpEqn.solve();
+#endif
 
                 // ------------------------------------------------
                 // Compare residuals after p linear system solution
