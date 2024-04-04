@@ -5,6 +5,7 @@ finiteVolume/fields/fvPatchFields/basic/deviceZeroGradient/cudaZeroGradientPatch
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cudaProcessorPatchField.cu
 finiteVolume/finiteVolume/ddtSchemes/deviceDdtScheme/cudaDdtScheme.cu
 finiteVolume/finiteVolume/ddtSchemes/deviceEulerDdtScheme/cudaEulerDdtScheme.cu
+finiteVolume/finiteVolume/ddtSchemes/deviceBackwardDdtScheme/cudaBackwardDdtScheme.cu
 finiteVolume/finiteVolume/devicefvc/cudafvcSurfaceIntegrate.cu
 finiteVolume/finiteVolume/gradSchemes/deviceGaussGrad/cudaGaussGrad.cu
 finiteVolume/finiteVolume/laplacianSchemes/deviceGaussLaplacianScheme/cudaGaussLaplacianScheme.cu
