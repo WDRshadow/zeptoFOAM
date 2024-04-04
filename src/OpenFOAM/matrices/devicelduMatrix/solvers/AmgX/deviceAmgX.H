@@ -82,14 +82,14 @@ class deviceAmgX
         //- Compute matrix addressing and value permutation for AmgX use
         void matrixPermutation
         (
-            deviceCsrMatrix<deviceField>& csrMatrix,
+            deviceCsrMatrix& csrMatrix,
             label& nRowsGlobal
         ) const;
 
         //- Compute matrix value permutation for AmgX use
         void matrixValuesPermutation
         (
-            deviceCsrMatrix<deviceField>& csrMatrix,
+            deviceCsrMatrix& csrMatrix,
             label& nRowsGlobal
         ) const;
 

@@ -77,8 +77,7 @@ void checkAmgXerror(AMGX_RC code, Foam::word function)
 // * * * * * * * * * * * * * * Member functions  * * * * * * * * * * * * * * * //
 
 /* \implements AmgXSolver::initialize*/
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initialize(
+void Foam::AmgXSolver::initialize(
     const word &modeStr,
     const string &configStr //fileName &cfgFile
 )
@@ -95,8 +94,7 @@ void Foam::AmgXSolver<deviceField>::initialize(
 }
 
 /* \implements AmgXSolver::initialize*/
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initialize(
+void Foam::AmgXSolver::initialize(
     const MPI_Comm &comm,
     const word &modeStr,
     const string &configStr //fileName &cfgFile
@@ -155,8 +153,7 @@ void Foam::AmgXSolver::setMode(const word &modeStr)
 
 
 /* \implements AmgXSolver::initMPIcomms */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initMPIcomms(const MPI_Comm &comm)
+void Foam::AmgXSolver::initMPIcomms(const MPI_Comm &comm)
 {
     int ierr;
 
@@ -179,8 +176,7 @@ void Foam::AmgXSolver<deviceField>::initMPIcomms(const MPI_Comm &comm)
 
 
 /* \implements AmgXSolver::initAmgX */
-template<template<class> class deviceField>
-void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName &cfgFile)
+void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
 {
     // only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)

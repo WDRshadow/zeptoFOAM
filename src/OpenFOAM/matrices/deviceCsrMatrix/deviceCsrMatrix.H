@@ -99,7 +99,7 @@ class deviceCsrMatrix
         //- Computation of the permutatrion array
         void computePermutation
         (
-            const devicelduMatrix<deviceField>& lduMatrix,
+            const devicelduMatrix& lduMatrix,
             const label diagIndexGlobal,
             const label lowOffGlobal,
             const label uppOffGlobal,
@@ -176,12 +176,12 @@ public:
         // Operations
 
             //- Apply permutation from LDU to CSR
-            void applyPermutation(const devicelduMatrix<deviceField>& lduMatrix);
+            void applyPermutation(const devicelduMatrix& lduMatrix);
 
             //- Apply permutation from LDU to CSR considering the interface values
             void applyPermutation
             (
-                const devicelduMatrix<deviceField>& lduMatrix,
+                const devicelduMatrix& lduMatrix,
                 const label diagIndexGlobal,
                 const label lowOffGlobal,
                 const label uppOffGlobal,
@@ -193,7 +193,7 @@ public:
             //- Apply permutation from LDU to CSR considering the interface values
             void applyPermutation
             (
-                const devicelduMatrix<deviceField>& lduMatrix,
+                const devicelduMatrix& lduMatrix,
                 const deviceField<scalar>& extVals
             );
 

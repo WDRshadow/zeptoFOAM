@@ -335,10 +335,9 @@ void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
 }
 
 //- Find permutation array and new addressing vectors
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>::computePermutation
+void Foam::deviceCsrMatrix::computePermutation
 (
-    const devicelduMatrix<deviceField>& lduMatrix,
+    const devicelduMatrix& lduMatrix,
     const label diagIndexGlobal,
     const label lowOffGlobal,
     const label uppOffGlobal,
@@ -461,10 +460,9 @@ void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 }
 
 //- Apply permutation from LDU to CSR considering the interface values
-template<template<class> class deviceField>
-void Foam::deviceCsrMatrix<deviceField>:: applyPermutation
+void Foam::deviceCsrMatrix:: applyPermutation
 (
-    const devicelduMatrix<deviceField>& lduMatrix,
+    const devicelduMatrix& lduMatrix,
     const label diagIndexGlobal,
     const label lowOffGlobal,
     const label uppOffGlobal,

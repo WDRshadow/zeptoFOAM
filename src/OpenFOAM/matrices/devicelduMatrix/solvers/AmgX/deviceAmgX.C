@@ -33,16 +33,13 @@ License
 #include "AmgXLinearSolverContext.H"
 #include "linearSolverContextTable.H"
 #include "AmgXSolver.H"
+#include "deviceField.H"
 
-//#include "PstreamGlobals.H"
 #include "globalIndex.H"
 
-#ifdef have_cuda
-#include "cudaField.H"
-#include "global.cuh"
-#else
-#include "cpuField.H"
-#endif
+// #ifdef have_cuda
+// #include "global.cuh"
+// #endif
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -83,10 +80,9 @@ Foam::deviceAmgX::deviceAmgX
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 //- construct the matrix for AmgX
-template<template<class> class deviceField>
-void Foam::deviceAmgX<deviceField>::matrixPermutation
+void Foam::deviceAmgX::matrixPermutation
 (
-    deviceCsrMatrix<deviceField>& csrMatrix,
+    deviceCsrMatrix& csrMatrix,
     label& nRowsGlobal
 ) const
 {
@@ -201,14 +197,13 @@ void Foam::deviceAmgX<deviceField>::matrixPermutation
 
 
 //- construct the matrix for AmgX
-template<template<class> class deviceField>
-void Foam::deviceAmgX<deviceField>::matrixValuesPermutation
+void Foam::deviceAmgX::matrixValuesPermutation
 (
-    deviceCsrMatrix<deviceField>& csrMatrix,
+    deviceCsrMatrix& csrMatrix,
     label& nRowsGlobal
 ) const
 {
-    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces = this->interfaces_;
+    const UPtrList<const devicelduInterfaceField>& interfaces = this->interfaces_;
 
     // Local degrees-of-freedom i.e. number of local rows
     const label nLocalRows = this->matrix_.mesh().nCells();
@@ -260,191 +255,6 @@ void Foam::deviceAmgX<deviceField>::matrixValuesPermutation
     );
 
     DebugInfo<< "Converted LDU matrix values to CSR format" << nl;
-
-}
-
-
-//- construct the matrix for AmgX
-template<template<class> class deviceField>
-void Foam::deviceAmgX<deviceField>::offLoadMatrix
-(
-    deviceCsrMatrix<deviceField>& csrMatrix
-) const
-{
-    const lduInterfacePtrsList interfaces(this->matrix_.mesh().openFoamMesh().interfaces()); 
-
-    const deviceField<Foam::label>& own = this->matrix_.mesh().owner();
-    const deviceField<Foam::label>& neigh = this->matrix_.mesh().neighbour();
-
-    const deviceField<Foam::scalar>& diag = this->matrix_.diag();
-    const deviceField<Foam::scalar>& upper = this->matrix_.upper();
-    const deviceField<Foam::scalar>& lower = this->matrix_.lower();
-
-    // Local degrees-of-freedom i.e. number of local rows
-    const label nrows_ = this->matrix_.mesh().nCells();
-    label nRowsLocal = nrows_;
-    label nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
-
-    Info << "---- Total numbers of rows: " << nRowsGlobal << nl;
-
-    // Number of internal faces (connectivity)
-    const label nIntFaces_ = this->matrix_.mesh().nInternalFaces();    
-
-    const globalIndex globalNumbering_(nrows_);
-
-    label diagIndexGlobal = globalNumbering_.toGlobal(0);
-    label lowOffGlobal = globalNumbering_.toGlobal(lower.cdata()[0]) - lower.cdata()[0];
-    label uppOffGlobal = globalNumbering_.toGlobal(upper.cdata()[0]) - upper.cdata()[0];
-
-    labelList globalCells
-    (
-        identity
-        (
-            globalNumbering_.localSize(),
-            globalNumbering_.localStart()
-        )
-    );
-
-    // Connections to neighbouring processors
-    const label nReq = Pstream::nRequests();
-
-    label nProcValues = 0;
-
-    // Initialise transfer of global cells
-    forAll(interfaces, patchi)
-    {
-        if (interfaces.set(patchi))
-        {
-            nProcValues += interfaces[patchi].faceCells().size(); //lduAddr.patchAddr(patchi).size();
-
-            interfaces[patchi].initInternalFieldTransfer
-            (
-                Pstream::commsTypes::nonBlocking,
-                globalCells
-            );
-        }
-    }
-
-    Info << "---- Initialized comunication!" << nl;
-
-    if (Pstream::parRun())
-    {
-        Pstream::waitRequests(nReq);
-    }
-
-    Info << "---- Wait passed! N° extern values = " << nProcValues << nl;
-
-    deviceField<label> procRows(nProcValues, 0);
-    deviceField<label> procCols(nProcValues, 0);
-    deviceField<scalar> procVals(nProcValues, 0.0);
-    nProcValues = 0;
-
-    forAll(interfaces, patchi)
-    {
-        if (interfaces.set(patchi))
-        {
-            // Processor-local values
-            const label len = interfaces[patchi].faceCells().size();
-            const deviceField<label> faceCells(len, interfaces[patchi].faceCells().first());
-            const deviceField<scalar>& bCoeffs = this->interfaceBouCoeffs_[patchi];
-
-            Info << "---- Patch specific vector initialized!" << nl;
-
-            labelList nbrCells
-            (
-                interfaces[patchi].internalFieldTransfer
-                (
-                    Pstream::commsTypes::nonBlocking,
-                    globalCells
-                )
-            );
-
-            if (faceCells.size() != nbrCells.size())
-            {
-                FatalErrorInFunction
-                    << "Mismatch in interface sizes (AMI?)" << nl
-                    << "Have " << faceCells.size() << " != "
-                    << nbrCells.size() << nl
-                    << exit(FatalError);
-            }
-
-            Info << "---- comunication terminated!" << nl;
-
-            // for AMGx: Local rows, Global columns
-            /* SubList<label>(procRows, len, nProcValues) = faceCells;
-            SubList<label>(procCols, len, nProcValues) = nbrCells;
-            SubList<scalar>(procVals, len, nProcValues) = bCoeffs;
-            nProcValues += len; */
-
-            Info << "---- N° of face per patch: " << len << nl;
-
-            Info << "---- Size of procRows " << procRows.size() <<nl;
-            Info << "---- Size of procCols " << procCols.size() <<nl;
-            Info << "---- Size of procVals " << procVals.size() <<nl;
-            Info << "---- Size of faceCells " << faceCells.size() <<nl;
-            Info << "---- Size of nbrCells " << nbrCells.size() <<nl;
-            Info << "---- Size of bCoeffs " << bCoeffs.size() <<nl;
-
-            cudaKernels::printDeviceInteger(procRows.cdata(), procRows.size());
-
-            Info << "------ procRows[2] = "; cudaKernels::printDeviceInteger(procRows.data(), 1);
-
-            //Info << procRows << nl;
-
-            /*for(label i=0; i<len; ++i)
-            {
-                Info << "------ Element " << nProcValues + i << " to be copied" <<nl;
-                Info << "------ faceCells[" << i << "] = "; cudaKernels::printDeviceInteger(faceCells.cdata() + i*sizeof(label), 1);
-                Info << "------ procRows[" << nProcValues + i << "] = "; cudaKernels::printDeviceInteger(procRows.cdata() + (nProcValues + i)*sizeof(label), 1);
-                procRows.data()[nProcValues + i] = faceCells.cdata()[i];
-                Info << "------ Element " << nProcValues + i << " to be copied" <<nl;
-                procCols.data()[nProcValues + i] = nbrCells[i];
-                Info << "------ Element " << nProcValues + i << " to be copied" <<nl;
-                procVals.data()[nProcValues + i] = bCoeffs.cdata()[i];
-                Info << "------ Element " << nProcValues + i << " copied" <<nl;
-            }*/
-
-            procRows.copy(faceCells, nProcValues, 0);
-            procCols.copyIn(nbrCells, len, nProcValues);
-            procVals.copy(bCoeffs, nProcValues, 0);
-
-            Info << "---- Copy terminated!" << nl;
-
-            label testVals[] = {1, 2, 3, 4};
-            label size = sizeof(testVals) / sizeof(label);
-            cudaField<label> srcVect(size);
-            srcVect.copyIn(testVals, size);
-            cudaField<label> testVect(size*3, 0);
-            testVect.copy(srcVect, 2, 0);
-            Info << "Test vector: [ " ;
-            cudaKernels::printDeviceInteger(testVect.cdata(), size);
-
-            nProcValues += len;
-        }
-    }
-
-    procVals.negate();  // Change sign for entire field (see previous note)
-    
-    // Determine the local non-zeros from the internal faces
-    label localNonZeroes = nrows_ + 2 * nIntFaces_;
-
-    // Add external non-zeros (communicated halo entries)
-    label numberNonZeroes = localNonZeroes + nProcValues;
-
-    /* csrMatrix.applyPermutation
-    (
-        this->matrix_,
-        diagIndexGlobal,
-        lowOffGlobal,
-        uppOffGlobal,
-        nProcValues,
-        procRows,
-        procCols,
-        procVals
-    );*/
-
-    // Debug
-    Info<< "Offloaded LDU matrix arrays on CUDA device and converted to CSR" << nl;
 
 }
 
