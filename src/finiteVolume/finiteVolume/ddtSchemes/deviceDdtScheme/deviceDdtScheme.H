@@ -170,6 +170,12 @@ public:
             const fluxFieldType& phiCorr
         );
 
+        tmp<deviceSurfaceField<scalar>> fvcDdtPhiCoeff
+        (
+            const deviceVolumeField<Type>& U,
+            const fluxFieldType& phi
+        );
+
         virtual tmp<fluxFieldType> fvcDdtPhiCorr
         (
             const deviceVolumeField<Type>& U,
