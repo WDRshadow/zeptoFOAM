@@ -84,7 +84,7 @@ Foam::deviceAmgX::deviceAmgX
 
 //- construct the matrix for AmgX
 template<template<class> class deviceField>
-void Foam::deviceAmgX<deviceField>::offLoadMatrix
+void Foam::deviceAmgX<deviceField>::matrixPermutation
 (
     deviceCsrMatrix<deviceField>& csrMatrix,
     label& nRowsGlobal
@@ -183,12 +183,6 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
     }
 
     procVals.negate();  // Change sign for entire field (see previous note)
-    
-    // Determine the local non-zeros from the internal faces
-    label localNonZeroes = nLocalRows + 2 * nIntFaces;
-
-    // Add external non-zeros (communicated halo entries)
-    label numberNonZeroes = localNonZeroes + nProcValues;
 
     csrMatrix.applyPermutation
     (
@@ -201,7 +195,71 @@ void Foam::deviceAmgX<deviceField>::offLoadMatrix
         procVals
     );
 
-    DebugInfo<< "Offloaded LDU matrix arrays on CUDA device and converted to CSR" << nl;
+    DebugInfo<< "Converted LDU matrix to CSR format" << nl;
+
+}
+
+
+//- construct the matrix for AmgX
+template<template<class> class deviceField>
+void Foam::deviceAmgX<deviceField>::matrixValuesPermutation
+(
+    deviceCsrMatrix<deviceField>& csrMatrix,
+    label& nRowsGlobal
+) const
+{
+    const UPtrList<const devicelduInterfaceField<deviceField>>& interfaces = this->interfaces_;
+
+    // Local degrees-of-freedom i.e. number of local rows
+    const label nLocalRows = this->matrix_.mesh().nCells();
+    label nRowsLocal = nLocalRows;
+    nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
+
+    //- Number of internal faces (connectivity)
+    const label nIntFaces = this->matrix_.mesh().nInternalFaces();    
+
+    //- Connections to neighbouring processors
+    const label nReq = Pstream::nRequests();
+
+    label nProcValues = 0;
+
+    // Initialise transfer of global cells
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi)) nProcValues += this->interfaceBouCoeffs_[patchi].size();
+    }
+
+    if (Pstream::parRun())
+    {
+        Pstream::waitRequests(nReq);
+    }
+
+    deviceField<scalar> procVals(nProcValues, Foam::Zero);
+    nProcValues = 0;
+
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            //- Processor-local values
+            const deviceField<scalar>& bCoeffs = this->interfaceBouCoeffs_[patchi];
+            const label len = bCoeffs.size();
+
+            procVals.copy(bCoeffs, nProcValues, 0);
+
+            nProcValues += len;
+        }
+    }
+
+    procVals.negate();  // Change sign for entire field (see previous note)
+
+    csrMatrix.applyPermutation
+    (
+        this->matrix_,
+        procVals
+    );
+
+    DebugInfo<< "Converted LDU matrix values to CSR format" << nl;
 
 }
 
@@ -433,7 +491,8 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     }
     else
     {
-        offLoadMatrix(Amat, nGlobalCells);
+        if(!Amat.hasPermutation()) matrixPermutation(Amat, nGlobalCells);
+        else matrixValuesPermutation(Amat, nGlobalCells);
     }
 
     label nnz = Amat.values().size();

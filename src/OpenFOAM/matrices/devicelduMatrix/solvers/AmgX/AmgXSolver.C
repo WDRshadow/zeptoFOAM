@@ -217,7 +217,7 @@ void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName
     // create an AmgX resource object, only the first instance is in charge
     if (count == 1) 
     {
-        if (Pstream::nProcs() == 1)
+        if (gpuWorld_ == MPI_COMM_NULL)
         {
             AMGX_resources_create_simple(&rsrc, cfg);
         }
@@ -232,8 +232,7 @@ void Foam::AmgXSolver<deviceField>::initAmgX(const string &configStr) //fileName
     AMGX_vector_create(&AmgXRHS, rsrc, mode);
 
     // create AmgX matrix object for unknowns and RHS
-    Info << "---- Sto per creare la matrice" << nl;
-    checkAmgXerror(AMGX_matrix_create(&AmgXA, rsrc, mode), "MAtrix creation");
+    checkAmgXerror(AMGX_matrix_create(&AmgXA, rsrc, mode), "Matrix creation");
 
     // create an AmgX solver object
     AMGX_solver_create(&solver, rsrc, mode, cfg);
@@ -282,8 +281,10 @@ void Foam::AmgXSolver::finalize()
     }
 
     // destroy gpuWorld
-    // MPI_Comm_free(&gpuWorld_);  //CHK;
-    // }
+    if(gpuWorld_ != MPI_COMM_NULL)
+    {
+        MPI_Comm_free(&gpuWorld_);  //CHK;
+    }
 
     // re-set necessary variables in case users want to reuse
     // the variable of this instance for a new instance
@@ -336,9 +337,8 @@ void Foam::AmgXSolver::setOperator
     const void * matValues = matrix.values().cdata();
 
     //- upload matrix A to AmgX
-    // if (gpuWorld_ != MPI_COMM_NULL)
-    if(Pstream::nProcs() == 1)
-    {
+    if (gpuWorld_ == MPI_COMM_NULL)
+    {      
         AMGX_matrix_upload_all(
         AmgXA, nLocalRows, nLocalNz, 1, 1,
         ownStart, colInd, matValues, nullptr);
@@ -402,6 +402,7 @@ void Foam::AmgXSolver::updateOperator
 {
     const void * matValues = matrix.values().cdata();
 
+    // Replace the coefficients for the CSR matrix A within AmgX
     AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
 
     // Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)

@@ -807,8 +807,50 @@ void Foam::deviceCsrMatrix<deviceField>:: applyPermutation
         valuesTmp.cdata(),
         valuesPtr_->data()
     );
+}
 
-    // make 
+//- Apply permutation from LDU to CSR considering the interface values
+template<template<class> class deviceField>
+void Foam::deviceCsrMatrix<deviceField>:: applyPermutation
+(
+    const devicelduMatrix<deviceField>& lduMatrix,
+    const deviceField<scalar>& extVals
+)
+{
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nCells = lduMatrix.mesh().nCells();
+    label nnzExt = extVals.size();
+    label totNnz = nCells + 2*nIntFaces + nnzExt;
+
+    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
+
+    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
+    deviceField<Foam::scalar> valuesTmp(totNnz);
+
+    initializeValueExt
+    (
+        nCells,
+        nIntFaces,
+        nnzExt,
+        diag.cdata(),
+        upper.cdata(),
+        lower.cdata(),
+        extVals.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //

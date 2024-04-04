@@ -245,7 +245,7 @@ class AmgXSolver
         // MPI_Comm                localCpuWorld;
 
         /** \brief A communicator for MPI processes that can talk to GPUs. */
-        MPI_Comm                   gpuWorld_;
+        MPI_Comm                   gpuWorld_ = MPI_COMM_NULL;
 
         /** \brief A communicator for processes sharing the same devices. */
         // MPI_Comm                devWorld;

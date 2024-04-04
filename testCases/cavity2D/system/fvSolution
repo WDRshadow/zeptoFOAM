@@ -101,6 +101,20 @@ solvers
         // $pcgAmgX
     }
 
+    p
+    {
+        $pcgNative
+        // $pcgBSC
+        // $pcgAmgX
+    }
+
+    T
+    {
+        $pcgNative
+        // $pcgBSC
+        // $pcgAmgX
+    }
+
     pFinal
     {
         $p;
