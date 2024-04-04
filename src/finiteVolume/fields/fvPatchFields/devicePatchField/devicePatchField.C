@@ -33,6 +33,7 @@ License
 #include "deviceEmptyPatchField.H"
 #include "deviceCalculatedPatchField.H"
 #include "deviceProcessorPatchField.H"
+#include "deviceMixedPatchField.H"
 #include "tmp.H"
 
 
@@ -142,6 +143,10 @@ Foam::devicePatchField<T>::New
     {
         newtmpPatchField(deviceProcessorPatchField, srcData)
     }
+    else if (patchFieldType == "mixed")
+    {
+        newtmpPatchField(deviceMixedPatchField, srcData)
+    }
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
@@ -185,6 +190,10 @@ Foam::devicePatchField<T>::New
     else if (patchFieldType == "processor")
     {
         newtmpPatchField(deviceProcessorPatchField, value)
+    }
+    else if (patchFieldType == "mixed")
+    {
+        newtmpPatchField(deviceMixedPatchField, value)
     }
     else
     {
