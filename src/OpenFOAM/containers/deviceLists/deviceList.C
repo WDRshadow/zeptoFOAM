@@ -324,6 +324,17 @@ Foam::Ostream& Foam::deviceList<T>::writeList
 }
 
 template<class T>
+Foam::Istream& Foam::deviceList<T>::readList
+(
+    Istream& is,
+    const label shortLen
+) const
+{
+    NotImplemented;
+    return is;
+}
+
+template<class T>
 void Foam::deviceList<T>::clear()
 {
     if (this->size_ <= 0)
@@ -397,5 +408,9 @@ template class Foam::deviceList<char>;
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::scalar>& list);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::vector>& list);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::tensor>& list);
+
+template Foam::Istream& Foam::operator>>(Foam::Istream& is, Foam::deviceList<Foam::scalar>& list);
+template Foam::Istream& Foam::operator>>(Foam::Istream& is, Foam::deviceList<Foam::vector>& list);
+template Foam::Istream& Foam::operator>>(Foam::Istream& is, Foam::deviceList<Foam::tensor>& list);
 
 // ************************************************************************* //
