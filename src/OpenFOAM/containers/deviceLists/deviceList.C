@@ -178,6 +178,15 @@ Foam::deviceList<T>::~deviceList()
 
 // Copies data into pool from OpenFOAM UList
 template<class T>
+void Foam::deviceList<T>::copy(const deviceList<T>& srcList, uint64 tgtOffset, uint64 srcOffset)
+{
+    if (this->v_)
+        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, srcList.cdata(), srcList.size(), tgtOffset, srcOffset);
+    return;
+}
+
+// Copies data into pool from OpenFOAM UList
+template<class T>
 void Foam::deviceList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint64 offset)
 {
     if (this->v_)

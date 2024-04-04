@@ -282,7 +282,7 @@ void Foam::fixedSizeMemoryPool::memSet(T* poolPtr, const T& value, uint64 nEleme
 }
 
 template<typename T>
-void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset)
+void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements, uint64 tgtOffset, uint64 srcOffset)
 {
     blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
     if (tgtElement == this->usedBlockList_.end())
@@ -291,21 +291,23 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, 
         return;
     }
 
-    blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
+    blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
     if (srcElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
         return;
     }
 
-    srcPtr += offset;
+    //srcPtr += offset;
+    T* srcPtrOffset = const_cast<T*>(srcPtr) + srcOffset;
+    tgtPtr += tgtOffset;
     nElements *= sizeof(T);
-    uint64 srcSizeInBytes = srcElement->second - offset * sizeof(T);
+    uint64 srcSizeInBytes = srcElement->second - srcOffset * sizeof(T);
 
     if (nElements != 0 && nElements <= srcSizeInBytes)
         srcSizeInBytes = nElements;
 
-    uint64 tgtSizeInBytes = tgtElement->second;
+    uint64 tgtSizeInBytes = tgtElement->second - tgtOffset * sizeof(T);
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
@@ -313,8 +315,8 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, 
         return;
     }
 
-    std::visit([this, tgtPtr, srcPtr, srcSizeInBytes](const auto& exec)
-               { exec.template memCopy<T, T>(tgtPtr, srcPtr, srcSizeInBytes, memCopyKind::memCopyDeviceToDevice); },
+    std::visit([this, tgtPtr, srcPtrOffset, srcSizeInBytes](const auto& exec)
+               { exec.template memCopy<T, T>(tgtPtr, srcPtrOffset, srcSizeInBytes, memCopyKind::memCopyDeviceToDevice); },
                exec_);
 }
 
@@ -325,7 +327,7 @@ template uint64 Foam::fixedSizeMemoryPool::arraySize<T>  (T* poolPtr);          
 template void   Foam::fixedSizeMemoryPool::copyIn<T>     (T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset);  \
 template void   Foam::fixedSizeMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);              \
 template void   Foam::fixedSizeMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);      \
-template void   Foam::fixedSizeMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);            \
+template void   Foam::fixedSizeMemoryPool::memCopy<T>    (T* tgtPtr, const T* srcPtr, uint64 nElements, uint64 tgtOffset, uint64 srcOffset); \
 template T*     Foam::fixedSizeMemoryPool::allocate<T>   (uint64 size, const T* ptr);                                        \
 template void   Foam::fixedSizeMemoryPool::free<T>       (T* ptr);
 
