@@ -119,6 +119,14 @@ public:
 
     // Member Functions
 
+        //- Assign from a primitive dictionary entry with the following
+        //- behaviour:
+        //  - If len == 0 : a no-op
+        //  - If len < 0  : no size checking
+        //  - If len > 0  : check the size is that of the field.
+        //                  resizing not implemented yet.
+        void assign(const entry& e, const label len = -1);
+
         //- change the sign of all values of the field
         void negate();
 

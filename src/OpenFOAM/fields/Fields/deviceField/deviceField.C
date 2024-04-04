@@ -287,6 +287,70 @@ void Foam::deviceField<Type>::reciprocal()
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
+//- Assign from a primitive dictionary entry
+template<class Type>
+void Foam::deviceField<Type>::assign
+(
+    const entry& e,
+    const label len
+)
+{
+    if (len)
+    {
+        ITstream& is = e.stream();
+
+        // Read first token
+        token firstToken(is);
+
+        if (firstToken.isWord("uniform"))
+        {
+            // Resize to expected length (or -1 : retain current length)
+            if (len >= 0 && len != this->size()) // >= 0)
+            {
+                NotImplemented
+                // this->resize_nocopy(len);
+            }
+            operator=(pTraits<Type>(is));
+        }
+        else if (firstToken.isWord("nonuniform"))
+        {
+            is >> static_cast<deviceList<Type>&>(*this);
+            const label lenRead = this->size();
+
+            // Check lengths
+            if (len >= 0 && len != lenRead)
+            {
+                NotImplemented
+                /* if (len < lenRead && allowConstructFromLargerSize)
+                {
+                    // Truncate the data
+                    this->resize(len);
+
+                    #ifdef FULLDEBUG
+                    IOWarningInFunction(is)
+                        << "Sizes do not match. Truncating " << lenRead
+                        << " entries to " << len << endl;
+                    #endif
+                }
+                else
+                {
+                    FatalIOErrorInFunction(is)
+                        << "Size " << lenRead
+                        << " is not equal to the expected length " << len
+                        << exit(FatalIOError);
+                } */
+            }
+        }
+        else
+        {
+            FatalIOErrorInFunction(is)
+                << "Expected keyword 'uniform' or 'nonuniform', found "
+                << firstToken.info() << nl
+                << exit(FatalIOError);
+        }
+    }
+}
+
 //- Copies data from one field to another already initialized
 template<class Type>
 void Foam::deviceField<Type>::operator=(const deviceField<Type>& fld)
@@ -523,17 +587,18 @@ Foam::tmp<Foam::deviceField<Type>> Foam::lerp
 
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
+
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const deviceField<Type>& f)
 {
-    os  << static_cast<const deviceList<Type>&>(f);
+    os << static_cast<const deviceList<Type>&>(f);
     return os;
 }
 
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<deviceField<Type>>& tf)
 {
-    os  << tf();
+    os << tf();
     tf.clear();
     return os;
 }
