@@ -110,7 +110,8 @@ deviceBackwardDdtScheme<Type>::fvmDdt
     // missing old time cell volumes if the mesh is moving
     const label nComps = pTraits<Type>::nComponents;
     const double * const Vsc = vf.mesh().V().cdata();
-    const double * const vfold = reinterpret_cast<const double*>(vf.oldTime().internalField().cdata());
+    const double * const vf0 = reinterpret_cast<const double*>(vf.oldTime().internalField().cdata());
+    const double * const vf00 = reinterpret_cast<const double*>(vf.oldTime().oldTime().internalField().cdata());
     double * const diag = fvm.diag().data();
     double * const source = reinterpret_cast<double*>(fvm.source().data());
     int numBlocks       = (vf.mesh().nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
