@@ -167,6 +167,12 @@ public:
         // Return the average of the field elements
         Type sum() const;
 
+        // Return reference to executor
+        const deviceFieldExecutor& exec() const
+        {
+            return exec_;
+        }
+
     // Member Operators
 
         //- Copies data from one field to another already initialized
@@ -236,6 +242,13 @@ Ostream& operator<< (Ostream&, const deviceField<Type>&);
 template<class Type>
 Ostream& operator<< (Ostream&, const tmp<deviceField<Type>>&);
 
+template<class Type>
+tmp<deviceField<Type>> lerp
+(
+    const deviceField<Type>&,
+    const deviceField<Type>&,
+    const deviceField<scalar>&
+);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

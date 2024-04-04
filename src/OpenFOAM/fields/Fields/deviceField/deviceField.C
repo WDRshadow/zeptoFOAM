@@ -502,6 +502,26 @@ Foam::tmp<Foam::deviceField<Type>> Foam::operator/
     return tC;
 }
 
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::lerp
+(
+    const deviceField<Type>& tA,
+    const deviceField<Type>& tB,
+    const deviceField<scalar>& tC
+)
+{
+    tmp<deviceField<Type>> tD
+    (
+        new deviceField<Type>(tA.size(), Type(pTraits<Type>::zero))
+    );
+    deviceField<Type>& tDRef = tD.ref();
+    std::visit([&tA, &tB, &tC, &tDRef](const auto& exec)
+               { exec.template lerp<Type>(tA, tB, tC, tDRef); },
+                 tA.exec());
+    return tD;
+};
+
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const deviceField<Type>& f)
@@ -539,6 +559,14 @@ template class Foam::deviceField<Foam::tensor>;
         const Foam::deviceField<Foam::TypeB>& tB                              \
     );
 
+#define makeFieldLerp(Type)                                      \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> Foam::lerp \
+    (                                                            \
+        const Foam::deviceField<Foam::Type>& tA,                 \
+        const Foam::deviceField<Foam::Type>& tB,                 \
+        const Foam::deviceField<Foam::scalar>& tC                \
+    );
+
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::scalar>>& tf);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::vector>>& tf);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::tensor>>& tf);
@@ -566,5 +594,9 @@ makeFieldGlobalOperator(deviceField, tensor, scalar, *)
 makeFieldGlobalOperator(deviceField, scalar, scalar, /)
 makeFieldGlobalOperator(deviceField, vector, scalar, /)
 makeFieldGlobalOperator(deviceField, tensor, scalar, /)
+
+makeFieldLerp(scalar)
+makeFieldLerp(vector)
+makeFieldLerp(tensor)
 
 // ************************************************************************* //

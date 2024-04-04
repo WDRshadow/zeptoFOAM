@@ -179,6 +179,15 @@ public:
         deviceField<Type>& fld,
         const scalar& value
     ) const;
+
+    template<typename Type>
+    void lerp
+    (
+        const deviceField<Type>& fldA,
+        const deviceField<Type>& fldB,
+        const deviceField<scalar>& fldC,
+        deviceField<Type>& fldD
+    ) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
