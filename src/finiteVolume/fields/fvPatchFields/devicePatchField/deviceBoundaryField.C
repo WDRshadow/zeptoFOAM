@@ -34,7 +34,9 @@ License
 #include "fvPatchField.H"
 #include "fvsPatchField.H"
 #include "deviceMesh.H"
-
+#include "deviceSurfaceField.H"
+#include "deviceMixedPatchField.H"
+#include "deviceInletOutletPatchField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -319,6 +321,31 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::negate()
     for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
     {
         this->patchFields_[patchi].ref().negate();
+    }
+    return;
+}
+
+//- Sets up conditions of inletOutlet type
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::setUpInletOutlet
+(
+    deviceSurfaceField<typename flux<T>::type>& phiPtr_,
+    const T inletValue
+)
+{
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        if (this->patchFields_[patchi].ref().type() == "inletOutlet")
+        {
+            devicePatchField<T>& pFld = this->patchFields_[patchi].ref();
+            deviceInletOutletPatchField<T>& pFldInletOutlet = *reinterpret_cast<deviceInletOutletPatchField<T>*>(&pFld);
+            deviceSurfaceField<typename flux<T>::type>** pFldInletOutletPhiPtrPtr = pFldInletOutlet.phiPtrPtr();
+            pFldInletOutletPhiPtrPtr[0] = &phiPtr_;
+            deviceMixedPatchField<T>& pFldMix = *reinterpret_cast<deviceMixedPatchField<T>*>(&pFld);
+            deviceField<T>& pFldMixRefVal = pFldMix.refValue();
+            pFldMixRefVal = inletValue;
+
+        }
     }
     return;
 }

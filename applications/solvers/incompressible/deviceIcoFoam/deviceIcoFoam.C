@@ -114,14 +114,15 @@ int main(int argc, char *argv[])
     Info << "Copying Pressure field..." << nl << nl;
     deviceVolumeField<scalar> devp("p", devMesh, p);
 
-    Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<vector> devU("U", devMesh, U);
-
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
     deviceVolumeField<scalar> devnu("nu", devMesh, viscosity);
 
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
+
+    Info << "Copying Velocity field..." << nl << nl;
+    deviceVolumeField<vector> devU("U", devMesh, U);
+    devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

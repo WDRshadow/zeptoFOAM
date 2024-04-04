@@ -34,6 +34,7 @@ License
 #include "deviceCalculatedPatchField.H"
 #include "deviceProcessorPatchField.H"
 #include "deviceMixedPatchField.H"
+#include "deviceInletOutletPatchField.H"
 #include "tmp.H"
 
 
@@ -147,6 +148,10 @@ Foam::devicePatchField<T>::New
     {
         newtmpPatchField(deviceMixedPatchField, srcData)
     }
+    else if (patchFieldType == "inletOutlet")
+    {
+        newtmpPatchField(deviceInletOutletPatchField, srcData)
+    }
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
@@ -194,6 +199,10 @@ Foam::devicePatchField<T>::New
     else if (patchFieldType == "mixed")
     {
         newtmpPatchField(deviceMixedPatchField, value)
+    }
+    else if (patchFieldType == "inletOutlet")
+    {
+        newtmpPatchField(deviceInletOutletPatchField, value)
     }
     else
     {
