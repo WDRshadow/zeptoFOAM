@@ -45,7 +45,6 @@ SourceFiles
 #include "devicelduMatrix.H"
 #include "AmgXSolver.H"
 
-#include <mpi.h>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -177,8 +176,9 @@ public:
                 }
                 else
                 {
-                    amgx.initialize(MPI_COMM_WORLD, mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
-                    MPI_Barrier(MPI_COMM_WORLD);
+                    const label nReq = Pstream::nRequests();
+                    amgx.initialize(Pstream::myWorldID(), mode, optionsFile);
+                    Pstream::waitRequests(nReq);
                 }
                 
             }
@@ -217,8 +217,9 @@ public:
             }
             else
             {
-                amgx.initialize(MPI_COMM_WORLD, mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
-                MPI_Barrier(MPI_COMM_WORLD);
+                const label nReq = Pstream::nRequests();
+                amgx.initialize(Pstream::myWorldID(), mode, configStr);
+                Pstream::waitRequests(nReq);
             }
 
             Info<< "Initializing AmgX-" << eqName << nl;
