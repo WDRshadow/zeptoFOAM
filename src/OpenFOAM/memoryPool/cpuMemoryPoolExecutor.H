@@ -57,7 +57,7 @@ public:
 
     label memAlignBytes() const
     {
-        return 1;
+        return 8;
     }
 
     template<typename T>
