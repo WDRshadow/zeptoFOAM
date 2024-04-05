@@ -273,6 +273,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
         magSqrSymmGU().internalField().cdata(),
         kRet.ref().internalField().data()
     );
+    CHECK_LAST_CUDA_ERROR();
 
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
@@ -288,8 +289,10 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
             magSqrSymmGU().boundaryField()[patchi].cdata(),
             kRet.ref().boundaryField()[patchi].data()
         );
+    CHECK_LAST_CUDA_ERROR();
     }
 
+    deviceSynchronize();
 	return kRet;
 }
 
