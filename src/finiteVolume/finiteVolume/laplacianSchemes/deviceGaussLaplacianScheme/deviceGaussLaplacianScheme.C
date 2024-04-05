@@ -104,7 +104,6 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian
     {
         if (vf.mesh().openFoamMesh().fluxRequired(vf.name()))
         {
-            Info << "\n\t\t\tFlux required!\n\n" << endl;
             fvm.faceFluxCorrectionPtr() = new
             deviceSurfaceField<Type>
             (
