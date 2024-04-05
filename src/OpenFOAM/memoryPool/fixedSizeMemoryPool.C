@@ -291,7 +291,7 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElem
         return;
     }
 
-    blockList::iterator srcElement = this->usedBlockList_.find((char*) srcPtr);
+    blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(const_cast<T*>(srcPtr)));
     if (srcElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
