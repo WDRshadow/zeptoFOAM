@@ -55,8 +55,8 @@ class deviceTurbulenceModel
 protected:
 
     const deviceVolumeField<vector>& U_;
-	deviceVolumeField<scalar> nut_;
-	deviceVolumeField<scalar> nu_;
+    deviceVolumeField<scalar> nut_;
+    deviceVolumeField<scalar> nu_;
 
 public:
 
@@ -66,8 +66,8 @@ public:
     deviceTurbulenceModel
     (
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<vector>& devU,
-		volScalarField& nutFoam
+        const deviceVolumeField<vector>& devU,
+        volScalarField& nutFoam
     );
 
     // Default destructor for the class
@@ -80,8 +80,8 @@ public:
     (
         const word& modelType,
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<vector>& devU,
-		volScalarField& nutFoam
+        const deviceVolumeField<vector>& devU,
+        volScalarField& nutFoam
     );
 
 
@@ -89,12 +89,12 @@ public:
 
     virtual tmp<deviceVolumeField<scalar>> nu() const
     {
-    	return nu_;
+        return nu_;
     }
 
     virtual tmp<deviceVolumeField<scalar>> nut() const
     {
-    	return nut_;
+        return nut_;
     }
 
     //- Solve the turbulence equations and correct the turbulence viscosity
@@ -102,9 +102,9 @@ public:
 
     //- Return the source term for the momentum equation
     virtual tmp<deviceFvMatrix<vector>> divDevReff
-	(
-	    const deviceVolumeField<vector>& U
-	) = 0;
+    (
+        const deviceVolumeField<vector>& U
+    ) = 0;
 };
 
 

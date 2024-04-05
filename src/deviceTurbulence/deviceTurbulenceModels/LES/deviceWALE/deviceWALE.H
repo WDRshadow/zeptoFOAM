@@ -79,7 +79,7 @@ class deviceWALE
 
 private:
 
-	static constexpr scalar Ck_ = 0.094;
+    static constexpr scalar Ck_ = 0.094;
     static constexpr scalar Cw_ = 0.325;
 
     //- Hardcoded delta. WARNING -> not corrected (moving mesh)
@@ -92,8 +92,8 @@ public:
     deviceWALE
     (
         const incompressible::turbulenceModel& foamModel,
-	    const deviceVolumeField<vector>& devU,
-		volScalarField& nutFoam
+        const deviceVolumeField<vector>& devU,
+        volScalarField& nutFoam
     );
 
     // Default destructor for the class

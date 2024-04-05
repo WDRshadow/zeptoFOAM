@@ -43,14 +43,14 @@ void cudaSdWALE
           double * const sd
 )
 {
-	// TENSOR OP REFERENCE
-	// dev2 -> t - 2*sph(t);
-	// sph -> 1.0/3.0*(t.xx() + t.yy() + t.zz());
+    // TENSOR OP REFERENCE
+    // dev2 -> t - 2*sph(t);
+    // sph -> 1.0/3.0*(t.xx() + t.yy() + t.zz());
     int ti = blockIdx.x * blockDim.x + threadIdx.x;
     if (ti < sizeFld)
     {
         // Get the indices of the previous and the next cell
-		double txx = gU[ti*9+0]*gU[ti*9+0] + gU[ti*9+1]*gU[ti*9+3] + gU[ti*9+2]*gU[ti*9+6];
+        double txx = gU[ti*9+0]*gU[ti*9+0] + gU[ti*9+1]*gU[ti*9+3] + gU[ti*9+2]*gU[ti*9+6];
         double txy = gU[ti*9+0]*gU[ti*9+1] + gU[ti*9+1]*gU[ti*9+4] + gU[ti*9+2]*gU[ti*9+7];
         double txz = gU[ti*9+0]*gU[ti*9+2] + gU[ti*9+1]*gU[ti*9+5] + gU[ti*9+2]*gU[ti*9+8];
 
@@ -82,16 +82,16 @@ void cudaDivArgWALE
           double * const divArg
 )
 {
-	// TENSOR OP REFERENCE
-	// dev2 -> t - 2*sph(t);
-	// sph -> 1.0/3.0*(t.xx() + t.yy() + t.zz());
+    // TENSOR OP REFERENCE
+    // dev2 -> t - 2*sph(t);
+    // sph -> 1.0/3.0*(t.xx() + t.yy() + t.zz());
     int fldi = blockIdx.x * blockDim.x + threadIdx.x;
     if (fldi < sizeFld)
     {
         // Get the indices of the previous and the next cell
-    	double sph2 = 2.0/3.0*(gU[fldi*9+0]+gU[fldi*9+4]+gU[fldi*9+8]);
+        double sph2 = 2.0/3.0*(gU[fldi*9+0]+gU[fldi*9+4]+gU[fldi*9+8]);
         double nuCalc = nuEff[fldi];
-    	divArg[fldi*9 + 0] = nuCalc*(gU[fldi*9 + 0] - sph2);
+        divArg[fldi*9 + 0] = nuCalc*(gU[fldi*9 + 0] - sph2);
         divArg[fldi*9 + 1] = nuCalc*(gU[fldi*9 + 3]);
         divArg[fldi*9 + 2] = nuCalc*(gU[fldi*9 + 6]);
         divArg[fldi*9 + 3] = nuCalc*(gU[fldi*9 + 1]);
@@ -118,15 +118,15 @@ void cudaMagSqrGUWALE
     int ti = blockIdx.x * blockDim.x + threadIdx.x;
     if (ti < sizeFld)
     {
-	   magSqrSd[ti] = pow(sd[9*ti+0],2) + 2*pow(sd[9*ti+1],2) + 2*pow(sd[9*ti+2],2)
-	                                     +   pow(sd[9*ti+4],2) + 2*pow(sd[9*ti+5],2)
+       magSqrSd[ti] = pow(sd[9*ti+0],2) + 2*pow(sd[9*ti+1],2) + 2*pow(sd[9*ti+2],2)
+                                         +   pow(sd[9*ti+4],2) + 2*pow(sd[9*ti+5],2)
                                                                 +   pow(sd[9*ti+8],2);
 
-	   magSqrSymmGU[ti] = pow(gU[9*ti+0],2)
-			                 + 2*pow(0.5*(gU[9*ti+1] + gU[9*ti+3]),2)
-	                         + 2*pow(0.5*(gU[9*ti+2]+gU[9*ti+6]),2)
+       magSqrSymmGU[ti] = pow(gU[9*ti+0],2)
+                             + 2*pow(0.5*(gU[9*ti+1] + gU[9*ti+3]),2)
+                             + 2*pow(0.5*(gU[9*ti+2]+gU[9*ti+6]),2)
                              +   pow(gU[9*ti+4],2)
-							 + 2*pow(0.5*(gU[9*ti+5]+gU[9*ti+7]),2)
+                             + 2*pow(0.5*(gU[9*ti+5]+gU[9*ti+7]),2)
                              +   pow(gU[9*ti+8],2);
     }
 
@@ -142,19 +142,19 @@ void cudaKRetWALE
     const double * const delta,
     const double * const magSqrSd,
     const double * const magSqrSymmGU,
-	double * kRet
+    double * kRet
 )
 {
     int ti = blockIdx.x * blockDim.x + threadIdx.x;
     if (ti < sizeFld)
     {
-		kRet[ti] = pow(pow(Cw,2.)*delta[ti]/Ck,2.0)*
+        kRet[ti] = pow(pow(Cw,2.)*delta[ti]/Ck,2.0)*
         (
             pow(magSqrSd[ti],3.0)
-			/(
-				pow(pow(magSqrSymmGU[ti],5.0/2.0)
-						+ pow(magSqrSd[ti],5.0/4.0),2.0)
-				+ 0.000001
+            /(
+                pow(pow(magSqrSymmGU[ti],5.0/2.0)
+                        + pow(magSqrSd[ti],5.0/4.0),2.0)
+                + 0.000001
              )
         );
     }
@@ -168,14 +168,14 @@ void cudaNutWALE
     const int            sizeFld,
     const double            Ck,
     const double * const delta,
-	const double * const k,
-	double * nut
+    const double * const k,
+    double * nut
 )
 {
     int ti = blockIdx.x * blockDim.x + threadIdx.x;
     if (ti < sizeFld)
     {
-    	nut[ti] = Ck*delta[ti]*sqrt(k[ti]);
+        nut[ti] = Ck*delta[ti]*sqrt(k[ti]);
     }
 
     return;
@@ -187,7 +187,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     const deviceVolumeField<tensor>& gradU
 ) const
 {
-	tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
+    tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
 
     label internalSize = sdVf().internalField().size();
     label numPatches = sdVf().boundaryField().numPatches();
@@ -204,7 +204,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
 
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-    	int boundarySize = sdVf().boundaryField()[patchi].size();
+        int boundarySize = sdVf().boundaryField()[patchi].size();
         int numBlocks = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
         cudaSdWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -217,7 +217,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     }
     deviceSynchronize();
 
-	return sdVf;
+    return sdVf;
     //return devSymm(gradU & gradU);
 }
 
@@ -226,9 +226,9 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     const deviceVolumeField<tensor>& gradU
 ) const
 {
-	tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
-	tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
-	tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
+    tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
+    tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
+    tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
 
     label internalSize = sdVf().internalField().size();
     label numPatches = sdVf().boundaryField().numPatches();
@@ -247,7 +247,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-    	int boundarySize = sdVf().boundaryField()[patchi].size();
+        int boundarySize = sdVf().boundaryField()[patchi].size();
         int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaMagSqrGUWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
         (
@@ -266,7 +266,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     cudaKRetWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         internalSize,
-		double(Cw_),
+        double(Cw_),
         double(Ck_),
         this->delta().internalField().cdata(),
         magSqrSdVf().internalField().cdata(),
@@ -277,12 +277,12 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-    	int boundarySize = kRet().boundaryField()[patchi].size();
+        int boundarySize = kRet().boundaryField()[patchi].size();
         int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
         cudaKRetWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
         (
             boundarySize,
-	    	double(Cw_),
+            double(Cw_),
             double(Ck_),
             this->delta().boundaryField()[patchi].cdata(),
             magSqrSdVf().boundaryField()[patchi].cdata(),
@@ -293,7 +293,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     }
 
     deviceSynchronize();
-	return kRet;
+    return kRet;
 }
 
 Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
@@ -321,7 +321,7 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-    	int boundarySize = gradU().boundaryField()[patchi].size();
+        int boundarySize = gradU().boundaryField()[patchi].size();
         int numBlocks = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
         cudaDivArgWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -356,24 +356,24 @@ void Foam::deviceWALE::correctNut()
     cudaNutWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         internalSize,
-		Ck_,
+        Ck_,
         this->delta().internalField().cdata(),
-		k().internalField().cdata(),
+        k().internalField().cdata(),
         this->nut_.internalField().data()
     );
     CHECK_LAST_CUDA_ERROR();
 
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-    	int boundarySize = k().boundaryField()[patchi].size();
+        int boundarySize = k().boundaryField()[patchi].size();
         int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
         cudaNutWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
         (
             boundarySize,
-	    	Ck_,
+            Ck_,
             this->delta().boundaryField()[patchi].cdata(),
-	    	k().boundaryField()[patchi].cdata(),
+            k().boundaryField()[patchi].cdata(),
             this->nut_.boundaryField()[patchi].data()
         );
         CHECK_LAST_CUDA_ERROR();

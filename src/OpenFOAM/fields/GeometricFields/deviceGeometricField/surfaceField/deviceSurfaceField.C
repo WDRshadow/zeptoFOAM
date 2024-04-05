@@ -318,7 +318,7 @@ template <typename T>
 Foam::deviceSurfaceField<T>&
 Foam::deviceSurfaceField<T>::oldTime()
 {
-	static_cast<const deviceSurfaceField<T>&>(*this)
+    static_cast<const deviceSurfaceField<T>&>(*this)
         .oldTime();
 
     return *field0Ptr_;

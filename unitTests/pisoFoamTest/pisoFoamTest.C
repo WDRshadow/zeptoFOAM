@@ -131,9 +131,9 @@ int main(int argc, char *argv[])
     autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
     (
         "WALE",
-		turbulence(),
-		devU,
-		nutFoam
+        turbulence(),
+        devU,
+        nutFoam
     ));
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

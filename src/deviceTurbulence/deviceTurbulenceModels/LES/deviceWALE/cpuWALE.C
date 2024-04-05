@@ -39,7 +39,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     const deviceVolumeField<tensor>& gradU
 ) const
 {
-		//Tensor & Tensor operator reference
+           //Tensor & Tensor operator reference
         //t1.xx()*t2.xx() + t1.xy()*t2.yx() + t1.xz()*t2.zx(),
         //t1.xx()*t2.xy() + t1.xy()*t2.yy() + t1.xz()*t2.zy(),
         //t1.xx()*t2.xz() + t1.xy()*t2.yz() + t1.xz()*t2.zz(),
@@ -57,14 +57,14 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
         //              t.yy() - sph,          0.5*(t.yz() + t.zy()),
         //                                     t.zz() - sph
 
-	tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
-	double* sd = reinterpret_cast<double*>(sdVf.ref().internalField().data());
-	const double* gU = reinterpret_cast<const double*>(gradU.internalField().cdata());
-	for (label ti=0; ti<sdVf.ref().internalField().size(); ti++)
-	{
+    tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
+    double* sd = reinterpret_cast<double*>(sdVf.ref().internalField().data());
+    const double* gU = reinterpret_cast<const double*>(gradU.internalField().cdata());
+    for (label ti=0; ti<sdVf.ref().internalField().size(); ti++)
+    {
 
-		// We only define components locally
-		scalar txx = gU[ti*9+0]*gU[ti*9+0] + gU[ti*9+1]*gU[ti*9+3] + gU[ti*9+2]*gU[ti*9+6];
+        // We only define components locally
+        scalar txx = gU[ti*9+0]*gU[ti*9+0] + gU[ti*9+1]*gU[ti*9+3] + gU[ti*9+2]*gU[ti*9+6];
         scalar txy = gU[ti*9+0]*gU[ti*9+1] + gU[ti*9+1]*gU[ti*9+4] + gU[ti*9+2]*gU[ti*9+7];
         scalar txz = gU[ti*9+0]*gU[ti*9+2] + gU[ti*9+1]*gU[ti*9+5] + gU[ti*9+2]*gU[ti*9+8];
 
@@ -82,19 +82,19 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
         sd[ti*9+4] = tyy - (txx+tyy+tzz)/3.0;
         sd[ti*9+5] = 0.5*(tyz+tzy);
         sd[ti*9+8] = tzz - (txx+tyy+tzz)/3.0;
-	}
+    }
 
 
-	label nPatches = sdVf().boundaryField().numPatches();
-	for (label patchi=0; patchi<nPatches; patchi++)
-	{
-	    double* sdB = reinterpret_cast<double*>(sdVf.ref().boundaryField()[patchi].data());
-	    const double* gUB = reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata());
-	    for (label ti=0; ti<sdVf.ref().boundaryField()[patchi].size(); ti++)
-	    {
+    label nPatches = sdVf().boundaryField().numPatches();
+    for (label patchi=0; patchi<nPatches; patchi++)
+    {
+        double* sdB = reinterpret_cast<double*>(sdVf.ref().boundaryField()[patchi].data());
+        const double* gUB = reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata());
+        for (label ti=0; ti<sdVf.ref().boundaryField()[patchi].size(); ti++)
+        {
 
-	    	// We only define components locally
-	    	scalar txx = gUB[ti*9+0]*gUB[ti*9+0] + gUB[ti*9+1]*gUB[ti*9+3] + gUB[ti*9+2]*gUB[ti*9+6];
+            // We only define components locally
+            scalar txx = gUB[ti*9+0]*gUB[ti*9+0] + gUB[ti*9+1]*gUB[ti*9+3] + gUB[ti*9+2]*gUB[ti*9+6];
             scalar txy = gUB[ti*9+0]*gUB[ti*9+1] + gUB[ti*9+1]*gUB[ti*9+4] + gUB[ti*9+2]*gUB[ti*9+7];
             scalar txz = gUB[ti*9+0]*gUB[ti*9+2] + gUB[ti*9+1]*gUB[ti*9+5] + gUB[ti*9+2]*gUB[ti*9+8];
 
@@ -112,9 +112,9 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
             sdB[ti*9+4] = tyy - (txx+tyy+tzz)/3.0;
             sdB[ti*9+5] = 0.5*(tyz+tzy);
             sdB[ti*9+8] = tzz - (txx+tyy+tzz)/3.0;
-	    }
-	}
-	return sdVf;
+        }
+    }
+    return sdVf;
     //return devSymm(gradU & gradU);
 }
 
@@ -123,107 +123,107 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     const deviceVolumeField<tensor>& gradU
 ) const
 {
-	// magSqr(tensorField)
+    // magSqr(tensorField)
       //  magSqr(st.xx()) + 2*magSqr(st.xy()) + 2*magSqr(st.xz())
       //                  +   magSqr(st.yy()) + 2*magSqr(st.yz())
       //                                      +   magSqr(st.zz())
     // SYMM (tensor)
-	//        t.xx(), 0.5*(t.xy() + t.yx()), 0.5*(t.xz() + t.zx()),
-	//                t.yy(),                0.5*(t.yz() + t.zy()),
-	//                                       t.zz()
+    //        t.xx(), 0.5*(t.xy() + t.yx()), 0.5*(t.xz() + t.zx()),
+    //                t.yy(),                0.5*(t.yz() + t.zy()),
+    //                                       t.zz()
 
-	tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
-	tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
-	tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
+    tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
+    tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
+    tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
 
-	const double* sd = reinterpret_cast<const double*>(sdVf().internalField().cdata());
-	double* magSqrSd = magSqrSdVf.ref().internalField().data();
+    const double* sd = reinterpret_cast<const double*>(sdVf().internalField().cdata());
+    double* magSqrSd = magSqrSdVf.ref().internalField().data();
 
-	const double* gUInt = reinterpret_cast<const double*>(gradU.internalField().cdata());
-	double* magSqrSymmGUInt = magSqrSymmGU.ref().internalField().data();
+    const double* gUInt = reinterpret_cast<const double*>(gradU.internalField().cdata());
+    double* magSqrSymmGUInt = magSqrSymmGU.ref().internalField().data();
 
-	for (label ti=0; ti<magSqrSdVf().internalField().size(); ti++)
-	{
-	   magSqrSd[ti] = magSqr(sd[9*ti+0]) + 2*magSqr(sd[9*ti+1]) + 2*magSqr(sd[9*ti+2])
-	                                     +   magSqr(sd[9*ti+4]) + 2*magSqr(sd[9*ti+5])
+    for (label ti=0; ti<magSqrSdVf().internalField().size(); ti++)
+       {
+       magSqrSd[ti] = magSqr(sd[9*ti+0]) + 2*magSqr(sd[9*ti+1]) + 2*magSqr(sd[9*ti+2])
+                                         +   magSqr(sd[9*ti+4]) + 2*magSqr(sd[9*ti+5])
                                                                 +   magSqr(sd[9*ti+8]);
 
-	   magSqrSymmGUInt[ti] = magSqr(gUInt[9*ti+0])
-			                 + 2*magSqr(0.5*(gUInt[9*ti+1] + gUInt[9*ti+3]))
-	                         + 2*magSqr(0.5*(gUInt[9*ti+2]+gUInt[9*ti+6]))
+       magSqrSymmGUInt[ti] = magSqr(gUInt[9*ti+0])
+                             + 2*magSqr(0.5*(gUInt[9*ti+1] + gUInt[9*ti+3]))
+                             + 2*magSqr(0.5*(gUInt[9*ti+2]+gUInt[9*ti+6]))
                              +   magSqr(gUInt[9*ti+4])
-							 + 2*magSqr(0.5*(gUInt[9*ti+5]+gUInt[9*ti+7]))
+                             + 2*magSqr(0.5*(gUInt[9*ti+5]+gUInt[9*ti+7]))
                              +   magSqr(gUInt[9*ti+8]);
-	}
+    }
 
-	label nPatches = sdVf().boundaryField().numPatches();
-	for (label patchi=0; patchi<nPatches; patchi++)
-	{
-	    const double* sdB = reinterpret_cast<const double*>(sdVf().boundaryField()[patchi].cdata());
-	    double* magSqrSdB = magSqrSdVf.ref().boundaryField()[patchi].data();
+    label nPatches = sdVf().boundaryField().numPatches();
+    for (label patchi=0; patchi<nPatches; patchi++)
+    {
+        const double* sdB = reinterpret_cast<const double*>(sdVf().boundaryField()[patchi].cdata());
+        double* magSqrSdB = magSqrSdVf.ref().boundaryField()[patchi].data();
 
-	    const double* gUBou = reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata());
-	    double* magSqrSymmGUBou = magSqrSymmGU.ref().boundaryField()[patchi].data();
+        const double* gUBou = reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata());
+        double* magSqrSymmGUBou = magSqrSymmGU.ref().boundaryField()[patchi].data();
 
-	    for (label tbi=0; tbi<sdVf().boundaryField()[patchi].size(); tbi++)
-	    {
-	        magSqrSdB[tbi] = magSqr(sdB[9*tbi+0]) + 2*magSqr(sdB[9*tbi+1]) + 2*magSqr(sdB[9*tbi+2])
-	                                              +   magSqr(sdB[9*tbi+4]) + 2*magSqr(sdB[9*tbi+5])
+        for (label tbi=0; tbi<sdVf().boundaryField()[patchi].size(); tbi++)
+        {
+            magSqrSdB[tbi] = magSqr(sdB[9*tbi+0]) + 2*magSqr(sdB[9*tbi+1]) + 2*magSqr(sdB[9*tbi+2])
+                                                  +   magSqr(sdB[9*tbi+4]) + 2*magSqr(sdB[9*tbi+5])
                                                                            +   magSqr(sdB[9*tbi+8]);
 
-	        magSqrSymmGUBou[tbi] = magSqr(gUBou[9*tbi+0])
-	     		                 + 2*magSqr(0.5*(gUBou[9*tbi+1] + gUBou[9*tbi+3]))
-	                              + 2*magSqr(0.5*(gUBou[9*tbi+2]+gUBou[9*tbi+6]))
+            magSqrSymmGUBou[tbi] = magSqr(gUBou[9*tbi+0])
+                                  + 2*magSqr(0.5*(gUBou[9*tbi+1] + gUBou[9*tbi+3]))
+                                  + 2*magSqr(0.5*(gUBou[9*tbi+2]+gUBou[9*tbi+6]))
                                   +   magSqr(gUBou[9*tbi+4])
-	     						 + 2*magSqr(0.5*(gUBou[9*tbi+5]+gUBou[9*tbi+7]))
+                                  + 2*magSqr(0.5*(gUBou[9*tbi+5]+gUBou[9*tbi+7]))
                                   +   magSqr(gUBou[9*tbi+8]);
-	    }
-	}
+        }
+    }
 
     tmp<deviceVolumeField<scalar>> kRet(new deviceVolumeField<scalar>("kRet", gradU.mesh(), 0.0));
-	double* kRetInt= kRet.ref().internalField().data();
-	const double* magSqrSdInt = magSqrSdVf().internalField().cdata();
-	const double* deltaInt = this->delta().internalField().cdata();
-	for (label ti=0; ti<kRet().internalField().size(); ti++)
-	{
-		kRetInt[ti] = sqr(sqr(Cw_)*deltaInt[ti]/Ck_)*
+    double* kRetInt= kRet.ref().internalField().data();
+    const double* magSqrSdInt = magSqrSdVf().internalField().cdata();
+    const double* deltaInt = this->delta().internalField().cdata();
+    for (label ti=0; ti<kRet().internalField().size(); ti++)
+    {
+        kRetInt[ti] = sqr(sqr(Cw_)*deltaInt[ti]/Ck_)*
         (
             pow3(magSqrSdInt[ti])
-			/(
-				sqr
-				(
-				      pow(magSqrSymmGUInt[ti],5.0/2.0)
-					+ pow(magSqrSdInt[ti],5.0/4.0)
-				)
-				+ SMALL
-			)
+            /(
+                sqr
+                (
+                      pow(magSqrSymmGUInt[ti],5.0/2.0)
+                    + pow(magSqrSdInt[ti],5.0/4.0)
+                )
+                + SMALL
+            )
         );
-	}
+    }
 
-	for (label patchi=0; patchi<nPatches; patchi++)
-	{
-	    double* kRetBou= kRet.ref().boundaryField()[patchi].data();
-	    const double* magSqrSdBou = magSqrSdVf().boundaryField()[patchi].cdata();
-	    const double* deltaBou = this->delta().boundaryField()[patchi].cdata();
-	    const double* magSqrSymmGUBou = magSqrSymmGU().boundaryField()[patchi].cdata();
-	    for (label tbi=0; tbi<kRet().boundaryField()[patchi].size(); tbi++)
-	    {
-	    	kRetBou[tbi] = sqr(sqr(Cw_)*deltaBou[tbi]/Ck_)*
+    for (label patchi=0; patchi<nPatches; patchi++)
+    {
+        double* kRetBou= kRet.ref().boundaryField()[patchi].data();
+        const double* magSqrSdBou = magSqrSdVf().boundaryField()[patchi].cdata();
+        const double* deltaBou = this->delta().boundaryField()[patchi].cdata();
+        const double* magSqrSymmGUBou = magSqrSymmGU().boundaryField()[patchi].cdata();
+        for (label tbi=0; tbi<kRet().boundaryField()[patchi].size(); tbi++)
+        {
+            kRetBou[tbi] = sqr(sqr(Cw_)*deltaBou[tbi]/Ck_)*
             (
                 pow3(magSqrSdBou[tbi])
-	    		/(
-	    			sqr
-	    			(
-				          pow(magSqrSymmGUBou[tbi],5.0/2.0)
-	    				+ pow(magSqrSdBou[tbi],5.0/4.0)
-	    			)
-	    			+ SMALL
-	    		)
+                /(
+                    sqr
+                    (
+                          pow(magSqrSymmGUBou[tbi],5.0/2.0)
+                        + pow(magSqrSdBou[tbi],5.0/4.0)
+                    )
+                    + SMALL
+                )
             );
-	    }
-	}
+        }
+    }
 
-	return kRet;
+    return kRet;
 }
 
 Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
@@ -273,7 +273,7 @@ void Foam::deviceWALE::correctNut()
     const double* kIntPtr = k().internalField().cdata();
     for (int i=0; i<this->nut_.internalField().size(); i++)
     {
-    	nutIntPtr[i] = Ck_*deltaIntPtr[i]*sqrt(kIntPtr[i]);
+        nutIntPtr[i] = Ck_*deltaIntPtr[i]*sqrt(kIntPtr[i]);
     }
 
     label numPatches = k().boundaryField().numPatches();
@@ -285,7 +285,7 @@ void Foam::deviceWALE::correctNut()
 
         for (int j=0; j<this->nut_.boundaryField()[patchi].size(); j++)
         {
-        	nutBouPtr[j] = Ck_*deltaBouPtr[j]*sqrt(kBouPtr[j]);
+            nutBouPtr[j] = Ck_*deltaBouPtr[j]*sqrt(kBouPtr[j]);
         }
     }
     //this->nut_ = Ck_*this->delta()*sqrt(this->k(fvc::grad(this->U_)));

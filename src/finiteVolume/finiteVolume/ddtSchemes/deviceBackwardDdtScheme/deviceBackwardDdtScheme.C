@@ -95,10 +95,10 @@ deviceBackwardDdtScheme<Type>::fvcDdtPhiCorr
     fluxFieldType phiCorr
     (
         (phi.oldTime()*coefft0 - phi.oldTime().oldTime()*coefft00) -
-		devicefvc::dotInterpolate
-		(
+        devicefvc::dotInterpolate
+        (
             U.mesh().Sf(),U.oldTime()*coefft0 - U.oldTime().oldTime()*coefft00
-	    )
+        )
     );
 
     tmp<fluxFieldType> tCorr
@@ -107,7 +107,7 @@ deviceBackwardDdtScheme<Type>::fvcDdtPhiCorr
         (
             "ddtCorr(" + U.name() + ',' + phi.name() + ')',
             this->fvcDdtPhiCoeff(U.oldTime(), phi.oldTime()) *
-			phiCorr * rDeltaT
+            phiCorr * rDeltaT
         )
     );
 

@@ -94,7 +94,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
             for (int cmpt=0; cmpt<3; ++cmpt)
             {
                 sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] * (weights[facei]*
-                		(vfPtr[rcmpt + nCompsRes*cmpt + own*nComps] - vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps])
+                        (vfPtr[rcmpt + nCompsRes*cmpt + own*nComps] - vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps])
                         + vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps]);
             }
         }
@@ -121,7 +121,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
                     for (int cmpt=0; cmpt<3; ++cmpt)
                     {
                         sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] *
-                        		(t*vfIntPtr[rcmpt + nCompsRes*cmpt + facei*nComps] + (1-t)*vfNeiPtr[rcmpt + nCompsRes*cmpt + facei*nComps]);
+                                (t*vfIntPtr[rcmpt + nCompsRes*cmpt + facei*nComps] + (1-t)*vfNeiPtr[rcmpt + nCompsRes*cmpt + facei*nComps]);
                     }
                 }
                 //for (int cmpt = 0; cmpt < nComps; ++cmpt)

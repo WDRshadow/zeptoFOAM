@@ -57,11 +57,11 @@ void surfaceIntegrate
 
     for (label facei=0; facei<nFaces; ++facei)
     {
-    	for(int cmpt=0; cmpt<nComps; cmpt++)
-    	{
+        for(int cmpt=0; cmpt<nComps; cmpt++)
+        {
             ivf[owner[facei]*nComps + cmpt] += issf[facei*nComps + cmpt];
             ivf[neighbour[facei]*nComps + cmpt] -= issf[facei*nComps + cmpt];
-    	}
+        }
     }
 
     const label numPatches = vf.mesh().boundaryMesh().size();
@@ -74,8 +74,8 @@ void surfaceIntegrate
 
         for(label facei=beginFace; facei<endFace; ++facei)
         {
-    	    for(int cmpt=0; cmpt<nComps; cmpt++)
-    	    {
+            for(int cmpt=0; cmpt<nComps; cmpt++)
+            {
                 label iLocFace = facei - beginFace;
                 ivf[owner[facei]*nComps + cmpt] += bssf[iLocFace*nComps + cmpt];
             }

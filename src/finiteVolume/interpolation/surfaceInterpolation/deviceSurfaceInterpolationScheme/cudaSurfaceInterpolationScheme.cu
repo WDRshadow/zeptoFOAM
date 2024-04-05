@@ -116,10 +116,10 @@ void cudaDotInterpolateInternal
             for (int cmpt = 0; cmpt < 3; ++cmpt)
             {
                 sf[rcmpt + nCompsRes*facei] += Sf[cmpt + facei*3] *
-                		(weights[facei] *
-                		(vf[rcmpt + nCompsRes*cmpt + own*nComps] -
-                		 vf[rcmpt + nCompsRes*cmpt + nei*nComps]) +
-						 vf[rcmpt + nCompsRes*cmpt + nei*nComps]) ;
+                        (weights[facei] *
+                        (vf[rcmpt + nCompsRes*cmpt + own*nComps] -
+                         vf[rcmpt + nCompsRes*cmpt + nei*nComps]) +
+                         vf[rcmpt + nCompsRes*cmpt + nei*nComps]) ;
             }
         }
     }
@@ -138,15 +138,15 @@ void cudaDotInterpolateBoundary
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nPatchFaces)
     {
-    	for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
-    	{
+        for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
+        {
             sf[rcmpt + nCompsRes*facei] = 0.;
             for (int cmpt = 0; cmpt < 3; ++cmpt)
             {
                 sf[rcmpt + nCompsRes*facei] += Sf[cmpt + facei*3] *
-                		vf[rcmpt + nCompsRes*cmpt + facei*nComps];
+                        vf[rcmpt + nCompsRes*cmpt + facei*nComps];
             }
-    	}
+        }
     }
 }
 
@@ -166,16 +166,16 @@ void cudaDotInterpolateCoupledBoundary
     if (facei < nPatchFaces)
     {
         const double t = pLambda[facei];
-    	for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
-    	{
+        for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
+        {
             sf[rcmpt + nCompsRes*facei] = 0.;
             for (int cmpt = 0; cmpt < 3; ++cmpt)
             {
                 const double rightElem = vfNei[rcmpt + nCompsRes*cmpt + facei*nComps]*(1-t) +
-                		vfInt[rcmpt + nCompsRes*cmpt + facei*nComps]*t;
+                        vfInt[rcmpt + nCompsRes*cmpt + facei*nComps]*t;
                 sf[rcmpt + nCompsRes*facei] += Sf[cmpt + facei*3] * rightElem;
             }
-    	}
+        }
     }
 }
 

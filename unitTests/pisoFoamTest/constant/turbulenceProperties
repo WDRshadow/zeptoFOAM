@@ -24,7 +24,7 @@ LES
     turbulence      on;
 
     printCoeffs     off;
-    
+
     delta cubeRootVol;
 }
 

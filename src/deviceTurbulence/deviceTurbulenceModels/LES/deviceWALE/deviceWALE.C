@@ -31,12 +31,12 @@ License
 #include "singlePhaseTransportModel.H"
 
 typedef typename Foam::TurbulenceModel
-		<
-		    Foam::geometricOneField,
-			Foam::geometricOneField,
-			Foam::incompressibleTurbulenceModel,
-			Foam::singlePhaseTransportModel
-		> origTurbModel;
+        <
+            Foam::geometricOneField,
+            Foam::geometricOneField,
+            Foam::incompressibleTurbulenceModel,
+            Foam::singlePhaseTransportModel
+        > origTurbModel;
 typedef typename Foam::LESModels::WALE<Foam::LESModel<origTurbModel>> origWALE;
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -46,29 +46,29 @@ typedef typename Foam::LESModels::WALE<Foam::LESModel<origTurbModel>> origWALE;
 Foam::deviceWALE::deviceWALE
 (
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<vector>& devU,
-	volScalarField& nutFoam
+    const deviceVolumeField<vector>& devU,
+    volScalarField& nutFoam
 ):
     Foam::deviceTurbulenceModel::deviceTurbulenceModel
     (
         foamModel,
-		devU,
-		nutFoam
+        devU,
+        nutFoam
     ),
-	delta_(deviceVolumeField<scalar>("delta",devU.mesh(),0.0))
+    delta_(deviceVolumeField<scalar>("delta",devU.mesh(),0.0))
 {
     dictionary LESDict = foamModel.subOrEmptyDict("LES");
     autoPtr<Foam::LESdelta> delta
-	(
+    (
         LESdelta::New
         (
             "dummydelta",
             foamModel,
             LESDict
         )
-	);
+    );
     volScalarField deltaTmp = delta();
-	delta_ = deviceVolumeField<scalar>(word("delta"), devU.mesh(), deltaTmp);
+    delta_ = deviceVolumeField<scalar>(word("delta"), devU.mesh(), deltaTmp);
 }
 
 // Default destructor for the class
@@ -82,7 +82,7 @@ void Foam::deviceWALE::correct
 (
 )
 {
-	Foam::deviceTurbulenceModel::correct();
+       Foam::deviceTurbulenceModel::correct();
     correctNut();
 }
 

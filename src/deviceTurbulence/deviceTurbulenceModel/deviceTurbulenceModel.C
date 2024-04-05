@@ -37,12 +37,12 @@ License
 Foam::deviceTurbulenceModel::deviceTurbulenceModel
 (
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<vector>& devU,
-	volScalarField& nutFoam
+    const deviceVolumeField<vector>& devU,
+    volScalarField& nutFoam
 ):
     U_(devU),
-	nut_(deviceVolumeField<scalar>("nut", devU.mesh(), nutFoam)),
-	nu_(deviceVolumeField<scalar>("nu", devU.mesh(), 0.0))
+    nut_(deviceVolumeField<scalar>("nut", devU.mesh(), nutFoam)),
+    nu_(deviceVolumeField<scalar>("nu", devU.mesh(), 0.0))
 {
     Info << "Copying nu field..." << nl << nl;
     volScalarField nu(foamModel.nu()());
@@ -55,8 +55,8 @@ Foam::deviceTurbulenceModel::deviceTurbulenceModel
         (                                             \
             new modelType                             \
             (                                         \
-			    foamModel,                            \
-			    devU                                  \
+                foamModel,                            \
+                devU                                  \
             )                                         \
         );                                            \
     return tmpfield;
@@ -67,11 +67,11 @@ Foam::deviceTurbulenceModel::New
 (
     const word& modelType,
     const incompressible::turbulenceModel& foamModel,
-	const deviceVolumeField<vector>& devU,
-	volScalarField& nutFoam
+    const deviceVolumeField<vector>& devU,
+    volScalarField& nutFoam
 )
 {
-	return autoPtr<deviceTurbulenceModel>(new deviceWALE(foamModel,devU,nutFoam));
+    return autoPtr<deviceTurbulenceModel>(new deviceWALE(foamModel,devU,nutFoam));
     //if (modelType == "WALE")
     //{
     //    newtmpTurbModel(deviceWALE, foamModel, devU)
@@ -90,7 +90,7 @@ void Foam::deviceTurbulenceModel::correct
 (
 )
 {
-	Info << "Hi, I am the dummy correct method of the deviceTurbulence class " << endl;
+    Info << "Hi, I am the dummy correct method of the deviceTurbulence class " << endl;
 }
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
