@@ -205,15 +205,18 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         int boundarySize = sdVf().boundaryField()[patchi].size();
-        int numBlocks = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        if (boundarySize)
+        {
+            int numBlocks = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
-        cudaSdWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            boundarySize,
-            reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata()),
-            reinterpret_cast<double*>(sdVf.ref().boundaryField()[patchi].data())
-        );
-        CHECK_LAST_CUDA_ERROR();
+            cudaSdWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                boundarySize,
+                reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata()),
+                reinterpret_cast<double*>(sdVf.ref().boundaryField()[patchi].data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 
@@ -248,16 +251,19 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         int boundarySize = sdVf().boundaryField()[patchi].size();
-        int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaMagSqrGUWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
-        (
-            boundarySize,
-            reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata()),
-            reinterpret_cast<const double*>(sdVf().boundaryField()[patchi].cdata()),
-            magSqrSdVf.ref().boundaryField()[patchi].data(),
-            magSqrSymmGU.ref().boundaryField()[patchi].data()
-        );
-    CHECK_LAST_CUDA_ERROR();
+        if (boundarySize)
+        {
+            int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaMagSqrGUWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
+            (
+                boundarySize,
+                reinterpret_cast<const double*>(gradU.boundaryField()[patchi].cdata()),
+                reinterpret_cast<const double*>(sdVf().boundaryField()[patchi].cdata()),
+                magSqrSdVf.ref().boundaryField()[patchi].data(),
+                magSqrSymmGU.ref().boundaryField()[patchi].data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
 
@@ -278,18 +284,21 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         int boundarySize = kRet().boundaryField()[patchi].size();
-        int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cudaKRetWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
-        (
-            boundarySize,
-            double(Cw_),
-            double(Ck_),
-            this->delta().boundaryField()[patchi].cdata(),
-            magSqrSdVf().boundaryField()[patchi].cdata(),
-            magSqrSymmGU().boundaryField()[patchi].cdata(),
-            kRet.ref().boundaryField()[patchi].data()
-        );
-    CHECK_LAST_CUDA_ERROR();
+        if (boundarySize)
+        {
+            int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cudaKRetWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
+            (
+                boundarySize,
+                double(Cw_),
+                double(Ck_),
+                this->delta().boundaryField()[patchi].cdata(),
+                magSqrSdVf().boundaryField()[patchi].cdata(),
+                magSqrSymmGU().boundaryField()[patchi].cdata(),
+                kRet.ref().boundaryField()[patchi].data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
 
     deviceSynchronize();
@@ -322,16 +331,19 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         int boundarySize = gradU().boundaryField()[patchi].size();
-        int numBlocks = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        if (boundarySize)
+        {
+            int numBlocks = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
-        cudaDivArgWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            boundarySize,
-            reinterpret_cast<const double*>(gradU().boundaryField()[patchi].cdata()),
-            nuEff().boundaryField()[patchi].cdata(),
-            reinterpret_cast<double*>(divArg.boundaryField()[patchi].data())
-        );
-        CHECK_LAST_CUDA_ERROR();
+            cudaDivArgWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                boundarySize,
+                reinterpret_cast<const double*>(gradU().boundaryField()[patchi].cdata()),
+                nuEff().boundaryField()[patchi].cdata(),
+                reinterpret_cast<double*>(divArg.boundaryField()[patchi].data())
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
     return
@@ -366,17 +378,20 @@ void Foam::deviceWALE::correctNut()
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
         int boundarySize = k().boundaryField()[patchi].size();
-        int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        if (boundarySize)
+        {
+            int numBlocksB = (boundarySize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
 
-        cudaNutWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
-        (
-            boundarySize,
-            Ck_,
-            this->delta().boundaryField()[patchi].cdata(),
-            k().boundaryField()[patchi].cdata(),
-            this->nut_.boundaryField()[patchi].data()
-        );
-        CHECK_LAST_CUDA_ERROR();
+            cudaNutWALE<<<numBlocksB, NUM_THREADS_PER_BLOCK>>>
+            (
+                boundarySize,
+                Ck_,
+                this->delta().boundaryField()[patchi].cdata(),
+                k().boundaryField()[patchi].cdata(),
+                this->nut_.boundaryField()[patchi].data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
     deviceSynchronize();
     this->nut_.correctBoundaryConditions();
