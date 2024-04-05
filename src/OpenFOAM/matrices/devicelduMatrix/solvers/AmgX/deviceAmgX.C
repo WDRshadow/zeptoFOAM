@@ -49,6 +49,9 @@ namespace Foam
 
     devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX>
         adddeviceAmgXSymMatrixConstructorToTable_;
+
+    devicelduMatrix::solver::addasymMatrixConstructorToTable<deviceAmgX>
+        adddeviceAmgXAsymMatrixConstructorToTable_;
 }
 
 
