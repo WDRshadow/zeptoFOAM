@@ -1,7 +1,7 @@
 /*--------------------------------*- C++ -*----------------------------------*\
 | =========                 |                                                 |
 | \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
-|  \\    /   O peration     | Version:  v2306                                 |
+|  \\    /   O peration     | Version:  2306                                  |
 |   \\  /    A nd           | Website:  www.openfoam.com                      |
 |    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
@@ -9,19 +9,29 @@ FoamFile
 {
     version     2.0;
     format      ascii;
-    class       dictionary;
-    object      decomposeParDict;
+    arch        "LSB;label=32;scalar=64";
+    class       polyBoundaryMesh;
+    location    "constant/polyMesh";
+    object      boundary;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-numberOfSubdomains  9;
-
-method  simple;
-
-coeffs
-{
-    n   (3 3 1);
-}
-
+2
+(
+    fixedWalls
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          32100;
+        startFace       1874191;
+    }
+    movingWall
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          29178;
+        startFace       1906291;
+    }
+)
 
 // ************************************************************************* //

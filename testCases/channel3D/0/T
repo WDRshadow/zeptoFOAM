@@ -18,7 +18,7 @@ dimensions      [0 0 0 1 0 0 0];
 
 // internalField   uniform 0;
 
-internalField   nonuniform List<scalar> 
+internalField   nonuniform List<scalar>
 1000000
 (
 0.648056
