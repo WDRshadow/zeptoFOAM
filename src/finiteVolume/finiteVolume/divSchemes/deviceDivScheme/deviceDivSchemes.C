@@ -49,7 +49,7 @@ namespace fv
     defineTemplateRunTimeSelectionTable(deviceDivScheme##Type, Istream);
 
 makedeviceDivSchemes(vector);
-
+makedeviceDivSchemes(tensor);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

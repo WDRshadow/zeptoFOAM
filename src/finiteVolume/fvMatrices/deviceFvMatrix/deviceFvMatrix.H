@@ -208,6 +208,10 @@ public:
             //  Solver controls read from fvSolution
             SolverPerformance<Type> solve();
 
+            ////- Relax matrix (for steady-state solution).
+            ////  alpha is read from controlDict
+            //void relax();
+
             //- Return the matrix scalar diagonal
             tmp<deviceField<scalar>> D() const;
 
@@ -249,6 +253,9 @@ public:
         void operator+=(const deviceFvMatrix<Type>&);
         void operator+=(const tmp<deviceFvMatrix<Type>>&);
 
+        //- Inplace negate
+        void negate();
+
         void operator-=(const deviceFvMatrix<Type>&);
         void operator-=(const tmp<deviceFvMatrix<Type>>&);
 };
@@ -278,6 +285,12 @@ tmp<deviceFvMatrix<Type>> operator-
     const tmp<deviceFvMatrix<Type>>&
 );
 
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator-
+(
+    const tmp<deviceVolumeField<Type>>&,
+    const tmp<deviceFvMatrix<Type>>&
+);
 template<class Type>
 tmp<deviceFvMatrix<Type>> operator==
 (

@@ -344,6 +344,13 @@ void Foam::deviceSurfaceField<T>::reset()
 // * * * * * * * * * * * * * Member operators  * * * * * * * * * * * //
 
 template <typename T>
+void Foam::deviceSurfaceField<T>::negate()
+{
+    internalField().negate();
+    boundaryField().negate();
+}
+
+template <typename T>
 void Foam::deviceSurfaceField<T>::operator=
 (
     const Foam::deviceSurfaceField<T>& sf

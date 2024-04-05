@@ -47,7 +47,7 @@ namespace fv
     defineTemplateRunTimeSelectionTable(deviceGradScheme##Type, Istream);
 
 makedeviceGradSchemes(scalar);
-// makedeviceGradSchemes(vector);
+makedeviceGradSchemes(vector);
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

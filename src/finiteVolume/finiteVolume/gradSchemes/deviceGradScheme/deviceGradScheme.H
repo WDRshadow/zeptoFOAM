@@ -208,7 +208,7 @@ public:
 #define makedeviceFvGradScheme(SS)        \
                                           \
 makedeviceFvGradTypeScheme(SS, scalar)    \
-// makedeviceFvGradTypeScheme(SS, vector)
+ makedeviceFvGradTypeScheme(SS, vector)
 
 
 

@@ -7,6 +7,8 @@ applications/solvers/basic/deviceLaplacianFoam/lnInclude
 applications/solvers/basic/deviceLaplacianFoam/Make/linux*
 applications/solvers/incompressible/deviceIcoFoam/lnInclude
 applications/solvers/incompressible/deviceIcoFoam/Make/linux*
+applications/solvers/incompressible/devicePisoFoam/lnInclude
+applications/solvers/incompressible/devicePisoFoam/Make/linux*
 .vscode
 *.foam
 *cproject

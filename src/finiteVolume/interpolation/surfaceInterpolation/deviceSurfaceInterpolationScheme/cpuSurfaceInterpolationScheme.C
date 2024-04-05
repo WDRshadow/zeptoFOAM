@@ -71,6 +71,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         )
     );
     const label nComps = pTraits<Type>::nComponents;
+    const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
     const int* owner = vf.mesh().owner().cdata();
     const int* neighbour = vf.mesh().neighbour().cdata();
     const double* SfPtr = reinterpret_cast<const double*>(Sf.internalField().cdata());
@@ -84,11 +85,18 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         int own = owner[facei];
         int nei = neighbour[facei];
 
-        sf[facei] = 0.;
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
+        //v.x()*t.xx() + v.y()*t.yx() + v.z()*t.zx(),
+        //v.x()*t.xy() + v.y()*t.yy() + v.z()*t.zy(),
+        //v.x()*t.xz() + v.y()*t.yz() + v.z()*t.zz()
+        for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
         {
-            sf[facei] += SfPtr[cmpt + facei*3] * (weights[facei]*(vfPtr[cmpt + own*nComps] - vfPtr[cmpt + nei*nComps])
-                        + vfPtr[cmpt + nei*nComps]);
+            sf[rcmpt + nCompsRes*facei] = 0.;
+            for (int cmpt=0; cmpt<3; ++cmpt)
+            {
+                sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] * (weights[facei]*
+                		(vfPtr[rcmpt + nCompsRes*cmpt + own*nComps] - vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps])
+                        + vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps]);
+            }
         }
     }
 
@@ -106,13 +114,21 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
             for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
-                sf[facei] = 0.0;
                 const scalar t = pLambda[facei];
-                for (int cmpt = 0; cmpt < nComps; ++cmpt)
+                for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
                 {
-                    const scalar rightElem = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
-                    sf[facei] += SfPtr[cmpt + facei*3] * rightElem;
+                    sf[rcmpt + nCompsRes*facei] = 0.;
+                    for (int cmpt=0; cmpt<3; ++cmpt)
+                    {
+                        sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] *
+                        		(t*vfIntPtr[rcmpt + nCompsRes*cmpt + facei*nComps] + (1-t)*vfNeiPtr[rcmpt + nCompsRes*cmpt + facei*nComps]);
+                    }
                 }
+                //for (int cmpt = 0; cmpt < nComps; ++cmpt)
+                //{
+                //    const scalar rightElem = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
+                //    sf[facei] += SfPtr[cmpt + facei*3] * rightElem;
+                //}
             }
 
         }
@@ -120,11 +136,19 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         {
             for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
-                sf[facei] = 0.0;
-                for (int cmpt = 0; cmpt < nComps; ++cmpt)
+                for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
                 {
-                    sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
+                    sf[rcmpt + nCompsRes*facei] = 0.;
+                    for (int cmpt=0; cmpt<3; ++cmpt)
+                    {
+                        sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] * vfPtr[rcmpt + nCompsRes*cmpt + facei*nComps];
+                    }
                 }
+                //sf[facei] = 0.0;
+                //for (int cmpt = 0; cmpt < nComps; ++cmpt)
+                //{
+                //    sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
+                //}
             }
         }
     }
@@ -216,10 +240,10 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         int own = owner[facei];
         int nei = neighbour[facei];
 
-        sf[facei] = 0.;
+        //sf[facei] = 0.;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            sf[facei] += weights[facei]*(vfPtr[cmpt + own*nComps] - vfPtr[cmpt + nei*nComps])
+            sf[facei*nComps+cmpt] = weights[facei]*(vfPtr[cmpt + own*nComps] - vfPtr[cmpt + nei*nComps])
                         + vfPtr[cmpt + nei*nComps];
         }
     }
@@ -237,11 +261,11 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
             for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
-                sf[facei] = 0.0;
+                //sf[facei] = 0.0;
                 const scalar t = pLambda[facei];
                 for (int cmpt = 0; cmpt < nComps; ++cmpt)
                 {
-                    sf[facei] += vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
+                    sf[facei*nComps+cmpt] = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
                 }
             }
 
@@ -250,10 +274,10 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         {
             for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
             {
-                sf[facei] = 0.0;
+                //sf[facei] = 0.0;
                 for (int cmpt = 0; cmpt < nComps; ++cmpt)
                 {
-                    sf[facei] += vfPtr[cmpt + facei*nComps];
+                    sf[facei*nComps+cmpt] = vfPtr[cmpt + facei*nComps];
                 }
             }
         }
@@ -320,5 +344,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 
 makecpuSurfaceInterpolationScheme(scalar)
 makecpuSurfaceInterpolationScheme(vector)
+makecpuSurfaceInterpolationScheme(tensor)
 
 // ************************************************************************* //
