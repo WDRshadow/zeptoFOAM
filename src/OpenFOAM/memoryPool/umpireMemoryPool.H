@@ -35,7 +35,7 @@ SourceFiles
     MemoryPool.H
     umpireMemoryPool.H
     umpireMemoryPool.C
-*/
+\* ---------------------------------------------------------------------------*/
 
 
 #ifndef umpire_Memory_Pool_Executor_H
@@ -44,6 +44,9 @@ SourceFiles
 #include <iostream>
 #include "MemoryPool.H"
 #include "memoryPoolExecutor.H"
+#include "umpire/ResourceManager.hpp"
+#include "umpire/Allocator.hpp"
+#include "umpire/strategy/DynamicPoolList.hpp"
 
 namespace Foam
 {
@@ -54,14 +57,20 @@ class umpireMemoryPool:
 
 private:
 
-    // Executor associated with the memory Pool. (CPU, GPU, openMP, etc.)
-    const memoryPoolExecutor exec_;
+    // umpire resource manager
+    umpire::ResourceManager& rm_;
+
+    // umpire allocator
+    umpire::Allocator allocator_;
+    
+    // tmp umpire allocator to use for copy and memset ops
+    umpire::Allocator tmpAllocator_;
 
     // Unique instance of this class
     static umpireMemoryPool* instance;
 
     // Private constructor to prevent instancing
-    umpireMemoryPool(const memoryPoolExecutor& exec, uint64 estimatedNumBytes = 134217728);
+    umpireMemoryPool();
 
 public:
 
@@ -101,6 +110,12 @@ public:
 
     /* Static access method. */
     static umpireMemoryPool* getInstance();
+
+    uint64 allocatedSize()
+    {
+        return allocator_.getActualSize();
+    };
+
 };
 
 
