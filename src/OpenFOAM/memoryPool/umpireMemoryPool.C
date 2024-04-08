@@ -190,6 +190,12 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
         poolPtr += offset;
         if (nElements != 0 && nElements <= static_cast<uint64>(size))
             size = nElements;
+        T* tmpPtr =(T*)tmpAllocator_.allocate(size*sizeof(T));
+        
+        for (size_t i = 0; i < size; i++)
+        {
+            tmpPtr[i]= value;
+        }
 
         /*
         T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));

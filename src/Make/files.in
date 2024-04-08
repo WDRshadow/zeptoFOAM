@@ -32,6 +32,7 @@ finiteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolationScheme
 finiteVolume/interpolation/surfaceInterpolation/schemes/deviceLinear/deviceLinear.C
 finiteVolume/interpolation/surfaceInterpolation/schemes/deviceFilteredLinear3V/deviceFilteredLinear3VSchemes.C
 OpenFOAM/memoryPool/fixedSizeMemoryPool.C
+OpenFOAM/memoryPool/umpireMemoryPool.C
 OpenFOAM/containers/deviceLists/deviceList.C
 OpenFOAM/fields/Fields/deviceField/deviceField.C
 OpenFOAM/fields/GeometricFields/deviceGeometricField/deviceGeometricField.C
