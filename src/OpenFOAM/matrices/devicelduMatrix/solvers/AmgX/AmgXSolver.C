@@ -81,16 +81,16 @@ void checkAmgXerror(AMGX_RC code, Foam::word function)
 /* \implements AmgXSolver::initialize*/
 void Foam::AmgXSolver::initialize(
     const word &modeStr,
-    const string &configStr //fileName &cfgFile
+    const string &configStr
 )
 {
-    // increase the number of AmgXSolver instances
+    //- increase the number of AmgXSolver instances
     count += 1;
 
-    // get the mode of AmgX solver
-    setMode(modeStr); //CHK;
+    //- get the mode of AmgX solver
+    setMode(modeStr);
 
-    initAmgX(configStr); //CHK;
+    initAmgX(configStr);
 
     isInitialised = true;
 }
@@ -99,35 +99,19 @@ void Foam::AmgXSolver::initialize(
 void Foam::AmgXSolver::initialize(
     const label &commId,
     const word &modeStr,
-    const string &configStr //fileName &cfgFile
+    const string &configStr
 )
 {
-    // if this instance has already been initialized, skip
-    //if (isInitialised) SETERRQ(PETSC_COMM_SELF, PETSC_ERR_ARG_WRONGSTATE,
-    //        "This AmgXSolver instance has been initialized on this process.");
-
-    // increase the number of AmgXSolver instances
+    //- increase the number of AmgXSolver instances
     count += 1;
 
-    // get the name of this node
-    /*int     len;
-    char    name[MPI_MAX_PROCESSOR_NAME];
-    ierr = MPI_Get_processor_name(name, &len); CHK;
-    nodeName = name;*/
+    //- get the mode of AmgX solver
+    setMode(modeStr);
 
-    // get the mode of AmgX solver
-    setMode(modeStr); //CHK;
+    //- initialize communicators and corresponding information
+    initComms(commId);
 
-    // initialize communicators and corresponding information
-    initComms(commId); //CHK;
-
-    // only processes in gpuWorld are required to initialize AmgX
-    // if (gpuWorld_ == MPI_COMM_NULL)
-    // {
-    //     initAmgX(configStr); // CHK;
-    // }
-
-    initAmgX(configStr); //CHK;
+    initAmgX(configStr);
 
     isInitialised = true;
 }
@@ -143,79 +127,62 @@ void Foam::AmgXSolver::setMode(const word &modeStr)
         mode = AMGX_mode_dFFI;
     else // NOTA: non ho usato la funzione SETERRQ perchè non ho capito dove è implementata e non ho MPI in questo caso
         Info << modeStr.c_str() << " is not an available mode! Available modes are: dDDI, dDFI, dFFI." <<  nl;
-    /*else if (modeStr[0] == 'h')
-        SETERRQ1(MPI_COMM_WORLD, PETSC_ERR_ARG_WRONG,
-                "CPU mode, %s, is not supported in this wrapper!",
-                modeStr.c_str());
-    else
-        SETERRQ1(MPI_COMM_WORLD, PETSC_ERR_ARG_WRONG,
-                "%s is not an available mode! Available modes are: "
-                "dDDI, dDFI, dFFI.\n", modeStr.c_str());*/
 }
 
 
 /* \implements AmgXSolver::initComms */
 void Foam::AmgXSolver::initComms(const int &commId)
 {
-    // int ierr;
-
-    //- duplicate the global communicator
-    // ierr = MPI_Comm_dup(comm, &gpuWorld_);
-    // ierr = MPI_Comm_set_name(gpuWorld_, "gpuWorld");
+    //- duplicate the communicator
     gpuWorld_ = commId;
 
-    //- get size and rank for global communicator
-    // ierr = MPI_Comm_size(gpuWorld_, &gpuWorldSize_);
-    // ierr = MPI_Comm_rank(gpuWorld_, &myGpuWorldRank_);
+    //- get size and rank for communicator
     gpuWorldSize_ = Pstream::nProcs(gpuWorld_);
     myGpuWorldRank_ = Pstream::myProcNo(gpuWorld_);
 
     cudaGetDeviceCount(&nDevs_);
     cudaGetDevice(&devID_);
-
-    // ierr = MPI_Barrier(gpuWorld_);
 }
 
 
 /* \implements AmgXSolver::initAmgX */
-void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
+void Foam::AmgXSolver::initAmgX(const string &configStr)
 {
-    // only the first instance (AmgX solver) is in charge of initializing AmgX
+    //- only the first instance (AmgX solver) is in charge of initializing AmgX
     if (count == 1)
     {
-        // initialize AmgX
+        //- initialize AmgX
         AMGX_SAFE_CALL(AMGX_initialize());
 
-        // intialize AmgX plugings
+        //- intialize AmgX plugings
         AMGX_SAFE_CALL(AMGX_initialize_plugins());
 
-        // only the master process can output something on the screen
+        //- only the master process can output something on the screen
         AMGX_SAFE_CALL(AMGX_register_print_callback(
                     [](const char *msg, int length)->void
                     {Info << msg << nl;}));
-                    // {petscPrintf(gpuWorld_, "%s", msg);}));
 
-        // let AmgX to handle errors returned
+        //- let AmgX to handle errors returned
         AMGX_SAFE_CALL(AMGX_install_signal_handler());
     }
 
-    // create an AmgX configure object
+    //- create an AmgX configure object
     if(configStr.contains("system"))
     {
-        AMGX_SAFE_CALL(AMGX_config_create_from_file(&cfg, configStr.c_str())); //.c_str()));
+        AMGX_SAFE_CALL(AMGX_config_create_from_file(&cfg, configStr.c_str()));
     }
     else
     {
         AMGX_SAFE_CALL(AMGX_config_create(&cfg, configStr.c_str()));
     }
 
-    // let AmgX handle returned error codes internally
+    //- let AmgX handle returned error codes internally
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));
 
-    // create an AmgX resource object, only the first instance is in charge
+    //- create an AmgX resource object, only the first instance is in charge
     if (count == 1) 
     {
-        if (!Pstream::parRun()) // gpuWorld_ == MPI_COMM_NULL)
+        if (!Pstream::parRun())
         {
             AMGX_resources_create_simple(&rsrc, cfg);
         }
@@ -226,46 +193,42 @@ void Foam::AmgXSolver::initAmgX(const string &configStr) //fileName &cfgFile)
         }
     }
 
-    // create AmgX vector object for unknowns and RHS
+    //- create AmgX vector object for unknowns and RHS
     AMGX_vector_create(&AmgXP, rsrc, mode);
     AMGX_vector_create(&AmgXRHS, rsrc, mode);
 
-    // create AmgX matrix object for unknowns and RHS
+    //- create AmgX matrix object for unknowns and RHS
     checkAmgXerror(AMGX_matrix_create(&AmgXA, rsrc, mode), "Matrix creation");
 
-    // create an AmgX solver object
+    //- create an AmgX solver object
     AMGX_solver_create(&solver, rsrc, mode, cfg);
 
-    // obtain the default number of rings based on current configuration
+    //- obtain the default number of rings based on current configuration
     AMGX_config_get_default_number_of_rings(cfg, &ring);
 }
 
 /* \implements AmgXSolver::finalize */
 void Foam::AmgXSolver::finalize()
 {
-    // skip if this instance has not been initialised
+    //- skip if this instance has not been initialised
     if (!isInitialised)
     {
         fprintf(stderr,
                 "This AmgXWrapper has not been initialised. "
                 "Please initialise it before finalization.\n");
-        //PetscFunctionReturn(1);
     }
 
-    // only processes using GPU are required to destroy AmgX content
-    /*if (gpuProc == 0)
-    {*/
-    // destroy solver instance
+    //- destroy solver instance
     AMGX_solver_destroy(solver);
 
-    // destroy matrix instance
+    //- destroy matrix instance
     AMGX_matrix_destroy(AmgXA);
 
-    // destroy RHS and unknown vectors
+    //- destroy RHS and unknown vectors
     AMGX_vector_destroy(AmgXP);
     AMGX_vector_destroy(AmgXRHS);
 
-    // only the last instance need to destroy resource and finalizing AmgX
+    //- only the last instance need to destroy resource and finalizing AmgX
     if (count == 1)
     {
         AMGX_resources_destroy(rsrc);
@@ -279,23 +242,10 @@ void Foam::AmgXSolver::finalize()
         AMGX_config_destroy(cfg);
     }
 
-    // destroy gpuWorld
-    // if(gpuWorld_ != MPI_COMM_NULL)
-    // {
-    //     MPI_Comm_free(&gpuWorld_);  //CHK;
-    // }
-
-    // re-set necessary variables in case users want to reuse
-    // the variable of this instance for a new instance
-    /*gpuProc = MPI_UNDEFINED;
-    ierr = MPI_Comm_free(&globalCpuWorld); CHK;
-    ierr = MPI_Comm_free(&localCpuWorld); CHK;
-    ierr = MPI_Comm_free(&devWorld); CHK;*/
-
-    // decrease the number of instances
+    //- decrease the number of instances
     count -= 1;
 
-    // change status
+    //- change status
     isInitialised = false;
 }
 
@@ -308,18 +258,14 @@ void Foam::AmgXSolver::setOperator
     const deviceCsrMatrix& matrix
 )
 {
-    /// Check the matrix size is not larger than tolerated by AmgX
+    //- Check the matrix size is not larger than tolerated by AmgX
     if(nLocalRows > std::numeric_limits<int>::max())
     {
         fprintf(stderr,
                 "AmgX does not support a global number of rows greater than "
                 "what can be stored in 32 bits (nGlobalRows = %d).\n",
                 nLocalRows);
-        // PetscFunctionReturn(1);
     }
-
-    // const int nRows = (matrix.isConsolidated()) ? matrix.getNConsRows() : nLocalRows;
-    // const int nNz = (matrix.isConsolidated()) ? matrix.getNConsNz() : nLocalNz;
 
     if (nLocalNz > std::numeric_limits<int>::max())
     {
@@ -327,7 +273,6 @@ void Foam::AmgXSolver::setOperator
                 "AmgX does not support non-zeros per (consolidated) rank greater than"
                 "what can be stored in 32 bits (nLocalNz = %d).\n",
                 nLocalNz);
-        // PetscFunctionReturn(1);
     }
 
     const int * ownStart = matrix.ownerStart().cdata();
@@ -336,25 +281,21 @@ void Foam::AmgXSolver::setOperator
     const void * matValues = matrix.values().cdata();
 
     //- upload matrix A to AmgX
-    if (!Pstream::parRun()) // gpuWorld_ == MPI_COMM_NULL)
+    if (!Pstream::parRun())
     {      
         AMGX_matrix_upload_all(
-        AmgXA, nLocalRows, nLocalNz, 1, 1,
-        ownStart, colInd, matValues, nullptr);
+            AmgXA, nLocalRows, nLocalNz, 1, 1,
+            ownStart, colInd, matValues, nullptr);
 
-        // bind the matrix A to the solver
+        //- bind the matrix A to the solver
         AMGX_solver_setup(solver, AmgXA);
 
-        // connect (bind) vectors to the matrix
+        //- connect (bind) vectors to the matrix
         AMGX_vector_bind(AmgXP, AmgXA);
         AMGX_vector_bind(AmgXRHS, AmgXA);
     }
     else
     {
-        int ierr;
-
-        // ierr = MPI_Barrier(PstreamGlobals::MPICommunicators_[gpuWorld_]); // CHK;
-
         AMGX_distribution_handle dist;
         AMGX_distribution_create(&dist, cfg);
 
@@ -389,8 +330,6 @@ void Foam::AmgXSolver::setOperator
         //- connect (bind) vectors to the matrix
         AMGX_vector_bind(AmgXP, AmgXA);
         AMGX_vector_bind(AmgXRHS, AmgXA);
-
-        // ierr = MPI_Barrier(PstreamGlobals::MPICommunicators_[gpuWorld_]); //CHK;
     }
 }
 
@@ -405,27 +344,11 @@ void Foam::AmgXSolver::updateOperator
 {
     const void * matValues = matrix.values().cdata();
 
-    // Replace the coefficients for the CSR matrix A within AmgX
+    //- Replace the coefficients for the CSR matrix A within AmgX
     AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
 
-    // Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
+    //- Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
     AMGX_solver_resetup(solver, AmgXA);
-
-    /*const int nRows = (matrix.isConsolidated()) ? matrix.getNConsRows() : nLocalRows;
-    const int nNz = (matrix.isConsolidated()) ? matrix.getNConsNz() : nLocalNz;
-
-    int ierr;
-    // Replace the coefficients for the CSR matrix A within AmgX
-    if (gpuWorld != MPI_COMM_NULL)
-    {
-        AMGX_matrix_replace_coefficients(AmgXA, nRows, nNz, matrix.getValues(), nullptr);
-
-        // Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
-        AMGX_solver_resetup(solver, AmgXA);
-    }
-
-    ierr = MPI_Barrier(globalCpuWorld); CHK;
-    */
 }
 
 /* \implements AmgXSolver::solve */
@@ -434,21 +357,20 @@ void Foam::AmgXSolver::solve
     const label nLocalRows,
     scalar* pscalar,
     const scalar* bscalar
-    // const deviceCsrMatrix& matrix
 )
 {
-    // Upload vectors to AmgX
+    //- Upload vectors to AmgX
     AMGX_vector_upload(AmgXP, nLocalRows, 1, pscalar);
     AMGX_vector_upload(AmgXRHS, nLocalRows, 1, bscalar);
 
-    // Solve
+    //- Solve
     AMGX_solver_solve(solver, AmgXRHS, AmgXP);
 
-    // Get the status of the solver
+    //- Get the status of the solver
     AMGX_SOLVE_STATUS status;
     AMGX_solver_get_status(solver, &status);
 
-    // Check whether the solver successfully solved the problem
+    //- Check whether the solver successfully solved the problem
     if (status != AMGX_SOLVE_SUCCESS)
     {
         fprintf(stderr, "AmgX solver failed to solve the system! "
@@ -458,96 +380,12 @@ void Foam::AmgXSolver::solve
 
     // Download data from device
     AMGX_vector_download(AmgXP, pscalar);
-
-    /*PetscScalar* p;
-    PetscScalar* b;
-    PetscInt nRows;
-
-    PetscInt ierr;
-    if (matrix.isConsolidated())
-    {
-        p = matrix.getPCons();
-        b = matrix.getRHSCons();
-
-        const int* rowDispls = matrix.getRowDispls();
-        CHECK(cudaMemcpy((void **)&p[rowDispls[myDevWorldRank]], pscalar, sizeof(PetscScalar) * nLocalRows, cudaMemcpyDefault));
-        CHECK(cudaMemcpy((void **)&b[rowDispls[myDevWorldRank]], bscalar, sizeof(PetscScalar) * nLocalRows, cudaMemcpyDefault));
-
-        // Override the number of rows as the consolidated number of rows
-        nRows = matrix.getNConsRows();
-
-        // Sync as cudaMemcpy to IPC buffers so device to device copies, which are non-blocking w.r.t host
-        // All ranks in devWorld have the same value for isConsolidated
-        CHECK(cudaDeviceSynchronize());
-        ierr = MPI_Barrier(devWorld); CHK;
-    }
-    else
-    {
-        p = pscalar;
-        b = bscalar;
-        nRows = nLocalRows;
-    }
-
-    if (gpuWorld != MPI_COMM_NULL)
-    {
-        // Upload potentially consolidated vectors to AmgX
-        AMGX_vector_upload(AmgXP, nRows, 1, p);
-        AMGX_vector_upload(AmgXRHS, nRows, 1, b);
-
-        ierr = MPI_Barrier(gpuWorld); CHK;
-
-        // Solve
-        AMGX_solver_solve(solver, AmgXRHS, AmgXP);
-
-        // Get the status of the solver
-        AMGX_SOLVE_STATUS status;
-        AMGX_solver_get_status(solver, &status);
-
-        // Check whether the solver successfully solved the problem
-        if (status != AMGX_SOLVE_SUCCESS)
-        {
-            fprintf(stderr, "AmgX solver failed to solve the system! "
-                            "The error code is %d.\n",
-                    status);
-        }
-
-        // Download data from device
-        AMGX_vector_download(AmgXP, p);
-
-        if(matrix.isConsolidated())
-        {
-            // AMGX_vector_download invokes a device to device copy, so it is essential that
-            // the root rank blocks the host before other ranks copy from the consolidated solution
-            CHECK(cudaDeviceSynchronize());
-        }
-    }
-
-    // If the matrix is consolidated, scatter the solution
-    if (matrix.isConsolidated())
-    {
-        // Must synchronise before each rank attempts to read from the consolidated solution
-        ierr = MPI_Barrier(devWorld); CHK;
-
-        const int* rowDispls = matrix.getRowDispls();
-
-        // Ranks copy the portion of the solution they own into their rank-local buffers
-        CHECK(cudaMemcpy((void **)pscalar, &p[rowDispls[myDevWorldRank]], sizeof(PetscScalar) * nLocalRows, cudaMemcpyDefault));
-
-        // Sync as cudaMemcpy to IPC buffers so device to device copies, which are non-blocking w.r.t host
-        // All ranks in devWorld have the same value for isConsolidated
-        CHECK(cudaDeviceSynchronize());
-    }
-
-    ierr = MPI_Barrier(globalCpuWorld); CHK;
-    */
 }
 
 
 /* \implements AmgXSolver::getIters */
 void Foam::AmgXSolver::getIters(label &iter)
 {
-    // only processes using AmgX will try to get # of iterations
-    // if (gpuProc == 0)
     AMGX_solver_get_iterations_number(solver, &iter);
 }
 
@@ -555,8 +393,6 @@ void Foam::AmgXSolver::getIters(label &iter)
 /* \implements AmgXSolver::getResidual */
 void Foam::AmgXSolver::getResidual(const label &iter, scalar &res)
 {
-    // only processes using AmgX will try to get residual
-    //if (gpuProc == 0)
     AMGX_solver_get_iteration_residual(solver, iter, 0, &res);
 }
 
