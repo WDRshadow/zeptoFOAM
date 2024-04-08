@@ -34,6 +34,7 @@ printHelp()
     echo "  -cl      | -clean          : Launch wclean script in all subfolders"
     echo "  -jN      | -j N | -j       : Compile using all or specified N"
     echo "                               cores / hyperthreads"
+    echo "  -um      | -umpire	       : Compile using umpire memory pool"
     echo "  -s  LIST | -solver    LIST : Specify which solvers to compile"
     echo "  -ut LIST | -unittests LIST : Specify which unit tests to compile"
     echo ""
@@ -83,6 +84,7 @@ export NVARCH=80
 # Default options
 export have_cuda=false
 export have_amgx=false
+export have_umpire=false
 export LAUNCH_WCLEAN=false
 export BUILD_UNITTESTS=false
 export ZEPTO_HOME=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
@@ -129,7 +131,10 @@ do
         -am | -amgx*)
             export have_amgx=true
             ;;
-
+        # Compile with umpire support
+        -um | -umpire*)
+            export have_umpire=true
+            ;;
         # Clean all subdirectories
         -cl | -clean*)
             export LAUNCH_WCLEAN=true

@@ -18,6 +18,11 @@ ifneq (,$(findstring true,$(have_cuda)))
         EXE_INC += -I$(AMGX_INC)
         c++FLAGS += -Dhave_amgx
     endif
+    ifneq (,$(findstring true,$(have_umpire)))
+        LIB_LIBS += -lcamp -lfmt -lumpire
+        EXE_INC += 
+        c++FLAGS += -Dhave_umpire
+    endif
 endif
 
 #------------------------------------------------------------------------------
