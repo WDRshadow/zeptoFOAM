@@ -106,8 +106,8 @@ deviceGaussConvectionScheme<Type>::fvmDiv
 {
     const label nIntFaces = vf.mesh().nInternalFaces();
     const label numPatches = vf.mesh().boundaryMesh().size();
-    const deviceField<label> owner = vf.mesh().owner();
-    const deviceField<label> neighbour = vf.mesh().neighbour();
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
 
     tmp<deviceSurfaceField<scalar>> tweights = tinterpScheme_().weights(vf);
     const deviceSurfaceField<scalar>& weights = tweights();

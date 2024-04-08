@@ -67,9 +67,22 @@ inline bool testPassed(scalar difference, scalar value1, scalar value2 = 0, scal
 inline word testPassedWord(scalar difference, scalar value1, scalar value2 = 0, scalar tolerance = UNIT_TEST_TOLERANCE)
 {
     if (testPassed(difference, value1, value2, tolerance))
-        return "PASS";
+        return word("PASS");
     else
-        return "FAIL";
+        return word("FAIL");
+}
+
+inline word parallelString()
+{
+    if (UPstream::parRun())
+    {
+        word procNum = std::to_string(UPstream::myProcNo()+1);
+        return word(" (process ") + procNum + word(") ");
+    }
+    else
+    {
+        return word("");
+    }
 }
 
 template<class T>
@@ -114,7 +127,7 @@ inline void compareDeviceFields
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", hstName.c_str(), hstL2Norm);
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", devName.c_str(), devL2Norm);
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", "Total error", fldError);
-    printf("\t%s: %s\n\n", testName.c_str(),
+    printf("\t%s%s: %s\n\n", testName.c_str(), parallelString().c_str(),
             testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)).c_str());
     delete [] devFieldPtr;
     return;

@@ -29,6 +29,7 @@ License
 #include "fv.H"
 #include "HashTable.H"
 #include "surfaceInterpolate.H"
+#include "deviceSurfaceInterpolate.H"
 #include "fvMatrix.H"
 #include "cyclicAMIFvPatch.H"
 #include "registerSwitch.H"
@@ -86,7 +87,34 @@ tmp<deviceDdtScheme<Type>> deviceDdtScheme<Type>::New
     return ctorPtr(mesh, schemeData);
 }
 
-
+template<class Type>
+tmp<deviceSurfaceField<scalar>> deviceDdtScheme<Type>::fvcDdtPhiCoeff
+(
+    const deviceVolumeField<Type>& U,
+    const typename deviceDdtScheme<Type>::fluxFieldType& phi
+)
+{
+    //if (experimentalDdtCorr)
+    //{
+    //    //return
+    //    //    fvcDdtPhiCoeffExperimental
+    //    //    (
+    //    //        U,
+    //    //        phi,
+    //    //        phi - fvc::dotInterpolate(mesh().Sf(), U)
+    //    //    );
+    //}
+    //else
+    //{
+        return
+            fvcDdtPhiCoeff
+            (
+                U,
+                phi,
+                phi - devicefvc::dotInterpolate(U.mesh().Sf(), U)
+            );
+    //}
+}
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace fv

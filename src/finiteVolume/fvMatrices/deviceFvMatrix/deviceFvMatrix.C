@@ -459,6 +459,20 @@ Foam::deviceFvMatrix<Type>::flux() const
 // * * * * * * * * * * * * * * * Members Operators  * * * * * * * * * * * * * //
 
 template<class Type>
+void Foam::deviceFvMatrix<Type>::negate()
+{
+    devicelduMatrix::negate();
+    source_.negate();
+    internalCoeffs_.negate();
+    boundaryCoeffs_.negate();
+
+    if (faceFluxCorrectionPtr_)
+    {
+        faceFluxCorrectionPtr_->negate();
+    }
+}
+
+template<class Type>
 void Foam::deviceFvMatrix<Type>::operator+=(const deviceFvMatrix<Type>& fvmv)
 {
     internalCoeffs_ += fvmv.internalCoeffs_;
@@ -533,6 +547,21 @@ Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
     tmp<deviceFvMatrix<Type>> tC(tA.ptr());
     tC.ref() -= tB();
     tB.clear();
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
+(
+    const tmp<deviceVolumeField<Type>>& tsu,
+    const tmp<deviceFvMatrix<Type>>& tA
+)
+{
+    // checkMethod(tA(), tB(), "+");
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
+    tC.ref().negate();
+    tC.ref().source() -= tsu().internalField()*tsu().mesh().V();
+    tsu.clear();
     return tC;
 }
 

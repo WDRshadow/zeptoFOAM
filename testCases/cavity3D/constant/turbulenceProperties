@@ -14,7 +14,19 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-simulationType      laminar;
+// simulationType      laminar;
+simulationType      LES;
+
+LES
+{
+    LESModel        WALE;
+
+    turbulence      on;
+
+    printCoeffs     on;
+
+    delta           cubeRootVol;
+}
 
 /* RAS
 {
@@ -26,6 +38,5 @@ simulationType      laminar;
 
     printCoeffs     off;
 } */
-
 
 // ************************************************************************* //

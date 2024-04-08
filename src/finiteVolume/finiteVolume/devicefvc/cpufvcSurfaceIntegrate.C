@@ -48,16 +48,20 @@ void surfaceIntegrate
     const deviceSurfaceField<Type>& ssf
 )
 {
+    const label nComps = pTraits<Type>::nComponents;
     const label* owner = vf.mesh().owner().cdata();
     const label* neighbour = vf.mesh().neighbour().cdata();
     const label nFaces = vf.mesh().nInternalFaces(); //vf.mesh().owner().size();
-    Type* ivf = vf.internalField().data();
-    const Type* issf = ssf.internalField().cdata();
+    double* ivf = reinterpret_cast<double*>(vf.internalField().data());
+    const double* issf = reinterpret_cast<const double*>(ssf.internalField().cdata());
 
     for (label facei=0; facei<nFaces; ++facei)
     {
-            ivf[owner[facei]] += issf[facei];
-            ivf[neighbour[facei]] -= issf[facei];
+        for(int cmpt=0; cmpt<nComps; cmpt++)
+        {
+            ivf[owner[facei]*nComps + cmpt] += issf[facei*nComps + cmpt];
+            ivf[neighbour[facei]*nComps + cmpt] -= issf[facei*nComps + cmpt];
+        }
     }
 
     const label numPatches = vf.mesh().boundaryMesh().size();
@@ -66,12 +70,15 @@ void surfaceIntegrate
         const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
         const label endFace = vf.mesh().boundaryMesh()[patchi].end();
 
-        const Type* bssf = ssf.boundaryField()[patchi].cdata();
+        const double* bssf = reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata());
 
         for(label facei=beginFace; facei<endFace; ++facei)
         {
-            label iLocFace = facei - beginFace;
-            ivf[owner[facei]] += bssf[iLocFace];
+            for(int cmpt=0; cmpt<nComps; cmpt++)
+            {
+                label iLocFace = facei - beginFace;
+                ivf[owner[facei]*nComps + cmpt] += bssf[iLocFace*nComps + cmpt];
+            }
         }
     }
 

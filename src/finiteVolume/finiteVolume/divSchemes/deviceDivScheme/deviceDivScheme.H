@@ -187,7 +187,8 @@ public:
 
 
 #define makedeviceFvDivScheme(SS)         \
-    makedeviceFvDivTypeScheme(SS, vector)
+    makedeviceFvDivTypeScheme(SS, vector) \
+    makedeviceFvDivTypeScheme(SS, tensor)
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

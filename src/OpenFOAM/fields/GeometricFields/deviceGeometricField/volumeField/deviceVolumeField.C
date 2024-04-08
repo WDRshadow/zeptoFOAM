@@ -298,19 +298,32 @@ void Foam::deviceVolumeField<T>::storeOldTimes() const
         && !this->name().ends_with("_0")
     )
     {
-        if (field0Ptr_->timeIndex_ < this->timeIndex_)
-        {
-            field0Ptr_->internalField_ = this->internalField_;
-            label numPatches = this->mesh_.boundaryMesh().size();
-            for (label patchi = 0; patchi < numPatches; ++patchi)
-            {
-                field0Ptr_->boundaryField_[patchi] = this->boundaryField_[patchi];
-            }
-            field0Ptr_->timeIndex_ = this->timeIndex_;
-        }
+        storeOldTime();
         this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
     }
 }
+
+//- Store the old-time field
+template <typename T>
+void Foam::deviceVolumeField<T>::storeOldTime() const
+{
+//        if (field0Ptr_->timeIndex_ < this->timeIndex_)
+//        {
+//        }
+    if (field0Ptr_)
+    {
+
+        field0Ptr_->storeOldTime();
+        field0Ptr_->internalField_ = this->internalField_;
+        label numPatches = this->mesh_.boundaryMesh().size();
+        for (label patchi = 0; patchi < numPatches; ++patchi)
+        {
+            field0Ptr_->boundaryField_[patchi] = this->boundaryField_[patchi];
+        }
+        field0Ptr_->timeIndex_ = this->timeIndex_;
+    }
+}
+
 
 //- Return non-const old time field
 template <typename T>
@@ -340,6 +353,16 @@ const Foam::deviceVolumeField<T>& Foam::deviceVolumeField<T>::oldTime() const
     {
         storeOldTimes();
     }
+
+    return *field0Ptr_;
+}
+
+template <typename T>
+Foam::deviceVolumeField<T>&
+Foam::deviceVolumeField<T>::oldTime()
+{
+    static_cast<const deviceVolumeField<T>&>(*this)
+        .oldTime();
 
     return *field0Ptr_;
 }
@@ -450,6 +473,21 @@ void Foam::deviceVolumeField<T>::operator*=
 }
 
 template <typename T>
+void Foam::deviceVolumeField<T>::operator*=
+(
+    const scalar& vf
+)
+{
+    this->internalField_ *= vf;
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] *= vf;
+    }
+}
+
+
+template <typename T>
 void Foam::deviceVolumeField<T>::operator/=(const deviceField<scalar>& fld)
 {
     this->internalField_ /= fld;
@@ -506,8 +544,8 @@ Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator+
     const tmp<deviceVolumeField<T>>& tB
 )
 {
-    tmp<deviceVolumeField<T>> tC = tA.ref().clone();
-    tC.ref() += tB.ref();
+    tmp<deviceVolumeField<T>> tC = tA().clone();
+    tC.ref() += tB();
     return tC;
 }
 
@@ -536,6 +574,18 @@ Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator-
 }
 
 template <typename T>
+Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator-
+(
+    const tmp<deviceVolumeField<T>>& tA,
+    const tmp<deviceVolumeField<T>>& tB
+)
+{
+    tmp<deviceVolumeField<T>> tC = tA().clone();
+    tC.ref() -= tB();
+    return tC;
+}
+
+template <typename T>
 Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
 (
     const deviceVolumeField<T>& tA,
@@ -546,6 +596,19 @@ Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
     tC.ref() *= tB;
     return tC;
 }
+
+template <typename T>
+Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
+(
+    const deviceVolumeField<T>& tA,
+    const scalar& tB
+)
+{
+    tmp<deviceVolumeField<T>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
 
 template <typename T>
 Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
@@ -588,14 +651,21 @@ Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
         const Foam::tmp<Foam::deviceVolumeField<TypeB>>& tB                \
     );
 
+#define makeVolumeFieldCmptGlobalOperator(TypeA, TypeB, Op)              \
+    template Foam::tmp<Foam::deviceVolumeField<TypeA>> Foam::operator Op ( \
+        const Foam::deviceVolumeField<TypeA>& tA,               \
+        const TypeB& tB                \
+    );
 #define makeVolumeFieldGlobalOperators(Type)                \
     makeVolumeFieldGlobalOperator(Type, Type, +)            \
     maketmpVolumeFieldGlobalOperator(Type, Type, +)         \
     maketmptmpVolumeFieldGlobalOperator(Type, Type, +)      \
+    maketmptmpVolumeFieldGlobalOperator(Type, Type, -)      \
     makeVolumeFieldGlobalOperator(Type, Type, -)            \
     maketmpVolumeFieldGlobalOperator(Type, Type, -)         \
     maketmpVolumeFieldUnaryGlobalOperator(Type , -)         \
     makeVolumeFieldGlobalOperator(Type, Foam::scalar, *)    \
+    makeVolumeFieldCmptGlobalOperator(Type, Foam::scalar, *)    \
     maketmpVolumeFieldGlobalOperator(Foam::scalar, Type, *)
 
 #define makeVolumeField(Type)                     \

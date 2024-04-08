@@ -5,6 +5,7 @@ finiteVolume/fields/fvPatchFields/basic/deviceZeroGradient/cudaZeroGradientPatch
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cudaProcessorPatchField.cu
 finiteVolume/finiteVolume/ddtSchemes/deviceDdtScheme/cudaDdtScheme.cu
 finiteVolume/finiteVolume/ddtSchemes/deviceEulerDdtScheme/cudaEulerDdtScheme.cu
+finiteVolume/finiteVolume/ddtSchemes/deviceBackwardDdtScheme/cudaBackwardDdtScheme.cu
 finiteVolume/finiteVolume/devicefvc/cudafvcSurfaceIntegrate.cu
 finiteVolume/finiteVolume/gradSchemes/deviceGaussGrad/cudaGaussGrad.cu
 finiteVolume/finiteVolume/laplacianSchemes/deviceGaussLaplacianScheme/cudaGaussLaplacianScheme.cu
@@ -21,4 +22,5 @@ OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cudalduMatrixTemplates.cu
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/deviceProcessorLduInterfaceField/cudaProcessorLduInterfaceField.cu
 OpenFOAM/primitives/transform/cudaTransform.cu
 OpenFOAM/memoryPool/cudaMemoryPoolExecutor.cu
+deviceTurbulence/deviceTurbulenceModels/LES/deviceWALE/cudaWALE.cu
 tools/cudaTaylorGreen.cu

@@ -222,16 +222,24 @@ public:
     //- Store the old-time field
     void storeOldTimes() const;
 
+    //- Store the old-time field
+    void storeOldTime() const;
+
     //- Correct boundary field
     void correctBoundaryConditions();
 
     //- Return non-const old time field
     const deviceSurfaceField<T>& oldTime() const;
 
+    deviceSurfaceField<T>& oldTime();
+
     // Reset to zero the field and the boundary patches
     void reset();
 
     // Member Operators
+
+        //- Negate the field inplace. See notes in Field
+        void negate();
 
         //- Copies data from one field to another already initialized
         void operator=(const deviceSurfaceField<T>& sf);
@@ -288,11 +296,26 @@ tmp<deviceSurfaceField<T>> operator-
 );
 
 template <typename T>
+tmp<deviceSurfaceField<T>> operator-
+(
+    const tmp<deviceSurfaceField<T>>&,
+    const tmp<deviceSurfaceField<T>>&
+);
+
+template <typename T>
 tmp<deviceSurfaceField<T>> operator*
 (
     const deviceSurfaceField<T>&,
     const scalar&
 );
+
+template <typename T>
+tmp<deviceSurfaceField<T>> operator*
+(
+    const tmp<deviceSurfaceField<T>>&,
+    const scalar&
+);
+
 
 template <typename T>
 tmp<deviceSurfaceField<T>> operator*

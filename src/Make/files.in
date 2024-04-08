@@ -12,6 +12,7 @@ finiteVolume/fields/fvPatchFields/derived/deviceNoSlip/deviceNoSlipPatchField.C
 finiteVolume/fields/fvPatchFields/devicePatchField/deviceBoundaryField.C
 finiteVolume/finiteVolume/convectionSchemes/deviceConvectionScheme/deviceConvectionSchemes.C
 finiteVolume/finiteVolume/convectionSchemes/deviceGaussConvectionScheme/deviceGaussConvectionSchemes.C
+finiteVolume/finiteVolume/ddtSchemes/deviceBackwardDdtScheme/deviceBackwardDdtSchemes.C
 finiteVolume/finiteVolume/ddtSchemes/deviceEulerDdtScheme/deviceEulerDdtSchemes.C
 finiteVolume/finiteVolume/ddtSchemes/deviceSteadyStateDdtScheme/deviceSteadyStateDdtSchemes.C
 finiteVolume/finiteVolume/divSchemes/deviceDivScheme/deviceDivSchemes.C
@@ -52,5 +53,6 @@ OpenFOAM/matrices/devicelduMatrix/solvers/linearSolverContextTable.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG/devicePBiCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/devicePCG.C
 OpenFOAM/matrices/deviceLduMatrix/deviceLduMatrix/deviceLduInterfaceField/deviceLduInterfaceField.C
+deviceTurbulence/deviceTurbulenceModel/deviceTurbulenceModel.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAM

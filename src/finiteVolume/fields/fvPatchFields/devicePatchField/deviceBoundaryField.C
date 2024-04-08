@@ -313,6 +313,16 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::copyOut(T* const boundaryFi
     return;
 }
 
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::negate()
+{
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        this->patchFields_[patchi].ref().negate();
+    }
+    return;
+}
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //

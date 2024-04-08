@@ -1,40 +1,248 @@
 #!/bin/bash
+#------------------------------------------------------------------------------
+# =========                 |
+# \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+#  \\    /   O peration     |
+#   \\  /    A nd           | www.openfoam.com
+#    \\/     M anipulation  |
+#------------------------------------------------------------------------------
+#     Copyright (C) 2011-2016 OpenFOAM Foundation
+#     Copyright (C) 2017-2022 OpenCFD Ltd.
+#     Copyright (C) 2022-2023 Cineca
+#------------------------------------------------------------------------------
+# License
+#     This file is part of OpenFOAM, distributed under GPL-3.0-or-later.
+#
+# Script
+#     runUnitTests.sh
+#
+# Description
+#     Bash script to automate running zeptoFOAM's unit tests
+#
+#------------------------------------------------------------------------------
+
+
+# Help message
+printHelp()
+{
+    echo " "
+    echo " Usage: ./runUnitTests.sh [option]"
+    echo ""
+    echo "options:"
+    echo "  -h       | -help           : Show help"
+    echo "  -cu      | -cuda           : Specify whether cuda is enabled"
+    echo "                               (this is useful for parallel runs)"
+    echo "  -n N     | -np N           : Run in parallel over N processes"
+    echo "  -ut LIST | -unittests LIST : Specify which unit tests to run"
+    echo "  -tc LIST | -testcases LIST : Specify which test cases to run the"
+    echo "                               unit tests on"
+    echo ""
+};
+
+# Delete all subfolders of a parallel run
+clearParallelRun()
+{
+    if [[ -d "processor0" ]]; then :
+        rm -rf processor*
+    fi
+}
+
+# Link test case and run blockMesh if missing
+linkTestCase()
+{
+    testCase="$1"
+    tempFileName="$2"
+    testCaseDir="../../testCases/${testCase}"
+    if [[ ! -d "${testCaseDir}/constant/polyMesh" ]]; then :
+        blockMesh -case "${testCaseDir}" > "${tempFileName}"
+    fi
+    ./createLinks "${testCase}"
+}
+
+# Launch selected unit test, in parallel if requested
+launchUnitTest()
+{
+    unitTest="$1"
+    tempFileName="$2"
+    numProcesses="$3"
+    have_cuda="$4"
+
+    if [[ ${numProcesses} -gt 1 ]]; then :
+
+        # Check for a previous parallel run with a different number of processes
+        if [[ -d "processor${numProcesses}" ]] || [[ ! -d "processor$((numProcesses-1))" ]]; then :
+            clearParallelRun
+        fi
+
+        # Decompose the case if not done already
+        if [[ ! -d "processor0" ]] || [[ ! -d "processor$((numProcesses-1))" ]]; then :
+            decomposePar -decomposeParDict "system/decomposeParDict.${numProcesses}" > ${tempFileName}
+        fi
+
+        if [[ "${have_cuda}" == "true" ]]; then :
+            # Build parallel execution command for cuda version
+            # WARNING: This currently works only for a single node
+            gpu=0
+            launchCommand=""
+            while [[ ${gpu} -lt ${numProcesses} ]]; do :
+                launchCommand="${launchCommand}-np 1 -x CUDA_VISIBLE_DEVICES=${gpu} ./${unitTest} -parallel"
+                if [[ ! ${gpu} == $((numProcesses-1)) ]]; then :
+                    launchCommand="${launchCommand} : "
+                fi
+                gpu=$((gpu+1))
+            done
+        else
+            # Simple parallel execution command (CPU version)
+            launchCommand="-np ${numProcesses} ./${unitTest} -parallel"
+        fi
+        launchCommand="mpirun ${launchCommand}"
+        # Parallel run
+        ${launchCommand} > ${tempFileName}
+    else
+        # Serial run
+        ./${unitTest} > ${tempFileName}
+    fi
+}
+
+#------------------------------------------------------------------------------
+# Initialize variables
 
 # Unit tests to run
+unitTestFullList="$(cat wmake/unitTestList)"
 unitTestList=(  "gradient"     \
-                "geoFieldCopy" \
-                "geoMeshFld"   \
                 "laplacianFoamTest" \
-                "icoFoamTest" )
+                "icoFoamTest" \
+                "pisoFoamTest" )
+#               "geoFieldCopy" \
+#               "geoMeshFld"   \
 
 # Test cases to be used
+testCaseFullList="$(ls testCases)"
 testCaseList=(  "cavity2D" \
                 "cavity3D" \
                 "cavity3D_unstructured" )
 
+numProcesses=1
+
+#------------------------------------------------------------------------------
+# Parse arguments and options
+while [ "$#" -gt 0 ]
+do
+    case "$1" in
+        ('') ;;
+        (- | --) shift; break ;;  # Stop option parsing
+
+        # Show help
+        -h | -help*)
+            printHelp
+            exit
+            ;;
+
+        # Compile cuda version
+        -cu | -cuda*)
+            export have_cuda=true
+            ;;
+
+        # Parallel run on a specified number of cores
+        -n | -np*)
+            case "$2" in
+            [0-9]*)
+                numProcesses=$2
+                shift
+                ;;
+            esac
+            ;;
+
+         # Specify which unit tests to run
+        -ut | -unittests*)
+            iterate=true
+            ii=0
+            unitTestList=()
+            while ${iterate}; do :
+                iterate=false
+                for unitTest in ${unitTestFullList}; do :
+                    if [ "$2" == "$(basename ${unitTest})" ]; then :
+                        unitTestList[${ii}]="$(basename ${unitTest})"
+                        ii=$((ii+1))
+                        shift
+                        iterate=true
+                        break
+                    fi
+                done
+            done
+            ;;
+
+         # Specify which test cases to run
+        -tc | -testcases*)
+            iterate=true
+            jj=0
+            testCaseList=()
+            while ${iterate}; do :
+                iterate=false
+                for testCase in ${testCaseFullList}; do :
+                    if [ "$2" == "$(basename ${testCase})" ]; then :
+                        testCaseList[${jj}]="$(basename ${testCase})"
+                        jj=$((jj+1))
+                        shift
+                        iterate=true
+                        break
+                    fi
+                done
+            done
+            ;;
+
+        # Default
+        *)
+            break
+            ;;
+
+    esac
+    shift
+done
+
+parallelMessage=""
+if [[ ${numProcesses} -gt 1 ]]; then :
+    parallelMessage=" over ${numProcesses} processes"
+fi
+
+#------------------------------------------------------------------------------
+# Run unit tests
 passed=0
 failed=0
-if [[ ! -d ${TMPDIR} ]]; then :
-    export TMPDIR="."
+if [[ -d ${TMPDIR} ]]; then :
+    TMPDIR_LOCAL="${TMPDIR}"
+else
+    TMPDIR_LOCAL="."
 fi
+
 time1="$(date +%s)"
 for unitTest in "${unitTestList[@]}"; do :
-    cd unitTests/${unitTest}
+    cd "unitTests/${unitTest}"
+
     for testCase in "${testCaseList[@]}"; do :
-        tempFileName="${TMPDIR}/temp_$(date +%N)"
-        ./createLinks ${testCase}
+
+        tempFileName="${TMPDIR_LOCAL}/temp_$(date +%N)"
+
+        linkTestCase ${testCase} ${tempFileName}
+
         echo ""
-        echo "Running ${unitTest} unit test with ${testCase} setup:"
-        ./${unitTest} > ${tempFileName}
+        echo "Running ${unitTest} unit test with ${testCase} setup${parallelMessage}:"
+
+        launchUnitTest ${unitTest} ${tempFileName} ${numProcesses} ${have_cuda}
+
         grep -E "(PASS|FAIL)" ${tempFileName}
         passed=$((passed+$(grep "PASS" ${tempFileName} | wc -l)))
         failed=$((failed+$(grep "FAIL" ${tempFileName} | wc -l)))
         rm -rf ${tempFileName}
+
     done
     cd ../..
+
 done
 time2="$(date +%s)"
 
+#------------------------------------------------------------------------------
+# Output results
 echo ""
 echo "Time elapsed: $((time2-time1)) [s]"
 echo ""
@@ -42,3 +250,5 @@ echo "Tests run    :  $((passed+failed))"
 echo "Tests passed :  ${passed}"
 echo "Tests failed :  ${failed}"
 echo ""
+
+#------------------------------------------------------------------------------

@@ -241,6 +241,9 @@ public:
     //- Store the old-time field
     void storeOldTimes() const;
 
+    //- Store the old-time field
+    void storeOldTime() const;
+
     //- Does the field need a reference level for solution
     bool needReference() const;
 
@@ -249,6 +252,8 @@ public:
 
     //- Return non-const old time field
     const deviceVolumeField<T>& oldTime() const;
+
+    deviceVolumeField<T>& oldTime();
 
     // Set a reference value for the field. This routine works for scalar fields
     // or for vector field but the refValue is the same for all the components.
@@ -278,6 +283,7 @@ public:
 
         void operator/=(const deviceField<scalar>& fld);
 
+        void operator*=(const scalar& vf);
 };
 
 template <typename T>
@@ -322,10 +328,24 @@ tmp<deviceVolumeField<T>> operator-
 );
 
 template <typename T>
+tmp<deviceVolumeField<T>> operator-
+(
+    const tmp<deviceVolumeField<T>>&,
+    const tmp<deviceVolumeField<T>>&
+);
+
+template <typename T>
 tmp<deviceVolumeField<T>> operator*
 (
     const deviceVolumeField<T>&,
     const deviceVolumeField<scalar>&
+);
+
+template <typename T>
+tmp<deviceVolumeField<T>> operator*
+(
+    const deviceVolumeField<T>&,
+    const scalar&
 );
 
 template <typename T>

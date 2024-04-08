@@ -152,6 +152,9 @@ public:
     // For each patch, copies boundary patch data to array
     void copyOut(T* const boundaryField);
 
+    // Self explaining
+    void negate();
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

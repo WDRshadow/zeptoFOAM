@@ -4,3 +4,4 @@ geoFieldCopy
 geoMeshFld
 laplacianFoamTest
 icoFoamTest
+pisoFoamTest

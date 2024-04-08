@@ -346,7 +346,7 @@ public:
 
         // void operator=(const devicelduMatrix&);
 
-        // void negate();
+        void negate();
 
         void operator+=(const devicelduMatrix&);
         void operator-=(const devicelduMatrix&);
