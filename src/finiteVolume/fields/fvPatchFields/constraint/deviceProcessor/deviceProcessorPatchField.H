@@ -97,6 +97,8 @@ private:
             //- Neighbour-cell transformation tensor
             mutable deviceField<tensor> reverseT_;
 
+            //- delta
+            mutable deviceField<vector> delta_;
     // Private Member Functions
 
         //- Receive and send requests have both completed
@@ -273,6 +275,9 @@ public:
         {
             return pTraits<T>::rank;
         }
+
+        //- Return neighbour field given internal field
+        virtual const deviceField<vector>& delta() const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
