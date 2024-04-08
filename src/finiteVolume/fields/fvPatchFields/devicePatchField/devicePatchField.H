@@ -294,9 +294,6 @@ public:
     //- Return patch-normal gradient
     virtual tmp<deviceField<T>> snGrad() const;
 
-    //- Return patch-normal gradient
-    virtual const deviceField<vector>& delta() const;
-
     //- Update the coefficients associated with the patch field
     //  Sets Updated to true
     virtual void updateCoeffs();

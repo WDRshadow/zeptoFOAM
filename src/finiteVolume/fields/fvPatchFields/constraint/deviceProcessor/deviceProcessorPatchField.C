@@ -126,22 +126,6 @@ Foam::deviceProcessorPatchField<T>::snGrad
     NotImplemented;
 }
 
-template <typename T>
-const Foam::deviceField<Foam::vector>&
-Foam::deviceProcessorPatchField<T>::delta
-(
-) const
-{
-	if (this->delta_.size() == 0)
-	{
-		const vectorField& origDelta = this->procPatch_.origPatch().delta()();
-        this->delta_ = deviceField<vector>(origDelta.size(), origDelta.cdata());
-	}
-	return this->delta_;
-}
-
-
-
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 

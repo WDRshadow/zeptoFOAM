@@ -129,6 +129,7 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
     const GradVolFieldType& gradc = tgradc();
 
     const deviceSurfaceField<scalar>& CDweights = vf.mesh().deviceSurfaceInterpolation::weights();
+    const deviceSurfaceField<vector>& deltas = vf.mesh().deviceSurfaceInterpolation::delta();
 
     const deviceField<label>& owner = mesh.owner();
     const deviceField<label>& neighbour = mesh.neighbour();
@@ -189,7 +190,7 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
             );
 
             // Build the d-vectors
-            deviceField<vector> pd(CDweights.boundaryField()[patchi].delta());
+            deviceField<vector> pd(deltas.boundaryField()[patchi]);
 
             for(label face=0;face<pLim.size();face++)
             {

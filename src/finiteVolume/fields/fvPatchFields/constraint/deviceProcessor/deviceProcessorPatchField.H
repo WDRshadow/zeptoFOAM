@@ -275,9 +275,6 @@ public:
         {
             return pTraits<T>::rank;
         }
-
-        //- Return neighbour field given internal field
-        virtual const deviceField<vector>& delta() const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

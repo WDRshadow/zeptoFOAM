@@ -34,14 +34,6 @@ License
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 template <typename T>
-const Foam::deviceField<Foam::vector>& Foam::devicePatchField<T>::delta() const
-{
-    NotImplemented;
-    deviceField<vector> a;
-	return a;
-}
-
-template <typename T>
 Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
 {
     tmp<deviceField<T>> tfld
