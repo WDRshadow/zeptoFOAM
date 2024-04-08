@@ -11,6 +11,9 @@
 temp_*
 processor*
 constant/polyMesh
+system/blockMeshDict
+system/fvSchemes
+system/fvSolution
 Make/linux*
 gradient
 
