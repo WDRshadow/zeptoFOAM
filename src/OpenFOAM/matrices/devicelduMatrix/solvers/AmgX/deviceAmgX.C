@@ -37,10 +37,6 @@ License
 
 #include "globalIndex.H"
 
-// #ifdef have_cuda
-// #include "global.cuh"
-// #endif
-
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -297,7 +293,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
 
     label nGlobalCells;
 
-    if(Pstream::nProcs() == 1)
+    if(!Pstream::parRun())
     {
         nGlobalCells = nCells;
         Amat.applyPermutation(this->matrix_);

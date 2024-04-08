@@ -12,9 +12,7 @@ EXE_LIBS = \
     -lfvOptions \
     -lmeshTools \
     -L$(FOAM_USER_LIBBIN) \
-    -L$(MPI_ARCH_PATH)/lib/ \
-    -lmpi \
-    -lmpi_cxx
+    -L$(MPI_ARCH_PATH)/lib/
 
 WMAKE_LOCAL=$(MAKE_DIR)/../../../../../wmake
 include $(WMAKE_LOCAL)/c++

@@ -170,7 +170,7 @@ public:
             if (isFile(optionsFile))
             {               
                 // AMGx initialize
-                if(Pstream::nProcs() == 1)
+                if(!Pstream::parRun())
                 {
                     amgx.initialize(mode, optionsFile);
                 }
@@ -211,7 +211,7 @@ public:
 
             string configStr = writeConfigurationString(solverDict.subDict("AmgXconfig"));
 
-            if(Pstream::nProcs() == 1)
+            if(!Pstream::parRun())
             {
                 amgx.initialize(mode, configStr);
             }

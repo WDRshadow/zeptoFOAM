@@ -55,8 +55,6 @@ SourceFiles
 #include "IOstreams.H"
 #include "deviceCsrMatrix.H"
 
-#include <mpi.h>
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -108,7 +106,7 @@ class AmgXSolver
 
         void initialize
         (
-            const MPI_Comm &comm,
+            const label &commId,
             const word &modeStr,
             const string &configStr //fileName &cfgFile
         );
@@ -244,8 +242,8 @@ class AmgXSolver
         /** \brief A communicator for local world (i.e., in-node). */
         // MPI_Comm                localCpuWorld;
 
-        /** \brief A communicator for MPI processes that can talk to GPUs. */
-        MPI_Comm                   gpuWorld_ = MPI_COMM_NULL;
+        /** \brief the index of the MPI communicator processes that can talk to GPUs. */
+        int                      gpuWorld_;
 
         /** \brief A communicator for processes sharing the same devices. */
         // MPI_Comm                devWorld;
@@ -275,7 +273,7 @@ class AmgXSolver
         // PetscMPIInt             myDevWorldRank;
 
         /** \brief A parameter used by AmgX. */
-        label                     ring;
+        label                   ring;
 
         /** \brief AmgX solver mode. */
         AMGX_Mode               mode;
@@ -329,10 +327,10 @@ class AmgXSolver
          * The \p comm provided will be duplicated and saved to the
          * \ref AmgXSolver::globalCpuWorld "globalCpuWorld".
          *
-         * \param comm [in] Global communicator.
+         * \param comm [in] Global communicator index.
          * \return PetscErrorCode.
          */
-        void initMPIcomms(const MPI_Comm &comm);
+        void initComms(const int &commId);
 
         /** \brief Perform necessary initialization of AmgX.
          *
