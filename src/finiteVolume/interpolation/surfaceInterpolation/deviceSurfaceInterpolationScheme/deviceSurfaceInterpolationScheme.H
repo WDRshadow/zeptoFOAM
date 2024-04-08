@@ -185,7 +185,7 @@ public:
         );
 
         //- Return the interpolation weighting factors for the given field
-        virtual const deviceSurfaceField<scalar>& weights
+        virtual tmp<deviceSurfaceField<scalar>> weights
         (
             const deviceVolumeField<Type>& vf
         ) const = 0;
