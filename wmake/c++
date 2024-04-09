@@ -12,12 +12,12 @@ ifneq (,$(findstring true,$(have_cuda)))
     CC += -gpu=cc$(NVARCH) -cuda
     LINKEXE += -lcudart -lcusparse
     include $(WMAKE_LOCAL)/cuda
+endif
 
-    ifneq (,$(findstring true,$(have_amgx)))
-        LIB_LIBS += -L$(AMGX_LIB) -lamgxsh
-        EXE_INC += -I$(AMGX_INC)
-        c++FLAGS += -Dhave_amgx
-    endif
+ifneq (,$(findstring true,$(have_amgx)))
+    LIB_LIBS += -L$(AMGX_LIB) -lamgxsh -fopenmp
+    EXE_INC += -I$(AMGX_INC)
+    c++FLAGS += -Dhave_amgx
 endif
 
 #------------------------------------------------------------------------------

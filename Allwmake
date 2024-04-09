@@ -31,6 +31,7 @@ printHelp()
     echo "  -h       | -help           : Show help"
     echo "  -cu [N]  | -cuda [N]       : Compile with cuda enabled and compute"
     echo "                               capability N if specified"
+    echo "  -am      | -amgx	       : Compile considering AmgX library"
     echo "  -cl      | -clean          : Launch wclean script in all subfolders"
     echo "  -jN      | -j N | -j       : Compile using all or specified N"
     echo "                               cores / hyperthreads"

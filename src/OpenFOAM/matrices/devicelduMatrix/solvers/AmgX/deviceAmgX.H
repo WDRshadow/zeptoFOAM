@@ -44,6 +44,7 @@ SourceFiles
 #define device_AmgX_H
 
 #include "devicelduMatrix.H"
+#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -77,6 +78,20 @@ class deviceAmgX
 
         //- No copy assignment
         void operator=(const deviceAmgX&) = delete;
+
+        //- Compute matrix addressing and value permutation for AmgX use
+        void buildAndApplyMatrixPermutation
+        (
+            deviceCsrMatrix& csrMatrix,
+            label& nRowsGlobal
+        ) const;
+
+        //- Compute matrix value permutation for AmgX use
+        void applyMatrixPermutation
+        (
+            deviceCsrMatrix& csrMatrix,
+            label& nRowsGlobal
+        ) const;
 
 
 public:
