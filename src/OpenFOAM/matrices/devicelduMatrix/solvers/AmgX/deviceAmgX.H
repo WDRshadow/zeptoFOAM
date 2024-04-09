@@ -80,14 +80,14 @@ class deviceAmgX
         void operator=(const deviceAmgX&) = delete;
 
         //- Compute matrix addressing and value permutation for AmgX use
-        void matrixPermutation
+        void buildAndApplyMatrixPermutation
         (
             deviceCsrMatrix& csrMatrix,
             label& nRowsGlobal
         ) const;
 
         //- Compute matrix value permutation for AmgX use
-        void matrixValuesPermutation
+        void applyMatrixPermutation
         (
             deviceCsrMatrix& csrMatrix,
             label& nRowsGlobal

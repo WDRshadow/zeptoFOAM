@@ -79,7 +79,7 @@ Foam::deviceAmgX::deviceAmgX
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 //- construct the matrix for AmgX
-void Foam::deviceAmgX::matrixPermutation
+void Foam::deviceAmgX::buildAndApplyMatrixPermutation
 (
     deviceCsrMatrix& csrMatrix,
     label& nRowsGlobal
@@ -196,7 +196,7 @@ void Foam::deviceAmgX::matrixPermutation
 
 
 //- construct the matrix for AmgX
-void Foam::deviceAmgX::matrixValuesPermutation
+void Foam::deviceAmgX::applyMatrixPermutation
 (
     deviceCsrMatrix& csrMatrix,
     label& nRowsGlobal
@@ -300,8 +300,8 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     }
     else
     {
-        if(!Amat.hasPermutation()) matrixPermutation(Amat, nGlobalCells);
-        else matrixValuesPermutation(Amat, nGlobalCells);
+        if(!Amat.hasPermutation()) buildAndApplyMatrixPermutation(Amat, nGlobalCells);
+        else applyMatrixPermutation(Amat, nGlobalCells);
     }
 
     label nnz = Amat.values().size();
