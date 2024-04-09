@@ -35,19 +35,6 @@ Description
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
-Foam::deviceFilteredLinear3V<Type>::weights
-(
-    const deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<scalar>& CDweights,
-    tmp<deviceSurfaceField<scalar>> tLimiter
-) const
-{
-	NotImplemented;
-	return tLimiter;
-}
-
 template<>
 Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
 Foam::deviceFilteredLinear3V<Foam::vector>::weights
@@ -92,17 +79,6 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
 
     return tLimiter;
 }
-
-template<class Type>
-void Foam::deviceFilteredLinear3V<Type>::calcLimiter
-(
-    const deviceVolumeField<Type>& vf,
-    deviceSurfaceField<scalar>& tlimiterField
-) const
-{
-NotImplemented;
-}
-
 
 template<>
 void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
@@ -225,9 +201,3 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
 template class Foam::deviceFilteredLinear3V<Foam::scalar>;
 template class Foam::deviceFilteredLinear3V<Foam::vector>;
 template class Foam::deviceFilteredLinear3V<Foam::tensor>;
-
-//template void Foam::deviceFvMatrix<Foam::vector>::addBoundaryDiag
-//(
-//    deviceField<scalar>& diag,
-//    const direction cmpt
-//) const;

@@ -53,6 +53,29 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::deviceFilteredLinear3V<T
     return tlimiterField;
 }
 
+template<class Type>
+Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
+Foam::deviceFilteredLinear3V<Type>::weights
+(
+    const deviceVolumeField<Type>& vf,
+    const deviceSurfaceField<scalar>& CDweights,
+    tmp<deviceSurfaceField<scalar>> tLimiter
+) const
+{
+	NotImplemented;
+	return tLimiter;
+}
+
+template<class Type>
+void Foam::deviceFilteredLinear3V<Type>::calcLimiter
+(
+    const deviceVolumeField<Type>& vf,
+    deviceSurfaceField<scalar>& tlimiterField
+) const
+{
+NotImplemented;
+}
+
 // ************************************************************************* //
 
 
