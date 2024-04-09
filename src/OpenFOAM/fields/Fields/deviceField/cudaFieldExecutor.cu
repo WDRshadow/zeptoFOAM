@@ -418,6 +418,22 @@ void cudaLerp
     }
 }
 
+template<int nComps>
+__global__
+void cudaNeg
+(
+    const int size,
+    const double* fldAPtr,
+    double* fldBPtr
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli<nComps*size)
+    {
+        fldBPtr[celli] = (fldAPtr[celli] < 0) ? 1.0 : 0.0;
+    }
+}
+
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
@@ -823,6 +839,26 @@ void Foam::cudaFieldExecutor::lerp
     return;
 }
 
+template<typename Type>
+void Foam::cudaFieldExecutor::neg
+(
+    const deviceField<Type>& fldA,
+    deviceField<Type>& fldB
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const double* fldAPtr = reinterpret_cast<const double*>(fldA.cdata());
+    double* fldBPtr = reinterpret_cast<double*>(fldB.data());
+    cudaNeg<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        fldA.size(),
+        fldAPtr,
+        fldBPtr
+    );
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecudaFieldExecutorFunctions(Type)                                                                                     \
@@ -844,7 +880,8 @@ template void Foam::cudaFieldExecutor::divide(Foam::deviceField<Type>&, const Fo
 template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
 template void Foam::cudaFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
 template void Foam::cudaFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
-                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
+                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;          \
+template void Foam::cudaFieldExecutor::neg(const Foam::deviceField<Type>&, Foam::deviceField<Type>&) const;
 
 makecudaFieldExecutorFunctions(Foam::scalar)
 makecudaFieldExecutorFunctions(Foam::vector)

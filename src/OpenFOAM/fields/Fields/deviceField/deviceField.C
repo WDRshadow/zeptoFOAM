@@ -585,6 +585,19 @@ Foam::tmp<Foam::deviceField<Type>> Foam::lerp
     return tD;
 };
 
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::neg
+(
+    const deviceField<Type>& tA
+)
+{
+    tmp<deviceField<Type>> tB = tA.clone();
+    deviceField<Type>& tBRef = tB.ref();
+    std::visit([&tA, &tBRef](const auto& exec)
+               { exec.template neg<Type>(tA, tBRef); },
+                 tA.exec());
+    return tB;
+};
 
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
@@ -632,6 +645,12 @@ template class Foam::deviceField<Foam::tensor>;
         const Foam::deviceField<Foam::scalar>& tC                \
     );
 
+#define makeFieldNeg(Type)                                      \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> Foam::neg \
+    (                                                           \
+        const Foam::deviceField<Foam::Type>& tA                 \
+    );
+
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::scalar>>& tf);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::vector>>& tf);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::tensor>>& tf);
@@ -663,5 +682,9 @@ makeFieldGlobalOperator(deviceField, tensor, scalar, /)
 makeFieldLerp(scalar)
 makeFieldLerp(vector)
 makeFieldLerp(tensor)
+
+makeFieldNeg(scalar)
+makeFieldNeg(vector)
+makeFieldNeg(tensor)
 
 // ************************************************************************* //

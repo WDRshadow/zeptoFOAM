@@ -258,6 +258,12 @@ tmp<deviceField<Type>> lerp
     const deviceField<scalar>&
 );
 
+template<class Type>
+tmp<deviceField<Type>> neg
+(
+    const deviceField<Type>&
+);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
