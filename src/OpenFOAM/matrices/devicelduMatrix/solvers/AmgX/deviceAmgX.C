@@ -85,7 +85,7 @@ void Foam::deviceAmgX::buildAndApplyMatrixPermutation
     label& nRowsGlobal
 ) const
 {
-    const lduInterfacePtrsList interfaces(this->matrix_.mesh().openFoamMesh().interfaces()); 
+    const lduInterfacePtrsList interfaces(this->matrix_.mesh().openFoamMesh().interfaces());
 
     // Local degrees-of-freedom i.e. number of local rows
     const label nLocalRows = this->matrix_.mesh().nCells();
@@ -93,7 +93,7 @@ void Foam::deviceAmgX::buildAndApplyMatrixPermutation
     nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
 
     // Number of internal faces (connectivity)
-    const label nIntFaces = this->matrix_.mesh().nInternalFaces();    
+    const label nIntFaces = this->matrix_.mesh().nInternalFaces();
 
     const globalIndex globalNumbering(nLocalRows);
 
@@ -102,7 +102,7 @@ void Foam::deviceAmgX::buildAndApplyMatrixPermutation
     label lowOffGlobal = globalNumbering.toGlobal(firstLowerInd) - firstLowerInd;
     const label firstUpperInd = this->matrix_.mesh().openFoamMesh().neighbour()[0]; // upper.cdata()[0];
     label uppOffGlobal = globalNumbering.toGlobal(firstUpperInd) - firstUpperInd;
-    
+
     labelList globalCells
     (
         identity
@@ -210,7 +210,7 @@ void Foam::deviceAmgX::applyMatrixPermutation
     nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
 
     //- Number of internal faces (connectivity)
-    const label nIntFaces = this->matrix_.mesh().nInternalFaces();    
+    const label nIntFaces = this->matrix_.mesh().nInternalFaces();
 
     //- Connections to neighbouring processors
     const label nReq = Pstream::nRequests();

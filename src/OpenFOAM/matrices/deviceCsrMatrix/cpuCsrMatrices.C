@@ -519,7 +519,7 @@ void Foam::deviceCsrMatrix:: applyPermutation
         valuesPtr_->data()
     );
 
-    // make 
+    // make
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //

@@ -180,7 +180,7 @@ void Foam::AmgXSolver::initAmgX(const string &configStr)
     AMGX_SAFE_CALL(AMGX_config_add_parameters(&cfg, "exception_handling=1"));
 
     //- create an AmgX resource object, only the first instance is in charge
-    if (count == 1) 
+    if (count == 1)
     {
         if (!Pstream::parRun())
         {
@@ -281,7 +281,7 @@ void Foam::AmgXSolver::setOperator
 
     //- upload matrix A to AmgX
     if (!Pstream::parRun())
-    {      
+    {
         AMGX_matrix_upload_all(
             AmgXA, nLocalRows, nLocalNz, 1, 1,
             ownStart, colInd, matValues, nullptr);
@@ -309,7 +309,7 @@ void Foam::AmgXSolver::setOperator
         //- Calculate the global offsets
         for(int i = 0; i < gpuWorldSize_; ++i)
         {
-            offsets.data()[i+1] = offsets.data()[i] + nRowsPerGPU.data()[i]; 
+            offsets.data()[i+1] = offsets.data()[i] + nRowsPerGPU.data()[i];
         }
 
         AMGX_distribution_set_partition_data(dist, AMGX_DIST_PARTITION_OFFSETS, offsets.data());

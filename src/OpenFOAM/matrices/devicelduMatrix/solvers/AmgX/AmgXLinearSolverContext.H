@@ -168,7 +168,7 @@ public:
             word mode = "dDDI";
 
             if (isFile(optionsFile))
-            {               
+            {
                 // AMGx initialize
                 if(!Pstream::parRun())
                 {
@@ -180,7 +180,7 @@ public:
                     amgx.initialize(Pstream::myWorldID(), mode, optionsFile);
                     Pstream::waitRequests(nReq);
                 }
-                
+
             }
             else
             {

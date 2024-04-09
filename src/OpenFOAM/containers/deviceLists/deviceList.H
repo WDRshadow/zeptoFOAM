@@ -98,7 +98,7 @@ public:
 
         // Copies data into pool from pool
         virtual void copy(const deviceList<T>& srcList, uint64 tgtOffset = 0, uint64 srcOffset = 0);
-        
+
         // Copies data into pool from OpenFOAM UList
         virtual void copyIn(const UList<T>& srcList, uint64 nElements = 0, uint64 offset = 0);
 

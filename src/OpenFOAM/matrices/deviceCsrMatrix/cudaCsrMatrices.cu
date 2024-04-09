@@ -116,7 +116,7 @@ void cudaInitializeAddrExt
 }
 
 
-__global__ 
+__global__
 void cudaLocToGlobD
 (
     const int   nRows,
@@ -133,7 +133,7 @@ void cudaLocToGlobD
 }
 
 
-__global__ 
+__global__
 void cudaLocToGlobON
 (
     const int   nRows,
@@ -828,7 +828,7 @@ void Foam::deviceCsrMatrix:: applyPermutation
     {
         valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
     }
-    
+
     // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
     deviceField<Foam::scalar> valuesTmp(totNnz);
 
