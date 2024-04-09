@@ -53,7 +53,6 @@ EXE_INC = \
     -IOpenFOAM/memoryPool \
     -Itools \
     -Idebug \
-    -I$(MPI_ARCH_PATH)/include \
     -I$(FOAM_SRC)/Pstream/mpi
 
 LIB_LIBS = \
