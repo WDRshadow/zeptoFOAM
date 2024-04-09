@@ -234,7 +234,6 @@ void Foam::AmgXSolver::finalize()
         AMGX_resources_destroy(rsrc);
         AMGX_SAFE_CALL(AMGX_config_destroy(cfg));
 
-        AMGX_SAFE_CALL(AMGX_finalize_plugins());
         AMGX_SAFE_CALL(AMGX_finalize());
     }
     else
