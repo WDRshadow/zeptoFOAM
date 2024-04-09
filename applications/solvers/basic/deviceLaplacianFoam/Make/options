@@ -4,15 +4,13 @@ EXE_INC = \
     -I. \
     -I../../../../src \
     -I../../../../src/lnInclude \
-    -Idebug \
-    -I$(MPI_ARCH_PATH)/include 
+    -Idebug
 
 EXE_LIBS = \
     -lfiniteVolume \
     -lfvOptions \
     -lmeshTools \
-    -L$(FOAM_USER_LIBBIN) \
-    -L$(MPI_ARCH_PATH)/lib/
+    -L$(FOAM_USER_LIBBIN)
 
 WMAKE_LOCAL=$(MAKE_DIR)/../../../../../wmake
 include $(WMAKE_LOCAL)/c++
