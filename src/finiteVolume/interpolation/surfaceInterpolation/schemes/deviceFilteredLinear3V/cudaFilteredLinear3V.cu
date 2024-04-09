@@ -109,7 +109,7 @@ void cuda3VCalcLimiter
                          (C[nei*3 + 2]-C[own*3 + 2])*gradc[nei*9 + 8];
         double dN = 2*(dfVx*CinGcNx + dfVy*CinGcNy + dfVz*CinGcNz);
         // Calculate the limiter
-        double limiter = 1 - k*(dN - df)*(dP - df)/max(pow(dN + dP,2), 0.000001);
+        double limiter = 1 - k*(dN - df)*(dP - df)/max(pow(dN + dP,2), 1.0e-15);
 
         // Limit the limiter between linear and upwind
         pLim[face] = (limiter < 0) ? 0 : (1 < limiter) ? 1 : limiter;
