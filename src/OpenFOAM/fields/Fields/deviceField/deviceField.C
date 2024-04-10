@@ -594,7 +594,7 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
     tmp<deviceField<Type>> tB = tA.clone();
     deviceField<Type>& tBRef = tB.ref();
     std::visit([&tA, &tBRef](const auto& exec)
-               { exec.template neg<Type>(tA, tBRef); },
+               { exec.neg(tA, tBRef); },
                  tA.exec());
     return tB;
 };
@@ -684,7 +684,5 @@ makeFieldLerp(vector)
 makeFieldLerp(tensor)
 
 makeFieldNeg(scalar)
-makeFieldNeg(vector)
-makeFieldNeg(tensor)
 
 // ************************************************************************* //

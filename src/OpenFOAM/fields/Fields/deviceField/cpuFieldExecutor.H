@@ -188,11 +188,10 @@ public:
         deviceField<Type>& fldD
     ) const;
 
-    template<typename Type>
     void neg
     (
-        const deviceField<Type>& fldA,
-        deviceField<Type>& fldB
+        const deviceField<scalar>& fldA,
+        deviceField<scalar>& fldB
     ) const;
 };
 

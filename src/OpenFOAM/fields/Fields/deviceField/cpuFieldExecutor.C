@@ -347,17 +347,15 @@ void Foam::cpuFieldExecutor::lerp
     return;
 }
 
-template<typename Type>
 void Foam::cpuFieldExecutor::neg
 (
-    const deviceField<Type>& fldA,
-    deviceField<Type>& fldB
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
 ) const
 {
-    const label nComps = pTraits<Type>::nComponents;
-    const scalar* fldAPtr = reinterpret_cast<const scalar*>(fldA.cdata());
-    scalar* fldBPtr = reinterpret_cast<scalar*>(fldB.data());
-    for (label celli=0; celli<nComps*fldA.size(); ++celli)
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    for (label celli=0; celli<fldA.size(); ++celli)
     {
         fldBPtr[celli] = Foam::neg(fldAPtr[celli]);
     }
@@ -385,8 +383,7 @@ template void Foam::cpuFieldExecutor::divide(Foam::deviceField<Type>&, const Foa
 template void Foam::cpuFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
 template void Foam::cpuFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
 template void Foam::cpuFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
-                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;         \
-template void Foam::cpuFieldExecutor::neg(const Foam::deviceField<Type>&, Foam::deviceField<Type>&) const;
+                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
 
 
 makecpuFieldExecutorFunctions(Foam::scalar)

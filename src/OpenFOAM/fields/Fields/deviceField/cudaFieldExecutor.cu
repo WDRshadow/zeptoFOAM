@@ -418,7 +418,6 @@ void cudaLerp
     }
 }
 
-template<int nComps>
 __global__
 void cudaNeg
 (
@@ -428,7 +427,7 @@ void cudaNeg
 )
 {
     int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli<nComps*size)
+    if (celli<size)
     {
         fldBPtr[celli] = (fldAPtr[celli] < 0) ? 1.0 : 0.0;
     }
@@ -839,18 +838,16 @@ void Foam::cudaFieldExecutor::lerp
     return;
 }
 
-template<typename Type>
 void Foam::cudaFieldExecutor::neg
 (
-    const deviceField<Type>& fldA,
-    deviceField<Type>& fldB
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
 ) const
 {
-    const label nComps = pTraits<Type>::nComponents;
     const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    const double* fldAPtr = reinterpret_cast<const double*>(fldA.cdata());
-    double* fldBPtr = reinterpret_cast<double*>(fldB.data());
-    cudaNeg<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    cudaNeg<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         fldA.size(),
         fldAPtr,
@@ -880,8 +877,7 @@ template void Foam::cudaFieldExecutor::divide(Foam::deviceField<Type>&, const Fo
 template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
 template void Foam::cudaFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
 template void Foam::cudaFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
-                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;          \
-template void Foam::cudaFieldExecutor::neg(const Foam::deviceField<Type>&, Foam::deviceField<Type>&) const;
+                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
 
 makecudaFieldExecutorFunctions(Foam::scalar)
 makecudaFieldExecutorFunctions(Foam::vector)
