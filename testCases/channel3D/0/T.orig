@@ -20,20 +20,20 @@ internalField   uniform 0;
 
 boundaryField
 {
-    movingWall
+    inlet
     {
         type            fixedValue;
         value           uniform 1;
     }
 
-    fixedWalls
+    outlet
     {
         type            zeroGradient;
     }
 
-    frontAndBack
+    fixedWalls
     {
-        type            empty;
+        type            zeroGradient;
     }
 }
 
