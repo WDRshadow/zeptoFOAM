@@ -34,7 +34,7 @@ printHelp()
     echo "  -cl      | -clean          : Launch wclean script in all subfolders"
     echo "  -jN      | -j N | -j       : Compile using all or specified N"
     echo "                               cores / hyperthreads"
-    echo "  -um      | -umpire	       : Compile using umpire memory pool"
+    echo "  -um      | -umpire	       : Use umpire memory pool"
     echo "  -s  LIST | -solver    LIST : Specify which solvers to compile"
     echo "  -ut LIST | -unittests LIST : Specify which unit tests to compile"
     echo ""
@@ -71,6 +71,12 @@ createFileList()
     else
         cat filesCpu files.in > files
     fi
+        
+    #add umpire files
+    if [[ "${have_umpire}" == "true" ]]; then :
+        cat filesUmpire >> files
+    fi
+
     cd ..
 };
 
@@ -280,6 +286,19 @@ if [[ "${have_amgx}" == "true" ]]; then :
     if [[ ! -d "${AMGX_LIB}" ]]; then :
         echo "ERROR: Environment variable \"AMGX_LIB\" does not point to a valid folder."
         echo "Please set up AMGX_LIB so that it points to AmgX build folder."
+        exit 1
+    fi
+fi
+
+if [[ "${have_umpire}" == "true" ]]; then :
+    if [[ ! -d "${UMPIRE_INC}" ]]; then :
+        echo "ERROR: Environment variable \"UMPIRE_INC\" does not point to a valid folder."
+        echo "Please set up UMPIRE_INC so that it points to UMPIRE include folder."
+        exit 1
+    fi
+    if [[ ! -d "${UMPIRE_LIB}" ]]; then :
+        echo "ERROR: Environment variable \"UMPIRE_LIB\" does not point to a valid folder."
+        echo "Please set up UMPIRE_LIB so that it points to UMPIRE build folder."
         exit 1
     fi
 fi

@@ -4,7 +4,7 @@
 pub="/leonardo/pub/userinternal/ggiaquin"
 module purge
 module load profile/base
-module load nvhpc/23.11
+module load nvhpc/23.1
 module load cuda/12.1
 module load zlib/1.2.13--gcc--11.3.0
 module load boost/1.80.0--openmpi--4.1.4--nvhpc--23.1
