@@ -31,11 +31,6 @@ License
 #include <cstring>
 #include "memCopyKind.H"
 #include "umpireMemoryPool.H"
-#include "umpire/ResourceManager.hpp"
-#include "umpire/Allocator.hpp"
-#include "umpire/strategy/DynamicPoolList.hpp"
-
-
 
 /* Null, because instance will be initialized on demand. */
 Foam::umpireMemoryPool* Foam::umpireMemoryPool::instance = 0;
@@ -49,34 +44,31 @@ Foam::umpireMemoryPool* Foam::umpireMemoryPool::getInstance(uint64 estimatedNumB
     return instance;
 }
 
-Foam::umpireMemoryPool* Foam::umpireMemoryPool::getInstance()
-{
-    return instance;
-}
-
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 Foam::umpireMemoryPool::umpireMemoryPool():
     Foam::MemoryPool::MemoryPool(),
-    rm_(umpire::ResourceManager::getInstance())
+    rm_(umpire::ResourceManager::getInstance()),
+    inspector_()
 {
 #ifdef have_cuda
-        auto allocator_ = rm_.getAllocator("DEVICE");
-        auto tmpAllocator_ = rm_.getAllocator("PINNED"); //"PINNED"
+        auto allocator = rm_.getAllocator("DEVICE");
+        auto hostAllocator = rm_.getAllocator("HOST"); //"PINNED" probably pinned can't be used with registerAllocation
 #else
-        auto allocator_ = rm_.getAllocator("HOST");
-        auto tmpAllocator_ = rm_.getAllocator("HOST");
+        auto allocator = rm_.getAllocator("HOST");
+        auto hostAllocator = rm_.getAllocator("HOST");
 #endif
 
-    size_t initial_size = 1024*1024*1024; //1Gb
-    size_t min_block_size = 1024*1024; //1Mb
+    size_t initial_size = 10ul*1024ul*1024ul*1024ul; //10Gb
+    size_t min_block_size = 10* 1024*1024; //1Mb
 
-    this->allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator_,
+    allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
                                                                         initial_size, /*default 512 Mb*/
                                                                         min_block_size); /*default 1Mb*/
     // makeAllocator forces initialization?                                                              
-    this->tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", tmpAllocator_);
-    
+    tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator,initial_size);
+    st_ = new umpire::strategy::DynamicPoolList("strategy",hostAllocator.getId(),hostAllocator);
+
 };
 
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
@@ -97,8 +89,16 @@ T* Foam::umpireMemoryPool::allocate(uint64 size, const T* ptr)
         return nullptr;
     }
 
-    void* tptr = this->allocator_.allocate(size);
-    return reinterpret_cast<T*>(tptr);
+    T* poolPtr = reinterpret_cast<T*>(this->allocator_.allocate(size));
+
+    if (ptr != nullptr)
+    {      
+        inspector_.registerAllocation((void*)ptr,size,st_);
+        this->rm_.copy(poolPtr,(void*)ptr,size);
+        inspector_.deregisterAllocation((void*)ptr,st_);
+    }
+
+    return poolPtr;
 
 };
 
@@ -134,14 +134,12 @@ void Foam::umpireMemoryPool::copyIn(T* poolPtr, const T* const ptr, uint64 nElem
         if (nElements != 0 && nElements <= sizeInBytes)
             sizeInBytes = nElements;
 
-        // questa soluzione fa schifo
-        T* tmpPtr =(T*)tmpAllocator_.allocate(sizeInBytes);
+        // workaround: umpire does not support copies between non umpire pointers
+        inspector_.registerAllocation((void*)ptr,sizeInBytes,st_);
         
-        std::copy_n(ptr, sizeInBytes/sizeof(T),tmpPtr);
-        
-        this->rm_.copy(poolPtr,tmpPtr,sizeInBytes);
+        this->rm_.copy(poolPtr,(void*)ptr,sizeInBytes);
 
-        tmpAllocator_.deallocate(tmpPtr);
+        inspector_.deregisterAllocation((void*)ptr,st_);
         
     }
 };
@@ -162,13 +160,12 @@ void Foam::umpireMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint6
         if (nElements != 0 && nElements <= sizeInBytes)
             sizeInBytes = nElements;
 
-        T* tmpPtr = (T*)tmpAllocator_.allocate(sizeInBytes);
+        inspector_.registerAllocation((void*)ptr,sizeInBytes,st_);
 
-        this->rm_.copy(tmpPtr,poolPtr,sizeInBytes);
+        this->rm_.copy((void*)ptr,poolPtr,sizeInBytes);
 
-        std::copy_n(tmpPtr,sizeInBytes/sizeof(T),ptr);
 
-        tmpAllocator_.deallocate(tmpPtr);
+        inspector_.deregisterAllocation((void*)ptr,st_);
     }
 };
 
@@ -186,6 +183,7 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
             size = nElements;
         T* tmpPtr =(T*)tmpAllocator_.allocate(size*sizeof(T));
         
+        //to avoid double copy maybe represent value as int?
         for (size_t i = 0; i < size; i++)
         {
             tmpPtr[i]= value;

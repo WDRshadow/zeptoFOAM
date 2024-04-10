@@ -44,9 +44,10 @@ SourceFiles
 #include <iostream>
 #include "MemoryPool.H"
 #include "memoryPoolExecutor.H"
-#include "umpire/ResourceManager.hpp"
-#include "umpire/Allocator.hpp"
-#include "umpire/strategy/DynamicPoolList.hpp"
+#include <umpire/ResourceManager.hpp>
+#include <umpire/Allocator.hpp>
+#include <umpire/strategy/DynamicPoolList.hpp>
+#include <umpire/strategy/mixins/Inspector.hpp>
 
 namespace Foam
 {
@@ -65,6 +66,10 @@ private:
     
     // tmp umpire allocator to use for copy and memset ops
     umpire::Allocator tmpAllocator_;
+
+    // umpire strategy to register/deregister allocation
+    umpire::strategy::DynamicPoolList* st_;
+    umpire::strategy::mixins::Inspector inspector_;
 
     // Unique instance of this class
     static umpireMemoryPool* instance;
@@ -106,10 +111,7 @@ public:
     void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0);
 
     /* Static access method (first call). */
-    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
-
-    /* Static access method. */
-    static umpireMemoryPool* getInstance();
+    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes=0);
 
     uint64 allocatedSize()
     {
