@@ -113,9 +113,29 @@ public:
     /* Static access method (first call). */
     static umpireMemoryPool* getInstance(uint64 estimatedNumBytes=0);
 
-    uint64 allocatedSize()
+    // Returns pool size
+    uint64 size() const
     {
         return allocator_.getActualSize();
+    };
+
+    // Returns allocated size
+    uint64 allocatedSize() const
+    {
+        return allocator_.getCurrentSize();
+    };
+
+    // Returns allocated size
+    uint64 unallocatedSize()
+    {
+        return this->size() - this->allocatedSize();
+    };
+
+    // Returns occupancy rate (percent)
+    scalar occupancy()
+    {   
+        scalar occupancy = 100 * scalar(this->allocatedSize()) / scalar(this->size());
+        return occupancy; 
     };
 
 };

@@ -59,8 +59,8 @@ Foam::umpireMemoryPool::umpireMemoryPool():
         auto hostAllocator = rm_.getAllocator("HOST");
 #endif
 
-    size_t initial_size = 10ul*1024ul*1024ul*1024ul; //10Gb
-    size_t min_block_size = 10* 1024*1024; //1Mb
+    size_t initial_size = 1024ul*1024ul*1024ul; //1Gb
+    size_t min_block_size = 1024*1024; //1Mb
 
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
                                                                         initial_size, /*default 512 Mb*/
@@ -98,6 +98,10 @@ T* Foam::umpireMemoryPool::allocate(uint64 size, const T* ptr)
         inspector_.deregisterAllocation((void*)ptr,st_);
     }
 
+    // update max occupancy
+    const uint64 allocatedSizeInBytes = this->allocatedSize();
+    if (allocatedSizeInBytes > this->maxOccupancy_) this->maxOccupancy_ = allocatedSizeInBytes;
+    
     return poolPtr;
 
 };
@@ -194,7 +198,7 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
        this->tmpAllocator_.deallocate(tmpPtr);
         //this->rm_.memset(poolPtr,value,size); // does not work with anything but int
     }
-}
+};
 
 template<typename T>
 void Foam::umpireMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset)
@@ -219,7 +223,7 @@ void Foam::umpireMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uin
     }
 
     rm_.copy(tgtPtr,srcPtr,srcSizeInBytes);
-}
+};
  
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
