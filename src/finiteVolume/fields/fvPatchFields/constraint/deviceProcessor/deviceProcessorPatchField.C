@@ -126,8 +126,6 @@ Foam::deviceProcessorPatchField<T>::snGrad
     NotImplemented;
 }
 
-
-
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 

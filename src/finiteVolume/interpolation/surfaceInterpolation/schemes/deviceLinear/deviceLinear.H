@@ -100,7 +100,7 @@ public:
     // Member Functions
 
         //- Return the interpolation weighting factors
-        const deviceSurfaceField<scalar>& weights
+        tmp<deviceSurfaceField<scalar>> weights
         (
             const deviceVolumeField<Type>& vf
         ) const

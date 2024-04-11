@@ -468,6 +468,24 @@ Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
     return nonOrthCorrectionVectors_();
 }
 
+const Foam::deviceSurfaceField<Foam::vector>& Foam::deviceSurfaceInterpolation::delta() const
+{
+    if (!delta_)
+    {
+        surfaceVectorField deltaOr(this->mesh_.openFoamMesh().delta());
+        this->delta_.reset
+        (
+            new deviceSurfaceField<Foam::vector>
+            (
+                "delta",
+                this->mesh_,
+                deltaOr
+            )
+        );
+    }
+
+    return delta_();
+}
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // ************************************************************************* //

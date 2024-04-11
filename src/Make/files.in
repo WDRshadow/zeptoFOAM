@@ -28,6 +28,7 @@ finiteVolume/fvMatrices/deviceFvMatrices.C
 finiteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolation/deviceSurfaceInterpolation.C
 finiteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolationScheme/deviceSurfaceInterpolationSchemes.C
 finiteVolume/interpolation/surfaceInterpolation/schemes/deviceLinear/deviceLinear.C
+finiteVolume/interpolation/surfaceInterpolation/schemes/deviceFilteredLinear3V/deviceFilteredLinear3VSchemes.C
 OpenFOAM/memoryPool/fixedSizeMemoryPool.C
 OpenFOAM/containers/deviceLists/deviceList.C
 OpenFOAM/fields/Fields/deviceField/deviceField.C
