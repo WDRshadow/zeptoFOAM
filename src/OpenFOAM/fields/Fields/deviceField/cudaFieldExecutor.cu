@@ -823,18 +823,21 @@ void Foam::cudaFieldExecutor::lerp
     deviceField<Type>& fldD
 ) const
 {
-    const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaLerp<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        fldA.size(),
-        reinterpret_cast<const double *>(fldA.cdata()),
-        reinterpret_cast<const double *>(fldB.cdata()),
-        fldC.cdata(),
-        reinterpret_cast<double *>(fldD.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        const label nComps = pTraits<Type>::nComponents;
+        const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaLerp<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            reinterpret_cast<const double *>(fldA.cdata()),
+            reinterpret_cast<const double *>(fldB.cdata()),
+            fldC.cdata(),
+            reinterpret_cast<double *>(fldD.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+    }
     return;
 }
 
@@ -847,12 +850,15 @@ void Foam::cudaFieldExecutor::neg
     const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     const scalar* fldAPtr = fldA.cdata();
     scalar* fldBPtr = fldB.data();
-    cudaNeg<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        fldA.size(),
-        fldAPtr,
-        fldBPtr
-    );
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        cudaNeg<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            fldAPtr,
+            fldBPtr
+        );
+    }
     return;
 }
 

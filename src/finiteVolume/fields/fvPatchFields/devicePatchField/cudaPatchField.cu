@@ -105,18 +105,21 @@ Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
     int beginFace = this->patch().begin();
     int endFace = this->patch().end();
     int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-    cudaComputeGradientOnBoundaryFace<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        endFace,
-        this->mesh().owner().cdata(),
-        this->mesh().deltaCoeffs().boundaryField()[this->patch().index()].cdata(),
-        reinterpret_cast<const double *>(this->cdata()),
-        reinterpret_cast<const double *>(this->internalField().cdata()),
-        reinterpret_cast<double *>(tfld.ref().data())
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
+    if (numBlocks)
+    {
+        cudaComputeGradientOnBoundaryFace<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            this->mesh().owner().cdata(),
+            this->mesh().deltaCoeffs().boundaryField()[this->patch().index()].cdata(),
+            reinterpret_cast<const double *>(this->cdata()),
+            reinterpret_cast<const double *>(this->internalField().cdata()),
+            reinterpret_cast<double *>(tfld.ref().data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+    }
     return tfld;
 }
 
@@ -136,18 +139,19 @@ Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::patchInternalField() 
     const int beginFace = this->patch().begin();
     const int endFace = this->patch().end();
     const int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-
-    cudaComputePatchInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        endFace,
-        this->mesh().owner().cdata(),
-        reinterpret_cast<const double *>(this->internalField().cdata()),
-        reinterpret_cast<double *>(pfld.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
-
+    if (numBlocks)
+    {
+        cudaComputePatchInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            endFace,
+            this->mesh().owner().cdata(),
+            reinterpret_cast<const double *>(this->internalField().cdata()),
+            reinterpret_cast<double *>(pfld.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+    }
     return tpfld;
 }
 
