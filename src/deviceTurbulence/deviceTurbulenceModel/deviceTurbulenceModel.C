@@ -90,7 +90,7 @@ void Foam::deviceTurbulenceModel::correct
 (
 )
 {
-    Info << "Hi, I am the dummy correct method of the deviceTurbulence class " << endl;
+
 }
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
