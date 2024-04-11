@@ -2,13 +2,10 @@
 
 deviceFvMatrix<vector> UEqn
 (
-      devicefvm::ddt<vector>(devU)
-    + devicefvm::div<vector>(devphi, devU)
+      devicefvm::ddt(devU)
+    + devicefvm::div(devphi, devU)
     + deviceTurb->divDevReff(devU)
 );
-
-//steady state needs relaxation
-//UEqn.relax();
 
 if (piso.momentumPredictor())
 {
