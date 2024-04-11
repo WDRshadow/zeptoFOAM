@@ -208,7 +208,7 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
     deviceSynchronize();
 
     deviceBoundaryField<scalar,GeometricBoundaryField<scalar,fvsPatchField,surfaceMesh>>&
-	bWeights = Weights.boundaryField();
+    bWeights = Weights.boundaryField();
 
     for(label patchi=0; patchi<bWeights.numPatches(); patchi++)
     {
@@ -271,11 +271,11 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
     (
         pLim.size(),
         this->k_,
-		owner.cdata(),
-		neighbour.cdata(),
-		reinterpret_cast<const double*>(C.cdata()),
-		reinterpret_cast<const double*>(vfInt.cdata()),
-		reinterpret_cast<const double*>(gradcInt.cdata()),
+        owner.cdata(),
+        neighbour.cdata(),
+        reinterpret_cast<const double*>(C.cdata()),
+        reinterpret_cast<const double*>(vfInt.cdata()),
+        reinterpret_cast<const double*>(gradcInt.cdata()),
         pLim.data()
     );
     CHECK_LAST_CUDA_ERROR();
@@ -320,11 +320,11 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
             (
                 pbLim.size(),
                 this->k_,
-	        	reinterpret_cast<const double*>(plPhiN.cdata()),
-	        	reinterpret_cast<const double*>(plPhiP.cdata()),
-	        	reinterpret_cast<const double*>(pGradcN.cdata()),
-	        	reinterpret_cast<const double*>(pGradcP.cdata()),
-	        	reinterpret_cast<const double*>(pd.cdata()),
+                reinterpret_cast<const double*>(plPhiN.cdata()),
+                reinterpret_cast<const double*>(plPhiP.cdata()),
+                reinterpret_cast<const double*>(pGradcN.cdata()),
+                reinterpret_cast<const double*>(pGradcP.cdata()),
+                reinterpret_cast<const double*>(pd.cdata()),
                 pbLim.data()
             );
             CHECK_LAST_CUDA_ERROR();

@@ -60,7 +60,7 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
     }
 
     deviceBoundaryField<scalar,GeometricBoundaryField<scalar,fvsPatchField,surfaceMesh>>&
-	bWeights = Weights.boundaryField();
+    bWeights = Weights.boundaryField();
 
     for(label patchi=0; patchi<bWeights.numPatches(); patchi++)
     {

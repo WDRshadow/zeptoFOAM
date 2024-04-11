@@ -62,8 +62,8 @@ Foam::deviceFilteredLinear3V<Type>::weights
     tmp<deviceSurfaceField<scalar>> tLimiter
 ) const
 {
-	NotImplemented;
-	return tLimiter;
+    NotImplemented;
+    return tLimiter;
 }
 
 template<class Type>
