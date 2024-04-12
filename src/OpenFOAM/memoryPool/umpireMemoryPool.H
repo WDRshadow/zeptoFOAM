@@ -75,7 +75,7 @@ private:
     static umpireMemoryPool* instance;
 
     // Private constructor to prevent instancing
-    umpireMemoryPool();
+    umpireMemoryPool(uint64 estimatedNumBytes);
 
 public:
 
@@ -111,7 +111,9 @@ public:
     void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0);
 
     /* Static access method (first call). */
-    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes=0);
+    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
+
+    static umpireMemoryPool* getInstance();
 
     // Returns pool size
     uint64 size() const
@@ -138,6 +140,15 @@ public:
         return occupancy; 
     };
 
+    void showAllocated(bool relative = false)
+    {
+        NotImplemented;
+    };
+    
+    void showUnallocated(bool relative = false)
+    {
+        NotImplemented;
+    };
 };
 
 

@@ -39,14 +39,19 @@ Foam::umpireMemoryPool* Foam::umpireMemoryPool::getInstance(uint64 estimatedNumB
 {
     if (instance == 0)
     {
-        instance = new umpireMemoryPool();
+        instance = new umpireMemoryPool(estimatedNumBytes);
     }
+    return instance;
+}
+
+Foam::umpireMemoryPool* Foam::umpireMemoryPool::getInstance()
+{
     return instance;
 }
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::umpireMemoryPool::umpireMemoryPool():
+Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(),
     rm_(umpire::ResourceManager::getInstance()),
     inspector_()
@@ -59,7 +64,7 @@ Foam::umpireMemoryPool::umpireMemoryPool():
         auto hostAllocator = rm_.getAllocator("HOST");
 #endif
 
-    size_t initial_size = 1024ul*1024ul*1024ul; //1Gb
+    size_t initial_size = estimatedNumBytes > 0 ? estimatedNumBytes : 1024ul*1024*1024; //1Gb
     size_t min_block_size = 1024*1024; //1Mb
 
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
@@ -185,6 +190,14 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
         poolPtr += offset; 
         if (nElements != 0 && nElements <= static_cast<uint64>(size))
             size = nElements;
+
+        /*
+        T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
+        *tmPtr= value;
+        this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
+        trova modo di copiare il primo elemento del pool sul resto
+        this->tmpAllocator_.deallocate(tmpPtr);
+        */
         T* tmpPtr =(T*)tmpAllocator_.allocate(size*sizeof(T));
         
         //to avoid double copy maybe represent value as int?
