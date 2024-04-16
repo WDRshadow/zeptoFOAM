@@ -326,6 +326,9 @@ public:
 
         //- Copies a constant value to the whole patch
         virtual void operator=(const T& value);
+
+        // Force an assignment irrespective of form of patch
+        virtual void operator==(const deviceField<T>&);
 };
 
 

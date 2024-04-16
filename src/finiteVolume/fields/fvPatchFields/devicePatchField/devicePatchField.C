@@ -35,6 +35,7 @@ License
 #include "deviceProcessorPatchField.H"
 #include "deviceMixedPatchField.H"
 #include "deviceInletOutletPatchField.H"
+#include "deviceFixedMeanPatchField.H"
 #include "tmp.H"
 
 
@@ -152,6 +153,10 @@ Foam::devicePatchField<T>::New
     {
         newtmpPatchField(deviceInletOutletPatchField, srcData)
     }
+    else if (patchFieldType == "fixedMean")
+    {
+        newtmpPatchField(deviceFixedMeanPatchField, srcData)
+    }
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
@@ -203,6 +208,10 @@ Foam::devicePatchField<T>::New
     else if (patchFieldType == "inletOutlet")
     {
         newtmpPatchField(deviceInletOutletPatchField, value)
+    }
+    else if (patchFieldType == "fixedMean")
+    {
+        newtmpPatchField(deviceFixedMeanPatchField, value)
     }
     else
     {
@@ -269,6 +278,14 @@ void Foam::devicePatchField<T>::operator=(const T& value)
     deviceField<T>::operator=(value);
 }
 
+template<class T>
+void Foam::devicePatchField<T>::operator==
+(
+    const deviceField<T>& tf
+)
+{
+    deviceField<T>::operator=(tf);
+}
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 // ************************************************************************* //
