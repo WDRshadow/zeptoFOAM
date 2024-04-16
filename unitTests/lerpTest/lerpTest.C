@@ -24,13 +24,13 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Application
-    laplacianFoamTest
+    lerpTest
 
 Group
     unitTests
 
 Description
-    Unit test to verify laplacianFoamTest and divergence implementation in zeptoFOAM and
+    Unit test to verify lerpTest and divergence implementation in zeptoFOAM and
     check performances.
 
 \*---------------------------------------------------------------------------*/
@@ -48,6 +48,8 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 #include "deviceCsrMatrix.H"
+#include "IFstream.H"
+#include "dictionary.H"
 
 #include "timer.H"
 #include "kernels.H"
@@ -63,12 +65,13 @@ Description
 #endif
 
 #include "unitTestTools.H"
+// #define InfoIfVerbose Info
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
-    bool verbose = checkVerbosity(argc, argv);
+    bool verbose = true; // checkVerbosity(argc, argv);
     argList::addNote
     (
         "Laplace equation solver for a scalar quantity."
@@ -88,7 +91,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64 bytesRequired = 131072 + 1024 * uint64(mesh.nCells());
+    uint64 bytesRequired = 131072 + 1024 * uint64(mesh.nCells()) + 8192 * 88;
 
     InfoIfVerbose << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
@@ -103,16 +106,104 @@ int main(int argc, char *argv[])
     InfoIfVerbose << "Copying Diffusivity field..." << nl << nl;
     deviceVolumeField<scalar> devDT("DT", devMesh, diffusivity);
 
-    dictionary prova("/leonardo_scratch/large/userinternal/tzanelli/zeptoFOAM/unitTests/tempTest/prova");
-    //auto* AAA = prova.findEntry("AAA");
-    label AAA = prova.get<label>("AAA");
-    Info << AAA << nl;
+    InfoIfVerbose<< "\nStarting time loop\n" << endl;
 
-    /* InfoIfVerbose<< "\nStarting time loop\n" << endl;
+    word fileName = "prova";
+
+    IFstream provaFile(fileName);
+    IFstream provaFileFoam(fileName);
+
+    dictionary prova(provaFile);
+    dictionary provaFoam(provaFileFoam);
+
+
+    const auto* NRef = prova.findEntry(word("N"), keyType::REGEX);
+    const auto* alphaRef = prova.findEntry(word("alpha"), keyType::REGEX);
+    const auto* v1Ref = prova.findEntry(word("v1"), keyType::REGEX);
+    const auto* v2Ref = prova.findEntry(word("v2"), keyType::REGEX);
+    const auto* v3Ref = prova.findEntry(word("v3"), keyType::REGEX);
+
+    const auto* alphaFoamRef = provaFoam.findEntry(word("alpha"), keyType::REGEX);
+    const auto* v1FoamRef = provaFoam.findEntry(word("v1"), keyType::REGEX);
+    const auto* v2FoamRef = provaFoam.findEntry(word("v2"), keyType::REGEX);
+    const auto* v3FoamRef = provaFoam.findEntry(word("v3"), keyType::REGEX);
+
+    ITstream& is = NRef->stream();
+    label N = pTraits<label>(is);
+
+    Info << "N = " << N << endl;
+
+    deviceField<scalar> alpha(N);
+    deviceField<vector> v1(N);
+    deviceField<vector> v2(N);
+    deviceField<vector> v3(N);
+
+    Field<scalar> alphaFoam(N);
+    Field<vector> v1Foam(N);
+    Field<vector> v2Foam(N);
+    Field<vector> v3Foam(N);
+
+    alpha.assign(*alphaRef, -1);
+    v1.assign(*v1Ref, -1);
+    v2.assign(*v2Ref, -1);
+    v3.assign(*v3Ref, -1);
+
+    alphaFoam.assign(*alphaFoamRef, -1);
+    v1Foam.assign(*v1FoamRef, -1);
+    v2Foam.assign(*v2FoamRef, -1);
+    v3Foam.assign(*v3FoamRef, -1);
+
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<scalar>(alphaFoam.cdata(),alpha,N,"For alpha: ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<vector>(v1Foam.cdata(),v1,N,"For v1: ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<vector>(v2Foam.cdata(),v2,N,"For v2: ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<vector>(v3Foam.cdata(),v3,N,"For v3: ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << nl;
+
+    tmp<deviceField<scalar>> v1xLerp = lerp(v3.component(0)(), v2.component(0)(), alpha);
+    tmp<deviceField<scalar>> v1yLerp = lerp(v3.component(1)(), v2.component(1)(), alpha);
+    tmp<deviceField<scalar>> v1zLerp = lerp(v3.component(2)(), v2.component(2)(), alpha);
+    tmp<deviceField<vector>> v1lerp(new deviceField<vector>(N));
+    deviceField<vector>& v1lerpRef = v1lerp.ref();
+    v1lerpRef.replace(0, v1xLerp());
+    v1lerpRef.replace(1, v1yLerp());
+    v1lerpRef.replace(2, v1zLerp());
+
+    //tmp<deviceField<vector>> v1lerp = lerp(v3, v2, alpha);
+    tmp<Field<vector>> v1Foamlerp = lerp(v3Foam, v2Foam, alphaFoam);
+
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<vector>(v1Foamlerp().cdata(),v1lerp(),N,"For lerp (Open vs. zepto): ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<vector>(v1Foamlerp().cdata(),v1,N,"For lerp (Open vs. initial): ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~";
+    compareDeviceFields<vector>(v1Foam.cdata(),v1lerp(),N,"For lerp (zepto vs. initial): ",true);
+    Info << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << nl << nl;
+
+    tmp<deviceField<vector>> lerpyDerpNeg = neg(v2);
+    const deviceField<vector>& lerpyDerpNegRef = lerpyDerpNeg();
+    const vector* lerpyDerpNegPtr = lerpyDerpNegRef.cdata();
+    for (label ii = 0; ii < N; ++ii)
+    {
+        Info << lerpyDerpNegPtr[ii] << endl;
+    }
+
+    /* for (label ii = 0; ii < N; ++ii)
+    {
+        Info << "(1.0 - " << alphaFoam.cdata()[ii] << ")*" << v2Foam.cdata()[ii] << " + " << alphaFoam.cdata()[ii] << "*" << v3Foam.cdata()[ii] << " = " << v1Foamlerp().cdata()[ii] << endl;
+    }
+    Info << nl;
+    for (label ii = 0; ii < N; ++ii)
+    {
+        Info << "(1.0 - " << alpha.cdata()[ii] << ")*" << v2.cdata()[ii] << " + " << alpha.cdata()[ii] << "*" << v3.cdata()[ii] << " = " << v1lerp().cdata()[ii] << endl;
+    } */
 
     // ------------------------------------------------
     // Compare T Field before solution
-    InfoIfVerbose << "T Field before solution" << nl << nl;
+    /* InfoIfVerbose << "T Field before solution" << nl << nl;
     compareDeviceVolumeFields<scalar>(T, devT, verbose, true);
     InfoIfVerbose << nl;
 

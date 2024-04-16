@@ -33,7 +33,6 @@ License
 #include "deviceSurfaceField.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-
 template <typename T>
 Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
 {

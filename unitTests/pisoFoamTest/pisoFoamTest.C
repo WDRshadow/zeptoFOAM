@@ -120,11 +120,12 @@ int main(int argc, char *argv[])
     InfoIfVerbose << "Copying Pressure field..." << nl << nl;
     deviceVolumeField<scalar> devp("p", devMesh, p);
 
-    InfoIfVerbose << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<vector> devU("U", devMesh, U);
-
     InfoIfVerbose << "Copying phi field..." << nl << nl;
     deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
+
+    InfoIfVerbose << "Copying Velocity field..." << nl << nl;
+    deviceVolumeField<vector> devU("U", devMesh, U);
+    devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
     volScalarField nutFoam(turbulence().nut()());

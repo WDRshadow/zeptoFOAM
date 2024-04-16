@@ -30,11 +30,12 @@ License
 
 #include "deviceAmgX.H"
 #include "direction.H"
-#include "devicelduMatrix.H"
 #include "AmgXLinearSolverContext.H"
 #include "linearSolverContextTable.H"
 #include "AmgXSolver.H"
 #include "deviceField.H"
+
+#include "globalIndex.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -44,6 +45,9 @@ namespace Foam
 
     devicelduMatrix::solver::addsymMatrixConstructorToTable<deviceAmgX>
         adddeviceAmgXSymMatrixConstructorToTable_;
+
+    devicelduMatrix::solver::addasymMatrixConstructorToTable<deviceAmgX>
+        adddeviceAmgXAsymMatrixConstructorToTable_;
 }
 
 
@@ -73,6 +77,186 @@ Foam::deviceAmgX::deviceAmgX
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+//- construct the matrix for AmgX
+void Foam::deviceAmgX::buildAndApplyMatrixPermutation
+(
+    deviceCsrMatrix& csrMatrix,
+    label& nRowsGlobal
+) const
+{
+    const lduInterfacePtrsList interfaces(this->matrix_.mesh().openFoamMesh().interfaces());
+
+    // Local degrees-of-freedom i.e. number of local rows
+    const label nLocalRows = this->matrix_.mesh().nCells();
+    label nRowsLocal = nLocalRows;
+    nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
+
+    // Number of internal faces (connectivity)
+    const label nIntFaces = this->matrix_.mesh().nInternalFaces();
+
+    const globalIndex globalNumbering(nLocalRows);
+
+    const label diagIndexGlobal = globalNumbering.toGlobal(0);
+    const label firstLowerInd = this->matrix_.mesh().openFoamMesh().owner()[0]; //lower.cdata()[0];
+    label lowOffGlobal = globalNumbering.toGlobal(firstLowerInd) - firstLowerInd;
+    const label firstUpperInd = this->matrix_.mesh().openFoamMesh().neighbour()[0]; // upper.cdata()[0];
+    label uppOffGlobal = globalNumbering.toGlobal(firstUpperInd) - firstUpperInd;
+
+    labelList globalCells
+    (
+        identity
+        (
+            globalNumbering.localSize(),
+            globalNumbering.localStart()
+        )
+    );
+
+    // Connections to neighbouring processors
+    const label nReq = Pstream::nRequests();
+
+    label nProcValues = 0;
+
+    // Initialise transfer of global cells
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            nProcValues += interfaces[patchi].faceCells().size(); //lduAddr.patchAddr(patchi).size();
+
+            interfaces[patchi].initInternalFieldTransfer
+            (
+                Pstream::commsTypes::nonBlocking,
+                globalCells
+            );
+        }
+    }
+
+    if (Pstream::parRun())
+    {
+        Pstream::waitRequests(nReq);
+    }
+
+    deviceField<label> procRows(nProcValues, 0);
+    deviceField<label> procCols(nProcValues, 0);
+    deviceField<scalar> procVals(nProcValues, Foam::Zero);
+    nProcValues = 0;
+
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            // Processor-local values
+            const label len = interfaces[patchi].faceCells().size();
+            const deviceField<label> faceCells(len, interfaces[patchi].faceCells().cdata());
+            const deviceField<scalar>& bCoeffs = this->interfaceBouCoeffs_[patchi];
+
+            labelList nbrCells
+            (
+                interfaces[patchi].internalFieldTransfer
+                (
+                    Pstream::commsTypes::nonBlocking,
+                    globalCells
+                )
+            );
+
+            if (faceCells.size() != nbrCells.size())
+            {
+                FatalErrorInFunction
+                    << "Mismatch in interface sizes (AMI?)" << nl
+                    << "Have " << faceCells.size() << " != "
+                    << nbrCells.size() << nl
+                    << exit(FatalError);
+            }
+
+            procRows.copy(faceCells, nProcValues, 0);
+            procCols.copyIn(nbrCells, len, nProcValues);
+            procVals.copy(bCoeffs, nProcValues, 0);
+
+            nProcValues += len;
+        }
+    }
+
+    procVals.negate();  // Change sign for entire field (see previous note)
+
+    csrMatrix.applyPermutation
+    (
+        this->matrix_,
+        diagIndexGlobal,
+        lowOffGlobal,
+        uppOffGlobal,
+        procRows,
+        procCols,
+        procVals
+    );
+
+    DebugInfo<< "Converted LDU matrix to CSR format" << nl;
+
+}
+
+
+//- construct the matrix for AmgX
+void Foam::deviceAmgX::applyMatrixPermutation
+(
+    deviceCsrMatrix& csrMatrix,
+    label& nRowsGlobal
+) const
+{
+    const UPtrList<const devicelduInterfaceField>& interfaces = this->interfaces_;
+
+    // Local degrees-of-freedom i.e. number of local rows
+    const label nLocalRows = this->matrix_.mesh().nCells();
+    label nRowsLocal = nLocalRows;
+    nRowsGlobal = returnReduce(nRowsLocal, sumOp<label>());
+
+    //- Number of internal faces (connectivity)
+    const label nIntFaces = this->matrix_.mesh().nInternalFaces();
+
+    //- Connections to neighbouring processors
+    const label nReq = Pstream::nRequests();
+
+    label nProcValues = 0;
+
+    // Initialise transfer of global cells
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi)) nProcValues += this->interfaceBouCoeffs_[patchi].size();
+    }
+
+    if (Pstream::parRun())
+    {
+        Pstream::waitRequests(nReq);
+    }
+
+    deviceField<scalar> procVals(nProcValues, Foam::Zero);
+    nProcValues = 0;
+
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            //- Processor-local values
+            const deviceField<scalar>& bCoeffs = this->interfaceBouCoeffs_[patchi];
+            const label len = bCoeffs.size();
+
+            procVals.copy(bCoeffs, nProcValues, 0);
+
+            nProcValues += len;
+        }
+    }
+
+    procVals.negate();  // Change sign for entire field (see previous note)
+
+    csrMatrix.applyPermutation
+    (
+        this->matrix_,
+        procVals
+    );
+
+    DebugInfo<< "Converted LDU matrix values to CSR format" << nl;
+
+}
+
 
 Foam::solverPerformance Foam::deviceAmgX::solve
 (
@@ -107,7 +291,18 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     AmgXSolver& amgx = ctx.amgx;
     deviceCsrMatrix& Amat = ctx.Amat;
 
-    Amat.applyPermutation(this->matrix_);
+    label nGlobalCells;
+
+    if(!Pstream::parRun())
+    {
+        nGlobalCells = nCells;
+        Amat.applyPermutation(this->matrix_);
+    }
+    else
+    {
+        if(!Amat.hasPermutation()) buildAndApplyMatrixPermutation(Amat, nGlobalCells);
+        else applyMatrixPermutation(Amat, nGlobalCells);
+    }
 
     label nnz = Amat.values().size();
 
@@ -115,7 +310,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     {
         Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
 
-        amgx.setOperator(nCells, nnz, Amat);
+        amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
 
         Amat.clearAddressing();
 

@@ -97,6 +97,8 @@ private:
             //- Neighbour-cell transformation tensor
             mutable deviceField<tensor> reverseT_;
 
+            //- delta
+            mutable deviceField<vector> delta_;
     // Private Member Functions
 
         //- Receive and send requests have both completed

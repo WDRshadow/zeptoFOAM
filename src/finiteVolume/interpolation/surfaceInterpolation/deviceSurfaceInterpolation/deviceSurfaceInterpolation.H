@@ -78,6 +78,9 @@ class deviceSurfaceInterpolation
             //- Non-orthogonality correction vectors
             mutable autoPtr<deviceSurfaceField<vector>> nonOrthCorrectionVectors_;
 
+            //- Non-orthogonality correction vectors
+            mutable autoPtr<deviceSurfaceField<vector>> delta_;
+
 protected:
 
     // Protected Member Functions
@@ -113,6 +116,9 @@ public:
 
         //- Return reference to non-orthogonality correction vectors
         virtual const deviceSurfaceField<vector>& nonOrthCorrectionVectors() const;
+
+        //- Return reference to non-orthogonality correction vectors
+        virtual const deviceSurfaceField<vector>& delta() const;
 
     // Storage Management
 

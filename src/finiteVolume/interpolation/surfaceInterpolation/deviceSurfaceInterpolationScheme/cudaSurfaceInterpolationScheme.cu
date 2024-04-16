@@ -314,8 +314,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
             << endl;
     }
 
-    Info << "Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate" << nl;
-
     tmp
     <
         deviceSurfaceField

@@ -119,6 +119,14 @@ public:
 
     // Member Functions
 
+        //- Assign from a primitive dictionary entry with the following
+        //- behaviour:
+        //  - If len == 0 : a no-op
+        //  - If len < 0  : no size checking
+        //  - If len > 0  : check the size is that of the field.
+        //                  resizing not implemented yet.
+        void assign(const entry& e, const label len = -1);
+
         //- change the sign of all values of the field
         void negate();
 
@@ -166,6 +174,12 @@ public:
 
         // Return the average of the field elements
         Type sum() const;
+
+        // Return reference to executor
+        const deviceFieldExecutor& exec() const
+        {
+            return exec_;
+        }
 
     // Member Operators
 
@@ -236,6 +250,19 @@ Ostream& operator<< (Ostream&, const deviceField<Type>&);
 template<class Type>
 Ostream& operator<< (Ostream&, const tmp<deviceField<Type>>&);
 
+template<class Type>
+tmp<deviceField<Type>> lerp
+(
+    const deviceField<Type>&,
+    const deviceField<Type>&,
+    const deviceField<scalar>&
+);
+
+template<class Type>
+tmp<deviceField<Type>> neg
+(
+    const deviceField<Type>&
+);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

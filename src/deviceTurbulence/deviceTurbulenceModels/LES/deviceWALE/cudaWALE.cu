@@ -139,6 +139,7 @@ void cudaKRetWALE
     const int            sizeFld,
     const double            Cw,
     const double            Ck,
+    const double         small,
     const double * const delta,
     const double * const magSqrSd,
     const double * const magSqrSymmGU,
@@ -154,7 +155,7 @@ void cudaKRetWALE
             /(
                 pow(pow(magSqrSymmGU[ti],5.0/2.0)
                         + pow(magSqrSd[ti],5.0/4.0),2.0)
-                + 0.000001
+                + small
              )
         );
     }
@@ -274,6 +275,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
         internalSize,
         double(Cw_),
         double(Ck_),
+        SMALL,
         this->delta().internalField().cdata(),
         magSqrSdVf().internalField().cdata(),
         magSqrSymmGU().internalField().cdata(),
@@ -292,6 +294,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
                 boundarySize,
                 double(Cw_),
                 double(Ck_),
+                SMALL,
                 this->delta().boundaryField()[patchi].cdata(),
                 magSqrSdVf().boundaryField()[patchi].cdata(),
                 magSqrSymmGU().boundaryField()[patchi].cdata(),

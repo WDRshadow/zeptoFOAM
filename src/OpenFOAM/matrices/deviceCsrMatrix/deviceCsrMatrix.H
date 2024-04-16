@@ -96,6 +96,17 @@ class deviceCsrMatrix
         //- Computation of the permutatrion array
         void computePermutation(const devicelduMatrix& lduMatrix);
 
+        //- Computation of the permutatrion array
+        void computePermutation
+        (
+            const devicelduMatrix& lduMatrix,
+            const label diagIndexGlobal,
+            const label lowOffGlobal,
+            const label uppOffGlobal,
+            const deviceField<label>& extRows,
+            const deviceField<label>& extCols
+        );
+
 public:
 
     // Public Types
@@ -148,6 +159,12 @@ public:
                 return *ldu2csrPerm_;
             }
 
+            //- Return true if the permutation has been computed
+            bool hasPermutation() const noexcept
+            {
+                return (ldu2csrPerm_);
+            }
+
         // Access to coefficients
             const deviceField<Foam::scalar>& values() const;
 
@@ -160,6 +177,25 @@ public:
 
             //- Apply permutation from LDU to CSR
             void applyPermutation(const devicelduMatrix& lduMatrix);
+
+            //- Apply permutation from LDU to CSR considering the interface values
+            void applyPermutation
+            (
+                const devicelduMatrix& lduMatrix,
+                const label diagIndexGlobal,
+                const label lowOffGlobal,
+                const label uppOffGlobal,
+                const deviceField<label>& extRows,
+                const deviceField<label>& extCols,
+                const deviceField<scalar>& extVals
+            );
+
+            //- Apply permutation from LDU to CSR considering the interface values
+            void applyPermutation
+            (
+                const devicelduMatrix& lduMatrix,
+                const deviceField<scalar>& extVals
+            );
 
             //- Deallocate useless addressing pointer
             void clearAddressing();

@@ -287,6 +287,70 @@ void Foam::deviceField<Type>::reciprocal()
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
+//- Assign from a primitive dictionary entry
+template<class Type>
+void Foam::deviceField<Type>::assign
+(
+    const entry& e,
+    const label len
+)
+{
+    if (len)
+    {
+        ITstream& is = e.stream();
+
+        // Read first token
+        token firstToken(is);
+
+        if (firstToken.isWord("uniform"))
+        {
+            // Resize to expected length (or -1 : retain current length)
+            if (len >= 0 && len != this->size()) // >= 0)
+            {
+                NotImplemented
+                // this->resize_nocopy(len);
+            }
+            operator=(pTraits<Type>(is));
+        }
+        else if (firstToken.isWord("nonuniform"))
+        {
+            is >> static_cast<deviceList<Type>&>(*this);
+            const label lenRead = this->size();
+
+            // Check lengths
+            if (len >= 0 && len != lenRead)
+            {
+                NotImplemented
+                /* if (len < lenRead && allowConstructFromLargerSize)
+                {
+                    // Truncate the data
+                    this->resize(len);
+
+                    #ifdef FULLDEBUG
+                    IOWarningInFunction(is)
+                        << "Sizes do not match. Truncating " << lenRead
+                        << " entries to " << len << endl;
+                    #endif
+                }
+                else
+                {
+                    FatalIOErrorInFunction(is)
+                        << "Size " << lenRead
+                        << " is not equal to the expected length " << len
+                        << exit(FatalIOError);
+                } */
+            }
+        }
+        else
+        {
+            FatalIOErrorInFunction(is)
+                << "Expected keyword 'uniform' or 'nonuniform', found "
+                << firstToken.info() << nl
+                << exit(FatalIOError);
+        }
+    }
+}
+
 //- Copies data from one field to another already initialized
 template<class Type>
 void Foam::deviceField<Type>::operator=(const deviceField<Type>& fld)
@@ -502,18 +566,52 @@ Foam::tmp<Foam::deviceField<Type>> Foam::operator/
     return tC;
 }
 
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::lerp
+(
+    const deviceField<Type>& tA,
+    const deviceField<Type>& tB,
+    const deviceField<scalar>& tC
+)
+{
+    tmp<deviceField<Type>> tD
+    (
+        new deviceField<Type>(tA.size(), Type(pTraits<Type>::zero))
+    );
+    deviceField<Type>& tDRef = tD.ref();
+    std::visit([&tA, &tB, &tC, &tDRef](const auto& exec)
+               { exec.template lerp<Type>(tA, tB, tC, tDRef); },
+                 tA.exec());
+    return tD;
+};
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::neg
+(
+    const deviceField<Type>& tA
+)
+{
+    tmp<deviceField<Type>> tB = tA.clone();
+    deviceField<Type>& tBRef = tB.ref();
+    std::visit([&tA, &tBRef](const auto& exec)
+               { exec.neg(tA, tBRef); },
+                 tA.exec());
+    return tB;
+};
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
+
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const deviceField<Type>& f)
 {
-    os  << static_cast<const deviceList<Type>&>(f);
+    os << static_cast<const deviceList<Type>&>(f);
     return os;
 }
 
 template<class Type>
 Foam::Ostream& Foam::operator<<(Ostream& os, const tmp<deviceField<Type>>& tf)
 {
-    os  << tf();
+    os << tf();
     tf.clear();
     return os;
 }
@@ -537,6 +635,20 @@ template class Foam::deviceField<Foam::tensor>;
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
         const Foam::deviceField<Foam::TypeA>& tA,                             \
         const Foam::deviceField<Foam::TypeB>& tB                              \
+    );
+
+#define makeFieldLerp(Type)                                      \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> Foam::lerp \
+    (                                                            \
+        const Foam::deviceField<Foam::Type>& tA,                 \
+        const Foam::deviceField<Foam::Type>& tB,                 \
+        const Foam::deviceField<Foam::scalar>& tC                \
+    );
+
+#define makeFieldNeg(Type)                                      \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> Foam::neg \
+    (                                                           \
+        const Foam::deviceField<Foam::Type>& tA                 \
     );
 
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::scalar>>& tf);
@@ -566,5 +678,11 @@ makeFieldGlobalOperator(deviceField, tensor, scalar, *)
 makeFieldGlobalOperator(deviceField, scalar, scalar, /)
 makeFieldGlobalOperator(deviceField, vector, scalar, /)
 makeFieldGlobalOperator(deviceField, tensor, scalar, /)
+
+makeFieldLerp(scalar)
+makeFieldLerp(vector)
+makeFieldLerp(tensor)
+
+makeFieldNeg(scalar)
 
 // ************************************************************************* //

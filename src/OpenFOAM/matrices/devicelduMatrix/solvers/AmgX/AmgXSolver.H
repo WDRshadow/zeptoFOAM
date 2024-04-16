@@ -95,12 +95,16 @@ class AmgXSolver
          * \param comm [in] MPI communicator.
          * \param modeStr [in] A string; target mode of AmgX (e.g., dDDI).
          * \param cfgFile [in] A string; the path to AmgX configuration file.
-         *
-         * \return PetscErrorCode.
          */
         void initialize
         (
-            //const MPI_Comm &comm,
+            const word &modeStr,
+            const string &configStr //fileName &cfgFile
+        );
+
+        void initialize
+        (
+            const label &commId,
             const word &modeStr,
             const string &configStr //fileName &cfgFile
         );
@@ -110,8 +114,6 @@ class AmgXSolver
          * This function destroys AmgX data. When there are more than one
          * AmgXSolver instances, the last one destroyed is also in charge of
          * destroying the shared resource object and finalizing AmgX.
-         *
-         * \return PetscErrorCode.
          */
         void finalize();
 
@@ -120,20 +122,15 @@ class AmgXSolver
          * This function sets up the AmgX matrix from the provided CSR data
          * structures and partition data.
          *
-         * \param nGlobalRows [in] The number of global rows.
          * \param nLocalRows [in] The number of local rows on this rank.
+         * \param nGlobalRows [in] The number of global rows.
          * \param nLocalNz [in] The total number of non zero entries locally.
-         * \param rowOffsets [in] The local CSR matrix row offsets.
-         * \param colIndicesGlobal [in] The global CSR matrix column indices.
-         * \param values [in] The local CSR matrix values.
-         * id of the owning rank for each row.
-         *
-         * \return PetscErrorCode.
+         * \param matrix [in] CSR matrix.
          */
         void setOperator
         (
             const label nLocalRows,
-            //const label nGlobalRows,
+            const label nGlobalRows,
             const label nLocalNz,
             const deviceCsrMatrix& matrix
         );
@@ -145,7 +142,7 @@ class AmgXSolver
          *
          * \param nLocalRows [in] The number of local rows on this rank.
          * \param nLocalNz [in] The total number of non zero entries locally.
-         * \param values [in] The local CSR matrix values.
+         * \param matrix [in] CSR matrix.
          *
          * \return PetscErrorCode.
          */
@@ -168,23 +165,17 @@ class AmgXSolver
          * \param nLocalRows [in] The number of rows owned by this rank.
          * \param pscalar [in, out] The unknown array.
          * \param bscalar [in] The RHS array.
-         * \param matrix [in,out] The AmgX CSR matrix, A.
-         *
-         * \return PetscErrorCode.
          */
         void solve
         (
             const label nLocalRows,
             scalar* pscalar,
             const scalar* bscalar
-            // const deviceCsrMatrix& matrix
         );
 
         /** \brief Get the number of iterations of the last solving.
          *
          * \param iter [out] Number of iterations.
-         *
-         * \return PetscErrorCode.
          */
         void getIters
         (
@@ -195,8 +186,6 @@ class AmgXSolver
          *
          * \param iter [in] Target iteration.
          * \param res [out] Returned residual.
-         *
-         * \return PetscErrorCode.
          */
         void getResidual
         (
@@ -218,56 +207,23 @@ class AmgXSolver
         /** \brief A flag indicating if this instance has been initialized. */
         bool                    isInitialised = false;
 
-        /** \brief The name of the node that this MPI process belongs to. */
-        // word                    nodeName;
-
         /** \brief Number of local GPU devices used by AmgX.*/
-        // PetscMPIInt             nDevs;
+        label                   nDevs_;
 
         /** \brief The ID of corresponding GPU device used by this MPI process. */
-        // PetscMPIInt             devID;
+        label                   devID_;
 
-        /** \brief A flag indicating if this process will talk to GPU. */
-        // PetscMPIInt             gpuProc = MPI_UNDEFINED;
-
-        /** \brief A communicator for global world. */
-        // MPI_Comm                globalCpuWorld;
-
-        /** \brief A communicator for local world (i.e., in-node). */
-        // MPI_Comm                localCpuWorld;
-
-        /** \brief A communicator for MPI processes that can talk to GPUs. */
-        // MPI_Comm                gpuWorld;
-
-        /** \brief A communicator for processes sharing the same devices. */
-        // MPI_Comm                devWorld;
-
-        /** \brief Size of \ref AmgXSolver::globalCpuWorld "globalCpuWorld". */
-        // PetscMPIInt             globalSize;
-
-        /** \brief Size of \ref AmgXSolver::localCpuWorld "localCpuWorld". */
-        // PetscMPIInt             localSize;
+        /** \brief the index of the MPI communicator processes that can talk to GPUs. */
+        int                      gpuWorld_;
 
         /** \brief Size of \ref AmgXSolver::gpuWorld "gpuWorld". */
-        // PetscMPIInt             gpuWorldSize;
-
-        /** \brief Size of \ref AmgXSolver::devWorld "devWorld". */
-        // PetscMPIInt             devWorldSize;
-
-        /** \brief Rank in \ref AmgXSolver::globalCpuWorld "globalCpuWorld". */
-        // PetscMPIInt             myGlobalRank;
-
-        /** \brief Rank in \ref AmgXSolver::localCpuWorld "localCpuWorld". */
-        // PetscMPIInt             myLocalRank;
+        int                     gpuWorldSize_;
 
         /** \brief Rank in \ref AmgXSolver::gpuWorld "gpuWorld". */
-        // PetscMPIInt             myGpuWorldRank;
-
-        /** \brief Rank in \ref AmgXSolver::devWorld "devWorld". */
-        // PetscMPIInt             myDevWorldRank;
+        int                     myGpuWorldRank_;
 
         /** \brief A parameter used by AmgX. */
-        label                     ring;
+        label                   ring;
 
         /** \brief AmgX solver mode. */
         AMGX_Mode               mode;
@@ -300,31 +256,14 @@ class AmgXSolver
          * Available modes are: dDDI, dDFI, dFFI, hDDI, hDFI, hFFI.
          *
          * \param modeStr [in] a std::string.
-         * \return PetscErrorCode.
          */
         void setMode(const word &modeStr);
 
-        /** \brief Get the number of GPU devices on this computing node.
+        /** \brief Set indices relatively to MPI comunications.
          *
-         * \return PetscErrorCode.
+         * \param commId [in] Global communicator index.
          */
-        // void setDeviceCount();
-
-        /** \brief Set the ID of the corresponding GPU used by this process.
-         *
-         * \return PetscErrorCode.
-         */
-        // void setDeviceIDs();
-
-        /** \brief Initialize all MPI communicators.
-         *
-         * The \p comm provided will be duplicated and saved to the
-         * \ref AmgXSolver::globalCpuWorld "globalCpuWorld".
-         *
-         * \param comm [in] Global communicator.
-         * \return PetscErrorCode.
-         */
-        // void initMPIcomms(const MPI_Comm &comm);
+        void initComms(const int &commId);
 
         /** \brief Perform necessary initialization of AmgX.
          *
@@ -332,10 +271,10 @@ class AmgXSolver
          * \ref AmgXSolver::count "count", only the instance initialized first
          * is in charge of initializing AmgX and the resource instance.
          *
-         * \param cfgFile [in] Path to AmgX solver configuration file.
+         * \param configStr [in] configuration string.
          * \return PetscErrorCode.
          */
-        void initAmgX(const string &configStr); //fileName &cfgFile);
+        void initAmgX(const string &configStr);
 };
 
 

@@ -15,5 +15,5 @@ system/blockMeshDict
 system/fvSchemes
 system/fvSolution
 Make/linux*
-laplacianFoamTest
+lerpTest
 

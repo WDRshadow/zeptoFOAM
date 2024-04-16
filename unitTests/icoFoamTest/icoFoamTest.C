@@ -125,6 +125,7 @@ int main(int argc, char *argv[])
 
     InfoIfVerbose << "Copying phi field..." << nl << nl;
     deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
+    devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

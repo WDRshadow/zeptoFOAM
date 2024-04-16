@@ -45,6 +45,7 @@ SourceFiles
 #include "devicelduMatrix.H"
 #include "AmgXSolver.H"
 
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -169,8 +170,17 @@ public:
             if (isFile(optionsFile))
             {
                 // AMGx initialize
-                amgx.initialize(mode, optionsFile); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
-                // MPI_Barrier(PETSC_COMM_WORLD);
+                if(!Pstream::parRun())
+                {
+                    amgx.initialize(mode, optionsFile);
+                }
+                else
+                {
+                    const label nReq = Pstream::nRequests();
+                    amgx.initialize(Pstream::myWorldID(), mode, optionsFile);
+                    Pstream::waitRequests(nReq);
+                }
+
             }
             else
             {
@@ -201,7 +211,16 @@ public:
 
             string configStr = writeConfigurationString(solverDict.subDict("AmgXconfig"));
 
-            amgx.initialize(mode, configStr); /*PETSC_COMM_WORLD, "dDDI", optionsFile*/
+            if(!Pstream::parRun())
+            {
+                amgx.initialize(mode, configStr);
+            }
+            else
+            {
+                const label nReq = Pstream::nRequests();
+                amgx.initialize(Pstream::myWorldID(), mode, configStr);
+                Pstream::waitRequests(nReq);
+            }
 
             Info<< "Initializing AmgX-" << eqName << nl;
             loaded_ = 1;

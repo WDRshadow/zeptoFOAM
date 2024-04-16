@@ -396,6 +396,43 @@ void cudacomputeScaling
     }
 }
 
+template<int nComps>
+__global__
+void cudaLerp
+(
+    const int size,
+    const double * const fldA,
+    const double * const fldB,
+    const double * const fldC,
+    double * const fldD
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli<size)
+    {
+        for (int cmpt=0; cmpt<nComps; ++cmpt)
+        {
+            fldD[cmpt + nComps*celli] = (1.0 - fldC[celli])*fldA[cmpt + nComps*celli]
+                                        + fldC[celli]*fldB[cmpt + nComps*celli];
+        }
+    }
+}
+
+__global__
+void cudaNeg
+(
+    const int size,
+    const double* fldAPtr,
+    double* fldBPtr
+)
+{
+    int celli = blockIdx.x * blockDim.x + threadIdx.x;
+    if (celli<size)
+    {
+        fldBPtr[celli] = (fldAPtr[celli] < 0) ? 1.0 : 0.0;
+    }
+}
+
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
@@ -776,6 +813,55 @@ void Foam::cudaFieldExecutor::scale
     deviceSynchronize();
 }
 
+
+template<typename Type>
+void Foam::cudaFieldExecutor::lerp
+(
+    const deviceField<Type>& fldA,
+    const deviceField<Type>& fldB,
+    const deviceField<scalar>& fldC,
+    deviceField<Type>& fldD
+) const
+{
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        const label nComps = pTraits<Type>::nComponents;
+        const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaLerp<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            reinterpret_cast<const double *>(fldA.cdata()),
+            reinterpret_cast<const double *>(fldB.cdata()),
+            fldC.cdata(),
+            reinterpret_cast<double *>(fldD.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+    }
+    return;
+}
+
+void Foam::cudaFieldExecutor::neg
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        cudaNeg<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            fldAPtr,
+            fldBPtr
+        );
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecudaFieldExecutorFunctions(Type)                                                                                     \
@@ -795,7 +881,9 @@ template void Foam::cudaFieldExecutor::subtract(Foam::deviceField<Type>&, const 
 template void Foam::cudaFieldExecutor::mul(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;          \
 template void Foam::cudaFieldExecutor::divide(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;       \
 template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
-template void Foam::cudaFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;
+template void Foam::cudaFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
+template void Foam::cudaFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
+                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
 
 makecudaFieldExecutorFunctions(Foam::scalar)
 makecudaFieldExecutorFunctions(Foam::vector)

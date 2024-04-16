@@ -97,6 +97,9 @@ public:
 
     // Member Functions
 
+        // Copies data into pool from pool
+        virtual void copy(const deviceList<T>& srcList, uint64 tgtOffset = 0, uint64 srcOffset = 0);
+
         // Copies data into pool from OpenFOAM UList
         virtual void copyIn(const UList<T>& srcList, uint64 nElements = 0, uint64 offset = 0);
 
@@ -121,6 +124,11 @@ public:
         //- Write List, with line-breaks in ASCII when length exceeds shortLen.
         //  Using '0' suppresses line-breaks entirely.
         Ostream& writeList(Ostream& os, const label shortLen=0) const;
+
+        //- Read List, with line-breaks in ASCII when length exceeds shortLen.
+        //  Using '0' suppresses line-breaks entirely.
+        Istream& readList(Istream& is, const label shortLen=0) const;
+
         // STL type definitions
 
         //- Clear the list, i.e. set size to zero
@@ -228,13 +236,23 @@ Ostream& operator<<(Ostream& os, const deviceList<T>& list)
 {
 #ifdef have_cuda
     List<T> tmpList(list.size());
-    list.copyOut(tmpList.data(), uint64(list.size()));
+    list.copyOut(tmpList.data(), static_cast<uint64>(list.size()));
     os << tmpList;
     return os;
 #else
     return list.writeList(os, Detail::ListPolicy::short_length<T>::value);
 #endif
 }
+
+template<class T>
+Istream& operator>>(Istream& is, deviceList<T>& list)
+{
+    List<T> tmpList(list.size());
+    is >> tmpList;
+    list.copyIn(tmpList.cdata(), static_cast<uint64>(list.size()));
+    return is;
+}
+
 
 } // End namespace Foam
 

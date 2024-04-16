@@ -14,7 +14,7 @@ ifneq (,$(findstring true,$(have_cuda)))
     include $(WMAKE_LOCAL)/cuda
 
     ifneq (,$(findstring true,$(have_amgx)))
-        LIB_LIBS += -L$(AMGX_LIB) -lamgxsh
+        LIB_LIBS += -L$(AMGX_LIB) -lamgxsh -fopenmp
         EXE_INC += -I$(AMGX_INC)
         c++FLAGS += -Dhave_amgx
     endif
@@ -26,6 +26,7 @@ ifneq (,$(findstring true,$(have_umpire)))
     LINKEXE += -L$(UMPIRE_LIB) -L$(UMPIRE_LIB64) -lcamp -lfmt -lumpire
     EXE_INC += -I$(UMPIRE_INC)
     c++FLAGS += -Dhave_umpire
+
 endif
 
 #------------------------------------------------------------------------------

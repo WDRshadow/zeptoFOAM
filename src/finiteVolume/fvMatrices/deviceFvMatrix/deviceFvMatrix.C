@@ -72,8 +72,16 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
     source_(mat.source_),
     internalCoeffs_(mat.internalCoeffs_),
     boundaryCoeffs_(mat.boundaryCoeffs_),
-    faceFluxCorrectionPtr_(mat.faceFluxCorrectionPtr_)
+    faceFluxCorrectionPtr_(nullptr)
 {
+    if (mat.faceFluxCorrectionPtr_)
+    {
+        faceFluxCorrectionPtr_ =  new
+            deviceSurfaceField<Type>
+            (
+                *(mat.faceFluxCorrectionPtr_)
+            );
+    }
 }
 
 template<class Type>
@@ -87,8 +95,25 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
     source_(tmat.constCast().source_, tmat.movable()),
     internalCoeffs_(tmat.constCast().internalCoeffs_, tmat.movable()),
     boundaryCoeffs_(tmat.constCast().boundaryCoeffs_, tmat.movable()),
-    faceFluxCorrectionPtr_(tmat().faceFluxCorrectionPtr_)
+    faceFluxCorrectionPtr_(nullptr)
 {
+    if (tmat().faceFluxCorrectionPtr_)
+    {
+        if (tmat.movable())
+        {
+            faceFluxCorrectionPtr_ = tmat().faceFluxCorrectionPtr_;
+            tmat().faceFluxCorrectionPtr_ = nullptr;
+        }
+        else
+        {
+            faceFluxCorrectionPtr_ =  new
+                deviceSurfaceField<Type>
+                (
+                    *(tmat().faceFluxCorrectionPtr_)
+                );
+        }
+    }
+    tmat.clear();
 }
 
 // * * * * * * * * * * * * * * * Destructor * * * * * * * * * * * * * * * * * //
@@ -96,6 +121,10 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
 template<class Type>
 Foam::deviceFvMatrix<Type>::~deviceFvMatrix()
 {
+    if (faceFluxCorrectionPtr_)
+    {
+        delete faceFluxCorrectionPtr_;
+    }
 }
 
 

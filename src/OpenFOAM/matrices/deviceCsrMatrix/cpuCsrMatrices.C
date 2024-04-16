@@ -77,6 +77,55 @@ inline void initializeAddressing
     return;
 }
 
+
+inline void initializeAddressingExt
+(
+    const int   nCells,
+    const int   nInternalFaces,
+    const int   nnzExt,
+    const int   totNnz,
+    const int * const owner,
+    const int * const neighbour,
+    const int * const extRows,
+    const int * const extCols,
+          int * tmpPerm,
+          int * rowIndTmp,
+          int * colIndTmp
+)
+{
+    // Initialize tmpPerm = [0, 1, ... totNnz-1]
+    for (int i = 0; i < totNnz; ++i)
+    {
+        tmpPerm[i] = i;
+    }
+
+    // Initialize: rowindicesTmp = [0, ... nCells-1, (owner), (neighbour), (extrows)]
+    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
+
+    for(int i=0; i<nCells; ++i)
+    {
+        rowIndTmp[i] = i;
+        colIndTmp[i] = i;
+    }
+
+    for(int i=0; i<nInternalFaces; ++i)
+    {
+        rowIndTmp[nCells + i] = owner[i];
+        colIndTmp[nCells + i] = neighbour[i];
+
+        rowIndTmp[nCells + nInternalFaces + i] = neighbour[i];
+        colIndTmp[nCells + nInternalFaces + i] = owner[i];
+    }
+
+    for(int i=0; i<nnzExt; ++i)
+    {
+        rowIndTmp[nCells + 2*nInternalFaces + i] = extRows[i];
+        colIndTmp[nCells + 2*nInternalFaces + i] = extCols[i];
+    }
+
+    return;
+}
+
 inline void computeSorting
 (
     const int   totNnz,
@@ -103,6 +152,30 @@ inline void computeSorting
         ldu2csr[i] = pairVect[i].second;
     }
 }
+
+
+inline void localToGlobalColIndices
+(
+    const int nRows,
+    const int nIntFaces,
+    const int diagIndexGlobal,
+    const int lowOffGlobal,
+    const int uppOffGlobal,
+    int *colIndicesGlobal
+)
+{
+    for(int i=0; i<nRows; ++i)
+    {
+        colIndicesGlobal[i] += diagIndexGlobal;
+    }
+
+    for(int i=0; i<nIntFaces; ++i)
+    {
+        colIndicesGlobal[nRows + i] += uppOffGlobal;
+        colIndicesGlobal[nRows + nIntFaces + i] += lowOffGlobal;
+    }
+}
+
 
 inline void applyAddressingPermutation
 (
@@ -149,6 +222,38 @@ inline void initializeValue
     {
         valuesTmp[nCells + i] = upper[i];
         valuesTmp[nCells + nIntFaces + i] = lower[i];
+    }
+}
+
+
+inline void initializeValueExt
+(
+    const int   nCells,
+    const int   nIntFaces,
+    const int   nnzExt,
+    const double * const diag,
+    const double * const upper,
+    const double * const lower,
+    const double * const extValue,
+          double * valuesTmp
+)
+{
+    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
+
+    for(int i=0; i<nCells; ++i)
+    {
+        valuesTmp[i] = diag[i];
+    }
+
+    for(int i=0; i<nIntFaces; ++i)
+    {
+        valuesTmp[nCells + i] = upper[i];
+        valuesTmp[nCells + nIntFaces + i] = lower[i];
+    }
+
+    for(int i=0; i<nIntFaces; ++i)
+    {
+        valuesTmp[nCells + 2*nIntFaces + i] = extValue[i];
     }
 }
 
@@ -229,6 +334,86 @@ void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
     );
 }
 
+//- Find permutation array and new addressing vectors
+void Foam::deviceCsrMatrix::computePermutation
+(
+    const devicelduMatrix& lduMatrix,
+    const label diagIndexGlobal,
+    const label lowOffGlobal,
+    const label uppOffGlobal,
+    const deviceField<label>& extRows,
+    const deviceField<label>& extCols
+)
+{
+    const label nCells = lduMatrix.mesh().nCells();
+    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    const label nnzExt = extRows.size();
+    const label totNnz = nCells + 2*nIntFaces;
+
+    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
+    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
+
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells + 1, Foam::Zero);
+    ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
+    colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
+
+    deviceField<Foam::label> rowIndices(totNnz);
+    deviceField<Foam::label> tmpPerm(totNnz);
+    deviceField<Foam::label> rowindicesTmp(totNnz);
+    deviceField<Foam::label> colindicesTmp(totNnz);
+
+    // Initialize: tmpPerm = [0, 1, ... totNnz-1]
+    //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour), (extrows)]
+    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
+    initializeAddressingExt
+    (
+        nCells,
+        nIntFaces,
+        nnzExt,
+        totNnz,
+        own.cdata(),
+        neigh.cdata(),
+        extRows.cdata(),
+        extCols.cdata(),
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        colindicesTmp.data()
+    );
+
+    // Compute sorting to obtain permutation
+    computeSorting
+    (
+        totNnz,
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        rowIndices.data(),
+        ldu2csrPerm_->data()
+    );
+
+    // Make column indices from local to global
+    localToGlobalColIndices
+    (
+        nCells,
+        nIntFaces,
+        diagIndexGlobal,
+        lowOffGlobal,
+        uppOffGlobal,
+        colindicesTmp.data()
+    );
+
+    // Apply permutation vector to find colIndices + compute ownerStart
+    applyAddressingPermutation
+    (
+        nCells,
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        colindicesTmp.cdata(),
+        rowIndices.cdata(),
+        colIndicesPtr_->data(),
+        ownerStartPtr_->data()
+    );
+}
+
 //- Apply permutation to LDU values
 void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 {
@@ -272,6 +457,69 @@ void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
         valuesTmp.cdata(),
         valuesPtr_->data()
     );
+}
+
+//- Apply permutation from LDU to CSR considering the interface values
+void Foam::deviceCsrMatrix:: applyPermutation
+(
+    const devicelduMatrix& lduMatrix,
+    const label diagIndexGlobal,
+    const label lowOffGlobal,
+    const label uppOffGlobal,
+    const deviceField<label>& extRows,
+    const deviceField<label>& extCols,
+    const deviceField<scalar>& extVals
+)
+{
+    // Verify that the permutation has already been computed
+    if(!ldu2csrPerm_)
+    {
+        computePermutation(
+            lduMatrix,
+            diagIndexGlobal,
+            lowOffGlobal,
+            uppOffGlobal,
+            extRows,
+            extCols
+        );
+    }
+
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nCells = lduMatrix.mesh().nCells();
+    label nnzExt = extVals.size();
+    label totNnz = nCells + 2*nIntFaces + nnzExt;
+
+    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
+
+    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
+    deviceField<Foam::scalar> valuesTmp(totNnz);
+
+    initializeValueExt
+    (
+        nCells,
+        nIntFaces,
+        nnzExt,
+        diag.cdata(),
+        upper.cdata(),
+        lower.cdata(),
+        extVals.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        totNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
+
+    // make
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //

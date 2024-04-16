@@ -27,9 +27,11 @@ boundaryField
     }
     outlet
     {
-        type            fixedValue;
-        value           uniform (1 0 0);
         // type            zeroGradient;
+        /* type            fixedValue;
+        value           uniform (1 0 0); */
+        type            inletOutlet;
+    inletValue      uniform (0 0 0);
     }
 
     fixedWalls

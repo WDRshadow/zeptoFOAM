@@ -331,6 +331,37 @@ void Foam::cpuFieldExecutor::scale
     }
 }
 
+template<typename Type>
+void Foam::cpuFieldExecutor::lerp
+(
+    const deviceField<Type>& fldA,
+    const deviceField<Type>& fldB,
+    const deviceField<scalar>& fldC,
+    deviceField<Type>& fldD
+) const
+{
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldD[celli] = (1.0 - fldC[celli])*fldA[celli] + fldC[celli]*fldB[celli];
+    }
+    return;
+}
+
+void Foam::cpuFieldExecutor::neg
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldBPtr[celli] = Foam::neg(fldAPtr[celli]);
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecpuFieldExecutorFunctions(Type)                                                                                     \
@@ -350,7 +381,10 @@ template void Foam::cpuFieldExecutor::subtract(Foam::deviceField<Type>&, const F
 template void Foam::cpuFieldExecutor::mul(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;          \
 template void Foam::cpuFieldExecutor::divide(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;       \
 template void Foam::cpuFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
-template void Foam::cpuFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;
+template void Foam::cpuFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
+template void Foam::cpuFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
+                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
+
 
 makecpuFieldExecutorFunctions(Foam::scalar)
 makecpuFieldExecutorFunctions(Foam::vector)

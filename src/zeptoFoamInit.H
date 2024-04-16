@@ -42,7 +42,19 @@ class zeptoFoamInit
         // Constructor
         zeptoFoamInit(uint64 bytesRequired)
         {
+
+            #ifdef have_cuda
+                label devID;
+                label nDevs;
+                cudaGetDeviceCount(&nDevs);
+                devID = Pstream::myProcNo() % nDevs;
+                cudaSetDevice(devID);
+                // label test;
+                // cudaGetDevice(&test);
+                // Pout << "-> Bound to device " << test << nl;
+            #endif
             device_pool_ = memoryPool::getInstance(bytesRequired);
+
         }
 
         // Destructor
