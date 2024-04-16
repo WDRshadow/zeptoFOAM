@@ -64,14 +64,14 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):
         auto hostAllocator = rm_.getAllocator("HOST");
 #endif
 
-    size_t initial_size = estimatedNumBytes > 0 ? estimatedNumBytes : 1024ul*1024*1024; //1Gb
-    size_t min_block_size = 1024*1024; //1Mb
+    const size_t initial_size = estimatedNumBytes > 0 ? estimatedNumBytes : 1024ul*1024*1024; //1Gb
+    const size_t min_block_size = 1024*1024; //1Mb
 
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
                                                                         initial_size, /*default 512 Mb*/
                                                                         min_block_size); /*default 1Mb*/
     // makeAllocator forces initialization?                                                              
-    tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator,initial_size);
+    tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator);
     st_ = new umpire::strategy::DynamicPoolList("strategy",hostAllocator.getId(),hostAllocator);
 
 };
