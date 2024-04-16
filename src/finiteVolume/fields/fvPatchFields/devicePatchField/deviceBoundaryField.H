@@ -128,6 +128,8 @@ public:
         return patchFields_[patchi].ref();
     };
 
+    //- Update patch coefficients
+    void updateCoeffs();
     //- Evaluate the patch field, sets updated() to false
     void evaluate
     (
@@ -162,6 +164,11 @@ public:
         const T inletValue
     );
 
+    //- Sets up conditions of fixedMean type
+    void setUpFixedMean
+    (
+        const T value
+    );
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -37,6 +37,7 @@ License
 #include "deviceSurfaceField.H"
 #include "deviceMixedPatchField.H"
 #include "deviceInletOutletPatchField.H"
+#include "deviceFixedMeanPatchField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -186,6 +187,14 @@ Foam::deviceBoundaryField<T, boundarySrcField>::~deviceBoundaryField()
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::updateCoeffs()
+{
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        this->patchFields_[patchi].ref().updateCoeffs();
+    }
+}
 //- Evaluate the patch field, sets updated() to false
 template <typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<T, boundarySrcField>::evaluate
@@ -350,6 +359,24 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::setUpInletOutlet
     return;
 }
 
+//- Sets up conditions of inletOutlet type
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::setUpFixedMean
+(
+    const T value
+)
+{
+    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
+    {
+        if (this->patchFields_[patchi].ref().type() == "fixedMean")
+        {
+            devicePatchField<T>& pFld = this->patchFields_[patchi].ref();
+            deviceFixedMeanPatchField<T>& pFldFM = *reinterpret_cast<deviceFixedMeanPatchField<T>*>(&pFld);
+            pFldFM.updateMeanValue(value);
+        }
+    }
+    return;
+}
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
