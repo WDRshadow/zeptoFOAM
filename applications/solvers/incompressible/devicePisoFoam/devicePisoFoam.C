@@ -121,6 +121,8 @@ int main(int argc, char *argv[])
 
     Info << "Copying Pressure field..." << nl << nl;
     deviceVolumeField<scalar> devp("p", devMesh, p);
+    //conical diffuser hardcoded value - UGLY
+    devp.boundaryField().setUpFixedMean(0.0);
 
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
@@ -138,6 +140,8 @@ int main(int argc, char *argv[])
         devU,
         nutFoam
     ));
+
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
