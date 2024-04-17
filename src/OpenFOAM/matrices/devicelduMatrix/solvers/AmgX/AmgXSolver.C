@@ -276,7 +276,6 @@ void Foam::AmgXSolver::setOperator
 
     const int * ownStart = matrix.ownerStart().cdata();
     const int * colInd = matrix.colIndices().cdata();
-    const double * matValDouble = matrix.values().cdata();
     const void * matValues = matrix.values().cdata();
 
     //- upload matrix A to AmgX
@@ -285,13 +284,6 @@ void Foam::AmgXSolver::setOperator
         AMGX_matrix_upload_all(
             AmgXA, nLocalRows, nLocalNz, 1, 1,
             ownStart, colInd, matValues, nullptr);
-
-        //- bind the matrix A to the solver
-        AMGX_solver_setup(solver, AmgXA);
-
-        //- connect (bind) vectors to the matrix
-        AMGX_vector_bind(AmgXP, AmgXA);
-        AMGX_vector_bind(AmgXRHS, AmgXA);
     }
     else
     {
@@ -322,14 +314,14 @@ void Foam::AmgXSolver::setOperator
             matrix.colIndices().cdata(), matrix.values().cdata(), nullptr, dist);
 
         AMGX_distribution_destroy(dist);
-
-        //- bind the matrix A to the solver
-        AMGX_solver_setup(solver, AmgXA);
-
-        //- connect (bind) vectors to the matrix
-        AMGX_vector_bind(AmgXP, AmgXA);
-        AMGX_vector_bind(AmgXRHS, AmgXA);
     }
+
+    //- bind the matrix A to the solver
+    AMGX_solver_setup(solver, AmgXA);
+
+    //- connect (bind) vectors to the matrix
+    AMGX_vector_bind(AmgXP, AmgXA);
+    AMGX_vector_bind(AmgXRHS, AmgXA);
 }
 
 
