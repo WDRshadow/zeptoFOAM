@@ -30,18 +30,19 @@ License
 #ifndef zeptoFoamInit_H
 #define zeptoFoamInit_H
 
-#include "fixedSizeMemoryPool.H"
+#include "memoryPools.H"
 
 class zeptoFoamInit
 {
     private:
-        fixedSizeMemoryPool* device_pool_;
+        memoryPool* device_pool_;
 
     public:
 
         // Constructor
         zeptoFoamInit(uint64 bytesRequired)
         {
+
             #ifdef have_cuda
                 label devID;
                 label nDevs;
@@ -52,7 +53,8 @@ class zeptoFoamInit
                 // cudaGetDevice(&test);
                 // Pout << "-> Bound to device " << test << nl;
             #endif
-            device_pool_ = fixedSizeMemoryPool::getInstance(bytesRequired);
+            device_pool_ = memoryPool::getInstance(bytesRequired);
+
         }
 
         // Destructor
@@ -62,7 +64,7 @@ class zeptoFoamInit
         }
 
         // Returns memory pool
-        fixedSizeMemoryPool* device_pool()
+        memoryPool* device_pool()
         {
             return device_pool_;
         }

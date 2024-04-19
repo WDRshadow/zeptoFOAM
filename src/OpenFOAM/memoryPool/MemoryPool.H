@@ -124,37 +124,37 @@ public:
     void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0);
 
     // Returns pool size
-    uint64 size() const
+    virtual uint64 size() const
     {
         return size_;
     };
 
     // Returns allocated size
-    uint64 allocatedSize()
+    virtual uint64 allocatedSize()
     {
         return allocatedSize_;
     };
 
     // Returns allocated size
-    uint64 unallocatedSize()
+    virtual uint64 unallocatedSize()
     {
         return unallocatedSize_;
     };
 
     // Returns occupancy rate (percent)
-    scalar occupancy()
+    virtual scalar occupancy()
     {
         return 100 * scalar(this->allocatedSize()) / scalar(this->size());
     };
 
     // Returns max occupancy reached
-    uint64 maxOccupancy()
+    virtual uint64 maxOccupancy()
     {
         return maxOccupancy_;
     };
 
     // Prints list of allocated blocks
-    void showAllocated(bool relative = false)
+    virtual void showAllocated(bool relative = false)
     {
         uint64 offset = 0;
         if (relative)
@@ -165,7 +165,7 @@ public:
     };
 
     // Prints list of unallocated blocks
-    void showUnallocated(bool relative = false)
+    virtual void showUnallocated(bool relative = false)
     {
         uint64 offset = 0;
         if (relative)

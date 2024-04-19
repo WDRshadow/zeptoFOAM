@@ -41,7 +41,6 @@ SourceFiles
 
 #include "deviceField.H"
 #include "fvMesh.H"
-#include "MemoryPool.H"
 #include "deviceBoundaryMesh.H"
 #include "deviceSurfaceInterpolation.H"
 

@@ -46,7 +46,7 @@ Foam::deviceList<T>::deviceList(const label size, const T* srcData)
     else if (size > 0)
     {
         this->size_ = size;
-        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(size, srcData);
+        this->v_ = memoryPool::getInstance()->template allocate<T>(size, srcData);
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
@@ -73,8 +73,8 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
     else if (size > 0)
     {
         this->size_ = size;
-        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(size);
-        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+        this->v_ = memoryPool::getInstance()->template allocate<T>(size);
+        memoryPool::getInstance()->template memSet<T>(this->v_, value);
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
@@ -101,8 +101,8 @@ Foam::deviceList<T>::deviceList(const deviceList<T>& list)
     else if (list.size() > 0)
     {
         this->size_ = list.size();
-        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
-        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+        this->v_ = memoryPool::getInstance()->template allocate<T>(list.size());
+        memoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
@@ -141,8 +141,8 @@ Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
     else if (list.size() > 0)
     {
         this->size_ = list.size();
-        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(list.size());
-        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+        this->v_ = memoryPool::getInstance()->template allocate<T>(list.size());
+        memoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
                      reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
@@ -164,7 +164,7 @@ Foam::deviceList<T>::~deviceList()
 {
     if (this->v_)
     {
-        fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
+        memoryPool::getInstance()->template free<T>(this->v_);
         memPoolDebug("\tDeallocating list %llu at block %llu\n",
                             reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
     }
@@ -190,7 +190,7 @@ template<class T>
 void Foam::deviceList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint64 offset)
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template copyIn<T>(this->v_, srcList.cdata(), nElements, offset);
+        memoryPool::getInstance()->template copyIn<T>(this->v_, srcList.cdata(), nElements, offset);
     return;
 }
 
@@ -199,7 +199,7 @@ template<class T>
 void Foam::deviceList<T>::copyIn(const T* const srcData, uint64 nElements, uint64 offset)
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
+        memoryPool::getInstance()->template copyIn<T>(this->v_, srcData, nElements, offset);
     return;
 }
 
@@ -208,7 +208,7 @@ template<class T>
 void Foam::deviceList<T>::copyOut(UList<T>& tgtList, uint64 nElements, uint64 offset) const
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtList.data(), nElements, offset);
+        memoryPool::getInstance()->template copyOut<T>(this->v_, tgtList.data(), nElements, offset);
     return;
 }
 
@@ -217,7 +217,7 @@ template<class T>
 void Foam::deviceList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) const
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
+        memoryPool::getInstance()->template copyOut<T>(this->v_, tgtData, nElements, offset);
     return;
 }
 
@@ -226,7 +226,7 @@ template<class T>
 void Foam::deviceList<T>::memSet(T& value, uint64 nElements, uint64 offset)
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
+        memoryPool::getInstance()->template memSet<T>(this->v_, value, nElements, offset);
     return;
 }
 
@@ -237,7 +237,7 @@ void Foam::deviceList<T>::resize_nocopy(const label size)
     {
         if (this->v_)
         {
-            fixedSizeMemoryPool::getInstance()->template free<T>(this->v_);
+            memoryPool::getInstance()->template free<T>(this->v_);
         }
         this->clear();
         this->size_ = size;
@@ -247,7 +247,7 @@ void Foam::deviceList<T>::resize_nocopy(const label size)
                 << "bad size " << size
                 << abort(FatalError);
         }
-        this->v_ = fixedSizeMemoryPool::getInstance()->template allocate<T>(this->size_);
+        this->v_ = memoryPool::getInstance()->template allocate<T>(this->size_);
     }
 }
 
@@ -394,7 +394,7 @@ void Foam::deviceList<T>::operator=(const deviceList<T>& list)
 
     // Only assign field contents not ID
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
+        memoryPool::getInstance()->template memCopy<T>(this->v_, const_cast<T*>(list.cdata()));
 
 }
 
@@ -403,7 +403,7 @@ template<class T>
 void Foam::deviceList<T>::operator=(const T& value)
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template memSet<T>(this->v_, value);
+        memoryPool::getInstance()->template memSet<T>(this->v_, value);
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //

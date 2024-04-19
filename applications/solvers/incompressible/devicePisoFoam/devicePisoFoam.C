@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
 
     Info << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);
-    fixedSizeMemoryPool* devPool = zeptoFoamCore.device_pool();
+    memoryPool* devPool = zeptoFoamCore.device_pool();
 
     Info << "Copying mesh..." << nl << nl;
     deviceMesh devMesh(mesh);
