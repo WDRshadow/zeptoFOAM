@@ -4,7 +4,7 @@ deviceSurfaceField<scalar> phiHbyA
 (
     "phiHbyA",
     devicefvc::flux(HbyA)
-  // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
+  + devicefvc::interpolate(rAU)*devicefvc::ddtCorr(devU, devphi)
 );
 
 adjustPhi(phiHbyA, devU, devp);
@@ -18,7 +18,7 @@ while (piso.correctNonOrthogonal())
     // Pressure corrector
     deviceFvMatrix<scalar> pEqn
     (
-        devicefvm::laplacian<scalar, scalar>(rAU, devp) == devicefvc::div(phiHbyA)
+        devicefvm::laplacian(rAU, devp) == devicefvc::div(phiHbyA)
     );
 
     pEqn.setReference(pRefCell, pRefValue);

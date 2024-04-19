@@ -389,7 +389,7 @@ inline void localToGlobalColIndices
         colIndicesGlobal
     );
 
-    numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaLocToGlobON<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nRows,

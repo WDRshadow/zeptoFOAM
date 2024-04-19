@@ -214,19 +214,22 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
     {
         deviceField<scalar>& pWeights = bWeights[patchi];
 
-        const deviceField<scalar>& pCDweights = CDweights.boundaryField()[patchi];
-        const deviceField<scalar>& pFaceFlux = faceFlux_().boundaryField()[patchi];
+        if (pWeights.size())
+        {
+            const deviceField<scalar>& pCDweights = CDweights.boundaryField()[patchi];
+            const deviceField<scalar>& pFaceFlux = faceFlux_().boundaryField()[patchi];
 
-        int numBlocks = (pWeights.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        cuda3VWeightsCalculation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            pWeights.size(),
-            pCDweights.cdata(),
-            pFaceFlux.cdata(),
-            pWeights.data()
-        );
-        CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
+            int numBlocks = (pWeights.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+            cuda3VWeightsCalculation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                pWeights.size(),
+                pCDweights.cdata(),
+                pFaceFlux.cdata(),
+                pWeights.data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+            deviceSynchronize();
+        }
     }
 
     return tLimiter;
