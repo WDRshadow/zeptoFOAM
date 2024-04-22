@@ -181,7 +181,7 @@ template<class T>
 void Foam::deviceList<T>::copy(const deviceList<T>& srcList, uint64 tgtOffset, uint64 srcOffset)
 {
     if (this->v_)
-        fixedSizeMemoryPool::getInstance()->template memCopy<T>(this->v_, srcList.cdata(), srcList.size(), tgtOffset, srcOffset);
+        memoryPool::getInstance()->template memCopy<T>(this->v_, srcList.cdata(), srcList.size(), tgtOffset, srcOffset);
     return;
 }
 

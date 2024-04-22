@@ -108,12 +108,7 @@ public:
 
     // Copy from one block of the memory pool to another
     template<typename T>
-    void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0);
-
-    /* Static access method (first call). */
-    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
-
-    static umpireMemoryPool* getInstance();
+    void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0,  uint64 tgtOffset = 0, uint64 srcOffset = 0);
 
     // Returns pool size
     uint64 size() const
@@ -128,7 +123,7 @@ public:
     };
 
     // Returns allocated size
-    uint64 unallocatedSize()
+    uint64 unallocatedSize() const 
     {
         return this->size() - this->allocatedSize();
     };
@@ -149,6 +144,11 @@ public:
     {
         NotImplemented;
     };
+
+    /* Static access method (first call). */
+    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
+
+    static umpireMemoryPool* getInstance();
 };
 
 

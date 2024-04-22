@@ -220,20 +220,21 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
 };
 
 template<typename T>
-void Foam::umpireMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset)
+void Foam::umpireMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements,  uint64 tgtOffset, uint64 srcOffset)
 {
     //check if allocation record associated with an tgtPtr and srcPtr exist
     this->rm_.findAllocationRecord(tgtPtr);
     this->rm_.findAllocationRecord(srcPtr);
-    uint64 srcSizeInBytes = this->allocator_.getSize(srcPtr) - offset * sizeof(T);
+    uint64 srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffset * sizeof(T);
+    uint64 tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffset * sizeof(T);
 
     srcPtr += offset;
+    tgtPtr += tgtOffset;
     nElements *= sizeof(T);
 
     if (nElements != 0 && nElements <= srcSizeInBytes)
         srcSizeInBytes = nElements;
 
-    uint64 tgtSizeInBytes = this->allocator_.getSize(tgtPtr);
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
