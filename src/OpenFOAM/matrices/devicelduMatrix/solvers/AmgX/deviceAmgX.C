@@ -37,6 +37,9 @@ License
 
 #include "globalIndex.H"
 
+#include <iostream>
+#include <fstream>
+
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -275,10 +278,10 @@ Foam::solverPerformance Foam::deviceAmgX::solve
 
     const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
 
-    const linearSolverContextTable<AmgXLinearSolverContext>& contexts =
-        linearSolverContextTable<AmgXLinearSolverContext>::New(fvm);
+    const linearSolverContextTable<AmgXLinearSolverContext<deviceCsrMatrix>>& contexts =
+        linearSolverContextTable<AmgXLinearSolverContext<deviceCsrMatrix>>::New(fvm);
 
-    AmgXLinearSolverContext& ctx = contexts.getContext(eqName_);
+    AmgXLinearSolverContext<deviceCsrMatrix>& ctx = contexts.getContext(eqName_);
 
     ctx.performance = solverPerf;
 
@@ -288,8 +291,8 @@ Foam::solverPerformance Foam::deviceAmgX::solve
             << "Could not initialize AMGx" << nl << abort(FatalError);
     }
 
-    AmgXSolver& amgx = ctx.amgx;
-    deviceCsrMatrix& Amat = ctx.Amat;
+    AmgXSolver& amgx = ctx.amgx_;
+    deviceCsrMatrix& Amat = ctx.Amat_;
 
     label nGlobalCells;
 

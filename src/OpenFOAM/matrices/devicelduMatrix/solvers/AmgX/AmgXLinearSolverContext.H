@@ -41,7 +41,6 @@ SourceFiles
 
 #include "linearSolverContext.H"
 #include "uncollatedFileOperation.H"
-#include "deviceCsrMatrix.H"
 #include "devicelduMatrix.H"
 #include "AmgXSolver.H"
 
@@ -52,12 +51,13 @@ namespace Foam
 {
 
 // Forward Declarations
+template<class matrix>
 class AmgXLinearSolverContext;
 
 /*---------------------------------------------------------------------------*\
                      Class AmgXLinearSolverContext Declaration
 \*---------------------------------------------------------------------------*/
-
+template<class matrix>
 class AmgXLinearSolverContext
 :
     public linearSolverContext
@@ -149,8 +149,8 @@ public:
 
     // Public Members
 
-        AmgXSolver amgx;
-        deviceCsrMatrix Amat;
+        AmgXSolver amgx_;
+        matrix Amat_;
 
         static const word packageName;
 
@@ -164,7 +164,6 @@ public:
         {
             int err = 0;
 
-            //std::string optionsFile = "system/" + eqName + "_AmgXconfig";
             word mode = "dDDI";
 
             if (isFile(optionsFile))
@@ -172,15 +171,14 @@ public:
                 // AMGx initialize
                 if(!Pstream::parRun())
                 {
-                    amgx.initialize(mode, optionsFile);
+                    amgx_.initialize(mode, optionsFile);
                 }
                 else
                 {
                     const label nReq = Pstream::nRequests();
-                    amgx.initialize(Pstream::myWorldID(), mode, optionsFile);
+                    amgx_.initialize(Pstream::myWorldID(), mode, optionsFile);
                     Pstream::waitRequests(nReq);
                 }
-
             }
             else
             {
@@ -213,12 +211,12 @@ public:
 
             if(!Pstream::parRun())
             {
-                amgx.initialize(mode, configStr);
+                amgx_.initialize(mode, configStr);
             }
             else
             {
                 const label nReq = Pstream::nRequests();
-                amgx.initialize(Pstream::myWorldID(), mode, configStr);
+                amgx_.initialize(Pstream::myWorldID(), mode, configStr);
                 Pstream::waitRequests(nReq);
             }
 
@@ -232,7 +230,7 @@ public:
             if (loaded_ > 0)
             {
                 Info<< "Finalizing AmgX-" << eqName << nl;
-                amgx.finalize();
+                amgx_.finalize();
                 // Amat.finalise();
                 loaded_ = 0;
             }

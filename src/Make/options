@@ -49,6 +49,7 @@ EXE_INC = \
     -IOpenFOAM/matrices/devicelduMatrix/solvers/AmgX \
     -IOpenFOAM/matrices/devicelduMatrix/solvers/cuPCG \
     -IOpenFOAM/matrices/devicelduMatrix/solvers/diagonalSolver \
+    -IOpenFOAM/matrices/devicelduMatrix/solvers/MsrAmgX \
     -IOpenFOAM/matrices/devicelduMatrix/solvers/PCG \
     -IOpenFOAM/matrices/deviceMsrMatrix \
     -IOpenFOAM/memoryPool \

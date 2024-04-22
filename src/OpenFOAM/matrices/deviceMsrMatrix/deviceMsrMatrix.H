@@ -74,7 +74,6 @@ class deviceMsrMatrix
 
         //- Numbers of non-zeros per row
         deviceField<Foam::label> *ownerStartPtr_;
-        // int * ownerStartPtr_;
 
         //- Column indices array
         deviceField<Foam::label> *colIndicesPtr_;
@@ -156,7 +155,7 @@ public:
             }
 
         // Access to coefficients
-            const deviceField<Foam::scalar>& offDiagValues() const;
+            const deviceField<Foam::scalar>& values() const;
 
             bool hasValues() const noexcept
             {
@@ -172,7 +171,6 @@ public:
             void applyPermutation
             (
                 const devicelduMatrix& lduMatrix,
-                const label diagIndexGlobal,
                 const label lowOffGlobal,
                 const label uppOffGlobal,
                 const deviceField<label>& extRows,

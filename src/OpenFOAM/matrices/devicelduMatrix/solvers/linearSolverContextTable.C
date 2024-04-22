@@ -28,6 +28,8 @@ License
 #include "linearSolverContextTable.H"
 #include "AmgXLinearSolverContext.H"
 #include "cuPCGLinearSolverContext.H"
+#include "deviceCsrMatrix.H"
+#include "deviceMsrMatrix.H"
 #include "deviceField.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -37,8 +39,14 @@ namespace Foam
     #ifdef have_amgx
     defineTemplateTypeNameAndDebugWithName
     (
-        linearSolverContextTable<AmgXLinearSolverContext>,
-        "AmgXLinearSolverContextTable",
+        linearSolverContextTable<AmgXLinearSolverContext<deviceCsrMatrix>>,
+        "AmgXCsrLinearSolverContextTable",
+        0
+    );
+    defineTemplateTypeNameAndDebugWithName
+    (
+        linearSolverContextTable<AmgXLinearSolverContext<deviceMsrMatrix>>,
+        "AmgXMsrLinearSolverContextTable",
         0
     );
     #endif

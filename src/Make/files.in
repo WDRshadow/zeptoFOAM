@@ -52,6 +52,7 @@ OpenFOAM/matrices/devicelduMatrix/solvers/cuPCG/cuPCGLinearSolverContext.C
 OpenFOAM/matrices/devicelduMatrix/solvers/cuPCG/deviceCuPCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/diagonalSolver/deviceDiagonalSolver.C
 OpenFOAM/matrices/devicelduMatrix/solvers/linearSolverContextTable.C
+OpenFOAM/matrices/devicelduMatrix/solvers/MsrAmgX/deviceMsrAmgX.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG/devicePBiCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/devicePCG.C
 OpenFOAM/matrices/deviceLduMatrix/deviceLduMatrix/deviceLduInterfaceField/deviceLduInterfaceField.C

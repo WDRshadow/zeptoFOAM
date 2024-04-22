@@ -625,7 +625,6 @@ void Foam::deviceMsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
     label nCells = lduMatrix.mesh().nCells();
     label offNnz = 2*nIntFaces;
 
-    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
     const deviceField<Foam::scalar>& upper = lduMatrix.upper();
     const deviceField<Foam::scalar>& lower = lduMatrix.lower();
 
@@ -634,7 +633,7 @@ void Foam::deviceMsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
         offDiagValuesPtr_ = new deviceField<Foam::scalar>(offNnz);
     }
 
-    // Initialize valuesTmp = [(diag), (upper), (lower)]
+    // Initialize valuesTmp = [(upper), (lower)]
     deviceField<Foam::scalar> valuesTmp(offNnz);
 
     initializeValue
@@ -659,7 +658,6 @@ void Foam::deviceMsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 void Foam::deviceMsrMatrix:: applyPermutation
 (
     const devicelduMatrix& lduMatrix,
-    const label diagIndexGlobal,
     const label lowOffGlobal,
     const label uppOffGlobal,
     const deviceField<label>& extRows,

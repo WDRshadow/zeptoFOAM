@@ -161,7 +161,7 @@ void Foam::deviceMsrMatrix::finalize()
 }
 
 
-const Foam::deviceField<Foam::scalar>& Foam::deviceMsrMatrix::offDiagValues() const
+const Foam::deviceField<Foam::scalar>& Foam::deviceMsrMatrix::values() const
 {
     if (!offDiagValuesPtr_)
     {
