@@ -61,7 +61,16 @@ private:
     static fixedSizeMemoryPool* instance;
 
     // Private constructor to prevent instancing
-    fixedSizeMemoryPool(const memoryPoolExecutor& exec, uint64 estimatedNumBytes = 134217728);
+    fixedSizeMemoryPool(const memoryPoolExecutor& exec,uint64 estimatedNumBytes = 134217728);
+
+protected:
+
+    char* v_;
+    typedef std::map<char*, uint64> blockList;
+    typedef std::pair<char*, uint64> blockPair;
+
+    blockList unusedBlockList_;
+    blockList usedBlockList_;
 
 public:
 
@@ -95,6 +104,29 @@ public:
     // Copy from one block of the memory pool to another
     template<typename T>
     void memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements = 0, uint64 tgtOffset = 0, uint64 srcOffset = 0);
+
+    // Returns pool size
+    uint64 size() const
+    {
+        return size_;
+    };
+
+    // Returns allocated size
+    uint64 allocatedSize() const
+    {
+        return allocatedSize_;
+    };
+    
+    // Returns unallocated size
+    uint64 unallocatedSize() const
+    {
+        return unallocatedSize_;
+    };
+
+    void showAllocated(bool relative = false);
+
+    // Prints list of unallocated blocks
+    void showUnallocated(bool relative = false);
 
     /* Static access method (first call). */
     static fixedSizeMemoryPool* getInstance(uint64 estimatedNumBytes);

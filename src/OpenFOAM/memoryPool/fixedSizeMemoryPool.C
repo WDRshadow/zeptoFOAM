@@ -320,6 +320,27 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElem
                exec_);
 }
 
+void Foam::fixedSizeMemoryPool::showAllocated(bool relative)
+{
+    uint64 offset = 0;
+    if (relative)
+        offset = reinterpret_cast<uint64>(this->v_);
+    for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
+        printf("At address: %15llu,   allocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
+    return;
+}
+
+void Foam::fixedSizeMemoryPool::showUnallocated(bool relative)
+{
+    uint64 offset = 0;
+    if (relative)
+        offset = reinterpret_cast<uint64>(this->v_);
+    for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
+        printf("At address: %15llu, unallocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
+
+    return;
+};
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makeFixedSizeMemoryPoolFunctions(T)                                                                                  \
