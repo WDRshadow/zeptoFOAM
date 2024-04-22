@@ -134,7 +134,7 @@ public:
         :
             deviceSurfaceInterpolationScheme<Type>(mesh),
             k_(readScalar(is)),
-		    faceFlux_(nullptr)
+            faceFlux_(nullptr)
         {
             if (k_ < 0 || k_ > 1)
             {
@@ -169,9 +169,9 @@ public:
         //    const deviceSurfaceField<scalar>& CDweights,
         //    tmp<deviceSurfaceField<scalar>> tLimiter
         //) const
-		//{
+        //{
         //    NotImplemented;
-		//}
+        //}
         //- Return the interpolation weighting factors for the given field,
         //  by limiting the given weights with the given limiter
         tmp<deviceSurfaceField<scalar>> weights

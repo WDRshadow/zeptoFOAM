@@ -35,7 +35,7 @@ printHelp()
     echo "  -cl      | -clean          : Launch wclean script in all subfolders"
     echo "  -jN      | -j N | -j       : Compile using all or specified N"
     echo "                               cores / hyperthreads"
-    echo "  -um      | -umpire	       : Use umpire memory pool"
+    echo "  -um      | -umpire         : Use umpire memory pool"
     echo "  -s  LIST | -solver    LIST : Specify which solvers to compile"
     echo "  -ut LIST | -unittests LIST : Specify which unit tests to compile"
     echo ""
@@ -72,7 +72,7 @@ createFileList()
     else
         cat filesCpu files.in > files
     fi
-        
+
     #add umpire files
     if [[ "${have_umpire}" == "true" ]]; then :
         cat filesUmpire >> files

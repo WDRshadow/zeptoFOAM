@@ -27,7 +27,7 @@ void check_public_member_functions(const int N,const T& value)
     {
           vptr.push_back(device_pool->allocate<T>(N));
     }
-    
+
     // sys pointer
     T* sys_ptr= new T[N];
     std::memset(sys_ptr,0,size);
@@ -91,22 +91,22 @@ int main(int argc, char** argv)
      Foam::scalar s(1.0);
      check_public_member_functions<Foam::scalar>(N,s);
      check_public_member_functions<Foam::label>(N,readLabel(" 10 "));
-     
+
      Foam::tensor t(1,0,0,0,1,0,0,0,1); //identy tensor
      check_public_member_functions<Foam::tensor>(N,t);
 
      Foam::vector v(1.0,0.0,0.0);
      check_public_member_functions<Foam::vector>(N,v);
-     
+
      Info<< "check access operator"<<nl;
      int* ptr2 = device_pool->allocate<int>(10,nullptr);
-     
+
      for (size_t i = 0; i < 10; i++)
      {
           ptr2[i]=i;
           Info<< ptr2[i]<<" ";
      }
-     
+
     //---------------------//
 
     return 0;

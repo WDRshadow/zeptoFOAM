@@ -63,7 +63,7 @@ private:
 
     // umpire allocator
     umpire::Allocator allocator_;
-    
+
     // tmp umpire allocator to use for copy and memset ops
     umpire::Allocator tmpAllocator_;
 
@@ -135,16 +135,16 @@ public:
 
     // Returns occupancy rate (percent)
     scalar occupancy()
-    {   
+    {
         scalar occupancy = 100 * scalar(this->allocatedSize()) / scalar(this->size());
-        return occupancy; 
+        return occupancy;
     };
 
     void showAllocated(bool relative = false)
     {
         NotImplemented;
     };
-    
+
     void showUnallocated(bool relative = false)
     {
         NotImplemented;
