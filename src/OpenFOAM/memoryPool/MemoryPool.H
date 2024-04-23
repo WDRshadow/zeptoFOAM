@@ -113,7 +113,7 @@ public:
 
     // Copy from one block of the memory pool to another
     template<typename T>
-    void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 srcOffset = 0, uint64 srcOffset = 0);
+    void memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements = 0, uint64 tgtOffset = 0, uint64 srcOffset = 0);
 
     // Returns pool size
     virtual uint64 size() const = 0;

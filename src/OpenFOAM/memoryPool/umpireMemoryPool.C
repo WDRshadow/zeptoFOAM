@@ -220,15 +220,15 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
 };
 
 template<typename T>
-void Foam::umpireMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements,  uint64 tgtOffset, uint64 srcOffset)
+void Foam::umpireMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements,  uint64 tgtOffset, uint64 srcOffset)
 {
     //check if allocation record associated with an tgtPtr and srcPtr exist
     this->rm_.findAllocationRecord(tgtPtr);
-    this->rm_.findAllocationRecord(srcPtr);
-    uint64 srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffset * sizeof(T);
+    this->rm_.findAllocationRecord(const_cast<T*>(srcPtr));
+    uint64 srcSizeInBytes = this->allocator_.getSize(const_cast<T*>(srcPtr)) - srcOffset * sizeof(T);
     uint64 tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffset * sizeof(T);
 
-    srcPtr += offset;
+    srcPtr += srcOffset;
     tgtPtr += tgtOffset;
     nElements *= sizeof(T);
 
@@ -242,7 +242,7 @@ void Foam::umpireMemoryPool::memCopy(T* tgtPtr, T* srcPtr, uint64 nElements,  ui
         return;
     }
 
-    rm_.copy(tgtPtr,srcPtr,srcSizeInBytes);
+    rm_.copy(tgtPtr,const_cast<T*>(srcPtr),srcSizeInBytes);
 };
 
 
@@ -253,7 +253,7 @@ template uint64 Foam::umpireMemoryPool::arraySize<T>  (T* poolPtr);             
 template void   Foam::umpireMemoryPool::copyIn<T>     (T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset);  \
 template void   Foam::umpireMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);              \
 template void   Foam::umpireMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);      \
-template void   Foam::umpireMemoryPool::memCopy<T>    (T* tgtPtr, T* srcPtr, uint64 nElements, uint64 offset);            \
+template void   Foam::umpireMemoryPool::memCopy<T>    (T* tgtPtr,const T* srcPtr, uint64 nElements, uint64 tgtOffset, uint64 srcOffset); \
 template T*     Foam::umpireMemoryPool::allocate<T>   (uint64 size, const T* ptr);                                        \
 template void   Foam::umpireMemoryPool::free<T>       (T* ptr);
 

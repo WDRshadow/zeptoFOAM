@@ -108,7 +108,7 @@ public:
 
     // Copy from one block of the memory pool to another
     template<typename T>
-    void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0,  uint64 tgtOffset = 0, uint64 srcOffset = 0);
+    void memCopy(T* tgtPtr,const T* srcPtr, uint64 nElements = 0,  uint64 tgtOffset = 0, uint64 srcOffset = 0);
 
     // Returns pool size
     uint64 size() const
@@ -147,7 +147,8 @@ public:
 
     /* Static access method (first call). */
     static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
-
+    
+    /* Static access method. */
     static umpireMemoryPool* getInstance();
 };
 
