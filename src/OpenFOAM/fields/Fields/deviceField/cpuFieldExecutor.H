@@ -43,13 +43,8 @@ SourceFiles
 namespace Foam
 {
 
-#define deviceField deviceField
-#define deviceField deviceField
-
-
 // Forward Declarations
 template<class Type> class deviceField;
-
 
 class cpuFieldExecutor
 {
