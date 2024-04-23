@@ -58,6 +58,7 @@ SourceFiles
 #include "deviceTurbulenceModel.H"
 #include "incompressibleTurbulenceModel.H"
 #include "WALE.H"
+#include "deviceWALEExecutor.H"
 
 #ifndef device_WALE_H
 #define device_WALE_H
@@ -78,6 +79,9 @@ class deviceWALE
 {
 
 private:
+
+    // Executor associated with deviceWALE. (CPU, GPU, openMP, etc.)
+    static deviceWALEExecutor exec_;
 
     static constexpr scalar Ck_ = 0.094;
     static constexpr scalar Cw_ = 0.325;
@@ -140,6 +144,12 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#ifdef NoRepository
+    #include "deviceWALE.C"
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
