@@ -116,14 +116,17 @@ void Foam::cudaMemoryPoolExecutor::memSet(T* ptr, const Foam::label size, const 
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 
     label numBlocks = ((size - 1)*sizeof(T) + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    Foam::cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size - 1,
-        (int) sizeof(T),
-        (char*) (ptr + 1),
-        (const char*) ptr
-    );
-    CHECK_LAST_CUDA_ERROR();
+    if (numBlocks)
+    {
+        Foam::cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size - 1,
+            (int) sizeof(T),
+            (char*) (ptr + 1),
+            (const char*) ptr
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     deviceSynchronize();
 }
 
