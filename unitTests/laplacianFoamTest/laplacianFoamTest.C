@@ -142,16 +142,22 @@ int main(int argc, char *argv[])
 
         // ------------------------------------------------
         // Compare Residuals
+        scalar normFactor = devTEqn.source().normL1();
+        for (label patchi = 0; patchi < devTEqn.boundaryCoeffs().size(); ++patchi)
+            normFactor += devTEqn.boundaryCoeffs()[patchi].normL1();
+        InfoIfVerbose << "    Scaling factor: " << normFactor << endl;
         scalar initialResidualError = std::abs(sp.initialResidual()-devSp.initialResidual());
-        printfIfVerbose("FOAM initial residual   : %23.16e\nDevice initial residual : %23.16e\nDifference              : %23.16e\n",
+        printfIfVerbose("    FOAM initial residual   : %23.16e\n    Device initial residual : %23.16e\n    Difference              : %23.16e\n",
             sp.initialResidual(), devSp.initialResidual(), initialResidualError);
         Info << "\tInitial residual test for iteration " << T.timeIndex() << ": "
-             << testPassedWord(initialResidualError, sp.initialResidual(), devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
+             << testPassedWord(normFactor*initialResidualError, normFactor*sp.initialResidual(),
+                                normFactor*devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
         scalar finalResidualError = std::abs(sp.finalResidual()-devSp.finalResidual());
-        printfIfVerbose("FOAM final residual   : %23.16e\nDevice final residual : %23.16e\nDifference            : %23.16e\n",
+        printfIfVerbose("    FOAM final residual   : %23.16e\n    Device final residual : %23.16e\n    Difference            : %23.16e\n",
             sp.finalResidual(), devSp.finalResidual(), finalResidualError);
         Info << "\tFinal residual test for iteration " << T.timeIndex() << ": "
-             << testPassedWord(finalResidualError, sp.initialResidual(), devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
+             << testPassedWord(normFactor*finalResidualError, normFactor*sp.initialResidual(),
+                                normFactor*devSp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
 
         // ------------------------------------------------
         // Compare T Field after solution

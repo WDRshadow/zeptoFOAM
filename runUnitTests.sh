@@ -79,22 +79,22 @@ launchUnitTest()
             decomposePar -decomposeParDict "system/decomposeParDict.${numProcesses}" > ${tempFileName}
         fi
 
-        if [[ "${have_cuda}" == "true" ]]; then :
+        #if [[ "${have_cuda}" == "true" ]]; then :
             # Build parallel execution command for cuda version
             # WARNING: This currently works only for a single node
-            gpu=0
-            launchCommand=""
-            while [[ ${gpu} -lt ${numProcesses} ]]; do :
-                launchCommand="${launchCommand}-np 1 -x CUDA_VISIBLE_DEVICES=${gpu} ./${unitTest} -parallel"
-                if [[ ! ${gpu} == $((numProcesses-1)) ]]; then :
-                    launchCommand="${launchCommand} : "
-                fi
-                gpu=$((gpu+1))
-            done
-        else
+            #gpu=0
+            #launchCommand=""
+            #while [[ ${gpu} -lt ${numProcesses} ]]; do :
+            #    launchCommand="${launchCommand}-np 1 -x CUDA_VISIBLE_DEVICES=${gpu} ./${unitTest} -parallel"
+            #    if [[ ! ${gpu} == $((numProcesses-1)) ]]; then :
+            #        launchCommand="${launchCommand} : "
+            #    fi
+            #    gpu=$((gpu+1))
+            #done
+        #else
             # Simple parallel execution command (CPU version)
             launchCommand="-np ${numProcesses} ./${unitTest} -parallel"
-        fi
+        #fi
         launchCommand="mpirun ${launchCommand}"
         # Parallel run
         ${launchCommand} > ${tempFileName}
