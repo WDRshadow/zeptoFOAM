@@ -54,7 +54,6 @@ class zeptoFoamInit
                 // Pout << "-> Bound to device " << test << nl;
             #endif
             device_pool_ = memoryPool::getInstance(bytesRequired);
-
         }
 
         // Destructor
