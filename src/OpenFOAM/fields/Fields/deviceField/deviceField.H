@@ -117,6 +117,9 @@ public:
             return tmp<deviceField<Type>>::New(f.size());
         }
 
+    //- Desctructor
+        virtual ~deviceField() {};
+
     // Member Functions
 
         //- Assign from a primitive dictionary entry with the following
