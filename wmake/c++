@@ -29,10 +29,4 @@ ifneq (,$(findstring true,$(have_umpire)))
 
 endif
 
-ifneq (,$(findstring true,$(have_umpire)))
-    LIB_LIBS += -lcamp -lfmt -lumpire
-    EXE_INC += 
-    c++FLAGS += -Dhave_umpire
-endif
-
 #------------------------------------------------------------------------------
