@@ -168,7 +168,7 @@ void cuda3VCalcBouLimiter
                               (pd[face*3 + 2])*pGradcN[face*9 + 8];
            double dN = 2*(dfVx*pdInnpGNx + dfVy*pdInnpGNy + dfVz*pdInnpGNz);
            // Calculate the limiter
-           double limiter = 1 - k*(dN - df)*(dP - df)/max(pow(dN + dP,2), 0.000001);
+           double limiter = 1 - k*(dN - df)*(dP - df)/max(pow(dN + dP,2), 1e-15);
 
            // Limit the limiter between linear and upwind
            pLim[face] = (limiter < 0) ? 0 : (1 < limiter) ? 1 : limiter;
