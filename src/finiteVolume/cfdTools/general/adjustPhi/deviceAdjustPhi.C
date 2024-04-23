@@ -27,11 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceAdjustPhi.H"
-// #include "volFields.H"
-// #include "surfaceFields.H"
-// #include "inletOutletFvPatchFields.H"
-
-// * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
+#include "deviceGeometricField.H"
 
 bool Foam::adjustPhi
 (
@@ -40,6 +36,8 @@ bool Foam::adjustPhi
     deviceVolScalarField& p
 )
 {
+    bool result = false;
+
     if (p.needReference())
     {
         scalar massIn = 0.0;
@@ -51,39 +49,57 @@ bool Foam::adjustPhi
         {
             if (!phi.boundaryField()[patchi].coupled())
             {
+                const deviceField<scalar>& pphi = phi.boundaryField()[patchi];
+                const label nPatchFaces = phi.boundaryField()[patchi].size();
                 if (U.boundaryField()[patchi].fixesValue() && true /*&& !isA<inletOutletFvPatchVectorField>(Up)*/)
                 {
-                    scalar* phiPtr = phi.boundaryField()[patchi].data();
-                    const label nPatchFaces = phi.boundaryField()[patchi].size();
 
-                    for (label i=0; i<nPatchFaces; ++i)
-                    {
-                        if (phiPtr[i] < 0.0)
+                    std::visit
+                    (
+                        [
+                            nPatchFaces,
+                            &pphi,
+                            &massIn,
+                            &fixedMassOut
+                        ]
+                        (const auto& exec)
                         {
-                            massIn -= phiPtr[i];
-                        }
-                        else
-                        {
-                            fixedMassOut += phiPtr[i];
-                        }
-                    }
+                            exec.massInOut
+                            (
+                                nPatchFaces,
+                                pphi,
+                                massIn,
+                                fixedMassOut
+                            );
+                        },
+                        deviceAdjustPhiExec
+                    );
+
                 }
                 else
                 {
-                    scalar* phiPtr = phi.boundaryField()[patchi].data();
-                    const label nPatchFaces = phi.boundaryField()[patchi].size();
 
-                    for (label i=0; i<nPatchFaces; ++i)
-                    {
-                        if (phiPtr[i] < 0.0)
+                    std::visit
+                    (
+                        [
+                            nPatchFaces,
+                            &pphi,
+                            &massIn,
+                            &adjustableMassOut
+                        ]
+                        (const auto& exec)
                         {
-                            massIn -= phiPtr[i];
-                        }
-                        else
-                        {
-                            adjustableMassOut += phiPtr[i];
-                        }
-                    }
+                            exec.massInOut
+                            (
+                                nPatchFaces,
+                                pphi,
+                                massIn,
+                                adjustableMassOut
+                            );
+                        },
+                        deviceAdjustPhiExec
+                    );
+
                 }
             }
         }
@@ -95,7 +111,7 @@ bool Foam::adjustPhi
         reduce(fixedMassOut, sumOp<scalar>());
         reduce(adjustableMassOut, sumOp<scalar>());
 
-        scalar massCorr = 1.0;
+        scalar massCorr;
         scalar magAdjustableMassOut = mag(adjustableMassOut);
 
         if
@@ -119,32 +135,44 @@ bool Foam::adjustPhi
                 << exit(FatalError);
         }
 
-        for (label patchi=0; patchi<numPatches; ++patchi)
+        for (label patchi = 0; patchi < numPatches; ++patchi)
         {
             if (!phi.boundaryField()[patchi].coupled())
             {
                 if (!U.boundaryField()[patchi].fixesValue() || false /*|| isA<inletOutletFvPatchVectorField>(Up)*/)
                 {
-                    scalar* phiPtr = phi.boundaryField()[patchi].data();
+                    deviceField<scalar>& pphi = phi.boundaryField()[patchi];
                     const label nPatchFaces = phi.boundaryField()[patchi].size();
-
-                    for (label i=0; i<nPatchFaces; ++i)
-                    {
-                        if (phiPtr[i] > 0.0)
+                    std::visit
+                    (
+                        [
+                            nPatchFaces,
+                            massCorr,
+                            &pphi
+                        ]
+                        (const auto& exec)
                         {
-                            phiPtr[i] *= massCorr;
-                        }
-                    }
+                            exec.adjustPhi
+                            (
+                                nPatchFaces,
+                                massCorr,
+                                pphi
+                            );
+                        },
+                        deviceAdjustPhiExec
+                    );
+
                 }
             }
         }
+        deviceSynchronize();
 
-        return mag(massIn)/totalFlux < SMALL
+        result =  mag(massIn)/totalFlux < SMALL
             && mag(fixedMassOut)/totalFlux < SMALL
             && mag(adjustableMassOut)/totalFlux < SMALL;
     }
 
-    return false;
+    return result;
 }
 
 // ************************************************************************* //

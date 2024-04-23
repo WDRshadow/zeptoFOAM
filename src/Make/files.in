@@ -1,5 +1,6 @@
 kernels.C
 finiteVolume/cfdTools/general/constrainHbyA/deviceConstrainHbyA.C
+finiteVolume/cfdTools/general/adjustPhi/deviceAdjustPhi.C
 finiteVolume/deviceMesh/deviceBoundaryMesh/deviceBoundaryMesh.C
 finiteVolume/deviceMesh/deviceMesh.C
 finiteVolume/deviceMesh/devicePatches/devicePatch/devicePatch.C

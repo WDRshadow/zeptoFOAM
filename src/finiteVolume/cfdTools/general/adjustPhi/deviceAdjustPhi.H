@@ -38,12 +38,24 @@ SourceFiles
 #ifndef deviceAdjustPhi_H
 #define deviceAdjustPhi_H
 
-#include "deviceGeometricField.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
+#include "deviceAdjustPhiExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
+
+#ifdef have_cuda
+static deviceAdjustPhiExecutor deviceAdjustPhiExec = cudaAdjustPhiExecutor();
+#else
+static deviceAdjustPhiExecutor deviceAdjustPhiExec = cpuAdjustPhiExecutor();
+#endif
 
 //- Adjust the balance of fluxes to obey continuity.
 //  For cases which do not have a pressure boundary.
