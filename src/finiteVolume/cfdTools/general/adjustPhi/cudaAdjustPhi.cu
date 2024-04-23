@@ -27,7 +27,68 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceAdjustPhi.H"
+#include "global.cuh"
+#include "kernels.H"
 // #include "inletOutletFvPatchFields.H"
+
+// * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
+__global__
+void cudaMassInOut
+(
+    const int nPatchFaces,
+    const double * const phiPtr,
+    double * const massIn,
+    double * const massOut
+)
+{
+    __shared__ double massInTemp[NUM_THREADS_PER_BLOCK];
+    __shared__ double massOutTemp[NUM_THREADS_PER_BLOCK];
+    int facei    = blockIdx.x * blockDim.x + threadIdx.x;
+    int faceiLoc = threadIdx.x;
+    massInTemp[faceiLoc] = 0.0;
+    massOutTemp[faceiLoc] = 0.0;
+    if (facei < nPatchFaces)
+    {
+        if (phiPtr[facei] < 0.0)
+        {
+            massInTemp[faceiLoc] -= phiPtr[facei];
+        }
+        else
+        {
+            massOutTemp[faceiLoc] += phiPtr[facei];
+        }
+        __syncthreads();
+
+        if (faceiLoc == 0)
+        {
+            double massInSum = 0;
+            double massOutSum = 0;
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            {
+                massInSum += massInTemp[iThread];
+                massOutSum += massOutTemp[iThread];
+            }
+            atomicAdd(massIn, massInSum);
+            atomicAdd(massOut, massOutSum);
+        }
+    }
+}
+
+__global__
+void cudaAdjustPhi
+(
+    const int nPatchFaces,
+    const double massCorr,
+    double * const phiPtr
+)
+{
+    int facei    = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < nPatchFaces)
+    {
+        phiPtr[facei] *= massCorr;
+    }
+}
 
 // * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
 
@@ -40,9 +101,15 @@ bool Foam::adjustPhi
 {
     if (p.needReference())
     {
-        scalar massIn = 0.0;
-        scalar fixedMassOut = 0.0;
-        scalar adjustableMassOut = 0.0;
+        deviceField<scalar> massInFld(1, 0.0);
+        deviceField<scalar> fixedMassOutFld(1, 0.0);
+        deviceField<scalar> adjustableMassOutFld(1, 0.0);
+        scalar* massInPtr = massInFld.data();
+        scalar* fixedMassOutPtr = fixedMassOutFld.data();
+        scalar* adjustableMassOutPtr = adjustableMassOutFld.data();
+        scalar massIn;
+        scalar fixedMassOut;
+        scalar adjustableMassOut;
 
         label numPatches = phi.boundaryField().numPatches();
         for (label patchi=0; patchi<numPatches; ++patchi)
@@ -53,38 +120,40 @@ bool Foam::adjustPhi
                 {
                     scalar* phiPtr = phi.boundaryField()[patchi].data();
                     const label nPatchFaces = phi.boundaryField()[patchi].size();
-
-                    /* for (label i=0; i<nPatchFaces; ++i)
+                    const label numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                    if (numBlocks)
                     {
-                        if (phiPtr[i] < 0.0)
-                        {
-                            massIn -= phiPtr[i];
-                        }
-                        else
-                        {
-                            fixedMassOut += phiPtr[i];
-                        }
-                    } */
+                        cudaMassInOut<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                        (
+                            nPatchFaces,
+                            phiPtr,
+                            massInPtr,
+                            fixedMassOutPtr
+                        );
+                    }
                 }
                 else
                 {
                     scalar* phiPtr = phi.boundaryField()[patchi].data();
                     const label nPatchFaces = phi.boundaryField()[patchi].size();
-
-                    /* for (label i=0; i<nPatchFaces; ++i)
+                    const label numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                    if (numBlocks)
                     {
-                        if (phiPtr[i] < 0.0)
-                        {
-                            massIn -= phiPtr[i];
-                        }
-                        else
-                        {
-                            adjustableMassOut += phiPtr[i];
-                        }
-                    } */
+                        cudaMassInOut<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                        (
+                            nPatchFaces,
+                            phiPtr,
+                            massInPtr,
+                            adjustableMassOutPtr
+                        );
+                    }
                 }
             }
         }
+
+        massInFld.copyOut(&massIn);
+        fixedMassOutFld.copyOut(&fixedMassOut);
+        adjustableMassOutFld.copyOut(&adjustableMassOut);
 
         // Calculate the total flux in the domain, used for normalisation
         scalar totalFlux =  VSMALL + phi.internalField().normL1();
@@ -93,7 +162,7 @@ bool Foam::adjustPhi
         reduce(fixedMassOut, sumOp<scalar>());
         reduce(adjustableMassOut, sumOp<scalar>());
 
-        scalar massCorr = 1.0;
+        scalar massCorr;
         scalar magAdjustableMassOut = mag(adjustableMassOut);
 
         if
@@ -125,14 +194,16 @@ bool Foam::adjustPhi
                 {
                     scalar* phiPtr = phi.boundaryField()[patchi].data();
                     const label nPatchFaces = phi.boundaryField()[patchi].size();
-
-                    /* for (label i=0; i<nPatchFaces; ++i)
+                    const label numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                    if (numBlocks)
                     {
-                        if (phiPtr[i] > 0.0)
-                        {
-                            phiPtr[i] *= massCorr;
-                        }
-                    } */
+                        cudaAdjustPhi<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                        (
+                            nPatchFaces,
+                            massCorr,
+                            phiPtr
+                        );
+                    }
                 }
             }
         }
