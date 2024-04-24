@@ -59,6 +59,8 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
             new deviceField<Type>(psi.mesh().boundaryMesh()[patchi].size(), Zero)
         );
     }
+    deviceVolumeField<Type>& psiRef = this->psi();
+    psiRef.boundaryField().updateCoeffs();
 }
 
 template<class Type>

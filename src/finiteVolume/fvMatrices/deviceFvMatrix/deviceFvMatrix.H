@@ -139,6 +139,15 @@ public:
                 return psi_;
             };
 
+            deviceVolumeField<Type>& psi()
+            {
+
+                return const_cast
+                <
+                    deviceVolumeField<Type>&
+                >(psi_);
+            };
+
             const deviceField<Type>& source() const
             {
                 return source_;
