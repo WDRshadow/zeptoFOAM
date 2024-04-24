@@ -196,22 +196,21 @@ int main(int argc, char *argv[])
         for (label cmpt = 0; cmpt < 3; ++cmpt)
         {
             InfoIfVerbose << "For component " <<  cmpt << ": " << endl;
-            scalar normFactor = devUEqn.source().normL1();
-            for (label patchi = 0; patchi < devUEqn.boundaryCoeffs().size(); ++patchi)
-                normFactor += devUEqn.boundaryCoeffs()[patchi].component(cmpt)().normL1();
-            InfoIfVerbose << "    Scaling factor: " << normFactor << endl;
+            scalar scalingFactor = cmpScalingFactor(devUEqn, cmpt);
+            printfIfVerbose("    At iteration %d (process %d) U_%d has scaling factor: %23.16e\n",
+                            U.timeIndex(), (UPstream::myProcNo()+1), cmpt, scalingFactor);
             scalar initialResidualError = std::abs(sp.initialResidual()[cmpt]-devSp.initialResidual()[cmpt]);
             printfIfVerbose("    FOAM initial residual   : %23.16e\n    Device initial residual : %23.16e\n    Difference              : %23.16e\n",
                 sp.initialResidual()[cmpt], devSp.initialResidual()[cmpt], initialResidualError);
             Info << "\tInitial residual test for iteration " << U.timeIndex() << " of component " << cmpt << ": "
-                << testPassedWord(initialResidualError*normFactor, sp.initialResidual()[cmpt]*normFactor,
-                                    devSp.initialResidual()[cmpt]*normFactor, 1.0 / (1<<26)) << nl << nl;
+                << testPassedWord(initialResidualError*scalingFactor, sp.initialResidual()[cmpt]*scalingFactor,
+                                    devSp.initialResidual()[cmpt]*scalingFactor, 1.0 / (1<<26)) << nl << nl;
             scalar finalResidualError = std::abs(sp.finalResidual()[cmpt]-devSp.finalResidual()[cmpt]);
             printfIfVerbose("    FOAM final residual   : %23.16e\n    Device final residual : %23.16e\n    Difference            : %23.16e\n",
                 sp.finalResidual()[cmpt], devSp.finalResidual()[cmpt], finalResidualError);
             Info << "\tFinal residual test for iteration " << U.timeIndex() << ": "
-                << testPassedWord(finalResidualError*normFactor, sp.initialResidual()[cmpt]*normFactor,
-                                    devSp.initialResidual()[cmpt]*normFactor, 1.0 / (1<<26)) << nl << nl;
+                << testPassedWord(finalResidualError*scalingFactor, sp.initialResidual()[cmpt]*scalingFactor,
+                                    devSp.initialResidual()[cmpt]*scalingFactor, 1.0 / (1<<26)) << nl << nl;
         }
 
         // ------------------------------------------------
@@ -334,22 +333,21 @@ int main(int argc, char *argv[])
 
                 // ------------------------------------------------
                 // Compare residuals after p linear system solution
-                scalar normFactor = devpEqn.source().normL1();
-                for (label patchi = 0; patchi < devpEqn.boundaryCoeffs().size(); ++patchi)
-                    normFactor += devpEqn.boundaryCoeffs()[patchi].normL1();
-                InfoIfVerbose << "    Scaling factor: " << normFactor << endl;
+                scalar scalingFactor = cmpScalingFactor(devpEqn);
+                printfIfVerbose("    At iteration %d (process %d) p has scaling factor: %23.16e\n",
+                                U.timeIndex(), (UPstream::myProcNo()+1), scalingFactor);
                 scalar initialResidualError = std::abs(spp.initialResidual()-devSpp.initialResidual());
                 printfIfVerbose("    FOAM initial residual   : %23.16e\n    Device initial residual : %23.16e\n    Difference              : %23.16e\n",
                     spp.initialResidual(), devSpp.initialResidual(), initialResidualError);
                 Info << "\tInitial residual test for iteration " << U.timeIndex() << ": "
-                    << testPassedWord(normFactor*initialResidualError, normFactor*spp.initialResidual(),
-                                        normFactor*devSpp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
+                    << testPassedWord(scalingFactor*initialResidualError, scalingFactor*spp.initialResidual(),
+                                        scalingFactor*devSpp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
                 scalar finalResidualError = std::abs(spp.finalResidual()-devSpp.finalResidual());
                 printfIfVerbose("    FOAM final residual   : %23.16e\n    Device final residual : %23.16e\n    Difference            : %23.16e\n",
                     spp.finalResidual(), devSpp.finalResidual(), finalResidualError);
                 Info << "\tFinal residual test for iteration " << U.timeIndex() << ": "
-                    << testPassedWord(normFactor*finalResidualError, normFactor*spp.initialResidual(),
-                                        normFactor*devSpp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
+                    << testPassedWord(scalingFactor*finalResidualError, scalingFactor*spp.initialResidual(),
+                                        scalingFactor*devSpp.initialResidual(), 1.0 / (1<<29)) << nl << nl;
 
                 // ------------------------------------------------
                 // Compare p after linear system solution

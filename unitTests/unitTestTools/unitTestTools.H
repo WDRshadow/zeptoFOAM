@@ -330,6 +330,25 @@ inline void compareFvMatrices
     return;
 }
 
+template <typename Type>
+inline scalar cmpScalingFactor
+(
+    const deviceFvMatrix<Type>& A,
+    const scalar cmpt = 0
+)
+{
+    scalar scalingFactor = A.source().normL1();
+    for (label patchi = 0; patchi < A.boundaryCoeffs().size(); ++patchi)
+    {
+        if (!A.psi().boundaryField()[patchi].coupled())
+        {
+            scalingFactor += A.boundaryCoeffs()[patchi].component(cmpt)().normL1();
+        }
+    }
+	return scalingFactor;
+}
+
+
 #endif
 
 // ************************************************************************* //
