@@ -70,7 +70,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
                                                                         initial_size, /*default 512 Mb*/
                                                                         min_block_size); /*default 1Mb*/
-    // makeAllocator forces initialization?
+                                                                        
     tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator);
     st_ = new umpire::strategy::DynamicPoolList("strategy",hostAllocator.getId(),hostAllocator);
 
@@ -111,21 +111,57 @@ T* Foam::umpireMemoryPool::allocate(uint64 size, const T* ptr)
 
 };
 
+void* Foam::umpireMemoryPool::allocate(uint64 sizeInBytes, void* ptr)
+{
+
+    if (!sizeInBytes)
+    {
+        Info << "WARNING: trying to allocate a block of zero size." << nl;
+        return nullptr;
+    }
+
+    void* poolPtr = this->allocator_.allocate(sizeInBytes);
+
+    if (ptr != nullptr)
+    {
+        inspector_.registerAllocation(ptr, sizeInBytes, st_);
+        this->rm_.copy(poolPtr, ptr, sizeInBytes);
+        inspector_.deregisterAllocation(ptr, st_);
+    }
+
+    // update max occupancy
+    const uint64 allocatedSizeInBytes = this->allocatedSize();
+    if (allocatedSizeInBytes > this->maxOccupancy_) this->maxOccupancy_ = allocatedSizeInBytes;
+
+    return poolPtr;
+
+};
+
 // free function
 template<typename T>
 void Foam::umpireMemoryPool::free(T* ptr)
 {
     this->rm_.findAllocationRecord(ptr);
     this->allocator_.deallocate(ptr);
-
 };
 
-// Returns size of array (in bytes if type not specified)
+void Foam::umpireMemoryPool::free(void* ptr)
+{
+    this->rm_.findAllocationRecord(ptr);
+    this->allocator_.deallocate(ptr);
+};
+
 template<typename T>
-uint64 Foam::umpireMemoryPool::arraySize(T* poolPtr)
+uint64 Foam::umpireMemoryPool::arraySizeInBytes(T* poolPtr)
 {
     this->rm_.findAllocationRecord(poolPtr);
-    return this->allocator_.getSize(poolPtr)/sizeof(T);
+    return this->allocator_.getSize(poolPtr);
+};
+
+uint64 Foam::umpireMemoryPool::arraySizeInBytes(void* poolPtr)
+{
+    this->rm_.findAllocationRecord(poolPtr);
+    return this->allocator_.getSize(poolPtr);
 };
 
 template<typename T>
@@ -150,6 +186,28 @@ void Foam::umpireMemoryPool::copyIn(T* poolPtr, const T* const ptr, uint64 nElem
 
         inspector_.deregisterAllocation((void*)ptr,st_);
 
+    }
+};
+
+void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
+{
+    if (poolPtr != nullptr)
+    {
+        rm_.findAllocationRecord(poolPtr);
+        uint64 sizeInBytes = allocator_.getSize(poolPtr);
+
+        poolPtr =  (char*) poolPtr + offsetInBytes;
+
+        sizeInBytes -= offsetInBytes;
+        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+            sizeInBytes = nElementsInBytes;
+
+        // workaround: umpire does not support copies between non umpire pointers
+        inspector_.registerAllocation(ptr, sizeInBytes, st_);
+
+        this->rm_.copy(poolPtr, ptr, sizeInBytes);
+
+        inspector_.deregisterAllocation(ptr, st_);
     }
 };
 
@@ -178,14 +236,37 @@ void Foam::umpireMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint6
     }
 };
 
+void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
+{
+    if (poolPtr != nullptr)
+    {
+        rm_.findAllocationRecord(poolPtr);
+        uint64 sizeInBytes = allocator_.getSize(poolPtr);
+
+        poolPtr = (char*)poolPtr + offsetInBytes;
+
+        sizeInBytes -= offsetInBytes;
+
+        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+            sizeInBytes = nElementsInBytes;
+
+        inspector_.registerAllocation(ptr, sizeInBytes, st_);
+
+        this->rm_.copy(ptr, poolPtr, sizeInBytes);
+
+
+        inspector_.deregisterAllocation(ptr, st_);
+    }
+};
+
+
 template<typename T>
 void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements, uint64 offset)
 {
     if (poolPtr != nullptr)
     {
-        //with dynamic pool the size check seems redundant?
         this->rm_.findAllocationRecord(poolPtr);
-        uint64 size = (allocator_.getSize(poolPtr) - offset) / sizeof(T);
+        uint64 size = allocator_.getSize(poolPtr)/sizeof(T) - offset;
 
         poolPtr += offset;
         if (nElements != 0 && nElements <= static_cast<uint64>(size))
@@ -209,6 +290,43 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
 
        this->tmpAllocator_.deallocate(tmpPtr);
         //this->rm_.memset(poolPtr,value,size); // does not work with anything but int
+    }
+};
+
+
+void Foam::umpireMemoryPool::memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64 nElementsInBytes, uint64 offsetInBytes)
+{
+    if (poolPtr != nullptr)
+    {
+        this->rm_.findAllocationRecord(poolPtr);
+        uint64 size = allocator_.getSize(poolPtr) - offsetInBytes;
+
+        poolPtr = (char*)poolPtr + offsetInBytes;
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(size))
+            size = nElementsInBytes;
+        /*
+        T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
+        *tmPtr= value;
+        this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
+        trova modo di copiare il primo elemento del pool sul resto
+        this->tmpAllocator_.deallocate(tmpPtr);
+        */
+
+        //-- workaround to delete type info in function --//
+        char* tmpPtr = (char*)tmpAllocator_.allocate(size);
+        char* tmpValue = (char*)value;
+        for (size_t i = 0; i < size; i+=sizeOfValue)
+        {
+            for (size_t j = 0; j < sizeOfValue; j++ )
+            {
+                tmpPtr[i+j] = tmpValue[j];                
+            } 
+        }
+        // -------------------------------------------//
+       this->rm_.copy(poolPtr, (void*)tmpPtr, size);
+
+       this->tmpAllocator_.deallocate(tmpPtr);
+       //this->rm_.memset(poolPtr,value,size); // does not work with anything but int
     }
 };
 
@@ -238,11 +356,40 @@ void Foam::umpireMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElement
     rm_.copy(tgtPtr,const_cast<T*>(srcPtr),srcSizeInBytes);
 };
 
+void Foam::umpireMemoryPool::memCopy(
+    void* tgtPtr,
+    void* srcPtr,
+    uint64 nElementsInBytes,
+    uint64 tgtOffsetInBytes,
+    uint64 srcOffsetInBytes
+)
+{
+    //check if allocation record associated with an tgtPtr and srcPtr exist
+    this->rm_.findAllocationRecord(tgtPtr);
+    this->rm_.findAllocationRecord(srcPtr);
+    uint64 srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffsetInBytes;
+    uint64 tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffsetInBytes;
+
+    srcPtr = (char*)srcPtr + srcOffsetInBytes;
+    tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
+
+    if (nElementsInBytes != 0 && nElementsInBytes <= srcSizeInBytes)
+        srcSizeInBytes = nElementsInBytes;
+
+
+    if (tgtSizeInBytes < srcSizeInBytes)
+    {
+        printf("ERROR: not enough space in target block!\n");
+        return;
+    }
+
+    rm_.copy(tgtPtr,srcPtr,srcSizeInBytes);
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makeUmpireMemoryPoolFunctions(T)                                                                                  \
-template uint64 Foam::umpireMemoryPool::arraySize<T>  (T* poolPtr);                                                       \
+template uint64 Foam::umpireMemoryPool::arraySizeInBytes<T>  (T* poolPtr);                                                       \
 template void   Foam::umpireMemoryPool::copyIn<T>     (T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset);  \
 template void   Foam::umpireMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);              \
 template void   Foam::umpireMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);      \
