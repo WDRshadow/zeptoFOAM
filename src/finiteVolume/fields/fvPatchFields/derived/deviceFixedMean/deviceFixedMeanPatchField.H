@@ -77,7 +77,7 @@ class deviceFixedMeanPatchField
 
 private:
 
-	T meanValue_;
+    T meanValue_;
 public:
 
 

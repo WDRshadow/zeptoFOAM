@@ -58,11 +58,11 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
     scalar meanValuePsiDen = 0.0;
     for (label i=0; i<sizeNV; i++)
     {
-    	meanValuePsiDen +=  magSf[i];
-    	for (label j=0; j<nComps;j++)
-    	{
-    	  meanValuePsiNum[j] +=  magSf[i]*newValuesPtr[i*nComps+j];
-    	}
+        meanValuePsiDen +=  magSf[i];
+        for (label j=0; j<nComps;j++)
+        {
+          meanValuePsiNum[j] +=  magSf[i]*newValuesPtr[i*nComps+j];
+        }
     }
 
     reduce(meanValuePsiDen, sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
@@ -92,8 +92,8 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
     }
     else
     {
-    	double* mvPtr;
-    	mvPtr = reinterpret_cast<double*>(&meanValue);
+        double* mvPtr;
+        mvPtr = reinterpret_cast<double*>(&meanValue);
         for (label i=0; i<sizeNV; i++)
         {
             for (label j=0; j<nComps;j++)

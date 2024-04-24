@@ -158,7 +158,7 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
     scalarField meanValue(nComps,0.0);
     for (label j=0; j<nComps;j++)
     {
-    	meanValue[j] = reinterpret_cast<double*>(&this->meanValue_)[j];
+        meanValue[j] = reinterpret_cast<double*>(&this->meanValue_)[j];
     }
 
     deviceField<scalar> meanValueGPU(nComps);
@@ -219,11 +219,11 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
     {
         if (sizeNV > 0)
         {
-        	cudaNVUpdate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            cudaNVUpdate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
                 sizeNV,
                 meanValueGPU.cdata(),
-	    		meanValuePsi.cdata(),
+                meanValuePsi.cdata(),
                 reinterpret_cast<double*>(newValues.data())
             );
         CHECK_LAST_CUDA_ERROR();

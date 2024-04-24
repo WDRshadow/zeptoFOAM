@@ -93,7 +93,7 @@ void Foam::deviceFixedMeanPatchField<T>::updateMeanValue
     const T value
 )
 {
-	meanValue_ = value;
+    meanValue_ = value;
 }
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
