@@ -144,7 +144,7 @@ int main(int argc, char *argv[])
         // Compare Residuals
         scalar scalingFactor = cmpScalingFactor(devTEqn);
         printfIfVerbose("    At iteration %d (process %d) T has scaling factor: %23.16e\n",
-                        U.timeIndex(), (UPstream::myProcNo()+1), scalingFactor);
+                        T.timeIndex(), (UPstream::myProcNo()+1), scalingFactor);
         scalar initialResidualError = std::abs(sp.initialResidual()-devSp.initialResidual());
         printfIfVerbose("    FOAM initial residual   : %23.16e\n    Device initial residual : %23.16e\n    Difference              : %23.16e\n",
             sp.initialResidual(), devSp.initialResidual(), initialResidualError);
