@@ -1,6 +1,0 @@
-#!/bin/bash
-if [[ ! -f lerpTest ]]; then :
-   ./build $@
-fi
-./lerpTest
-
