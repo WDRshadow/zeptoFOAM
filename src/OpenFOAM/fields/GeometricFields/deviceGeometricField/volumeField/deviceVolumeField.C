@@ -40,7 +40,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
     const deviceMesh& mesh,
     GeometricField<T, fvPatchField, volMesh>& volumeField
 ):
-    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
+    name_(fieldName),
+    mesh_(mesh),
     volumeField_(&volumeField),
     srcCellData_(reinterpret_cast<T*>(volumeField.data())),
     internalField_(mesh.nCells(), reinterpret_cast<T*>(volumeField.data())),
@@ -58,7 +59,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
     const deviceMesh& mesh,
     T* volumeField
 ):
-    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
+    name_(fieldName),
+    mesh_(mesh),
     volumeField_(nullptr),
     srcCellData_(volumeField),
     internalField_(mesh.nCells(), volumeField),
@@ -76,7 +78,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
     const deviceMesh& mesh,
     const word patchFieldType
 ):
-    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
+    name_(fieldName),
+    mesh_(mesh),
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(mesh.nCells(), Zero),
@@ -95,7 +98,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
     const T& value,
     const word patchFieldType
 ):
-    Foam::deviceGeometricField::deviceGeometricField(fieldName, mesh),
+    name_(fieldName),
+    mesh_(mesh),
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(mesh.nCells(), value),
@@ -110,7 +114,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
 (
     const deviceVolumeField<T>& vf
 ):
-    Foam::deviceGeometricField::deviceGeometricField(vf.name(), vf.mesh()),
+    name_(vf.name()),
+    mesh_(vf.mesh()),
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(vf.internalField()),
@@ -125,7 +130,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
 (
     tmp<deviceVolumeField<T>> tvf
 ):
-    Foam::deviceGeometricField::deviceGeometricField(tvf.ref().name(), tvf.ref().mesh()),
+    name_(tvf.ref().name()),
+    mesh_(tvf.ref().mesh()),
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(tvf.ref().internalField()),
@@ -141,7 +147,8 @@ Foam::deviceVolumeField<T>::deviceVolumeField
     const word name,
     tmp<deviceVolumeField<T>> vf
 ):
-    Foam::deviceGeometricField::deviceGeometricField(name, vf.ref().mesh()),
+    name_(name),
+    mesh_(vf.ref().mesh()),
     volumeField_(nullptr),
     srcCellData_(nullptr),
     internalField_(vf.ref().internalField()),

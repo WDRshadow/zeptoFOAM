@@ -33,18 +33,15 @@ Description
     This object contains the geometric description only.
 
 SourceFiles
-    deviceGeometricField.H
     deviceSurfaceField.H
     deviceSurfaceField.C
 */
 
 #include "volMesh.H"
-#include "GeometricBoundaryField.H"
 #include "fvPatchField.H"
 #include "GeometricField.H"
+#include "GeometricBoundaryField.H"
 #include "surfaceFields.H"
-
-#include "deviceGeometricField.H"
 #include "deviceBoundaryField.H"
 
 #ifndef device_Surface_Field_H
@@ -59,7 +56,7 @@ namespace Foam
 
 template <typename T>
 class deviceSurfaceField:
-    public deviceGeometricField
+    public refCount
 {
 
 protected:
@@ -85,6 +82,12 @@ protected:
     //- Current time index.
     //  Used to trigger the storing of the old-time value
     mutable label timeIndex_;
+
+    // Field name
+    word name_;
+
+    // Pointer to the mesh object
+    const deviceMesh& mesh_;
 
 public:
 
@@ -144,6 +147,23 @@ public:
         ~deviceSurfaceField();
 
     //- Member functions
+
+    // Utility function used to obtain the field name
+    const word& name() const
+    {
+        return name_;
+    };
+
+    void rename(const word& name)
+    {
+        name_ = name;
+    }
+
+    // Utility function used to obtain the mesh object used by the field
+    const deviceMesh& mesh() const
+    {
+        return mesh_;
+    };
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
     GeometricField<T, fvsPatchField, surfaceMesh>& surfaceField()

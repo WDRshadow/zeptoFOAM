@@ -40,11 +40,9 @@ SourceFiles
 #define device_Volume_Field_H
 
 #include "volMesh.H"
-#include "GeometricBoundaryField.H"
 #include "fvPatchField.H"
 #include "GeometricField.H"
-
-#include "deviceGeometricField.H"
+#include "GeometricBoundaryField.H"
 #include "deviceBoundaryField.H"
 
 namespace Foam
@@ -56,7 +54,7 @@ namespace Foam
 
 template <typename T>
 class deviceVolumeField:
-    public deviceGeometricField
+    public refCount
 {
 
 protected:
@@ -82,6 +80,12 @@ protected:
     //- Current time index.
     //  Used to trigger the storing of the old-time value
     mutable label timeIndex_;
+
+    // Field name
+    word name_;
+
+    // Pointer to the mesh object
+    const deviceMesh& mesh_;
 
 public:
 
@@ -141,6 +145,23 @@ public:
         ~deviceVolumeField();
 
     //- Member functions
+
+    // Utility function used to obtain the field name
+    const word& name() const
+    {
+        return name_;
+    };
+
+    void rename(const word& name)
+    {
+        name_ = name;
+    }
+
+    // Utility function used to obtain the mesh object used by the field
+    const deviceMesh& mesh() const
+    {
+        return mesh_;
+    };
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
     GeometricField<T, fvPatchField, volMesh>& volumeField()

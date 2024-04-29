@@ -39,7 +39,6 @@ SourceFiles
 
 
 #include "deviceVolumeField.H"
-#include "deviceGeometricField.H"
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
 #include "deviceFvMatrix.H"
