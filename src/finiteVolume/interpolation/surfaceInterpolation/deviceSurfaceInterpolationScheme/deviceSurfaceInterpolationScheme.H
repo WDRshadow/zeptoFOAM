@@ -102,7 +102,7 @@ public:
             MeshFlux,
             (
                 const fvMesh& mesh,
-                const deviceSurfaceField<scalar>& faceFlux,
+                const deviceSurfaceScalarField& faceFlux,
                 Istream& schemeData
             ),
             (mesh, faceFlux, schemeData)
@@ -131,7 +131,7 @@ public:
         static tmp<deviceSurfaceInterpolationScheme<Type>> New
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<scalar>& faceFlux,
+            const deviceSurfaceScalarField& faceFlux,
             Istream& schemeData
         );
 
@@ -170,9 +170,9 @@ public:
         >
         dotInterpolate
         (
-            const deviceSurfaceField<vector>& Sf,
+            const deviceSurfaceVectorField& Sf,
             const deviceVolumeField<Type>& vfTmp,
-            const tmp<deviceSurfaceField<scalar>>& tlambdas
+            const tmp<deviceSurfaceScalarField>& tlambdas
         );
 
         //- Return the face-interpolate of the given cell field
@@ -181,11 +181,11 @@ public:
         interpolate
         (
             const deviceVolumeField<Type>&,
-            const tmp<deviceSurfaceField<scalar>>&
+            const tmp<deviceSurfaceScalarField>&
         );
 
         //- Return the interpolation weighting factors for the given field
-        virtual tmp<deviceSurfaceField<scalar>> weights
+        virtual tmp<deviceSurfaceScalarField> weights
         (
             const deviceVolumeField<Type>& vf
         ) const = 0;
@@ -216,7 +216,7 @@ public:
         >
         dotInterpolate
         (
-            const deviceSurfaceField<vector>& Sf,
+            const deviceSurfaceVectorField& Sf,
             const deviceVolumeField<Type>& vf
         ) const;
 
@@ -231,7 +231,7 @@ public:
         >
         dotInterpolate
         (
-            const deviceSurfaceField<vector>& Sf,
+            const deviceSurfaceVectorField& Sf,
             const tmp<deviceVolumeField<Type>>& vf
         ) const;
 

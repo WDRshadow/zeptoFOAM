@@ -56,7 +56,7 @@ namespace devicefvm
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const deviceSurfaceField<scalar>&,
+        const deviceSurfaceScalarField&,
         const deviceVolumeField<Type>&,
         const word& name
     );
@@ -64,7 +64,7 @@ namespace devicefvm
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const tmp<deviceSurfaceField<scalar>>&,
+        const tmp<deviceSurfaceScalarField>&,
         const deviceVolumeField<Type>&,
         const word& name
     );
@@ -72,14 +72,14 @@ namespace devicefvm
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const deviceSurfaceField<scalar>&,
+        const deviceSurfaceScalarField&,
         const deviceVolumeField<Type>&
     );
 
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const tmp<deviceSurfaceField<scalar>>&,
+        const tmp<deviceSurfaceScalarField>&,
         const deviceVolumeField<Type>&
     );
 }

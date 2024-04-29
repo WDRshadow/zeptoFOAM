@@ -329,9 +329,9 @@ template<class Type>
 Foam::tmp<Foam::deviceVolumeField<Foam::scalar>>
 Foam::deviceFvMatrix<Type>::A() const
 {
-    tmp<deviceVolumeField<scalar>> tAphi
+    tmp<deviceVolScalarField> tAphi
     (
-        new deviceVolumeField<scalar>
+        new deviceVolScalarField
         (
             "A(" + psi_.name() + ')',
             psi_.mesh(),

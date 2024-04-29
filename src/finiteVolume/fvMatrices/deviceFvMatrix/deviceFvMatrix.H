@@ -225,7 +225,7 @@ public:
             tmp<deviceField<scalar>> D() const;
 
             //- Return the central coefficient
-            tmp<deviceVolumeField<scalar>> A() const;
+            tmp<deviceVolScalarField> A() const;
 
             //- Return the H operation source
             tmp<deviceVolumeField<Type>> H() const;

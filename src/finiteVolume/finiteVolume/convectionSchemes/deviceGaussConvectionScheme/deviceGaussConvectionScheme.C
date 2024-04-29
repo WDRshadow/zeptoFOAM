@@ -53,7 +53,7 @@ template<class Type>
 tmp<deviceSurfaceField<Type>>
 deviceGaussConvectionScheme<Type>::interpolate
 (
-    const deviceSurfaceField<scalar>&,
+    const deviceSurfaceScalarField&,
     const deviceVolumeField<Type>& vf
 ) const
 {
@@ -65,7 +65,7 @@ template<class Type>
 tmp<deviceSurfaceField<Type>>
 deviceGaussConvectionScheme<Type>::flux
 (
-    const deviceSurfaceField<scalar>& faceFlux,
+    const deviceSurfaceScalarField& faceFlux,
     const deviceVolumeField<Type>& vf
 ) const
 {

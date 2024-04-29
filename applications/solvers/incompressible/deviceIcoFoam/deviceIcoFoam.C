@@ -112,16 +112,16 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<scalar> devp("p", devMesh, p);
+    deviceVolScalarField devp("p", devMesh, p);
 
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolumeField<scalar> devnu("nu", devMesh, viscosity);
+    deviceVolScalarField devnu("nu", devMesh, viscosity);
 
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
+    deviceSurfaceScalarField devphi("phi", devMesh, phi);
 
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<vector> devU("U", devMesh, U);
+    deviceVolVectorField devU("U", devMesh, U);
     devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -147,9 +147,9 @@ int main(int argc, char *argv[])
         // --- PISO loop
         while (piso.correct())
         {
-            deviceVolumeField<scalar> rAU(UEqn.A().ref().reciprocal());
-            deviceVolumeField<vector> HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
-            deviceSurfaceField<scalar> phiHbyA
+            deviceVolScalarField rAU(UEqn.A().ref().reciprocal());
+            deviceVolVectorField HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
+            deviceSurfaceScalarField phiHbyA
             (
                 "phiHbyA",
                 devicefvc::flux(HbyA)

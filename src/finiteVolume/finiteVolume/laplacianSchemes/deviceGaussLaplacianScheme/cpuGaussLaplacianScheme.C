@@ -154,8 +154,8 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 template tmp<deviceFvMatrix<Type>>                                \
 deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacianUncorrected \
 (                                                                 \
-    const deviceSurfaceField<scalar>& gamma,                      \
-    const deviceSurfaceField<scalar>& deltaCoeffs,                \
+    const deviceSurfaceScalarField& gamma,                      \
+    const deviceSurfaceScalarField& deltaCoeffs,                \
     const deviceVolumeField<Type>&  vf                            \
 );
 

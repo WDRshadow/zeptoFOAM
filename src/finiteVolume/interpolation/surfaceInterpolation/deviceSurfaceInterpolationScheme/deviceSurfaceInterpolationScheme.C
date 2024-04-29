@@ -75,7 +75,7 @@ Foam::tmp<Foam::deviceSurfaceInterpolationScheme<Type>>
 Foam::deviceSurfaceInterpolationScheme<Type>::New
 (
     const fvMesh& mesh,
-    const deviceSurfaceField<scalar>& faceFlux,
+    const deviceSurfaceScalarField& faceFlux,
     Istream& schemeData
 )
 {

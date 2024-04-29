@@ -167,7 +167,7 @@ Foam::tmp
 >
 Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
-    const deviceSurfaceField<vector>& Sf,
+    const deviceSurfaceVectorField& Sf,
     const deviceVolumeField<Type>& vf
 ) const
 {
@@ -205,7 +205,7 @@ Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
     const deviceVolumeField<Type>& vf,
-    const tmp<deviceSurfaceField<scalar>>& tlambdas
+    const tmp<deviceSurfaceScalarField>& tlambdas
 )
 {
 

@@ -89,7 +89,7 @@ public:
         deviceGaussConvectionScheme
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<scalar>& faceFlux,
+            const deviceSurfaceScalarField& faceFlux,
             const tmp<deviceSurfaceInterpolationScheme<Type>>& scheme
         )
         :
@@ -101,7 +101,7 @@ public:
         deviceGaussConvectionScheme
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<scalar>& faceFlux,
+            const deviceSurfaceScalarField& faceFlux,
             Istream& is
         )
         :
@@ -119,19 +119,19 @@ public:
 
         tmp<deviceSurfaceField<Type>> interpolate
         (
-            const deviceSurfaceField<scalar>&,
+            const deviceSurfaceScalarField&,
             const deviceVolumeField<Type>&
         ) const;
 
         tmp<deviceSurfaceField<Type>> flux
         (
-            const deviceSurfaceField<scalar>&,
+            const deviceSurfaceScalarField&,
             const deviceVolumeField<Type>&
         ) const;
 
         tmp<deviceFvMatrix<Type>> fvmDiv
         (
-            const deviceSurfaceField<scalar>&,
+            const deviceSurfaceScalarField&,
             const deviceVolumeField<Type>&
         ) const;
 

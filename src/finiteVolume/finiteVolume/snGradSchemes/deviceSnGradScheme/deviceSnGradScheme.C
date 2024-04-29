@@ -92,7 +92,7 @@ tmp<deviceSurfaceField<Type>>
 deviceSnGradScheme<Type>::snGrad
 (
     const deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<scalar>& tdeltaCoeffs,
+    const deviceSurfaceScalarField& tdeltaCoeffs,
     const word& snGradName
 )
 {

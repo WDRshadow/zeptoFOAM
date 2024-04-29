@@ -40,9 +40,9 @@ namespace Foam
 namespace devicefvc
 {
 
-tmp<deviceSurfaceField<scalar>> flux
+tmp<deviceSurfaceScalarField> flux
 (
-    const deviceVolumeField<vector>& vvf
+    const deviceVolVectorField& vvf
 )
 {
     return scheme<vector>
@@ -52,12 +52,12 @@ tmp<deviceSurfaceField<scalar>> flux
     )().dotInterpolate(vvf.mesh().Sf(), vvf);
 }
 
-tmp<deviceSurfaceField<scalar>> flux
+tmp<deviceSurfaceScalarField> flux
 (
-    const tmp<deviceVolumeField<vector>>& tvvf
+    const tmp<deviceVolVectorField>& tvvf
 )
 {
-    tmp<deviceSurfaceField<scalar>> Flux(devicefvc::flux(tvvf()));
+    tmp<deviceSurfaceScalarField> Flux(devicefvc::flux(tvvf()));
     tvvf.clear();
     return Flux;
 }

@@ -109,7 +109,7 @@ public:
     // Member Functions
 
         //- Return the interpolation weighting factors for the given field
-        virtual const deviceSurfaceField<scalar>& deltaCoeffs
+        virtual const deviceSurfaceScalarField& deltaCoeffs
         (
             const deviceVolumeField<Type>& vf
         ) const

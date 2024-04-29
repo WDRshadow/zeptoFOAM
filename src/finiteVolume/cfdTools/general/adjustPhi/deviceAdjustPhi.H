@@ -51,9 +51,9 @@ namespace Foam
 //  Return true if the domain is closed.
 bool adjustPhi
 (
-    deviceSurfaceField<scalar>& phi,
-    const deviceVolumeField<vector>& U,
-    deviceVolumeField<scalar>& p
+    deviceSurfaceScalarField& phi,
+    const deviceVolVectorField& U,
+    deviceVolScalarField& p
 );
 
 } // End namespace Foam

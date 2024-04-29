@@ -461,7 +461,7 @@ void Foam::deviceVolumeField<T>::operator-=
 template <typename T>
 void Foam::deviceVolumeField<T>::operator*=
 (
-    const Foam::deviceVolumeField<scalar>& vf
+    const Foam::deviceVolScalarField& vf
 )
 {
     this->internalField_ *= vf.internalField();
@@ -589,7 +589,7 @@ template <typename T>
 Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
 (
     const deviceVolumeField<T>& tA,
-    const deviceVolumeField<scalar>& tB
+    const deviceVolScalarField& tB
 )
 {
     tmp<deviceVolumeField<T>> tC = tA.clone();
@@ -613,7 +613,7 @@ Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
 template <typename T>
 Foam::tmp<Foam::deviceVolumeField<T>> Foam::operator*
 (
-    const deviceVolumeField<scalar>& tA,
+    const deviceVolScalarField& tA,
     const tmp<deviceVolumeField<T>>& tB
 )
 {

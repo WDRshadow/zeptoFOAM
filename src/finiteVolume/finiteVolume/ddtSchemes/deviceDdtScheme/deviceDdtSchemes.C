@@ -49,7 +49,7 @@ namespace fv
     defineTemplateRunTimeSelectionTable(deviceDdtScheme##Type, Istream);
 
 #define makefvcDdtPhiCoeff(Type)                                 \
-template tmp<deviceSurfaceField<scalar>>                         \
+template tmp<deviceSurfaceScalarField>                         \
 deviceDdtScheme<Type>::fvcDdtPhiCoeff                            \
 (                                                                \
     const deviceVolumeField<Type>& U,                            \

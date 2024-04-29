@@ -104,10 +104,10 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<scalar> devT("T", devMesh, T);
+    deviceVolScalarField devT("T", devMesh, T);
 
     Info << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<scalar> devDT("DT", devMesh, diffusivity);
+    deviceVolScalarField devDT("DT", devMesh, diffusivity);
 
     Info<< "\nStarting time loop\n" << endl;
 

@@ -39,7 +39,7 @@ License
 
 void Foam::deviceMesh::makeOwnerFaceDist() const
 {
-    this->ownerFaceDist_ = new deviceSurfaceField<scalar>("ownerFaceDist", *this);
+    this->ownerFaceDist_ = new deviceSurfaceScalarField("ownerFaceDist", *this);
     const vector* CfPtr = Cf().internalField().cdata();
     const vector* CPtr  = C().internalField().cdata();
     scalar* ofDistPtr = this->ownerFaceDist_->internalField().data();

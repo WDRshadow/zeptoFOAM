@@ -39,14 +39,14 @@ template<>
 Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
 Foam::deviceFilteredLinear3V<Foam::vector>::weights
 (
-    const deviceVolumeField<vector>& vf,
-    const deviceSurfaceField<scalar>& CDweights,
-    tmp<deviceSurfaceField<scalar>> tLimiter
+    const deviceVolVectorField& vf,
+    const deviceSurfaceScalarField& CDweights,
+    tmp<deviceSurfaceScalarField> tLimiter
 ) const
 {
     // Note that here the weights field is initialised as the limiter
     // from which the weight is calculated using the limiter value
-    deviceSurfaceField<scalar>& Weights = tLimiter.ref();
+    deviceSurfaceScalarField& Weights = tLimiter.ref();
 
     deviceField<scalar>& pWeights = Weights.internalField();
     const deviceField<scalar>& CDweightsInt = CDweights.internalField();
@@ -83,8 +83,8 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
 template<>
 void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
 (
-    const deviceVolumeField<vector>& vf,
-    deviceSurfaceField<scalar>& tlimiterField
+    const deviceVolVectorField& vf,
+    deviceSurfaceScalarField& tlimiterField
 ) const
 {
     //typedef GeometricField<typename Limiter::phiType, fvPatchField, volMesh>
@@ -93,7 +93,7 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
     //typedef GeometricField<typename Limiter::gradPhiType, fvPatchField, volMesh>
     //    GradVolFieldType;
 
-    typedef deviceVolumeField<vector> volFieldType;
+    typedef deviceVolVectorField volFieldType;
     typedef deviceVolumeField<tensor> GradVolFieldType;
 
     const deviceMesh& mesh = vf.mesh();
@@ -104,8 +104,8 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
     tmp<GradVolFieldType> tgradc(devicefvc::grad(vf));
     const GradVolFieldType& gradc = tgradc();
 
-    const deviceSurfaceField<scalar>& CDweights = vf.mesh().deviceSurfaceInterpolation::weights();
-    const deviceSurfaceField<vector>& deltas = vf.mesh().deviceSurfaceInterpolation::delta();
+    const deviceSurfaceScalarField& CDweights = vf.mesh().deviceSurfaceInterpolation::weights();
+    const deviceSurfaceVectorField& deltas = vf.mesh().deviceSurfaceInterpolation::delta();
 
     const deviceField<label>& owner = mesh.owner();
     const deviceField<label>& neighbour = mesh.neighbour();

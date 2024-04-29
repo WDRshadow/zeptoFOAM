@@ -38,7 +38,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
     const deviceVolumeField<Foam::scalar>& p
 )
 {
-    tmp<deviceVolumeField<vector>> tHbyANew;
+    tmp<deviceVolVectorField> tHbyANew;
 
     if (tHbyA.movable())
     {
@@ -48,7 +48,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
     else
     {
         // Clone and use given name
-        tHbyANew.reset(new deviceVolumeField<vector>("HbyA", tHbyA));
+        tHbyANew.reset(new deviceVolVectorField("HbyA", tHbyA));
     }
 
     const label numPatches = U.mesh().boundaryMesh().size();

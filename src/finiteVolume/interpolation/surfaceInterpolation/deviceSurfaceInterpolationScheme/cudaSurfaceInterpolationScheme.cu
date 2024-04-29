@@ -338,7 +338,7 @@ Foam::tmp<Foam::deviceSurfaceField<Type>>
 Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
     const deviceVolumeField<Type>& vf,
-    const tmp<deviceSurfaceField<scalar>>& tlambdas
+    const tmp<deviceSurfaceScalarField>& tlambdas
 )
 {
     tmp

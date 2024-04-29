@@ -85,10 +85,10 @@ public:
 template</*class RhoType,*/ class RAUType, class MRFType>
 void constrainPressure
 (
-    deviceVolumeField<scalar>& p,
+    deviceVolScalarField& p,
     // const RhoType& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rhorAU,
     const MRFType& MRF
 );
@@ -96,9 +96,9 @@ void constrainPressure
 /* template<class RAUType>
 void constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<scalar>& rho,
-    const deviceVolumeField<vector>& U,
+    deviceVolScalarField& p,
+    const deviceVolScalarField& rho,
+    const deviceVolVectorField& U,
     const deviceScalarField<scalar>& phiHbyA,
     const RAUType& rhorAU
 ); */
@@ -106,8 +106,8 @@ void constrainPressure
 /* template<class RAUType, class MRFType>
 void constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
     const deviceScalarField<scalar>& phiHbyA,
     const RAUType& rAU,
     const MRFType& MRF
@@ -116,9 +116,9 @@ void constrainPressure
 template<class RAUType>
 void constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rAU
 );
 

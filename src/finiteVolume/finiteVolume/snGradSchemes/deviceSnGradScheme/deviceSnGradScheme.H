@@ -148,7 +148,7 @@ public:
         snGrad
         (
             const deviceVolumeField<Type>&,
-            const deviceSurfaceField<scalar>&,
+            const deviceSurfaceScalarField&,
             const word& snGradName = "snGrad"
         );
 
@@ -161,7 +161,7 @@ public:
         );
 
         //- Return the interpolation weighting factors for the given field
-        virtual const deviceSurfaceField<scalar>& deltaCoeffs
+        virtual const deviceSurfaceScalarField& deltaCoeffs
         (
             const deviceVolumeField<Type>&
         ) const = 0;

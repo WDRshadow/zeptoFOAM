@@ -100,7 +100,7 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 deviceGaussConvectionScheme<Type>::fvmDiv
 (
-    const deviceSurfaceField<scalar>& faceFlux,
+    const deviceSurfaceScalarField& faceFlux,
     const deviceVolumeField<Type>& vf
 ) const
 {
@@ -109,8 +109,8 @@ deviceGaussConvectionScheme<Type>::fvmDiv
     const deviceField<label>& owner = vf.mesh().owner();
     const deviceField<label>& neighbour = vf.mesh().neighbour();
 
-    tmp<deviceSurfaceField<scalar>> tweights = tinterpScheme_().weights(vf);
-    const deviceSurfaceField<scalar>& weights = tweights();
+    tmp<deviceSurfaceScalarField> tweights = tinterpScheme_().weights(vf);
+    const deviceSurfaceScalarField& weights = tweights();
     const deviceField<scalar>& iweights = weights.internalField();
     const deviceField<scalar>& ifaceFlux = faceFlux.internalField();
 
@@ -194,7 +194,7 @@ deviceGaussConvectionScheme<Type>::fvmDiv
 template tmp<deviceFvMatrix<Type>>              \
 deviceGaussConvectionScheme<Type>::fvmDiv       \
 (                                               \
-    const deviceSurfaceField<scalar>& faceFlux, \
+    const deviceSurfaceScalarField& faceFlux, \
     const deviceVolumeField<Type>& vf           \
 ) const;
 

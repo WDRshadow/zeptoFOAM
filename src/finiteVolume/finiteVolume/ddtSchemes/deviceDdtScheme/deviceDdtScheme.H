@@ -43,10 +43,11 @@ SourceFiles
 
 #include "tmp.H"
 #include "dimensionedType.H"
-#include "volFieldsFwd.H"
-#include "surfaceFieldsFwd.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -55,9 +56,6 @@ namespace Foam
 
 // Forward declarations
 template<typename Type> class deviceFvMatrix;
-template<typename Type> class deviceVolumeField;
-template<typename Type> class deviceSurfaceField;
-
 class fvMesh;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -163,14 +161,14 @@ public:
             typename flux<Type>::type
         >fluxFieldType;
 
-        tmp<deviceSurfaceField<scalar>> fvcDdtPhiCoeff
+        tmp<deviceSurfaceScalarField> fvcDdtPhiCoeff
         (
             const deviceVolumeField<Type>& U,
             const fluxFieldType& phi,
             const fluxFieldType& phiCorr
         );
 
-        tmp<deviceSurfaceField<scalar>> fvcDdtPhiCoeff
+        tmp<deviceSurfaceScalarField> fvcDdtPhiCoeff
         (
             const deviceVolumeField<Type>& U,
             const fluxFieldType& phi

@@ -39,17 +39,15 @@ SourceFiles
 #ifndef device_Mesh_H
 #define device_Mesh_H
 
-#include "deviceField.H"
 #include "fvMesh.H"
+#include "deviceField.H"
 #include "deviceBoundaryMesh.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
 #include "deviceSurfaceInterpolation.H"
 
 namespace Foam
 {
-
-// // Forward declarations
-template <typename T> class deviceSurfaceField;
-template <typename T> class deviceVolumeField;
 
 #undef __CELLLOOPGRADIENT__ //#define
 
@@ -98,22 +96,22 @@ class deviceMesh:
     mutable deviceField<scalar>*  VPtr_;
 
     // Face surface area
-    mutable deviceVolumeField<vector>*  CPtr_;
+    mutable deviceVolVectorField*  CPtr_;
 
     // Face surface area
-    mutable deviceSurfaceField<scalar>*  magSfPtr_;
+    mutable deviceSurfaceScalarField*  magSfPtr_;
 
     // Face centres
-    mutable deviceSurfaceField<vector>*  CfPtr_;
+    mutable deviceSurfaceVectorField*  CfPtr_;
 
     // Face area vectors
-    mutable deviceSurfaceField<vector>* SfPtr_;
+    mutable deviceSurfaceVectorField* SfPtr_;
 
     // Distance between the cells centres of the owner and the cell centre of the neighbour
     mutable deviceField<scalar>* cellCentreDist_;
 
     // Distance between the cells centres of the owner and the face centres
-    mutable deviceSurfaceField<scalar>* ownerFaceDist_;
+    mutable deviceSurfaceScalarField* ownerFaceDist_;
 
     // Distance between the cells centres of the neighbour and the face centre
     mutable deviceField<scalar>* neighFaceDist_;
@@ -169,7 +167,7 @@ public:
     };
 
     // This function returns a pointer to the cell centres field
-    const deviceVolumeField<vector>& C() const
+    const deviceVolVectorField& C() const
     {
         if (!CPtr_)
         {
@@ -180,7 +178,7 @@ public:
     };
 
     // This function returns a pointer to the cell centres field
-    const deviceSurfaceField<vector>& Cf() const
+    const deviceSurfaceVectorField& Cf() const
     {
         if (!CfPtr_)
         {
@@ -191,7 +189,7 @@ public:
     };
 
     // This function returns a pointer to the face areas field
-    const deviceSurfaceField<scalar>& magSf() const
+    const deviceSurfaceScalarField& magSf() const
     {
         if (!magSfPtr_)
         {
@@ -202,7 +200,7 @@ public:
     };
 
     // This function returns a pointer to the face area vectors field
-    const deviceSurfaceField<vector>& Sf() const
+    const deviceSurfaceVectorField& Sf() const
     {
         if (!SfPtr_)
         {
@@ -223,7 +221,7 @@ public:
     };
 
     // This function returns a pointer to the distances between the cell centre of the owner cell and the face centres
-    const deviceSurfaceField<scalar>& ownerFaceDist() const
+    const deviceSurfaceScalarField& ownerFaceDist() const
     {
         if (!ownerFaceDist_)
         {

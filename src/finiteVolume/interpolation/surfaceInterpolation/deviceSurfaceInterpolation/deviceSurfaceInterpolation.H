@@ -40,9 +40,9 @@ SourceFiles
 
 #include "tmp.H"
 #include "scalar.H"
-#include "volFieldsFwd.H"
-#include "surfaceFieldsFwd.H"
 #include "className.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -51,7 +51,7 @@ namespace Foam
 
 // Forward Declarations
 class deviceMesh;
-template <typename T> class deviceSurfaceField;
+
 
 /*---------------------------------------------------------------------------*\
                     Class deviceSurfaceInterpolation Declaration
@@ -67,19 +67,19 @@ class deviceSurfaceInterpolation
         // Demand-driven data
 
             //- Linear difference weighting factors
-            mutable autoPtr<deviceSurfaceField<scalar>> weights_;
+            mutable autoPtr<deviceSurfaceScalarField> weights_;
 
             //- Cell-centre difference coefficients
-            mutable autoPtr<deviceSurfaceField<scalar>> deltaCoeffs_;
+            mutable autoPtr<deviceSurfaceScalarField> deltaCoeffs_;
 
             //- Cell-centre non-orthogonal difference coefficients
-            mutable autoPtr<deviceSurfaceField<scalar>> nonOrthoDeltaCoeffs_;
+            mutable autoPtr<deviceSurfaceScalarField> nonOrthoDeltaCoeffs_;
 
             //- Non-orthogonality correction vectors
-            mutable autoPtr<deviceSurfaceField<vector>> nonOrthCorrectionVectors_;
+            mutable autoPtr<deviceSurfaceVectorField> nonOrthCorrectionVectors_;
 
             //- Non-orthogonality correction vectors
-            mutable autoPtr<deviceSurfaceField<vector>> delta_;
+            mutable autoPtr<deviceSurfaceVectorField> delta_;
 
 protected:
 
@@ -106,19 +106,19 @@ public:
     // Member Functions
 
         //- Return reference to linear difference weighting factors
-        virtual const deviceSurfaceField<scalar>& weights() const;
+        virtual const deviceSurfaceScalarField& weights() const;
 
         //- Return reference to cell-centre difference coefficients
-        virtual const deviceSurfaceField<scalar>& deltaCoeffs() const;
+        virtual const deviceSurfaceScalarField& deltaCoeffs() const;
 
         //- Return reference to cell-centre non-orthogonal difference coefficients
-        virtual const deviceSurfaceField<scalar>& nonOrthoDeltaCoeffs() const;
+        virtual const deviceSurfaceScalarField& nonOrthoDeltaCoeffs() const;
 
         //- Return reference to non-orthogonality correction vectors
-        virtual const deviceSurfaceField<vector>& nonOrthCorrectionVectors() const;
+        virtual const deviceSurfaceVectorField& nonOrthCorrectionVectors() const;
 
         //- Return reference to non-orthogonality correction vectors
-        virtual const deviceSurfaceField<vector>& delta() const;
+        virtual const deviceSurfaceVectorField& delta() const;
 
     // Storage Management
 

@@ -98,10 +98,10 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     InfoIfVerbose << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<scalar> devT("T", devMesh, T);
+    deviceVolScalarField devT("T", devMesh, T);
 
     InfoIfVerbose << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<scalar> devDT("DT", devMesh, diffusivity);
+    deviceVolScalarField devDT("DT", devMesh, diffusivity);
 
     InfoIfVerbose<< "\nStarting time loop\n" << endl;
 

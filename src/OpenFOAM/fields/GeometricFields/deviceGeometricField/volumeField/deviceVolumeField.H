@@ -279,7 +279,7 @@ public:
         void operator-=(const deviceVolumeField<T>& vf);
 
         // Multiply the input field to the internal field.
-        void operator*=(const deviceVolumeField<scalar>& vf);
+        void operator*=(const deviceVolScalarField& vf);
 
         void operator/=(const deviceField<scalar>& fld);
 
@@ -338,7 +338,7 @@ template <typename T>
 tmp<deviceVolumeField<T>> operator*
 (
     const deviceVolumeField<T>&,
-    const deviceVolumeField<scalar>&
+    const deviceVolScalarField&
 );
 
 template <typename T>
@@ -351,7 +351,7 @@ tmp<deviceVolumeField<T>> operator*
 template <typename T>
 tmp<deviceVolumeField<T>> operator*
 (
-    const deviceVolumeField<scalar>&,
+    const deviceVolScalarField&,
     const tmp<deviceVolumeField<T>>&
 );
 

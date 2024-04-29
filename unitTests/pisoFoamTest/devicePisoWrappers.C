@@ -37,10 +37,10 @@ License
 template</*class RhoType,*/ class RAUType, class MRFType>
 void Foam::deviceConstrainPressure
 (
-    deviceVolumeField<scalar>& p,
+    deviceVolScalarField& p,
     // const RhoType& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rhorAU,
     const MRFType& MRF
 )
@@ -59,9 +59,9 @@ void Foam::deviceConstrainPressure
 template<class RAUType>
 void Foam::deviceConstrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rAU
 )
 {
@@ -77,9 +77,9 @@ void Foam::deviceConstrainPressure
 
 bool Foam::deviceAdjustPhi
 (
-    deviceSurfaceField<scalar>& phi,
-    const deviceVolumeField<vector>& U,
-    deviceVolumeField<scalar>& p
+    deviceSurfaceScalarField& phi,
+    const deviceVolVectorField& U,
+    deviceVolScalarField& p
 )
 {
     return adjustPhi
@@ -94,20 +94,20 @@ bool Foam::deviceAdjustPhi
 
 template void Foam::deviceConstrainPressure
 (
-    deviceVolumeField<scalar>& p,
+    deviceVolScalarField& p,
     // const RhoType& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
-    const deviceVolumeField<scalar>& rhorAU,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
+    const deviceVolScalarField& rhorAU,
     const deviceNullMRF& MRF
 );
 
 template void Foam::deviceConstrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
-    const deviceVolumeField<scalar>& rAU
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
+    const deviceVolScalarField& rAU
 );
 
 // ************************************************************************* //

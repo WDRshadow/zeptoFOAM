@@ -45,11 +45,11 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-tmp<deviceVolumeField<vector>> constrainHbyA
+tmp<deviceVolVectorField> constrainHbyA
 (
-    const tmp<deviceVolumeField<vector>>& tHbyA,
-    const deviceVolumeField<vector>& U,
-    const deviceVolumeField<scalar>& p
+    const tmp<deviceVolVectorField>& tHbyA,
+    const deviceVolVectorField& U,
+    const deviceVolScalarField& p
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

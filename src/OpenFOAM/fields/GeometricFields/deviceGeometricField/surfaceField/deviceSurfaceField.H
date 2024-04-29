@@ -251,13 +251,13 @@ public:
         void operator-=(const deviceSurfaceField<T>& sf);
 
         // Multiply the input field to the internal field.
-        void operator*=(const deviceSurfaceField<scalar>& sf);
+        void operator*=(const deviceSurfaceScalarField& sf);
 
         // Multiply the input value to the internal field.
         void operator*=(const scalar& sf);
 
         // Divide the input field by the internal field.
-        void operator/=(const deviceSurfaceField<scalar>& sf);
+        void operator/=(const deviceSurfaceScalarField& sf);
 };
 
 template <typename T>
@@ -321,28 +321,28 @@ template <typename T>
 tmp<deviceSurfaceField<T>> operator*
 (
     const deviceSurfaceField<T>&,
-    const deviceSurfaceField<scalar>&
+    const deviceSurfaceScalarField&
 );
 
 template <typename T>
 tmp<deviceSurfaceField<T>> operator*
 (
     const deviceSurfaceField<T>&,
-    const tmp<deviceSurfaceField<scalar>>&
+    const tmp<deviceSurfaceScalarField>&
 );
 
 template <typename T>
 tmp<deviceSurfaceField<T>> operator*
 (
     const tmp<deviceSurfaceField<T>>&,
-    const tmp<deviceSurfaceField<scalar>>&
+    const tmp<deviceSurfaceScalarField>&
 );
 
 template <typename T>
 tmp<deviceSurfaceField<T>> operator/
 (
     const deviceSurfaceField<T>&,
-    const deviceSurfaceField<scalar>&
+    const deviceSurfaceScalarField&
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

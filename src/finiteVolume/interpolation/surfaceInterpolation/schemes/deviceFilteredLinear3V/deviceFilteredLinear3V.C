@@ -39,9 +39,9 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::deviceFilteredLinear3V<T
     const deviceVolumeField<Type>& vf
 ) const
 {
-    tmp<deviceSurfaceField<scalar>> tlimiterField
+    tmp<deviceSurfaceScalarField> tlimiterField
     (
-        new deviceSurfaceField<scalar>
+        new deviceSurfaceScalarField
         (
             "tlimiterField",
             vf.mesh()
@@ -58,8 +58,8 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
 Foam::deviceFilteredLinear3V<Type>::weights
 (
     const deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<scalar>& CDweights,
-    tmp<deviceSurfaceField<scalar>> tLimiter
+    const deviceSurfaceScalarField& CDweights,
+    tmp<deviceSurfaceScalarField> tLimiter
 ) const
 {
     NotImplemented;
@@ -70,7 +70,7 @@ template<class Type>
 void Foam::deviceFilteredLinear3V<Type>::calcLimiter
 (
     const deviceVolumeField<Type>& vf,
-    deviceSurfaceField<scalar>& tlimiterField
+    deviceSurfaceScalarField& tlimiterField
 ) const
 {
 NotImplemented;

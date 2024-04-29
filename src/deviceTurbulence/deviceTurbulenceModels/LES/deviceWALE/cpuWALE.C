@@ -132,8 +132,8 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     //                t.yy(),                0.5*(t.yz() + t.zy()),
     //                                       t.zz()
 
-    tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
-    tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> magSqrSdVf(new deviceVolScalarField("magSqrSd", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> magSqrSymmGU(new deviceVolScalarField("magSqrSymmGU", gradU.mesh(), 0.0));
     tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
 
     const double* sd = reinterpret_cast<const double*>(sdVf().internalField().cdata());
@@ -180,7 +180,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
         }
     }
 
-    tmp<deviceVolumeField<scalar>> kRet(new deviceVolumeField<scalar>("kRet", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> kRet(new deviceVolScalarField("kRet", gradU.mesh(), 0.0));
     double* kRetInt= kRet.ref().internalField().data();
     const double* magSqrSdInt = magSqrSdVf().internalField().cdata();
     const double* deltaInt = this->delta().internalField().cdata();
@@ -228,11 +228,11 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 
 Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 (
-    const deviceVolumeField<vector>& U
+    const deviceVolVectorField& U
 )
 {
     deviceVolumeField<tensor> divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
-    tmp<deviceVolumeField<scalar>> nuEff(this->nuEff());
+    tmp<deviceVolScalarField> nuEff(this->nuEff());
     const tmp<deviceVolumeField<tensor>> gradU(devicefvc::grad(U));
     label internalSize = U.internalField().size();
     label numPatches = U.boundaryField().numPatches();
@@ -266,7 +266,7 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 
 void Foam::deviceWALE::correctNut()
 {
-    const tmp<deviceVolumeField<scalar>> k(this->k(devicefvc::grad(this->U_)));
+    const tmp<deviceVolScalarField> k(this->k(devicefvc::grad(this->U_)));
 
     double* nutIntPtr = this->nut_.internalField().data();
     const double* deltaIntPtr = this->delta().internalField().cdata();

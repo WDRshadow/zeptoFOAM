@@ -396,7 +396,7 @@ void Foam::deviceSurfaceField<T>::operator-=
 template <typename T>
 void Foam::deviceSurfaceField<T>::operator*=
 (
-    const Foam::deviceSurfaceField<scalar>& sf
+    const Foam::deviceSurfaceScalarField& sf
 )
 {
     this->internalField_ *= sf.internalField();
@@ -424,7 +424,7 @@ void Foam::deviceSurfaceField<T>::operator*=
 template <typename T>
 void Foam::deviceSurfaceField<T>::operator/=
 (
-    const Foam::deviceSurfaceField<scalar>& sf
+    const Foam::deviceSurfaceScalarField& sf
 )
 {
     this->internalField_ /= sf.internalField();
@@ -543,7 +543,7 @@ template <typename T>
 Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
     const deviceSurfaceField<T>& tA,
-    const deviceSurfaceField<scalar>& tB
+    const deviceSurfaceScalarField& tB
 )
 {
     tmp<deviceSurfaceField<T>> tC(tA.clone());
@@ -555,7 +555,7 @@ template <typename T>
 Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
     const deviceSurfaceField<T>& tA,
-    const tmp<deviceSurfaceField<scalar>>& tB
+    const tmp<deviceSurfaceScalarField>& tB
 )
 {
     tmp<deviceSurfaceField<T>> tC(tA.clone());
@@ -567,7 +567,7 @@ template <typename T>
 Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator*
 (
     const tmp<deviceSurfaceField<T>>& tA,
-    const tmp<deviceSurfaceField<scalar>>& tB
+    const tmp<deviceSurfaceScalarField>& tB
 )
 {
     tmp<deviceSurfaceField<T>> tC(tA().clone());
@@ -579,7 +579,7 @@ template <typename T>
 Foam::tmp<Foam::deviceSurfaceField<T>> Foam::operator/
 (
     const deviceSurfaceField<T>& tA,
-    const deviceSurfaceField<scalar>& tB
+    const deviceSurfaceScalarField& tB
 )
 {
     tmp<deviceSurfaceField<T>> tC = tA.clone();

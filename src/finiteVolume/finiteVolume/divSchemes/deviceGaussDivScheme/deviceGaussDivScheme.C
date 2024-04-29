@@ -51,7 +51,7 @@ deviceGaussDivScheme<Type>::fvcDiv
     const deviceVolumeField<Type>& vf
 )
 {
-    deviceVolumeField<scalar> vsf
+    deviceVolScalarField vsf
     (
         "vsf",
         vf.mesh(),

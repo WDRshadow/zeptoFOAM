@@ -88,13 +88,13 @@ deviceEulerDdtScheme<Type>::fvmDdt
 template tmp<deviceFvMatrix<scalar>>
 deviceEulerDdtScheme<scalar>::fvmDdt
 (
-    const deviceVolumeField<scalar>& vf
+    const deviceVolScalarField& vf
 );
 
 template tmp<deviceFvMatrix<vector>>
 deviceEulerDdtScheme<vector>::fvmDdt
 (
-    const deviceVolumeField<vector>& vf
+    const deviceVolVectorField& vf
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

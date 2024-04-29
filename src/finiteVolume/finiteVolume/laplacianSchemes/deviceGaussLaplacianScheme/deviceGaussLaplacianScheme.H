@@ -119,7 +119,7 @@ public:
 
         tmp<deviceSurfaceField<Type>> gammaSnGradCorr
         (
-            const deviceSurfaceField<vector>& SfGammaCorr,
+            const deviceSurfaceVectorField& SfGammaCorr,
             const deviceVolumeField<Type>& vf
         );
 
@@ -157,7 +157,7 @@ public:
 template<>                                                                       \
 tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacian \
 (                                                                                \
-    const deviceSurfaceField<scalar>& gamma,                                     \
+    const deviceSurfaceScalarField& gamma,                                     \
     const deviceVolumeField<Type>& vf                                            \
 );
 
