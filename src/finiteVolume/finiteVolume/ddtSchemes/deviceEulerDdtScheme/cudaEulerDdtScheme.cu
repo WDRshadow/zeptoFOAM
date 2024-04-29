@@ -117,13 +117,13 @@ deviceEulerDdtScheme<Type>::fvmDdt
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template tmp<deviceFvMatrix<scalar>>
+template tmp<deviceFvScalarMatrix>
 deviceEulerDdtScheme<scalar>::fvmDdt
 (
     const deviceVolScalarField& vf
 );
 
-template tmp<deviceFvMatrix<vector>>
+template tmp<deviceFvVectorMatrix>
 deviceEulerDdtScheme<vector>::fvmDdt
 (
     const deviceVolVectorField& vf

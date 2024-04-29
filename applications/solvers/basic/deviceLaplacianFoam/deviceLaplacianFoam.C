@@ -115,7 +115,7 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        deviceFvMatrix<scalar> TEqn
+        deviceFvScalarMatrix TEqn
         (
             devicefvm::ddt(devT) -
             devicefvm::laplacian(devDT, devT)

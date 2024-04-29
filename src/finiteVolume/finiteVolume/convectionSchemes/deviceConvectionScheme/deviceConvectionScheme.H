@@ -45,6 +45,7 @@ SourceFiles
 #include "runTimeSelectionTables.H"
 #include "deviceVolumeField.H"
 #include "deviceSurfaceField.H"
+#include "deviceFvMatricesFwd.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -52,7 +53,6 @@ namespace Foam
 {
 
 // Forward declarations
-template<class Type> class deviceFvMatrix;
 class fvMesh;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

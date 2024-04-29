@@ -27,6 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 #include "deviceTurbulenceModel.H"
+#include "deviceFvMatrix.H"
 #include "deviceWALE.H"
 #include "tmp.H"
 

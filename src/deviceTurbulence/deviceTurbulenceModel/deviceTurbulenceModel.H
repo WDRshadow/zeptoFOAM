@@ -36,7 +36,10 @@ SourceFiles
     deviceTurbulenceModel.C
 
 */
-#include "deviceFvMatrix.H"
+
+#include "deviceFvMatricesFwd.H"
+#include "deviceVolumeField.H"
+#include "deviceVolFieldsFwd.H"
 #include "turbulentTransportModel.H"
 
 #ifndef device_Turbulence_Model_H
@@ -101,7 +104,7 @@ public:
     virtual void correct() = 0;
 
     //- Return the source term for the momentum equation
-    virtual tmp<deviceFvMatrix<vector>> divDevReff
+    virtual tmp<deviceFvVectorMatrix> divDevReff
     (
         const deviceVolVectorField& U
     ) = 0;

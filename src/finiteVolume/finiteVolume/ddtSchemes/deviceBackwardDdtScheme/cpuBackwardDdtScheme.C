@@ -94,13 +94,13 @@ deviceBackwardDdtScheme<Type>::fvmDdt
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template tmp<deviceFvMatrix<scalar>>
+template tmp<deviceFvScalarMatrix>
 deviceBackwardDdtScheme<scalar>::fvmDdt
 (
     const deviceVolScalarField& vf
 );
 
-template tmp<deviceFvMatrix<vector>>
+template tmp<deviceFvVectorMatrix>
 deviceBackwardDdtScheme<vector>::fvmDdt
 (
     const deviceVolVectorField& vf

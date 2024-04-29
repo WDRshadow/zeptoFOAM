@@ -16,7 +16,7 @@ constrainPressure(devp, devU, phiHbyA, rAU);
 while (piso.correctNonOrthogonal())
 {
     // Pressure corrector
-    deviceFvMatrix<scalar> pEqn
+    deviceFvScalarMatrix pEqn
     (
         devicefvm::laplacian(rAU, devp) == devicefvc::div(phiHbyA)
     );

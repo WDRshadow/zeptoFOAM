@@ -52,8 +52,6 @@ namespace Foam
 
 // Forward Declarations
 class devicelduInterfaceField;
-template <typename T> class deviceVolumeField;
-template <typename T> class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                   Class deviceBoundaryField Declaration

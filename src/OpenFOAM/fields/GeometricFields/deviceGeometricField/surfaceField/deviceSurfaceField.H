@@ -53,10 +53,6 @@ SourceFiles
 namespace Foam
 {
 
-// Forward Declarations
-template <typename T> class deviceVolumeField;
-template <typename T> class deviceSurfaceField;
-
 /*---------------------------------------------------------------------------*\
                         Class deviceSurfaceField Declaration
 \*---------------------------------------------------------------------------*/

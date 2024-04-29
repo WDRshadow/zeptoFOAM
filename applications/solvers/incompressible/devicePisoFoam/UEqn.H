@@ -1,6 +1,6 @@
 // Momentum predictor
 
-deviceFvMatrix<vector> UEqn
+deviceFvVectorMatrix UEqn
 (
       devicefvm::ddt(devU)
     + devicefvm::div(devphi, devU)

@@ -62,14 +62,12 @@ SourceFiles
 #define Foam_deviceInletOutletPatchField_H
 
 #include "deviceMixedPatchField.H"
+#include "deviceSurfaceFieldsFwd.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-
-// Forward Declarations
-template <typename Type> class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                    Class deviceInletOutletPatchField Declaration

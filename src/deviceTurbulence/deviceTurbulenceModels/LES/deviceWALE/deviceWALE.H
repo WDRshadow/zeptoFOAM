@@ -124,7 +124,7 @@ public:
     virtual void correct();
 
     //- Return the source term for the momentum equation
-    virtual tmp<deviceFvMatrix<vector>> divDevReff(const deviceVolVectorField& U);
+    virtual tmp<deviceFvVectorMatrix> divDevReff(const deviceVolVectorField& U);
 
     //- Update the SGS eddy-viscosity
     void correctNut();
