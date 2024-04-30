@@ -44,17 +44,7 @@ SourceFiles
 #ifndef Foam_deviceCsrMatrix_H
 #define Foam_deviceCsrMatrix_H
 
-/* #include "lduMesh.H"
-#include "primitiveFieldsFwd.H"
-#include "FieldField.H"
-#include "lduInterfaceFieldPtrsList.H"
-#include "typeInfo.H"
-#include "autoPtr.H"
-#include "runTimeSelectionTables.H"
-#include "solverPerformance.H"
-#include "InfoProxy.H" */
 #include "Enum.H"
-// #include "profilingTrigger.H"
 #include "scalar.H"
 #include "devicelduMatrix.H"
 
@@ -66,9 +56,6 @@ namespace Foam
 // Forward Declarations
 class deviceCsrMatrix;
 
-// Ostream& operator<<(Ostream&, const devicelduMatrix&);
-// Ostream& operator<<(Ostream&, const InfoProxy<devicelduMatrix>&);
-
 
 /*---------------------------------------------------------------------------*\
                            Class deviceCsrMatrix Declaration
@@ -78,7 +65,7 @@ class deviceCsrMatrix
 {
     // Private Data
 
-        //- Coefficients (not including interfaces)
+        //- Coefficients
         deviceField<Foam::scalar> *valuesPtr_;
 
         //- Numbers of non-zeros per row
@@ -109,14 +96,14 @@ class deviceCsrMatrix
 
 public:
 
-    // Public Types
+    //- Public Types
 
-    // Static Data
+    //- Static Data
 
         // Declare name of the class and its debug switch
         ClassName("deviceCsrMatrix");
 
-    // Constructors
+    //- Constructors
 
         //- Construct default.
         //  The coefficients are initialized empty.
@@ -137,9 +124,9 @@ public:
         ~deviceCsrMatrix() = default;
 
 
-    // Member Functions
+    //- Member Functions
 
-        // Access to addressing
+        //- Access to addressing
 
             //- Return vector of the ownerStart
             const deviceField<label>& ownerStart() const noexcept
@@ -165,7 +152,7 @@ public:
                 return (ldu2csrPerm_);
             }
 
-        // Access to coefficients
+        //- Access to coefficients
             const deviceField<Foam::scalar>& values() const;
 
             bool hasValues() const noexcept
@@ -173,7 +160,7 @@ public:
                 return (valuesPtr_);
             }
 
-        // Operations
+        //- Operations
 
             //- Apply permutation from LDU to CSR
             void applyPermutation(const devicelduMatrix& lduMatrix);
@@ -202,6 +189,95 @@ public:
 
             //- Deallocate useless addressing pointer
             void finalize();
+    
+protected:
+    //- Wrapper functions
+    inline void initializeAddressing
+    (
+        const int   nCells,
+        const int   nInternalFaces,
+        const int   totNnz,
+        const int * const owner,
+        const int * const neighbour,
+            int * tmpPerm,
+            int * rowIndTmp,
+            int * colIndTmp
+    );
+
+    inline void initializeAddressingExt
+    (
+        const int   nCells,
+        const int   nInternalFaces,
+        const int   nnzExt,
+        const int   totNnz,
+        const int * const owner,
+        const int * const neighbour,
+        const int * const extRows,
+        const int * const extCols,
+            int * tmpPerm,
+            int * rowIndTmp,
+            int * colIndTmp
+    );
+
+    inline void computeSorting
+    (
+        const int   totNnz,
+            int * tmpPerm,
+            int * rowIndTmp,
+            int * rowInd,
+            int * ldu2csr
+    );
+
+    inline void localToGlobalColIndices
+    (
+        const int nRows,
+        const int nIntFaces,
+        const int diagIndexGlobal,
+        const int lowOffGlobal,
+        const int uppOffGlobal,
+        int *colIndicesGlobal
+    );
+
+    inline void applyAddressingPermutation
+    (
+        const int   nCells,
+        const int   totNnz,
+        const int * const ldu2csr,
+        const int * const colIndTmp,
+        const int * const rowInd,
+            int * colInd,
+            int * ownStart
+    );
+
+    inline void initializeValue
+    (
+        const int   nCells,
+        const int   nIntFaces,
+        const double * const diag,
+        const double * const upper,
+        const double * const lower,
+            double * valuesTmp
+    );
+
+    inline void initializeValueExt
+    (
+        const int   nCells,
+        const int   nIntFaces,
+        const int   nnzExt,
+        const double * const diag,
+        const double * const upper,
+        const double * const lower,
+        const double * const extValue,
+            double * valuesTmp
+    );
+
+    inline void applyValuePermutation
+    (
+        const int   totNnz,
+        const int * const ldu2csr,
+        const double * const valuesTmp,
+            double * values
+    );
 
 };
 
@@ -210,11 +286,6 @@ public:
 
 } // End namespace Foam
 
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-/* #ifdef NoRepository
-    #include "lduMatrixTemplates.C"
-#endif */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
