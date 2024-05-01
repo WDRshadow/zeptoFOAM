@@ -117,22 +117,22 @@ public:
 
         const deviceSurfaceInterpolationScheme<Type>& interpScheme() const;
 
-        tmp<deviceSurfaceField<Type>> interpolate
+        tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> interpolate
         (
             const deviceSurfaceScalarField&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const;
 
-        tmp<deviceSurfaceField<Type>> flux
+        tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> flux
         (
             const deviceSurfaceScalarField&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const;
 
         tmp<deviceFvMatrix<Type>> fvmDiv
         (
             const deviceSurfaceScalarField&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const;
 
         // tmp<GeometricField<Type, fvPatchField, volMesh>> fvcDiv

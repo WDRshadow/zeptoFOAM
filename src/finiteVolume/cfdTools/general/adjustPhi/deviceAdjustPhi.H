@@ -38,8 +38,7 @@ SourceFiles
 #ifndef deviceAdjustPhi_H
 #define deviceAdjustPhi_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

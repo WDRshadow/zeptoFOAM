@@ -43,7 +43,7 @@ namespace Foam
 {
 
 // Geometric field (internal + boundary)
-template<class Type> class deviceVolumeField;
+template <class Type, template<class> class PatchField, class GeoMesh> class deviceGeometricField;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -51,14 +51,14 @@ template<class Type> class deviceVolumeField;
 
 //- A volume field for a given type
 // template<class Type>
-// using deviceVolumeField = deviceVolumeField<Type>;
+// using deviceVolumeField = deviceGeometricField<Type, fvPatchField, volMesh>;
 
 
 // Typedefs
 
-typedef deviceVolumeField<scalar> deviceVolScalarField;
-typedef deviceVolumeField<vector> deviceVolVectorField;
-typedef deviceVolumeField<tensor> deviceVolTensorField;
+typedef deviceGeometricField<scalar, fvPatchField, volMesh> deviceVolScalarField;
+typedef deviceGeometricField<vector, fvPatchField, volMesh> deviceVolVectorField;
+typedef deviceGeometricField<tensor, fvPatchField, volMesh> deviceVolTensorField;
 
 
 } // End namespace Foam

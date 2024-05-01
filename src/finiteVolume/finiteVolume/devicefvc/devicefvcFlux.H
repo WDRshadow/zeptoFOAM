@@ -38,8 +38,7 @@ SourceFiles
 #ifndef devicefvcFlux_H
 #define devicefvcFlux_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

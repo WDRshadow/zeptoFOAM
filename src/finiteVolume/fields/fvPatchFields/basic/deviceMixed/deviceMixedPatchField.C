@@ -29,7 +29,7 @@ License
 
 #include "deviceMixedPatchField.H"
 #include "deviceMesh.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 

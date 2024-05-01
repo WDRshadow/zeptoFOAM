@@ -41,8 +41,13 @@ SourceFiles
 #include "tmp.H"
 #include "scalar.H"
 #include "className.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
 #include "deviceVolFieldsFwd.H"
 #include "deviceSurfaceFieldsFwd.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

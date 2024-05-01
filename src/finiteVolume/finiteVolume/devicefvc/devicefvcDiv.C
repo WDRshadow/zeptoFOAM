@@ -44,15 +44,15 @@ namespace devicefvc
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceVolumeField<Type>>
+tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
 div
 (
-    const deviceSurfaceField<Type>& ssf
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
 )
 {
-    return tmp<deviceVolumeField<Type>>
+    return tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
     (
-        new deviceVolumeField<Type>
+        new deviceGeometricField<Type, fvPatchField, volMesh>
         (
             "div("+ssf.name()+')',
             devicefvc::surfaceIntegrate(ssf)
@@ -61,13 +61,13 @@ div
 }
 
 template<class Type>
-tmp<deviceVolumeField<Type>>
+tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
 div
 (
-    const tmp<deviceSurfaceField<Type>>& tssf
+    const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>& tssf
 )
 {
-    tmp<deviceVolumeField<Type>> Div(devicefvc::div(tssf()));
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> Div(devicefvc::div(tssf()));
     tssf.clear();
     return Div;
 }
@@ -75,14 +75,16 @@ div
 template<class Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 div
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& name
 )
 {
@@ -97,19 +99,21 @@ div
 template<class Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 div
 (
-    const tmp<deviceVolumeField<Type>>& tvvf,
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvvf,
     const word& name
 )
 {
     typedef typename innerProduct<vector, Type>::type DivType;
-    tmp<deviceVolumeField<DivType>> Div
+    tmp<deviceGeometricField<DivType, fvPatchField, volMesh>> Div
     (
         devicefvc::div(tvvf(), name)
     );
@@ -120,14 +124,16 @@ div
 template<class Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 div
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     return devicefvc::div(vf, "div("+vf.name()+')');
@@ -137,18 +143,20 @@ div
 template<class Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename innerProduct<vector, Type>::type
+        typename innerProduct<vector, Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 div
 (
-    const tmp<const deviceVolumeField<Type>>& tvvf
+    const tmp<const deviceGeometricField<Type, fvPatchField, volMesh>>& tvvf
 )
 {
     typedef typename innerProduct<vector, Type>::type DivType;
-    tmp<deviceVolumeField<DivType>> Div(devicefvc::div(tvvf()));
+    tmp<deviceGeometricField<DivType, fvPatchField, volMesh>> Div(devicefvc::div(tvvf()));
     tvvf.clear();
     return Div;
 }

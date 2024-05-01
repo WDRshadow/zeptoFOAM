@@ -26,16 +26,17 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceConstrainHbyA.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 // #include "fixedFluxExtrapolatedPressureFvPatchScalarField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
+Foam::tmp<Foam::deviceGeometricField<Foam::vector, Foam::fvPatchField, Foam::volMesh>> 
+Foam::constrainHbyA
 (
-    const tmp<deviceVolumeField<Foam::vector>>& tHbyA,
-    const deviceVolumeField<Foam::vector>& U,
-    const deviceVolumeField<Foam::scalar>& p
+    const tmp<deviceGeometricField<Foam::vector, fvPatchField, volMesh>>& tHbyA,
+    const deviceGeometricField<Foam::vector, fvPatchField, volMesh>& U,
+    const deviceGeometricField<Foam::scalar, fvPatchField, volMesh>& p
 )
 {
     tmp<deviceVolVectorField> tHbyANew;

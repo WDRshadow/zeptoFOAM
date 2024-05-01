@@ -45,21 +45,21 @@ namespace Foam
 {
 
 // Geometric field (internal + boundary)
-template<class Type> class deviceSurfaceField;
+template <class Type, template<class> class PatchField, class GeoMesh> class deviceGeometricField;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 //- A (volume) surface field for a given type
 // template<class Type>
-// using deviceSurfaceField = deviceSurfaceField<Type>;
+// using deviceSurfaceField = deviceGeometricField<Type, fvsPatchField, surfaceMesh>;
 
 
 // Typedefs
 
-typedef deviceSurfaceField<scalar> deviceSurfaceScalarField;
-typedef deviceSurfaceField<vector> deviceSurfaceVectorField;
-typedef deviceSurfaceField<tensor> deviceSurfaceTensorField;
+typedef deviceGeometricField<scalar, fvsPatchField, surfaceMesh> deviceSurfaceScalarField;
+typedef deviceGeometricField<vector, fvsPatchField, surfaceMesh> deviceSurfaceVectorField;
+typedef deviceGeometricField<tensor, fvsPatchField, surfaceMesh> deviceSurfaceTensorField;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

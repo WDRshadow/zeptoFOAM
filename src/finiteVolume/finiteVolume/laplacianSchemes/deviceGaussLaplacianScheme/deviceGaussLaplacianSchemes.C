@@ -33,28 +33,28 @@ License
 
 makedeviceFvLaplacianScheme(deviceGaussLaplacianScheme)
 
-#define declaredeviceFvmLaplacianScalarGamma(Type)                           \
-                                                                             \
-template<class Type>                                                         \
-Foam::tmp<Foam::deviceFvMatrix<Foam::Type>>                                  \
-Foam::fv::deviceGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian \
-(                                                                            \
-    const Foam::deviceSurfaceField<Foam::scalar>& gamma,                     \
-    const Foam::deviceVolumeField<Foam::Type>& vf                            \
-)                                                                            \
-{                                                                            \
-    const fvMesh& mesh = this->mesh();                                       \
-                                                                             \
-    tmp<deviceFvMatrix<Type>> tfvm                                           \
-    (                                                                        \
-        new deviceFvMatrix<Type>                                             \
-        (                                                                    \
-            vf,                                                              \
-            dimensionSet(0, 0, -2, 0, 0)                                     \
-        )                                                                    \
-    );                                                                       \
-                                                                             \
-    return tfvm;                                                             \
+#define declaredeviceFvmLaplacianScalarGamma(Type)                                      \
+                                                                                        \
+template<class Type>                                                                    \
+Foam::tmp<Foam::deviceFvMatrix<Foam::Type>>                                             \
+Foam::fv::deviceGaussLaplacianScheme<Foam::Type, Foam::scalar>::fvmLaplacian            \
+(                                                                                       \
+    const Foam::deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>& gamma,  \
+    const Foam::deviceGeometricField<Foam::Type, fvPatchField, volMesh>& vf             \
+)                                                                                       \
+{                                                                                       \
+    const fvMesh& mesh = this->mesh();                                                  \
+                                                                                        \
+    tmp<deviceFvMatrix<Type>> tfvm                                                      \
+    (                                                                                   \
+        new deviceFvMatrix<Type>                                                        \
+        (                                                                               \
+            vf,                                                                         \
+            dimensionSet(0, 0, -2, 0, 0)                                                \
+        )                                                                               \
+    );                                                                                  \
+                                                                                        \
+    return tfvm;                                                                        \
 }
 
 

@@ -43,7 +43,7 @@ SourceFiles
 #define deviceGaussLaplacianScheme_H
 
 #include "deviceLaplacianScheme.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -112,15 +112,15 @@ public:
 
         tmp<deviceFvMatrix<Type>> fvmLaplacianUncorrected
         (
-            const deviceSurfaceField<GType>& gamma,
-            const deviceSurfaceField<GType>& deltaCoeffs,
-            const deviceVolumeField<Type>&  vf
+            const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
+            const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& deltaCoeffs,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&  vf
         );
 
-        tmp<deviceSurfaceField<Type>> gammaSnGradCorr
+        tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> gammaSnGradCorr
         (
             const deviceSurfaceVectorField& SfGammaCorr,
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         );
 
         /* static tmp<fvMatrix<Type>> fvmLaplacianUncorrected
@@ -137,8 +137,8 @@ public:
 
         tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
-            const deviceSurfaceField<GType>& gamma,
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         );
 
         /* tmp<GeometricField<Type, fvPatchField, volMesh>> fvcLaplacian
@@ -158,7 +158,7 @@ template<>                                                                      
 tmp<deviceFvMatrix<Type>> deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacian \
 (                                                                                \
     const deviceSurfaceScalarField& gamma,                                     \
-    const deviceVolumeField<Type>& vf                                            \
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf                                            \
 );
 
 /* template<>                                                 \

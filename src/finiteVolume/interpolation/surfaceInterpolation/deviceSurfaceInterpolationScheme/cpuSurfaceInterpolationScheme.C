@@ -41,29 +41,35 @@ License
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceSurfaceField
+    Foam::deviceGeometricField
     <
-        typename Foam::innerProduct<Foam::vector, Type>::type
+        typename Foam::innerProduct<Foam::vector, Type>::type,
+        Foam::fvsPatchField, 
+        Foam::surfaceMesh
     >
 >
 Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
-     const Foam::deviceSurfaceField<Foam::vector>& Sf,
-     const Foam::deviceVolumeField<Type>& vf,
-     const Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>& tlambdas
+     const Foam::deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>& Sf,
+     const Foam::deviceGeometricField<Type, fvPatchField, volMesh>& vf,
+     const Foam::tmp<Foam::deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>>& tlambdas
 )
 {
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            typename Foam::innerProduct<Foam::vector, Type>::type
+            typename Foam::innerProduct<Foam::vector, Type>::type,
+            fvsPatchField, 
+            surfaceMesh
         >
     > tsf
     (
-        new deviceSurfaceField
+        new deviceGeometricField
         <
-            typename Foam::innerProduct<Foam::vector, Type>::type
+            typename Foam::innerProduct<Foam::vector, Type>::type,
+            fvsPatchField, 
+            surfaceMesh
         >
         (
             vf.name(),
@@ -160,15 +166,17 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceSurfaceField
+    Foam::deviceGeometricField
     <
-        typename Foam::innerProduct<Foam::vector, Type>::type
+        typename Foam::innerProduct<Foam::vector, Type>::type,
+        Foam::fvsPatchField, 
+        Foam::surfaceMesh
     >
 >
 Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
     const deviceSurfaceVectorField& Sf,
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
     if (deviceSurfaceInterpolationScheme<Type>::debug)
@@ -183,9 +191,11 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            typename Foam::innerProduct<Foam::vector, Type>::type
+            typename Foam::innerProduct<Foam::vector, Type>::type,
+            Foam::fvsPatchField, 
+            Foam::surfaceMesh
         >
     > tsf = dotInterpolate(Sf, vf, weights(vf));
 
@@ -201,25 +211,29 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 }
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const tmp<deviceSurfaceScalarField>& tlambdas
 )
 {
 
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            Type
+            Type,
+            fvsPatchField, 
+            surfaceMesh
         >
     > tsf
     (
-        new deviceSurfaceField
+        new deviceGeometricField
         <
-            Type
+            Type,
+            fvsPatchField, 
+            surfaceMesh
         >
         (
             vf.name(),
@@ -285,10 +299,10 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 }
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
     if (deviceSurfaceInterpolationScheme<Type>::debug)
@@ -301,7 +315,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
             << endl;
     }
 
-    tmp<deviceSurfaceField<Type>> tsf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tsf
         = interpolate(vf, weights(vf));
 
     if (corrected())
@@ -315,30 +329,40 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-#define makecpuSurfaceInterpolationSchemeDotInterpolate(Type)           \
-    template Foam::tmp                                                  \
-    <                                                                   \
-        Foam::deviceSurfaceField                                        \
-        <                                                               \
-            typename Foam::innerProduct<Foam::vector, Foam::Type>::type \
-        >                                                               \
-    >                                                                   \
-    Foam::deviceSurfaceInterpolationScheme<Foam::Type>::dotInterpolate  \
-    (                                                                   \
-        const deviceSurfaceField<Foam::vector>& Sf,                     \
-        const deviceVolumeField<Foam::Type>& vf                         \
+#define makecpuSurfaceInterpolationSchemeDotInterpolate(Type)                      \
+    template Foam::tmp                                                             \
+    <                                                                              \
+        Foam::deviceGeometricField                                                 \
+        <                                                                          \
+            typename Foam::innerProduct<Foam::vector, Foam::Type>::type,           \
+            Foam::fvsPatchField,                                                   \
+            Foam::surfaceMesh                                                      \
+        >                                                                          \
+    >                                                                              \
+    Foam::deviceSurfaceInterpolationScheme<Foam::Type>::dotInterpolate             \
+    (                                                                              \
+        const deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>& Sf,  \
+        const deviceGeometricField<Foam::Type, fvPatchField, volMesh>& vf          \
     ) const;
 
-#define makecpuSurfaceInterpolationSchemeInterpolate(Type)          \
-    template Foam::tmp<Foam::deviceSurfaceField<Foam::Type>>        \
-    Foam::deviceSurfaceInterpolationScheme<Foam::Type>::interpolate \
-    (                                                               \
-        const deviceVolumeField<Foam::Type>& vf                     \
+#define makecpuSurfaceInterpolationSchemeInterpolate(Type)                         \
+    template Foam::tmp                                                             \
+    <                                                                              \
+        Foam::deviceGeometricField                                                 \
+        <                                                                          \
+            Foam::Type,                                                            \ 
+            Foam::fvsPatchField,                                                   \
+            Foam::surfaceMesh                                                      \
+        >                                                                          \
+    >                                                                              \
+    Foam::deviceSurfaceInterpolationScheme<Foam::Type>::interpolate                \
+    (                                                                              \
+        const deviceGeometricField<Foam::Type, fvPatchField, volMesh>& vf          \
     ) const;
 
-#define makecpuSurfaceInterpolationScheme(Type)           \
-    makecpuSurfaceInterpolationSchemeDotInterpolate(Type) \
-    makecpuSurfaceInterpolationSchemeInterpolate(Type)    \
+#define makecpuSurfaceInterpolationScheme(Type)                                    \
+    makecpuSurfaceInterpolationSchemeDotInterpolate(Type)                          \
+    makecpuSurfaceInterpolationSchemeInterpolate(Type)
 
 makecpuSurfaceInterpolationScheme(scalar)
 makecpuSurfaceInterpolationScheme(vector)

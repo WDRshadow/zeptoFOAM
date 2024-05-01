@@ -28,23 +28,27 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGeometricField.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
 
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Default constructor (providing geometric field)
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
     const word& fieldName,
     const deviceMesh& mesh,
-    GeometricField<T, fvPatchField, volMesh>& geometricField
+    GeometricField<Type, PatchField, GeoMesh>& geometricField
 ):
     name_(fieldName),
     mesh_(mesh),
     geometricField_(&geometricField),
-    srcCellData_(reinterpret_cast<T*>(geometricField.data())),
-    internalField_(mesh.nCells(), reinterpret_cast<Type*>(geometricField.data())),
+    srcCellData_(reinterpret_cast<Type*>(geometricField.data())),
+    internalField_(GeoMesh::size(mesh.openFoamMesh()), reinterpret_cast<Type*>(geometricField.data())),
     boundaryField_(internalField_, mesh, geometricField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
     timeIndex_(geometricField.timeIndex())
@@ -52,8 +56,8 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
 }
 
 // Default constructor (providing pointer to data)
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -63,7 +67,7 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
     mesh_(mesh),
     geometricField_(nullptr),
     srcCellData_(geometricField),
-    internalField_(mesh.nCells(), geometricField),
+    internalField_(GeoMesh::size(mesh.openFoamMesh()), geometricField),
     boundaryField_(internalField_, mesh),
     field0Ptr_(nullptr),
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
@@ -71,8 +75,8 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
 }
 
 // Default constructor (initialized with no assigned values)
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -82,7 +86,7 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
     mesh_(mesh),
     geometricField_(nullptr),
     srcCellData_(nullptr),
-    internalField_(mesh.nCells(), Zero),
+    internalField_(GeoMesh::size(mesh.openFoamMesh()), Zero),
     boundaryField_(internalField_, mesh, Zero, patchFieldType),
     field0Ptr_(nullptr),
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
@@ -90,8 +94,8 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
 }
 
 // constructor (initialized with a constant value)
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
     const word& fieldName,
     const deviceMesh& mesh,
@@ -102,17 +106,17 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
     mesh_(mesh),
     geometricField_(nullptr),
     srcCellData_(nullptr),
-    internalField_(mesh.nCells(), value),
+    internalField_(GeoMesh::size(mesh.openFoamMesh()), value),
     boundaryField_(internalField_, mesh, value, patchFieldType),
     field0Ptr_(nullptr),
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
 
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
-    const deviceGeometricField<Type, GeoMesh>& vf
+    const deviceGeometricField<Type, PatchField, GeoMesh>& vf
 ):
     name_(vf.name()),
     mesh_(vf.mesh()),
@@ -125,10 +129,10 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
 {
 }
 
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
-    tmp<deviceGeometricField<Type, GeoMesh>> tvf
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tvf
 ):
     name_(tvf.ref().name()),
     mesh_(tvf.ref().mesh()),
@@ -141,11 +145,11 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
 {
 }
 
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
 (
     const word name,
-    tmp<deviceGeometricField<Type, GeoMesh>> vf
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> vf
 ):
     name_(name),
     mesh_(vf.ref().mesh()),
@@ -161,8 +165,8 @@ Foam::deviceGeometricField<Type, GeoMesh>::deviceGeometricField
 // * * * * * * * * * * * * * Destructor  * * * * * * * * * * * //
 
 // Destructor of the class (clear memory)
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>::~deviceGeometricField()
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::~deviceGeometricField()
 {
     if (field0Ptr_)
         delete field0Ptr_;
@@ -170,8 +174,19 @@ Foam::deviceGeometricField<Type, GeoMesh>::~deviceGeometricField()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-template <class Type, class GeoMesh>
-bool Foam::deviceGeometricField<Type, GeoMesh>::needReference() const
+template <class Type, template<class> class PatchField, class GeoMesh>
+inline Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> 
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::clone() const
+{
+    tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> fld
+    (
+        new Foam::deviceGeometricField<Type, PatchField, GeoMesh>(*this)
+    );
+    return fld;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+bool Foam::deviceGeometricField<Type, PatchField, GeoMesh>::needReference() const
 {
     // Search all boundary conditions, if any are
     // fixed-value or mixed (Robin) do not set reference level for solution.
@@ -191,11 +206,11 @@ bool Foam::deviceGeometricField<Type, GeoMesh>::needReference() const
     return returnReduceAnd(needRef);
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::replace
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::replace
 (
     const label direction,
-    const deviceGeometricField<cmptType>& vf
+    const deviceGeometricField<cmptType, PatchField, GeoMesh>& vf
 )
 {
     label numPatches = this->boundaryField_.numPatches();
@@ -210,8 +225,8 @@ void Foam::deviceGeometricField<Type, GeoMesh>::replace
     }
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::replace
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::replace
 (
     const label direction,
     const scalar value
@@ -229,20 +244,28 @@ void Foam::deviceGeometricField<Type, GeoMesh>::replace
     }
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<typename Foam::deviceGeometricField<Type, GeoMesh>::cmptType>>
-Foam::deviceGeometricField<Type, GeoMesh>::component(const label direction) const
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp
+<
+    Foam::deviceGeometricField
+    <
+        typename Foam::deviceGeometricField<Type, PatchField, GeoMesh>::cmptType,
+        PatchField,
+        GeoMesh
+    >
+>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::component(const label direction) const
 {
-    tmp<deviceGeometricField<cmptType>> tvf
+    tmp<deviceGeometricField<cmptType, PatchField, GeoMesh>> tvf
     (
-        new deviceGeometricField<cmptType>
+        new deviceGeometricField<cmptType, PatchField, GeoMesh>
         (
             "vf-component",
             this->mesh()
         )
     );
 
-    deviceGeometricField<cmptType>& vf = tvf.ref();
+    deviceGeometricField<cmptType, PatchField, GeoMesh>& vf = tvf.ref();
     vf.internalField() = this->internalField_.component(direction);
     for (label patchi = 0; patchi < this->boundaryField_.numPatches(); ++patchi)
     {
@@ -253,50 +276,46 @@ Foam::deviceGeometricField<Type, GeoMesh>::component(const label direction) cons
 }
 
 // Copies data in memory pool from OpenFOAM geometric volume field
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::copyIn
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::copyIn
 (
-    const GeometricField<T, fvPatchField, volMesh>& fld
+    const GeometricField<Type, PatchField, GeoMesh>& fld
 )
 {
     this->internalField_.copyIn(fld.cdata());
     this->boundaryField_.copyIn(fld.boundaryField());
-    return;
 }
 
 // Copies data in memory pool from array
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::copyIn(const T* const fld)
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::copyIn(const Type* const fld)
 {
     this->internalField_.copyIn(fld);
-    this->boundaryField_.copyIn(fld+this->mesh_.nCells());
-    return;
+    this->boundaryField_.copyIn(fld + GeoMesh::size(this->mesh_.openFoamMesh()));
 }
 
 // Copies data from memory pool to OpenFOAM geometric volume field
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::copyOut
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::copyOut
 (
-    GeometricField<T, fvPatchField, volMesh>& fld
+    GeometricField<Type, PatchField, GeoMesh>& fld
 )
 {
     this->internalField_.copyOut(fld.data());
     this->boundaryField_.copyOut(fld.boundaryFieldRef(false));
-    return;
 }
 
 // Copies data from memory pool to array
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::copyOut(T* const fld)
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::copyOut(Type* const fld)
 {
     this->internalField_.copyOut(fld);
-    this->boundaryField_.copyOut(fld+this->mesh_.nCells());
-    return;
+    this->boundaryField_.copyOut(fld + GeoMesh::size(this->mesh_.openFoamMesh()));
 }
 
 //- Store the old-time field
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::storeOldTimes() const
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storeOldTimes() const
 {
     if
     (
@@ -311,8 +330,8 @@ void Foam::deviceGeometricField<Type, GeoMesh>::storeOldTimes() const
 }
 
 //- Store the old-time field
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::storeOldTime() const
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storeOldTime() const
 {
 //        if (field0Ptr_->timeIndex_ < this->timeIndex_)
 //        {
@@ -333,23 +352,24 @@ void Foam::deviceGeometricField<Type, GeoMesh>::storeOldTime() const
 
 
 //- Return non-const old time field
-template <class Type, class GeoMesh>
-const Foam::deviceGeometricField<Type, GeoMesh>& Foam::deviceGeometricField<Type, GeoMesh>::oldTime() const
+template <class Type, template<class> class PatchField, class GeoMesh>
+const Foam::deviceGeometricField<Type, PatchField, GeoMesh>& 
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::oldTime() const
 {
     if (!field0Ptr_)
     {
-        if (volumeField_)
+        if (geometricField_)
         {
-            field0Ptr_ = new deviceGeometricField<Type, GeoMesh>
+            field0Ptr_ = new deviceGeometricField<Type, PatchField, GeoMesh>
             (
                 this->name_ + "_0",
                 this->mesh_,
-                this->volumeField_->oldTime()
+                this->geometricField_->oldTime()
             );
         }
         else
         {
-            field0Ptr_ = new deviceGeometricField<Type, GeoMesh>
+            field0Ptr_ = new deviceGeometricField<Type, PatchField, GeoMesh>
             (
                 this->name_ + "_0",
                 this->mesh_
@@ -364,42 +384,42 @@ const Foam::deviceGeometricField<Type, GeoMesh>& Foam::deviceGeometricField<Type
     return *field0Ptr_;
 }
 
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>&
-Foam::deviceGeometricField<Type, GeoMesh>::oldTime()
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>&
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::oldTime()
 {
-    static_cast<const deviceGeometricField<Type, GeoMesh>&>(*this)
+    static_cast<const deviceGeometricField<Type, PatchField, GeoMesh>&>(*this)
         .oldTime();
 
     return *field0Ptr_;
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::correctBoundaryConditions()
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::correctBoundaryConditions()
 {
     // this->setUpToDate();
     storeOldTimes();
     boundaryField_.evaluate();
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::setRefValue( label refCell, scalar refValue )
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::setRefValue(label refCell, scalar refValue)
 {
     NotImplemented;
     return;
 }
 
 // Reset to zero the field and the boundary patches
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::reset()
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::reset()
 {
     NotImplemented;
     return;
 }
 
-template <class Type, class GeoMesh>
-Foam::deviceGeometricField<Type, GeoMesh>&
-Foam::deviceGeometricField<Type, GeoMesh>::reciprocal()
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>&
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::reciprocal()
 {
     this->internalField().reciprocal();
     const label numPatches = this->boundaryField_.numPatches();
@@ -413,20 +433,17 @@ Foam::deviceGeometricField<Type, GeoMesh>::reciprocal()
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
-template <class Type, class GeoMesh>
-inline Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::deviceGeometricField<Type, GeoMesh>::clone() const
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::negate()
 {
-    tmp<Foam::deviceGeometricField<Type, GeoMesh>> fld
-    (
-        new Foam::deviceGeometricField<Type, GeoMesh>(*this)
-    );
-    return fld;
+    internalField().negate();
+    boundaryField().negate();
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::operator=
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator=
 (
-    const Foam::deviceGeometricField<Type, GeoMesh>& vf
+    const Foam::deviceGeometricField<Type, PatchField, GeoMesh>& vf
 )
 {
     this->internalField_ = vf.internalField();
@@ -437,10 +454,10 @@ void Foam::deviceGeometricField<Type, GeoMesh>::operator=
     }
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::operator+=
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator+=
 (
-    const Foam::deviceGeometricField<Type, GeoMesh>& vf
+    const Foam::deviceGeometricField<Type, PatchField, GeoMesh>& vf
 )
 {
     this->internalField_ += vf.internalField();
@@ -451,10 +468,10 @@ void Foam::deviceGeometricField<Type, GeoMesh>::operator+=
     }
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::operator-=
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator-=
 (
-    const Foam::deviceGeometricField<Type, GeoMesh>& vf
+    const Foam::deviceGeometricField<Type, PatchField, GeoMesh>& vf
 )
 {
     this->internalField_ -= vf.internalField();
@@ -465,10 +482,10 @@ void Foam::deviceGeometricField<Type, GeoMesh>::operator-=
     }
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::operator*=
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator*=
 (
-    const Foam::deviceVolScalarField& vf
+    const Foam::deviceGeometricField<scalar, PatchField, GeoMesh>& vf // TODO
 )
 {
     this->internalField_ *= vf.internalField();
@@ -479,8 +496,8 @@ void Foam::deviceGeometricField<Type, GeoMesh>::operator*=
     }
 }
 
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::operator*=
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator*=
 (
     const scalar& vf
 )
@@ -493,22 +510,21 @@ void Foam::deviceGeometricField<Type, GeoMesh>::operator*=
     }
 }
 
-
-template <class Type, class GeoMesh>
-void Foam::deviceGeometricField<Type, GeoMesh>::operator/=(const deviceField<scalar>& fld)
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator/=(const deviceField<scalar>& fld)
 {
     this->internalField_ /= fld;
 }
 
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator-
 (
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tA
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC(tA.ptr());
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC(tA.ptr());
 
     tC.ref().internalField().negate();
     label numPatches = tC.ref().boundaryField().numPatches();
@@ -520,112 +536,135 @@ Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator-
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator+
 (
-    const deviceGeometricField<Type, GeoMesh>& tA,
-    const deviceGeometricField<Type, GeoMesh>& tB
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA.clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
     tC.ref() += tB;
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator+
 (
-    const deviceGeometricField<Type, GeoMesh>& tA,
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tB
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA.clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
     tC.ref() += tB.ref();
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator+
 (
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tA,
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tB
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA().clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA().clone();
     tC.ref() += tB();
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator-
 (
-    const deviceGeometricField<Type, GeoMesh>& tA,
-    const deviceGeometricField<Type, GeoMesh>& tB
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA.clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
     tC.ref() -= tB;
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator-
 (
-    const deviceGeometricField<Type, GeoMesh>& tA,
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tB
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA.clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
     tC.ref() -= tB.ref();
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator-
 (
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tA,
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tB
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA().clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA().clone();
     tC.ref() -= tB();
     return tC;
 }
 
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator*
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
-    const deviceGeometricField<Type, GeoMesh>& tA,
-    const deviceVolScalarField& tB
-)
-{
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA.clone();
-    tC.ref() *= tB;
-    return tC;
-}
-
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator*
-(
-    const deviceGeometricField<Type, GeoMesh>& tA,
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
     const scalar& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tA.clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
     tC.ref() *= tB;
     return tC;
 }
 
-
-template <class Type, class GeoMesh>
-Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator*
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
-    const deviceVolScalarField& tA,
-    const tmp<deviceGeometricField<Type, GeoMesh>>& tB
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA,
+    const scalar& tB
 )
 {
-    tmp<deviceGeometricField<Type, GeoMesh>> tC = tB.ref().clone();
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC(tA().clone());
+    tC.ref() *= tB;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
+(
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
+    const deviceGeometricField<scalar, PatchField, GeoMesh>& tB
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
+(
+    const deviceGeometricField<scalar, PatchField, GeoMesh>& tA, // TODO
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tB.ref().clone();
     tC.ref() *= tA;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA,
+    const tmp<deviceGeometricField<scalar, PatchField, GeoMesh>>& tB
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC(tA().clone());
+    tC.ref() *= tB();
     return tC;
 }
 
@@ -635,52 +674,72 @@ Foam::tmp<Foam::deviceGeometricField<Type, GeoMesh>> Foam::operator*
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define maketmpVolumeFieldUnaryGlobalOperator(TypeA, Op)                    \
-    template Foam::tmp<Foam::deviceGeometricField<TypeA>> Foam::operator Op (  \
-        const tmp<Foam::deviceGeometricField<TypeA>>& tA                       \
+#define maketmpVolumeFieldUnaryGlobalOperator(TypeA, PatchField, GeoMesh, Op)                       \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op (  \
+        const tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>>& tA                       \
     );
 
-#define makeVolumeFieldGlobalOperator(TypeA, TypeB, Op)                    \
-    template Foam::tmp<Foam::deviceGeometricField<TypeA>> Foam::operator Op ( \
-        const Foam::deviceGeometricField<TypeA>& tA,                          \
-        const Foam::deviceGeometricField<TypeB>& tB                           \
+#define makeVolumeFieldGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                       \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
+        const Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>& tA,                          \
+        const Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>& tB                           \
     );
 
-#define maketmpVolumeFieldGlobalOperator(TypeA, TypeB, Op)                  \
-    template Foam::tmp<Foam::deviceGeometricField<TypeB>> Foam::operator Op (  \
-        const Foam::deviceGeometricField<TypeA>& tA,                           \
-        const tmp<Foam::deviceGeometricField<TypeB>>& tB                       \
+#define maketmpVolumeFieldGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                     \
+    template Foam::tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>> Foam::operator Op (  \
+        const Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>& tA,                           \
+        const tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>>& tB                       \
     );
 
-#define maketmptmpVolumeFieldGlobalOperator(TypeA, TypeB, Op)              \
-    template Foam::tmp<Foam::deviceGeometricField<TypeB>> Foam::operator Op ( \
-        const Foam::tmp<Foam::deviceGeometricField<TypeA>>& tA,               \
-        const Foam::tmp<Foam::deviceGeometricField<TypeB>>& tB                \
+#define maketmptmpVolumeFieldGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                 \
+    template Foam::tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>> Foam::operator Op ( \
+        const Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>>& tA,               \
+        const Foam::tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>>& tB                \
     );
 
-#define makeVolumeFieldCmptGlobalOperator(TypeA, TypeB, Op)              \
-    template Foam::tmp<Foam::deviceGeometricField<TypeA>> Foam::operator Op ( \
-        const Foam::deviceGeometricField<TypeA>& tA,               \
-        const TypeB& tB                \
+#define maketmptmpVolumeFieldGlobalOperator2(TypeA, TypeB, PatchField, GeoMesh, Op)                 \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
+        const Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>>& tA,               \
+        const Foam::tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>>& tB                \
     );
-#define makeVolumeFieldGlobalOperators(Type)                \
-    makeVolumeFieldGlobalOperator(Type, Type, +)            \
-    maketmpVolumeFieldGlobalOperator(Type, Type, +)         \
-    maketmptmpVolumeFieldGlobalOperator(Type, Type, +)      \
-    maketmptmpVolumeFieldGlobalOperator(Type, Type, -)      \
-    makeVolumeFieldGlobalOperator(Type, Type, -)            \
-    maketmpVolumeFieldGlobalOperator(Type, Type, -)         \
-    maketmpVolumeFieldUnaryGlobalOperator(Type , -)         \
-    makeVolumeFieldGlobalOperator(Type, Foam::scalar, *)    \
-    makeVolumeFieldCmptGlobalOperator(Type, Foam::scalar, *)    \
-    maketmpVolumeFieldGlobalOperator(Foam::scalar, Type, *)
 
-#define makeVolumeField(Type)                     \
-    template class Foam::deviceGeometricField<Type>; \
-    makeVolumeFieldGlobalOperators(Type)          \
+#define makeVolumeFieldCmptGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                   \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
+        const Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>& tA,                          \
+        const TypeB& tB                                                                            \
+    );
 
-makeVolumeField(Foam::scalar)
-makeVolumeField(Foam::vector)
-makeVolumeField(Foam::tensor)
+#define maketmpVolumeFieldCmptGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
+        const Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>>& tA,               \
+        const TypeB& tB                                                                            \
+    );
+
+#define makeVolumeFieldGlobalOperators(Type, PatchField, GeoMesh)                     \
+    makeVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, +)                 \
+    maketmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, +)              \
+    maketmptmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, +)           \
+    maketmptmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, -)           \
+    makeVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, -)                 \
+    maketmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, -)              \
+    maketmpVolumeFieldUnaryGlobalOperator(Type, PatchField, GeoMesh, -)               \
+    makeVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)     \
+    maketmpVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)  \
+    makeVolumeFieldGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)         \
+    maketmpVolumeFieldGlobalOperator(Foam::scalar, Type, PatchField, GeoMesh, *)      \
+    maketmptmpVolumeFieldGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)
+
+
+#define makeVolumeField(Type, PatchField, GeoMesh)                                 \
+    template class Foam::deviceGeometricField<Type, PatchField, GeoMesh>;          \
+    makeVolumeFieldGlobalOperators(Type, PatchField, GeoMesh)
+
+makeVolumeField(Foam::scalar, Foam::fvPatchField, Foam::volMesh)
+makeVolumeField(Foam::vector, Foam::fvPatchField, Foam::volMesh)
+makeVolumeField(Foam::tensor, Foam::fvPatchField, Foam::volMesh)
+
+makeVolumeField(Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh)
+makeVolumeField(Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh)
+makeVolumeField(Foam::tensor, Foam::fvsPatchField, Foam::surfaceMesh)
 
 // ************************************************************************* //

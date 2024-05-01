@@ -30,8 +30,7 @@ License
 #include "deviceMesh.H"
 #include "kernels.H"
 #include "deviceField.H"
-#include "deviceSurfaceField.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //

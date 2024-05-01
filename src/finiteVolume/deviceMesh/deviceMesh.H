@@ -40,11 +40,16 @@ SourceFiles
 #define device_Mesh_H
 
 #include "fvMesh.H"
-#include "deviceField.H"
 #include "deviceBoundaryMesh.H"
+#include "deviceField.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
 #include "deviceVolFieldsFwd.H"
 #include "deviceSurfaceFieldsFwd.H"
 #include "deviceSurfaceInterpolation.H"
+
 
 namespace Foam
 {

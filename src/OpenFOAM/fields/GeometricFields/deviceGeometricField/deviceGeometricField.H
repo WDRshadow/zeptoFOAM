@@ -39,9 +39,8 @@ SourceFiles
 #ifndef device_Geometric_Field_H
 #define device_Geometric_Field_H
 
-#include "volMesh.H"
+
 #include "GeometricBoundaryField.H"
-#include "fvPatchField.H"
 #include "GeometricField.H"
 #include "deviceBoundaryField.H"
 
@@ -53,7 +52,7 @@ namespace Foam
                 Class deviceGeometricField Declaration
 \*---------------------------------------------------------------------------*/
 
-template <class Type, class GeoMesh>
+template <class Type, template<class> class PatchField, class GeoMesh>
 class deviceGeometricField:
     public refCount
 {
@@ -61,7 +60,7 @@ class deviceGeometricField:
 protected:
 
     // Pointer to mirror OpenFOAM field (if any)
-    GeometricField<Type, fvPatchField, GeoMesh>* geometricField_;
+    GeometricField<Type, PatchField, GeoMesh>* geometricField_;
 
     // Pointers to corresponding cpu data (if any)
     Type* srcCellData_;
@@ -70,13 +69,13 @@ protected:
     deviceField<Type> internalField_;
 
     typedef deviceBoundaryField<Type,
-        GeometricBoundaryField<Type, fvPatchField, GeoMesh>> deviceGeometricBoundaryField;
+        GeometricBoundaryField<Type, PatchField, GeoMesh>> deviceGeometricBoundaryField;
 
     // Boundary object
     deviceGeometricBoundaryField boundaryField_;
 
     //- Pointer to old time field
-    mutable deviceGeometricField<Type, GeoMesh>* field0Ptr_;
+    mutable deviceGeometricField<Type, PatchField, GeoMesh>* field0Ptr_;
 
     //- Current time index.
     //  Used to trigger the storing of the old-time value
@@ -91,7 +90,7 @@ protected:
 public:
 
     //- Component type
-    typedef typename pTraits<T>::cmptType cmptType;
+    typedef typename pTraits<Type>::cmptType cmptType;
 
     //- Constructors
 
@@ -100,7 +99,7 @@ public:
     (
         const word& fieldName,
         const deviceMesh& mesh,
-        GeometricField<Type, fvPatchField, GeoMesh>& volumeField
+        GeometricField<Type, PatchField, GeoMesh>& volumeField
     );
 
     //- constructor providing pointer to data
@@ -129,16 +128,16 @@ public:
     );
 
     //- Clone
-    inline tmp<deviceGeometricField<Type, GeoMesh>> clone() const;
+    inline tmp<deviceGeometricField<Type, PatchField, GeoMesh>> clone() const;
 
     //- copy constructor
-    deviceGeometricField(const deviceGeometricField<Type, GeoMesh>& vf);
+    deviceGeometricField(const deviceGeometricField<Type, PatchField, GeoMesh>& vf);
 
     //- copy constructor from a tmp object
-    deviceGeometricField(tmp<deviceGeometricField<Type, GeoMesh>> tvf);
+    deviceGeometricField(tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tvf);
 
     //- copy constructor from a string and a tmp object
-    deviceGeometricField(const word name, tmp<deviceGeometricField<Type, GeoMesh>> tvf);
+    deviceGeometricField(const word name, tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tvf);
 
     //- Destructors
 
@@ -165,13 +164,13 @@ public:
     };
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
-    GeometricField<Type, fvPatchField, GeoMesh>& geometricField()
+    GeometricField<Type, PatchField, GeoMesh>& geometricField()
     {
         return *geometricField_;
     }
 
     // This function returns a pointer to the mirror OpenFOAM field (if any)
-    const GeometricField<Type, fvPatchField, GeoMesh>& geometricField() const
+    const GeometricField<Type, PatchField, GeoMesh>& geometricField() const
     {
         return *geometricField_;
     }
@@ -229,7 +228,7 @@ public:
     void replace
     (
         const label direction,
-        const deviceGeometricField<cmptType, GeoMesh>& vf
+        const deviceGeometricField<cmptType, PatchField, GeoMesh>& vf
     );
 
     // Replace the internal field and boundary field
@@ -241,19 +240,19 @@ public:
     );
 
     //- Return a component field of the field
-    tmp<deviceGeometricField<cmptType, GeoMesh>> component(const label direction) const;
+    tmp<deviceGeometricField<cmptType, PatchField, GeoMesh>> component(const label direction) const;
 
     // Copies data in memory pool from OpenFOAM geometric field
-    void copyIn(const GeometricField<Type, fvPatchField, GeoMesh>& fld);
+    void copyIn(const GeometricField<Type, PatchField, GeoMesh>& fld);
 
     // Copies data in memory pool from array
     void copyIn(const Type* const fld);
 
     // Copies data from memory pool to OpenFOAM geometric volume field
-    void copyOut(GeometricField<Type, fvPatchField, GeoMesh>& fld);
+    void copyOut(GeometricField<Type, PatchField, GeoMesh>& fld);
 
     // Copies data from memory pool to array
-    void copyOut(T* const fld);
+    void copyOut(Type* const fld);
 
     //- Store the old-time field
     void storeOldTimes() const;
@@ -268,9 +267,9 @@ public:
     void correctBoundaryConditions();
 
     //- Return non-const old time field
-    const deviceGeometricField<Type, GeoMesh>& oldTime() const;
+    const deviceGeometricField<Type, PatchField, GeoMesh>& oldTime() const;
 
-    deviceGeometricField<Type, GeoMesh>& oldTime();
+    deviceGeometricField<Type, PatchField, GeoMesh>& oldTime();
 
     // Set a reference value for the field. This routine works for scalar fields
     // or for vector field but the refValue is the same for all the components.
@@ -279,97 +278,116 @@ public:
     // Reset to zero the field and the boundary patches
     void reset();
 
-    //- Compute the reciprocal of a deviceVolumeField
-    deviceGeometricField<Type, GeoMesh>& reciprocal();
+    //- Compute the reciprocal of a deviceGeometricField
+    deviceGeometricField<Type, PatchField, GeoMesh>& reciprocal();
 
     // Member Operators
+        
+        //- Negate the field inplace. See notes in Field
+        void negate();
 
         //- Copies data from one field to another already initialized
-        void operator=(const deviceGeometricField<Type, GeoMesh>& vf);
+        void operator=(const deviceGeometricField<Type, PatchField, GeoMesh>& vf);
 
         //- Unary operators
 
         // Sum the input field to the internal field.
-        void operator+=(const deviceGeometricField<Type, GeoMesh>& vf);
+        void operator+=(const deviceGeometricField<Type, PatchField, GeoMesh>& vf);
 
         // Subtract the input field from the internal field.
-        void operator-=(const deviceGeometricField<Type, GeoMesh>& vf);
+        void operator-=(const deviceGeometricField<Type, PatchField, GeoMesh>& vf);
 
         // Multiply the input field to the internal field.
-        void operator*=(const deviceGeometricField<scalar, GeoMesh>& vf); // TODO
+        void operator*=(const deviceGeometricField<scalar, PatchField, GeoMesh>& vf);
 
-        void operator/=(const deviceField<scalar>& fld);
-
+        // Multiply the input value to the internal field.
         void operator*=(const scalar& vf);
+
+        // Divide the input field by the internal field.
+        void operator/=(const deviceField<scalar>& fld);
 };
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator-
 (
-    const tmp<deviceGeometricField<Type, GeoMesh>>&
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator+
 (
-    const deviceGeometricField<Type, GeoMesh>&,
-    const deviceGeometricField<Type, GeoMesh>&
+    const deviceGeometricField<Type, PatchField, GeoMesh>&,
+    const deviceGeometricField<Type, PatchField, GeoMesh>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator+
 (
-    const deviceGeometricField<Type, GeoMesh>&,
-    const tmp<deviceGeometricField<Type, GeoMesh>>&
+    const deviceGeometricField<Type, PatchField, GeoMesh>&,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator+
 (
-    const tmp<deviceGeometricField<Type, GeoMesh>>&,
-    const tmp<deviceGeometricField<Type, GeoMesh>>&
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator-
 (
-    const deviceGeometricField<Type, GeoMesh>&,
-    const deviceGeometricField<Type, GeoMesh>&
+    const deviceGeometricField<Type, PatchField, GeoMesh>&,
+    const deviceGeometricField<Type, PatchField, GeoMesh>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator-
 (
-    const deviceGeometricField<Type, GeoMesh>&,
-    const tmp<deviceGeometricField<Type, GeoMesh>>&
+    const deviceGeometricField<Type, PatchField, GeoMesh>&,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator-
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator-
 (
-    const tmp<deviceGeometricField<Type, GeoMesh>>&,
-    const tmp<deviceGeometricField<Type, GeoMesh>>&
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator*
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 (
-    const deviceGeometricField<Type, GeoMesh>&,
-    const deviceGeometricField<scalar, GeoMesh>& // TODO
-);
-
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator*
-(
-    const deviceGeometricField<Type, GeoMesh>&,
+    const deviceGeometricField<Type, PatchField, GeoMesh>&,
     const scalar&
 );
 
-template <class Type, class GeoMesh>
-tmp<deviceGeometricField<Type, GeoMesh>> operator*
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 (
-    const deviceGeometricField<scalar, GeoMesh>&, // TODO
-    const tmp<deviceGeometricField<Type, GeoMesh>>&
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const scalar&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
+(
+    const deviceGeometricField<Type, PatchField, GeoMesh>&,
+    const deviceGeometricField<scalar, PatchField, GeoMesh>&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
+(
+    const deviceGeometricField<scalar, PatchField, GeoMesh>&,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const tmp<deviceGeometricField<scalar, PatchField, GeoMesh>>&
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

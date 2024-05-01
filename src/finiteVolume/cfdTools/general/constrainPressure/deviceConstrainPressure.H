@@ -36,8 +36,7 @@ SourceFiles
 #ifndef deviceConstrainPressure_H
 #define deviceConstrainPressure_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 // #include "IOMRFZoneList.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

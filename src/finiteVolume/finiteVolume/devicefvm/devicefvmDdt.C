@@ -25,7 +25,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "deviceDdtScheme.H"
 
@@ -45,7 +45,7 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 ddt
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     return fv::deviceDdtScheme<Type>::New

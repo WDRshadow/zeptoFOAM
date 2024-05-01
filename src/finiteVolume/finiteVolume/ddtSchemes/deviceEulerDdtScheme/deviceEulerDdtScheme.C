@@ -29,8 +29,7 @@ License
 #include "deviceSurfaceInterpolate.H"
 #include "deviceEulerDdtScheme.H"
 #include "deviceFvMatrix.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -49,7 +48,7 @@ template<class Type>
 tmp<typename deviceEulerDdtScheme<Type>::fluxFieldType>
 deviceEulerDdtScheme<Type>::fvcDdtPhiCorr
 (
-    const deviceVolumeField<Type>& U,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
     const fluxFieldType& phi
 )
 {
@@ -64,8 +63,7 @@ deviceEulerDdtScheme<Type>::fvcDdtPhiCorr
         new fluxFieldType
         (
             "ddtCorr(" + U.name() + ',' + phi.name() + ')',
-            phiCorr*rDeltaT
-            *this->fvcDdtPhiCoeff(U.oldTime(), phi.oldTime(), phiCorr)
+            phiCorr * rDeltaT * this->fvcDdtPhiCoeff(U.oldTime(), phi.oldTime(), phiCorr)
 
         )
     );

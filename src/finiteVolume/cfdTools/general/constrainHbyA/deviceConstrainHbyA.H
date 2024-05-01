@@ -36,7 +36,9 @@ SourceFiles
 #ifndef deviceConstrainHbyA_H
 #define deviceConstrainHbyA_H
 
-#include "deviceVolumeField.H"
+#include "fvPatchField.H"
+#include "volMesh.H"
+#include "deviceVolFieldsFwd.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

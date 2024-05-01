@@ -32,7 +32,7 @@ License
 #include "global.cuh"
 #include "kernels.H"
 #include "deviceMesh.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

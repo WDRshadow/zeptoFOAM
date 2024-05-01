@@ -50,11 +50,11 @@ deviceGaussConvectionScheme<Type>::interpScheme() const
 
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceGaussConvectionScheme<Type>::interpolate
 (
     const deviceSurfaceScalarField&,
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
     return tinterpScheme_().interpolate(vf);
@@ -62,16 +62,16 @@ deviceGaussConvectionScheme<Type>::interpolate
 
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceGaussConvectionScheme<Type>::flux
 (
     const deviceSurfaceScalarField& faceFlux,
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
-    tmp<deviceSurfaceField<Type>> sf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> sf
     (
-        new deviceSurfaceField<Type>
+        new deviceGeometricField<Type, fvsPatchField, surfaceMesh>
         (
             "test",
             vf.mesh()

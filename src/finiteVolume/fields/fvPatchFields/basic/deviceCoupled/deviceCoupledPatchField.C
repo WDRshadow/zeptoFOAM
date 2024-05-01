@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceCoupledPatchField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceMesh.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //

@@ -43,8 +43,7 @@ SourceFiles
 #include "tmp.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatricesFwd.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -134,23 +133,23 @@ public:
             return mesh_;
         }
 
-        virtual tmp<deviceSurfaceField<Type>>
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         interpolate
         (
             const deviceSurfaceScalarField&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const = 0;
 
-        virtual tmp<deviceSurfaceField<Type>> flux
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> flux
         (
             const deviceSurfaceScalarField&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const = 0;
 
         virtual tmp<deviceFvMatrix<Type>> fvmDiv
         (
             const deviceSurfaceScalarField&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const = 0;
 
         // virtual tmp<GeometricField<Type, fvPatchField, volMesh>> fvcDiv

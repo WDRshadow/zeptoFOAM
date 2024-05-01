@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceInletOutletPatchField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 

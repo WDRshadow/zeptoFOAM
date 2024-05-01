@@ -39,8 +39,7 @@ SourceFiles
 #ifndef devicefvcSurfaceIntegrate_H
 #define devicefvcSurfaceIntegrate_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -56,22 +55,22 @@ namespace devicefvc
     template<class Type>
     void surfaceIntegrate
     (
-        deviceVolumeField<Type>&,
-        const deviceSurfaceField<Type>&
+        deviceGeometricField<Type, fvPatchField, volMesh>&,
+        const deviceGeometricField<Type, fvsPatchField, surfaceMesh>&
     );
 
     template<class Type>
-    tmp<deviceVolumeField<Type>>
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
     surfaceIntegrate
     (
-        const deviceSurfaceField<Type>&
+        const deviceGeometricField<Type, fvsPatchField, surfaceMesh>&
     );
 
     template<class Type>
-    tmp<deviceVolumeField<Type>>
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
     surfaceIntegrate
     (
-        const tmp<deviceSurfaceField<Type>>&
+        const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>&
     );
 
     /*template<class Type>

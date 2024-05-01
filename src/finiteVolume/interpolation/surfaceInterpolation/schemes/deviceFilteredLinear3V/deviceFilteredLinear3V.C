@@ -34,9 +34,10 @@ Description
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::deviceFilteredLinear3V<Type>::limiter
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>> 
+Foam::deviceFilteredLinear3V<Type>::limiter
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
     tmp<deviceSurfaceScalarField> tlimiterField
@@ -54,10 +55,10 @@ Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>> Foam::deviceFilteredLinear3V<T
 }
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceFilteredLinear3V<Type>::weights
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const deviceSurfaceScalarField& CDweights,
     tmp<deviceSurfaceScalarField> tLimiter
 ) const
@@ -69,7 +70,7 @@ Foam::deviceFilteredLinear3V<Type>::weights
 template<class Type>
 void Foam::deviceFilteredLinear3V<Type>::calcLimiter
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     deviceSurfaceScalarField& tlimiterField
 ) const
 {

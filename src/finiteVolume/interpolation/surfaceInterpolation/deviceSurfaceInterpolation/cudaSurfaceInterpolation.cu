@@ -32,8 +32,7 @@ License
 
 #include "deviceSurfaceInterpolation.H"
 #include "deviceMesh.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceField.H"
 #include "kernels.H"
 #include "global.cuh"
@@ -224,14 +223,15 @@ void cudaNonOrthCorrectionVectors
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::weights() const
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& 
+Foam::deviceSurfaceInterpolation::weights() const
 {
     if (!weights_)
     {
         surfaceScalarField weightsOr(this->mesh_.openFoamMesh().weights());
         this->weights_.reset
         (
-            new deviceSurfaceField<Foam::scalar>
+            new deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>
             (
                 "weights",
                 this->mesh_,
@@ -271,14 +271,15 @@ const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::
     return weights_();
 }
 
-const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::deltaCoeffs() const
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& 
+Foam::deviceSurfaceInterpolation::deltaCoeffs() const
 {
     if (!deltaCoeffs_)
     {
         surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
         this->deltaCoeffs_.reset
         (
-            new deviceSurfaceField<Foam::scalar>
+            new deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>
             (
                 "deltaCoeffs",
                 this->mesh_,
@@ -324,14 +325,15 @@ const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::
     return deltaCoeffs_();
 }
 
-const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::nonOrthoDeltaCoeffs() const
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& 
+Foam::deviceSurfaceInterpolation::nonOrthoDeltaCoeffs() const
 {
     if (!nonOrthoDeltaCoeffs_)
     {
         surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
         this->nonOrthoDeltaCoeffs_.reset
         (
-            new deviceSurfaceField<Foam::scalar>
+            new deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>
             (
                 "nonOrthoDeltaCoeffs",
                 this->mesh_,
@@ -385,7 +387,7 @@ const Foam::deviceSurfaceField<Foam::scalar>& Foam::deviceSurfaceInterpolation::
     return nonOrthoDeltaCoeffs_();
 }
 
-const Foam::deviceSurfaceField<Foam::vector>&
+const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>&
 Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
 {
     if (!nonOrthCorrectionVectors_)
@@ -393,7 +395,7 @@ Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
         surfaceVectorField noCorrV(this->mesh_.openFoamMesh().nonOrthCorrectionVectors());
         this->nonOrthCorrectionVectors_.reset
         (
-            new deviceSurfaceField<Foam::vector>
+            new deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>
             (
                 "nonOrthCorrectionVectors",
                 this->mesh_,
@@ -468,14 +470,15 @@ Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
     return nonOrthCorrectionVectors_();
 }
 
-const Foam::deviceSurfaceField<Foam::vector>& Foam::deviceSurfaceInterpolation::delta() const
+const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>& 
+Foam::deviceSurfaceInterpolation::delta() const
 {
     if (!delta_)
     {
         surfaceVectorField deltaOr(this->mesh_.openFoamMesh().delta());
         this->delta_.reset
         (
-            new deviceSurfaceField<Foam::vector>
+            new deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>
             (
                 "delta",
                 this->mesh_,

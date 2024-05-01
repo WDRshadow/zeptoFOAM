@@ -158,7 +158,7 @@ public:
     //- Sets up conditions of inletOutlet type
     void setUpInletOutlet
     (
-        deviceSurfaceField<typename flux<T>::type>& phiPtr_,
+        deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>& phiPtr_,
         const T inletValue
     );
 

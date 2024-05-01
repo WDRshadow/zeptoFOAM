@@ -30,13 +30,13 @@ Description
 
 #include "deviceFilteredLinear3V.C"
 #include "deviceMesh.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "devicefvcGrad.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<>
-Foam::tmp<Foam::deviceSurfaceField<Foam::scalar>>
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceFilteredLinear3V<Foam::vector>::weights
 (
     const deviceVolVectorField& vf,
@@ -94,7 +94,7 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
     //    GradVolFieldType;
 
     typedef deviceVolVectorField volFieldType;
-    typedef deviceVolumeField<tensor> GradVolFieldType;
+    typedef deviceGeometricField<tensor, fvPatchField, volMesh> GradVolFieldType;
 
     const deviceMesh& mesh = vf.mesh();
 

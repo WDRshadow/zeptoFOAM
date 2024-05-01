@@ -52,8 +52,7 @@ SourceFiles
 #define deviceSnGradScheme_H
 
 #include "tmp.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
 
@@ -144,26 +143,26 @@ public:
 
         //- Return the snGrad of the given cell field
         //- by using the given deltaCoeffs
-        static tmp<deviceSurfaceField<Type>>
+        static tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         snGrad
         (
-            const deviceVolumeField<Type>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
             const deviceSurfaceScalarField&,
             const word& snGradName = "snGrad"
         );
 
         //- Return the sndGrad of the given cell field
-        static tmp<deviceSurfaceField<Type>>
+        static tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         sndGrad
         (
-            const deviceVolumeField<Type>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
             const word& snGradName = "sndGrad"
         );
 
         //- Return the interpolation weighting factors for the given field
         virtual const deviceSurfaceScalarField& deltaCoeffs
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const = 0;
 
         //- Return true if this scheme uses an explicit correction
@@ -173,23 +172,23 @@ public:
         }
 
         //- Return the explicit correction to the snGrad for the given field
-        virtual tmp<deviceSurfaceField<Type>>
-        correction(const deviceVolumeField<Type>&) const
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+        correction(const deviceGeometricField<Type, fvPatchField, volMesh>&) const
         {
             return nullptr;
         }
 
         //- Return the snGrad of the given cell field
         //- with explicit correction
-        virtual tmp<deviceSurfaceField<Type>>
-        snGrad(const deviceVolumeField<Type>&) const;
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+        snGrad(const deviceGeometricField<Type, fvPatchField, volMesh>&) const;
 
         //- Return the snGrad of the given tmp cell field
         //- with explicit correction
-        tmp<deviceSurfaceField<Type>>
+        tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         snGrad
         (
-            const tmp<deviceVolumeField<Type>>&
+            const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
         ) const;
 };
 

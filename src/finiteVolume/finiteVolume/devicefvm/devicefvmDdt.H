@@ -37,7 +37,7 @@ SourceFiles
 #ifndef devicefvmDdt_H
 #define devicefvmDdt_H
 
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "one.H"
 
@@ -55,7 +55,7 @@ namespace devicefvm
     template<class Type>
     tmp<deviceFvMatrix<Type>> ddt
     (
-        const deviceVolumeField<Type>&
+        const deviceGeometricField<Type, fvPatchField, volMesh>&
     );
 }
 

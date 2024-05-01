@@ -27,6 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceSurfaceInterpolationScheme.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
 
@@ -117,22 +118,26 @@ Foam::deviceSurfaceInterpolationScheme<Type>::New
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceSurfaceField
+    Foam::deviceGeometricField
     <
-        typename Foam::innerProduct<Foam::vector, Type>::type
+        typename Foam::innerProduct<Foam::vector, Type>::type,
+        Foam::fvsPatchField, 
+        Foam::surfaceMesh
     >
 >
 Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 (
-    const Foam::deviceSurfaceField<Foam::vector>& Sf,
-    const tmp<deviceVolumeField<Type>>& tvf
+    const Foam::deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>& Sf,
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf
 ) const
 {
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            typename Foam::innerProduct<Foam::vector, Type>::type
+            typename Foam::innerProduct<Foam::vector, Type>::type,
+            Foam::fvsPatchField, 
+            Foam::surfaceMesh
         >
     > tSfDotinterpVf = dotInterpolate(Sf, tvf());
 
@@ -141,13 +146,13 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 }
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 (
-    const tmp<deviceVolumeField<Type>>& tvf
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf
 ) const
 {
-    tmp<deviceSurfaceField<Type>> tinterpVf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tinterpVf
         = interpolate(tvf());
     tvf.clear();
     return tinterpVf;

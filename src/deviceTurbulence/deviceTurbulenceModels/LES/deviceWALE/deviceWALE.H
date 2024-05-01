@@ -114,11 +114,11 @@ public:
 
     //- Return SGS kinetic energy
     //  calculated from the given velocity gradient
-    tmp<deviceVolScalarField> k(const deviceVolumeField<tensor>& gradU) const;
+    tmp<deviceVolScalarField> k(const deviceVolTensorField& gradU) const;
 
     //- Return the deviatoric symmetric part of the square of the given
     //  velocity gradient field
-    tmp<deviceVolumeField<tensor>> Sd(const deviceVolumeField<tensor>& gradU) const;
+    tmp<deviceVolTensorField> Sd(const deviceVolTensorField& gradU) const;
 
     //- Solve the turbulence equations and correct the turbulence viscosity
     virtual void correct();

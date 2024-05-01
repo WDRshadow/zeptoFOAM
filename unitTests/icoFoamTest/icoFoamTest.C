@@ -69,8 +69,7 @@ Description
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"

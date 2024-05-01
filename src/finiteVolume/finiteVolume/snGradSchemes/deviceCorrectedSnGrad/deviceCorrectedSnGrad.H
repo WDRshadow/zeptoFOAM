@@ -111,7 +111,7 @@ public:
         //- Return the interpolation weighting factors for the given field
         virtual const deviceSurfaceScalarField& deltaCoeffs
         (
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const
         {
             return vf.mesh().nonOrthoDeltaCoeffs();
@@ -125,16 +125,16 @@ public:
 
         //- Return the explicit correction to the correctedSnGrad
         //- for the given field using the gradient of the field
-        tmp<deviceSurfaceField<Type>>
+        tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         fullGradCorrection
         (
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const;
 
         //- Return the explicit correction to the orthogonalSnGrad
         //- for the given field
-        virtual tmp<deviceSurfaceField<Type>>
-        correction(const deviceVolumeField<Type>&) const;
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+        correction(const deviceGeometricField<Type, fvPatchField, volMesh>&) const;
 };
 
 

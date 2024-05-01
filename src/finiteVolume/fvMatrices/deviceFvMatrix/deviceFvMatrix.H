@@ -47,7 +47,7 @@ SourceFiles
 #include "dimensionedTypes.H"
 #include "zero.H"
 #include "className.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "devicelduMatrix.H"
 #include "devicelduInterfaceField.H"
 #include "FieldField.H"
@@ -73,7 +73,7 @@ public:
 
         //- Field type for face flux (for non-orthogonal correction)
         typedef
-            deviceSurfaceField<Type> faceFluxFieldType;
+            deviceGeometricField<Type, fvsPatchField, surfaceMesh> faceFluxFieldType;
 
 private:
 
@@ -81,7 +81,7 @@ private:
 
         //- Const reference to field
         //  Converted into a non-const reference at the point of solution.
-        const deviceVolumeField<Type>& psi_;
+        const deviceGeometricField<Type, fvPatchField, volMesh>& psi_;
 
         //- Source term
         deviceField<Type> source_;
@@ -111,7 +111,7 @@ public:
         //- Construct given a field to solve for
         deviceFvMatrix
         (
-            const deviceVolumeField<Type>& psi
+            const deviceGeometricField<Type, fvPatchField, volMesh>& psi
         );
 
         //- Copy construct
@@ -134,17 +134,17 @@ public:
 
         // Access
 
-            const deviceVolumeField<Type>& psi() const
+            const deviceGeometricField<Type, fvPatchField, volMesh>& psi() const
             {
                 return psi_;
             };
 
-            deviceVolumeField<Type>& psi()
+            deviceGeometricField<Type, fvPatchField, volMesh>& psi()
             {
 
                 return const_cast
                 <
-                    deviceVolumeField<Type>&
+                    deviceGeometricField<Type, fvPatchField, volMesh>&
                 >(psi_);
             };
 
@@ -187,7 +187,7 @@ public:
             }
 
             //- Declare return type of the faceFluxCorrectionPtr() function
-            typedef deviceSurfaceField<Type>
+            typedef deviceGeometricField<Type, fvsPatchField, surfaceMesh>
                 *faceFluxFieldPtrType;
 
             //- Return pointer to face-flux non-orthogonal correction field
@@ -228,10 +228,10 @@ public:
             tmp<deviceVolScalarField> A() const;
 
             //- Return the H operation source
-            tmp<deviceVolumeField<Type>> H() const;
+            tmp<deviceGeometricField<Type, fvPatchField, volMesh>> H() const;
 
             //- Return the face-flux field from the matrix
-            tmp<deviceSurfaceField<Type>> flux() const;
+            tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> flux() const;
 
             //- Return the solver dictionary (from fvSolution) for \p name
             const dictionary& solverDict(const word& name) const;
@@ -297,21 +297,21 @@ tmp<deviceFvMatrix<Type>> operator-
 template<class Type>
 tmp<deviceFvMatrix<Type>> operator-
 (
-    const tmp<deviceVolumeField<Type>>&,
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&,
     const tmp<deviceFvMatrix<Type>>&
 );
 template<class Type>
 tmp<deviceFvMatrix<Type>> operator==
 (
     const tmp<deviceFvMatrix<Type>>&,
-    const tmp<deviceVolumeField<Type>>&
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
 );
 
 template<class Type>
 tmp<deviceFvMatrix<Type>> operator==
 (
     const deviceFvMatrix<Type>&,
-    const tmp<deviceVolumeField<Type>>&
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
 );
 
 #define defineDeviceFvMatrixSolve()                                            \

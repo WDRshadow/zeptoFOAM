@@ -45,6 +45,10 @@ SourceFiles
 #include "dimensionedType.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
 #include "deviceVolFieldsFwd.H"
 #include "deviceSurfaceFieldsFwd.H"
 #include "deviceFvMatricesFwd.H"
@@ -153,30 +157,32 @@ public:
 
         virtual tmp<deviceFvMatrix<Type>> fvmDdt
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) = 0;
 
-        typedef deviceSurfaceField
+        typedef deviceGeometricField
         <
-            typename flux<Type>::type
-        >fluxFieldType;
+            typename flux<Type>::type,
+            fvsPatchField, 
+            surfaceMesh
+        > fluxFieldType;
 
         tmp<deviceSurfaceScalarField> fvcDdtPhiCoeff
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi,
             const fluxFieldType& phiCorr
         );
 
         tmp<deviceSurfaceScalarField> fvcDdtPhiCoeff
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi
         );
 
         virtual tmp<fluxFieldType> fvcDdtPhiCorr
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi
         ) = 0;
 

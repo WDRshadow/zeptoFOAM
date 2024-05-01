@@ -27,8 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceOrthogonalSnGrad.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -43,10 +42,10 @@ namespace fv
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceOrthogonalSnGrad<Type>::correction
 (
-    const deviceVolumeField<Type>&
+    const deviceGeometricField<Type, fvPatchField, volMesh>&
 ) const
 {
     NotImplemented;

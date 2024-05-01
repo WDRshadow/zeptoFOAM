@@ -28,8 +28,7 @@ License
 
 #include "fv.H"
 #include "deviceSnGradScheme.H"
-#include "deviceSurfaceField.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "HashTable.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -88,10 +87,10 @@ tmp<deviceSnGradScheme<Type>> deviceSnGradScheme<Type>::New
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceSnGradScheme<Type>::snGrad
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const deviceSurfaceScalarField& tdeltaCoeffs,
     const word& snGradName
 )
@@ -99,9 +98,9 @@ deviceSnGradScheme<Type>::snGrad
     // const fvMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
-    tmp<deviceSurfaceField<Type>> tsf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tsf
     (
-       new deviceSurfaceField<Type>
+       new deviceGeometricField<Type, fvsPatchField, surfaceMesh>
         (
             vf.name(),
             vf.mesh()
@@ -145,10 +144,10 @@ deviceSnGradScheme<Type>::snGrad
 
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceSnGradScheme<Type>::sndGrad
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& sndGradName
 )
 {
@@ -157,13 +156,13 @@ deviceSnGradScheme<Type>::sndGrad
 
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceSnGradScheme<Type>::snGrad
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
-    tmp<deviceSurfaceField<Type>> tsf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tsf
     (
         snGrad(vf, deltaCoeffs(vf))
     );
@@ -184,13 +183,13 @@ deviceSnGradScheme<Type>::snGrad
 
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceSnGradScheme<Type>::snGrad
 (
-    const tmp<deviceVolumeField<Type>>& tvf
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf
 ) const
 {
-    tmp<deviceSurfaceField<Type>> tsf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tsf
     (
         snGrad(tvf())
     );

@@ -29,7 +29,7 @@ License
 #include "fv.H"
 #include "objectRegistry.H"
 #include "deviceGradScheme.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 // #include "solution.H"
 
 // * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
@@ -79,19 +79,21 @@ Foam::tmp<Foam::fv::deviceGradScheme<Type>> Foam::fv::deviceGradScheme<Type>::Ne
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceVolumeField
+    Foam::deviceGeometricField
     <
-        typename Foam::outerProduct<Foam::vector, Type>::type
+        typename Foam::outerProduct<Foam::vector, Type>::type,
+        Foam::fvPatchField, 
+        Foam::volMesh
     >
 >
 Foam::fv::deviceGradScheme<Type>::grad
 (
-    const deviceVolumeField<Type>& vsf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vsf,
     const word& name
 ) const
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<GradType> GradFieldType;
+    typedef deviceGeometricField<GradType, fvPatchField, volMesh> GradFieldType;
 
     GradFieldType* pgGrad =
         mesh().objectRegistry::template getObjectPtr<GradFieldType>(name);
@@ -140,14 +142,16 @@ Foam::fv::deviceGradScheme<Type>::grad
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceVolumeField
+    Foam::deviceGeometricField
     <
-        typename Foam::outerProduct<Foam::vector, Type>::type
+        typename Foam::outerProduct<Foam::vector, Type>::type,
+        Foam::fvPatchField, 
+        Foam::volMesh
     >
 >
 Foam::fv::deviceGradScheme<Type>::grad
 (
-    const deviceVolumeField<Type>& vsf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vsf
 ) const
 {
     return grad(vsf, "grad(" + vsf.name() + ')');
@@ -157,18 +161,20 @@ Foam::fv::deviceGradScheme<Type>::grad
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceVolumeField
+    Foam::deviceGeometricField
     <
-        typename Foam::outerProduct<Foam::vector, Type>::type
+        typename Foam::outerProduct<Foam::vector, Type>::type,
+        Foam::fvPatchField, 
+        Foam::volMesh
     >
 >
 Foam::fv::deviceGradScheme<Type>::grad
 (
-    const tmp<deviceVolumeField<Type>>& tvsf
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvsf
 ) const
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<GradType> GradFieldType;
+    typedef deviceGeometricField<GradType, fvPatchField, volMesh> GradFieldType;
 
     tmp<GradFieldType> tgrad = grad(tvsf());
     tvsf.clear();

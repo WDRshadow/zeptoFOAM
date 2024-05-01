@@ -38,10 +38,14 @@ SourceFiles
 #define deviceSurfaceInterpolationScheme_H
 
 #include "tmp.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -163,31 +167,33 @@ public:
         //  with the given weighting factors dotted with given field Sf
         static tmp
         <
-            deviceSurfaceField
+            deviceGeometricField
             <
-                typename innerProduct<vector, Type>::type
+                typename innerProduct<vector, Type>::type,
+                fvsPatchField, 
+                surfaceMesh
             >
         >
         dotInterpolate
         (
             const deviceSurfaceVectorField& Sf,
-            const deviceVolumeField<Type>& vfTmp,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vfTmp,
             const tmp<deviceSurfaceScalarField>& tlambdas
         );
 
         //- Return the face-interpolate of the given cell field
         //  with the given weighting factors
-        static tmp<deviceSurfaceField<Type>>
+        static tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         interpolate
         (
-            const deviceVolumeField<Type>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
             const tmp<deviceSurfaceScalarField>&
         );
 
         //- Return the interpolation weighting factors for the given field
         virtual tmp<deviceSurfaceScalarField> weights
         (
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const = 0;
 
         //- Return true if this scheme uses an explicit correction
@@ -209,43 +215,47 @@ public:
         virtual
         tmp
         <
-            deviceSurfaceField
+            deviceGeometricField
             <
-                typename innerProduct<vector, Type>::type
+                typename innerProduct<vector, Type>::type,
+                fvsPatchField, 
+                surfaceMesh
             >
         >
         dotInterpolate
         (
             const deviceSurfaceVectorField& Sf,
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const;
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction dotted with given field Sf
         tmp
         <
-            deviceSurfaceField
+            deviceGeometricField
             <
-                typename innerProduct<vector, Type>::type
+                typename innerProduct<vector, Type>::type,
+                fvsPatchField, 
+                surfaceMesh
             >
         >
         dotInterpolate
         (
             const deviceSurfaceVectorField& Sf,
-            const tmp<deviceVolumeField<Type>>& vf
+            const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& vf
         ) const;
 
         //- Return the face-interpolate of the given cell field
         //  with explicit correction
-        virtual tmp<deviceSurfaceField<Type>>
-        interpolate(const deviceVolumeField<Type>&) const;
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+        interpolate(const deviceGeometricField<Type, fvPatchField, volMesh>&) const;
 
         //- Return the face-interpolate of the given tmp cell field
         //  with explicit correction
-        tmp<deviceSurfaceField<Type>>
+        tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
         interpolate
         (
-            const tmp<deviceVolumeField<Type>>&
+            const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
         ) const;
 };
 

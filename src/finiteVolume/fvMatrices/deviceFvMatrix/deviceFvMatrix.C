@@ -36,7 +36,7 @@ License
 template<class Type>
 Foam::deviceFvMatrix<Type>::deviceFvMatrix
 (
-    const deviceVolumeField<Type>& psi
+    const deviceGeometricField<Type, fvPatchField, volMesh>& psi
 )
 :
     Foam::devicelduMatrix::devicelduMatrix(psi.mesh()),
@@ -59,7 +59,7 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
             new deviceField<Type>(psi.mesh().boundaryMesh()[patchi].size(), Zero)
         );
     }
-    deviceVolumeField<Type>& psiRef = this->psi();
+    deviceGeometricField<Type, fvPatchField, volMesh>& psiRef = this->psi();
     psiRef.boundaryField().updateCoeffs();
 }
 
@@ -79,7 +79,7 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
     if (mat.faceFluxCorrectionPtr_)
     {
         faceFluxCorrectionPtr_ =  new
-            deviceSurfaceField<Type>
+            deviceGeometricField<Type, fvsPatchField, surfaceMesh>
             (
                 *(mat.faceFluxCorrectionPtr_)
             );
@@ -109,7 +109,7 @@ Foam::deviceFvMatrix<Type>::deviceFvMatrix
         else
         {
             faceFluxCorrectionPtr_ =  new
-                deviceSurfaceField<Type>
+                deviceGeometricField<Type, fvsPatchField, surfaceMesh>
                 (
                     *(tmat().faceFluxCorrectionPtr_)
                 );
@@ -144,7 +144,7 @@ Foam::SolverPerformance<Type> Foam::deviceFvMatrix<Type>::solve(const dictionary
             SolverPerformance<Type>::debug
         );
 
-    auto& psi = const_cast<deviceVolumeField<Type>&>(psi_);
+    auto& psi = const_cast<deviceGeometricField<Type, fvPatchField, volMesh>&>(psi_);
 
     SolverPerformance<Type> solverPerfVec
     (
@@ -291,14 +291,14 @@ const Foam::dictionary& Foam::deviceFvMatrix<Type>::solverDict
 template<class Type>
 const Foam::dictionary& Foam::deviceFvMatrix<Type>::solverDict() const
 {
-    return psi_.volumeField().mesh().solverDict
+    return psi_.geometricField().mesh().solverDict
     (
-        psi_.volumeField().select
+        psi_.geometricField().select
         (
 #if OPENFOAM >= 2312
-            psi_.volumeField().mesh().data().isFinalIteration()
+            psi_.geometricField().mesh().data().isFinalIteration()
 #else
-            psi_.volumeField().mesh().data::template getOrDefault<bool>
+            psi_.geometricField().mesh().data::template getOrDefault<bool>
             (
                 "finalIteration",
                 false
@@ -326,7 +326,7 @@ Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::deviceFvMatrix<Type>::D() const
 
 
 template<class Type>
-Foam::tmp<Foam::deviceVolumeField<Foam::scalar>>
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>>
 Foam::deviceFvMatrix<Type>::A() const
 {
     tmp<deviceVolScalarField> tAphi
@@ -347,19 +347,19 @@ Foam::deviceFvMatrix<Type>::A() const
 
 
 template<class Type>
-Foam::tmp<Foam::deviceVolumeField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvPatchField, Foam::volMesh>>
 Foam::deviceFvMatrix<Type>::H() const
 {
-    tmp<deviceVolumeField<Type>> tHphi
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> tHphi
     (
-        new deviceVolumeField<Type>
+        new deviceGeometricField<Type, fvPatchField, volMesh>
         (
             "H(" + psi_.name() + ')',
             psi_.mesh(),
             "zeroGradient"
         )
     );
-    deviceVolumeField<Type>& Hphi = tHphi.ref();
+    deviceGeometricField<Type, fvPatchField, volMesh>& Hphi = tHphi.ref();
 
     // Loop over field components
     for (direction cmpt=0; cmpt<Type::nComponents; cmpt++)
@@ -401,7 +401,7 @@ Foam::deviceFvMatrix<Type>::H() const
 }
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceFvMatrix<Type>::flux() const
 {
     /* if (!psi_.mesh().fluxRequired(psi_.name()))
@@ -421,9 +421,9 @@ Foam::deviceFvMatrix<Type>::flux() const
             << abort(FatalError);
     }*/
 
-    tmp<deviceSurfaceField<Type>> tfieldFlux
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tfieldFlux
     (
-        new deviceSurfaceField<Type>
+        new deviceGeometricField<Type, fvsPatchField, surfaceMesh>
         (
             "flux(" + psi_.name() + ')',
             psi_.mesh()
@@ -584,7 +584,7 @@ Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
 template<class Type>
 Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
 (
-    const tmp<deviceVolumeField<Type>>& tsu,
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tsu,
     const tmp<deviceFvMatrix<Type>>& tA
 )
 {
@@ -600,7 +600,7 @@ template<class Type>
 Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
 (
     const tmp<deviceFvMatrix<Type>>& tA,
-    const tmp<deviceVolumeField<Type>>& tb
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tb
 )
 {
     // checkMethod(tA(), tb(), "+");
@@ -614,7 +614,7 @@ template<class Type>
 Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
 (
     const deviceFvMatrix<Type>& tA,
-    const tmp<deviceVolumeField<Type>>& tb
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tb
 )
 {
     // checkMethod(tA(), tb(), "+");

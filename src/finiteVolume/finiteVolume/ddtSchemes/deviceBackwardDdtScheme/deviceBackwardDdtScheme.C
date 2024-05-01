@@ -30,8 +30,7 @@ License
 
 #include "deviceSurfaceInterpolate.H"
 #include "deviceFvMatrix.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -79,7 +78,7 @@ template<class Type>
 tmp<typename deviceBackwardDdtScheme<Type>::fluxFieldType>
 deviceBackwardDdtScheme<Type>::fvcDdtPhiCorr
 (
-    const deviceVolumeField<Type>& U,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
     const fluxFieldType& phi
 )
 {
@@ -106,8 +105,7 @@ deviceBackwardDdtScheme<Type>::fvcDdtPhiCorr
         new fluxFieldType
         (
             "ddtCorr(" + U.name() + ',' + phi.name() + ')',
-            this->fvcDdtPhiCoeff(U.oldTime(), phi.oldTime()) *
-            phiCorr * rDeltaT
+            phiCorr * rDeltaT * this->fvcDdtPhiCoeff(U.oldTime(), phi.oldTime())
         )
     );
 

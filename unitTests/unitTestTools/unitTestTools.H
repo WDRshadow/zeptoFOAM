@@ -137,7 +137,7 @@ template<class T>
 inline void compareDeviceVolumeFields
 (
     const GeometricField<T, fvPatchField, volMesh>& hstField,
-    const deviceVolumeField<T>& devField,
+    const deviceGeometricField<T, fvPatchField, volMesh>& devField,
     const bool verbose = false,
     bool testTimeIndex = false
 )
@@ -185,7 +185,7 @@ template<class T>
 inline void compareDeviceSurfaceFields
 (
     const GeometricField<T, fvsPatchField, surfaceMesh>& hstField,
-    const deviceSurfaceField<T>& devField,
+    const deviceGeometricField<T, fvsPatchField, surfaceMesh>& devField,
     const bool verbose = false,
     bool testTimeIndex = false
 )

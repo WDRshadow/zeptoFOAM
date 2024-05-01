@@ -27,8 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceCorrectedSnGrad.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceLinear.H"
 #include "deviceGradScheme.H"
 
@@ -45,16 +44,16 @@ namespace fv
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceCorrectedSnGrad<Type>::fullGradCorrection
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
     const deviceMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
-    tmp<deviceSurfaceField<Type>> tssf =
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tssf =
         deviceLinear<typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
         (
             mesh.nonOrthCorrectionVectors(),
@@ -70,24 +69,24 @@ deviceCorrectedSnGrad<Type>::fullGradCorrection
 }
 
 template<class Type>
-tmp<deviceSurfaceField<Type>>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
 deviceCorrectedSnGrad<Type>::correction
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
     const deviceMesh& mesh = vf.mesh();
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
-    tmp<deviceSurfaceField<Type>> tssf
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tssf
     (
-        new deviceSurfaceField<Type>
+        new deviceGeometricField<Type, fvsPatchField, surfaceMesh>
         (
             "tssf",
             mesh
         )
     );
-    deviceSurfaceField<Type>& ssf = tssf.ref();
+    deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf = tssf.ref();
     // ssf.setOriented(); TODO
 
     for (label cmpt = 0; cmpt < pTraits<Type>::nComponents; ++cmpt)

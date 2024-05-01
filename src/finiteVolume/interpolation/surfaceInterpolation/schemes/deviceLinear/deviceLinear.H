@@ -102,7 +102,7 @@ public:
         //- Return the interpolation weighting factors
         tmp<deviceSurfaceScalarField> weights
         (
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const
         {
             return vf.mesh().deviceSurfaceInterpolation::weights();

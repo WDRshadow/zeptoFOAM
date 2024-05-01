@@ -42,24 +42,24 @@ namespace devicefvc
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceVolumeField<Type>>
+tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
 surfaceIntegrate
 (
-    const deviceSurfaceField<Type>& ssf
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
 )
 {
     // const fvMesh& mesh = ssf.mesh();
 
-    tmp<deviceVolumeField<Type>> tvf
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> tvf
     (
-        new deviceVolumeField<Type>
+        new deviceGeometricField<Type, fvPatchField, volMesh>
         (
             "surfaceIntegrate("+ssf.name()+')',
             ssf.mesh(),
             "zeroGradient"
         )
     );
-    deviceVolumeField<Type>& vf = tvf.ref();
+    deviceGeometricField<Type, fvPatchField, volMesh>& vf = tvf.ref();
 
     surfaceIntegrate(tvf.ref(), ssf);
     vf.correctBoundaryConditions();
@@ -69,13 +69,13 @@ surfaceIntegrate
 
 
 template<class Type>
-tmp<deviceVolumeField<Type>>
+tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
 surfaceIntegrate
 (
-    const tmp<deviceSurfaceField<Type>>& tssf
+    const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>& tssf
 )
 {
-    tmp<deviceVolumeField<Type>> tvf
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> tvf
     (
         devicefvc::surfaceIntegrate(tssf())
     );

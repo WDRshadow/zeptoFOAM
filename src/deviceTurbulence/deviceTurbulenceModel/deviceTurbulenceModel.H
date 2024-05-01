@@ -38,8 +38,10 @@ SourceFiles
 */
 
 #include "deviceFvMatricesFwd.H"
-#include "deviceVolumeField.H"
+#include "fvPatchField.H"
+#include "volMesh.H"
 #include "deviceVolFieldsFwd.H"
+#include "deviceGeometricField.H"
 #include "turbulentTransportModel.H"
 
 #ifndef device_Turbulence_Model_H

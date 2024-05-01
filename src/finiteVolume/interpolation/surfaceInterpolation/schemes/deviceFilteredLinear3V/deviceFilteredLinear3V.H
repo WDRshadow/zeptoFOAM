@@ -70,7 +70,7 @@ class deviceFilteredLinear3V
         //- Calculate the limiter
         void calcLimiter
         (
-            const deviceVolumeField<Type>& vf,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
             deviceSurfaceScalarField& limiterField
         ) const;
 
@@ -150,7 +150,7 @@ public:
         //- Return the interpolation weighting factors
         tmp<deviceSurfaceScalarField> weights
         (
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const
         {
             return this->weights
@@ -165,7 +165,7 @@ public:
         ////  by limiting the given weights with the given limiter
         //tmp<deviceSurfaceScalarField> weights
         //(
-        //    const deviceVolumeField<Type>&,
+        //    const deviceGeometricField<Type, fvPatchField, volMesh>&,
         //    const deviceSurfaceScalarField& CDweights,
         //    tmp<deviceSurfaceScalarField> tLimiter
         //) const
@@ -176,7 +176,7 @@ public:
         //  by limiting the given weights with the given limiter
         tmp<deviceSurfaceScalarField> weights
         (
-            const deviceVolumeField<Type>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
             const deviceSurfaceScalarField& CDweights,
             tmp<deviceSurfaceScalarField> tLimiter
         ) const;
@@ -184,7 +184,7 @@ public:
         //- Return the interpolation weighting factors
         tmp<deviceSurfaceScalarField> limiter
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const;
 };
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

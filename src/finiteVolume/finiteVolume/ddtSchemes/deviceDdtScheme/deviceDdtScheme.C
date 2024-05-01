@@ -90,7 +90,7 @@ tmp<deviceDdtScheme<Type>> deviceDdtScheme<Type>::New
 template<class Type>
 tmp<deviceSurfaceScalarField> deviceDdtScheme<Type>::fvcDdtPhiCoeff
 (
-    const deviceVolumeField<Type>& U,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
     const typename deviceDdtScheme<Type>::fluxFieldType& phi
 )
 {

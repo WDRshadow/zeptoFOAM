@@ -40,8 +40,7 @@ SourceFiles
 #ifndef devicefvcDdt_H
 #define devicefvcDdt_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -58,12 +57,12 @@ namespace devicefvc
 template<class Type>
 tmp
 <
-    deviceSurfaceField<typename Foam::flux<Type>::type>
+    deviceGeometricField<typename Foam::flux<Type>::type, fvsPatchField, surfaceMesh>
 >
 ddtCorr
 (
-    const deviceVolumeField<Type>& U,
-    const deviceSurfaceField<typename Foam::flux<Type>::type>& phi
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
+    const deviceGeometricField<typename Foam::flux<Type>::type, fvsPatchField, surfaceMesh>& phi
 );
 
 }

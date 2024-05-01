@@ -183,12 +183,13 @@ void cudaNutWALE
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
+Foam::tmp<Foam::deviceGeometricField<Foam::tensor, Foam::fvPatchField, Foam::volMesh>> 
+Foam::deviceWALE::Sd
 (
-    const deviceVolumeField<tensor>& gradU
+    const deviceVolTensorField& gradU
 ) const
 {
-    tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
+    tmp<deviceVolTensorField> sdVf(new deviceVolTensorField("sd", gradU.mesh(), tensor()));
 
     label internalSize = sdVf().internalField().size();
     label numPatches = sdVf().boundaryField().numPatches();
@@ -225,14 +226,15 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     //return devSymm(gradU & gradU);
 }
 
-Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>> 
+Foam::deviceWALE::k
 (
-    const deviceVolumeField<tensor>& gradU
+    const deviceVolTensorField& gradU
 ) const
 {
     tmp<deviceVolScalarField> magSqrSdVf(new deviceVolScalarField("magSqrSd", gradU.mesh(), 0.0));
     tmp<deviceVolScalarField> magSqrSymmGU(new deviceVolScalarField("magSqrSymmGU", gradU.mesh(), 0.0));
-    tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
+    tmp<deviceVolTensorField> sdVf(Sd(gradU));
 
     label internalSize = sdVf().internalField().size();
     label numPatches = sdVf().boundaryField().numPatches();
@@ -313,9 +315,9 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
     const deviceVolVectorField& U
 )
 {
-    deviceVolumeField<tensor> divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
+    deviceVolTensorField divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
     tmp<deviceVolScalarField> nuEff(this->nuEff());
-    const tmp<deviceVolumeField<tensor>> gradU(devicefvc::grad(U));
+    const tmp<deviceVolTensorField> gradU(devicefvc::grad(U));
     label internalSize = U.internalField().size();
     label numPatches = U.boundaryField().numPatches();
 
