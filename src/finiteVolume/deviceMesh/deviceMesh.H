@@ -49,6 +49,7 @@ SourceFiles
 #include "deviceVolFieldsFwd.H"
 #include "deviceSurfaceFieldsFwd.H"
 #include "deviceSurfaceInterpolation.H"
+#include "deviceMeshExecutor.H"
 
 
 namespace Foam
@@ -62,6 +63,9 @@ class deviceMesh:
      public deviceSurfaceInterpolation
 {
   private:
+
+    // Executor associated with deviceMesh. (CPU, GPU, openMP, etc.)
+    static deviceMeshExecutor exec_;
 
     // Reference to the mesh built by OpenFOAM
     fvMesh& mesh_;
@@ -273,9 +277,6 @@ public:
 
     //- Compute distance between the centres of neighbouring cells
     void makeCellCentreDist() const;
-
-    // This function computes lists for cell loops.
-    void computeCellLoopLists() const;
 
 };
 

@@ -1,4 +1,4 @@
-finiteVolume/deviceMesh/cpuMesh.C
+finiteVolume/deviceMesh/cpuMeshExecutor.C
 finiteVolume/fields/fvPatchFields/devicePatchField/cpuPatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceZeroGradient/cpuZeroGradientPatchFields.C
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cpuProcessorPatchField.C

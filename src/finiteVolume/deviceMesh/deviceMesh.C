@@ -32,6 +32,11 @@ License
 #include "deviceField.H"
 #include "deviceGeometricField.H"
 
+#ifdef have_cuda
+Foam::deviceMeshExecutor Foam::deviceMesh::exec_ = cudaMeshExecutor();
+#else
+Foam::deviceMeshExecutor Foam::deviceMesh::exec_ = cpuMeshExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -97,6 +102,55 @@ void Foam::deviceMesh::makeCf() const
     this->CfPtr_ = new deviceSurfaceVectorField("Cf", *this);
     this->CfPtr_->copyIn(this->mesh_.Cf());
 }
+
+void Foam::deviceMesh::makeOwnerFaceDist() const
+{
+
+    this->ownerFaceDist_ = new deviceSurfaceScalarField("ownerFaceDist", *this);
+    deviceField<scalar>& iownerFaceDist = this->ownerFaceDist_->internalField();
+
+    std::visit([this, &iownerFaceDist](const auto& exec)
+                { exec.makeOwnerFaceDistInternal(*this, iownerFaceDist); },
+                    exec_);
+    deviceSynchronize();
+
+    for (int patchi = 0; patchi < this->boundaryMesh().size(); patchi++)
+    {
+        devicePatchField<scalar>& pownerFaceDist = this->ownerFaceDist_->boundaryField()[patchi];
+
+        std::visit([this, &pownerFaceDist](const auto& exec)
+                    { exec.makeOwnerFaceDistBoundary(*this, pownerFaceDist); },
+                        exec_);
+
+    }
+    deviceSynchronize();
+
+    return;
+};
+
+void Foam::deviceMesh::makeNeighFaceDist() const
+{
+    this->neighFaceDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
+    deviceField<scalar>& neighFaceDist = *(this->neighFaceDist_);
+
+    std::visit([this, &neighFaceDist](const auto& exec)
+                { exec.makeNeighFaceDist(*this, neighFaceDist); },
+                    exec_);
+
+    return;
+};
+
+void Foam::deviceMesh::makeCellCentreDist() const
+{
+    this->cellCentreDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
+    deviceField<scalar>& cellCentreDist = *(this->cellCentreDist_);
+
+    std::visit([this, &cellCentreDist](const auto& exec)
+                { exec.makeCellCentreDist(*this, cellCentreDist); },
+                    exec_);
+
+    return;
+};
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

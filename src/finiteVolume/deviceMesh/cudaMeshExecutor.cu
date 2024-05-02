@@ -1,9 +1,8 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2017 OpenFOAM Foundation
     Copyright (C) 2016-2022 OpenCFD Ltd.
@@ -27,13 +26,11 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "zero.H"
-
+#include "cudaMeshExecutor.H"
 #include "deviceMesh.H"
-#include "kernels.H"
-#include "deviceField.H"
-#include "global.cuh"
 #include "deviceGeometricField.H"
+#include "kernels.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -76,7 +73,7 @@ __global__
 void cudaMakeOwnerFaceDistBoundary
 (
     const int            beginFace,
-    const int            endFace,
+    const int            patchSize,
     const int    * const owners,
     const double * const Cf,
     const double * const C,
@@ -87,11 +84,10 @@ void cudaMakeOwnerFaceDistBoundary
 {
     // Computation
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    int faceiAbs = facei + beginFace;
-    if (facei <= endFace)
+    if (facei <= patchSize)
     {
         // Extract indices
-        int own = owners[faceiAbs];
+        int own = owners[facei + beginFace];
 
         // Compute distance component by component
         double xofDist = Cf[3*facei + 0] - C[3*own + 0];
@@ -105,7 +101,7 @@ void cudaMakeOwnerFaceDistBoundary
         double nz = Sf[3*facei  + 2]*magSfCoeff;
 
         // Store the distances
-        ownerFaceDist[faceiAbs]  = xofDist*nx + yofDist*ny + zofDist*nz;
+        ownerFaceDist[facei + beginFace]  = xofDist*nx + yofDist*ny + zofDist*nz;
     }
 
     return;
@@ -220,102 +216,94 @@ void cudaMakeSfBoundary
     return;
 } */
 
-// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void Foam::deviceMesh::makeOwnerFaceDist() const
+void Foam::cudaMeshExecutor::makeOwnerFaceDistInternal
+(
+    const deviceMesh& mesh,
+    deviceField<scalar>& iownerFaceDist
+) const
 {
-    this->ownerFaceDist_ = new deviceSurfaceScalarField("ownerFaceDist", *this);
-    int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = (mesh.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaMakeOwnerFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces_,
-        owner_.cdata(),
-        neighbour_.cdata(),
-        reinterpret_cast<const double*>(Cf().internalField().cdata()),
-        reinterpret_cast<const double*>(C().internalField().cdata()),
-        this->ownerFaceDist_->internalField().data()
+        mesh.nInternalFaces(),
+        mesh.owner().cdata(),
+        mesh.neighbour().cdata(),
+        reinterpret_cast<const double*>(mesh.Cf().internalField().cdata()),
+        reinterpret_cast<const double*>(mesh.C().internalField().cdata()),
+        iownerFaceDist .data()
     );
     CHECK_LAST_CUDA_ERROR();
-    for (int patchi = 0; patchi < boundaryMesh_.size(); patchi++)
-    {
-        const int beginFace = boundaryMesh_[patchi].begin();
-        const int endFace = boundaryMesh_[patchi].end();
-        int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
-        cudaMakeOwnerFaceDistBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            beginFace,
-            endFace,
-            owner_.cdata(),
-            reinterpret_cast<const double*>(Cf().boundaryField()[patchi].cdata()),
-            reinterpret_cast<const double*>(C().internalField().cdata()),
-            reinterpret_cast<const double*>(Sf().boundaryField()[patchi].cdata()),
-            magSf().boundaryField()[patchi].cdata(),
-            this->ownerFaceDist_->boundaryField()[patchi].data()
-        );
-        CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
-    }
     return;
-};
+}
 
-void Foam::deviceMesh::makeNeighFaceDist() const
+void Foam::cudaMeshExecutor::makeOwnerFaceDistBoundary
+(
+    const deviceMesh& mesh,
+    devicePatchField<scalar>& pownerFaceDist
+) const
 {
-    this->neighFaceDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
-    int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label patchi = pownerFaceDist.patch().index();
+    const label patchSize = mesh.boundaryMesh()[patchi].size();
+    int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaMakeOwnerFaceDistBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        mesh.boundaryMesh()[patchi].begin(),
+        patchSize,
+        mesh.owner().cdata(),
+        reinterpret_cast<const double*>(mesh.Cf().boundaryField()[patchi].cdata()),
+        reinterpret_cast<const double*>(mesh.C().internalField().cdata()),
+        reinterpret_cast<const double*>(mesh.Sf().boundaryField()[patchi].cdata()),
+        mesh.magSf().boundaryField()[patchi].cdata(),
+        pownerFaceDist.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
+
+//- Compute distance between face centre and neighbour cell centre
+void Foam::cudaMeshExecutor::makeNeighFaceDist
+(
+    const deviceMesh& mesh,
+    deviceField<scalar>& neighFaceDist
+) const
+{
+    int numBlocks = (mesh.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaMakeNeighFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces_,
-        owner_.cdata(),
-        neighbour_.cdata(),
-        reinterpret_cast<const double*>(Cf().internalField().cdata()),
-        reinterpret_cast<const double*>(C().internalField().cdata()),
-        neighFaceDist_->data()
+        mesh.nInternalFaces(),
+        mesh.owner().cdata(),
+        mesh.neighbour().cdata(),
+        reinterpret_cast<const double*>(mesh.Cf().internalField().cdata()),
+        reinterpret_cast<const double*>(mesh.C().internalField().cdata()),
+        neighFaceDist.data()
     );
     CHECK_LAST_CUDA_ERROR();
     return;
-};
+}
 
-void Foam::deviceMesh::makeCellCentreDist() const
+//- Compute distance between the centres of neighbouring cells
+void Foam::cudaMeshExecutor::makeCellCentreDist
+(
+    const deviceMesh& mesh,
+    deviceField<scalar>& cellCentreDist
+) const
 {
-    this->cellCentreDist_ = new deviceField<scalar>(this->mesh_.nInternalFaces(), Zero);
-    int numBlocks = (nInternalFaces_ + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = (mesh.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaMakeCellCentreDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        nInternalFaces_,
-        owner_.cdata(),
-        neighbour_.cdata(),
-        reinterpret_cast<const double*>(C().internalField().cdata()),
-        cellCentreDist_->data()
+        mesh.nInternalFaces(),
+        mesh.owner().cdata(),
+        mesh.neighbour().cdata(),
+        reinterpret_cast<const double*>(mesh.C().internalField().cdata()),
+        cellCentreDist.data()
     );
     CHECK_LAST_CUDA_ERROR();
     return;
-};
+}
 
-void Foam::deviceMesh::computeCellLoopLists() const
-{
-#ifdef __CELLLOOPGRADIENT__
-    /* kernels::ComputeCellLoopLists
-    (
-        nCells_,
-        nInternalFaces_,
-        owner_,
-        neighbour_,
-        ownerList_,
-        neighList_
-    );
-    kernels::LDUSYSComputeCellLoopStarts
-    (
-        nCells_,
-        nInternalFaces_,
-        owner_,
-        neighbour_,
-        ownerList_,
-        neighList_,
-        ownerStart_,
-        neighStart_
-    ); */
-#endif
-    return;
-};
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // ************************************************************************* //
+
