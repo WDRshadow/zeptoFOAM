@@ -108,7 +108,7 @@ int main(int argc, char *argv[])
 
     // --------------------------------------------------------
     // Copying test FOAM volume field into device volume field
-    deviceVolScalarFielddevT("devT", devMesh);
+    deviceVolScalarField devT("devT", devMesh);
     devT.copyIn(T);
     InfoIfVerbose << endl << "Content copied from T to devT. " << nl << nl;
 
@@ -337,7 +337,7 @@ int main(int argc, char *argv[])
 
     // --------------------------------------------------------
     // Copying test FOAM surface field into device volume field
-    deviceSurfaceScalarFielddevTf("devTf", devMesh);
+    deviceSurfaceScalarField devTf("devTf", devMesh);
     devTf.copyIn(Tf);
     InfoIfVerbose << endl << "Content copied from Tf to devTf. " << nl << nl;
 
