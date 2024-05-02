@@ -51,7 +51,7 @@ Type sum(const deviceField<Type>& fld);
 template<class Type>
 scalar dot
 (
-    const deviceField<Type>& fld1, 
+    const deviceField<Type>& fld1,
     const deviceField<Type>& fld2
 );
 

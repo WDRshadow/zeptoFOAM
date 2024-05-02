@@ -215,7 +215,7 @@ void cudaComputeSum
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
     temp[celliLoc] = 0.0;
-    
+
     /*if (celli == 0)
     {
         for (int cmpt=0; cmpt < nComps; ++cmpt)

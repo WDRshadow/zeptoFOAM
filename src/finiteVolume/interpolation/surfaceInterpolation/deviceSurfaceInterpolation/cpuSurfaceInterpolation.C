@@ -40,7 +40,7 @@ License
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& 
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>&
 Foam::deviceSurfaceInterpolation::weights() const
 {
     if (!weights_)
@@ -106,7 +106,7 @@ Foam::deviceSurfaceInterpolation::weights() const
     return weights_();
 }
 
-const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& 
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>&
 Foam::deviceSurfaceInterpolation::deltaCoeffs() const
 {
     if (!deltaCoeffs_)
@@ -158,7 +158,7 @@ Foam::deviceSurfaceInterpolation::deltaCoeffs() const
     return deltaCoeffs_();
 }
 
-const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& 
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>&
 Foam::deviceSurfaceInterpolation::nonOrthoDeltaCoeffs() const
 {
     if (!nonOrthoDeltaCoeffs_)
@@ -332,7 +332,7 @@ Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
     return nonOrthCorrectionVectors_();
 }
 
-const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>& 
+const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>&
 Foam::deviceSurfaceInterpolation::delta() const
 {
     if (!delta_)

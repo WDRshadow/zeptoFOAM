@@ -79,7 +79,7 @@ protected:
 public:
     // Static Data
         ClassName("MemoryPool");
-        
+
     // Constructor
     MemoryPool(uint64_t estimatedSize = 134217728):
         size_(0),
@@ -90,7 +90,7 @@ public:
 
     // Destructor
     virtual ~MemoryPool() {};
-    
+
     // new function
     virtual void* allocate(uint64_t size, void* ptr = nullptr) = 0;
 
@@ -106,7 +106,7 @@ public:
     // Copies data from pool
     virtual void copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0) = 0;
 
-    // Set the memory to a value for each byte of specified memory  
+    // Set the memory to a value for each byte of specified memory
     virtual void memSet
     (
         void* poolPtr,
@@ -115,15 +115,15 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
-    
+
     virtual void memSetScalarOne
     (
         void* poolPtr,
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
-    
-    // Set the memory to an int value using built-in memset function  
+
+    // Set the memory to an int value using built-in memset function
     virtual void memSet
     (
         void* poolPtr,
@@ -140,7 +140,7 @@ public:
         uint64_t tgtOffsetInBytes = 0,
         uint64_t srcOffsetInBytes = 0
     ) = 0;
-    
+
     // Returns pool size
     virtual uint64_t size() const = 0;
 
@@ -151,7 +151,7 @@ public:
     virtual uint64_t unallocatedSize() const = 0;
 
     // Returns occupancy rate (percent)
-    virtual scalar occupancy() const 
+    virtual scalar occupancy() const
     {
         return 100 * scalar(this->allocatedSize()) / scalar(this->size());
     };

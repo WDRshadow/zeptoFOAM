@@ -46,7 +46,7 @@ tmp
     deviceGeometricField
     <
         typename innerProduct<vector, Type>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >
@@ -67,7 +67,7 @@ deviceGaussDivScheme<Type>::fvcDiv
         deviceGeometricField
         <
             typename innerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > tDiv

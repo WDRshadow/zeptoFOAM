@@ -322,7 +322,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::innerProduct<Foam::vector, Type>::type,
-        Foam::fvsPatchField, 
+        Foam::fvsPatchField,
         Foam::surfaceMesh
     >
 >
@@ -354,7 +354,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::innerProduct<Foam::vector, Type>::type,
-        Foam::fvsPatchField, 
+        Foam::fvsPatchField,
         Foam::surfaceMesh
     >
 >
@@ -369,7 +369,7 @@ Foam::devicefvc::dotInterpolate
         deviceGeometricField
         <
             typename Foam::innerProduct<Foam::vector, Type>::type,
-            fvsPatchField, 
+            fvsPatchField,
             surfaceMesh
         >
     > tsf = dotInterpolate(Sf, tvf());

@@ -170,7 +170,7 @@ public:
             deviceGeometricField
             <
                 typename innerProduct<vector, Type>::type,
-                fvsPatchField, 
+                fvsPatchField,
                 surfaceMesh
             >
         >
@@ -218,7 +218,7 @@ public:
             deviceGeometricField
             <
                 typename innerProduct<vector, Type>::type,
-                fvsPatchField, 
+                fvsPatchField,
                 surfaceMesh
             >
         >
@@ -235,7 +235,7 @@ public:
             deviceGeometricField
             <
                 typename innerProduct<vector, Type>::type,
-                fvsPatchField, 
+                fvsPatchField,
                 surfaceMesh
             >
         >

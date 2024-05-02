@@ -163,7 +163,7 @@ public:
         typedef deviceGeometricField
         <
             typename flux<Type>::type,
-            fvsPatchField, 
+            fvsPatchField,
             surfaceMesh
         > fluxFieldType;
 

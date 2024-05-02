@@ -83,7 +83,7 @@ public:
         const word&           type,
         const  T               value
     );
- 
+
     // Default destructor for the class
     ~deviceCalculatedPatchField();
 

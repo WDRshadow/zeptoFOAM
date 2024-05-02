@@ -51,7 +51,7 @@ Foam::deviceMsrMatrix::deviceMsrMatrix(const deviceMsrMatrix& A)
     deviceCsrMatrix(A),
     diagValuesPtr_(nullptr)
 {
-    if (A.diagValuesPtr_) 
+    if (A.diagValuesPtr_)
     {
         diagValuesPtr_ = A.diagValuesPtr_;
     }

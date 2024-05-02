@@ -34,7 +34,7 @@ License
 #include "deviceTransform.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-Foam::tmp<Foam::deviceGeometricField<Foam::tensor, Foam::fvPatchField, Foam::volMesh>> 
+Foam::tmp<Foam::deviceGeometricField<Foam::tensor, Foam::fvPatchField, Foam::volMesh>>
 Foam::deviceWALE::Sd
 (
     const deviceVolTensorField& gradU
@@ -119,7 +119,7 @@ Foam::deviceWALE::Sd
     //return devSymm(gradU & gradU);
 }
 
-Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>> 
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>>
 Foam::deviceWALE::k
 (
     const deviceVolTensorField& gradU

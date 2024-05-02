@@ -136,7 +136,7 @@ public:
             deviceGeometricField
             <
                 typename outerProduct<vector, Type>::type,
-                fvPatchField, 
+                fvPatchField,
                 volMesh
             >
         > calcGrad
@@ -152,7 +152,7 @@ public:
             deviceGeometricField
             <
                 typename outerProduct<vector, Type>::type,
-                fvPatchField, 
+                fvPatchField,
                 volMesh
             >
         > grad
@@ -169,7 +169,7 @@ public:
             deviceGeometricField
             <
                 typename outerProduct<vector, Type>::type,
-                fvPatchField, 
+                fvPatchField,
                 volMesh
             >
         > grad
@@ -184,8 +184,8 @@ public:
         <
             deviceGeometricField
             <
-                typename outerProduct<vector, Type>::type, 
-                Foam::fvPatchField, 
+                typename outerProduct<vector, Type>::type,
+                Foam::fvPatchField,
                 Foam::volMesh
             >
         > grad
@@ -224,7 +224,7 @@ public:
 #define makedeviceFvGradScheme(SS)        \
                                           \
 makedeviceFvGradTypeScheme(SS, scalar)    \
- makedeviceFvGradTypeScheme(SS, vector)
+makedeviceFvGradTypeScheme(SS, vector)
 
 
 

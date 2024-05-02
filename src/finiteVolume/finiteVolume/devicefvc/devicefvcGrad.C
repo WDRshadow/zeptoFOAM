@@ -48,7 +48,7 @@ tmp
     deviceGeometricField
     <
         typename outerProduct<vector, Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -67,7 +67,7 @@ tmp
     deviceGeometricField
     <
         typename outerProduct<vector,Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -92,7 +92,7 @@ tmp
     deviceGeometricField
     <
         typename outerProduct<vector,Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -116,7 +116,7 @@ tmp
     deviceGeometricField
     <
         typename outerProduct<vector,Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -131,7 +131,7 @@ grad
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > tGrad
@@ -149,7 +149,7 @@ tmp
     deviceGeometricField
     <
         typename outerProduct<vector,Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -168,7 +168,7 @@ tmp
     deviceGeometricField
     <
         typename outerProduct<vector,Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >

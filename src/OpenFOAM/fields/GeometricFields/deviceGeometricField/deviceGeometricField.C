@@ -175,7 +175,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::~deviceGeometricField()
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
 template <class Type, template<class> class PatchField, class GeoMesh>
-inline Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> 
+inline Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>>
 Foam::deviceGeometricField<Type, PatchField, GeoMesh>::clone() const
 {
     tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> fld
@@ -353,7 +353,7 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storeOldTime() const
 
 //- Return non-const old time field
 template <class Type, template<class> class PatchField, class GeoMesh>
-const Foam::deviceGeometricField<Type, PatchField, GeoMesh>& 
+const Foam::deviceGeometricField<Type, PatchField, GeoMesh>&
 Foam::deviceGeometricField<Type, PatchField, GeoMesh>::oldTime() const
 {
     if (!field0Ptr_)

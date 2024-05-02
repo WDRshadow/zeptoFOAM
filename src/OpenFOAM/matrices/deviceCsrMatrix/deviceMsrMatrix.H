@@ -30,7 +30,7 @@ Class
 
 Description
     deviceMsrMatrix is a general matrix class in which the coefficients of
-    the upper and lower triangular matrix are stored in a single array, 
+    the upper and lower triangular matrix are stored in a single array,
     while diagonal coefficients are kept separetd.
 
     Addressing arrays of off-diagonale values  must be supplied for the
@@ -120,7 +120,7 @@ public:
     //- Member Functions
 
         //- Access to addressing
-            
+
 
         //- Access to coefficients
         const deviceField<scalar>& diagValues() const;

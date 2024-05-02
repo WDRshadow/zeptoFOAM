@@ -82,7 +82,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::outerProduct<Foam::vector, Type>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >
@@ -145,7 +145,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::outerProduct<Foam::vector, Type>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >
@@ -164,7 +164,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::outerProduct<Foam::vector, Type>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >

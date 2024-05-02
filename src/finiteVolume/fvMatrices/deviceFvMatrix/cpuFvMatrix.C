@@ -187,4 +187,5 @@ template void Foam::deviceFvMatrix<Foam::vector>::addBoundarySource
     deviceField<vector>& source,
     const bool couples
 ) const;
+
 // ************************************************************************* //

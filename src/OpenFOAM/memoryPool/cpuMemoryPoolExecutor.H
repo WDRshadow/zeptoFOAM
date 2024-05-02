@@ -83,8 +83,8 @@ public:
         {
             for (size_t j = 0; j < sizeOfValue; j++ )
             {
-                tmpPtr[i+j] = tmpValue[j];                
-            } 
+                tmpPtr[i+j] = tmpValue[j];
+            }
         }
     };
 

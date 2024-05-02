@@ -57,7 +57,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > grad
@@ -71,7 +71,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > grad
@@ -85,7 +85,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > grad
@@ -100,7 +100,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > grad
@@ -115,7 +115,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > grad
@@ -129,7 +129,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename outerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > grad

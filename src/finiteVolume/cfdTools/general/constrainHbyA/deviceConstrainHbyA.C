@@ -31,7 +31,7 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::deviceGeometricField<Foam::vector, Foam::fvPatchField, Foam::volMesh>> 
+Foam::tmp<Foam::deviceGeometricField<Foam::vector, Foam::fvPatchField, Foam::volMesh>>
 Foam::constrainHbyA
 (
     const tmp<deviceGeometricField<Foam::vector, fvPatchField, volMesh>>& tHbyA,

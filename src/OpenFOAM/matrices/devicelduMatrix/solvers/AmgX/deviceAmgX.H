@@ -66,7 +66,7 @@ class deviceAmgX
 
         //- Matrix format decided for AmgX
         static word matType_;
-        
+
 
     // Private Member Data
 

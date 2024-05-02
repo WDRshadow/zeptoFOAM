@@ -39,4 +39,5 @@ void deviceSynchronize()
 #ifdef have_cuda
     cudaDeviceSynchronize();
 #endif
+    return;
 }

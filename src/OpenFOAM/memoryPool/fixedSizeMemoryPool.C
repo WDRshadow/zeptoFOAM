@@ -138,7 +138,7 @@ void* Foam::fixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
     FatalErrorInFunction
         << "No large enough block in memory in pool for block size " << size
         << exit(FatalError);
-    
+
     return nullptr; //avoid return warning
 };
 
@@ -150,7 +150,7 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
     if (block == this->usedBlockList_.end())
     {
         FatalErrorInFunction
-            << "trying to deallocate non-existent block at address "<< reinterpret_cast<uint64_t>(ptr) <<nl; 
+            << "trying to deallocate non-existent block at address "<< reinterpret_cast<uint64_t>(ptr) <<nl;
         return;
     }
 
@@ -375,7 +375,7 @@ void Foam::fixedSizeMemoryPool::showAllocated(bool relative)
         offset = reinterpret_cast<uint64_t>(this->v_);
     for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
         Info
-            << "At address: "<< reinterpret_cast<uint64_t>(ii->first) - offset 
+            << "At address: "<< reinterpret_cast<uint64_t>(ii->first) - offset
             << " allocated block of size " << ii->second << " bytes." << nl;
 }
 
@@ -386,7 +386,7 @@ void Foam::fixedSizeMemoryPool::showUnallocated(bool relative)
         offset = reinterpret_cast<uint64_t>(this->v_);
     for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
         Info
-            << "At address: "<< reinterpret_cast<uint64_t>(ii->first) - offset 
+            << "At address: "<< reinterpret_cast<uint64_t>(ii->first) - offset
             << " allocated block of size " << ii->second << " bytes." << nl;
 };
 

@@ -385,7 +385,7 @@ void Foam::deviceCsrMatrix::localToGlobalColIndices
 )
 {
     int numBlocks;
-    
+
     if(nRows > 0)
     {
         numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
@@ -479,7 +479,7 @@ void Foam::deviceCsrMatrix::initializeValue
 )
 {
     int numBlocks;
-    
+
     // Initialize valuesTmp = [(diag), (upper), (lower)]
     if(nCells > 0)
     {
@@ -491,7 +491,7 @@ void Foam::deviceCsrMatrix::initializeValue
             valuesTmp
         );
     }
-    
+
     numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeValueUL<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (

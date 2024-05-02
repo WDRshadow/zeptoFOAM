@@ -272,7 +272,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
 ) const
 {
     const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
-    
+
     label nCells = psi.size();
 
     const linearSolverContextTable<AmgXLinearSolverContext<matrix>>& contexts =
@@ -289,7 +289,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     ctx.performance = solPerf;
 
     AmgXSolver& amgx = ctx.amgx_;
-    
+
     matrix& Amat = ctx.Amat_;
 
     label nGlobalCells;
@@ -368,12 +368,12 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     }
     else
     {
-        FatalErrorInFunction << "Invilid matrix type for Amgx. Allowed are: CSR, MSR." 
+        FatalErrorInFunction << "Invilid matrix type for Amgx. Allowed are: CSR, MSR."
             << nl << abort(FatalError);
-        
+
         return solverPerf;
     }
-    
+
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //

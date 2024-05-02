@@ -65,7 +65,7 @@ protected:
     char* v_;
 
 public:
-    
+
     //declare interface as friend
     friend class MemoryPool;
 
@@ -138,7 +138,7 @@ public:
     {
         return allocatedSize_;
     };
-    
+
     // Returns unallocated size
     uint64_t unallocatedSize() const
     {

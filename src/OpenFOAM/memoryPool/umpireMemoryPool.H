@@ -109,7 +109,7 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     );
-    
+
     // set the memory to scalar one
     void memSetScalarOne
     (
@@ -118,7 +118,7 @@ public:
         uint64_t offsetInBytes
     );
 
-    // Set the memory to an int value using built in memset function of umpire 
+    // Set the memory to an int value using built in memset function of umpire
     void memSet
     (
         void* poolPtr,
@@ -126,7 +126,7 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     );
-    
+
     // Copy from one block of the memory pool to another
     void memCopy
     (
@@ -150,7 +150,7 @@ public:
     };
 
     // Returns allocated size
-    uint64_t unallocatedSize() const 
+    uint64_t unallocatedSize() const
     {
         return this->size() - this->allocatedSize();
     };
@@ -167,7 +167,7 @@ public:
     {
         NotImplemented;
     };
-    
+
     // Prints list of unallocated blocks
     void showUnallocated(bool relative = false)
     {

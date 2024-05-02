@@ -66,7 +66,7 @@ Type sum(const deviceField<Type>& fld)
 template<class Type>
 scalar dot
 (
-    const deviceField<Type>& fld1, 
+    const deviceField<Type>& fld1,
     const deviceField<Type>& fld2
 )
 {
@@ -130,7 +130,7 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
         const Foam::deviceField<Foam::Type>& tA,                              \
         const Foam::deviceField<Foam::Type>& tB,                              \
         const Foam::deviceField<Foam::scalar>& tC                             \
-    );                                                                        
+    );
 
 template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::neg
 (

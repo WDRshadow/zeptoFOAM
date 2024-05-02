@@ -44,7 +44,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::innerProduct<Foam::vector, Type>::type,
-        Foam::fvsPatchField, 
+        Foam::fvsPatchField,
         Foam::surfaceMesh
     >
 >
@@ -60,7 +60,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         deviceGeometricField
         <
             typename Foam::innerProduct<Foam::vector, Type>::type,
-            fvsPatchField, 
+            fvsPatchField,
             surfaceMesh
         >
     > tsf
@@ -68,7 +68,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         new deviceGeometricField
         <
             typename Foam::innerProduct<Foam::vector, Type>::type,
-            fvsPatchField, 
+            fvsPatchField,
             surfaceMesh
         >
         (
@@ -169,7 +169,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::innerProduct<Foam::vector, Type>::type,
-        Foam::fvsPatchField, 
+        Foam::fvsPatchField,
         Foam::surfaceMesh
     >
 >
@@ -194,7 +194,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         deviceGeometricField
         <
             typename Foam::innerProduct<Foam::vector, Type>::type,
-            Foam::fvsPatchField, 
+            Foam::fvsPatchField,
             Foam::surfaceMesh
         >
     > tsf = dotInterpolate(Sf, vf, weights(vf));
@@ -224,7 +224,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         deviceGeometricField
         <
             Type,
-            fvsPatchField, 
+            fvsPatchField,
             surfaceMesh
         >
     > tsf
@@ -232,7 +232,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         new deviceGeometricField
         <
             Type,
-            fvsPatchField, 
+            fvsPatchField,
             surfaceMesh
         >
         (
@@ -350,7 +350,7 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
     <                                                                              \
         Foam::deviceGeometricField                                                 \
         <                                                                          \
-            Foam::Type,                                                            \ 
+            Foam::Type,                                                            \
             Foam::fvsPatchField,                                                   \
             Foam::surfaceMesh                                                      \
         >                                                                          \

@@ -78,7 +78,7 @@ tmp
     deviceGeometricField
     <
         typename innerProduct<vector, Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -102,7 +102,7 @@ tmp
     deviceGeometricField
     <
         typename innerProduct<vector, Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -127,7 +127,7 @@ tmp
     deviceGeometricField
     <
         typename innerProduct<vector, Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >
@@ -146,7 +146,7 @@ tmp
     deviceGeometricField
     <
         typename innerProduct<vector, Type>::type,
-        fvPatchField, 
+        fvPatchField,
         volMesh
     >
 >

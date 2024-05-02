@@ -136,7 +136,7 @@ protected:
 
         void localToGlobalColIndices
         (
-            
+
             const int   nIntFaces,
             const int   lowOffGlobal,
             const int   uppOffGlobal,
@@ -159,7 +159,7 @@ protected:
 
         void initializeValue
         (
-            
+
             const int   nIntFaces,
             const double * const upper,
             const double * const lower,

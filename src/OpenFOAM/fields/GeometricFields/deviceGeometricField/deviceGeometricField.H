@@ -285,7 +285,7 @@ public:
     deviceGeometricField<Type, PatchField, GeoMesh>& reciprocal();
 
     // Member Operators
-        
+
         //- Negate the field inplace. See notes in Field
         void negate();
 

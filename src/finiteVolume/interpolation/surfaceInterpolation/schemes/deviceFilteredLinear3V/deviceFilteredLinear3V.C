@@ -34,7 +34,7 @@ Description
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>> 
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceFilteredLinear3V<Type>::limiter
 (
     const deviceGeometricField<Type, fvPatchField, volMesh>& vf

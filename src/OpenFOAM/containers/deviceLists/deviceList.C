@@ -225,7 +225,7 @@ void Foam::deviceList<T>::copy(const deviceList<T>& srcList, uint64_t tgtOffset,
     if (this->v_)
         MemoryPool::getInstance()->memCopy
         (
-            (void*)this->v_, 
+            (void*)this->v_,
             (void*)srcList.cdata(),
             srcList.size()*sizeof(T),
             tgtOffset*sizeof(T),
@@ -296,7 +296,7 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
         return;
 
     if constexpr(std::is_integral<T>::value) // this works with char and label
-    {   
+    {
         MemoryPool::getInstance()->memSet
         (
             (void*)this->v_,
@@ -349,7 +349,7 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
                 offset*sizeof(T)
             );
         }
-        
+
     }
     else
     {

@@ -209,7 +209,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename innerProduct<vector, Type>::type,
-            Foam::fvsPatchField, 
+            Foam::fvsPatchField,
             Foam::surfaceMesh
         >
     > dotInterpolate
@@ -227,7 +227,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename innerProduct<vector, Type>::type,
-            Foam::fvsPatchField, 
+            Foam::fvsPatchField,
             Foam::surfaceMesh
         >
     > dotInterpolate

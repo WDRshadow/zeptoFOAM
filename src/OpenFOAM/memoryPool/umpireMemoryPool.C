@@ -58,7 +58,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
                                                                         initial_size, /*default 512 Mb*/
                                                                         min_block_size); /*default 1Mb*/
-                                                                        
+
     tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator);
     st_ = new umpire::strategy::DynamicPoolList("strategy",hostAllocator.getId(),hostAllocator);
 
@@ -187,8 +187,8 @@ void Foam::umpireMemoryPool::memSet
         {
             for (size_t j = 0; j < sizeOfValue; j++ )
             {
-                tmpPtr[i+j] = tmpValue[j];                
-            } 
+                tmpPtr[i+j] = tmpValue[j];
+            }
         }
         // -------------------------------------------//
        this->rm_.copy(poolPtr, (void*)tmpPtr, size);

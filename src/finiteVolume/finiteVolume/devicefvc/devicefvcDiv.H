@@ -70,7 +70,7 @@ namespace devicefvc
         deviceGeometricField
         <
             typename innerProduct<vector, Type>::type,
-            fvPatchField, 
+            fvPatchField,
             volMesh
         >
     > div

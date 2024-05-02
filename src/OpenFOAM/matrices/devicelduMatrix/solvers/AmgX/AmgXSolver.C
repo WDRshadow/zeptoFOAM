@@ -350,7 +350,7 @@ void Foam::AmgXSolver::solve
     const scalar* bscalar
 )
 {
-    
+
     //- Upload vectors to AmgX
     AMGX_vector_upload(AmgXP, nLocalRows, 1, pscalar);
     AMGX_vector_upload(AmgXRHS, nLocalRows, 1, bscalar);

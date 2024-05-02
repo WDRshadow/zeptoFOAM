@@ -152,7 +152,7 @@ Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::outerProduct<Foam::vector, Type>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >
@@ -226,7 +226,7 @@ void Foam::fv::deviceGaussGrad<Type>::correctBoundaryConditions
     deviceGeometricField
     <
         typename outerProduct<vector, Type>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >& gGrad
 )
@@ -262,7 +262,7 @@ template Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::outerProduct<Foam::vector, Foam::scalar>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >
@@ -278,7 +278,7 @@ template void Foam::fv::deviceGaussGrad<Foam::scalar>::correctBoundaryConditions
     deviceGeometricField
     <
         typename outerProduct<Foam::vector, Foam::scalar>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >& gGrad
 );
@@ -288,7 +288,7 @@ template Foam::tmp
     Foam::deviceGeometricField
     <
         typename Foam::outerProduct<Foam::vector, Foam::vector>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >
 >
@@ -304,7 +304,7 @@ template void Foam::fv::deviceGaussGrad<Foam::vector>::correctBoundaryConditions
     deviceGeometricField
     <
         typename outerProduct<Foam::vector, Foam::vector>::type,
-        Foam::fvPatchField, 
+        Foam::fvPatchField,
         Foam::volMesh
     >& gGrad
 );

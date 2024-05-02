@@ -145,13 +145,13 @@ public:
 
     // Make geometric data
     void makeV() const;
-    
+
     void makeSf() const;
-    
+
     void makeMagSf() const;
-    
+
     void makeC() const;
-    
+
     void makeCf() const;
 
     // This function returns a pointer to the cell volumes field
