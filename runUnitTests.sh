@@ -97,10 +97,10 @@ launchUnitTest()
         #fi
         launchCommand="mpirun ${launchCommand}"
         # Parallel run
-        ${launchCommand} > ${tempFileName}
+        ${launchCommand} > ${tempFileName} 2> ${tempFileName}_err
     else
         # Serial run
-        ./${unitTest} > ${tempFileName}
+        ./${unitTest} > ${tempFileName} 2> ${tempFileName}_err
     fi
 }
 
@@ -209,6 +209,7 @@ fi
 # Run unit tests
 passed=0
 failed=0
+errors="false"
 if [[ -d ${TMPDIR} ]]; then :
     TMPDIR_LOCAL="${TMPDIR}"
 else
@@ -233,7 +234,11 @@ for unitTest in "${unitTestList[@]}"; do :
         grep -E "(PASS|FAIL)" ${tempFileName}
         passed=$((passed+$(grep "PASS" ${tempFileName} | wc -l)))
         failed=$((failed+$(grep "FAIL" ${tempFileName} | wc -l)))
-        rm -rf ${tempFileName}
+        if [[ ! -z $(cat ${tempFileName}_err) ]]; then :
+            errors="true"
+            cat ${tempFileName}_err
+        fi
+        rm -rf ${tempFileName} ${tempFileName}_err
 
     done
     cd ../..
@@ -250,5 +255,9 @@ echo "Tests run    :  $((passed+failed))"
 echo "Tests passed :  ${passed}"
 echo "Tests failed :  ${failed}"
 echo ""
+if [[ "${errors}" == "true" ]]; then :
+    echo "Some unit tests returned errors"
+echo ""
+fi
 
 #------------------------------------------------------------------------------

@@ -345,7 +345,7 @@ inline scalar cmpScalingFactor
             scalingFactor += A.boundaryCoeffs()[patchi].component(cmpt)().normL1();
         }
     }
-	return scalingFactor;
+    return scalingFactor;
 }
 
 
