@@ -183,12 +183,13 @@ void cudaNutWALE
 }
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
+Foam::tmp<Foam::deviceGeometricField<Foam::tensor, Foam::fvPatchField, Foam::volMesh>> 
+Foam::deviceWALE::Sd
 (
-    const deviceVolumeField<tensor>& gradU
+    const deviceVolTensorField& gradU
 ) const
 {
-    tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
+    tmp<deviceVolTensorField> sdVf(new deviceVolTensorField("sd", gradU.mesh(), tensor()));
 
     label internalSize = sdVf().internalField().size();
     label numPatches = sdVf().boundaryField().numPatches();
@@ -225,14 +226,15 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     //return devSymm(gradU & gradU);
 }
 
-Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>> 
+Foam::deviceWALE::k
 (
-    const deviceVolumeField<tensor>& gradU
+    const deviceVolTensorField& gradU
 ) const
 {
-    tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
-    tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
-    tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
+    tmp<deviceVolScalarField> magSqrSdVf(new deviceVolScalarField("magSqrSd", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> magSqrSymmGU(new deviceVolScalarField("magSqrSymmGU", gradU.mesh(), 0.0));
+    tmp<deviceVolTensorField> sdVf(Sd(gradU));
 
     label internalSize = sdVf().internalField().size();
     label numPatches = sdVf().boundaryField().numPatches();
@@ -268,7 +270,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     }
     deviceSynchronize();
 
-    tmp<deviceVolumeField<scalar>> kRet(new deviceVolumeField<scalar>("kRet", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> kRet(new deviceVolScalarField("kRet", gradU.mesh(), 0.0));
 
     cudaKRetWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -310,12 +312,12 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 
 Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 (
-    const deviceVolumeField<vector>& U
+    const deviceVolVectorField& U
 )
 {
-    deviceVolumeField<tensor> divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
-    tmp<deviceVolumeField<scalar>> nuEff(this->nuEff());
-    const tmp<deviceVolumeField<tensor>> gradU(devicefvc::grad(U));
+    deviceVolTensorField divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
+    tmp<deviceVolScalarField> nuEff(this->nuEff());
+    const tmp<deviceVolTensorField> gradU(devicefvc::grad(U));
     label internalSize = U.internalField().size();
     label numPatches = U.boundaryField().numPatches();
 
@@ -360,7 +362,7 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 
 void Foam::deviceWALE::correctNut()
 {
-    const tmp<deviceVolumeField<scalar>> k(this->k(devicefvc::grad(this->U_)));
+    const tmp<deviceVolScalarField> k(this->k(devicefvc::grad(this->U_)));
     //this->nut_ = Ck_*this->delta()*sqrt(this->k(fvc::grad(this->U_)));
 
     label internalSize = k().internalField().size();

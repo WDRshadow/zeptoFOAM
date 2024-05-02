@@ -28,8 +28,7 @@ License
 
 #include "deviceSteadyStateDdtScheme.H"
 #include "deviceFvMatrix.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -48,7 +47,7 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 deviceSteadyStateDdtScheme<Type>::fvmDdt
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     tmp<deviceFvMatrix<Type>> tfvm
@@ -69,7 +68,7 @@ template<class Type>
 tmp<typename deviceSteadyStateDdtScheme<Type>::fluxFieldType>
 deviceSteadyStateDdtScheme<Type>::fvcDdtPhiCorr
 (
-    const deviceVolumeField<Type>& U,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
     const fluxFieldType& phi
 )
 {

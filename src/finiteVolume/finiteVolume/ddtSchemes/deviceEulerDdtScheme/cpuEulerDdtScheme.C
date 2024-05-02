@@ -29,7 +29,7 @@ License
 
 #include "deviceEulerDdtScheme.H"
 #include "deviceFvMatrix.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "kernels.H"
 #include "deviceField.H"
 
@@ -49,7 +49,7 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 deviceEulerDdtScheme<Type>::fvmDdt
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     tmp<deviceFvMatrix<Type>> tfvm
@@ -85,16 +85,16 @@ deviceEulerDdtScheme<Type>::fvmDdt
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template tmp<deviceFvMatrix<scalar>>
+template tmp<deviceFvScalarMatrix>
 deviceEulerDdtScheme<scalar>::fvmDdt
 (
-    const deviceVolumeField<scalar>& vf
+    const deviceVolScalarField& vf
 );
 
-template tmp<deviceFvMatrix<vector>>
+template tmp<deviceFvVectorMatrix>
 deviceEulerDdtScheme<vector>::fvmDdt
 (
-    const deviceVolumeField<vector>& vf
+    const deviceVolVectorField& vf
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

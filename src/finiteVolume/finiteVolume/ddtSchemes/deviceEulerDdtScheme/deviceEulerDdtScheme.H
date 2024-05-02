@@ -102,14 +102,14 @@ public:
 
         tmp<deviceFvMatrix<Type>> fvmDdt
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         );
 
         typedef typename deviceDdtScheme<Type>::fluxFieldType fluxFieldType;
 
         tmp<fluxFieldType> fvcDdtPhiCorr
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi
         );
 

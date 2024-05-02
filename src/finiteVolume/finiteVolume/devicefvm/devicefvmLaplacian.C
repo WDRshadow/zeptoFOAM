@@ -25,7 +25,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "volFields.H"
 #include "surfaceFields.H"
 #include "deviceFvMatrix.H"
@@ -47,8 +47,8 @@ template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
 laplacian
 (
-    const deviceVolumeField<GType>& gamma,
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<GType, fvPatchField, volMesh>& gamma,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& name
 )
 {
@@ -63,8 +63,8 @@ template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
 laplacian
 (
-    const deviceVolumeField<GType>& gamma,
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<GType, fvPatchField, volMesh>& gamma,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     return devicefvm::laplacian<Type, GType>

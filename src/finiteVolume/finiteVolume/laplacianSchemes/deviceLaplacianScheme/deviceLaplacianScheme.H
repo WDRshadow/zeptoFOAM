@@ -48,8 +48,8 @@ SourceFiles
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
 #include "deviceField.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
+#include "deviceFvMatricesFwd.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -57,7 +57,6 @@ namespace Foam
 {
 
 // Forward declarations
-template<class Type> class deviceFvMatrix;
 class fvMesh;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -162,14 +161,14 @@ public:
 
         virtual tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
-            const deviceSurfaceField<GType>&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<GType, fvsPatchField, surfaceMesh>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) = 0;
 
         virtual tmp<deviceFvMatrix<Type>> fvmLaplacian
         (
-            const deviceVolumeField<GType>&,
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<GType, fvPatchField, volMesh>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         );
 };
 

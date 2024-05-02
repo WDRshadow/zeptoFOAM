@@ -42,7 +42,7 @@ SourceFiles
 
 #include "tmp.H"
 #include "deviceSurfaceInterpolationScheme.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "deviceLinear.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
@@ -151,11 +151,15 @@ public:
 
         virtual tmp
         <
-            deviceVolumeField
-            <typename innerProduct<vector, Type>::type>
+            deviceGeometricField
+            <
+                typename innerProduct<vector, Type>::type,
+                fvPatchField, 
+                volMesh
+            >
         > fvcDiv
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) = 0;
 };
 

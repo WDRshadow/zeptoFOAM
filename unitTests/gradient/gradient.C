@@ -41,8 +41,7 @@ Description
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
@@ -96,7 +95,7 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     InfoIfVerbose << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<scalar> devT("T", devMesh, T);
+    deviceVolScalarField devT("T", devMesh, T);
 
     // --------------------------------------------------------
     // Gradient
@@ -117,7 +116,7 @@ int main(int argc, char *argv[])
     InfoIfVerbose << "Computing gradient on device..." << nl;
     timer_.tic();
     pushProf("Gradient Computation (CUDA)")
-    tmp<deviceVolumeField<vector>> devGradT
+    tmp<deviceVolVectorField> devGradT
     (
         devicefvc::grad<scalar>(devT)
     );
@@ -153,7 +152,7 @@ int main(int argc, char *argv[])
         InfoIfVerbose << "Computing divergence on device..." << nl;
         timer_.tic();
         pushProf("Divergence computation (CUDA)")
-        tmp<deviceVolumeField<scalar>> devLaplacianT
+        tmp<deviceVolScalarField> devLaplacianT
         (
             devicefvc::div<vector>(devGradT)
         );

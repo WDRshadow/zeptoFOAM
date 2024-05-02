@@ -38,11 +38,17 @@ SourceFiles
 #define deviceSurfaceInterpolate_H
 
 #include "tmp.H"
-#include "deviceField.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
-#include "deviceSurfaceInterpolationScheme.H"
 #include "one.H"
+#include "deviceField.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
+#include "deviceGeometricField.H"
+#include "deviceSurfaceInterpolationScheme.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -143,9 +149,9 @@ namespace devicefvc
 */
     //- Interpolate field onto faces using scheme given by name in fvSchemes
     template<class Type>
-    static tmp<deviceSurfaceField<Type>> interpolate
+    static tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> interpolate
     (
-        const deviceVolumeField<Type>& vf,
+        const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
         const word& name
     );
 /*
@@ -160,9 +166,9 @@ namespace devicefvc
 */
     //- Interpolate field onto faces using 'interpolate(\<name\>)'
     template<class Type>
-    static tmp<deviceSurfaceField<Type>> interpolate
+    static tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> interpolate
     (
-        const deviceVolumeField<Type>& vf
+        const deviceGeometricField<Type, fvPatchField, volMesh>& vf
     );
 /*
     //- Interpolate tmp field onto faces using 'interpolate(\<name\>)'
@@ -200,14 +206,16 @@ namespace devicefvc
     static
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            typename innerProduct<vector, Type>::type
+            typename innerProduct<vector, Type>::type,
+            Foam::fvsPatchField, 
+            Foam::surfaceMesh
         >
     > dotInterpolate
     (
-        const Foam::deviceSurfaceField<Foam::vector>& Sf,
-        const deviceVolumeField<Type>& tvf
+        const Foam::deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>& Sf,
+        const deviceGeometricField<Type, fvPatchField, volMesh>& tvf
     );
 
     //- Interpolate tmp field onto faces
@@ -216,14 +224,16 @@ namespace devicefvc
     static
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            typename innerProduct<vector, Type>::type
+            typename innerProduct<vector, Type>::type,
+            Foam::fvsPatchField, 
+            Foam::surfaceMesh
         >
     > dotInterpolate
     (
-        const Foam::deviceSurfaceField<Foam::vector>& Sf,
-        const tmp<deviceVolumeField<Type>>& tvf
+        const Foam::deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>& Sf,
+        const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf
     );
 }
 

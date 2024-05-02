@@ -37,9 +37,6 @@ SourceFiles
 #ifndef devicefvmLaplacian_H
 #define devicefvmLaplacian_H
 
-
-#include "deviceVolumeField.H"
-#include "deviceGeometricField.H"
 #include "volFieldsFwd.H"
 #include "surfaceFieldsFwd.H"
 #include "deviceFvMatrix.H"
@@ -62,8 +59,8 @@ namespace devicefvm
     tmp<deviceFvMatrix<Type>>
     laplacian
     (
-        const deviceVolumeField<GType>& gamma,
-        const deviceVolumeField<Type>& vf,
+        const deviceGeometricField<GType, fvPatchField, volMesh>& gamma,
+        const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
         const word& name
     );
 
@@ -71,8 +68,8 @@ namespace devicefvm
     tmp<deviceFvMatrix<Type>>
     laplacian
     (
-        const deviceVolumeField<GType>& gamma,
-        const deviceVolumeField<Type>& vf
+        const deviceGeometricField<GType, fvPatchField, volMesh>& gamma,
+        const deviceGeometricField<Type, fvPatchField, volMesh>& vf
     );
 }
 

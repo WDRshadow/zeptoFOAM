@@ -43,15 +43,19 @@ namespace fv
 template<class Type>
 tmp
 <
-    deviceVolumeField
-    <typename innerProduct<vector, Type>::type>
+    deviceGeometricField
+    <
+        typename innerProduct<vector, Type>::type,
+        Foam::fvPatchField, 
+        Foam::volMesh
+    >
 >
 deviceGaussDivScheme<Type>::fvcDiv
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
-    deviceVolumeField<scalar> vsf
+    deviceVolScalarField vsf
     (
         "vsf",
         vf.mesh(),
@@ -60,8 +64,12 @@ deviceGaussDivScheme<Type>::fvcDiv
 
     tmp
     <
-        deviceVolumeField
-        <typename innerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename innerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > tDiv
     (
         devicefvc::surfaceIntegrate

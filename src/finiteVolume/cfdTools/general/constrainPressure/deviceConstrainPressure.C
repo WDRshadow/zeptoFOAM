@@ -37,10 +37,10 @@ License
 template</*class RhoType,*/ class RAUType, class MRFType>
 void Foam::constrainPressure
 (
-    deviceVolumeField<scalar>& p,
+    deviceVolScalarField& p,
     // const RhoType& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rhorAU,
     const MRFType& MRF
 )
@@ -85,10 +85,10 @@ void Foam::constrainPressure
 /* template<class RAUType>
 void Foam::constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<scalar>& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    deviceVolScalarField& p,
+    const deviceVolScalarField& rho,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rAU
 )
 {
@@ -99,9 +99,9 @@ void Foam::constrainPressure
 /* template<class RAUType, class MRFType>
 void Foam::constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rAU,
     const MRFType& MRF
 )
@@ -113,9 +113,9 @@ void Foam::constrainPressure
 template<class RAUType>
 void Foam::constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rAU
 )
 {
@@ -126,20 +126,20 @@ void Foam::constrainPressure
 
 template void Foam::constrainPressure
 (
-    deviceVolumeField<scalar>& p,
+    deviceVolScalarField& p,
     // const RhoType& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
-    const deviceVolumeField<scalar>& rhorAU,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
+    const deviceVolScalarField& rhorAU,
     const deviceNullMRF& MRF
 );
 
 template void Foam::constrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
-    const deviceVolumeField<scalar>& rAU
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
+    const deviceVolScalarField& rAU
 );
 
 // ************************************************************************* //

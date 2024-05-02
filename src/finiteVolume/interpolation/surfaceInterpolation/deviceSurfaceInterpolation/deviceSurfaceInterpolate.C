@@ -204,17 +204,17 @@ Foam::fvc::interpolate
 */
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::devicefvc::interpolate
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& name
 )
 {
     if (surfaceInterpolation::debug)
     {
         InfoInFunction
-            << "interpolating deviceVolumeField<Type> "
+            << "interpolating deviceGeometricField<Type, fvPatchField, volMesh> "
             << vf.name() << " using " << name
             << endl;
     }
@@ -245,16 +245,16 @@ Foam::fvc::interpolate
 */
 
 template<class Type>
-Foam::tmp<Foam::deviceSurfaceField<Type>>
+Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::devicefvc::interpolate
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     if (surfaceInterpolation::debug)
     {
         InfoInFunction
-            << "interpolating deviceVolumeField<Type> "
+            << "interpolating deviceGeometricField<Type, fvPatchField, volMesh> "
             << vf.name() << " using run-time selected scheme"
             << endl;
     }
@@ -319,15 +319,17 @@ Foam::fvc::interpolate
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceSurfaceField
+    Foam::deviceGeometricField
     <
-        typename Foam::innerProduct<Foam::vector, Type>::type
+        typename Foam::innerProduct<Foam::vector, Type>::type,
+        Foam::fvsPatchField, 
+        Foam::surfaceMesh
     >
 >
 Foam::devicefvc::dotInterpolate
 (
-    const Foam::deviceSurfaceField<Foam::vector>& Sf,
-    const Foam::deviceVolumeField<Type>& vf
+    const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>& Sf,
+    const Foam::deviceGeometricField<Type, Foam::fvPatchField, Foam::volMesh>& vf
 )
 {
     /*if (surfaceInterpolation::debug)
@@ -349,22 +351,26 @@ Foam::devicefvc::dotInterpolate
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceSurfaceField
+    Foam::deviceGeometricField
     <
-        typename Foam::innerProduct<Foam::vector, Type>::type
+        typename Foam::innerProduct<Foam::vector, Type>::type,
+        Foam::fvsPatchField, 
+        Foam::surfaceMesh
     >
 >
 Foam::devicefvc::dotInterpolate
 (
-    const Foam::deviceSurfaceField<Foam::vector>& Sf,
-    const tmp<deviceVolumeField<Type>>& tvf
+    const Foam::deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>& Sf,
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf
 )
 {
     tmp
     <
-        deviceSurfaceField
+        deviceGeometricField
         <
-            typename Foam::innerProduct<Foam::vector, Type>::type
+            typename Foam::innerProduct<Foam::vector, Type>::type,
+            fvsPatchField, 
+            surfaceMesh
         >
     > tsf = dotInterpolate(Sf, tvf());
     tvf.clear();

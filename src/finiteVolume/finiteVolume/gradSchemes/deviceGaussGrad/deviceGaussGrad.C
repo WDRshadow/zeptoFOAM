@@ -34,19 +34,21 @@ License
 template<class Type>
 Foam::tmp
 <
-    Foam::deviceVolumeField
+    Foam::deviceGeometricField
     <
-        typename Foam::outerProduct<Foam::vector, Type>::type
+        typename Foam::outerProduct<Foam::vector, Type>::type,
+        Foam::fvPatchField, 
+        Foam::volMesh
     >
 >
 Foam::fv::deviceGaussGrad<Type>::calcGrad
 (
-    const deviceVolumeField<Type>& vsf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vsf,
     const word& name
 ) const
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    typedef deviceVolumeField<GradType> GradFieldType;
+    typedef deviceGeometricField<GradType, fvPatchField, volMesh> GradFieldType;
 
     tmp<GradFieldType> tgGrad
     (

@@ -34,8 +34,7 @@ finiteVolume/interpolation/surfaceInterpolation/schemes/deviceFilteredLinear3V/d
 OpenFOAM/memoryPool/fixedSizeMemoryPool.C
 OpenFOAM/containers/deviceLists/deviceList.C
 OpenFOAM/fields/Fields/deviceField/deviceField.C
-OpenFOAM/fields/GeometricFields/deviceGeometricField/surfaceField/deviceSurfaceField.C
-OpenFOAM/fields/GeometricFields/deviceGeometricField/volumeField/deviceVolumeField.C
+OpenFOAM/fields/GeometricFields/deviceGeometricField/deviceGeometricField.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrix.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrixOperations.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrixUpdateMatrixInterfaces.C

@@ -71,8 +71,7 @@ Description
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
@@ -118,13 +117,13 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     InfoIfVerbose << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<scalar> devp("p", devMesh, p);
+    deviceVolScalarField devp("p", devMesh, p);
 
     InfoIfVerbose << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
+    deviceSurfaceScalarField devphi("phi", devMesh, phi);
 
     InfoIfVerbose << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<vector> devU("U", devMesh, U);
+    deviceVolVectorField devU("U", devMesh, U);
     devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
@@ -173,7 +172,7 @@ int main(int argc, char *argv[])
           + turbulence->divDevReff(U)
         );
 
-        deviceFvMatrix<vector> devUEqn
+        deviceFvVectorMatrix devUEqn
         (
              devicefvm::ddt<vector>(devU)
            + devicefvm::div<vector>(devphi, devU)
@@ -226,7 +225,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compute rAU
             volScalarField rAU(1.0/UEqn.A());
-            deviceVolumeField<scalar> devrAU(devUEqn.A().ref().reciprocal());
+            deviceVolScalarField devrAU(devUEqn.A().ref().reciprocal());
 
             // ------------------------------------------------
             // Compare rAU
@@ -237,7 +236,7 @@ int main(int argc, char *argv[])
             // ------------------------------------------------
             // Compute HbyA
             volVectorField HbyA(constrainHbyA(rAU*UEqn.H(), U, p));
-            deviceVolumeField<vector> devHbyA(constrainHbyA(devrAU*devUEqn.H(), devU, devp));
+            deviceVolVectorField devHbyA(constrainHbyA(devrAU*devUEqn.H(), devU, devp));
 
             // ------------------------------------------------
             // Compare HbyA
@@ -253,7 +252,7 @@ int main(int argc, char *argv[])
                 fvc::flux(HbyA)
               // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
             );
-            deviceSurfaceField<scalar> devPhiHbyA
+            deviceSurfaceScalarField devPhiHbyA
             (
                 "devPhiHbyA",
                 devicefvc::flux(devHbyA)
@@ -304,7 +303,7 @@ int main(int argc, char *argv[])
                 (
                     fvm::laplacian(rAU, p) == fvc::div(phiHbyA)
                 );
-                deviceFvMatrix<scalar> devpEqn
+                deviceFvScalarMatrix devpEqn
                 (
                     devicefvm::laplacian<scalar, scalar>(devrAU, devp) == devicefvc::div(devPhiHbyA)
                 );

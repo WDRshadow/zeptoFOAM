@@ -34,9 +34,10 @@ License
 #include "deviceTransform.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
+Foam::tmp<Foam::deviceGeometricField<Foam::tensor, Foam::fvPatchField, Foam::volMesh>> 
+Foam::deviceWALE::Sd
 (
-    const deviceVolumeField<tensor>& gradU
+    const deviceVolTensorField& gradU
 ) const
 {
            //Tensor & Tensor operator reference
@@ -57,7 +58,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
         //              t.yy() - sph,          0.5*(t.yz() + t.zy()),
         //                                     t.zz() - sph
 
-    tmp<deviceVolumeField<tensor>> sdVf(new deviceVolumeField<tensor>("sd", gradU.mesh(), tensor()));
+    tmp<deviceVolTensorField> sdVf(new deviceVolTensorField("sd", gradU.mesh(), tensor()));
     double* sd = reinterpret_cast<double*>(sdVf.ref().internalField().data());
     const double* gU = reinterpret_cast<const double*>(gradU.internalField().cdata());
     for (label ti=0; ti<sdVf.ref().internalField().size(); ti++)
@@ -118,9 +119,10 @@ Foam::tmp<Foam::deviceVolumeField<Foam::tensor>> Foam::deviceWALE::Sd
     //return devSymm(gradU & gradU);
 }
 
-Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>> 
+Foam::deviceWALE::k
 (
-    const deviceVolumeField<tensor>& gradU
+    const deviceVolTensorField& gradU
 ) const
 {
     // magSqr(tensorField)
@@ -132,9 +134,9 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
     //                t.yy(),                0.5*(t.yz() + t.zy()),
     //                                       t.zz()
 
-    tmp<deviceVolumeField<scalar>> magSqrSdVf(new deviceVolumeField<scalar>("magSqrSd", gradU.mesh(), 0.0));
-    tmp<deviceVolumeField<scalar>> magSqrSymmGU(new deviceVolumeField<scalar>("magSqrSymmGU", gradU.mesh(), 0.0));
-    tmp<deviceVolumeField<tensor>> sdVf(Sd(gradU));
+    tmp<deviceVolScalarField> magSqrSdVf(new deviceVolScalarField("magSqrSd", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> magSqrSymmGU(new deviceVolScalarField("magSqrSymmGU", gradU.mesh(), 0.0));
+    tmp<deviceVolTensorField> sdVf(Sd(gradU));
 
     const double* sd = reinterpret_cast<const double*>(sdVf().internalField().cdata());
     double* magSqrSd = magSqrSdVf.ref().internalField().data();
@@ -180,7 +182,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
         }
     }
 
-    tmp<deviceVolumeField<scalar>> kRet(new deviceVolumeField<scalar>("kRet", gradU.mesh(), 0.0));
+    tmp<deviceVolScalarField> kRet(new deviceVolScalarField("kRet", gradU.mesh(), 0.0));
     double* kRetInt= kRet.ref().internalField().data();
     const double* magSqrSdInt = magSqrSdVf().internalField().cdata();
     const double* deltaInt = this->delta().internalField().cdata();
@@ -228,12 +230,12 @@ Foam::tmp<Foam::deviceVolumeField<Foam::scalar>> Foam::deviceWALE::k
 
 Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 (
-    const deviceVolumeField<vector>& U
+    const deviceVolVectorField& U
 )
 {
-    deviceVolumeField<tensor> divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
-    tmp<deviceVolumeField<scalar>> nuEff(this->nuEff());
-    const tmp<deviceVolumeField<tensor>> gradU(devicefvc::grad(U));
+    deviceVolTensorField divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
+    tmp<deviceVolScalarField> nuEff(this->nuEff());
+    const tmp<deviceVolTensorField> gradU(devicefvc::grad(U));
     label internalSize = U.internalField().size();
     label numPatches = U.boundaryField().numPatches();
 
@@ -266,7 +268,7 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
 
 void Foam::deviceWALE::correctNut()
 {
-    const tmp<deviceVolumeField<scalar>> k(this->k(devicefvc::grad(this->U_)));
+    const tmp<deviceVolScalarField> k(this->k(devicefvc::grad(this->U_)));
 
     double* nutIntPtr = this->nut_.internalField().data();
     const double* deltaIntPtr = this->delta().internalField().cdata();

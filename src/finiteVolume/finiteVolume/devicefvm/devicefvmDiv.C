@@ -46,8 +46,8 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 div
 (
-    const deviceSurfaceField<scalar>& flux,
-    const deviceVolumeField<Type>& vf,
+    const deviceSurfaceScalarField& flux,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& name
 )
 {
@@ -63,8 +63,8 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 div
 (
-    const tmp<deviceSurfaceField<scalar>>& tflux,
-    const deviceVolumeField<Type>& vf,
+    const tmp<deviceSurfaceScalarField>& tflux,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& name
 )
 {
@@ -77,8 +77,8 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 div
 (
-    const deviceSurfaceField<scalar>& flux,
-    const deviceVolumeField<Type>& vf
+    const deviceSurfaceScalarField& flux,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     return devicefvm::div(flux, vf, "div("+flux.name()+','+vf.name()+')');
@@ -88,8 +88,8 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 div
 (
-    const tmp<deviceSurfaceField<scalar>>& tflux,
-    const deviceVolumeField<Type>& vf
+    const tmp<deviceSurfaceScalarField>& tflux,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     tmp<deviceFvMatrix<Type>> Div(devicefvm::div(tflux(), vf));

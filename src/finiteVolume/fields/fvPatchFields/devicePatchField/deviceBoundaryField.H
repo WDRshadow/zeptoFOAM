@@ -52,8 +52,6 @@ namespace Foam
 
 // Forward Declarations
 class devicelduInterfaceField;
-template <typename T> class deviceVolumeField;
-template <typename T> class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                   Class deviceBoundaryField Declaration
@@ -160,7 +158,7 @@ public:
     //- Sets up conditions of inletOutlet type
     void setUpInletOutlet
     (
-        deviceSurfaceField<typename flux<T>::type>& phiPtr_,
+        deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>& phiPtr_,
         const T inletValue
     );
 

@@ -62,14 +62,15 @@ SourceFiles
 #define Foam_deviceInletOutletPatchField_H
 
 #include "deviceMixedPatchField.H"
+#include "fvsPatchField.H"
+#include "surfaceMesh.H"
+#include "deviceSurfaceFieldsFwd.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-
-// Forward Declarations
-template <typename Type> class deviceSurfaceField;
 
 /*---------------------------------------------------------------------------*\
                    Class deviceInletOutletPatchField Declaration
@@ -85,7 +86,7 @@ protected:
     // Protected Data
 
     //- Pointer to flux field
-    mutable deviceSurfaceField<typename flux<Type>::type>* phiPtr_;
+    mutable deviceGeometricField<typename flux<Type>::type, fvsPatchField, surfaceMesh>* phiPtr_;
 
 
 public:
@@ -170,7 +171,7 @@ public:
     // Member functions
 
         //- Returns pointer to flux field.
-        deviceSurfaceField<typename flux<Type>::type>** phiPtrPtr() { return &phiPtr_; }
+        deviceGeometricField<typename flux<Type>::type, fvsPatchField, surfaceMesh>** phiPtrPtr() { return &phiPtr_; }
 
         //- True: this patch field is altered by assignment.
         virtual bool assignable() const { return true; }

@@ -27,6 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 #include "deviceTurbulenceModel.H"
+#include "deviceFvMatrix.H"
 #include "deviceWALE.H"
 #include "tmp.H"
 
@@ -37,16 +38,16 @@ License
 Foam::deviceTurbulenceModel::deviceTurbulenceModel
 (
     const incompressible::turbulenceModel& foamModel,
-    const deviceVolumeField<vector>& devU,
+    const deviceVolVectorField& devU,
     volScalarField& nutFoam
 ):
     U_(devU),
-    nut_(deviceVolumeField<scalar>("nut", devU.mesh(), nutFoam)),
-    nu_(deviceVolumeField<scalar>("nu", devU.mesh(), 0.0))
+    nut_(deviceVolScalarField("nut", devU.mesh(), nutFoam)),
+    nu_(deviceVolScalarField("nu", devU.mesh(), 0.0))
 {
     Info << "Copying nu field..." << nl << nl;
     volScalarField nu(foamModel.nu()());
-    nu_ = deviceVolumeField<scalar>("nu", devU.mesh(), nu);
+    nu_ = deviceVolScalarField("nu", devU.mesh(), nu);
 }
 
 // Generic patch field constructor
@@ -67,7 +68,7 @@ Foam::deviceTurbulenceModel::New
 (
     const word& modelType,
     const incompressible::turbulenceModel& foamModel,
-    const deviceVolumeField<vector>& devU,
+    const deviceVolVectorField& devU,
     volScalarField& nutFoam
 )
 {

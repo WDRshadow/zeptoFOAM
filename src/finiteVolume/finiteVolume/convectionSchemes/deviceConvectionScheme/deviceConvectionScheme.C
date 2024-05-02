@@ -60,7 +60,7 @@ template<class Type>
 tmp<deviceConvectionScheme<Type>> deviceConvectionScheme<Type>::New
 (
     const fvMesh& mesh,
-    const deviceSurfaceField<scalar>& faceFlux,
+    const deviceSurfaceScalarField& faceFlux,
     Istream& schemeData
 )
 {

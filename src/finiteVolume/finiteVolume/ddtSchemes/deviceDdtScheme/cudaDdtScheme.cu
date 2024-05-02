@@ -31,8 +31,7 @@ License
 #include "global.cuh"
 #include "deviceField.H"
 #include "deviceDdtScheme.H"
-#include "deviceSurfaceField.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -80,9 +79,9 @@ namespace fv
 
 
 template<class Type>
-tmp<deviceSurfaceField<scalar>> deviceDdtScheme<Type>::fvcDdtPhiCoeff
+tmp<deviceSurfaceScalarField> deviceDdtScheme<Type>::fvcDdtPhiCoeff
 (
-    const deviceVolumeField<Type>& U,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
     const typename deviceDdtScheme<Type>::fluxFieldType& phi,
     const typename deviceDdtScheme<Type>::fluxFieldType& phiCorr
 )
@@ -92,9 +91,9 @@ tmp<deviceSurfaceField<scalar>> deviceDdtScheme<Type>::fvcDdtPhiCoeff
         InfoInFunction << "Using standard version" << endl;
     }
 
-    tmp<deviceSurfaceField<scalar>> tddtCouplingCoeff
+    tmp<deviceSurfaceScalarField> tddtCouplingCoeff
     (
-        new deviceSurfaceField<scalar>
+        new deviceSurfaceScalarField
         (
             "ddtCouplingCoeff",
             U.mesh(),
@@ -102,7 +101,7 @@ tmp<deviceSurfaceField<scalar>> deviceDdtScheme<Type>::fvcDdtPhiCoeff
         )
     );
 
-    deviceSurfaceField<scalar>& ddtCouplingCoeff = tddtCouplingCoeff.ref();
+    deviceSurfaceScalarField& ddtCouplingCoeff = tddtCouplingCoeff.ref();
 
     if (ddtPhiCoeff_ < 0)
     {

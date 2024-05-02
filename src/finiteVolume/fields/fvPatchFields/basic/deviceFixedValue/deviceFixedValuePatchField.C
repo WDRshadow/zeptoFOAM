@@ -29,7 +29,7 @@ License
 
 #include "deviceFixedValuePatchField.H"
 #include "deviceMesh.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 

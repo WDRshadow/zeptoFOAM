@@ -30,8 +30,7 @@ License
 #include "deviceMesh.H"
 #include "kernels.H"
 #include "deviceField.H"
-#include "deviceSurfaceField.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -88,25 +87,25 @@ void Foam::deviceMesh::makeV() const
 void Foam::deviceMesh::makeSf() const
 {
     // Copying in the surface area vectors from OpenFOAM mesh
-    this->SfPtr_ = new deviceSurfaceField<vector>("Sf", *this);
+    this->SfPtr_ = new deviceSurfaceVectorField("Sf", *this);
     this->SfPtr_->copyIn(this->mesh_.Sf());
 }
 
 void Foam::deviceMesh::makeMagSf() const
 {
-    this->magSfPtr_ = new deviceSurfaceField<scalar>("magSf", *this);
+    this->magSfPtr_ = new deviceSurfaceScalarField("magSf", *this);
     this->magSfPtr_->copyIn(this->mesh_.magSf());
 }
 
 void Foam::deviceMesh::makeC() const
 {
-    this->CPtr_ = new deviceVolumeField<vector>("C", *this);
+    this->CPtr_ = new deviceVolVectorField("C", *this);
     this->CPtr_->copyIn(this->mesh_.C());
 }
 
 void Foam::deviceMesh::makeCf() const
 {
-    this->CfPtr_ = new deviceSurfaceField<vector>("Cf", *this);
+    this->CfPtr_ = new deviceSurfaceVectorField("Cf", *this);
     this->CfPtr_->copyIn(this->mesh_.Cf());
 }
 

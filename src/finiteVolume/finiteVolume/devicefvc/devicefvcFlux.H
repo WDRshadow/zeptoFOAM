@@ -38,8 +38,7 @@ SourceFiles
 #ifndef devicefvcFlux_H
 #define devicefvcFlux_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -53,10 +52,10 @@ namespace Foam
 namespace devicefvc
 {
     //- Return the face-flux field obtained from the given volVectorField
-    tmp<deviceSurfaceField<scalar>> flux(const deviceVolumeField<vector>& vvf);
+    tmp<deviceSurfaceScalarField> flux(const deviceVolVectorField& vvf);
 
     //- Return the face-flux field obtained from the given tmp volVectorField
-    tmp<deviceSurfaceField<scalar>> flux(const tmp<deviceVolumeField<vector>>& tvvf);
+    tmp<deviceSurfaceScalarField> flux(const tmp<deviceVolVectorField>& tvvf);
 
     /* template<class Type>
     tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> flux

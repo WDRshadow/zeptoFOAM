@@ -76,7 +76,7 @@ void cudaComputeFaceH
     {
         for (int iCompt=0; iCompt<nComps; ++iCompt)
         {
-           faceHpsiPtr[iCompt + nComps*facei] =
+            faceHpsiPtr[iCompt + nComps*facei] =
                 upperPtr[facei]*psiPtr[iCompt + nComps*uPtr[facei]]
               - lowerPtr[facei]*psiPtr[iCompt + nComps*lPtr[facei]];
         }

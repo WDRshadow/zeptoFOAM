@@ -37,8 +37,7 @@ SourceFiles
 #ifndef devicefvmDiv_H
 #define devicefvmDiv_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceSurfaceInterpolationScheme.H"
 #include "deviceFvMatrix.H"
 
@@ -56,31 +55,31 @@ namespace devicefvm
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const deviceSurfaceField<scalar>&,
-        const deviceVolumeField<Type>&,
+        const deviceSurfaceScalarField&,
+        const deviceGeometricField<Type, fvPatchField, volMesh>&,
         const word& name
     );
 
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const tmp<deviceSurfaceField<scalar>>&,
-        const deviceVolumeField<Type>&,
+        const tmp<deviceSurfaceScalarField>&,
+        const deviceGeometricField<Type, fvPatchField, volMesh>&,
         const word& name
     );
 
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const deviceSurfaceField<scalar>&,
-        const deviceVolumeField<Type>&
+        const deviceSurfaceScalarField&,
+        const deviceGeometricField<Type, fvPatchField, volMesh>&
     );
 
     template<class Type>
     tmp<deviceFvMatrix<Type>> div
     (
-        const tmp<deviceSurfaceField<scalar>>&,
-        const deviceVolumeField<Type>&
+        const tmp<deviceSurfaceScalarField>&,
+        const deviceGeometricField<Type, fvPatchField, volMesh>&
     );
 }
 

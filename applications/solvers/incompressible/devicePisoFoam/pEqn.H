@@ -1,6 +1,6 @@
-deviceVolumeField<scalar> rAU(UEqn.A().ref().reciprocal());
-deviceVolumeField<vector> HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
-deviceSurfaceField<scalar> phiHbyA
+deviceVolScalarField rAU(UEqn.A().ref().reciprocal());
+deviceVolVectorField HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
+deviceSurfaceScalarField phiHbyA
 (
     "phiHbyA",
     devicefvc::flux(HbyA)
@@ -16,7 +16,7 @@ constrainPressure(devp, devU, phiHbyA, rAU);
 while (piso.correctNonOrthogonal())
 {
     // Pressure corrector
-    deviceFvMatrix<scalar> pEqn
+    deviceFvScalarMatrix pEqn
     (
         devicefvm::laplacian(rAU, devp) == devicefvc::div(phiHbyA)
     );

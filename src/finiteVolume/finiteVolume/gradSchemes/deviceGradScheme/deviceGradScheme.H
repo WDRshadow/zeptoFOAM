@@ -39,7 +39,7 @@ SourceFiles
 #define deviceGradScheme_H
 
 #include "tmp.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
 
@@ -133,11 +133,15 @@ public:
         //  out of date with respect to the field or when it is not cached.
         virtual tmp
         <
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>
+            deviceGeometricField
+            <
+                typename outerProduct<vector, Type>::type,
+                fvPatchField, 
+                volMesh
+            >
         > calcGrad
         (
-            const deviceVolumeField<Type>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
             const word& name
         ) const = 0;
 
@@ -145,11 +149,15 @@ public:
         //- which may have been cached
         tmp
         <
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>
+            deviceGeometricField
+            <
+                typename outerProduct<vector, Type>::type,
+                fvPatchField, 
+                volMesh
+            >
         > grad
         (
-            const deviceVolumeField<Type>&,
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
             const word& name
         ) const;
 
@@ -158,11 +166,15 @@ public:
         //- which may have been cached
         tmp
         <
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>
+            deviceGeometricField
+            <
+                typename outerProduct<vector, Type>::type,
+                fvPatchField, 
+                volMesh
+            >
         > grad
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const;
 
         //- Calculate and return the grad of the given field
@@ -170,11 +182,15 @@ public:
         //- which may have been cached
         tmp
         <
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>
+            deviceGeometricField
+            <
+                typename outerProduct<vector, Type>::type, 
+                Foam::fvPatchField, 
+                Foam::volMesh
+            >
         > grad
         (
-            const tmp<deviceVolumeField<Type>>&
+            const tmp<deviceGeometricField<Type, Foam::fvPatchField, Foam::volMesh>>&
         ) const;
 };
 

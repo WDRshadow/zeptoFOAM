@@ -83,7 +83,7 @@ private:
     static constexpr scalar Cw_ = 0.325;
 
     //- Hardcoded delta. WARNING -> not corrected (moving mesh)
-    deviceVolumeField<scalar> delta_;
+    deviceVolScalarField delta_;
 
 public:
 
@@ -92,7 +92,7 @@ public:
     deviceWALE
     (
         const incompressible::turbulenceModel& foamModel,
-        const deviceVolumeField<vector>& devU,
+        const deviceVolVectorField& devU,
         volScalarField& nutFoam
     );
 
@@ -101,11 +101,11 @@ public:
 
     // Member functions
     //- Return the effective viscosity
-    tmp<deviceVolumeField<scalar>> nuEff() const
+    tmp<deviceVolScalarField> nuEff() const
     {
-        return tmp<deviceVolumeField<scalar>>
+        return tmp<deviceVolScalarField>
         (
-            new deviceVolumeField<scalar>
+            new deviceVolScalarField
             (
                 this->nut() + this->nu()
             )
@@ -114,23 +114,23 @@ public:
 
     //- Return SGS kinetic energy
     //  calculated from the given velocity gradient
-    tmp<deviceVolumeField<scalar>> k(const deviceVolumeField<tensor>& gradU) const;
+    tmp<deviceVolScalarField> k(const deviceVolTensorField& gradU) const;
 
     //- Return the deviatoric symmetric part of the square of the given
     //  velocity gradient field
-    tmp<deviceVolumeField<tensor>> Sd(const deviceVolumeField<tensor>& gradU) const;
+    tmp<deviceVolTensorField> Sd(const deviceVolTensorField& gradU) const;
 
     //- Solve the turbulence equations and correct the turbulence viscosity
     virtual void correct();
 
     //- Return the source term for the momentum equation
-    virtual tmp<deviceFvMatrix<vector>> divDevReff(const deviceVolumeField<vector>& U);
+    virtual tmp<deviceFvVectorMatrix> divDevReff(const deviceVolVectorField& U);
 
     //- Update the SGS eddy-viscosity
     void correctNut();
 
     //- Access function to filter width
-    inline const deviceVolumeField<scalar>& delta() const
+    inline const deviceVolScalarField& delta() const
     {
         return delta_;
     }

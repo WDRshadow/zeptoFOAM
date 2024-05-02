@@ -34,7 +34,7 @@ License
 #include "fvPatchField.H"
 #include "fvsPatchField.H"
 #include "deviceMesh.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceMixedPatchField.H"
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
@@ -338,7 +338,7 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::negate()
 template <typename T, class boundarySrcField>
 void Foam::deviceBoundaryField<T, boundarySrcField>::setUpInletOutlet
 (
-    deviceSurfaceField<typename flux<T>::type>& phiPtr_,
+    deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>& phiPtr_,
     const T inletValue
 )
 {
@@ -348,7 +348,7 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::setUpInletOutlet
         {
             devicePatchField<T>& pFld = this->patchFields_[patchi].ref();
             deviceInletOutletPatchField<T>& pFldInletOutlet = *reinterpret_cast<deviceInletOutletPatchField<T>*>(&pFld);
-            deviceSurfaceField<typename flux<T>::type>** pFldInletOutletPhiPtrPtr = pFldInletOutlet.phiPtrPtr();
+            deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>** pFldInletOutletPhiPtrPtr = pFldInletOutlet.phiPtrPtr();
             pFldInletOutletPhiPtrPtr[0] = &phiPtr_;
             deviceMixedPatchField<T>& pFldMix = *reinterpret_cast<deviceMixedPatchField<T>*>(&pFld);
             deviceField<T>& pFldMixRefVal = pFldMix.refValue();

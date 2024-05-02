@@ -38,8 +38,7 @@ SourceFiles
 #ifndef devicefvcDiv_H
 #define devicefvcDiv_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -53,26 +52,30 @@ namespace Foam
 namespace devicefvc
 {
     template<class Type>
-    tmp<deviceVolumeField<Type>> div
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> div
     (
-        const deviceSurfaceField<Type>&
+        const deviceGeometricField<Type, fvsPatchField, surfaceMesh>&
     );
 
     template<class Type>
-    tmp<deviceVolumeField<Type>> div
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> div
     (
-        const tmp<deviceSurfaceField<Type>>&
+        const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>&
     );
 
 
     template<class Type>
     tmp
     <
-        deviceVolumeField
-        <typename innerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename innerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > div
     (
-        const deviceVolumeField<Type>&,
+        const deviceGeometricField<Type, fvPatchField, volMesh>&,
         const word& name
     );
 

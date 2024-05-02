@@ -9,6 +9,8 @@ EXE_INC = \
     -IfiniteVolume/cfdTools/general/constrainHbyA \
     -IfiniteVolume/deviceMesh/deviceBoundaryMesh \
     -IfiniteVolume/deviceMesh/devicePatches/devicePatch \
+    -IfiniteVolume/fields/volFields \
+    -IfiniteVolume/fields/surfaceFields \
     -IfiniteVolume/fields/fvPatchFields/basic/deviceCalculated \
     -IfiniteVolume/fields/fvPatchFields/basic/deviceFixedValue \
     -IfiniteVolume/fields/fvPatchFields/basic/deviceZeroGradient \

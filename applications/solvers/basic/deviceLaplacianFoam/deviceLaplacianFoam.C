@@ -63,8 +63,7 @@ Description
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
@@ -104,10 +103,10 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     Info << "Copying Temperature field..." << nl << nl;
-    deviceVolumeField<scalar> devT("T", devMesh, T);
+    deviceVolScalarField devT("T", devMesh, T);
 
     Info << "Copying Diffusivity field..." << nl << nl;
-    deviceVolumeField<scalar> devDT("DT", devMesh, diffusivity);
+    deviceVolScalarField devDT("DT", devMesh, diffusivity);
 
     Info<< "\nStarting time loop\n" << endl;
 
@@ -115,7 +114,7 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        deviceFvMatrix<scalar> TEqn
+        deviceFvScalarMatrix TEqn
         (
             devicefvm::ddt(devT) -
             devicefvm::laplacian(devDT, devT)

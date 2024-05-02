@@ -38,8 +38,7 @@ SourceFiles
 #ifndef devicefvcGrad_H
 #define devicefvcGrad_H
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -55,63 +54,87 @@ namespace devicefvc
     template <typename Type>
     tmp
     <
-        deviceVolumeField
-        <typename outerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > grad
     (
-        const deviceSurfaceField<Type>&
+        const deviceGeometricField<Type, fvsPatchField, surfaceMesh>&
     );
 
     template <typename Type>
     tmp
     <
-        deviceVolumeField
-        <typename outerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > grad
     (
-        const tmp<deviceSurfaceField<Type>>&
+        const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>&
     );
 
     template <typename Type>
     tmp
     <
-        deviceVolumeField
-        <typename outerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > grad
     (
-        const deviceVolumeField<Type>&,
+        const deviceGeometricField<Type, fvPatchField, volMesh>&,
         const word& name
     );
 
     template <typename Type>
     tmp
     <
-        deviceVolumeField
-        <typename outerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > grad
     (
-        const tmp<deviceVolumeField<Type>>&,
+        const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&,
         const word& name
     );
 
     template <typename Type>
     tmp
     <
-        deviceVolumeField
-        <typename outerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > grad
     (
-        const deviceVolumeField<Type>&
+        const deviceGeometricField<Type, fvPatchField, volMesh>&
     );
 
     template <typename Type>
     tmp
     <
-        deviceVolumeField
-        <typename outerProduct<vector, Type>::type>
+        deviceGeometricField
+        <
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
+        >
     > grad
     (
-        const tmp<deviceVolumeField<Type>>&
+        const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
     );
 }
 

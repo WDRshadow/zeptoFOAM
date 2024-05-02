@@ -116,9 +116,9 @@ template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
 deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 (
-    const deviceSurfaceField<GType>& gamma,
-    const deviceSurfaceField<GType>& deltaCoeffs,
-    const deviceVolumeField<Type>&  vf
+    const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
+    const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& deltaCoeffs,
+    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf
 )
 {
     tmp<deviceFvMatrix<Type>> tfvm
@@ -198,9 +198,9 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 template tmp<deviceFvMatrix<Type>>                                \
 deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacianUncorrected \
 (                                                                 \
-    const deviceSurfaceField<scalar>& gamma,                      \
-    const deviceSurfaceField<scalar>& deltaCoeffs,                \
-    const deviceVolumeField<Type>&  vf                            \
+    const deviceSurfaceScalarField& gamma,                      \
+    const deviceSurfaceScalarField& deltaCoeffs,                \
+    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf                            \
 );
 
 makefvmLaplacianUncorrected(scalar)

@@ -30,7 +30,7 @@ License
 #include "deviceField.H"
 #include "devicePatchField.C"
 #include "deviceMesh.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 template <typename T>

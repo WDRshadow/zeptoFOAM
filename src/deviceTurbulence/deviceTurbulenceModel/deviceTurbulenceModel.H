@@ -36,7 +36,12 @@ SourceFiles
     deviceTurbulenceModel.C
 
 */
-#include "deviceFvMatrix.H"
+
+#include "deviceFvMatricesFwd.H"
+#include "fvPatchField.H"
+#include "volMesh.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceGeometricField.H"
 #include "turbulentTransportModel.H"
 
 #ifndef device_Turbulence_Model_H
@@ -54,9 +59,9 @@ class deviceTurbulenceModel
 
 protected:
 
-    const deviceVolumeField<vector>& U_;
-    deviceVolumeField<scalar> nut_;
-    deviceVolumeField<scalar> nu_;
+    const deviceVolVectorField& U_;
+    deviceVolScalarField nut_;
+    deviceVolScalarField nu_;
 
 public:
 
@@ -66,7 +71,7 @@ public:
     deviceTurbulenceModel
     (
         const incompressible::turbulenceModel& foamModel,
-        const deviceVolumeField<vector>& devU,
+        const deviceVolVectorField& devU,
         volScalarField& nutFoam
     );
 
@@ -80,19 +85,19 @@ public:
     (
         const word& modelType,
         const incompressible::turbulenceModel& foamModel,
-        const deviceVolumeField<vector>& devU,
+        const deviceVolVectorField& devU,
         volScalarField& nutFoam
     );
 
 
     // Member functions
 
-    virtual tmp<deviceVolumeField<scalar>> nu() const
+    virtual tmp<deviceVolScalarField> nu() const
     {
         return nu_;
     }
 
-    virtual tmp<deviceVolumeField<scalar>> nut() const
+    virtual tmp<deviceVolScalarField> nut() const
     {
         return nut_;
     }
@@ -101,9 +106,9 @@ public:
     virtual void correct() = 0;
 
     //- Return the source term for the momentum equation
-    virtual tmp<deviceFvMatrix<vector>> divDevReff
+    virtual tmp<deviceFvVectorMatrix> divDevReff
     (
-        const deviceVolumeField<vector>& U
+        const deviceVolVectorField& U
     ) = 0;
 };
 

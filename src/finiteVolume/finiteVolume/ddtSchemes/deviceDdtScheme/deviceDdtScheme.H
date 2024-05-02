@@ -43,10 +43,16 @@ SourceFiles
 
 #include "tmp.H"
 #include "dimensionedType.H"
-#include "volFieldsFwd.H"
-#include "surfaceFieldsFwd.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
+#include "deviceVolFieldsFwd.H"
+#include "deviceSurfaceFieldsFwd.H"
+#include "deviceFvMatricesFwd.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -54,10 +60,6 @@ namespace Foam
 {
 
 // Forward declarations
-template<typename Type> class deviceFvMatrix;
-template<typename Type> class deviceVolumeField;
-template<typename Type> class deviceSurfaceField;
-
 class fvMesh;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -155,30 +157,32 @@ public:
 
         virtual tmp<deviceFvMatrix<Type>> fvmDdt
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) = 0;
 
-        typedef deviceSurfaceField
+        typedef deviceGeometricField
         <
-            typename flux<Type>::type
-        >fluxFieldType;
+            typename flux<Type>::type,
+            fvsPatchField, 
+            surfaceMesh
+        > fluxFieldType;
 
-        tmp<deviceSurfaceField<scalar>> fvcDdtPhiCoeff
+        tmp<deviceSurfaceScalarField> fvcDdtPhiCoeff
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi,
             const fluxFieldType& phiCorr
         );
 
-        tmp<deviceSurfaceField<scalar>> fvcDdtPhiCoeff
+        tmp<deviceSurfaceScalarField> fvcDdtPhiCoeff
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi
         );
 
         virtual tmp<fluxFieldType> fvcDdtPhiCorr
         (
-            const deviceVolumeField<Type>& U,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& U,
             const fluxFieldType& phi
         ) = 0;
 

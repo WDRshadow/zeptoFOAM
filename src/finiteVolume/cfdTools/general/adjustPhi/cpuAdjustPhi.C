@@ -35,9 +35,9 @@ License
 
 bool Foam::adjustPhi
 (
-    deviceSurfaceField<scalar>& phi,
-    const deviceVolumeField<vector>& U,
-    deviceVolumeField<scalar>& p
+    deviceSurfaceScalarField& phi,
+    const deviceVolVectorField& U,
+    deviceVolScalarField& p
 )
 {
     if (p.needReference())

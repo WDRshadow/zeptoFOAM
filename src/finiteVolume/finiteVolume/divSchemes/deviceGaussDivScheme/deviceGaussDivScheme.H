@@ -95,11 +95,15 @@ public:
 
         tmp
         <
-            deviceVolumeField
-            <typename innerProduct<vector, Type>::type>
+            deviceGeometricField
+            <
+                typename innerProduct<vector, Type>::type,
+                fvPatchField, 
+                volMesh
+            >
         > fvcDiv
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         );
 };
 

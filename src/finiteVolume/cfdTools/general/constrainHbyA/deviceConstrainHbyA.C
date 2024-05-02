@@ -26,19 +26,20 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceConstrainHbyA.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 // #include "fixedFluxExtrapolatedPressureFvPatchScalarField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
+Foam::tmp<Foam::deviceGeometricField<Foam::vector, Foam::fvPatchField, Foam::volMesh>> 
+Foam::constrainHbyA
 (
-    const tmp<deviceVolumeField<Foam::vector>>& tHbyA,
-    const deviceVolumeField<Foam::vector>& U,
-    const deviceVolumeField<Foam::scalar>& p
+    const tmp<deviceGeometricField<Foam::vector, fvPatchField, volMesh>>& tHbyA,
+    const deviceGeometricField<Foam::vector, fvPatchField, volMesh>& U,
+    const deviceGeometricField<Foam::scalar, fvPatchField, volMesh>& p
 )
 {
-    tmp<deviceVolumeField<vector>> tHbyANew;
+    tmp<deviceVolVectorField> tHbyANew;
 
     if (tHbyA.movable())
     {
@@ -48,7 +49,7 @@ Foam::tmp<Foam::deviceVolumeField<Foam::vector>> Foam::constrainHbyA
     else
     {
         // Clone and use given name
-        tHbyANew.reset(new deviceVolumeField<vector>("HbyA", tHbyA));
+        tHbyANew.reset(new deviceVolVectorField("HbyA", tHbyA));
     }
 
     const label numPatches = U.mesh().boundaryMesh().size();

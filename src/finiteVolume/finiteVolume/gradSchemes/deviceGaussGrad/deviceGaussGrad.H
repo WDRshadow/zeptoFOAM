@@ -127,11 +127,11 @@ public:
         static
         tmp
         <
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>
+            deviceGeometricField
+            <typename outerProduct<vector, Type>::type, fvPatchField, volMesh>
         > gradf
         (
-            const deviceSurfaceField<Type>&,
+            const deviceGeometricField<Type, fvsPatchField, surfaceMesh>&,
             const word& name
         );
 
@@ -139,11 +139,11 @@ public:
         //- for optional caching
         virtual tmp
         <
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>
+            deviceGeometricField
+            <typename outerProduct<vector, Type>::type, fvPatchField, volMesh>
         > calcGrad
         (
-            const deviceVolumeField<Type>& vsf,
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vsf,
             const word& name
         ) const;
 
@@ -151,9 +151,9 @@ public:
         //- snGrad functions
         static void correctBoundaryConditions
         (
-            const deviceVolumeField<Type>&,
-            deviceVolumeField
-            <typename outerProduct<vector, Type>::type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
+            deviceGeometricField
+            <typename outerProduct<vector, Type>::type, fvPatchField, volMesh>&
         );
 };
 

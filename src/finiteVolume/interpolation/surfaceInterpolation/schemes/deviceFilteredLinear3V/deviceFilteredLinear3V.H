@@ -61,7 +61,7 @@ class deviceFilteredLinear3V
     // 0 = linear
     // 1 = fully limited
     scalar k_;
-    const tmp<deviceSurfaceField<scalar>> faceFlux_;
+    const tmp<deviceSurfaceScalarField> faceFlux_;
     // Private Member Functions
 
         //- No copy assignment
@@ -70,8 +70,8 @@ class deviceFilteredLinear3V
         //- Calculate the limiter
         void calcLimiter
         (
-            const deviceVolumeField<Type>& vf,
-            deviceSurfaceField<scalar>& limiterField
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
+            deviceSurfaceScalarField& limiterField
         ) const;
 
 public:
@@ -108,7 +108,7 @@ public:
         deviceFilteredLinear3V
         (
             const fvMesh& mesh,
-            const deviceSurfaceField<scalar>& faceFlux,
+            const deviceSurfaceScalarField& faceFlux,
             Istream& is
         )
         :
@@ -148,9 +148,9 @@ public:
     // Member Functions
 
         //- Return the interpolation weighting factors
-        tmp<deviceSurfaceField<scalar>> weights
+        tmp<deviceSurfaceScalarField> weights
         (
-            const deviceVolumeField<Type>& vf
+            const deviceGeometricField<Type, fvPatchField, volMesh>& vf
         ) const
         {
             return this->weights
@@ -163,28 +163,28 @@ public:
 
         ////- Return the interpolation weighting factors for the given field,
         ////  by limiting the given weights with the given limiter
-        //tmp<deviceSurfaceField<scalar>> weights
+        //tmp<deviceSurfaceScalarField> weights
         //(
-        //    const deviceVolumeField<Type>&,
-        //    const deviceSurfaceField<scalar>& CDweights,
-        //    tmp<deviceSurfaceField<scalar>> tLimiter
+        //    const deviceGeometricField<Type, fvPatchField, volMesh>&,
+        //    const deviceSurfaceScalarField& CDweights,
+        //    tmp<deviceSurfaceScalarField> tLimiter
         //) const
         //{
         //    NotImplemented;
         //}
         //- Return the interpolation weighting factors for the given field,
         //  by limiting the given weights with the given limiter
-        tmp<deviceSurfaceField<scalar>> weights
+        tmp<deviceSurfaceScalarField> weights
         (
-            const deviceVolumeField<Type>&,
-            const deviceSurfaceField<scalar>& CDweights,
-            tmp<deviceSurfaceField<scalar>> tLimiter
+            const deviceGeometricField<Type, fvPatchField, volMesh>&,
+            const deviceSurfaceScalarField& CDweights,
+            tmp<deviceSurfaceScalarField> tLimiter
         ) const;
 
         //- Return the interpolation weighting factors
-        tmp<deviceSurfaceField<scalar>> limiter
+        tmp<deviceSurfaceScalarField> limiter
         (
-            const deviceVolumeField<Type>&
+            const deviceGeometricField<Type, fvPatchField, volMesh>&
         ) const;
 };
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

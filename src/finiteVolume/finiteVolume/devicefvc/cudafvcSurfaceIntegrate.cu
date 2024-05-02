@@ -92,8 +92,8 @@ void cudaFvcSurfaceIntegrateBoundary
 template<class Type>
 void surfaceIntegrate
 (
-    deviceVolumeField<Type>& vf,
-    const deviceSurfaceField<Type>& ssf
+    deviceGeometricField<Type, fvPatchField, volMesh>& vf,
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
 )
 {
     const label nComps = pTraits<Type>::nComponents;
@@ -141,8 +141,8 @@ void surfaceIntegrate
 template void                                                           \
 surfaceIntegrate                                                        \
 (                                                                       \
-    deviceVolumeField<Type>& vf,                                        \
-    const deviceSurfaceField<Type>& ssf                                 \
+    deviceGeometricField<Type, fvPatchField, volMesh>& vf,                                        \
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf                                 \
 );
 
 makedevicefvcSurfaceIntegrate(scalar)

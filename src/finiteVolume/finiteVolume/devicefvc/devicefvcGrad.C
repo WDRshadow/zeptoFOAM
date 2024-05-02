@@ -45,14 +45,16 @@ namespace devicefvc
 template <typename Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename outerProduct<vector, Type>::type
+        typename outerProduct<vector, Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 grad
 (
-    const deviceSurfaceField<Type>& ssf
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
 )
 {
     return fv::deviceGaussGrad<Type>::gradf(ssf, "grad(" + ssf.name() + ')');
@@ -62,18 +64,20 @@ grad
 template <typename Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 grad
 (
-    const tmp<deviceSurfaceField<Type>>& tssf
+    const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>& tssf
 )
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    tmp<deviceVolumeField<GradType>> Grad
+    tmp<deviceGeometricField<GradType, fvPatchField, volMesh>> Grad
     (
         devicefvc::grad(tssf())
     );
@@ -85,14 +89,16 @@ grad
 template <typename Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 grad
 (
-    const deviceVolumeField<Type>& vf,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
     const word& name
 )
 {
@@ -107,22 +113,26 @@ grad
 template <typename Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 grad
 (
-    const tmp<deviceVolumeField<Type>>& tvf,
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf,
     const word& name
 )
 {
     tmp
     <
-        deviceVolumeField
+        deviceGeometricField
         <
-            typename outerProduct<vector, Type>::type
+            typename outerProduct<vector, Type>::type,
+            fvPatchField, 
+            volMesh
         >
     > tGrad
     (
@@ -136,14 +146,16 @@ grad
 template <typename Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 grad
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     return devicefvc::grad(vf, "grad(" + vf.name() + ')');
@@ -153,18 +165,20 @@ grad
 template <typename Type>
 tmp
 <
-    deviceVolumeField
+    deviceGeometricField
     <
-        typename outerProduct<vector,Type>::type
+        typename outerProduct<vector,Type>::type,
+        fvPatchField, 
+        volMesh
     >
 >
 grad
 (
-    const tmp<deviceVolumeField<Type>>& tvf
+    const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf
 )
 {
     typedef typename outerProduct<vector, Type>::type GradType;
-    tmp<deviceVolumeField<GradType>> Grad
+    tmp<deviceGeometricField<GradType, fvPatchField, volMesh>> Grad
     (
         devicefvc::grad(tvf())
     );

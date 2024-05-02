@@ -32,14 +32,13 @@ License
 #include "deviceMesh.H"
 #include "kernels.H"
 #include "deviceField.H"
-#include "deviceSurfaceField.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 void Foam::deviceMesh::makeOwnerFaceDist() const
 {
-    this->ownerFaceDist_ = new deviceSurfaceField<scalar>("ownerFaceDist", *this);
+    this->ownerFaceDist_ = new deviceSurfaceScalarField("ownerFaceDist", *this);
     const vector* CfPtr = Cf().internalField().cdata();
     const vector* CPtr  = C().internalField().cdata();
     scalar* ofDistPtr = this->ownerFaceDist_->internalField().data();

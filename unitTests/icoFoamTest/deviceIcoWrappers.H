@@ -32,8 +32,7 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 
 #ifndef deviceIcoWrappers_H
 #define deviceIcoWrappers_H
@@ -43,18 +42,18 @@ namespace Foam
 
 bool deviceAdjustPhi
 (
-    deviceSurfaceField<scalar>& phi,
-    const deviceVolumeField<vector>& U,
-    deviceVolumeField<scalar>& p
+    deviceSurfaceScalarField& phi,
+    const deviceVolVectorField& U,
+    deviceVolScalarField& p
 );
 
 template</*class RhoType,*/ class RAUType, class MRFType>
 void deviceConstrainPressure
 (
-    deviceVolumeField<scalar>& p,
+    deviceVolScalarField& p,
     // const RhoType& rho,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rhorAU,
     const MRFType& MRF
 );
@@ -62,9 +61,9 @@ void deviceConstrainPressure
 template<class RAUType>
 void deviceConstrainPressure
 (
-    deviceVolumeField<scalar>& p,
-    const deviceVolumeField<vector>& U,
-    const deviceSurfaceField<scalar>& phiHbyA,
+    deviceVolScalarField& p,
+    const deviceVolVectorField& U,
+    const deviceSurfaceScalarField& phiHbyA,
     const RAUType& rAU
 );
 

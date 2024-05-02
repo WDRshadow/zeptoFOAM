@@ -78,8 +78,7 @@ Description
 
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
-#include "deviceVolumeField.H"
-#include "deviceSurfaceField.H"
+#include "deviceGeometricField.H"
 #include "deviceFvMatrix.H"
 #include "deviceFvMatricesFwd.H"
 #include "devicefvm.H"
@@ -120,15 +119,15 @@ int main(int argc, char *argv[])
     deviceMesh devMesh(mesh);
 
     Info << "Copying Pressure field..." << nl << nl;
-    deviceVolumeField<scalar> devp("p", devMesh, p);
+    deviceVolScalarField devp("p", devMesh, p);
     //conical diffuser hardcoded value - UGLY
     devp.boundaryField().setUpFixedMean(0.0);
 
     Info << "Copying phi field..." << nl << nl;
-    deviceSurfaceField<scalar> devphi("phi", devMesh, phi);
+    deviceSurfaceScalarField devphi("phi", devMesh, phi);
 
     Info << "Copying Velocity field..." << nl << nl;
-    deviceVolumeField<vector> devU("U", devMesh, U);
+    deviceVolVectorField devU("U", devMesh, U);
     devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;

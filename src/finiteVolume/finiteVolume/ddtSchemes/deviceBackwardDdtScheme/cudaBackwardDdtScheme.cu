@@ -29,7 +29,7 @@ License
 
 #include "deviceBackwardDdtScheme.H"
 #include "deviceFvMatrix.H"
-#include "deviceVolumeField.H"
+#include "deviceGeometricField.H"
 #include "kernels.H"
 #include "deviceField.H"
 #include "global.cuh"
@@ -84,7 +84,7 @@ template<class Type>
 tmp<deviceFvMatrix<Type>>
 deviceBackwardDdtScheme<Type>::fvmDdt
 (
-    const deviceVolumeField<Type>& vf
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     tmp<deviceFvMatrix<Type>> tfvm
@@ -136,16 +136,16 @@ deviceBackwardDdtScheme<Type>::fvmDdt
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template tmp<deviceFvMatrix<scalar>>
+template tmp<deviceFvScalarMatrix>
 deviceBackwardDdtScheme<scalar>::fvmDdt
 (
-    const deviceVolumeField<scalar>& vf
+    const deviceVolScalarField& vf
 );
 
-template tmp<deviceFvMatrix<vector>>
+template tmp<deviceFvVectorMatrix>
 deviceBackwardDdtScheme<vector>::fvmDdt
 (
-    const deviceVolumeField<vector>& vf
+    const deviceVolVectorField& vf
 );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

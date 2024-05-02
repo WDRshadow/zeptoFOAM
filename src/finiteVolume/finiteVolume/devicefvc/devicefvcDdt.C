@@ -47,11 +47,11 @@ namespace devicefvc
 
 
 template<class Type>
-tmp<deviceSurfaceField<typename flux<Type>::type>>
+tmp<deviceGeometricField<typename flux<Type>::type, Foam::fvsPatchField, Foam::surfaceMesh>>
 ddtCorr
 (
-    const deviceVolumeField<Type>& U,
-    const deviceSurfaceField<typename flux<Type>::type>& phi
+    const deviceGeometricField<Type, fvPatchField, volMesh>& U,
+    const deviceGeometricField<typename flux<Type>::type, fvsPatchField, surfaceMesh>& phi
 )
 {
     return fv::deviceDdtScheme<Type>::New
