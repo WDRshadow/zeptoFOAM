@@ -294,7 +294,14 @@ void Foam::umpireMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements
 };
 
 
-void Foam::umpireMemoryPool::memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64 nElementsInBytes, uint64 offsetInBytes)
+void Foam::umpireMemoryPool::memSet
+(
+    void* poolPtr,
+    const void* value,
+    size_t sizeOfValue,
+    uint64 nElementsInBytes,
+    uint64 offsetInBytes
+)
 {
     if (poolPtr != nullptr)
     {
