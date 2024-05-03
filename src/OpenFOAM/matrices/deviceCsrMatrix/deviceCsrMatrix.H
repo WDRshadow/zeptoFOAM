@@ -65,6 +65,25 @@ class deviceCsrMatrix
 {
     // Private Data
 
+    // Private methods
+
+        //- Computation of the permutatrion array
+        virtual void computePermutation(const devicelduMatrix& lduMatrix);
+
+        //- Computation of the permutatrion array
+        virtual void computePermutation
+        (
+            const devicelduMatrix& lduMatrix,
+            const label diagIndexGlobal,
+            const label lowOffGlobal,
+            const label uppOffGlobal,
+            const deviceField<label>& extRows,
+            const deviceField<label>& extCols
+        );
+
+protected:
+    //- Protected Data
+
         //- Coefficients
         deviceField<Foam::scalar> *valuesPtr_;
 
@@ -78,20 +97,95 @@ class deviceCsrMatrix
         //- Permutation ldu2csr array
         deviceField<Foam::label> *ldu2csrPerm_;
 
-    // Private methods
-
-        //- Computation of the permutatrion array
-        void computePermutation(const devicelduMatrix& lduMatrix);
-
-        //- Computation of the permutatrion array
-        void computePermutation
+    //- Protected functions
+        void initializeAddressing
         (
-            const devicelduMatrix& lduMatrix,
-            const label diagIndexGlobal,
-            const label lowOffGlobal,
-            const label uppOffGlobal,
-            const deviceField<label>& extRows,
-            const deviceField<label>& extCols
+            const int   nInternalFaces,
+            const int   totNnz,
+            const int * const owner,
+            const int * const neighbour,
+                  int * tmpPerm,
+                  int * rowIndTmp,
+                  int * colIndTmp,
+            const int   nCells = 0
+        );
+
+        void initializeAddressingExt
+        (
+            const int   nInternalFaces,
+            const int   nnzExt,
+            const int   totNnz,
+            const int * const owner,
+            const int * const neighbour,
+            const int * const extRows,
+            const int * const extCols,
+                  int * tmpPerm,
+                  int * rowIndTmp,
+                  int * colIndTmp,
+            const int   nCells = 0
+        );
+
+        void computeSorting
+        (
+            const int   totNnz,
+                int * tmpPerm,
+                int * rowIndTmp,
+                int * rowInd,
+                int * ldu2csr
+        );
+
+        void localToGlobalColIndices
+        (
+            
+            const int   nIntFaces,
+            const int   lowOffGlobal,
+            const int   uppOffGlobal,
+                  int * colIndicesGlobal,
+            const int   nRows = 0,
+            const int   diagIndexGlobal = 0
+
+        );
+
+        void applyAddressingPermutation
+        (
+            const int   nCells,
+            const int   totNnz,
+            const int * const ldu2csr,
+            const int * const colIndTmp,
+            const int * const rowInd,
+                  int * colInd,
+                  int * ownStart
+        );
+
+        void initializeValue
+        (
+            
+            const int   nIntFaces,
+            const double * const upper,
+            const double * const lower,
+                  double * valuesTmp,
+                  const int   nCells = 0,
+                  const double * const diag = nullptr
+        );
+
+        void initializeValueExt
+        (
+            const int      nIntFaces,
+            const int      nnzExt,
+            const double * const upper,
+            const double * const lower,
+            const double * const extValue,
+                  double * valuesTmp,
+            const int      nCells = 0,
+            const double * const diag = nullptr
+        );
+
+        void applyValuePermutation
+        (
+            const int      totNnz,
+            const int    * const ldu2csr,
+            const double * const valuesTmp,
+                  double * values
         );
 
 public:
@@ -163,10 +257,10 @@ public:
         //- Operations
 
             //- Apply permutation from LDU to CSR
-            void applyPermutation(const devicelduMatrix& lduMatrix);
+            virtual void applyPermutation(const devicelduMatrix& lduMatrix);
 
             //- Apply permutation from LDU to CSR considering the interface values
-            void applyPermutation
+            virtual void applyPermutation
             (
                 const devicelduMatrix& lduMatrix,
                 const label diagIndexGlobal,
@@ -178,7 +272,7 @@ public:
             );
 
             //- Apply permutation from LDU to CSR considering the interface values
-            void applyPermutation
+            virtual void applyPermutation
             (
                 const devicelduMatrix& lduMatrix,
                 const deviceField<scalar>& extVals
@@ -189,95 +283,6 @@ public:
 
             //- Deallocate useless addressing pointer
             void finalize();
-    
-protected:
-    //- Wrapper functions
-    inline void initializeAddressing
-    (
-        const int   nCells,
-        const int   nInternalFaces,
-        const int   totNnz,
-        const int * const owner,
-        const int * const neighbour,
-            int * tmpPerm,
-            int * rowIndTmp,
-            int * colIndTmp
-    );
-
-    inline void initializeAddressingExt
-    (
-        const int   nCells,
-        const int   nInternalFaces,
-        const int   nnzExt,
-        const int   totNnz,
-        const int * const owner,
-        const int * const neighbour,
-        const int * const extRows,
-        const int * const extCols,
-            int * tmpPerm,
-            int * rowIndTmp,
-            int * colIndTmp
-    );
-
-    inline void computeSorting
-    (
-        const int   totNnz,
-            int * tmpPerm,
-            int * rowIndTmp,
-            int * rowInd,
-            int * ldu2csr
-    );
-
-    inline void localToGlobalColIndices
-    (
-        const int nRows,
-        const int nIntFaces,
-        const int diagIndexGlobal,
-        const int lowOffGlobal,
-        const int uppOffGlobal,
-        int *colIndicesGlobal
-    );
-
-    inline void applyAddressingPermutation
-    (
-        const int   nCells,
-        const int   totNnz,
-        const int * const ldu2csr,
-        const int * const colIndTmp,
-        const int * const rowInd,
-            int * colInd,
-            int * ownStart
-    );
-
-    inline void initializeValue
-    (
-        const int   nCells,
-        const int   nIntFaces,
-        const double * const diag,
-        const double * const upper,
-        const double * const lower,
-            double * valuesTmp
-    );
-
-    inline void initializeValueExt
-    (
-        const int   nCells,
-        const int   nIntFaces,
-        const int   nnzExt,
-        const double * const diag,
-        const double * const upper,
-        const double * const lower,
-        const double * const extValue,
-            double * valuesTmp
-    );
-
-    inline void applyValuePermutation
-    (
-        const int   totNnz,
-        const int * const ldu2csr,
-        const double * const valuesTmp,
-            double * values
-    );
 
 };
 

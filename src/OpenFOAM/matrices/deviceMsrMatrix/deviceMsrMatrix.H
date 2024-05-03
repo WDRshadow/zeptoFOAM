@@ -48,6 +48,7 @@ SourceFiles
 #include "Enum.H"
 #include "scalar.H"
 #include "devicelduMatrix.H"
+#include "deviceCsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -57,29 +58,19 @@ namespace Foam
 // Forward Declarations
 class deviceMsrMatrix;
 
-// Ostream& operator<<(Ostream&, const devicelduMatrix&);
-// Ostream& operator<<(Ostream&, const InfoProxy<devicelduMatrix>&);
-
 
 /*---------------------------------------------------------------------------*\
                            Class deviceMsrMatrix Declaration
 \*---------------------------------------------------------------------------*/
 
 class deviceMsrMatrix
+:
+    public deviceCsrMatrix
 {
     // Private Data
 
-        //- Coefficients (not including interfaces)
-        deviceField<Foam::scalar> *offDiagValuesPtr_;
-
-        //- Numbers of non-zeros per row
-        deviceField<Foam::label> *ownerStartPtr_;
-
-        //- Column indices array
-        deviceField<Foam::label> *colIndicesPtr_;
-
-        //- Permutation ldu2csr array
-        deviceField<Foam::label> *ldu2msrPerm_;
+        //- Pointer to diagonal values
+        deviceField<Foam::scalar> *diagValuesPtr_;
 
     // Private methods
 
@@ -126,43 +117,15 @@ public:
         ~deviceMsrMatrix() = default;
 
 
-    // Member Functions
+    //- Member Functions
 
-        // Access to addressing
+        //- Access to addressing
+            
 
-            //- Return vector of the ownerStart
-            const deviceField<label>& ownerStart() const noexcept
-            {
-                return *ownerStartPtr_;
-            }
+        //- Access to coefficients
 
-            //- Return the column index
-            const deviceField<label>& colIndices() const noexcept
-            {
-                return *colIndicesPtr_;
-            }
 
-            //- Return the column index
-            const deviceField<label>& ldu2msrPerm() const noexcept
-            {
-                return *ldu2msrPerm_;
-            }
-
-            //- Return true if the permutation has been computed
-            bool hasPermutation() const noexcept
-            {
-                return (ldu2msrPerm_);
-            }
-
-        // Access to coefficients
-            const deviceField<Foam::scalar>& values() const;
-
-            bool hasValues() const noexcept
-            {
-                return (offDiagValuesPtr_);
-            }
-
-        // Operations
+        //- Operations
 
             //- Apply permutation from LDU to CSR
             void applyPermutation(const devicelduMatrix& lduMatrix);
@@ -184,12 +147,6 @@ public:
                 const devicelduMatrix& lduMatrix,
                 const deviceField<scalar>& extVals
             );
-
-            //- Deallocate useless addressing pointer
-            void clearAddressing();
-
-            //- Deallocate useless addressing pointer
-            void finalize();
 
 };
 

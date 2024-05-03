@@ -41,151 +41,320 @@ License
 //- Default constractor
 Foam::deviceMsrMatrix::deviceMsrMatrix()
 :
-    offDiagValuesPtr_(nullptr),
-    ownerStartPtr_(nullptr),
-    colIndicesPtr_(nullptr),
-    ldu2msrPerm_(nullptr)
+    deviceCsrMatrix(),
+    diagValuesPtr_(nullptr)
 {}
 
 //- Copy constractor
 Foam::deviceMsrMatrix::deviceMsrMatrix(const deviceMsrMatrix& A)
 :
-    offDiagValuesPtr_(nullptr),
-    ownerStartPtr_(nullptr),
-    colIndicesPtr_(nullptr),
-    ldu2msrPerm_(nullptr)
+    deviceCsrMatrix(A),
+    diagValuesPtr_(nullptr)
 {
-    if (A.offDiagValuesPtr_)
+    if (A.diagValuesPtr_) 
     {
-        offDiagValuesPtr_ = new deviceField<Foam::scalar>(*(A.offDiagValuesPtr_));
-    }
-
-    if (A.ownerStartPtr_)
-    {
-        ownerStartPtr_ = new deviceField<Foam::label>(*(A.ownerStartPtr_));
-    }
-
-    if (A.colIndicesPtr_)
-    {
-        colIndicesPtr_ = new deviceField<Foam::label>(*(A.colIndicesPtr_));
-    }
-
-    if (A.ldu2msrPerm_)
-    {
-        ldu2msrPerm_ = new deviceField<Foam::label>(*(A.ldu2msrPerm_));
+        diagValuesPtr_ = A.diagValuesPtr_;
     }
 }
 
 //- Copy constractor reuse
 Foam::deviceMsrMatrix::deviceMsrMatrix(deviceMsrMatrix& A, bool reuse)
 :
-    offDiagValuesPtr_(nullptr),
-    ownerStartPtr_(nullptr),
-    colIndicesPtr_(nullptr),
-    ldu2msrPerm_(nullptr)
+    deviceCsrMatrix(A, reuse),
+    diagValuesPtr_(nullptr)
 {
     if (reuse)
     {
-        if (A.offDiagValuesPtr_)
+        if (A.diagValuesPtr_)
         {
-            offDiagValuesPtr_ = A.offDiagValuesPtr_;
-            A.offDiagValuesPtr_ = nullptr;
-        }
-
-        if (A.ownerStartPtr_)
-        {
-            ownerStartPtr_ = A.ownerStartPtr_;
-            A.ownerStartPtr_ = nullptr;
-        }
-
-        if (A.colIndicesPtr_)
-        {
-            colIndicesPtr_ = A.colIndicesPtr_;
-            A.colIndicesPtr_ = nullptr;
-        }
-
-        if (A.ldu2msrPerm_)
-        {
-            ldu2msrPerm_ = A.ldu2msrPerm_;
-            A.ldu2msrPerm_ = nullptr;
+            diagValuesPtr_ = A.diagValuesPtr_;
+            A.diagValuesPtr_ = nullptr;
         }
     }
     else
     {
-        if (A.offDiagValuesPtr_)
+        if (A.diagValuesPtr_)
         {
-            offDiagValuesPtr_ = new deviceField<Foam::scalar>(*(A.offDiagValuesPtr_));
-        }
-
-        if (A.ownerStartPtr_)
-        {
-            ownerStartPtr_ = new deviceField<Foam::label>(*(A.ownerStartPtr_));
-        }
-
-        if (A.colIndicesPtr_)
-        {
-            colIndicesPtr_ = new deviceField<Foam::label>(*(A.colIndicesPtr_));
-        }
-
-        if (A.ldu2msrPerm_)
-        {
-            ldu2msrPerm_ = new deviceField<Foam::label>(*(A.ldu2msrPerm_));
+            diagValuesPtr_ = A.diagValuesPtr_;
+            A.diagValuesPtr_ = nullptr;
         }
     }
 }
 
 // * * * * * * * * * * * * * * * Operations * * * * * * * * * * * * * * * * //
 
-//- Finalization
-void Foam::deviceMsrMatrix::finalize()
+//- Find permutation array and new addressing vectors (no interface)
+void Foam::deviceMsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
 {
-    if (offDiagValuesPtr_)
-    {
-        delete offDiagValuesPtr_;
-    }
+    const label nCells = lduMatrix.mesh().nCells();
+    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    const label offNnz = 2*nIntFaces;
 
-    if (ownerStartPtr_)
-    {
-        // delete ownerStartPtr_;
-    }
+    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
+    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
 
-    if (colIndicesPtr_)
-    {
-        // delete colIndicesPtr_;
-    }
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells+1, Foam::Zero);
+    ldu2csrPerm_ = new deviceField<Foam::label>(offNnz);
+    colIndicesPtr_ = new deviceField<Foam::label>(offNnz);
 
-    if (ldu2msrPerm_)
-    {
-        delete ldu2msrPerm_;
-    }
+    deviceField<Foam::label> rowIndices(offNnz);
+    deviceField<Foam::label> tmpPerm(offNnz);
+    deviceField<Foam::label> rowindicesTmp(offNnz);
+    deviceField<Foam::label> colindicesTmp(offNnz);
+
+    // Initialize: tmpPerm = [0, 1, ... offNnz-1]
+    //             rowindicesTmp = [(owner), (neighbour)]
+    //             colindicesTmp = [(neighbour), (owner)]
+    initializeAddressing
+    (
+        nIntFaces,
+        offNnz,
+        own.cdata(),
+        neigh.cdata(),
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        colindicesTmp.data()
+    );
+
+    // Compute sorting to obtain permutation
+    computeSorting
+    (
+        offNnz,
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        rowIndices.data(),
+        ldu2csrPerm_->data()
+    );
+
+    // Apply permutation vector to find colIndices + compute ownerStart
+    applyAddressingPermutation
+    (
+        nCells,
+        offNnz,
+        ldu2csrPerm_->cdata(),
+        colindicesTmp.cdata(),
+        rowIndices.cdata(),
+        colIndicesPtr_->data(),
+        ownerStartPtr_->data()
+    );
 }
 
-
-const Foam::deviceField<Foam::scalar>& Foam::deviceMsrMatrix::values() const
+//- Find permutation array and new addressing vectors
+void Foam::deviceMsrMatrix::computePermutation
+(
+    const devicelduMatrix& lduMatrix,
+    const label lowOffGlobal,
+    const label uppOffGlobal,
+    const deviceField<label>& extRows,
+    const deviceField<label>& extCols
+)
 {
-    if (!offDiagValuesPtr_)
-    {
-        FatalErrorInFunction
-            << "offDiagValuesPtr_ unallocated"
-            << abort(FatalError);
-    }
+    const label nCells = lduMatrix.mesh().nCells();
+    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    const label nnzExt = extRows.size();
+    const label offNnz = 2*nIntFaces + nnzExt;
 
-    return *offDiagValuesPtr_;
+    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
+    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
+
+    ownerStartPtr_ = new deviceField<Foam::label>(nCells+1, Foam::Zero);
+    ldu2csrPerm_ = new deviceField<Foam::label>(offNnz);
+    colIndicesPtr_ = new deviceField<Foam::label>(offNnz);
+
+    deviceField<Foam::label> rowIndices(offNnz);
+    deviceField<Foam::label> tmpPerm(offNnz);
+    deviceField<Foam::label> rowindicesTmp(offNnz);
+    deviceField<Foam::label> colindicesTmp(offNnz);
+
+    // Initialize: tmpPerm = [0, 1, ... offNnz-1]
+    //             rowindicesTmp = [(owner), (neighbour), (extrows)]
+    //             colindicesTmp = [(neighbour), (owner), (extcols)]
+    initializeAddressingExt
+    (
+        nIntFaces,
+        nnzExt,
+        offNnz,
+        own.cdata(),
+        neigh.cdata(),
+        extRows.cdata(),
+        extCols.cdata(),
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        colindicesTmp.data()
+    );
+
+    // Compute sorting to obtain permutation
+    computeSorting
+    (
+        offNnz,
+        tmpPerm.data(),
+        rowindicesTmp.data(),
+        rowIndices.data(),
+        ldu2csrPerm_->data()
+    );
+
+    // Make column indices from local to global
+    localToGlobalColIndices
+    (
+        nIntFaces,
+        lowOffGlobal,
+        uppOffGlobal,
+        colindicesTmp.data()
+    );
+
+    // Apply permutation vector to find colIndices + compute ownerStart
+    applyAddressingPermutation
+    (
+        nCells,
+        offNnz,
+        ldu2csrPerm_->cdata(),
+        colindicesTmp.cdata(),
+        rowIndices.cdata(),
+        colIndicesPtr_->data(),
+        ownerStartPtr_->data()
+    );
 }
 
-
-//- Deallocate useless addressing pointer
-void Foam::deviceMsrMatrix::clearAddressing()
+//- Apply permutation to LDU values (no permutation)
+void Foam::deviceMsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 {
-    if (ownerStartPtr_)
+    // Verify that the permutation has already been computed
+    if(!ldu2csrPerm_)
     {
-        delete ownerStartPtr_;
+        computePermutation(lduMatrix);
     }
 
-    if (colIndicesPtr_)
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nCells = lduMatrix.mesh().nCells();
+    label offNnz = 2*nIntFaces;
+
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    if(!valuesPtr_)
     {
-        delete colIndicesPtr_;
+        valuesPtr_ = new deviceField<Foam::scalar>(offNnz);
     }
+
+    // Initialize valuesTmp = [(upper), (lower)]
+    deviceField<Foam::scalar> valuesTmp(offNnz);
+
+    initializeValue
+    (
+        nIntFaces,
+        upper.cdata(),
+        lower.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        offNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
+}
+
+//- Apply permutation from LDU to CSR considering the interface values
+void Foam::deviceMsrMatrix:: applyPermutation
+(
+    const devicelduMatrix& lduMatrix,
+    const label lowOffGlobal,
+    const label uppOffGlobal,
+    const deviceField<label>& extRows,
+    const deviceField<label>& extCols,
+    const deviceField<scalar>& extVals
+)
+{
+    // Verify that the permutation has already been computed
+    if(!ldu2csrPerm_)
+    {
+        computePermutation(
+            lduMatrix,
+            lowOffGlobal,
+            uppOffGlobal,
+            extRows,
+            extCols
+        );
+    }
+
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nnzExt = extVals.size();
+    label offNnz = 2*nIntFaces + nnzExt;
+
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    if(!valuesPtr_)
+    {
+        valuesPtr_ = new deviceField<Foam::scalar>(offNnz);
+    }
+
+    // Initialize valuesTmp = [(upper), (lower), (extValues)]
+    deviceField<Foam::scalar> valuesTmp(offNnz);
+
+    initializeValueExt
+    (
+        nIntFaces,
+        nnzExt,
+        upper.cdata(),
+        lower.cdata(),
+        extVals.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        offNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
+}
+
+//- Apply permutation from LDU to CSR considering the interface values
+void Foam::deviceMsrMatrix:: applyPermutation
+(
+    const devicelduMatrix& lduMatrix,
+    const deviceField<scalar>& extVals
+)
+{
+    label nIntFaces = lduMatrix.mesh().nInternalFaces();
+    label nnzExt = extVals.size();
+    label offNnz = 2*nIntFaces + nnzExt;
+
+    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
+    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
+
+    if(!valuesPtr_)
+    {
+        valuesPtr_ = new deviceField<Foam::scalar>(offNnz);
+    }
+
+    // Initialize valuesTmp = [(upper), (lower), (extValues)]
+    deviceField<Foam::scalar> valuesTmp(offNnz);
+
+    initializeValueExt
+    (
+        nIntFaces,
+        nnzExt,
+        upper.cdata(),
+        lower.cdata(),
+        extVals.cdata(),
+        valuesTmp.data()
+    );
+
+    // Apply permutation
+    applyValuePermutation
+    (
+        offNnz,
+        ldu2csrPerm_->cdata(),
+        valuesTmp.cdata(),
+        valuesPtr_->data()
+    );
 }
 
 

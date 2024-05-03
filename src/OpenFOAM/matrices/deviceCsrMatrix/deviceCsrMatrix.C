@@ -157,7 +157,6 @@ void Foam::deviceCsrMatrix::finalize()
     if (ownerStartPtr_)
     {
         // delete ownerStartPtr_;
-        // cudaFree(ownerStartPtr_);
     }
 
     if (colIndicesPtr_)
@@ -227,14 +226,14 @@ void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
     //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
     initializeAddressing
     (
-        nCells,
         nIntFaces,
         totNnz,
         own.cdata(),
         neigh.cdata(),
         tmpPerm.data(),
         rowindicesTmp.data(),
-        colindicesTmp.data()
+        colindicesTmp.data(),
+        nCells
     );
 
     // Compute sorting to obtain permutation
@@ -293,7 +292,6 @@ void Foam::deviceCsrMatrix::computePermutation
     //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
     initializeAddressingExt
     (
-        nCells,
         nIntFaces,
         nnzExt,
         totNnz,
@@ -303,7 +301,8 @@ void Foam::deviceCsrMatrix::computePermutation
         extCols.cdata(),
         tmpPerm.data(),
         rowindicesTmp.data(),
-        colindicesTmp.data()
+        colindicesTmp.data(),
+        nCells
     );
 
     // Compute sorting to obtain permutation
@@ -319,12 +318,12 @@ void Foam::deviceCsrMatrix::computePermutation
     // Make column indices from local to global
     localToGlobalColIndices
     (
-        nCells,
         nIntFaces,
-        diagIndexGlobal,
         lowOffGlobal,
         uppOffGlobal,
-        colindicesTmp.data()
+        colindicesTmp.data(),
+        nCells,
+        diagIndexGlobal
     );
 
     // Apply permutation vector to find colIndices + compute ownerStart
@@ -367,12 +366,12 @@ void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 
     initializeValue
     (
-        nCells,
         nIntFaces,
-        diag.cdata(),
         upper.cdata(),
         lower.cdata(),
-        valuesTmp.data()
+        valuesTmp.data(),
+        nCells,
+        diag.cdata()
     );
 
     // Apply permutation
@@ -429,14 +428,14 @@ void Foam::deviceCsrMatrix:: applyPermutation
 
     initializeValueExt
     (
-        nCells,
         nIntFaces,
         nnzExt,
-        diag.cdata(),
         upper.cdata(),
         lower.cdata(),
         extVals.cdata(),
-        valuesTmp.data()
+        valuesTmp.data(),
+        nCells,
+        diag.cdata()
     );
 
     // Apply permutation
@@ -475,14 +474,14 @@ void Foam::deviceCsrMatrix:: applyPermutation
 
     initializeValueExt
     (
-        nCells,
         nIntFaces,
         nnzExt,
-        diag.cdata(),
         upper.cdata(),
         lower.cdata(),
         extVals.cdata(),
-        valuesTmp.data()
+        valuesTmp.data(),
+        nCells,
+        diag.cdata()
     );
 
     // Apply permutation
