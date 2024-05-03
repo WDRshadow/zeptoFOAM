@@ -43,6 +43,8 @@ SourceFiles
 #include "deviceCoupledPatchField.H"
 #include "deviceProcessorLduInterfaceField.H"
 #include "deviceField.H"
+#include "deviceProcessorPatchFieldExecutor.H"
+
 
 #ifndef device_Processor_Patch_Field_H
 #define device_Processor_Patch_Field_H
@@ -67,6 +69,9 @@ class deviceProcessorPatchField
 
 private:
     // Private Data
+
+        // Executor associated with deviceProcessorPatchField. (CPU, GPU, openMP, etc.)
+            static deviceProcessorPatchFieldExecutor exec_;
 
         //- Local reference cast into the processor patch
             const deviceProcessorPatch& procPatch_;

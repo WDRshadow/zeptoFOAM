@@ -30,6 +30,12 @@ License
 #include "deviceProcessorPatchField.H"
 #include "deviceMesh.H"
 
+#ifdef have_cuda
+template<typename T>Foam::deviceProcessorPatchFieldExecutor Foam::deviceProcessorPatchField<T>::exec_ = cudaProcessorPatchFieldExecutor();
+#else
+template<typename T>Foam::deviceProcessorPatchFieldExecutor Foam::deviceProcessorPatchField<T>::exec_ = cpuProcessorPatchFieldExecutor();
+#endif
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -83,7 +89,6 @@ Foam::deviceProcessorPatchField<T>::deviceProcessorPatchField
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
-
 template <typename T>
 bool Foam::deviceProcessorPatchField<T>::all_ready() const
 {
@@ -126,8 +131,325 @@ Foam::deviceProcessorPatchField<T>::snGrad
     NotImplemented;
 }
 
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::initInterfaceMatrixUpdate
+(
+    deviceField<scalar>&,
+    const bool add,
+    //const lduAddressing& lduAddr,
+    const label patchi,
+    const deviceField<scalar>& psiInternal,
+    const deviceField<scalar>&,
+    const direction,
+    const Pstream::commsTypes commsType
+) const
+{
+    //this->patch().patchInternalField(psiInternal, scalarSendBuf_);
+    //const labelUList& faceCells = lduAddr.patchAddr(patchi);
+
+    scalarSendBuf_.resize_nocopy(this->patch().size());
+    deviceField<scalar>& scalarSendBuf = this->scalarSendBuf_;
+
+    std::visit([this, &psiInternal, &scalarSendBuf](const auto& exec)
+                { exec.template copyInternalToBuffer<T>(*this, psiInternal, scalarSendBuf); },
+                    exec_);
+
+    if
+    (
+        commsType == UPstream::commsTypes::nonBlocking
+     && !UPstream::floatTransfer
+    )
+    {
+        // Fast path.
+        //if (debug && !this->all_ready())
+        //{
+        //    FatalErrorInFunction
+        //        << "Outstanding request(s) on patch " << procPatch_.name()
+        //        << abort(FatalError);
+        //}
+
+        scalarRecvBuf_.resize_nocopy(scalarSendBuf_.size());
+
+        recvRequest_ = UPstream::nRequests();
+        UIPstream::read
+        (
+            UPstream::commsTypes::nonBlocking,
+            procPatch_.neighbProcNo(),
+            scalarRecvBuf_.data_bytes(),
+            scalarRecvBuf_.size_bytes(),
+            procPatch_.tag(),
+            procPatch_.comm()
+        );
+
+        sendRequest_ = UPstream::nRequests();
+        UOPstream::write
+        (
+            UPstream::commsTypes::nonBlocking,
+            procPatch_.neighbProcNo(),
+            scalarSendBuf_.cdata_bytes(),
+            scalarSendBuf_.size_bytes(),
+            procPatch_.tag(),
+            procPatch_.comm()
+        );
+    }
+    else
+    {
+        procPatch_.compressedSend(commsType, scalarSendBuf_);
+    }
+    this->updatedMatrix(false);
+}
+
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::updateInterfaceMatrix
+(
+    deviceField<scalar>& result,
+    const bool add,
+    //const lduAddressing& lduAddr,
+    const label patchi,
+    const deviceField<scalar>&,
+    const deviceField<scalar>& coeffs,
+    const direction cmpt,
+    const Pstream::commsTypes commsType
+) const
+{
+    if (this->updatedMatrix())
+    {
+        return;
+    }
+
+    if
+    (
+        commsType == UPstream::commsTypes::nonBlocking
+     && !UPstream::floatTransfer
+    )
+    {
+        // Fast path: consume straight from receive buffer
+
+        // Require receive data.
+        // Only update the send request state.
+        UPstream::waitRequest(recvRequest_); recvRequest_ = -1;
+        if (UPstream::finishedRequest(sendRequest_)) sendRequest_ = -1;
+    }
+
+    else
+    {
+        NotImplemented;
+    //    scalarRecvBuf_.resize_nocopy(this->size());
+    //    procPatch_.compressedReceive(commsType, scalarRecvBuf_);
+    }
+
+    if (pTraits<T>::rank)
+    {
+        // Transform non-scalar data according to the transformation tensor
+        this->transformCoupleField(scalarRecvBuf_, cmpt);
+    }
+
+    const deviceField<scalar>& scalarRecvBuf = this->scalarRecvBuf_;
+
+
+    // Multiply the field by coefficients and add into the result
+    bool intAdd = !add;
+    if (intAdd)
+    {
+
+        std::visit
+        (
+            [
+                this,
+                &coeffs,
+                &scalarRecvBuf,
+                &result
+            ]
+            (const auto& exec)
+            {
+                exec.template interfaceMatrixResultAdd<T>
+                (
+                    *this,
+                    coeffs,
+                    scalarRecvBuf,
+                    result
+                );
+            },
+            exec_
+        );
+
+    }
+    else
+    {
+
+        std::visit
+        (
+            [
+                this,
+                &coeffs,
+                &scalarRecvBuf,
+                &result
+            ]
+            (const auto& exec)
+            {
+                exec.template interfaceMatrixResultSubtract<T>
+                (
+                    *this,
+                    coeffs,
+                    scalarRecvBuf,
+                    result
+                );
+            },
+            exec_
+        );
+
+    }
+    deviceSynchronize();
+
+    this->updatedMatrix(true);
+
+    return;
+}
+
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::initInterfaceMatrixUpdate
+(
+     deviceField<T>& result,
+     const bool add,
+     //const lduAddressing& lduAddr,
+     const label patchi,
+     const deviceField<T>& psiInternal,
+     const deviceField<scalar>& coeffs,
+     const Pstream::commsTypes commsType
+) const
+{
+    NotImplemented;
+}
+
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::updateInterfaceMatrix
+(
+    deviceField<T>& result,
+    const bool add,
+    //const lduAddressing& lduAddr,
+    const label patchi,
+    const deviceField<T>&,
+    const deviceField<scalar>& coeffs,
+    const Pstream::commsTypes commsType
+) const
+{
+    NotImplemented;
+}
+
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::initEvaluate
+(
+     const Pstream::commsTypes commsType
+)
+{
+    if (UPstream::parRun())
+    {
+
+        sendBuf_.resize_nocopy(this->patch().size());
+        this->patchInternalField(this->internalField(), this->sendBuf_);
+
+/*         std::visit([this, &internalField, &sendBuf](const auto& exec)
+                    { exec.template copyInternalToBuffer<T>(*this, internalField, sendBuf); },
+                        exec_); */
+
+        if
+        (
+            commsType == UPstream::commsTypes::nonBlocking
+         && (std::is_integral<T>::value || !UPstream::floatTransfer)
+        )
+        {
+            if (!is_contiguous<T>::value)
+            {
+                FatalErrorInFunction
+                    << "Invalid for non-contiguous data types"
+                    << abort(FatalError);
+            }
+
+            // Receive straight into *this
+            this->resize_nocopy(sendBuf_.size());
+
+            recvRequest_ = UPstream::nRequests();
+            UIPstream::read
+            (
+                UPstream::commsTypes::nonBlocking,
+                procPatch_.neighbProcNo(),
+                this->data_bytes(),
+                this->size_bytes(),
+                procPatch_.tag(),
+                procPatch_.comm()
+            );
+
+            sendRequest_ = UPstream::nRequests();
+            UOPstream::write
+            (
+                UPstream::commsTypes::nonBlocking,
+                procPatch_.neighbProcNo(),
+                sendBuf_.cdata_bytes(),
+                sendBuf_.size_bytes(),
+                procPatch_.tag(),
+                procPatch_.comm()
+            );
+        }
+        else
+        {
+            NotImplemented;
+         //   procPatch_.compressedSend(commsType, sendBuf_);
+        }
+    }
+    return;
+}
+
+//- Evaluate the patch field
+template <typename T>
+void Foam::deviceProcessorPatchField<T>::evaluate
+(
+     const Pstream::commsTypes commsType
+)
+{
+    if (UPstream::parRun())
+    {
+        if
+        (
+            commsType == UPstream::commsTypes::nonBlocking
+         && (std::is_integral<T>::value || !UPstream::floatTransfer)
+        )
+        {
+            // Fast path: received into *this
+
+            // Require receive data.
+            // Only update the send request state.
+            UPstream::waitRequest(recvRequest_); recvRequest_ = -1;
+            if (UPstream::finishedRequest(sendRequest_)) sendRequest_ = -1;
+        }
+        else
+        {
+            NotImplemented;
+            //procPatch_.compressedReceive<T>(commsType, *this);
+        }
+
+        if (doTransform())
+        {
+            //Raising error in case Type is a Tensor. Should not happen anyway in processor patch fields.
+            if (pTraits<T>::rank > 1)
+            {
+                Info << "Tensor transformation not implemented in CUDA" << endl;
+                NotImplemented;
+            }
+
+            deviceField<T>& thisField = *this;
+            transform(this->forwardT(), thisField);
+        }
+    }
+}
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
+
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template class Foam::deviceProcessorPatchField<Foam::scalar>;
+template class Foam::deviceProcessorPatchField<Foam::vector>;
+template class Foam::deviceProcessorPatchField<Foam::tensor>;
 
 // ************************************************************************* //
