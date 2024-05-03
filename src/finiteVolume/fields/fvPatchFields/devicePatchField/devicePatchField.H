@@ -39,6 +39,7 @@ SourceFiles
 
 #include "devicePatch.H"
 #include "deviceField.H"
+#include "devicePatchFieldExecutor.H"
 
 #ifndef device_Patch_Field_H
 #define device_Patch_Field_H
@@ -60,6 +61,9 @@ class devicePatchField
 {
 
 private:
+
+    // Executor associated with devicePatchField. (CPU, GPU, openMP, etc.)
+    static devicePatchFieldExecutor exec_;
 
     // Pointer to the geometric description of the patch.
     // It has to be a pointer, in this way it can change if the boundary geometry changes

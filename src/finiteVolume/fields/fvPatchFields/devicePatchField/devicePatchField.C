@@ -38,6 +38,11 @@ License
 #include "deviceFixedMeanPatchField.H"
 #include "tmp.H"
 
+#ifdef have_cuda
+template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::exec_ = cudaPatchFieldExecutor();
+#else
+template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::exec_ = cpuPatchFieldExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -271,6 +276,40 @@ void Foam::devicePatchField<T>::evaluate
     return;
 }
 
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
+{
+    tmp<deviceField<T>> tfld
+    (
+        new deviceField<T>
+        {
+            this->patch().size()
+        }
+    );
+    deviceField<T>& fld = tfld.ref();
+
+    std::visit([this, &fld](const auto& exec)
+                { exec.template computeGradientOnBoundaryFace<T>(*this, fld); },
+                    exec_);
+
+    return tfld;
+}
+
+template <typename T>
+void Foam::devicePatchField<T>::patchInternalField
+(
+    const deviceField<T>& internalField,
+    deviceField<T>& pfld
+) const
+{
+
+    std::visit([this, &internalField, &pfld](const auto& exec)
+               { exec.template computePatchInternalField<T>(*this, internalField, pfld); },
+                 exec_);
+
+    return;
+}
+
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
 template<typename T>
@@ -319,5 +358,9 @@ void Foam::devicePatchField<T>::operator==
     deviceField<T>::operator=(tf);
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template class Foam::devicePatchField<Foam::scalar>;
+template class Foam::devicePatchField<Foam::vector>;
+template class Foam::devicePatchField<Foam::tensor>;
 
 // ************************************************************************* //

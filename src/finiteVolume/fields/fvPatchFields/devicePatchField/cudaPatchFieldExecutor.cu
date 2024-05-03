@@ -1,9 +1,8 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2017 OpenFOAM Foundation
     Copyright (C) 2016-2022 OpenCFD Ltd.
@@ -27,12 +26,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceField.H"
-#include "devicePatchField.C"
-#include "global.cuh"
-#include "kernels.H"
+#include "cudaPatchFieldExecutor.H"
+#include "devicePatchField.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
+#include "kernels.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -41,7 +40,7 @@ __global__
 void cudaComputeGradientOnBoundaryFace
 (
     const int            beginFace,
-    const int            endFace,
+    const int            nBoundaryFaces,
     const int    * const owner,
     const double * const deltaCoeffs,
     const double * const patchFld,
@@ -50,7 +49,6 @@ void cudaComputeGradientOnBoundaryFace
 )
 {
     // Computation
-    int nBoundaryFaces = endFace - beginFace;
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nBoundaryFaces)
     {
@@ -70,14 +68,13 @@ __global__
 void cudaComputePatchInternalField
 (
     const int            beginFace,
-    const int            endFace,
+    const int            nBoundaryFaces,
     const int    * const owner,
     const double * const internalFld,
           double * const pfld
 )
 {
     // Computation
-    int nBoundaryFaces = endFace - beginFace;
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nBoundaryFaces)
     {
@@ -89,71 +86,83 @@ void cudaComputePatchInternalField
     }
 }
 
-// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template <typename T>
-Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
+void Foam::cudaPatchFieldExecutor::computeGradientOnBoundaryFace
+(
+    const devicePatchField<T>& patchField,
+    deviceField<T>& fld
+) const
 {
-    tmp<deviceField<T>> tfld
-    (
-        new deviceField<T>
-        {
-            this->patch().size()
-        }
-    );
     const label nComps = pTraits<T>::nComponents;
-    int beginFace = this->patch().begin();
-    int endFace = this->patch().end();
-    int numBlocks       = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+    int beginFace = patchField.patch().begin();
+    int nBoundaryFaces = patchField.patch().size();
+    int numBlocks = (nBoundaryFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks)
     {
         cudaComputeGradientOnBoundaryFace<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-            endFace,
-            this->mesh().owner().cdata(),
-            this->mesh().deltaCoeffs().boundaryField()[this->patch().index()].cdata(),
-            reinterpret_cast<const double *>(this->cdata()),
-            reinterpret_cast<const double *>(this->internalField().cdata()),
-            reinterpret_cast<double *>(tfld.ref().data())
+            nBoundaryFaces,
+            patchField.mesh().owner().cdata(),
+            patchField.mesh().deltaCoeffs().boundaryField()[patchField.patch().index()].cdata(),
+            reinterpret_cast<const double *>(patchField.cdata()),
+            reinterpret_cast<const double *>(patchField.internalField().cdata()),
+            reinterpret_cast<double *>(fld.data())
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
     }
-    return tfld;
+    return;
 }
 
 template <typename T>
-void Foam::devicePatchField<T>::patchInternalField
+void Foam::cudaPatchFieldExecutor::computePatchInternalField
 (
-    const deviceField<T>&  internalField,
+    const devicePatchField<T>& patchField,
+    const deviceField<T>& internalField,
     deviceField<T>& pfld
 ) const
 {
     const label nComps = pTraits<T>::nComponents;
-    const int beginFace = this->patch().begin();
-    const int endFace = this->patch().end();
-    const int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+    const int beginFace = patchField.patch().begin();
+    const int nBoundaryFaces = patchField.patch().size();
+    const int numBlocks = (nBoundaryFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks)
     {
         cudaComputePatchInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-            endFace,
-            this->mesh().owner().cdata(),
+            nBoundaryFaces,
+            patchField.mesh().owner().cdata(),
             reinterpret_cast<const double *>(internalField.cdata()),
             reinterpret_cast<double *>(pfld.data())
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
     }
+    return;
 }
 
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+#define makeCudaPatchFieldExecutor(T)                                            \
+    template void Foam::cudaPatchFieldExecutor::computeGradientOnBoundaryFace<T> \
+    (                                                                            \
+        const devicePatchField<T>& patchField,                                   \
+        deviceField<T>& fld                                                      \
+    ) const;                                                                     \
+    template void Foam::cudaPatchFieldExecutor::computePatchInternalField<T>     \
+    (                                                                            \
+        const devicePatchField<T>& patchField,                                   \
+        const deviceField<T>& internalField,                                     \
+        deviceField<T>& pfld                                                     \
+    ) const;
 
-template class Foam::devicePatchField<Foam::scalar>;
-template class Foam::devicePatchField<Foam::vector>;
-template class Foam::devicePatchField<Foam::tensor>;
+makeCudaPatchFieldExecutor(Foam::scalar)
+makeCudaPatchFieldExecutor(Foam::vector)
+makeCudaPatchFieldExecutor(Foam::tensor)
 
 // ************************************************************************* //
+
