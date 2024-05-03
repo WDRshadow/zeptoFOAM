@@ -81,7 +81,7 @@ Foam::solverPerformance Foam::devicePCG::solve
         devicelduMatrix::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
-    #define L1(field) field.normL1()
+    #define L1(field) normL1(field)
     #define isLog3 this->log_ >= 3
 
     label nCells = psi.size();
@@ -124,7 +124,7 @@ Foam::solverPerformance Foam::devicePCG::solve
     }
 
     // --- Calculate normalised residual norm
-    scalar rANormL1 = rA.normL1();
+    scalar rANormL1 = normL1(rA);
     reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
     solverPerf.initialResidual() =
         rANormL1/normFactor;
@@ -160,7 +160,7 @@ Foam::solverPerformance Foam::devicePCG::solve
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |M^-1*rA|_L1", L1(wA));
 
             // --- Update search directions:
-            wArA = wA.dot(rA);
+            wArA = dot(wA, rA);
             reduce(wArA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA = dot(wA,rA)", wArA);
 
@@ -184,7 +184,7 @@ Foam::solverPerformance Foam::devicePCG::solve
             this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
 
-            scalar wApA = wA.dot(pA);
+            scalar wApA = dot(wA, pA);
             reduce(wApA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "wApA = dot(wA,pA)", wApA);
 
@@ -204,7 +204,7 @@ Foam::solverPerformance Foam::devicePCG::solve
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (after update)", L1(psi));
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (after update)", L1(rA));
 
-            rANormL1 = rA.normL1();
+            rANormL1 = normL1(rA);
             reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             solverPerf.finalResidual() = rANormL1/normFactor;
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "solverPerf.finalResidual()", solverPerf.finalResidual());

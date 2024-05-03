@@ -89,7 +89,7 @@ bool Foam::adjustPhi
         }
 
         // Calculate the total flux in the domain, used for normalisation
-        scalar totalFlux =  VSMALL + phi.internalField().normL1();
+        scalar totalFlux =  VSMALL + normL1(phi.internalField());
 
         reduce(massIn, sumOp<scalar>());
         reduce(fixedMassOut, sumOp<scalar>());

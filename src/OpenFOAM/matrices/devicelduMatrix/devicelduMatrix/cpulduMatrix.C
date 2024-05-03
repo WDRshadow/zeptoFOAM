@@ -299,7 +299,7 @@ Foam::scalar Foam::devicelduMatrix::solver::normFactor
     matrix_.sumA(tmpField, this->interfaceBouCoeffs_, this->interfaces_);
     //matrix_.sumA(tmpField);
     label psiSize = psi.size();
-    scalar psiSum = psi.sum();
+    scalar psiSum = sum(psi);
     sumReduce(psiSum, psiSize, UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
 
     tmpField *= psiSum/psiSize;
