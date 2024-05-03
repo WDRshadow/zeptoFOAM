@@ -111,9 +111,30 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceZeroGradientPatchField<T>::valueBoun
     );
 }
 
+//- Evaluate the patch field, sets updated() to false
+template <typename T>
+void Foam::deviceZeroGradientPatchField<T>::evaluate
+(
+    const Pstream::commsTypes commsType
+)
+{
+    if (!this->updated())
+    {
+        this->updateCoeffs();
+    }
+    devicePatchField<T>::extrapolateInternal();  // Zero-gradient patch values
+    devicePatchField<T>::evaluate();
+    return;
+}
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
 
+// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+template class Foam::deviceZeroGradientPatchField<Foam::scalar>;
+template class Foam::deviceZeroGradientPatchField<Foam::vector>;
+template class Foam::deviceZeroGradientPatchField<Foam::tensor>;
 
 // ************************************************************************* //

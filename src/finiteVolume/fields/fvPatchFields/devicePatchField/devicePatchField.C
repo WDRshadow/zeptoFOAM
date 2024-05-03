@@ -223,6 +223,29 @@ Foam::devicePatchField<T>::New
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+//- Return internal field next to patch and store it in pfld
+template <typename T>
+Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::patchInternalField() const
+{
+    tmp<deviceField<T>> tpfld
+    (
+        new deviceField<T>
+        (
+            this->patch().size()
+        )
+    );
+    deviceField<T>& pfld = tpfld.ref();
+    this->patchInternalField(pfld);
+    return tpfld;
+}
+
+//- Return internal field next to patch and store it in pfld
+template <typename T>
+void Foam::devicePatchField<T>::patchInternalField(deviceField<T>& pfld) const
+{
+    this->patchInternalField(this->internalField_, pfld);
+}
+
 //- Update the coefficients associated with the patch field
 //  Sets Updated to true
 template <typename T>
@@ -245,6 +268,15 @@ void Foam::devicePatchField<T>::evaluate
     }
 
     setUpdated(false);
+    return;
+}
+
+// * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
+
+template<typename T>
+void Foam::devicePatchField<T>::extrapolateInternal()
+{
+    this->patchInternalField(*this);
     return;
 }
 

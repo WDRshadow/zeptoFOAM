@@ -1,7 +1,6 @@
 global.cu
 finiteVolume/deviceMesh/cudaMeshExecutor.cu
 finiteVolume/fields/fvPatchFields/devicePatchField/cudaPatchField.cu
-finiteVolume/fields/fvPatchFields/basic/deviceZeroGradient/cudaZeroGradientPatchFields.cu
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cudaProcessorPatchField.cu
 finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cudaFixedMeanPatchField.cu
 finiteVolume/finiteVolume/ddtSchemes/deviceDdtScheme/cudaDdtScheme.cu

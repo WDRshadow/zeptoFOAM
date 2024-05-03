@@ -33,6 +33,7 @@ License
 #include "deviceGeometricField.H"
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+
 template <typename T>
 Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
 {
@@ -56,26 +57,19 @@ Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
 }
 
 template <typename T>
-Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::patchInternalField() const
+void Foam::devicePatchField<T>::patchInternalField
+(
+    const deviceField<T>&  internalField,
+    deviceField<T>& pfld
+) const
 {
-    tmp<deviceField<T>> tpfld
-    (
-        new deviceField<T>
-        (
-            this->patch().size()
-        )
-    );
-
-    deviceField<T>& pfld = tpfld.ref();
     const deviceField<label>& owner = this->mesh().owner();
     const label beginFace = this->patch().begin();
     for (label facei=0; facei<this->patch().size(); ++facei)
     {
         const label globFacei = facei + beginFace;
-        pfld[facei] = this->internalField_[owner[globFacei]];
+        pfld[facei] = internalField[owner[globFacei]];
     }
-
-    return tpfld;
 }
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //

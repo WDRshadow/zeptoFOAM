@@ -124,17 +124,12 @@ Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::snGrad() const
 }
 
 template <typename T>
-Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::patchInternalField() const
+void Foam::devicePatchField<T>::patchInternalField
+(
+    const deviceField<T>&  internalField,
+    deviceField<T>& pfld
+) const
 {
-    tmp<deviceField<T>> tpfld
-    (
-        new deviceField<T>
-        (
-            this->patch().size()
-        )
-    );
-    deviceField<T>& pfld = tpfld.ref();
-
     const label nComps = pTraits<T>::nComponents;
     const int beginFace = this->patch().begin();
     const int endFace = this->patch().end();
@@ -146,14 +141,14 @@ Foam::tmp<Foam::deviceField<T>> Foam::devicePatchField<T>::patchInternalField() 
             beginFace,
             endFace,
             this->mesh().owner().cdata(),
-            reinterpret_cast<const double *>(this->internalField().cdata()),
+            reinterpret_cast<const double *>(internalField.cdata()),
             reinterpret_cast<double *>(pfld.data())
         );
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
     }
-    return tpfld;
 }
+
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 

@@ -81,6 +81,11 @@ private:
     // Number of field components
     label nComp_;
 
+protected:
+
+    //- Assign the patch field from the internal field
+    void extrapolateInternal();
+
 public:
 
     // Constructors
@@ -190,6 +195,16 @@ public:
 
     //- Return internal field next to patch
     virtual tmp<deviceField<T>> patchInternalField() const;
+
+    //- Return internal field next to patch and store it in pfld
+    virtual void patchInternalField(deviceField<T>& pfld) const;
+
+    //- Return internal field next to patch and store it in pfld
+    virtual void patchInternalField
+    (
+        const deviceField<T>& internalField,
+        deviceField<T>& pfld
+    ) const;
 
     //- Return patchField on the opposite patch of a coupled patch
     virtual tmp<deviceField<T>> patchNeighbourField() const
