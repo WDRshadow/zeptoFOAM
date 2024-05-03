@@ -54,8 +54,6 @@ SourceFiles
 namespace Foam
 {
 
-#undef __CELLLOOPGRADIENT__ //#define
-
 /*---------------------------------------------------------------------------*\
                            Class deviceMesh Declaration
 \*---------------------------------------------------------------------------*/
@@ -88,14 +86,6 @@ class deviceMesh:
 
     // Array used for indirect access to the "neighbour" cell of a face.
     deviceField<label> neighbour_;
-
-    // Additional lists for cell loop gradient computation
-#ifdef __CELLLOOPGRADIENT__
-    deviceField<label> ownerList_;
-    deviceField<label> neighList_;
-    deviceField<label> ownerStart_;
-    deviceField<label> neighStart_;
-#endif
 
     // Cells volumes
     mutable deviceField<scalar>*  VPtr_;
@@ -155,9 +145,13 @@ public:
 
     // Make geometric data
     void makeV() const;
+    
     void makeSf() const;
+    
     void makeMagSf() const;
+    
     void makeC() const;
+    
     void makeCf() const;
 
     // This function returns a pointer to the cell volumes field
@@ -268,29 +262,6 @@ public:
     {
         return nBoundaryFaces_;
     };
-
-    // Additional functions returning addresses to lists for cell loop gradient computation
-#ifdef __CELLLOOPGRADIENT__
-    const deviceField<label>& ownerList() const
-    {
-        return ownerList_;
-    };
-
-    const deviceField<label>& ownerStart() const
-    {
-        return ownerStart_;
-    };
-
-    const deviceField<label>& neighList() const
-    {
-        return neighList_;
-    };
-
-    const deviceField<label>& neighStart() const
-    {
-        return neighStart_;
-    };
-#endif
 
   private:
 

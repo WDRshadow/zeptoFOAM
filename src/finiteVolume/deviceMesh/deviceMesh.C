@@ -45,12 +45,6 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
     owner_(mesh.nFaces(), const_cast<label*>( mesh.owner().cdata())),
     neighbour_(mesh.nInternalFaces(), const_cast<label*>(mesh.neighbour().cdata())),
-#ifdef __CELLLOOPGRADIENT__
-    ownerList_(mesh.nInternalFaces(), nullptr),
-    ownerStart_((mesh.nCells() + 1), nullptr),
-    neighList_(mesh.nInternalFaces(), nullptr),
-    neighStart_((mesh.nCells() + 1), nullptr),
-#endif
     VPtr_(nullptr),
     CPtr_(nullptr),
     magSfPtr_(nullptr),
@@ -60,11 +54,6 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     ownerFaceDist_(nullptr),
     neighFaceDist_(nullptr)
 {
-    // Compute lists for cell loops
-#if defined(__CELLLOOPGRADIENT__)
-    computeCellLoopLists();
-#endif
-
 };
 
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
