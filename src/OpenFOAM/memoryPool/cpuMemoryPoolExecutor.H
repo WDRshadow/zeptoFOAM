@@ -60,32 +60,34 @@ public:
         return 8;
     }
 
-    template<typename T>
-    T* alloc(uint64 size) const
-    {   
-        char* ptr = new char[size];
-        return static_cast<T*>(ptr);
+    void* alloc(uint64 size) const
+    {
+        return new char[size];
     };
 
-    template<typename T>
-    void clear(T* ptr) const
+    void clear(void* ptr) const
     {
-        delete [] ptr;
+        delete [] static_cast<char*>(ptr);
     };
 
-    template<typename T, typename V>
-    void memCopy(T* dst, const V* src, uint64 size, memCopyKind kind) const
+    void memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const
     {
-        std::memcpy(static_cast<void*>(dst),
-                    static_cast<const void*>(src),
-                    static_cast<size_t>(size));
+        std::memcpy(dst, src, static_cast<size_t>(size));
     };
 
-    template<typename T>
-    void memSet(T* ptr, const label size, const T& value) const
+    void memSet(void* ptr, const uint64 sizeInBytes, const void* value, size_t sizeOfValue) const
     {
-        std::fill_n(ptr, size, value);
-    }
+        char* tmpPtr = static_cast<char*>(ptr);
+        const char* tmpValue = static_cast<const char*>(value);
+        for (size_t i = 0; i < sizeInBytes; i+=sizeOfValue)
+        {
+            for (size_t j = 0; j < sizeOfValue; j++ )
+            {
+                tmpPtr[i+j] = tmpValue[j];                
+            } 
+        }
+    };
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -47,12 +47,12 @@ namespace Foam
 {
 
 __global__
-void cudaMemSet(int n, int dataSize, char *target, const char *source)
+void cudaMemSet(uint64 nElementsInBytes, int dataSize, char *target, const char *source)
 {
     int ii = blockIdx.x * blockDim.x + threadIdx.x;
     int jj = ii % dataSize;
-    if (ii < (n*dataSize)) target[ii] = source[jj];
-    return;
+    if (ii < nElementsInBytes) target[ii] = source[jj];
+    //return;
 }
 
 }
@@ -60,11 +60,10 @@ void cudaMemSet(int n, int dataSize, char *target, const char *source)
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-template<typename T>
-T* Foam::cudaMemoryPoolExecutor::alloc(uint64 size) const
+void* Foam::cudaMemoryPoolExecutor::alloc(uint64 size) const
 {
-    T* ptr;
-    label err = CHECK_CUDA_ERROR(cudaMalloc((void **) &ptr, size));
+    void* ptr;
+    label err = CHECK_CUDA_ERROR(cudaMalloc((void**)&ptr, size));
     if (err != 0)
     {
         FatalErrorInFunction << "ERROR: cudaMalloc returned " << err << abort(FatalError);
@@ -72,25 +71,23 @@ T* Foam::cudaMemoryPoolExecutor::alloc(uint64 size) const
     return ptr;
 }
 
-template<typename T>
-void Foam::cudaMemoryPoolExecutor::clear(T* ptr) const
+void Foam::cudaMemoryPoolExecutor::clear(void* ptr) const
 {
     if (ptr)
     {
-        label err = CHECK_CUDA_ERROR(cudaFree((void*) ptr));
+        label err = CHECK_CUDA_ERROR(cudaFree(ptr));
     }
 }
 
-template<typename T, typename V>
-void Foam::cudaMemoryPoolExecutor::memCopy(T* dst, const V* src, uint64 size, memCopyKind kind) const
+void Foam::cudaMemoryPoolExecutor::memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const
 {
     label err = 0;
     if (kind == memCopyKind::memCopyHostToDevice)
-        err = CHECK_CUDA_ERROR(cudaMemcpy((void*) dst, (const void*) src, (size_t) size, cudaMemcpyHostToDevice));
+        err = CHECK_CUDA_ERROR(cudaMemcpy(dst, src, (size_t) size, cudaMemcpyHostToDevice));
     else if (kind == memCopyKind::memCopyDeviceToHost)
-        err = CHECK_CUDA_ERROR(cudaMemcpy((void*) dst, (const void*) src, (size_t) size, cudaMemcpyDeviceToHost));
+        err = CHECK_CUDA_ERROR(cudaMemcpy(dst, src, (size_t) size, cudaMemcpyDeviceToHost));
     else if (kind == memCopyKind::memCopyDeviceToDevice)
-        err = CHECK_CUDA_ERROR(cudaMemcpy((void*) dst, (const void*) src, (size_t) size, cudaMemcpyDeviceToDevice));
+        err = CHECK_CUDA_ERROR(cudaMemcpy(dst, src, (size_t) size, cudaMemcpyDeviceToDevice));
     else
         FatalErrorInFunction << "ERROR: memCopyKind not found" << abort(FatalError);
 
@@ -98,16 +95,15 @@ void Foam::cudaMemoryPoolExecutor::memCopy(T* dst, const V* src, uint64 size, me
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 }
 
-template<typename T>
-void Foam::cudaMemoryPoolExecutor::memSet(T* ptr, const Foam::label size, const T& value) const
+void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, const void* value, size_t sizeOfValue) const
 {
     label err = CHECK_CUDA_ERROR
     (
         cudaMemcpy
         (
-            (void*) ptr,
-            (const void*) &value,
-            (size_t) sizeof(T),
+            ptr,
+            value,
+            sizeOfValue,
             cudaMemcpyHostToDevice
         )
     );
@@ -115,48 +111,17 @@ void Foam::cudaMemoryPoolExecutor::memSet(T* ptr, const Foam::label size, const 
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 
-    label numBlocks = ((size - 1)*sizeof(T) + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    if (numBlocks)
-    {
-        Foam::cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            size - 1,
-            (int) sizeof(T),
-            (char*) (ptr + 1),
-            (const char*) ptr
-        );
-        CHECK_LAST_CUDA_ERROR();
-    }
+    size_t numBlocks = (sizeInBytes - sizeOfValue + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks= numBlocks == 0 ? 1 : numBlocks;
+    Foam::cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        sizeInBytes - sizeOfValue,
+        (int) sizeOfValue,
+        (char*)ptr + sizeOfValue,
+        (const char*) ptr
+    );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 }
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
-
-#define makecudaMemoryPoolExecutorFunctions1(T)                                                                               \
-template T*     Foam::cudaMemoryPoolExecutor::alloc<T>      (uint64 size) const;                                              \
-template void   Foam::cudaMemoryPoolExecutor::clear<T>      (T* ptr) const;                                                   \
-template void   Foam::cudaMemoryPoolExecutor::memSet<T>     (T* ptr, const Foam::label size, const T& value) const;
-
-#define makecudaMemoryPoolExecutorFunctions2(T, V)                                                                             \
-template void   Foam::cudaMemoryPoolExecutor::memCopy<T, V> (T* dst, const V* src, uint64 size, Foam::memCopyKind kind) const;
-
-
-makecudaMemoryPoolExecutorFunctions1(char)
-makecudaMemoryPoolExecutorFunctions1(Foam::label)
-makecudaMemoryPoolExecutorFunctions1(Foam::scalar)
-makecudaMemoryPoolExecutorFunctions1(Foam::vector)
-makecudaMemoryPoolExecutorFunctions1(Foam::tensor)
-
-makecudaMemoryPoolExecutorFunctions2(char, Foam::label)
-makecudaMemoryPoolExecutorFunctions2(char, Foam::scalar)
-makecudaMemoryPoolExecutorFunctions2(char, Foam::vector)
-makecudaMemoryPoolExecutorFunctions2(char, Foam::tensor)
-makecudaMemoryPoolExecutorFunctions2(char, char)
-makecudaMemoryPoolExecutorFunctions2(Foam::label, Foam::label)
-makecudaMemoryPoolExecutorFunctions2(Foam::scalar, Foam::scalar)
-makecudaMemoryPoolExecutorFunctions2(Foam::vector, Foam::vector)
-makecudaMemoryPoolExecutorFunctions2(Foam::tensor, Foam::tensor)
-
-
-// ************************************************************************* //
 

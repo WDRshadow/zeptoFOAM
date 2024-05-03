@@ -61,17 +61,13 @@ public:
         return 16;
     }
 
-    template<typename T>
-    T* alloc(uint64 size) const;
+    void* alloc(uint64 size) const;
 
-    template<typename T>
-    void clear(T* ptr) const;
+    void clear(void* ptr) const;
 
-    template<typename T, typename V>
-    void memCopy(T* dst, const V* src, uint64 size, memCopyKind kind) const;
+    void memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const;
 
-    template<typename T>
-    void memSet(T* ptr, const label size, const T& value) const;
+    void memSet(void* ptr, const size_t sizeInBytes, const void* value, size_t sizeOfValue) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
