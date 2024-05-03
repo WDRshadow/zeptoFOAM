@@ -337,12 +337,12 @@ inline scalar cmpScalingFactor
     const scalar cmpt = 0
 )
 {
-    scalar scalingFactor = A.source().normL1();
+    scalar scalingFactor = normL1(A.source());
     for (label patchi = 0; patchi < A.boundaryCoeffs().size(); ++patchi)
     {
         if (!A.psi().boundaryField()[patchi].coupled())
         {
-            scalingFactor += A.boundaryCoeffs()[patchi].component(cmpt)().normL1();
+            scalingFactor += normL1(A.boundaryCoeffs()[patchi].component(cmpt)());
         }
     }
     return scalingFactor;
