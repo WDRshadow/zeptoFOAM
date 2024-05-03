@@ -71,13 +71,13 @@ private:
     umpire::strategy::DynamicPoolList* st_;
     umpire::strategy::mixins::Inspector inspector_;
 
-    // Unique instance of this class
-    static umpireMemoryPool* instance;
-
     // Private constructor to prevent instancing
     umpireMemoryPool(uint64 estimatedNumBytes);
 
 public:
+
+    //declare interface as friend
+    friend class MemoryPool;
 
     // Class destructor
     virtual ~umpireMemoryPool();
@@ -145,11 +145,6 @@ public:
         NotImplemented;
     };
 
-    /* Static access method (first call). */
-    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
-    
-    /* Static access method. */
-    static umpireMemoryPool* getInstance();
 };
 
 

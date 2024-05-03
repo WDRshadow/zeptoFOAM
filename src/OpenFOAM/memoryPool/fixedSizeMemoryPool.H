@@ -57,11 +57,8 @@ private:
     // Executor associated with the memory Pool. (CPU, GPU, openMP, etc.)
     const memoryPoolExecutor exec_;
 
-    // Unique instance of this class
-    static fixedSizeMemoryPool* instance;
-
     // Private constructor to prevent instancing
-    fixedSizeMemoryPool(const memoryPoolExecutor& exec,uint64 estimatedNumBytes = 134217728);
+    fixedSizeMemoryPool(uint64 estimatedNumBytes = 134217728);
 
 protected:
 
@@ -73,6 +70,9 @@ protected:
     blockList usedBlockList_;
 
 public:
+    
+    //declare interface as friend
+    friend class MemoryPool;
 
     // Class destructor
     virtual ~fixedSizeMemoryPool();
@@ -135,11 +135,6 @@ public:
     // Prints list of unallocated blocks
     void showUnallocated(bool relative = false);
 
-    /* Static access method (first call). */
-    static fixedSizeMemoryPool* getInstance(uint64 estimatedNumBytes);
-
-    /* Static access method. */
-    static fixedSizeMemoryPool* getInstance();
 };
 
 

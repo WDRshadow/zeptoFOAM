@@ -32,23 +32,6 @@ License
 #include "memCopyKind.H"
 #include "umpireMemoryPool.H"
 
-/* Null, because instance will be initialized on demand. */
-Foam::umpireMemoryPool* Foam::umpireMemoryPool::instance = 0;
-
-Foam::umpireMemoryPool* Foam::umpireMemoryPool::getInstance(uint64 estimatedNumBytes)
-{
-    if (instance == 0)
-    {
-        instance = new umpireMemoryPool(estimatedNumBytes);
-    }
-    return instance;
-}
-
-Foam::umpireMemoryPool* Foam::umpireMemoryPool::getInstance()
-{
-    return instance;
-}
-
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):

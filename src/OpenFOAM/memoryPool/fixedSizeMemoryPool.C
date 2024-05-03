@@ -32,34 +32,15 @@ License
 #include "memCopyKind.H"
 #include "fixedSizeMemoryPool.H"
 
-
-/* Null, because instance will be initialized on demand. */
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::instance = 0;
-
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance(uint64 estimatedNumBytes)
-{
-    if (instance == 0)
-    {
-#ifdef have_cuda
-        cudaMemoryPoolExecutor exec {};
-#else
-        cpuMemoryPoolExecutor exec {};
-#endif
-        instance = new fixedSizeMemoryPool(exec, estimatedNumBytes);
-    }
-    return instance;
-}
-
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance()
-{
-    return instance;
-}
-
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const memoryPoolExecutor& exec, uint64 estimatedNumBytes):
+Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes),
-    exec_(exec)
+#ifdef have_cuda
+        exec_(Foam::cudaMemoryPoolExecutor())
+#else
+        exec_(Foam::cpuMemoryPoolExecutor())
+#endif
 {
     if (estimatedNumBytes > 0)
     {
