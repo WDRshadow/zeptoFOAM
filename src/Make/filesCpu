@@ -1,7 +1,7 @@
 finiteVolume/deviceMesh/cpuMeshExecutor.C
 finiteVolume/fields/fvPatchFields/devicePatchField/cpuPatchField.C
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cpuProcessorPatchFieldExecutor.C
-finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cpuFixedMeanPatchField.C
+finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cpuFixedMeanPatchFieldExecutor.C
 finiteVolume/finiteVolume/ddtSchemes/deviceDdtScheme/cpuDdtScheme.C
 finiteVolume/finiteVolume/ddtSchemes/deviceEulerDdtScheme/cpuEulerDdtScheme.C
 finiteVolume/finiteVolume/ddtSchemes/deviceBackwardDdtScheme/cpuBackwardDdtScheme.C

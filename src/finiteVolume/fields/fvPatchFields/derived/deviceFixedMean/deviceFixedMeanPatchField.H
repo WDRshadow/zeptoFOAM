@@ -57,6 +57,7 @@ SourceFiles
 #include "devicePatch.H"
 #include "deviceFixedValuePatchField.H"
 #include "deviceField.H"
+#include "deviceFixedMeanPatchFieldExecutor.H"
 
 #ifndef device_FixedMean_Patch_Field_H
 #define device_FixedMean_Patch_Field_H
@@ -77,7 +78,12 @@ class deviceFixedMeanPatchField
 
 private:
 
+    // Executor associated with deviceFixedMeanPatchField. (CPU, GPU, openMP, etc.)
+    static deviceFixedMeanPatchFieldExecutor exec_;
+
+    // Mean value
     T meanValue_;
+
 public:
 
 

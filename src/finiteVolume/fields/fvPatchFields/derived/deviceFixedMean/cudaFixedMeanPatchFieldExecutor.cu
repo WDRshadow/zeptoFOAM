@@ -1,9 +1,8 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2017 OpenFOAM Foundation
     Copyright (C) 2016-2022 OpenCFD Ltd.
@@ -27,11 +26,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceFixedMeanPatchField.C"
-#include "deviceField.H"
-#include "global.cuh"
+#include "cudaFixedMeanPatchFieldExecutor.H"
 #include "kernels.H"
-#include "deviceTransform.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -135,42 +132,20 @@ void cudaNVUpdate
     }
 }
 
-// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template <typename T>
-void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
+void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation
 (
-)
+    const int sizeNV,
+    const deviceField<scalar>& magSf,
+    const deviceField<T>& newValues,
+    deviceField<scalar>& meanValuePsiNum,
+    deviceField<scalar>& meanValuePsiDen
+) const
 {
-    if (this->updated())
-    {
-        return;
-    }
-
-    deviceField<T> newValues(this->patchInternalField());
-    int sizeNV = newValues.size();
-    //if (sizeNV > 0)
-    //{
-    //const scalar t = this->db().time().timeOutputValue();
-    //Type meanValue = meanValue_->value(t);
-    // runtime selection not enabled
     const label nComps = pTraits<T>::nComponents;
-    scalarField meanValue(nComps,0.0);
-    for (label j=0; j<nComps;j++)
-    {
-        meanValue[j] = reinterpret_cast<double*>(&this->meanValue_)[j];
-    }
-
-    deviceField<scalar> meanValueGPU(nComps);
-    meanValueGPU.copyIn(meanValue.data());
-
-    const deviceField<scalar>& magSf = this->mesh().magSf().boundaryField()[this->patch().index()];
-
-    deviceField<scalar> meanValuePsiNum(nComps);
-    deviceField<scalar> meanValuePsiDen(1);
-
     int numBlocks = sizeNV / NUM_THREADS_PER_BLOCK + (sizeNV % NUM_THREADS_PER_BLOCK > 0 ? 1 : 0);
-
     if (sizeNV > 0)
     {
         cudaFixedMeanCalculation<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -184,55 +159,57 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
         CHECK_LAST_CUDA_ERROR();
         deviceSynchronize();
     }
-    scalar cpuMVD = 0.0;
-    scalarField cpuMVN(nComps,0.0);
-    meanValuePsiDen.copyOut(&cpuMVD);
-    meanValuePsiNum.copyOut(cpuMVN.data());
-    reduce(cpuMVD, sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
-    for (label j=0; j<nComps;j++)
-    {
-       reduce(cpuMVN[j], sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
-    }
-    scalarField cpuMVPsi(nComps,0.0);
-    for (label j=0; j<nComps;j++)
-    {
-        cpuMVPsi[j] = cpuMVN[j] / cpuMVD;
-    }
-
-    deviceField<scalar> meanValuePsi(nComps);
-    meanValuePsi.copyIn(cpuMVPsi.data());
-    scalar magMVPsi = 0.0, magMV = 0.0;
-    for (label j=0; j<nComps;j++)
-    {
-        magMVPsi += cpuMVPsi[j]*cpuMVPsi[j];
-        magMV += meanValue[j]*meanValue[j];
-
-    }
-    magMVPsi = sqrt(magMVPsi);
-    magMV = sqrt(magMV);
-
-    if (magMV > SMALL && magMVPsi > 0.5*magMV)
-    {
-        newValues *= magMV/magMVPsi;
-    }
-    else
-    {
-        if (sizeNV > 0)
-        {
-            cudaNVUpdate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                sizeNV,
-                meanValueGPU.cdata(),
-                meanValuePsi.cdata(),
-                reinterpret_cast<double*>(newValues.data())
-            );
-        CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
-        }
-    }
-    this->copy(newValues);
-//}
-    deviceFixedValuePatchField<T>::updateCoeffs();
+    return;
 }
 
+template <typename T>
+void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
+(
+    const int sizeNV,
+    const deviceField<scalar>& meanValueDevice,
+    const deviceField<scalar>& meanValuePsi,
+    deviceField<T>& newValues
+) const
+{
+    const label nComps = pTraits<T>::nComponents;
+    int numBlocks = sizeNV / NUM_THREADS_PER_BLOCK + (sizeNV % NUM_THREADS_PER_BLOCK > 0 ? 1 : 0);
+    if (sizeNV > 0)
+    {
+        cudaNVUpdate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            sizeNV,
+            meanValueDevice.cdata(),
+            meanValuePsi.cdata(),
+            reinterpret_cast<double*>(newValues.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+        deviceSynchronize();
+    }
+    return;
+}
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
+#define makeCudaFixedMeanPatchFieldExecutor(T)                                   \
+    template void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation<T> \
+    (                                                                            \
+        const int sizeNV,                                                        \
+        const deviceField<scalar>& magSf,                                        \
+        const deviceField<T>& newValues,                                         \
+        deviceField<scalar>& meanValuePsiNum,                                    \
+        deviceField<scalar>& meanValuePsiDen                                     \
+    ) const;                                                                     \
+    template void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate<T>             \
+    (                                                                            \
+        const int sizeNV,                                                        \
+        const deviceField<scalar>& meanValueDevice,                              \
+        const deviceField<scalar>& meanValuePsi,                                 \
+        deviceField<T>& newValues                                                \
+    ) const;
+
+makeCudaFixedMeanPatchFieldExecutor(Foam::scalar)
+makeCudaFixedMeanPatchFieldExecutor(Foam::vector)
+makeCudaFixedMeanPatchFieldExecutor(Foam::tensor)
+
 // ************************************************************************* //
+

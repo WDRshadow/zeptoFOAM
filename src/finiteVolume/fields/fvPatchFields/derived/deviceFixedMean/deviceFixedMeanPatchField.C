@@ -30,6 +30,14 @@ License
 #include "deviceFixedMeanPatchField.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
+#include "deviceMesh.H"
+#include "deviceTransform.H"
+
+#ifdef have_cuda
+template<typename T>Foam::deviceFixedMeanPatchFieldExecutor Foam::deviceFixedMeanPatchField<T>::exec_ = cudaFixedMeanPatchFieldExecutor();
+#else
+template<typename T>Foam::deviceFixedMeanPatchFieldExecutor Foam::deviceFixedMeanPatchField<T>::exec_ = cpuFixedMeanPatchFieldExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -95,6 +103,121 @@ void Foam::deviceFixedMeanPatchField<T>::updateMeanValue
 {
     meanValue_ = value;
 }
+
+template <typename T>
+void Foam::deviceFixedMeanPatchField<T>::updateCoeffs()
+{
+    if (this->updated())
+    {
+        return;
+    }
+
+    deviceField<T> newValues(this->patchInternalField());
+    int sizeNV = newValues.size();
+    //if (sizeNV > 0)
+    //{
+    //const scalar t = this->db().time().timeOutputValue();
+    //Type meanValue = meanValue_->value(t);
+    // runtime selection not enabled
+    const label nComps = pTraits<T>::nComponents;
+    scalarField meanValue(nComps, 0.0);
+    for (label j=0; j<nComps;j++)
+    {
+        meanValue[j] = reinterpret_cast<double*>(&this->meanValue_)[j];
+    }
+
+    deviceField<scalar> meanValueDevice(nComps);
+    meanValueDevice.copyIn(meanValue.data());
+
+    const deviceField<scalar>& magSf = this->mesh().magSf().boundaryField()[this->patch().index()];
+
+    deviceField<scalar> meanValuePsiNum(nComps, 0.0);
+    deviceField<scalar> meanValuePsiDen(1, 0.0);
+
+    std::visit
+    (
+        [
+            sizeNV,
+            &magSf,
+            &newValues,
+            &meanValuePsiNum,
+            &meanValuePsiDen
+        ]
+        (const auto& exec)
+        {
+            exec.template fixedMeanCalculation<T>
+            (
+                sizeNV,
+                magSf,
+                newValues,
+                meanValuePsiNum,
+                meanValuePsiDen
+            );
+        },
+        exec_
+    );
+
+    scalar hostMVD = 0.0;
+    scalarField hostMVN(nComps, 0.0);
+    meanValuePsiDen.copyOut(&hostMVD);
+    meanValuePsiNum.copyOut(hostMVN.data());
+    reduce(hostMVD, sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
+    for (label j=0; j<nComps;j++)
+    {
+       reduce(hostMVN[j], sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
+    }
+    scalarField cpuMVPsi(nComps,0.0);
+    for (label j=0; j<nComps;j++)
+    {
+        cpuMVPsi[j] = hostMVN[j] / hostMVD;
+    }
+
+    deviceField<scalar> meanValuePsi(nComps);
+    meanValuePsi.copyIn(cpuMVPsi.data());
+    scalar magMVPsi = 0.0, magMV = 0.0;
+    for (label j=0; j<nComps;j++)
+    {
+        magMVPsi += cpuMVPsi[j]*cpuMVPsi[j];
+        magMV += meanValue[j]*meanValue[j];
+
+    }
+    magMVPsi = sqrt(magMVPsi);
+    magMV = sqrt(magMV);
+
+    if (magMV > SMALL && magMVPsi > 0.5*magMV)
+    {
+        newValues *= magMV/magMVPsi;
+    }
+    else
+    {
+        std::visit
+        (
+            [
+                sizeNV,
+                &meanValueDevice,
+                &meanValuePsi,
+                &newValues
+            ]
+            (const auto& exec)
+            {
+                exec.template NVUpdate<T>
+                (
+                    sizeNV,
+                    meanValueDevice,
+                    meanValuePsi,
+                    newValues
+                );
+            },
+            exec_
+        );
+    }
+
+    this->copy(newValues);
+    deviceFixedValuePatchField<T>::updateCoeffs();
+
+    return;
+}
+
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //
