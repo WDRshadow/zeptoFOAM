@@ -62,8 +62,9 @@ public:
 
     template<typename T>
     T* alloc(uint64 size) const
-    {
-        return new T[size];
+    {   
+        char* ptr = new char[size];
+        return static_cast<T*>(ptr);
     };
 
     template<typename T>
