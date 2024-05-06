@@ -309,7 +309,7 @@ Foam::solverPerformance Foam::deviceAmgX::solveSpecific
 
     if(!ctx.initialized())
     {
-        Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
+        Info<< "Initializing AmgX-" << matType_ << " Linear Solver " << eqName_ << nl;
 
         amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
 

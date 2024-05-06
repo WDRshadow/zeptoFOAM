@@ -191,7 +191,7 @@ public:
 
             if (!err)
             {
-                Info<< "Initializing AmgX-" << eqName << nl;
+                Info<< "Initializing AmgX-" << eqName << " context" << nl;
                 loaded_ = 1;
             }
             else
@@ -220,7 +220,7 @@ public:
                 Pstream::waitRequests(nReq);
             }
 
-            Info<< "Initializing AmgX-" << eqName << nl;
+            Info<< "Initializing AmgX-" << eqName << " context" << nl;
             loaded_ = 1;
         }
 
