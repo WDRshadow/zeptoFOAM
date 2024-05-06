@@ -28,6 +28,13 @@ License
 #include "deviceGaussConvectionScheme.H"
 #include "devicefvcSurfaceIntegrate.H"
 #include "deviceFvMatrix.H"
+#include "kernels.H"
+
+#ifdef have_cuda
+template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cudaGaussConvectionSchemeExecutor();
+#else
+template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cpuGaussConvectionSchemeExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -82,6 +89,123 @@ deviceGaussConvectionScheme<Type>::flux
     // return faceFlux*interpolate(faceFlux, vf);
 }
 
+template<class Type>
+tmp<deviceFvMatrix<Type>>
+deviceGaussConvectionScheme<Type>::fvmDiv
+(
+    const deviceSurfaceScalarField& faceFlux,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
+) const
+{
+
+
+    tmp<deviceFvMatrix<Type>> tfvm
+    (
+        new deviceFvMatrix<Type>
+        (
+            vf
+        )
+    );
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
+
+    tmp<deviceSurfaceScalarField> tweights = tinterpScheme_().weights(vf);
+    const deviceSurfaceScalarField& weights = tweights();
+
+    const label nIntFaces =  vf.mesh().nInternalFaces();
+    const label numPatches =  vf.mesh().boundaryMesh().size();
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+
+    const deviceField<scalar>& iweights = weights.internalField();
+    const deviceField<scalar>& ifaceFlux = faceFlux.internalField();
+
+    deviceField<scalar>& diag = fvm.diag();
+    deviceField<scalar>& upper = fvm.upper();
+    deviceField<scalar>& lower = fvm.lower();
+
+    std::visit
+    (
+        [
+            nIntFaces,
+            &owner,
+            &neighbour,
+            &iweights,
+            &ifaceFlux,
+            &diag,
+            &upper,
+            &lower
+        ]
+        (const auto& exec)
+        {
+            exec.fvmGaussDivInternal
+            (
+                nIntFaces,
+                owner,
+                neighbour,
+                iweights,
+                ifaceFlux,
+                diag,
+                upper,
+                lower
+            );
+        },
+        exec_
+    );
+    // deviceSynchronize();
+
+    for (label patchi = 0; patchi<numPatches; ++patchi)
+    {
+        const label nPatchFaces = vf.mesh().boundaryMesh()[patchi].size();
+
+        deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
+        deviceField<Type>& boundaryCoeffs = fvm.boundaryCoeffs()[patchi];
+        const deviceField<Type>& bvf = vf.boundaryField()[patchi];
+        const deviceField<scalar>& bfaceFlux = faceFlux.boundaryField()[patchi];
+        const deviceField<scalar>& bweights = weights.boundaryField()[patchi];
+
+        tmp<deviceField<Type>> tvalueInternalCoeffs = vf.boundaryField()[patchi].valueInternalCoeffs(bweights);
+        const deviceField<Type>& valueInternalCoeffs = tvalueInternalCoeffs.cref();
+        tmp<deviceField<Type>> tvalueBoundaryCoeffs = vf.boundaryField()[patchi].valueBoundaryCoeffs(bweights);
+        const deviceField<Type>& valueBoundaryCoeffs = tvalueBoundaryCoeffs.cref();
+
+        std::visit
+        (
+            [
+                nPatchFaces,
+                &owner,
+                &bfaceFlux,
+                &valueInternalCoeffs,
+                &valueBoundaryCoeffs,
+                &internalCoeffs,
+                &boundaryCoeffs
+            ]
+            (const auto& exec)
+            {
+                exec.template fvmGaussDivBoundary<Type>
+                (
+                    nPatchFaces,
+                    owner,
+                    bfaceFlux,
+                    valueInternalCoeffs,
+                    valueBoundaryCoeffs,
+                    internalCoeffs,
+                    boundaryCoeffs
+                );
+            },
+            exec_
+        );
+
+    }
+    deviceSynchronize();
+
+    if (tinterpScheme_().corrected())
+    {
+        NotImplemented;
+        // fvm += fvc::surfaceIntegrate(faceFlux*tinterpScheme_().correction(vf));
+    }
+
+    return tfvm;
+}
 
 /* template<class Type>
 tmp<GeometricField<Type, fvPatchField, volMesh>>

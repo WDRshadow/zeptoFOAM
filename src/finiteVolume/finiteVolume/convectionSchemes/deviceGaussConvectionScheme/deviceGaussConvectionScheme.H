@@ -42,7 +42,7 @@ SourceFiles
 
 #include "deviceConvectionScheme.H"
 #include "deviceSurfaceInterpolationScheme.H"
-
+#include "deviceGaussConvectionSchemeExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -64,6 +64,9 @@ class deviceGaussConvectionScheme
     public fv::deviceConvectionScheme<Type>
 {
     // Private data
+
+        // Executor associated with deviceGaussConvectionScheme. (CPU, GPU, openMP, etc.)
+        static deviceGaussConvectionSchemeExecutor exec_;
 
         tmp<deviceSurfaceInterpolationScheme<Type>> tinterpScheme_;
 
