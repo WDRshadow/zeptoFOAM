@@ -41,7 +41,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):
 {
 #ifdef have_cuda
         auto allocator = rm_.getAllocator("DEVICE");
-        auto hostAllocator = rm_.getAllocator("HOST"); //"PINNED" probably pinned can't be used with registerAllocation
+        auto hostAllocator = rm_.getAllocator("HOST");
 #else
         auto allocator = rm_.getAllocator("HOST");
         auto hostAllocator = rm_.getAllocator("HOST");

@@ -130,6 +130,7 @@ public:
         return unallocatedSize_;
     };
 
+    // Prints list of allocated blocks
     void showAllocated(bool relative = false);
 
     // Prints list of unallocated blocks

@@ -91,39 +91,21 @@ public:
     virtual ~MemoryPool() {};
     
     // new function
-    //template<typename T>
-    //T* allocate(uint64 size, const T* ptr = nullptr);
-    
     virtual void* allocate(uint64 size, void* ptr = nullptr) = 0;
 
     // free function
-    //template<typename T = char>
-    //void free(T* ptr);
-    
     virtual void free(void* ptr) = 0;
 
     // Returns size of array (in bytes if type not specified)
-    //template<typename T = char>
-    //uint64 arraySizeInBytes(T* poolPtr);
-    
     virtual uint64 arraySizeInBytes(void* poolPtr) = 0;
 
     // Copies data in pool
-    //template<typename T>
-    //void copyIn(T* poolPtr, const T* const ptr, uint64 nElements = 0, uint64 offset = 0);
-    
     virtual void copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0) = 0;
 
     // Copies data from pool
-    // template<typename T>
-    //void copyOut(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
-    
     virtual void copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0) = 0;
 
-    // Set the memory to a value for each byte of specified memory
-    //template<typename T>
-    //void memSet(T* poolPtr, const T& value, uint64 nElements = 0, uint64 offset = 0);
-    
+    // Set the memory to a value for each byte of specified memory  
     virtual void memSet
     (
         void* poolPtr,
@@ -134,9 +116,6 @@ public:
     ) = 0;
 
     // Copy from one block of the memory pool to another
-    //template<typename T>
-    //void memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements = 0, uint64 tgtOffset = 0, uint64 srcOffset = 0);
-    
     virtual void memCopy
     (
         void* tgtPtr,

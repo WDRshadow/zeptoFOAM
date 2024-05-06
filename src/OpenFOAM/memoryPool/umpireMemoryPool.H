@@ -135,11 +135,13 @@ public:
         return occupancy;
     };
 
+    // Prints list of allocated blocks
     void showAllocated(bool relative = false)
     {
         NotImplemented;
     };
-
+    
+    // Prints list of unallocated blocks
     void showUnallocated(bool relative = false)
     {
         NotImplemented;

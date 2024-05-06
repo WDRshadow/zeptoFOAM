@@ -53,13 +53,9 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#include "MemoryPool.H"
-
-
 #include "fvCFD.H"
 #include "simpleControl.H"
 #include "fvOptions.H"
-
 #include "zeptoFoamInit.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"

@@ -70,7 +70,6 @@ Foam::fixedSizeMemoryPool::~fixedSizeMemoryPool()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-//template<typename T>
 void* Foam::fixedSizeMemoryPool::allocate(uint64 size, void* ptr)
 {
     uint64 sizeAvailable;
