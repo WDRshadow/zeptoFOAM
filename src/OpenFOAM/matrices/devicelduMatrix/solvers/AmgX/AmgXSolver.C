@@ -342,7 +342,6 @@ void Foam::AmgXSolver::setOperator
     const label nLocalRows,
     const label nGlobalRows,
     const label nLocalNz,
-    const scalar* diag,
     const deviceMsrMatrix& matrix
 )
 {
@@ -366,28 +365,14 @@ void Foam::AmgXSolver::setOperator
     const int * ownStart = matrix.ownerStart().cdata();
     const int * colInd = matrix.colIndices().cdata();
     const void * matValues = matrix.values().cdata();
+    const void * diagValues = matrix.diagValues().cdata();
 
     //- upload matrix A to AmgX
     if (!Pstream::parRun())
     {
-        /*Info << "Nnz = " << nLocalNz << nl;
-        Info << "Nrows = " << nLocalRows << nl;
-        Info << "onwnerStart: ";
-        cudaKernels::printDeviceInteger(ownStart, nLocalRows+1);
-        Info << nl;
-        Info << "columnIndices: ";
-        cudaKernels::printDeviceInteger(colInd, nLocalNz);
-        Info << nl;
-        Info << "offDiagValues: ";
-        cudaKernels::printDeviceDouble(matrix.values().cdata(), nLocalNz);
-        Info << nl;
-        Info << "diagValues: ";
-        cudaKernels::printDeviceDouble(diag, nLocalRows);
-        Info << nl;*/
-
         AMGX_matrix_upload_all(
             AmgXA, nLocalRows, nLocalNz, 1, 1,
-            ownStart, colInd, matValues, diag);
+            ownStart, colInd, matValues, diagValues);
     }
     else
     {
@@ -415,7 +400,7 @@ void Foam::AmgXSolver::setOperator
 
         AMGX_matrix_upload_distributed(
             AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, matrix.ownerStart().cdata(),
-            matrix.colIndices().cdata(), matrix.values().cdata(), diag, dist);
+            matrix.colIndices().cdata(), matrix.values().cdata(), diagValues, dist);
 
         AMGX_distribution_destroy(dist);
     }
@@ -439,12 +424,6 @@ void Foam::AmgXSolver::updateOperator
 {
     const void * matValues = matrix.values().cdata();
 
-    /*Info << "Nnz = " << nLocalNz << nl;
-    Info << "Nrows = " << nLocalRows << nl;
-    Info << "Values: ";
-    cudaKernels::printDeviceDouble(matrix.values().cdata(), nLocalNz);
-    Info << nl;*/
-
     //- Replace the coefficients for the CSR matrix A within AmgX
     AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
 
@@ -457,23 +436,14 @@ void Foam::AmgXSolver::updateOperator
 (
     const label nLocalRows,
     const label nLocalNz,
-    const scalar* diag,
     const deviceMsrMatrix& matrix
 )
 {
     const void * matValues = matrix.values().cdata();
-
-    /*Info << "Nnz = " << nLocalNz << nl;
-    Info << "Nrows = " << nLocalRows << nl;
-    Info << "offDiagValues: ";
-    cudaKernels::printDeviceDouble(matrix.values().cdata(), nLocalNz);
-    Info << nl;
-    Info << "diagValues: ";
-    cudaKernels::printDeviceDouble(diag, nLocalRows);
-    Info << nl;*/
-
+    const void * diagValues = matrix.diagValues().cdata();
+    
     //- Replace the coefficients for the CSR matrix A within AmgX
-    AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, diag);
+    AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, diagValues);
 
     //- Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
     AMGX_solver_resetup(solver, AmgXA);
@@ -487,20 +457,6 @@ void Foam::AmgXSolver::solve
     const scalar* bscalar
 )
 {
-    /*string fileName = "vectors";
-    std::ofstream outFile(fileName, std::ios_base::app);
-    // outFile.open(fileName, ios::out | ios::app);
-    scalar* RHS;
-    scalar* psi;
-    RHS = new scalar[nLocalRows];
-    psi = new scalar[nLocalRows];
-    cudaMemcpy((void*)RHS, (const void*)bscalar, sizeof(scalar)*nLocalRows, cudaMemcpyDeviceToHost);
-    cudaMemcpy((void*)psi, (const void*)pscalar, sizeof(scalar)*nLocalRows, cudaMemcpyDeviceToHost);
-    outFile << "RHS(" << count << "):" << nl;
-    for(int i=0; i< nLocalRows; ++i) outFile << RHS[i] << nl;
-    outFile << nl << "psi(" << count << "):" << nl;
-    for(int i=0; i< nLocalRows; ++i) outFile << psi[i] << nl;
-    outFile.close();*/
     
     //- Upload vectors to AmgX
     AMGX_vector_upload(AmgXP, nLocalRows, 1, pscalar);

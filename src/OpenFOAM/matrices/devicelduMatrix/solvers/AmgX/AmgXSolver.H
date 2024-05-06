@@ -142,7 +142,6 @@ class AmgXSolver
             const label nLocalRows,
             const label nGlobalRows,
             const label nLocalNz,
-            const scalar* diag,
             const deviceMsrMatrix& matrix
         );
 
@@ -169,7 +168,6 @@ class AmgXSolver
         (
             const label nLocalRows,
             const label nLocalNz,
-            const scalar* diag,
             const deviceMsrMatrix& matrix
         );
 

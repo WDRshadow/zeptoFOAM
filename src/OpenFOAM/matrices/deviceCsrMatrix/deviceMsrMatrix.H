@@ -70,7 +70,7 @@ class deviceMsrMatrix
     // Private Data
 
         //- Pointer to diagonal values
-        deviceField<Foam::scalar> *diagValuesPtr_;
+        const deviceField<Foam::scalar> *diagValuesPtr_;
 
     // Private methods
 
@@ -123,7 +123,7 @@ public:
             
 
         //- Access to coefficients
-
+        const deviceField<Foam::scalar>& diagValues() const;
 
         //- Operations
 
@@ -134,6 +134,7 @@ public:
             void applyPermutation
             (
                 const devicelduMatrix& lduMatrix,
+                const label diagIndexGlobal,
                 const label lowOffGlobal,
                 const label uppOffGlobal,
                 const deviceField<label>& extRows,

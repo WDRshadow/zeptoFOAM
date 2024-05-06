@@ -82,15 +82,26 @@ class deviceAmgX
         //- Compute matrix addressing and value permutation for AmgX use
         void buildAndApplyMatrixPermutation
         (
-            deviceCsrMatrix& csrMatrix,
+            deviceCsrMatrix* csrMatrix,
             label& nRowsGlobal
         ) const;
 
         //- Compute matrix value permutation for AmgX use
         void applyMatrixPermutation
         (
-            deviceCsrMatrix& csrMatrix,
+            deviceCsrMatrix* csrMatrix,
             label& nRowsGlobal
+        ) const;
+
+        //- Tamplate function for solver call
+        template <class matrix>
+        solverPerformance solveSpecific
+        (
+            word matType,
+            const fvMesh& fvm,
+            solverPerformance solPerf,
+            deviceField<scalar>& psi,
+            const deviceField<scalar>& source
         ) const;
 
 
@@ -119,14 +130,6 @@ public:
 
 
     // Member Functions
-
-        //- Solve the matrix with this solver
-        /*virtual solverPerformance scalarSolve
-        (
-            solveScalarField& psi,
-            const solveScalarField& source,
-            const direction cmpt=0
-        ) const; */
 
         //- Solve the matrix with this solver
         virtual solverPerformance solve

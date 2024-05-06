@@ -42,6 +42,7 @@ OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrixUpdateMatrixInt
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrixPreconditioner.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/devicelduMatrixSolver.C
 OpenFOAM/matrices/deviceCsrMatrix/cspCsrMatrix.C
+OpenFOAM/matrices/deviceCsrMatrix/deviceMsrMatrix.C
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/devicelduInterfaceField/devicelduInterfaceField.C
 OpenFOAM/matrices/devicelduMatrix/preconditioners/deviceDiagonalPreconditioner/deviceDiagonalPreconditioner.C
 OpenFOAM/matrices/devicelduMatrix/preconditioners/deviceNoPreconditioner/deviceNoPreconditioner.C
@@ -52,11 +53,9 @@ OpenFOAM/matrices/devicelduMatrix/solvers/cuPCG/cuPCGLinearSolverContext.C
 OpenFOAM/matrices/devicelduMatrix/solvers/cuPCG/deviceCuPCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/diagonalSolver/deviceDiagonalSolver.C
 OpenFOAM/matrices/devicelduMatrix/solvers/linearSolverContextTable.C
-OpenFOAM/matrices/devicelduMatrix/solvers/MsrAmgX/deviceMsrAmgX.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG/devicePBiCG.C
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/devicePCG.C
 OpenFOAM/matrices/deviceLduMatrix/deviceLduMatrix/deviceLduInterfaceField/deviceLduInterfaceField.C
-OpenFOAM/matrices/deviceMsrMatrix/deviceMsrMatrix.C
 deviceTurbulence/deviceTurbulenceModel/deviceTurbulenceModel.C
 
 LIB = $(FOAM_USER_LIBBIN)/libofZeptoFOAM

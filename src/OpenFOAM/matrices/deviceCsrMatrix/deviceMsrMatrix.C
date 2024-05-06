@@ -81,6 +81,20 @@ Foam::deviceMsrMatrix::deviceMsrMatrix(deviceMsrMatrix& A, bool reuse)
     }
 }
 
+
+//- Access to coefficients
+const Foam::deviceField<Foam::scalar>& Foam::deviceMsrMatrix::diagValues() const
+{
+    if (!diagValuesPtr_)
+    {
+        FatalErrorInFunction
+            << "diagValuesPtr_ unallocated"
+            << abort(FatalError);
+    }
+
+    return *diagValuesPtr_;
+}
+
 // * * * * * * * * * * * * * * * Operations * * * * * * * * * * * * * * * * //
 
 //- Find permutation array and new addressing vectors (no interface)
@@ -235,6 +249,7 @@ void Foam::deviceMsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
     {
         valuesPtr_ = new deviceField<Foam::scalar>(offNnz);
     }
+    diagValuesPtr_ = &lduMatrix.diag();
 
     // Initialize valuesTmp = [(upper), (lower)]
     deviceField<Foam::scalar> valuesTmp(offNnz);
@@ -261,6 +276,7 @@ void Foam::deviceMsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
 void Foam::deviceMsrMatrix:: applyPermutation
 (
     const devicelduMatrix& lduMatrix,
+    const label diagIndexGlobal,
     const label lowOffGlobal,
     const label uppOffGlobal,
     const deviceField<label>& extRows,
@@ -291,6 +307,7 @@ void Foam::deviceMsrMatrix:: applyPermutation
     {
         valuesPtr_ = new deviceField<Foam::scalar>(offNnz);
     }
+    diagValuesPtr_ = &lduMatrix.diag();
 
     // Initialize valuesTmp = [(upper), (lower), (extValues)]
     deviceField<Foam::scalar> valuesTmp(offNnz);
