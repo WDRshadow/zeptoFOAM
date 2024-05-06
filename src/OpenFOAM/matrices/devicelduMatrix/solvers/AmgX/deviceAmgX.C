@@ -291,38 +291,35 @@ Foam::solverPerformance Foam::deviceAmgX::solveSpecific
     AmgXSolver& amgx = ctx.amgx_;
     
     matrix& Amat = ctx.Amat_;
-    deviceCsrMatrix* AmatPtr = &Amat;
 
     label nGlobalCells;
 
     if(!Pstream::parRun())
     {
         nGlobalCells = nCells;
-        AmatPtr->applyPermutation(this->matrix_);
+        Amat.applyPermutation(this->matrix_);
     }
     else
     {
-        if(!AmatPtr->hasPermutation()) buildAndApplyMatrixPermutation(AmatPtr, nGlobalCells);
-        else applyMatrixPermutation(AmatPtr, nGlobalCells);
+        if(!Amat.hasPermutation()) buildAndApplyMatrixPermutation(&Amat, nGlobalCells);
+        else applyMatrixPermutation(&Amat, nGlobalCells);
     }
 
-    label nnz = AmatPtr->values().size();
+    label nnz = Amat.values().size();
 
     if(!ctx.initialized())
     {
         Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
 
-        if (matType_ == "CSR") amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
-        else if (matType_ == "MSR") amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
+        amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
 
-        AmatPtr->clearAddressing();
+        Amat.clearAddressing();
 
         ctx.initialized() = true;
     }
     else
     {
-        if (matType_ == "CSR") amgx.updateOperator(nCells, nnz, Amat);
-        else if (matType_ == "MSR") amgx.updateOperator(nCells, nnz, Amat);
+        amgx.updateOperator(nCells, nnz, Amat);
     }
 
     amgx.solve(nCells, psi.data(), source.cdata());
