@@ -57,50 +57,85 @@ private:
     // Executor associated with the memory Pool. (CPU, GPU, openMP, etc.)
     const memoryPoolExecutor exec_;
 
-    // Unique instance of this class
-    static fixedSizeMemoryPool* instance;
-
     // Private constructor to prevent instancing
-    fixedSizeMemoryPool(const memoryPoolExecutor& exec, uint64 estimatedNumBytes = 134217728);
+    fixedSizeMemoryPool(uint64 estimatedNumBytes = 134217728);
+
+protected:
+
+    char* v_;
+    typedef std::map<char*, uint64> blockList;
+    typedef std::pair<char*, uint64> blockPair;
+
+    blockList unusedBlockList_;
+    blockList usedBlockList_;
 
 public:
+    
+    //declare interface as friend
+    friend class MemoryPool;
 
     // Class destructor
     virtual ~fixedSizeMemoryPool();
 
     // new function
-    template<typename T>
-    T* allocate(uint64 size, const T* ptr = nullptr);
+    void* allocate(uint64 size, void* ptr = nullptr);
 
     // free function
-    template<typename T = char>
-    void free(T* ptr);
+    void free(void* ptr);
 
     // Returns size of array (in bytes if type not specified)
-    template<typename T = char>
-    uint64 arraySize(T* poolPtr);
+    uint64 arraySizeInBytes(void* poolPtr);
 
     // Copies data in pool
-    template<typename T>
-    void copyIn(T* poolPtr, const T* const ptr, uint64 nElements = 0, uint64 offset = 0);
+    void copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
 
     // Copies data from pool
-    template<typename T>
-    void copyOut(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
+    void copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
 
     // Set the memory to a value for each byte of specified memory
-    template<typename T>
-    void memSet(T* poolPtr, const T& value, uint64 nElements = 0, uint64 offset = 0);
+    void memSet
+    (
+        void* poolPtr,
+        const void* value,
+        size_t sizeOfValue,
+        uint64 nElementsInBytes = 0,
+        uint64 offsetInBytes = 0
+    );
 
     // Copy from one block of the memory pool to another
-    template<typename T>
-    void memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements = 0, uint64 tgtOffset = 0, uint64 srcOffset = 0);
+    void memCopy
+    (
+        void* tgtPtr,
+        void* srcPtr,
+        uint64 nElementsInBytes = 0,
+        uint64 tgtOffsetInBytes = 0,
+        uint64 srcOffsetInBytes = 0
+    );
 
-    /* Static access method (first call). */
-    static fixedSizeMemoryPool* getInstance(uint64 estimatedNumBytes);
+    // Returns pool size
+    uint64 size() const
+    {
+        return size_;
+    };
 
-    /* Static access method. */
-    static fixedSizeMemoryPool* getInstance();
+    // Returns allocated size
+    uint64 allocatedSize() const
+    {
+        return allocatedSize_;
+    };
+    
+    // Returns unallocated size
+    uint64 unallocatedSize() const
+    {
+        return unallocatedSize_;
+    };
+
+    // Prints list of allocated blocks
+    void showAllocated(bool relative = false);
+
+    // Prints list of unallocated blocks
+    void showUnallocated(bool relative = false);
+
 };
 
 

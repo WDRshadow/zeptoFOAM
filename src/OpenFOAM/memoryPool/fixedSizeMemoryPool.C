@@ -32,40 +32,21 @@ License
 #include "memCopyKind.H"
 #include "fixedSizeMemoryPool.H"
 
-
-/* Null, because instance will be initialized on demand. */
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::instance = 0;
-
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance(uint64 estimatedNumBytes)
-{
-    if (instance == 0)
-    {
-#ifdef have_cuda
-        cudaMemoryPoolExecutor exec {};
-#else
-        cpuMemoryPoolExecutor exec {};
-#endif
-        instance = new fixedSizeMemoryPool(exec, estimatedNumBytes);
-    }
-    return instance;
-}
-
-Foam::fixedSizeMemoryPool* Foam::fixedSizeMemoryPool::getInstance()
-{
-    return instance;
-}
-
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const memoryPoolExecutor& exec, uint64 estimatedNumBytes):
+Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes),
-    exec_(exec)
+#ifdef have_cuda
+        exec_(Foam::cudaMemoryPoolExecutor())
+#else
+        exec_(Foam::cpuMemoryPoolExecutor())
+#endif
 {
     if (estimatedNumBytes > 0)
     {
         void* ptr = nullptr;
         std::visit([this, &ptr, estimatedNumBytes](const auto& exec)
-                   { ptr = exec.template alloc<char>(estimatedNumBytes); },
+                   { ptr = exec.alloc(estimatedNumBytes); },
                    exec_);
     this->v_ = static_cast<char*>(ptr);
     this->size_ = estimatedNumBytes;
@@ -82,18 +63,16 @@ Foam::fixedSizeMemoryPool::~fixedSizeMemoryPool()
     if (this->v_)
     {
         std::visit([this](const auto& exec)
-                   { exec.template clear<char>(this->v_); },
+                   { exec.clear(this->v_); },
                    exec_);
     }
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-template<typename T>
-T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
+void* Foam::fixedSizeMemoryPool::allocate(uint64 size, void* ptr)
 {
     uint64 sizeAvailable;
-    size *= sizeof(T);
 
     label memAlignBytes;
     std::visit([this, &memAlignBytes](const auto& exec)
@@ -126,7 +105,7 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
             if (ptr != nullptr)
             {
                 std::visit([this, head, ptr, size](const auto& exec)
-                    { exec.template memCopy<char, T>(head, ptr, size, memCopyKind::memCopyHostToDevice); },
+                    { exec.memCopy((void*)head, ptr, size, memCopyKind::memCopyHostToDevice); },
                     exec_);
             }
 
@@ -140,7 +119,7 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
                 this->maxOccupancy_ = totOccupancy;
             }
 
-            return reinterpret_cast<T*>(head);
+            return (void*)head;
         }
     }
 
@@ -151,8 +130,7 @@ T* Foam::fixedSizeMemoryPool::allocate(uint64 size, const T* ptr)
 };
 
 // free function
-template<typename T>
-void Foam::fixedSizeMemoryPool::free(T* ptr)
+void Foam::fixedSizeMemoryPool::free(void* ptr)
 {
     blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
 
@@ -210,8 +188,7 @@ void Foam::fixedSizeMemoryPool::free(T* ptr)
 };
 
 // Returns size of array (in bytes if type not specified)
-template<typename T>
-uint64 Foam::fixedSizeMemoryPool::arraySize(T* poolPtr)
+uint64 Foam::fixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
 {
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     if (mapElement == this->usedBlockList_.end())
@@ -219,70 +196,78 @@ uint64 Foam::fixedSizeMemoryPool::arraySize(T* poolPtr)
         printf("ERROR: no allocated block found at address %llu!\n", reinterpret_cast<uint64>(poolPtr));
         return 0;
     }
-    return mapElement->second / sizeof(T);
+    return mapElement->second;
 };
 
-template<typename T>
-void Foam::fixedSizeMemoryPool::copyIn(T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset)
+void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
-        poolPtr += offset;
-        nElements *= sizeof(T);
+        poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        uint64 sizeInBytes = mapElement->second - offsetInBytes;
 
-        if (nElements != 0 && nElements <= sizeInBytes)
-            sizeInBytes = nElements;
+        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+            sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
-                    { exec.template memCopy<T, T>(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
+                    { exec.memCopy(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
                     exec_);
     }
 };
 
-template<typename T>
-void Foam::fixedSizeMemoryPool::copyOut(T* poolPtr, T* ptr, uint64 nElements, uint64 offset)
+void Foam::fixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
-        poolPtr += offset;
-        nElements *= sizeof(T);
+        poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        uint64 sizeInBytes = mapElement->second - offset * sizeof(T);
+        uint64 sizeInBytes = mapElement->second - offsetInBytes;
 
-        if (nElements != 0 && nElements <= sizeInBytes)
-            sizeInBytes = nElements;
+        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+            sizeInBytes = nElementsInBytes;
 
         std::visit([this, ptr, poolPtr, sizeInBytes](const auto& exec)
-                    { exec.template memCopy<T, T>(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
+                    { exec.memCopy(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
                     exec_);
     }
 };
 
-template<typename T>
-void Foam::fixedSizeMemoryPool::memSet(T* poolPtr, const T& value, uint64 nElements, uint64 offset)
+void Foam::fixedSizeMemoryPool::memSet
+(
+    void* poolPtr,
+    const void* value,
+    size_t sizeOfValue,
+    uint64 nElementsInBytes,
+    uint64 offsetInBytes
+)
 {
     if (poolPtr != nullptr)
     {
-        poolPtr += offset;
+        poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        int size = mapElement->second / sizeof(T) - offset;
+        uint64 sizeInBytes = mapElement->second - offsetInBytes;
 
-        if (nElements != 0 && nElements <= static_cast<uint64>(size))
-            size = nElements;
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(sizeInBytes))
+            sizeInBytes = nElementsInBytes;
 
-        std::visit([this, poolPtr, size, value](const auto& exec)
-                    { exec.template memSet<T>(poolPtr, size, value); },
+        std::visit([this, poolPtr, sizeInBytes, value, sizeOfValue](const auto& exec)
+                    { exec.memSet(poolPtr, sizeInBytes, value, sizeOfValue); },
                     exec_);
     }
 }
 
-template<typename T>
-void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElements, uint64 tgtOffset, uint64 srcOffset)
+void Foam::fixedSizeMemoryPool::memCopy
+(
+    void* tgtPtr,
+    void* srcPtr,
+    uint64 nElementsInBytes,
+    uint64 tgtOffsetInBytes,
+    uint64 srcOffsetInBytes
+)
 {
     blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
     if (tgtElement == this->usedBlockList_.end())
@@ -291,23 +276,21 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElem
         return;
     }
 
-    blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(const_cast<T*>(srcPtr)));
+    blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
     if (srcElement == this->usedBlockList_.end())
     {
         printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
         return;
     }
 
-    //srcPtr += offset;
-    T* srcPtrOffset = const_cast<T*>(srcPtr) + srcOffset;
-    tgtPtr += tgtOffset;
-    nElements *= sizeof(T);
-    uint64 srcSizeInBytes = srcElement->second - srcOffset * sizeof(T);
+    srcPtr = (char*)srcPtr + srcOffsetInBytes;
+    tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
+    uint64 srcSizeInBytes = srcElement->second - srcOffsetInBytes;
 
-    if (nElements != 0 && nElements <= srcSizeInBytes)
-        srcSizeInBytes = nElements;
+    if (nElementsInBytes != 0 && nElementsInBytes <= srcSizeInBytes)
+        srcSizeInBytes = nElementsInBytes;
 
-    uint64 tgtSizeInBytes = tgtElement->second - tgtOffset * sizeof(T);
+    uint64 tgtSizeInBytes = tgtElement->second - tgtOffsetInBytes;
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
@@ -315,28 +298,29 @@ void Foam::fixedSizeMemoryPool::memCopy(T* tgtPtr, const T* srcPtr, uint64 nElem
         return;
     }
 
-    std::visit([this, tgtPtr, srcPtrOffset, srcSizeInBytes](const auto& exec)
-               { exec.template memCopy<T, T>(tgtPtr, srcPtrOffset, srcSizeInBytes, memCopyKind::memCopyDeviceToDevice); },
+    std::visit([this, tgtPtr, srcPtr, srcSizeInBytes](const auto& exec)
+               { exec.memCopy(tgtPtr, srcPtr, srcSizeInBytes, memCopyKind::memCopyDeviceToDevice); },
                exec_);
 }
 
-// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+void Foam::fixedSizeMemoryPool::showAllocated(bool relative)
+{
+    uint64 offset = 0;
+    if (relative)
+        offset = reinterpret_cast<uint64>(this->v_);
+    for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
+        printf("At address: %15llu,   allocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
+    return;
+}
 
-#define makeFixedSizeMemoryPoolFunctions(T)                                                                                  \
-template uint64 Foam::fixedSizeMemoryPool::arraySize<T>  (T* poolPtr);                                                       \
-template void   Foam::fixedSizeMemoryPool::copyIn<T>     (T* poolPtr, const T* const ptr, uint64 nElements, uint64 offset);  \
-template void   Foam::fixedSizeMemoryPool::copyOut<T>    (T* poolPtr, T* ptr, uint64 nElements, uint64 offset);              \
-template void   Foam::fixedSizeMemoryPool::memSet<T>     (T* poolPtr, const T& value, uint64 nElements, uint64 offset);      \
-template void   Foam::fixedSizeMemoryPool::memCopy<T>    (T* tgtPtr, const T* srcPtr, uint64 nElements, uint64 tgtOffset, uint64 srcOffset); \
-template T*     Foam::fixedSizeMemoryPool::allocate<T>   (uint64 size, const T* ptr);                                        \
-template void   Foam::fixedSizeMemoryPool::free<T>       (T* ptr);
+void Foam::fixedSizeMemoryPool::showUnallocated(bool relative)
+{
+    uint64 offset = 0;
+    if (relative)
+        offset = reinterpret_cast<uint64>(this->v_);
+    for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
+        printf("At address: %15llu, unallocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
 
-makeFixedSizeMemoryPoolFunctions(char)
-makeFixedSizeMemoryPoolFunctions(Foam::label)
-makeFixedSizeMemoryPoolFunctions(Foam::scalar)
-makeFixedSizeMemoryPoolFunctions(Foam::vector)
-makeFixedSizeMemoryPoolFunctions(Foam::tensor)
-
-
-// ************************************************************************* //
+    return;
+};
 

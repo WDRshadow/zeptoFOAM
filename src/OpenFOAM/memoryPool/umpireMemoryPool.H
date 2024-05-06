@@ -71,49 +71,44 @@ private:
     umpire::strategy::DynamicPoolList* st_;
     umpire::strategy::mixins::Inspector inspector_;
 
-    // Unique instance of this class
-    static umpireMemoryPool* instance;
-
     // Private constructor to prevent instancing
     umpireMemoryPool(uint64 estimatedNumBytes);
 
 public:
 
+    //declare interface as friend
+    friend class MemoryPool;
+
     // Class destructor
     virtual ~umpireMemoryPool();
 
     // new function
-    template<typename T>
-    T* allocate(uint64 size, const T* ptr = nullptr);
+    void* allocate(uint64 size, void* ptr = nullptr);
 
     // free function
-    template<typename T = char>
-    void free(T* ptr);
+    void free(void* ptr);
 
     // Returns size of array (in bytes if type not specified)
-    template<typename T = char>
-    uint64 arraySize(T* poolPtr);
+    uint64 arraySizeInBytes(void* poolPtr);
 
     // Copies data in pool
-    template<typename T>
-    void copyIn(T* poolPtr, const T* const ptr, uint64 nElements = 0, uint64 offset = 0);
+    void copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
 
     // Copies data from pool
-    template<typename T>
-    void copyOut(T* poolPtr, T* ptr, uint64 nElements = 0, uint64 offset = 0);
+    void copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
 
     // Set the memory to a value for each byte of specified memory
-    template<typename T>
-    void memSet(T* poolPtr, const T& value, uint64 nElements = 0, uint64 offset = 0);
+    void memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
 
     // Copy from one block of the memory pool to another
-    template<typename T>
-    void memCopy(T* tgtPtr, T* srcPtr, uint64 nElements = 0, uint64 offset = 0);
-
-    /* Static access method (first call). */
-    static umpireMemoryPool* getInstance(uint64 estimatedNumBytes);
-
-    static umpireMemoryPool* getInstance();
+    void memCopy
+    (
+        void* tgtPtr,
+        void* srcPtr,
+        uint64 nElementsInBytes = 0,
+        uint64 tgtOffsetInBytes = 0,
+        uint64 srcOffsetInBytes = 0
+    );
 
     // Returns pool size
     uint64 size() const
@@ -128,7 +123,7 @@ public:
     };
 
     // Returns allocated size
-    uint64 unallocatedSize()
+    uint64 unallocatedSize() const 
     {
         return this->size() - this->allocatedSize();
     };
@@ -140,15 +135,18 @@ public:
         return occupancy;
     };
 
+    // Prints list of allocated blocks
     void showAllocated(bool relative = false)
     {
         NotImplemented;
     };
-
+    
+    // Prints list of unallocated blocks
     void showUnallocated(bool relative = false)
     {
         NotImplemented;
     };
+
 };
 
 

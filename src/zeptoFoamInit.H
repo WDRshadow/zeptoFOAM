@@ -30,12 +30,12 @@ License
 #ifndef zeptoFoamInit_H
 #define zeptoFoamInit_H
 
-#include "memoryPools.H"
+#include "MemoryPool.H"
 
 class zeptoFoamInit
 {
     private:
-        memoryPool* device_pool_;
+        MemoryPool* device_pool_;
 
     public:
 
@@ -53,8 +53,7 @@ class zeptoFoamInit
                 // cudaGetDevice(&test);
                 // Pout << "-> Bound to device " << test << nl;
             #endif
-            device_pool_ = memoryPool::getInstance(bytesRequired);
-
+            device_pool_ = MemoryPool::getInstance(bytesRequired);
         }
 
         // Destructor
@@ -64,7 +63,7 @@ class zeptoFoamInit
         }
 
         // Returns memory pool
-        memoryPool* device_pool()
+        MemoryPool* device_pool()
         {
             return device_pool_;
         }
