@@ -9,7 +9,7 @@ int main(int argc, char** argv)
 
     Info << "Test memory pool creation." << nl;
     Info << "Creating device memory pool with 100 byres" << nl;
-    fixedSizeMemoryPool* device_pool = fixedSizeMemoryPool::getInstance(100);
+    MemoryPool* device_pool = fixedSizeMemoryPool::getInstance(100);
     Info << "Allocated size: " << (static_cast<scalar>(device_pool->allocatedSize()))
          << ", occupancy: " << (static_cast<scalar>(device_pool->occupancy())) << endl;
     device_pool->showAllocated(showRelativeAddresses);
