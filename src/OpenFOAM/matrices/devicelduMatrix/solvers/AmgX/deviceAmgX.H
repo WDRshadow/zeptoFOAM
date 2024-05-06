@@ -64,6 +64,9 @@ class deviceAmgX
         //- Equation name for solver context
         word eqName_;
 
+        //- Matrix format decided for AmgX
+        static word matType_;
+        
 
     // Private Member Data
 

@@ -53,6 +53,8 @@ namespace Foam
         adddeviceAmgXAsymMatrixConstructorToTable_;
 }
 
+Foam::word Foam::deviceAmgX::matType_ = "NA";
+
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -264,7 +266,7 @@ void Foam::deviceAmgX::applyMatrixPermutation
 template <class matrix>
 Foam::solverPerformance Foam::deviceAmgX::solveSpecific
 (
-    word matType,
+    word matType_,
     const fvMesh& fvm,
     solverPerformance solPerf,
     deviceField<Foam::scalar>& psi,
@@ -310,8 +312,8 @@ Foam::solverPerformance Foam::deviceAmgX::solveSpecific
     {
         Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
 
-        if (matType == "CSR") amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
-        else if (matType == "MSR") amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
+        if (matType_ == "CSR") amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
+        else if (matType_ == "MSR") amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
 
         AmatPtr->clearAddressing();
 
@@ -319,8 +321,8 @@ Foam::solverPerformance Foam::deviceAmgX::solveSpecific
     }
     else
     {
-        if (matType == "CSR") amgx.updateOperator(nCells, nnz, Amat);
-        else if (matType == "MSR") amgx.updateOperator(nCells, nnz, Amat);
+        if (matType_ == "CSR") amgx.updateOperator(nCells, nnz, Amat);
+        else if (matType_ == "MSR") amgx.updateOperator(nCells, nnz, Amat);
     }
 
     amgx.solve(nCells, psi.data(), source.cdata());
@@ -354,17 +356,20 @@ Foam::solverPerformance Foam::deviceAmgX::solve
         this->fieldName_
     );
 
-    word matType = this->matrix_.mesh().openFoamMesh().solverDict(eqName_).get<word>("matrixType");
+    if(matType_ == "NA")
+    {
+        matType_ = this->matrix_.mesh().openFoamMesh().solverDict(eqName_).get<word>("matrixType");
+    }
 
     const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
 
-    if(matType == "CSR")
+    if(matType_ == "CSR")
     {
-        return solveSpecific<deviceCsrMatrix>(matType, fvm, solverPerf, psi, source);
+        return solveSpecific<deviceCsrMatrix>(matType_, fvm, solverPerf, psi, source);
     }
-    else if(matType == "MSR")
+    else if(matType_ == "MSR")
     {
-        return solveSpecific<deviceMsrMatrix>(matType, fvm, solverPerf, psi, source);
+        return solveSpecific<deviceMsrMatrix>(matType_, fvm, solverPerf, psi, source);
     }
     else
     {
