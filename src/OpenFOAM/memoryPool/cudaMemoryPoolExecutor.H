@@ -68,6 +68,8 @@ public:
     void memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const;
 
     void memSet(void* ptr, const size_t sizeInBytes, const void* value, size_t sizeOfValue) const;
+    
+    void memSet(void* ptr, const size_t sizeInBytes, const int value) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

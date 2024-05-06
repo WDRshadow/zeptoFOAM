@@ -93,6 +93,34 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
     }
 }
 
+//- Construct with given size initializing all elements to constant int value
+template<class T>
+Foam::deviceList<T>::deviceList(const label size, const Foam::zero)
+{
+    if (size < 0)
+    {
+        FatalErrorInFunction
+            << "bad size " << size
+            << abort(FatalError);
+    }
+    else if (size > 0)
+    {
+        this->size_ = size;
+        this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(size*sizeof(T)));
+        MemoryPool::getInstance()->memSet((void*)this->v_,Zero);
+
+        memPoolDebug("\tAllocating list %llu at block %llu\n",
+                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+    }
+    else
+    {
+        this->size_ = 0;
+        this->v_ = nullptr;
+
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+    }
+}
+
 //- Copy constructor
 template<class T>
 Foam::deviceList<T>::deviceList(const deviceList<T>& list)
