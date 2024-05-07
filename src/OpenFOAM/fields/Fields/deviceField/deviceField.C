@@ -200,6 +200,13 @@ void Foam::deviceField<Type>::operator=(const deviceField<Type>& fld)
     deviceList<Type>::operator=(fld);
 }
 
+//- Copies data from a temp field to another already initialized
+template<class Type>
+void Foam::deviceField<Type>::operator=(const tmp<deviceField<Type>>& tfld)
+{
+    deviceList<Type>::operator=(tfld());
+}
+
 //- Copies a constant value to the whole field
 template<class Type>
 void Foam::deviceField<Type>::operator=(const Type& value)
