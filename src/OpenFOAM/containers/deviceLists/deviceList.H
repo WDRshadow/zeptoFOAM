@@ -87,7 +87,7 @@ public:
         deviceList(const label size, const T value);
 
     //- Construct with given size initializing all elements to Zero
-        deviceList(const label size, const Foam::Zero);
+        deviceList(const label size, const Foam::zero);
 
     //- Copy constructor
         deviceList(const deviceList<T>& list);
