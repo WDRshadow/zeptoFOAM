@@ -44,6 +44,7 @@ SourceFiles
 #define deviceBackwardDdtScheme_H
 
 #include "deviceDdtScheme.H"
+#include "deviceBackwardDdtSchemeExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -65,6 +66,9 @@ class deviceBackwardDdtScheme
     public deviceDdtScheme<Type>
 {
     // Private Member Functions
+
+        // Executor associated with deviceBackwardDdtScheme. (CPU, GPU, openMP, etc.)
+        static deviceBackwardDdtSchemeExecutor exec_;
 
         //- No copy construct
         deviceBackwardDdtScheme(const deviceBackwardDdtScheme&) = delete;

@@ -1,9 +1,8 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2017 OpenFOAM Foundation
     Copyright (C) 2016-2022 OpenCFD Ltd.
@@ -27,11 +26,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceBackwardDdtScheme.H"
-#include "deviceFvMatrix.H"
-#include "deviceGeometricField.H"
+#include "cudaBackwardDdtSchemeExecutor.H"
+#include "tmp.H"
 #include "kernels.H"
-#include "deviceField.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -68,7 +65,7 @@ void cudaFvmBackInternal
     return;
 }
 
-// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
@@ -78,75 +75,65 @@ namespace Foam
 namespace fv
 {
 
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<class Type>
-tmp<deviceFvMatrix<Type>>
-deviceBackwardDdtScheme<Type>::fvmDdt
+void cudaBackwardDdtSchemeExecutor::fvmBackInternal
 (
-    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
-)
+    const scalar rDeltaT,
+    const scalar coefft,
+    const scalar coefft0,
+    const scalar coefft00,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf,
+    deviceFvMatrix<Type>& fvm
+) const
 {
-    tmp<deviceFvMatrix<Type>> tfvm
-    (
-        new deviceFvMatrix<Type>
-        (
-            vf
-        )
-    );
-
-    deviceFvMatrix<Type>& fvm = tfvm.ref();
-
-    scalar rDeltaT = 1.0/mesh().time().deltaTValue();
-
-
-    scalar deltaT = deltaT_();
-    scalar deltaT0 = deltaT0_(vf);
-
-    scalar coefft   = 1 + deltaT/(deltaT + deltaT0);
-    scalar coefft00 = deltaT*deltaT/(deltaT0*(deltaT + deltaT0));
-    scalar coefft0  = coefft + coefft00;
-
     // missing old time cell volumes if the mesh is moving
+    const label nCells = vf.mesh().nCells();
+
+    const deviceField<scalar>& Vsc = vf.mesh().V();
+    const deviceField<Type>& vf0  = vf.oldTime().internalField();
+    const deviceField<Type>& vf00 = vf.oldTime().oldTime().internalField();
+    deviceField<scalar>& diag = fvm.diag();
+    deviceField<Type>& source = fvm.source();
+
     const label nComps = pTraits<Type>::nComponents;
-    const double * const Vsc = vf.mesh().V().cdata();
-    const double * const vf0 = reinterpret_cast<const double*>(vf.oldTime().internalField().cdata());
-    const double * const vf00 = reinterpret_cast<const double*>(vf.oldTime().oldTime().internalField().cdata());
-    double * const diag = fvm.diag().data();
-    double * const source = reinterpret_cast<double*>(fvm.source().data());
-    int numBlocks       = (vf.mesh().nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvmBackInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        vf.mesh().nCells(),
+        nCells,
         rDeltaT,
         coefft,
         coefft0,
         coefft00,
-        Vsc,
-        vf0,
-        vf00,
-        diag,
-        source
+        Vsc.cdata(),
+        reinterpret_cast<const double*>(vf0.cdata()),
+        reinterpret_cast<const double*>(vf00.cdata()),
+        diag.data(),
+        reinterpret_cast<double*>(source.data())
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 
-    return tfvm;
+    return;
 }
 
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-template tmp<deviceFvScalarMatrix>
-deviceBackwardDdtScheme<scalar>::fvmDdt
-(
-    const deviceVolScalarField& vf
-);
+#define makeDeviceBackwardDdtSchemeExecutor(Type)                    \
+    template void                                                    \
+    cudaBackwardDdtSchemeExecutor::fvmBackInternal<Type>             \
+    (                                                                \
+        const scalar rDeltaT,                                        \
+        const scalar coefft,                                         \
+        const scalar coefft0,                                        \
+        const scalar coefft00,                                       \
+        const deviceGeometricField<Type, fvPatchField, volMesh>& vf, \
+        deviceFvMatrix<Type>& fvm                                    \
+    ) const;
 
-template tmp<deviceFvVectorMatrix>
-deviceBackwardDdtScheme<vector>::fvmDdt
-(
-    const deviceVolVectorField& vf
-);
+makeDeviceBackwardDdtSchemeExecutor(scalar)
+makeDeviceBackwardDdtSchemeExecutor(vector)
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -157,6 +144,4 @@ deviceBackwardDdtScheme<vector>::fvmDdt
 } // End namespace Foam
 
 // ************************************************************************* //
-
-
 

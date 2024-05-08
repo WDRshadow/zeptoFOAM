@@ -27,11 +27,17 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceBackwardDdtScheme.H"
-
+#include "deviceBackwardDdtSchemeExecutor.H"
 #include "deviceSurfaceInterpolate.H"
 #include "deviceFvMatrix.H"
 #include "deviceGeometricField.H"
 #include "kernels.H"
+
+#ifdef have_cuda
+template<class Type>Foam::fv::deviceBackwardDdtSchemeExecutor Foam::fv::deviceBackwardDdtScheme<Type>::exec_ = cudaBackwardDdtSchemeExecutor();
+#else
+template<class Type>Foam::fv::deviceBackwardDdtSchemeExecutor Foam::fv::deviceBackwardDdtScheme<Type>::exec_ = cpuBackwardDdtSchemeExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -112,6 +118,59 @@ deviceBackwardDdtScheme<Type>::fvcDdtPhiCorr
     return tCorr;
 }
 
+template<class Type>
+tmp<deviceFvMatrix<Type>>
+deviceBackwardDdtScheme<Type>::fvmDdt
+(
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
+)
+{
+    tmp<deviceFvMatrix<Type>> tfvm
+    (
+        new deviceFvMatrix<Type>
+        (
+            vf
+        )
+    );
+
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
+
+    scalar rDeltaT = 1.0/mesh().time().deltaTValue();
+
+    scalar deltaT = deltaT_();
+    scalar deltaT0 = deltaT0_(vf);
+
+    const scalar coefft   = 1 + deltaT/(deltaT + deltaT0);
+    const scalar coefft00 = deltaT*deltaT/(deltaT0*(deltaT + deltaT0));
+    const scalar coefft0  = coefft + coefft00;
+
+    std::visit
+    (
+        [
+            rDeltaT,
+            coefft,
+            coefft0,
+            coefft00,
+            &vf,
+            &fvm
+        ]
+        (const auto& exec)
+        {
+            exec.template fvmBackInternal<Type>
+            (
+                rDeltaT,
+                coefft,
+                coefft0,
+                coefft00,
+                vf,
+                fvm
+            );
+        },
+        exec_
+    );
+
+    return tfvm;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
