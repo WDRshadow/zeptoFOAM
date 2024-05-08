@@ -189,7 +189,26 @@ void Foam::umpireMemoryPool::memSet
        this->rm_.copy(poolPtr, (void*)tmpPtr, size);
 
        this->tmpAllocator_.deallocate(tmpPtr);
-       //this->rm_.memset(poolPtr,value,size); // does not work with anything but int
+    }
+};
+
+void Foam::umpireMemoryPool::memSet
+(
+    void* poolPtr,
+    const int value,
+    uint64 nElementsInBytes,
+    uint64 offsetInBytes
+)
+{
+    if (poolPtr != nullptr)
+    {
+        this->rm_.findAllocationRecord(poolPtr);
+        uint64 size = allocator_.getSize(poolPtr) - offsetInBytes;
+
+        poolPtr = (char*)poolPtr + offsetInBytes;
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(size))
+            size = nElementsInBytes;
+        this->rm_.memset(poolPtr,value,size); // does not work with anything but int
     }
 };
 

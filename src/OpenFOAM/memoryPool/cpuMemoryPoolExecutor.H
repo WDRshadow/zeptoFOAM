@@ -86,6 +86,11 @@ public:
                 tmpPtr[i+j] = tmpValue[j];                
             } 
         }
+    };   
+    
+    void memSet(void* ptr, const uint64 sizeInBytes, const int value) const
+    {
+        std::memset(ptr, value, sizeInBytes);
     };
 
 };

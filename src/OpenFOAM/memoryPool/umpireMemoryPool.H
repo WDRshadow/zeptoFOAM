@@ -99,7 +99,10 @@ public:
 
     // Set the memory to a value for each byte of specified memory
     void memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
-
+    
+    // Set the memory to an int value using built in memset function of umpire 
+    void memSet(void* poolPtr, const int value, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
+    
     // Copy from one block of the memory pool to another
     void memCopy
     (

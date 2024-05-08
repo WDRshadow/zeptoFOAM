@@ -115,6 +115,14 @@ public:
         uint64 offsetInBytes = 0
     ) = 0;
 
+    // Set the memory to an int value using built-in memset function  
+    virtual void memSet
+    (
+        void* poolPtr,
+        const int value,
+        uint64 nElementsInBytes = 0,
+        uint64 offsetInBytes = 0
+    ) = 0;
     // Copy from one block of the memory pool to another
     virtual void memCopy
     (

@@ -260,6 +260,31 @@ void Foam::fixedSizeMemoryPool::memSet
     }
 }
 
+void Foam::fixedSizeMemoryPool::memSet
+(
+    void* poolPtr,
+    const int value,
+    uint64 nElementsInBytes,
+    uint64 offsetInBytes
+)
+{
+    if (poolPtr != nullptr)
+    {
+        poolPtr = (char*)poolPtr + offsetInBytes;
+
+        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+        uint64 sizeInBytes = mapElement->second - offsetInBytes;
+
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(sizeInBytes))
+            sizeInBytes = nElementsInBytes;
+
+        std::visit([this, poolPtr, sizeInBytes, value](const auto& exec)
+                    { exec.memSet(poolPtr, sizeInBytes, value); },
+                    exec_);
+    }
+}
+
+
 void Foam::fixedSizeMemoryPool::memCopy
 (
     void* tgtPtr,

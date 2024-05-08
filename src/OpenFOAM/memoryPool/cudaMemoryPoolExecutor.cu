@@ -124,4 +124,22 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
     deviceSynchronize();
 }
 
+void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, const int value) const
+{
+    label err = CHECK_CUDA_ERROR
+    (
+        cudaMemset
+        (
+            ptr,
+            value,
+            sizeInBytes
+        )
+    );
+
+    if (err != 0)
+        FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
+
+    deviceSynchronize();
+}
+
 
