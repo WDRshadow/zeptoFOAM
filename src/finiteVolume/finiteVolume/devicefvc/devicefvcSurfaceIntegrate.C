@@ -28,6 +28,7 @@ License
 #include "devicefvcSurfaceIntegrate.H"
 #include "fvMesh.H"
 #include "extrapolatedCalculatedFvPatchFields.H"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -38,6 +39,12 @@ namespace Foam
 
 namespace devicefvc
 {
+
+#ifdef have_cuda
+static devicefvcSurfaceIntegrateExecutor devicefvcSurfaceIntegrateExec = cudafvcSurfaceIntegrateExecutor();
+#else
+static devicefvcSurfaceIntegrateExecutor devicefvcSurfaceIntegrateExec = cpufvcSurfaceIntegrateExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -83,6 +90,80 @@ surfaceIntegrate
     return tvf;
 }
 
+template<class Type>
+void surfaceIntegrate
+(
+    deviceGeometricField<Type, fvPatchField, volMesh>& vf,
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
+)
+{
+    const label nInternalFaces = vf.mesh().nInternalFaces();
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<Type>& ssfi = ssf.internalField();
+    deviceField<Type>& vfi = vf.internalField();
+
+    std::visit
+    (
+        [
+            nInternalFaces,
+            &owner,
+            &neighbour,
+            &ssfi,
+            &vfi
+        ]
+        (const auto& exec)
+        {
+            exec.template fvcSurfaceIntegrateInternal<Type>
+            (
+                nInternalFaces,
+                owner,
+                neighbour,
+                ssfi,
+                vfi
+            );
+        },
+        devicefvcSurfaceIntegrateExec
+    );
+    // deviceSynchronize();
+
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+
+        const deviceField<Type>& bssf =  ssf.boundaryField()[patchi];
+
+        std::visit
+        (
+            [
+                beginFace,
+                patchSize,
+                &owner,
+                &bssf,
+                &vfi
+            ]
+            (const auto& exec)
+            {
+                exec.template fvcSurfaceIntegrateBoundary<Type>
+                (
+                    beginFace,
+                    patchSize,
+                    owner,
+                    bssf,
+                    vfi
+                );
+            },
+            devicefvcSurfaceIntegrateExec
+        );
+
+    }
+    deviceSynchronize();
+
+    // We use V() instead of Vsc()
+    vf /= vf.mesh().V();
+}
 
 /*template<class Type>
 tmp<GeometricField<Type, fvPatchField, volMesh>>
@@ -151,10 +232,9 @@ tmp<GeometricField<Type, fvPatchField, volMesh>> surfaceSum
     return tvf;
 } */
 
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-} // End namespace devicefvc
+}  // End namespace devicefvc
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

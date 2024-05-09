@@ -40,6 +40,7 @@ SourceFiles
 #define devicefvcSurfaceIntegrate_H
 
 #include "deviceGeometricField.H"
+#include "devicefvcSurfaceIntegrateExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -52,6 +53,7 @@ namespace Foam
 
 namespace devicefvc
 {
+
     template<class Type>
     void surfaceIntegrate
     (
@@ -84,8 +86,10 @@ namespace devicefvc
     (
         const tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>&
     );*/
-}
 
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+}  // End namespace devicefvc
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
