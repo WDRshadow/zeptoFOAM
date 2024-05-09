@@ -69,7 +69,7 @@ class AmgXLinearSolverContext
     // Private member function
 
     //- Generic get value from dict
-    word genericGet(const dictionary& dict, const word k)
+    word get(const dictionary* dict, const word k)
     {
         OStringStream os;
 
@@ -78,15 +78,15 @@ class AmgXLinearSolverContext
 
         try
         {
-            os << dict.get<word>(k);
+            os << dict->get<word>(k);
         }
         catch (const Foam::IOerror& err)
         {
-            os << dict.get<scalar>(k);
+            os << dict->get<scalar>(k);
         }
         catch (const Foam::error& err)
         {
-            os << dict.get<scalar>(k);
+            os << dict->get<scalar>(k);
         }
 
         FatalError.throwing(oldThrowingError);
@@ -120,8 +120,8 @@ class AmgXLinearSolverContext
                 }
                 else if(key != "scope" && key != "solver")
                 {
-                    if(scope != "") configStream << scope << ":" << key << "=" << genericGet(*dict, key) << ",";
-                    else configStream << key << "=" << genericGet(*dict, key) << ",";
+                    if(scope != "") configStream << scope << ":" << key << "=" << get(dict, key) << ",";
+                    else configStream << key << "=" << get(dict, key) << ",";
                 }
             }
 
