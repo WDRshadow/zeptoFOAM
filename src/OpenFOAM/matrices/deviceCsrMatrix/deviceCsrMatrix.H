@@ -247,7 +247,12 @@ public:
             }
 
         //- Access to coefficients
-            const deviceField<Foam::scalar>& values() const;
+            const deviceField<scalar>& values() const;
+
+            virtual const scalar* diagValuesPtr() const
+            {
+                return nullptr;
+            }
 
             bool hasValues() const noexcept
             {

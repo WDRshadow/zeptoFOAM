@@ -134,15 +134,7 @@ class AmgXSolver
             const label nLocalRows,
             const label nGlobalRows,
             const label nLocalNz,
-            const deviceCsrMatrix& matrix
-        );
-
-        void setOperator
-        (
-            const label nLocalRows,
-            const label nGlobalRows,
-            const label nLocalNz,
-            const deviceMsrMatrix& matrix
+            const deviceCsrMatrix* matrix
         );
 
 
@@ -161,14 +153,7 @@ class AmgXSolver
         (
             const label nLocalRows,
             const label nLocalNz,
-            const deviceCsrMatrix& matrix
-        );
-
-        void updateOperator
-        (
-            const label nLocalRows,
-            const label nLocalNz,
-            const deviceMsrMatrix& matrix
+            const deviceCsrMatrix* matrix
         );
 
 

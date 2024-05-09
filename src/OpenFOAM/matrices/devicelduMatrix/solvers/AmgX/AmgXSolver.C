@@ -35,9 +35,6 @@ License
 
 #include "PstreamGlobals.H"
 
-#include <iostream>
-#include <fstream>
-
 // initialize AmgXSolver::count to 0
 int Foam::AmgXSolver::count = 0;
 
@@ -254,7 +251,7 @@ void Foam::AmgXSolver::setOperator
     const label nLocalRows,
     const label nGlobalRows,
     const label nLocalNz,
-    const deviceCsrMatrix& matrix
+    const deviceCsrMatrix* matrix
 )
 {
     //- Check the matrix size is not larger than tolerated by AmgX
@@ -274,98 +271,10 @@ void Foam::AmgXSolver::setOperator
                 nLocalNz);
     }
 
-    const int * ownStart = matrix.ownerStart().cdata();
-    const int * colInd = matrix.colIndices().cdata();
-    const void * matValues = matrix.values().cdata();
-
-    //- upload matrix A to AmgX
-    if (!Pstream::parRun())
-    {
-        /*Info << "Nnz = " << nLocalNz << nl;
-        Info << "Nrows = " << nLocalRows << nl;
-        Info << "onwnerStart: ";
-        cudaKernels::printDeviceInteger(ownStart, nLocalRows+1);
-        Info << nl;
-        Info << "columnIndices: ";
-        cudaKernels::printDeviceInteger(colInd, nLocalNz);
-        Info << nl;
-        Info << "Values: ";
-        cudaKernels::printDeviceDouble(matrix.values().cdata(), nLocalNz);
-        Info << nl;*/
-
-        AMGX_matrix_upload_all(
-            AmgXA, nLocalRows, nLocalNz, 1, 1,
-            ownStart, colInd, matValues, nullptr);
-    }
-    else
-    {
-        AMGX_distribution_handle dist;
-        AMGX_distribution_create(&dist, cfg);
-
-        //- Must persist until after we call upload
-        labelList offsets(gpuWorldSize_ + 1, 0);
-
-        //- Determine the number of rows per GPU
-        labelList nRowsPerGPU(gpuWorldSize_, 0);
-        nRowsPerGPU.data()[myGpuWorldRank_] = nLocalRows;
-        Pstream::allGatherList(nRowsPerGPU, UPstream::msgType(), gpuWorld_);
-
-        //- Calculate the global offsets
-        for(int i = 0; i < gpuWorldSize_; ++i)
-        {
-            offsets.data()[i+1] = offsets.data()[i] + nRowsPerGPU.data()[i];
-        }
-
-        AMGX_distribution_set_partition_data(dist, AMGX_DIST_PARTITION_OFFSETS, offsets.data());
-
-        //- Set the column indices size, 32- / 64-bit
-        AMGX_distribution_set_32bit_colindices(dist, true);
-
-        AMGX_matrix_upload_distributed(
-            AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, matrix.ownerStart().cdata(),
-            matrix.colIndices().cdata(), matrix.values().cdata(), nullptr, dist);
-
-        AMGX_distribution_destroy(dist);
-    }
-
-    //- bind the matrix A to the solver
-    AMGX_solver_setup(solver, AmgXA);
-
-    //- connect (bind) vectors to the matrix
-    AMGX_vector_bind(AmgXP, AmgXA);
-    AMGX_vector_bind(AmgXRHS, AmgXA);
-}
-
-/* \implements AmgXSolver::setOperator */
-void Foam::AmgXSolver::setOperator
-(
-    const label nLocalRows,
-    const label nGlobalRows,
-    const label nLocalNz,
-    const deviceMsrMatrix& matrix
-)
-{
-    //- Check the matrix size is not larger than tolerated by AmgX
-    if(nLocalRows > std::numeric_limits<int>::max())
-    {
-        fprintf(stderr,
-                "AmgX does not support a global number of rows greater than "
-                "what can be stored in 32 bits (nGlobalRows = %d).\n",
-                nLocalRows);
-    }
-
-    if (nLocalNz > std::numeric_limits<int>::max())
-    {
-        fprintf(stderr,
-                "AmgX does not support non-zeros per (consolidated) rank greater than"
-                "what can be stored in 32 bits (nLocalNz = %d).\n",
-                nLocalNz);
-    }
-
-    const int * ownStart = matrix.ownerStart().cdata();
-    const int * colInd = matrix.colIndices().cdata();
-    const void * matValues = matrix.values().cdata();
-    const void * diagValues = matrix.diagValues().cdata();
+    const int * ownStart = matrix->ownerStart().cdata();
+    const int * colInd = matrix->colIndices().cdata();
+    const void * matValues = matrix->values().cdata();
+    const void * diagValues = matrix->diagValuesPtr();
 
     //- upload matrix A to AmgX
     if (!Pstream::parRun())
@@ -399,8 +308,8 @@ void Foam::AmgXSolver::setOperator
         AMGX_distribution_set_32bit_colindices(dist, true);
 
         AMGX_matrix_upload_distributed(
-            AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, matrix.ownerStart().cdata(),
-            matrix.colIndices().cdata(), matrix.values().cdata(), diagValues, dist);
+            AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, ownStart,
+            colInd, matValues, diagValues, dist);
 
         AMGX_distribution_destroy(dist);
     }
@@ -419,10 +328,11 @@ void Foam::AmgXSolver::updateOperator
 (
     const label nLocalRows,
     const label nLocalNz,
-    const deviceCsrMatrix& matrix
+    const deviceCsrMatrix* matrix
 )
 {
-    const void * matValues = matrix.values().cdata();
+    const void * matValues = matrix->values().cdata();
+    const void * diagValues =  matrix->diagValuesPtr();
 
     //- Replace the coefficients for the CSR matrix A within AmgX
     AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
@@ -431,23 +341,6 @@ void Foam::AmgXSolver::updateOperator
     AMGX_solver_resetup(solver, AmgXA);
 }
 
-/* \implements AmgXSolver::updateOperator */
-void Foam::AmgXSolver::updateOperator
-(
-    const label nLocalRows,
-    const label nLocalNz,
-    const deviceMsrMatrix& matrix
-)
-{
-    const void * matValues = matrix.values().cdata();
-    const void * diagValues = matrix.diagValues().cdata();
-    
-    //- Replace the coefficients for the CSR matrix A within AmgX
-    AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, diagValues);
-
-    //- Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
-    AMGX_solver_resetup(solver, AmgXA);
-}
 
 /* \implements AmgXSolver::solve */
 void Foam::AmgXSolver::solve

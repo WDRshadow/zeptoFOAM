@@ -311,7 +311,7 @@ Foam::solverPerformance Foam::deviceAmgX::solveSpecific
     {
         Info<< "Initializing AmgX-" << matType_ << " Linear Solver " << eqName_ << nl;
 
-        amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
+        amgx.setOperator(nCells, nGlobalCells, nnz, &Amat);
 
         Amat.clearAddressing();
 
@@ -319,7 +319,7 @@ Foam::solverPerformance Foam::deviceAmgX::solveSpecific
     }
     else
     {
-        amgx.updateOperator(nCells, nnz, Amat);
+        amgx.updateOperator(nCells, nnz, &Amat);
     }
 
     amgx.solve(nCells, psi.data(), source.cdata());

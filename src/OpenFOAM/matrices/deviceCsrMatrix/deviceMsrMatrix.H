@@ -123,7 +123,12 @@ public:
             
 
         //- Access to coefficients
-        const deviceField<Foam::scalar>& diagValues() const;
+        const deviceField<scalar>& diagValues() const;
+
+        virtual const scalar* diagValuesPtr() const
+        {
+            return diagValuesPtr_->cdata();
+        }
 
         //- Operations
 
