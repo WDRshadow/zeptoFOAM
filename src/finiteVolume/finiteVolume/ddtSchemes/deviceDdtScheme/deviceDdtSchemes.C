@@ -48,21 +48,8 @@ namespace fv
     typedef deviceDdtScheme<Type> deviceDdtScheme##Type;                 \
     defineTemplateRunTimeSelectionTable(deviceDdtScheme##Type, Istream);
 
-#define makefvcDdtPhiCoeff(Type)                                 \
-template tmp<deviceSurfaceScalarField>                         \
-deviceDdtScheme<Type>::fvcDdtPhiCoeff                            \
-(                                                                \
-    const deviceGeometricField<Type, fvPatchField, volMesh>& U,                            \
-    const typename deviceDdtScheme<Type>::fluxFieldType& phi,    \
-    const typename deviceDdtScheme<Type>::fluxFieldType& phiCorr \
-)
-
-#define makedeviceDdtScheme                     \
-    makedeviceDdtdeviceFieldTypeScheme(scalar); \
-    makedeviceDdtdeviceFieldTypeScheme(vector); \
-    makefvcDdtPhiCoeff(scalar);                 \
-    makefvcDdtPhiCoeff(vector);
-
+makedeviceDdtdeviceFieldTypeScheme(scalar);
+makedeviceDdtdeviceFieldTypeScheme(vector);
 
 } // End namespace fv
 

@@ -52,7 +52,7 @@ SourceFiles
 #include "deviceVolFieldsFwd.H"
 #include "deviceSurfaceFieldsFwd.H"
 #include "deviceFvMatricesFwd.H"
-
+#include "deviceDdtSchemeExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -80,6 +80,9 @@ class deviceDdtScheme
 protected:
 
     // Protected data
+
+        //- Executor associated with deviceDdtScheme. (CPU, GPU, openMP, etc.)
+        static deviceDdtSchemeExecutor exec_;
 
         const fvMesh& mesh_;
 
