@@ -37,7 +37,11 @@ License
 Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64 estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes),
 #ifdef have_cuda
+        #ifdef have_managed
+        exec_(Foam::cudaManagedMemoryPoolExecutor())
+        #else
         exec_(Foam::cudaMemoryPoolExecutor())
+        #endif
 #else
         exec_(Foam::cpuMemoryPoolExecutor())
 #endif

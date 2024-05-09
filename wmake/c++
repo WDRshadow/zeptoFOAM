@@ -19,6 +19,10 @@ ifneq (,$(findstring true,$(have_cuda)))
         c++FLAGS += -Dhave_amgx
     endif
 
+    ifneq (,$(findstring true,$(have_managed)))
+        c++FLAGS += -Dhave_managed
+    endif
+
 endif
 
 ifneq (,$(findstring true,$(have_umpire)))

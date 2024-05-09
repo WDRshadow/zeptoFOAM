@@ -40,7 +40,11 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):
     inspector_()
 {
 #ifdef have_cuda
+        #ifdef have_managed
+        auto allocator = rm_.getAllocator("UM");
+        #else
         auto allocator = rm_.getAllocator("DEVICE");
+        #endif
         auto hostAllocator = rm_.getAllocator("HOST");
 #else
         auto allocator = rm_.getAllocator("HOST");

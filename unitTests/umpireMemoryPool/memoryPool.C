@@ -1,4 +1,4 @@
-#include "memoryPools.H"
+#include "MemoryPool.H"
 #ifdef have_umpire
      #include <umpire/Umpire.hpp>
 #endif
@@ -19,7 +19,7 @@ void print_values(T* ptr, int N)
 template<typename T>
 void check_public_member_functions(const int N,const T* value)
 {
-    memoryPool* device_pool = memoryPool::getInstance();
+    MemoryPool* device_pool = MemoryPool::getInstance();
     Info<<nl<<"check public member function for type: "<< typeid(value).name() <<nl;
 
     const int n_ptr= 2;
@@ -58,7 +58,7 @@ void check_public_member_functions(const int N,const T* value)
 template<typename T>
 void check_alllocate_copy(int N)
 {
-    memoryPool* device_pool = memoryPool::getInstance();
+    MemoryPool* device_pool = MemoryPool::getInstance();
 
     Info<<nl<<"check allocate with copy for type: "<< typeid(T()).name() <<nl;
 
@@ -77,7 +77,7 @@ int main(int argc, char** argv)
     size_t initialSize = 1024ul * 1024;
     Info << "Test memory pool creation." << nl;
     Info << "Creating device memory pool with " <<  initialSize <<" bytes" << nl;
-    memoryPool* device_pool = memoryPool::getInstance(initialSize);
+    MemoryPool* device_pool = MemoryPool::getInstance(initialSize);
     Info << "Allocated size: " << (static_cast<scalar>(device_pool->allocatedSize()))
          << ", occupancy: " << (static_cast<scalar>(device_pool->occupancy())) << endl;
     //device_pool->showAllocated(showRelativeAddresses);
@@ -109,7 +109,7 @@ int main(int argc, char** argv)
      Foam::vector v(0.0,1.0,0.0);
      check_public_member_functions<Foam::vector>(N,&v);
 
-#ifndef have_cuda
+#if (have_cuda && have_managed) || !have_cuda
      Info<< "check access operator"<<nl;
      int* ptr2 =(int*)device_pool->allocate(10*sizeof(int),nullptr);
 
