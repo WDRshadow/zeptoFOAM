@@ -34,7 +34,7 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64 estimatedNumBytes):
+Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64_t estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes),
 #ifdef have_cuda
         #ifdef have_managed
@@ -74,16 +74,16 @@ Foam::fixedSizeMemoryPool::~fixedSizeMemoryPool()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-void* Foam::fixedSizeMemoryPool::allocate(uint64 size, void* ptr)
+void* Foam::fixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
 {
-    uint64 sizeAvailable;
+    uint64_t sizeAvailable;
 
     label memAlignBytes;
     std::visit([this, &memAlignBytes](const auto& exec)
                    { memAlignBytes = exec.memAlignBytes(); },
                    exec_);
 
-    uint64 sizeAligned = memAlignBytes*((size + memAlignBytes - 1)/memAlignBytes);
+    uint64_t sizeAligned = memAlignBytes*((size + memAlignBytes - 1)/memAlignBytes);
 
     if (!size)
     {
@@ -100,7 +100,7 @@ void* Foam::fixedSizeMemoryPool::allocate(uint64 size, void* ptr)
             this->usedBlockList_.insert(blockPair(head, size));
 
             memPoolDebug("\t\tAllocated block of size %llu at address %llu\n",
-            reinterpret_cast<uint64>(size), reinterpret_cast<uint64>(head));
+            reinterpret_cast<uint64_t>(size), reinterpret_cast<uint64_t>(head));
             this->unusedBlockList_.erase(head);
 
             if (sizeAvailable - sizeAligned > 0)
@@ -116,7 +116,7 @@ void* Foam::fixedSizeMemoryPool::allocate(uint64 size, void* ptr)
             this->allocatedSize_   += sizeAligned;
             this->unallocatedSize_ -= sizeAligned;
 
-            uint64 totOccupancy = head + sizeAligned - this->v_;
+            uint64_t totOccupancy = head + sizeAligned - this->v_;
 
             if (totOccupancy > this->maxOccupancy_)
             {
@@ -129,7 +129,7 @@ void* Foam::fixedSizeMemoryPool::allocate(uint64 size, void* ptr)
 
     Info << "ERROR: no large enough block in memory in pool!" << nl;
     memPoolDebug("\t\tFailed to allocate block of size %llu\n",
-                    reinterpret_cast<uint64>(size));
+                    reinterpret_cast<uint64_t>(size));
     return nullptr;
 };
 
@@ -141,7 +141,7 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
     if (block == this->usedBlockList_.end())
     {
         memPoolDebug("\t\t");
-            printf("\t\tWARNING: trying to deallocate non-existent block at address %llu\n", reinterpret_cast<uint64>(ptr));
+            printf("\t\tWARNING: trying to deallocate non-existent block at address %llu\n", reinterpret_cast<uint64_t>(ptr));
         return;
     }
 
@@ -150,11 +150,11 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
                    { memAlignBytes = exec.memAlignBytes(); },
                    exec_);
 
-    uint64 sizeAligned = memAlignBytes*((block->second + memAlignBytes - 1)/memAlignBytes);
+    uint64_t sizeAligned = memAlignBytes*((block->second + memAlignBytes - 1)/memAlignBytes);
 
     this->unusedBlockList_.insert(blockPair(block->first, sizeAligned));
     memPoolDebug("\t\tDeallocated block of size %llu at address %llu\n",
-                 reinterpret_cast<uint64>(sizeAligned), reinterpret_cast<uint64>(ptr));
+                 reinterpret_cast<uint64_t>(sizeAligned), reinterpret_cast<uint64_t>(ptr));
 
     this->allocatedSize_   -= sizeAligned;
     this->unallocatedSize_ += sizeAligned;
@@ -192,25 +192,25 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
 };
 
 // Returns size of array (in bytes if type not specified)
-uint64 Foam::fixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
+uint64_t Foam::fixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
 {
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     if (mapElement == this->usedBlockList_.end())
     {
-        printf("ERROR: no allocated block found at address %llu!\n", reinterpret_cast<uint64>(poolPtr));
+        printf("ERROR: no allocated block found at address %llu!\n", reinterpret_cast<uint64_t>(poolPtr));
         return 0;
     }
     return mapElement->second;
 };
 
-void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
+void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
         poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        uint64 sizeInBytes = mapElement->second - offsetInBytes;
+        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
 
         if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
             sizeInBytes = nElementsInBytes;
@@ -221,14 +221,14 @@ void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64 nElement
     }
 };
 
-void Foam::fixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
+void Foam::fixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
         poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        uint64 sizeInBytes = mapElement->second - offsetInBytes;
+        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
 
         if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
             sizeInBytes = nElementsInBytes;
@@ -244,8 +244,8 @@ void Foam::fixedSizeMemoryPool::memSet
     void* poolPtr,
     const void* value,
     size_t sizeOfValue,
-    uint64 nElementsInBytes,
-    uint64 offsetInBytes
+    uint64_t nElementsInBytes,
+    uint64_t offsetInBytes
 )
 {
     if (poolPtr != nullptr)
@@ -253,9 +253,9 @@ void Foam::fixedSizeMemoryPool::memSet
         poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        uint64 sizeInBytes = mapElement->second - offsetInBytes;
+        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
 
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(sizeInBytes))
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, sizeInBytes, value, sizeOfValue](const auto& exec)
@@ -268,8 +268,8 @@ void Foam::fixedSizeMemoryPool::memSet
 (
     void* poolPtr,
     const int value,
-    uint64 nElementsInBytes,
-    uint64 offsetInBytes
+    uint64_t nElementsInBytes,
+    uint64_t offsetInBytes
 )
 {
     if (poolPtr != nullptr)
@@ -277,9 +277,9 @@ void Foam::fixedSizeMemoryPool::memSet
         poolPtr = (char*)poolPtr + offsetInBytes;
 
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        uint64 sizeInBytes = mapElement->second - offsetInBytes;
+        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
 
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(sizeInBytes))
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, sizeInBytes, value](const auto& exec)
@@ -293,33 +293,33 @@ void Foam::fixedSizeMemoryPool::memCopy
 (
     void* tgtPtr,
     void* srcPtr,
-    uint64 nElementsInBytes,
-    uint64 tgtOffsetInBytes,
-    uint64 srcOffsetInBytes
+    uint64_t nElementsInBytes,
+    uint64_t tgtOffsetInBytes,
+    uint64_t srcOffsetInBytes
 )
 {
     blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
     if (tgtElement == this->usedBlockList_.end())
     {
-        printf("ERROR: no allocated block found at target address %llu!\n", reinterpret_cast<uint64>(tgtPtr));
+        printf("ERROR: no allocated block found at target address %llu!\n", reinterpret_cast<uint64_t>(tgtPtr));
         return;
     }
 
     blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
     if (srcElement == this->usedBlockList_.end())
     {
-        printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64>(srcPtr));
+        printf("ERROR: no allocated block found at source address %llu!\n", reinterpret_cast<uint64_t>(srcPtr));
         return;
     }
 
     srcPtr = (char*)srcPtr + srcOffsetInBytes;
     tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
-    uint64 srcSizeInBytes = srcElement->second - srcOffsetInBytes;
+    uint64_t srcSizeInBytes = srcElement->second - srcOffsetInBytes;
 
     if (nElementsInBytes != 0 && nElementsInBytes <= srcSizeInBytes)
         srcSizeInBytes = nElementsInBytes;
 
-    uint64 tgtSizeInBytes = tgtElement->second - tgtOffsetInBytes;
+    uint64_t tgtSizeInBytes = tgtElement->second - tgtOffsetInBytes;
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
@@ -334,21 +334,21 @@ void Foam::fixedSizeMemoryPool::memCopy
 
 void Foam::fixedSizeMemoryPool::showAllocated(bool relative)
 {
-    uint64 offset = 0;
+    uint64_t offset = 0;
     if (relative)
-        offset = reinterpret_cast<uint64>(this->v_);
+        offset = reinterpret_cast<uint64_t>(this->v_);
     for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
-        printf("At address: %15llu,   allocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
+        printf("At address: %15llu,   allocated block of size %15llu bytes.\n", reinterpret_cast<uint64_t>(ii->first) - offset, ii->second);
     return;
 }
 
 void Foam::fixedSizeMemoryPool::showUnallocated(bool relative)
 {
-    uint64 offset = 0;
+    uint64_t offset = 0;
     if (relative)
-        offset = reinterpret_cast<uint64>(this->v_);
+        offset = reinterpret_cast<uint64_t>(this->v_);
     for ( blockList::iterator ii = this->unusedBlockList_.begin(); ii != this->unusedBlockList_.end(); ii++ )
-        printf("At address: %15llu, unallocated block of size %15llu bytes.\n", reinterpret_cast<uint64>(ii->first) - offset, ii->second);
+        printf("At address: %15llu, unallocated block of size %15llu bytes.\n", reinterpret_cast<uint64_t>(ii->first) - offset, ii->second);
 
     return;
 };

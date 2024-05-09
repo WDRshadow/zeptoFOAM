@@ -41,7 +41,7 @@ SourceFiles
 #include "deviceBoundaryMesh.H"
 #include "devicePatchField.H"
 #include "devicelduInterfaceField.H"
-#include "dataTypes.H"
+
 #include "UPtrList.H"
 
 #ifndef device_Boundary_Field_H

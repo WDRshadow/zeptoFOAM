@@ -47,7 +47,7 @@ namespace Foam
 {
 
 __global__
-void cudaMemSet(uint64 nElementsInBytes, int dataSize, char *target, const char *source)
+void cudaMemSet(uint64_t nElementsInBytes, int dataSize, char *target, const char *source)
 {
     int ii = blockIdx.x * blockDim.x + threadIdx.x;
     int jj = ii % dataSize;
@@ -60,7 +60,7 @@ void cudaMemSet(uint64 nElementsInBytes, int dataSize, char *target, const char 
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void* Foam::cudaMemoryPoolExecutor::alloc(uint64 size) const
+void* Foam::cudaMemoryPoolExecutor::alloc(uint64_t size) const
 {
     void* ptr;
     label err = CHECK_CUDA_ERROR(cudaMalloc((void**)&ptr, size));
@@ -79,7 +79,7 @@ void Foam::cudaMemoryPoolExecutor::clear(void* ptr) const
     }
 }
 
-void Foam::cudaMemoryPoolExecutor::memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const
+void Foam::cudaMemoryPoolExecutor::memCopy(void* dst, const void* src, uint64_t size, memCopyKind kind) const
 {
     label err = 0;
     if (kind == memCopyKind::memCopyHostToDevice)

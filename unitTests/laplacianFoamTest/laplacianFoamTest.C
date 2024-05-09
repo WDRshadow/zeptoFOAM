@@ -87,7 +87,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64 bytesRequired = 131072 + 1024 * uint64(mesh.nCells());
+    uint64_t bytesRequired = 131072 + 1024 * uint64_t(mesh.nCells());
 
     InfoIfVerbose << "Creating device memory pool" << nl << nl;
     zeptoFoamInit zeptoFoamCore(bytesRequired);

@@ -60,7 +60,7 @@ public:
         return 8;
     }
 
-    void* alloc(uint64 size) const
+    void* alloc(uint64_t size) const
     {
         return new char[size];
     };
@@ -70,12 +70,12 @@ public:
         delete [] static_cast<char*>(ptr);
     };
 
-    void memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const
+    void memCopy(void* dst, const void* src, uint64_t size, memCopyKind kind) const
     {
         std::memcpy(dst, src, static_cast<size_t>(size));
     };
 
-    void memSet(void* ptr, const uint64 sizeInBytes, const void* value, size_t sizeOfValue) const
+    void memSet(void* ptr, const uint64_t sizeInBytes, const void* value, size_t sizeOfValue) const
     {
         char* tmpPtr = static_cast<char*>(ptr);
         const char* tmpValue = static_cast<const char*>(value);
@@ -88,7 +88,7 @@ public:
         }
     };   
     
-    void memSet(void* ptr, const uint64 sizeInBytes, const int value) const
+    void memSet(void* ptr, const uint64_t sizeInBytes, const int value) const
     {
         std::memset(ptr, value, sizeInBytes);
     };

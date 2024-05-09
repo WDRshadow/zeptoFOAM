@@ -23,7 +23,7 @@ void check_public_member_functions(const int N,const T* value)
     Info<<nl<<"check public member function for type: "<< typeid(value).name() <<nl;
 
     const int n_ptr= 2;
-    uint64 size = N * sizeof(int);
+    uint64_t size = N * sizeof(int);
     std::vector<T*> vptr;
     for (size_t i = 0; i < n_ptr; i++)
     {

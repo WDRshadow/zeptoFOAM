@@ -72,7 +72,7 @@ private:
     umpire::strategy::mixins::Inspector inspector_;
 
     // Private constructor to prevent instancing
-    umpireMemoryPool(uint64 estimatedNumBytes);
+    umpireMemoryPool(uint64_t estimatedNumBytes);
 
 public:
 
@@ -83,50 +83,50 @@ public:
     virtual ~umpireMemoryPool();
 
     // new function
-    void* allocate(uint64 size, void* ptr = nullptr);
+    void* allocate(uint64_t size, void* ptr = nullptr);
 
     // free function
     void free(void* ptr);
 
     // Returns size of array (in bytes if type not specified)
-    uint64 arraySizeInBytes(void* poolPtr);
+    uint64_t arraySizeInBytes(void* poolPtr);
 
     // Copies data in pool
-    void copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
+    void copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
 
     // Copies data from pool
-    void copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
+    void copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
 
     // Set the memory to a value for each byte of specified memory
-    void memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
+    void memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
     
     // Set the memory to an int value using built in memset function of umpire 
-    void memSet(void* poolPtr, const int value, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0);
+    void memSet(void* poolPtr, const int value, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
     
     // Copy from one block of the memory pool to another
     void memCopy
     (
         void* tgtPtr,
         void* srcPtr,
-        uint64 nElementsInBytes = 0,
-        uint64 tgtOffsetInBytes = 0,
-        uint64 srcOffsetInBytes = 0
+        uint64_t nElementsInBytes = 0,
+        uint64_t tgtOffsetInBytes = 0,
+        uint64_t srcOffsetInBytes = 0
     );
 
     // Returns pool size
-    uint64 size() const
+    uint64_t size() const
     {
         return allocator_.getActualSize();
     };
 
     // Returns allocated size
-    uint64 allocatedSize() const
+    uint64_t allocatedSize() const
     {
         return allocator_.getCurrentSize();
     };
 
     // Returns allocated size
-    uint64 unallocatedSize() const 
+    uint64_t unallocatedSize() const 
     {
         return this->size() - this->allocatedSize();
     };

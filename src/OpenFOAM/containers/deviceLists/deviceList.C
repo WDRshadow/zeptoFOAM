@@ -49,14 +49,14 @@ Foam::deviceList<T>::deviceList(const label size, const T* srcData)
         this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(size*sizeof(T), (void*)srcData));
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
     }
 }
 
@@ -82,14 +82,14 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
         );
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
     }
 }
 
@@ -110,14 +110,14 @@ Foam::deviceList<T>::deviceList(const label size, const Foam::zero)
         MemoryPool::getInstance()->memSet((void*)this->v_,Zero);
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
     }
 }
 
@@ -138,7 +138,7 @@ Foam::deviceList<T>::deviceList(const deviceList<T>& list)
         MemoryPool::getInstance()->memCopy((void*)this->v_, (void*)list.cdata());
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
 
     }
     else
@@ -146,7 +146,7 @@ Foam::deviceList<T>::deviceList(const deviceList<T>& list)
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
     }
 }
 
@@ -178,7 +178,7 @@ Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
         MemoryPool::getInstance()->memCopy((void*)this->v_, (void*)list.cdata());
 
         memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
 
     }
     else
@@ -186,7 +186,7 @@ Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
     }
 }
 
@@ -199,10 +199,10 @@ Foam::deviceList<T>::~deviceList()
     {
         MemoryPool::getInstance()->free((void*)this->v_);
         memPoolDebug("\tDeallocating list %llu at block %llu\n",
-                            reinterpret_cast<uint64>(this), reinterpret_cast<uint64>(this->v_));
+                            reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
     }
     else
-        memPoolDebug("\tDeallocating empty list %llu\n", reinterpret_cast<uint64>(this));
+        memPoolDebug("\tDeallocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
 
     this->clear();
 }
@@ -211,7 +211,7 @@ Foam::deviceList<T>::~deviceList()
 
 // Copies data into pool from OpenFOAM UList
 template<class T>
-void Foam::deviceList<T>::copy(const deviceList<T>& srcList, uint64 tgtOffset, uint64 srcOffset)
+void Foam::deviceList<T>::copy(const deviceList<T>& srcList, uint64_t tgtOffset, uint64_t srcOffset)
 {
     if (this->v_)
         MemoryPool::getInstance()->memCopy
@@ -226,7 +226,7 @@ void Foam::deviceList<T>::copy(const deviceList<T>& srcList, uint64 tgtOffset, u
 
 // Copies data into pool from OpenFOAM UList
 template<class T>
-void Foam::deviceList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint64 offset)
+void Foam::deviceList<T>::copyIn(const UList<T>& srcList, uint64_t nElements, uint64_t offset)
 {
     if (this->v_)
         MemoryPool::getInstance()->copyIn
@@ -240,7 +240,7 @@ void Foam::deviceList<T>::copyIn(const UList<T>& srcList, uint64 nElements, uint
 
 // Copies data into pool from array
 template<class T>
-void Foam::deviceList<T>::copyIn(const T* const srcData, uint64 nElements, uint64 offset)
+void Foam::deviceList<T>::copyIn(const T* const srcData, uint64_t nElements, uint64_t offset)
 {
     if (this->v_)
         MemoryPool::getInstance()->copyIn
@@ -254,7 +254,7 @@ void Foam::deviceList<T>::copyIn(const T* const srcData, uint64 nElements, uint6
 
 // Copies data from pool into OpenFOAM UList
 template<class T>
-void Foam::deviceList<T>::copyOut(UList<T>& tgtList, uint64 nElements, uint64 offset) const
+void Foam::deviceList<T>::copyOut(UList<T>& tgtList, uint64_t nElements, uint64_t offset) const
 {
     if (this->v_)
         MemoryPool::getInstance()->copyOut
@@ -267,7 +267,7 @@ void Foam::deviceList<T>::copyOut(UList<T>& tgtList, uint64 nElements, uint64 of
 
 // Copies data from pool into tgtData
 template<class T>
-void Foam::deviceList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) const
+void Foam::deviceList<T>::copyOut(T* tgtData, uint64_t nElements, uint64_t offset) const
 {
     if (this->v_)
         MemoryPool::getInstance()->copyOut
@@ -281,7 +281,7 @@ void Foam::deviceList<T>::copyOut(T* tgtData, uint64 nElements, uint64 offset) c
 
 // Set the memory to a value for each byte of specified memory
 template<class T>
-void Foam::deviceList<T>::memSet(T& value, uint64 nElements, uint64 offset)
+void Foam::deviceList<T>::memSet(T& value, uint64_t nElements, uint64_t offset)
 {
     if (this->v_)
         MemoryPool::getInstance()->memSet

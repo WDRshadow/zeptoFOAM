@@ -41,7 +41,7 @@ SourceFiles
 #define cuda_Managed_Memory_Pool_Executor_H
 
 #include "label.H"
-#include "dataTypes.H"
+
 #include "memCopyKind.H"
 
 
@@ -61,11 +61,11 @@ public:
         return 16;
     }
 
-    void* alloc(uint64 size) const;
+    void* alloc(uint64_t size) const;
 
     void clear(void* ptr) const;
 
-    void memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const;
+    void memCopy(void* dst, const void* src, uint64_t size, memCopyKind kind) const;
 
     void memSet(void* ptr, const size_t sizeInBytes, const void* value, size_t sizeOfValue) const;
     

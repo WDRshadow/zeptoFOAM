@@ -46,7 +46,7 @@ SourceFiles
 #include "tensor.H"
 #include "error.H"
 #include <map>
-#include "dataTypes.H"
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -72,15 +72,15 @@ private:
 
 protected:
 
-    uint64 size_;
-    uint64 allocatedSize_;
-    uint64 unallocatedSize_;
-    uint64 maxOccupancy_;
+    uint64_t size_;
+    uint64_t allocatedSize_;
+    uint64_t unallocatedSize_;
+    uint64_t maxOccupancy_;
 
 public:
 
     // Constructor
-    MemoryPool(uint64 estimatedSize = 134217728):
+    MemoryPool(uint64_t estimatedSize = 134217728):
         size_(0),
         allocatedSize_(0),
         unallocatedSize_(0),
@@ -91,19 +91,19 @@ public:
     virtual ~MemoryPool() {};
     
     // new function
-    virtual void* allocate(uint64 size, void* ptr = nullptr) = 0;
+    virtual void* allocate(uint64_t size, void* ptr = nullptr) = 0;
 
     // free function
     virtual void free(void* ptr) = 0;
 
     // Returns size of array (in bytes if type not specified)
-    virtual uint64 arraySizeInBytes(void* poolPtr) = 0;
+    virtual uint64_t arraySizeInBytes(void* poolPtr) = 0;
 
     // Copies data in pool
-    virtual void copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0) = 0;
+    virtual void copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0) = 0;
 
     // Copies data from pool
-    virtual void copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes = 0, uint64 offsetInBytes = 0) = 0;
+    virtual void copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0) = 0;
 
     // Set the memory to a value for each byte of specified memory  
     virtual void memSet
@@ -111,8 +111,8 @@ public:
         void* poolPtr,
         const void* value,
         size_t sizeOfValue,
-        uint64 nElementsInBytes = 0,
-        uint64 offsetInBytes = 0
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
     ) = 0;
 
     // Set the memory to an int value using built-in memset function  
@@ -120,27 +120,27 @@ public:
     (
         void* poolPtr,
         const int value,
-        uint64 nElementsInBytes = 0,
-        uint64 offsetInBytes = 0
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
     ) = 0;
     // Copy from one block of the memory pool to another
     virtual void memCopy
     (
         void* tgtPtr,
         void* srcPtr,
-        uint64 nElementsInBytes = 0,
-        uint64 tgtOffsetInBytes = 0,
-        uint64 srcOffsetInBytes = 0
+        uint64_t nElementsInBytes = 0,
+        uint64_t tgtOffsetInBytes = 0,
+        uint64_t srcOffsetInBytes = 0
     ) = 0;
     
     // Returns pool size
-    virtual uint64 size() const = 0;
+    virtual uint64_t size() const = 0;
 
     // Returns allocated size
-    virtual uint64 allocatedSize() const = 0;
+    virtual uint64_t allocatedSize() const = 0;
 
     // Returns allocated size
-    virtual uint64 unallocatedSize() const = 0;
+    virtual uint64_t unallocatedSize() const = 0;
 
     // Returns occupancy rate (percent)
     virtual scalar occupancy() const 
@@ -149,7 +149,7 @@ public:
     };
 
     // Returns max occupancy reached
-    virtual uint64 maxOccupancy() const
+    virtual uint64_t maxOccupancy() const
     {
         return maxOccupancy_;
     };
@@ -161,7 +161,7 @@ public:
     virtual void showUnallocated(bool relative = false) = 0;
 
     /* Static access method (first call). */
-    static MemoryPool* getInstance(uint64 estimatedNumBytes);
+    static MemoryPool* getInstance(uint64_t estimatedNumBytes);
 
     /* Static access method. */
     static MemoryPool* getInstance();

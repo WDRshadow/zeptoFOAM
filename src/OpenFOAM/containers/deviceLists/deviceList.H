@@ -101,22 +101,22 @@ public:
     // Member Functions
 
         // Copies data into pool from pool
-        virtual void copy(const deviceList<T>& srcList, uint64 tgtOffset = 0, uint64 srcOffset = 0);
+        virtual void copy(const deviceList<T>& srcList, uint64_t tgtOffset = 0, uint64_t srcOffset = 0);
 
         // Copies data into pool from OpenFOAM UList
-        virtual void copyIn(const UList<T>& srcList, uint64 nElements = 0, uint64 offset = 0);
+        virtual void copyIn(const UList<T>& srcList, uint64_t nElements = 0, uint64_t offset = 0);
 
         // Copies data into pool from array
-        virtual void copyIn(const T* const srcData, uint64 nElements = 0, uint64 offset = 0);
+        virtual void copyIn(const T* const srcData, uint64_t nElements = 0, uint64_t offset = 0);
 
         // Copies data from pool into OpenFOAM UList
-        virtual void copyOut(UList<T>& tgtList, uint64 nElements = 0, uint64 offset = 0) const;
+        virtual void copyOut(UList<T>& tgtList, uint64_t nElements = 0, uint64_t offset = 0) const;
 
         // Copies data from pool into tgtData
-        virtual void copyOut(T* tgtData, uint64 nElements = 0, uint64 offset = 0) const;
+        virtual void copyOut(T* tgtData, uint64_t nElements = 0, uint64_t offset = 0) const;
 
         // Set the memory to a value for each byte of specified memory
-        virtual void memSet(T& value, uint64 nElements = 0, uint64 offset = 0);
+        virtual void memSet(T& value, uint64_t nElements = 0, uint64_t offset = 0);
 
         //- Adjust allocated size of list \b without necessarily
         //  retaining old content.
@@ -239,7 +239,7 @@ Ostream& operator<<(Ostream& os, const deviceList<T>& list)
 {
 #ifdef have_cuda
     List<T> tmpList(list.size());
-    list.copyOut(tmpList.data(), static_cast<uint64>(list.size()));
+    list.copyOut(tmpList.data(), static_cast<uint64_t>(list.size()));
     os << tmpList;
     return os;
 #else
@@ -252,7 +252,7 @@ Istream& operator>>(Istream& is, deviceList<T>& list)
 {
     List<T> tmpList(list.size());
     is >> tmpList;
-    list.copyIn(tmpList.cdata(), static_cast<uint64>(list.size()));
+    list.copyIn(tmpList.cdata(), static_cast<uint64_t>(list.size()));
     return is;
 }
 

@@ -7,7 +7,7 @@
 /* Null, because instance will be initialized on demand. */
 Foam::MemoryPool* Foam::MemoryPool::instance = 0;
 
-Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64 estimatedNumBytes)
+Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64_t estimatedNumBytes)
 {
     if (instance == 0)
     {

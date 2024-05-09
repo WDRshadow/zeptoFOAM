@@ -47,7 +47,7 @@ namespace Foam
 {
 
 __global__
-void cudaManagedMemSet(uint64 nElementsInBytes, int dataSize, char *target, const char *source)
+void cudaManagedMemSet(uint64_t nElementsInBytes, int dataSize, char *target, const char *source)
 {
     int ii = blockIdx.x * blockDim.x + threadIdx.x;
     int jj = ii % dataSize;
@@ -60,7 +60,7 @@ void cudaManagedMemSet(uint64 nElementsInBytes, int dataSize, char *target, cons
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void* Foam::cudaManagedMemoryPoolExecutor::alloc(uint64 size) const
+void* Foam::cudaManagedMemoryPoolExecutor::alloc(uint64_t size) const
 {
     void* ptr;
     label err = CHECK_CUDA_ERROR(cudaMallocManaged((void**)&ptr, size));
@@ -83,7 +83,7 @@ void Foam::cudaManagedMemoryPoolExecutor::clear(void* ptr) const
     }
 }
 
-void Foam::cudaManagedMemoryPoolExecutor::memCopy(void* dst, const void* src, uint64 size, memCopyKind kind) const
+void Foam::cudaManagedMemoryPoolExecutor::memCopy(void* dst, const void* src, uint64_t size, memCopyKind kind) const
 {
     label err = CHECK_CUDA_ERROR(cudaMemcpy(dst, src, (size_t) size, cudaMemcpyDefault));
     if (err != 0)

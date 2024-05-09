@@ -71,7 +71,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64 bytesRequired = 1024 * mesh.nCells();
+    uint64_t bytesRequired = 1024 * mesh.nCells();
 
     InfoIfVerbose << "Creating timer" << nl << nl;
     timer timer_;

@@ -40,7 +40,7 @@ class zeptoFoamInit
     public:
 
         // Constructor
-        zeptoFoamInit(uint64 bytesRequired)
+        zeptoFoamInit(uint64_t bytesRequired)
         {
 
             #ifdef have_cuda

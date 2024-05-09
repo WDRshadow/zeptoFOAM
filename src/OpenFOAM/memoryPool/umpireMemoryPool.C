@@ -34,7 +34,7 @@ License
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::umpireMemoryPool::umpireMemoryPool(uint64 estimatedNumBytes):
+Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(),
     rm_(umpire::ResourceManager::getInstance()),
     inspector_()
@@ -70,7 +70,7 @@ Foam::umpireMemoryPool::~umpireMemoryPool()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-void* Foam::umpireMemoryPool::allocate(uint64 sizeInBytes, void* ptr)
+void* Foam::umpireMemoryPool::allocate(uint64_t sizeInBytes, void* ptr)
 {
 
     if (!sizeInBytes)
@@ -89,7 +89,7 @@ void* Foam::umpireMemoryPool::allocate(uint64 sizeInBytes, void* ptr)
     }
 
     // update max occupancy
-    const uint64 allocatedSizeInBytes = this->allocatedSize();
+    const uint64_t allocatedSizeInBytes = this->allocatedSize();
     if (allocatedSizeInBytes > this->maxOccupancy_) this->maxOccupancy_ = allocatedSizeInBytes;
 
     return poolPtr;
@@ -103,18 +103,18 @@ void Foam::umpireMemoryPool::free(void* ptr)
     this->allocator_.deallocate(ptr);
 };
 
-uint64 Foam::umpireMemoryPool::arraySizeInBytes(void* poolPtr)
+uint64_t Foam::umpireMemoryPool::arraySizeInBytes(void* poolPtr)
 {
     this->rm_.findAllocationRecord(poolPtr);
     return this->allocator_.getSize(poolPtr);
 };
 
-void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
+void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
         rm_.findAllocationRecord(poolPtr);
-        uint64 sizeInBytes = allocator_.getSize(poolPtr);
+        uint64_t sizeInBytes = allocator_.getSize(poolPtr);
 
         poolPtr =  (char*) poolPtr + offsetInBytes;
 
@@ -131,12 +131,12 @@ void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64 nElementsIn
     }
 };
 
-void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64 nElementsInBytes, uint64 offsetInBytes)
+void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
         rm_.findAllocationRecord(poolPtr);
-        uint64 sizeInBytes = allocator_.getSize(poolPtr);
+        uint64_t sizeInBytes = allocator_.getSize(poolPtr);
 
         poolPtr = (char*)poolPtr + offsetInBytes;
 
@@ -159,17 +159,17 @@ void Foam::umpireMemoryPool::memSet
     void* poolPtr,
     const void* value,
     size_t sizeOfValue,
-    uint64 nElementsInBytes,
-    uint64 offsetInBytes
+    uint64_t nElementsInBytes,
+    uint64_t offsetInBytes
 )
 {
     if (poolPtr != nullptr)
     {
         this->rm_.findAllocationRecord(poolPtr);
-        uint64 size = allocator_.getSize(poolPtr) - offsetInBytes;
+        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
 
         poolPtr = (char*)poolPtr + offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(size))
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
             size = nElementsInBytes;
         /*
         T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
@@ -200,17 +200,17 @@ void Foam::umpireMemoryPool::memSet
 (
     void* poolPtr,
     const int value,
-    uint64 nElementsInBytes,
-    uint64 offsetInBytes
+    uint64_t nElementsInBytes,
+    uint64_t offsetInBytes
 )
 {
     if (poolPtr != nullptr)
     {
         this->rm_.findAllocationRecord(poolPtr);
-        uint64 size = allocator_.getSize(poolPtr) - offsetInBytes;
+        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
 
         poolPtr = (char*)poolPtr + offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64>(size))
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
             size = nElementsInBytes;
         this->rm_.memset(poolPtr,value,size); // does not work with anything but int
     }
@@ -219,16 +219,16 @@ void Foam::umpireMemoryPool::memSet
 void Foam::umpireMemoryPool::memCopy(
     void* tgtPtr,
     void* srcPtr,
-    uint64 nElementsInBytes,
-    uint64 tgtOffsetInBytes,
-    uint64 srcOffsetInBytes
+    uint64_t nElementsInBytes,
+    uint64_t tgtOffsetInBytes,
+    uint64_t srcOffsetInBytes
 )
 {
     //check if allocation record associated with an tgtPtr and srcPtr exist
     this->rm_.findAllocationRecord(tgtPtr);
     this->rm_.findAllocationRecord(srcPtr);
-    uint64 srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffsetInBytes;
-    uint64 tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffsetInBytes;
+    uint64_t srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffsetInBytes;
+    uint64_t tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffsetInBytes;
 
     srcPtr = (char*)srcPtr + srcOffsetInBytes;
     tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
