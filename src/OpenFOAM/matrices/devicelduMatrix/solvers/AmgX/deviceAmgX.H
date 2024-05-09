@@ -98,10 +98,8 @@ class deviceAmgX
 
         //- Tamplate function for solver call
         template <class matrix>
-        solverPerformance solveSpecific
+        solverPerformance solve
         (
-            word matType,
-            const fvMesh& fvm,
             solverPerformance solPerf,
             deviceField<scalar>& psi,
             const deviceField<scalar>& source

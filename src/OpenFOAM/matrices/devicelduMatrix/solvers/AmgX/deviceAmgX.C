@@ -264,15 +264,15 @@ void Foam::deviceAmgX::applyMatrixPermutation
 
 
 template <class matrix>
-Foam::solverPerformance Foam::deviceAmgX::solveSpecific
+Foam::solverPerformance Foam::deviceAmgX::solve
 (
-    word matType_,
-    const fvMesh& fvm,
     solverPerformance solPerf,
     deviceField<Foam::scalar>& psi,
     const deviceField<Foam::scalar>& source
 ) const
 {
+    const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
+    
     label nCells = psi.size();
 
     const linearSolverContextTable<AmgXLinearSolverContext<matrix>>& contexts =
@@ -358,15 +358,13 @@ Foam::solverPerformance Foam::deviceAmgX::solve
         matType_ = this->matrix_.mesh().openFoamMesh().solverDict(eqName_).get<word>("matrixType");
     }
 
-    const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
-
     if(matType_ == "CSR")
     {
-        return solveSpecific<deviceCsrMatrix>(matType_, fvm, solverPerf, psi, source);
+        return solve<deviceCsrMatrix>(solverPerf, psi, source);
     }
     else if(matType_ == "MSR")
     {
-        return solveSpecific<deviceMsrMatrix>(matType_, fvm, solverPerf, psi, source);
+        return solve<deviceMsrMatrix>(solverPerf, psi, source);
     }
     else
     {
