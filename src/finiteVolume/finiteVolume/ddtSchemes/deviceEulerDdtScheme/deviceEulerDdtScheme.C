@@ -73,6 +73,32 @@ deviceEulerDdtScheme<Type>::fvcDdtPhiCorr
     return tCorr;
 }
 
+template<class Type>
+tmp<deviceFvMatrix<Type>>
+deviceEulerDdtScheme<Type>::fvmDdt
+(
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
+)
+{
+    tmp<deviceFvMatrix<Type>> tfvm
+    (
+        new deviceFvMatrix<Type>
+        (
+            vf
+        )
+    );
+
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
+
+    scalar rDeltaT = 1.0/mesh().time().deltaTValue();
+
+    fvm.diag() = vf.mesh().V();
+    fvm.diag() *= rDeltaT;
+    fvm.source() = vf.oldTime().internalField();
+    fvm.source() *= fvm.diag();
+
+    return tfvm;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
