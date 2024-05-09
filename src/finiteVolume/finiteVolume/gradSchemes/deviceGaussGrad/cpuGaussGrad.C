@@ -67,69 +67,37 @@ Foam::fv::deviceGaussGrad<Type>::gradf
     GradFieldType& gGrad = tgGrad.ref();
 
     const label nComps = pTraits<Type>::nComponents;
-    const int* owner = ssf.mesh().owner().cdata();
-    const int* neighbour = ssf.mesh().neighbour().cdata();
-    const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().internalField().cdata());
-    const double* sf = reinterpret_cast<const double*>(ssf.internalField().cdata());
-    double* gGradPtr = reinterpret_cast<double*>(gGrad.internalField().data());
+    const deviceField<label>& owner = ssf.mesh().owner();
+    const deviceField<label>& neighbour = ssf.mesh().neighbour();
+    const deviceField<vector>& Sf = ssf.mesh().Sf().internalField();
 
-    for(int facei=0; facei < ssf.mesh().nInternalFaces(); ++facei)
+    deviceField<GradType>& igGrad = gGrad.internalField();
+    const deviceField<Type>& issf = ssf.internalField();
+
+    for(label facei=0; facei < ssf.mesh().nInternalFaces(); ++facei)
     {
-        // Get the indices of the previous and the next cell
-        int own = owner[facei];
-        int nei = neighbour[facei];
 
-        double Sfssf[3*nComps];
-        for(int cmpt=0; cmpt < nComps; ++cmpt)
-        {
-            Sfssf[nComps*0 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3];
-            Sfssf[nComps*1 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3 + 1];
-            Sfssf[nComps*2 + cmpt] = sf[cmpt + facei*nComps] * Sf[facei*3 + 2];
-        }
+        const GradType Sfssf = Sf[facei]*issf[facei];;
 
-        for(int cmpt=0; cmpt < nComps; ++cmpt)
-        {
-            gGradPtr[3*cmpt +     3*nComps*own] += Sfssf[3*cmpt + 0];
-            gGradPtr[3*cmpt + 1 + 3*nComps*own] += Sfssf[3*cmpt + 1];
-            gGradPtr[3*cmpt + 2 + 3*nComps*own] += Sfssf[3*cmpt + 2];
-
-            gGradPtr[3*cmpt +     3*nComps*nei] -= Sfssf[3*cmpt + 0];
-            gGradPtr[3*cmpt + 1 + 3*nComps*nei] -= Sfssf[3*cmpt + 1];
-            gGradPtr[3*cmpt + 2 + 3*nComps*nei] -= Sfssf[3*cmpt + 2];
-        }
+        igGrad[owner[facei]] += Sfssf;
+        igGrad[neighbour[facei]] -= Sfssf;
     }
 
     const label numPatches = ssf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-        const int beginFace = ssf.mesh().boundaryMesh()[patchi].begin();
-        const int endFace = ssf.mesh().boundaryMesh()[patchi].end();
-        const double* sf = reinterpret_cast<const double*>(ssf.boundaryField()[patchi].cdata());
-        const double* Sf = reinterpret_cast<const double*>(ssf.mesh().Sf().boundaryField()[patchi].cdata());
-        for(int facei=beginFace; facei < endFace; ++facei)
+        const label beginFace = ssf.mesh().boundaryMesh()[patchi].begin();
+        const label endFace = ssf.mesh().boundaryMesh()[patchi].end();
+
+        const deviceField<vector>& pSf = ssf.mesh().Sf().boundaryField()[patchi];
+
+        const deviceField<Type>& pssf = ssf.boundaryField()[patchi];
+
+        for(label facei=beginFace; facei < endFace; ++facei)
         {
-            // Extract indices
-            int own = owner[facei];
-            int iLocFace = facei - beginFace;
+            int iPatchFace = facei - beginFace;
 
-            double Sfssf[3*nComps];
-
-            for (int cmpt=0; cmpt<nComps; cmpt++)
-            {
-                   //Sfssf[3*cmpt + 0] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3];
-                   //Sfssf[3*cmpt + 1] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 1];
-                   //Sfssf[3*cmpt + 2] = sf[cmpt + iLocFace*nComps] * Sf[iLocFace*3 + 2];
-                   Sfssf[nComps*0 + cmpt] = Sf[iLocFace*3 + 0] * sf[cmpt + iLocFace*nComps];
-                   Sfssf[nComps*1 + cmpt] = Sf[iLocFace*3 + 1] * sf[cmpt + iLocFace*nComps];
-                   Sfssf[nComps*2 + cmpt] = Sf[iLocFace*3 + 2] * sf[cmpt + iLocFace*nComps];
-            }
-
-            for(int cmpt=0; cmpt < nComps; ++cmpt)
-            {
-                gGradPtr[3*cmpt + 0 + 3*nComps*own] += Sfssf[3*cmpt + 0];
-                gGradPtr[3*cmpt + 1 + 3*nComps*own] += Sfssf[3*cmpt + 1];
-                gGradPtr[3*cmpt + 2 + 3*nComps*own] += Sfssf[3*cmpt + 2];
-            }
+            igGrad[owner[facei]] += pSf[iPatchFace]*pssf[iPatchFace];
         }
     }
 
