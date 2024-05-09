@@ -79,6 +79,8 @@ class deviceList
 {
 
 public:
+    // Static Data
+        ClassName("deviceList");
 
     //- Construct with given size initializing from array
         deviceList(const label size = 0, const T* srcData = nullptr);

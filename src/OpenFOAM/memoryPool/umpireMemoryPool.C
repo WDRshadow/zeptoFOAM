@@ -31,6 +31,7 @@ License
 #include <cstring>
 #include "memCopyKind.H"
 #include "umpireMemoryPool.H"
+#include "error.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -239,7 +240,8 @@ void Foam::umpireMemoryPool::memCopy(
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
-        printf("ERROR: not enough space in target block!\n");
+        FatalErroInFunction
+            <<" Not enough space in target block "<< nl;
         return;
     }
 

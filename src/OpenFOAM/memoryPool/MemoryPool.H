@@ -50,13 +50,6 @@ SourceFiles
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#ifdef FULLDEBUG
-#define memPoolDebug( ... ) \
-    printf( __VA_ARGS__ );
-#else
-#define memPoolDebug( ... )
-#endif
-
 namespace Foam
 {
 
@@ -78,7 +71,9 @@ protected:
     uint64_t maxOccupancy_;
 
 public:
-
+    // Static Data
+        ClassName("MemoryPool");
+        
     // Constructor
     MemoryPool(uint64_t estimatedSize = 134217728):
         size_(0),

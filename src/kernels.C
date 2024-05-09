@@ -41,22 +41,3 @@ void deviceSynchronize()
 #endif
     return;
 }
-
-void devicePrint(const int* value){
-#ifdef have_cuda
-    cudaKernels::printDeviceInteger(value, 1);
-#else
-    printf("%d", *value);
-#endif
-    return;
-}
-
-void devicePrint(const double* value){
-#ifdef have_cuda
-    cudaKernels::printDeviceDouble(value, 1);
-#else
-    printf("%23.16e", *value);
-#endif
-    return;
-}
-

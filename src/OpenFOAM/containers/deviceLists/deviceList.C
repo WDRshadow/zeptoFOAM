@@ -46,17 +46,22 @@ Foam::deviceList<T>::deviceList(const label size, const T* srcData)
     else if (size > 0)
     {
         this->size_ = size;
-        this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(size*sizeof(T), (void*)srcData));
+        this->v_ = reinterpret_cast<T*>
+        (
+            MemoryPool::getInstance()->allocate(size*sizeof(T), (void*)srcData)
+        );
 
-        memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
+        DebugInFunction
+            << " Allocating list "<< reinterpret_cast<uint64_t>(this)
+            << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
+        DebugInFunction
+            << "Allocating empty list " << reinterpret_cast<uint64_t>(this) << endl;
     }
 }
 
@@ -81,15 +86,17 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
             sizeof(T)
         );
 
-        memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
+        DebugInFunction
+            << " Allocating list "<< reinterpret_cast<uint64_t>(this)
+            << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
+        DebugInFunction
+            << "Allocating empty list " << reinterpret_cast<uint64_t>(this) << endl;
     }
 }
 
@@ -109,15 +116,16 @@ Foam::deviceList<T>::deviceList(const label size, const Foam::zero)
         this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(size*sizeof(T)));
         MemoryPool::getInstance()->memSet((void*)this->v_,Zero);
 
-        memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
+        DebugInFunction
+            << " Allocating list "<< reinterpret_cast<uint64_t>(this)
+            << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
-
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
+        DebugInFunction
+            << "Allocating empty list " << reinterpret_cast<uint64_t>(this) << endl;
     }
 }
 
@@ -137,16 +145,17 @@ Foam::deviceList<T>::deviceList(const deviceList<T>& list)
         this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(list.size()*sizeof(T)));
         MemoryPool::getInstance()->memCopy((void*)this->v_, (void*)list.cdata());
 
-        memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
-
+        DebugInFunction
+            << " Allocating list "<< reinterpret_cast<uint64_t>(this)
+            << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
+        DebugInFunction
+            << "Allocating empty list " << reinterpret_cast<uint64_t>(this) << endl;
     }
 }
 
@@ -177,16 +186,17 @@ Foam::deviceList<T>::deviceList(deviceList<T>& list, bool reuse)
         this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(list.size()*sizeof(T)));
         MemoryPool::getInstance()->memCopy((void*)this->v_, (void*)list.cdata());
 
-        memPoolDebug("\tAllocating list %llu at block %llu\n",
-                     reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
-
+        DebugInFunction
+            << " Allocating list "<< reinterpret_cast<uint64_t>(this)
+            << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
     }
     else
     {
         this->size_ = 0;
         this->v_ = nullptr;
 
-        memPoolDebug("\tAllocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
+        DebugInFunction
+            << "Allocating empty list " << reinterpret_cast<uint64_t>(this) << endl;
     }
 }
 
@@ -198,11 +208,14 @@ Foam::deviceList<T>::~deviceList()
     if (this->v_)
     {
         MemoryPool::getInstance()->free((void*)this->v_);
-        memPoolDebug("\tDeallocating list %llu at block %llu\n",
-                            reinterpret_cast<uint64_t>(this), reinterpret_cast<uint64_t>(this->v_));
+        DebugInFunction
+            << " Deallocating list "<< reinterpret_cast<uint64_t>(this)
+            << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
     }
     else
-        memPoolDebug("\tDeallocating empty list %llu\n", reinterpret_cast<uint64_t>(this));
+        DebugInFunction
+            << "Deallocating empty list "
+            << reinterpret_cast<uint64_t>(this) << endl;
 
     this->clear();
 }
@@ -324,6 +337,7 @@ Foam::Ostream& Foam::deviceList<T>::writeList
 {
 #ifdef have_cuda
     NotImplemented;
+    return os;
 #else
     const deviceList<T>& list = *this;
     const label len = list.size();
@@ -482,6 +496,12 @@ template class Foam::deviceList<Foam::scalar>;
 template class Foam::deviceList<Foam::vector>;
 template class Foam::deviceList<Foam::tensor>;
 template class Foam::deviceList<char>;
+
+defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::label>,  0);
+defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::scalar>, 0);
+defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::vector>, 0);
+defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::tensor>, 0);
+defineTemplateTypeNameAndDebug(Foam::deviceList<char>, 0);
 
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::scalar>& list);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::vector>& list);

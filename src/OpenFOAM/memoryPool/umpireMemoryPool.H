@@ -79,6 +79,9 @@ public:
     //declare interface as friend
     friend class MemoryPool;
 
+    // Static Data
+        ClassName("umpireMemoryPool");
+
     // Class destructor
     virtual ~umpireMemoryPool();
 

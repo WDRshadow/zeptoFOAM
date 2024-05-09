@@ -74,6 +74,9 @@ public:
     //declare interface as friend
     friend class MemoryPool;
 
+    // Static Data
+        ClassName("fixedSizeMemoryPool");
+
     // Class destructor
     virtual ~fixedSizeMemoryPool();
 

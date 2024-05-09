@@ -167,8 +167,9 @@ int main(int argc, char *argv[])
         runTime.printExecutionTime(Info);
     }
 
-    Info << "device Pool Max Occupancy: "; printf("%llu", devPool->maxOccupancy());
-    Info << " / "; printf("%llu", devPool->size()); Info << " [bytes]" << nl << nl;
+    Info
+        << "device Pool Max Occupancy: " << devPool->maxOccupancy()
+        << " / " << devPool->size() << " [bytes]" << nl;;
 
     Info << "End\n" << endl;
 
