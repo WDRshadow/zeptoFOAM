@@ -30,6 +30,7 @@ License
 #include "deviceFvMatrix.H"
 #include "devicefvcDiv.H"
 #include "devicefvcGrad.H"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -40,6 +41,12 @@ namespace Foam
 
 namespace fv
 {
+
+#ifdef have_cuda
+template<class Type, class GType> deviceGaussLaplacianSchemeExecutor deviceGaussLaplacianScheme<Type, GType>::exec_ = cudaGaussLaplacianSchemeExecutor();
+#else
+template<class Type, class GType> deviceGaussLaplacianSchemeExecutor deviceGaussLaplacianScheme<Type, GType>::exec_ = cpuGaussLaplacianSchemeExecutor();
+#endif
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
@@ -125,6 +132,147 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacian
                 )().internalField()*vf.mesh().V();
         }
     }
+
+    return tfvm;
+}
+
+template<class Type, class GType>
+tmp<deviceFvMatrix<Type>>
+deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
+(
+    const deviceSurfaceScalarField& gammaMagSf,
+    const deviceSurfaceScalarField& deltaCoeffs,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
+)
+{
+    tmp<deviceFvMatrix<Type>> tfvm
+    (
+        new deviceFvMatrix<Type>
+        (
+            vf
+        )
+    );
+    deviceFvMatrix<Type>& fvm = tfvm.ref();
+
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<scalar>& gammaMagSfi = gammaMagSf.internalField();
+    const deviceField<scalar>& deltaCoeffsi = deltaCoeffs.internalField();
+
+    deviceField<scalar>& diag  = fvm.diag();
+    deviceField<scalar>& upper = fvm.upper();
+
+    const label nComps = pTraits<Type>::nComponents;
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    const label nFaces = vf.mesh().nInternalFaces();
+
+    std::visit
+    (
+        [
+            nFaces,
+            &owner,
+            &neighbour,
+            &gammaMagSfi,
+            &deltaCoeffsi,
+            &diag,
+            &upper
+        ]
+        (const auto& exec)
+        {
+            exec.fvmLaplacianUncorrectedInternal
+            (
+                nFaces,
+                owner,
+                neighbour,
+                gammaMagSfi,
+                deltaCoeffsi,
+                diag,
+                upper
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    for (label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const deviceField<scalar>& gammaMagSfbf = gammaMagSf.boundaryField()[patchi];
+        deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
+        deviceField<Type>& boundaryCoeffs = fvm.boundaryCoeffs()[patchi];
+
+        if (vf.boundaryField()[patchi].coupled())
+        {
+            // tmp coeffs objects created locally to prevent them going out of scope
+            tmp<deviceField<Type>> tgradientInternalCoeffs =
+                vf.boundaryField()[patchi].gradientInternalCoeffs(deltaCoeffs.boundaryField()[patchi]);
+            const deviceField<Type>& gradientInternalCoeffs = tgradientInternalCoeffs();
+            tmp<deviceField<Type>> tgradientBoundaryCoeffs =
+                    vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
+            const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
+
+            std::visit
+            (
+                [
+                    patchSize,
+                    &gammaMagSfbf,
+                    &gradientInternalCoeffs,
+                    &gradientBoundaryCoeffs,
+                    &internalCoeffs,
+                    &boundaryCoeffs
+                ]
+                (const auto& exec)
+                {
+                    exec.template fvmLaplacianUncorrectedBoundary<Type>
+                    (
+                        patchSize,
+                        gammaMagSfbf,
+                        gradientInternalCoeffs,
+                        gradientBoundaryCoeffs,
+                        internalCoeffs,
+                        boundaryCoeffs
+                    );
+                },
+                exec_
+            );
+
+        }
+        else
+        {
+            // tmp coeffs objects created locally to prevent them going out of scope
+            tmp<deviceField<Type>> tgradientInternalCoeffs = vf.boundaryField()[patchi].gradientInternalCoeffs();
+            const deviceField<Type>& gradientInternalCoeffs = tgradientInternalCoeffs();
+            tmp<deviceField<Type>> tgradientBoundaryCoeffs = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
+            const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
+
+            std::visit
+            (
+                [
+                    patchSize,
+                    &gammaMagSfbf,
+                    &gradientInternalCoeffs,
+                    &gradientBoundaryCoeffs,
+                    &internalCoeffs,
+                    &boundaryCoeffs
+                ]
+                (const auto& exec)
+                {
+                    exec.template fvmLaplacianUncorrectedBoundary<Type>
+                    (
+                        patchSize,
+                        gammaMagSfbf,
+                        gradientInternalCoeffs,
+                        gradientBoundaryCoeffs,
+                        internalCoeffs,
+                        boundaryCoeffs
+                    );
+                },
+                exec_
+            );
+
+        }
+    }
+    deviceSynchronize();
 
     return tfvm;
 }
