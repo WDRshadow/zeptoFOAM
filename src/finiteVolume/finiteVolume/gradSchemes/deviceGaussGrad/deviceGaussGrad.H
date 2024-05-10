@@ -45,6 +45,7 @@ SourceFiles
 #include "deviceGradScheme.H"
 #include "deviceSurfaceInterpolationScheme.H"
 #include "deviceLinear.H"
+#include "deviceGaussGradExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -66,6 +67,9 @@ class deviceGaussGrad
     public fv::deviceGradScheme<Type>
 {
     // Private Data
+
+        //- Executor associated with deviceGaussGrad. (CPU, GPU, openMP, etc.)
+        static deviceGaussGradExecutor exec_;
 
         //- Interpolation scheme
         tmp<deviceSurfaceInterpolationScheme<Type>> tinterpScheme_;
