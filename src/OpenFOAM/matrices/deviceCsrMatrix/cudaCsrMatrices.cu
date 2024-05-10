@@ -519,7 +519,6 @@ void Foam::deviceCsrMatrix::initializeValueExt
           double * valuesTmp,
     const int   nCells,
     const double * const diag
-
 )
 {
     // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
