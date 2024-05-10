@@ -29,7 +29,6 @@ License
 #include "kernels.H"
 #include "deviceField.H"
 #include "deviceFvMatrix.H"
-#include "global.cuh"
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
@@ -58,12 +57,6 @@ Foam::solverPerformance Foam::deviceFvMatrix<Foam::scalar>::solve
     UPtrList<const devicelduInterfaceField> interfaces;
     interfaces = psi_.boundaryField().scalarInterfaces();
 
-        //Info << "zepto scalar SOURCE final " << totalSource << endl;
-        //Info << "zepto scalar PSI " << psi.internalField() << endl;
-        //Info << "zepto scalar bouCoeffs " << boundaryCoeffs_ << endl;
-        //Info << "zepto scalar intCoeffs " << internalCoeffs_ << endl;
-        //Info << "zepto diag " << this->diag() << endl;
-        //Info << "zepto upper " << this->upper() << endl;
     // Solver call
     solverPerformance solverPerf = devicelduMatrix::solver::New
     (
