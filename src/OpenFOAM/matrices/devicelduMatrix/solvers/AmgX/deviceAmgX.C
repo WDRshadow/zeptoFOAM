@@ -35,6 +35,9 @@ License
 #include "AmgXSolver.H"
 #include "deviceField.H"
 
+#include "deviceMsrMatrix.H"
+#include "deviceCsrMatrix.H"
+
 #include "globalIndex.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -49,6 +52,8 @@ namespace Foam
     devicelduMatrix::solver::addasymMatrixConstructorToTable<deviceAmgX>
         adddeviceAmgXAsymMatrixConstructorToTable_;
 }
+
+Foam::word Foam::deviceAmgX::matType_ = "NA";
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -81,7 +86,7 @@ Foam::deviceAmgX::deviceAmgX
 //- construct the matrix for AmgX
 void Foam::deviceAmgX::buildAndApplyMatrixPermutation
 (
-    deviceCsrMatrix& csrMatrix,
+    deviceCsrMatrix* csrMatrix,
     label& nRowsGlobal
 ) const
 {
@@ -179,7 +184,7 @@ void Foam::deviceAmgX::buildAndApplyMatrixPermutation
 
     procVals.negate();  // Change sign for entire field (see previous note)
 
-    csrMatrix.applyPermutation
+    csrMatrix->applyPermutation
     (
         this->matrix_,
         diagIndexGlobal,
@@ -198,7 +203,7 @@ void Foam::deviceAmgX::buildAndApplyMatrixPermutation
 //- construct the matrix for AmgX
 void Foam::deviceAmgX::applyMatrixPermutation
 (
-    deviceCsrMatrix& csrMatrix,
+    deviceCsrMatrix* csrMatrix,
     label& nRowsGlobal
 ) const
 {
@@ -247,7 +252,7 @@ void Foam::deviceAmgX::applyMatrixPermutation
 
     procVals.negate();  // Change sign for entire field (see previous note)
 
-    csrMatrix.applyPermutation
+    csrMatrix->applyPermutation
     (
         this->matrix_,
         procVals
@@ -258,29 +263,22 @@ void Foam::deviceAmgX::applyMatrixPermutation
 }
 
 
+template <class matrix>
 Foam::solverPerformance Foam::deviceAmgX::solve
 (
+    solverPerformance solPerf,
     deviceField<Foam::scalar>& psi,
-    const deviceField<Foam::scalar>& source,
-    const direction cmpt
+    const deviceField<Foam::scalar>& source
 ) const
 {
-    solverPerformance solverPerf
-    (
-        "AmgX", //lduMatrix::preconditioner::getName(controlDict_) + typeName,
-        this->fieldName_
-    );
-
+    const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
+    
     label nCells = psi.size();
 
-    const fvMesh& fvm = dynamicCast<const fvMesh>(this->matrix_.mesh().openFoamMesh().thisDb());
+    const linearSolverContextTable<AmgXLinearSolverContext<matrix>>& contexts =
+        linearSolverContextTable<AmgXLinearSolverContext<matrix>>::New(fvm);
 
-    const linearSolverContextTable<AmgXLinearSolverContext>& contexts =
-        linearSolverContextTable<AmgXLinearSolverContext>::New(fvm);
-
-    AmgXLinearSolverContext& ctx = contexts.getContext(eqName_);
-
-    ctx.performance = solverPerf;
+    AmgXLinearSolverContext<matrix>& ctx = contexts.getContext(eqName_);
 
     if (!ctx.loaded())
     {
@@ -288,8 +286,11 @@ Foam::solverPerformance Foam::deviceAmgX::solve
             << "Could not initialize AMGx" << nl << abort(FatalError);
     }
 
-    AmgXSolver& amgx = ctx.amgx;
-    deviceCsrMatrix& Amat = ctx.Amat;
+    ctx.performance = solPerf;
+
+    AmgXSolver& amgx = ctx.amgx_;
+    
+    matrix& Amat = ctx.Amat_;
 
     label nGlobalCells;
 
@@ -300,17 +301,17 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     }
     else
     {
-        if(!Amat.hasPermutation()) buildAndApplyMatrixPermutation(Amat, nGlobalCells);
-        else applyMatrixPermutation(Amat, nGlobalCells);
+        if(!Amat.hasPermutation()) buildAndApplyMatrixPermutation(&Amat, nGlobalCells);
+        else applyMatrixPermutation(&Amat, nGlobalCells);
     }
 
     label nnz = Amat.values().size();
 
     if(!ctx.initialized())
     {
-        Info<< "Initializing AmgX Linear Solver " << eqName_ << nl;
+        Info<< "Initializing AmgX-" << matType_ << " Linear Solver " << eqName_ << nl;
 
-        amgx.setOperator(nCells, nGlobalCells, nnz, Amat);
+        amgx.setOperator(nCells, nGlobalCells, nnz, &Amat);
 
         Amat.clearAddressing();
 
@@ -318,7 +319,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     }
     else
     {
-        amgx.updateOperator(nCells, nnz, Amat);
+        amgx.updateOperator(nCells, nnz, &Amat);
     }
 
     amgx.solve(nCells, psi.data(), source.cdata());
@@ -336,6 +337,43 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     ctx.performance.finalResidual() = fNorm;
 
     return ctx.performance;
+}
+
+
+Foam::solverPerformance Foam::deviceAmgX::solve
+(
+    deviceField<Foam::scalar>& psi,
+    const deviceField<Foam::scalar>& source,
+    const direction cmpt
+) const
+{
+    solverPerformance solverPerf
+    (
+        "AmgX", //lduMatrix::preconditioner::getName(controlDict_) + typeName,
+        this->fieldName_
+    );
+
+    if(matType_ == "NA")
+    {
+        matType_ = this->matrix_.mesh().openFoamMesh().solverDict(eqName_).get<word>("matrixType");
+    }
+
+    if(matType_ == "CSR")
+    {
+        return solve<deviceCsrMatrix>(solverPerf, psi, source);
+    }
+    else if(matType_ == "MSR")
+    {
+        return solve<deviceMsrMatrix>(solverPerf, psi, source);
+    }
+    else
+    {
+        FatalErrorInFunction << "Invilid matrix type for Amgx. Allowed are: CSR, MSR." 
+            << nl << abort(FatalError);
+        
+        return solverPerf;
+    }
+    
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //

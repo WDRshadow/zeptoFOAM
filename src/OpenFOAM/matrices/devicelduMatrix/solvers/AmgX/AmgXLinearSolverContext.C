@@ -28,19 +28,33 @@ License
 #ifdef have_amgx
 
 #include "AmgXLinearSolverContext.H"
+#include "deviceCsrMatrix.H"
+#include "deviceMsrMatrix.H"
 #include "deviceField.H"
+
+// * * * * * * * * * * * * * explicit instantiation * * * * * * * * * * * * //
+
+template class Foam::AmgXLinearSolverContext<Foam::deviceCsrMatrix>;
+template class Foam::AmgXLinearSolverContext<Foam::deviceMsrMatrix>;
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
 {
     //defineTypeNameAndDebug(AmgXLinearSolverContext, 0);
-    defineTypeNameAndDebug
+    defineTemplateTypeNameAndDebug
     (
-        AmgXLinearSolverContext,
+        AmgXLinearSolverContext<deviceCsrMatrix>,
         0
     );
-    const word AmgXLinearSolverContext::packageName = "AmgX";
+
+    defineTemplateTypeNameAndDebug
+    (
+        AmgXLinearSolverContext<deviceMsrMatrix>,
+        0
+    );
+
+    template<class matrix> const word AmgXLinearSolverContext<matrix>::packageName = "AmgX";
 }
 
 #endif

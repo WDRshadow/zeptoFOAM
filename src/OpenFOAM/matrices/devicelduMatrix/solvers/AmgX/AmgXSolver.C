@@ -154,9 +154,6 @@ void Foam::AmgXSolver::initAmgX(const string &configStr)
         //- initialize AmgX
         AMGX_SAFE_CALL(AMGX_initialize());
 
-        //- intialize AmgX plugings
-        AMGX_SAFE_CALL(AMGX_initialize_plugins());
-
         //- only the master process can output something on the screen
         AMGX_SAFE_CALL(AMGX_register_print_callback(
                     [](const char *msg, int length)->void
@@ -254,7 +251,7 @@ void Foam::AmgXSolver::setOperator
     const label nLocalRows,
     const label nGlobalRows,
     const label nLocalNz,
-    const deviceCsrMatrix& matrix
+    const deviceCsrMatrix* matrix
 )
 {
     //- Check the matrix size is not larger than tolerated by AmgX
@@ -274,24 +271,17 @@ void Foam::AmgXSolver::setOperator
                 nLocalNz);
     }
 
-    const int * ownStart = matrix.ownerStart().cdata();
-    const int * colInd = matrix.colIndices().cdata();
-    const double * matValDouble = matrix.values().cdata();
-    const void * matValues = matrix.values().cdata();
+    const int * ownStart = matrix->ownerStart().cdata();
+    const int * colInd = matrix->colIndices().cdata();
+    const void * matValues = matrix->values().cdata();
+    const void * diagValues = matrix->diagValuesPtr();
 
     //- upload matrix A to AmgX
     if (!Pstream::parRun())
     {
         AMGX_matrix_upload_all(
             AmgXA, nLocalRows, nLocalNz, 1, 1,
-            ownStart, colInd, matValues, nullptr);
-
-        //- bind the matrix A to the solver
-        AMGX_solver_setup(solver, AmgXA);
-
-        //- connect (bind) vectors to the matrix
-        AMGX_vector_bind(AmgXP, AmgXA);
-        AMGX_vector_bind(AmgXRHS, AmgXA);
+            ownStart, colInd, matValues, diagValues);
     }
     else
     {
@@ -318,18 +308,18 @@ void Foam::AmgXSolver::setOperator
         AMGX_distribution_set_32bit_colindices(dist, true);
 
         AMGX_matrix_upload_distributed(
-            AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, matrix.ownerStart().cdata(),
-            matrix.colIndices().cdata(), matrix.values().cdata(), nullptr, dist);
+            AmgXA, nGlobalRows, nLocalRows, nLocalNz, 1, 1, ownStart,
+            colInd, matValues, diagValues, dist);
 
         AMGX_distribution_destroy(dist);
-
-        //- bind the matrix A to the solver
-        AMGX_solver_setup(solver, AmgXA);
-
-        //- connect (bind) vectors to the matrix
-        AMGX_vector_bind(AmgXP, AmgXA);
-        AMGX_vector_bind(AmgXRHS, AmgXA);
     }
+
+    //- bind the matrix A to the solver
+    AMGX_solver_setup(solver, AmgXA);
+
+    //- connect (bind) vectors to the matrix
+    AMGX_vector_bind(AmgXP, AmgXA);
+    AMGX_vector_bind(AmgXRHS, AmgXA);
 }
 
 
@@ -338,10 +328,11 @@ void Foam::AmgXSolver::updateOperator
 (
     const label nLocalRows,
     const label nLocalNz,
-    const deviceCsrMatrix& matrix
+    const deviceCsrMatrix* matrix
 )
 {
-    const void * matValues = matrix.values().cdata();
+    const void * matValues = matrix->values().cdata();
+    const void * diagValues =  matrix->diagValuesPtr();
 
     //- Replace the coefficients for the CSR matrix A within AmgX
     AMGX_matrix_replace_coefficients(AmgXA, nLocalRows, nLocalNz, matValues, nullptr);
@@ -349,6 +340,7 @@ void Foam::AmgXSolver::updateOperator
     //- Re-setup the solver (a reduced overhead setup that accounts for consistent matrix structure)
     AMGX_solver_resetup(solver, AmgXA);
 }
+
 
 /* \implements AmgXSolver::solve */
 void Foam::AmgXSolver::solve
@@ -358,6 +350,7 @@ void Foam::AmgXSolver::solve
     const scalar* bscalar
 )
 {
+    
     //- Upload vectors to AmgX
     AMGX_vector_upload(AmgXP, nLocalRows, 1, pscalar);
     AMGX_vector_upload(AmgXRHS, nLocalRows, 1, bscalar);

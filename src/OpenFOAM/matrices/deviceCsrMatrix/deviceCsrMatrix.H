@@ -44,17 +44,7 @@ SourceFiles
 #ifndef Foam_deviceCsrMatrix_H
 #define Foam_deviceCsrMatrix_H
 
-/* #include "lduMesh.H"
-#include "primitiveFieldsFwd.H"
-#include "FieldField.H"
-#include "lduInterfaceFieldPtrsList.H"
-#include "typeInfo.H"
-#include "autoPtr.H"
-#include "runTimeSelectionTables.H"
-#include "solverPerformance.H"
-#include "InfoProxy.H" */
 #include "Enum.H"
-// #include "profilingTrigger.H"
 #include "scalar.H"
 #include "devicelduMatrix.H"
 
@@ -66,9 +56,6 @@ namespace Foam
 // Forward Declarations
 class deviceCsrMatrix;
 
-// Ostream& operator<<(Ostream&, const devicelduMatrix&);
-// Ostream& operator<<(Ostream&, const InfoProxy<devicelduMatrix>&);
-
 
 /*---------------------------------------------------------------------------*\
                            Class deviceCsrMatrix Declaration
@@ -78,7 +65,26 @@ class deviceCsrMatrix
 {
     // Private Data
 
-        //- Coefficients (not including interfaces)
+    // Private methods
+
+        //- Computation of the permutatrion array
+        virtual void computePermutation(const devicelduMatrix& lduMatrix);
+
+        //- Computation of the permutatrion array
+        virtual void computePermutation
+        (
+            const devicelduMatrix& lduMatrix,
+            const label diagIndexGlobal,
+            const label lowOffGlobal,
+            const label uppOffGlobal,
+            const deviceField<label>& extRows,
+            const deviceField<label>& extCols
+        );
+
+protected:
+    //- Protected Data
+
+        //- Coefficients
         deviceField<Foam::scalar> *valuesPtr_;
 
         //- Numbers of non-zeros per row
@@ -91,32 +97,107 @@ class deviceCsrMatrix
         //- Permutation ldu2csr array
         deviceField<Foam::label> *ldu2csrPerm_;
 
-    // Private methods
-
-        //- Computation of the permutatrion array
-        void computePermutation(const devicelduMatrix& lduMatrix);
-
-        //- Computation of the permutatrion array
-        void computePermutation
+    //- Protected functions
+        void initializeAddressing
         (
-            const devicelduMatrix& lduMatrix,
-            const label diagIndexGlobal,
-            const label lowOffGlobal,
-            const label uppOffGlobal,
-            const deviceField<label>& extRows,
-            const deviceField<label>& extCols
+            const int   nInternalFaces,
+            const int   totNnz,
+            const int * const owner,
+            const int * const neighbour,
+                  int * tmpPerm,
+                  int * rowIndTmp,
+                  int * colIndTmp,
+            const int   nCells = 0
+        );
+
+        void initializeAddressingExt
+        (
+            const int   nInternalFaces,
+            const int   nnzExt,
+            const int   totNnz,
+            const int * const owner,
+            const int * const neighbour,
+            const int * const extRows,
+            const int * const extCols,
+                  int * tmpPerm,
+                  int * rowIndTmp,
+                  int * colIndTmp,
+            const int   nCells = 0
+        );
+
+        void computeSorting
+        (
+            const int   totNnz,
+                int * tmpPerm,
+                int * rowIndTmp,
+                int * rowInd,
+                int * ldu2csr
+        );
+
+        void localToGlobalColIndices
+        (
+            
+            const int   nIntFaces,
+            const int   lowOffGlobal,
+            const int   uppOffGlobal,
+                  int * colIndicesGlobal,
+            const int   nRows = 0,
+            const int   diagIndexGlobal = 0
+
+        );
+
+        void applyAddressingPermutation
+        (
+            const int   nCells,
+            const int   totNnz,
+            const int * const ldu2csr,
+            const int * const colIndTmp,
+            const int * const rowInd,
+                  int * colInd,
+                  int * ownStart
+        );
+
+        void initializeValue
+        (
+            
+            const int   nIntFaces,
+            const double * const upper,
+            const double * const lower,
+                  double * valuesTmp,
+                  const int   nCells = 0,
+                  const double * const diag = nullptr
+        );
+
+        void initializeValueExt
+        (
+            const int      nIntFaces,
+            const int      nnzExt,
+            const double * const upper,
+            const double * const lower,
+            const double * const extValue,
+                  double * valuesTmp,
+            const int      nCells = 0,
+            const double * const diag = nullptr
+        );
+
+        void applyValuePermutation
+        (
+            const int      totNnz,
+            const int    * const ldu2csr,
+            const double * const valuesTmp,
+                  double * values
         );
 
 public:
 
-    // Public Types
+    //- Public Types
 
-    // Static Data
+    //- Static Data
 
         // Declare name of the class and its debug switch
         ClassName("deviceCsrMatrix");
 
-    // Constructors
+    //- Constructors
 
         //- Construct default.
         //  The coefficients are initialized empty.
@@ -137,9 +218,9 @@ public:
         ~deviceCsrMatrix() = default;
 
 
-    // Member Functions
+    //- Member Functions
 
-        // Access to addressing
+        //- Access to addressing
 
             //- Return vector of the ownerStart
             const deviceField<label>& ownerStart() const noexcept
@@ -165,21 +246,26 @@ public:
                 return (ldu2csrPerm_);
             }
 
-        // Access to coefficients
-            const deviceField<Foam::scalar>& values() const;
+        //- Access to coefficients
+            const deviceField<scalar>& values() const;
+
+            virtual const scalar* diagValuesPtr() const
+            {
+                return nullptr;
+            }
 
             bool hasValues() const noexcept
             {
                 return (valuesPtr_);
             }
 
-        // Operations
+        //- Operations
 
             //- Apply permutation from LDU to CSR
-            void applyPermutation(const devicelduMatrix& lduMatrix);
+            virtual void applyPermutation(const devicelduMatrix& lduMatrix);
 
             //- Apply permutation from LDU to CSR considering the interface values
-            void applyPermutation
+            virtual void applyPermutation
             (
                 const devicelduMatrix& lduMatrix,
                 const label diagIndexGlobal,
@@ -191,7 +277,7 @@ public:
             );
 
             //- Apply permutation from LDU to CSR considering the interface values
-            void applyPermutation
+            virtual void applyPermutation
             (
                 const devicelduMatrix& lduMatrix,
                 const deviceField<scalar>& extVals
@@ -210,11 +296,6 @@ public:
 
 } // End namespace Foam
 
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-/* #ifdef NoRepository
-    #include "lduMatrixTemplates.C"
-#endif */
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

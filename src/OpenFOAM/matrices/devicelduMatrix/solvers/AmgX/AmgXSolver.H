@@ -54,6 +54,7 @@ SourceFiles
 #include "label.H"
 #include "IOstreams.H"
 #include "deviceCsrMatrix.H"
+#include "deviceMsrMatrix.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -117,6 +118,7 @@ class AmgXSolver
          */
         void finalize();
 
+
         /** \brief Set up the matrix used by AmgX.
          *
          * This function sets up the AmgX matrix from the provided CSR data
@@ -132,8 +134,9 @@ class AmgXSolver
             const label nLocalRows,
             const label nGlobalRows,
             const label nLocalNz,
-            const deviceCsrMatrix& matrix
+            const deviceCsrMatrix* matrix
         );
+
 
         /** \brief Re-sets up an existing AmgX matrix.
          *
@@ -150,8 +153,9 @@ class AmgXSolver
         (
             const label nLocalRows,
             const label nLocalNz,
-            const deviceCsrMatrix& matrix
+            const deviceCsrMatrix* matrix
         );
+
 
         /** \brief Solve the linear system.
          *

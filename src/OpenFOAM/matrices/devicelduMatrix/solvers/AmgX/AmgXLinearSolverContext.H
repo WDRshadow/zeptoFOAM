@@ -41,7 +41,6 @@ SourceFiles
 
 #include "linearSolverContext.H"
 #include "uncollatedFileOperation.H"
-#include "deviceCsrMatrix.H"
 #include "devicelduMatrix.H"
 #include "AmgXSolver.H"
 
@@ -52,12 +51,13 @@ namespace Foam
 {
 
 // Forward Declarations
+template<class matrix>
 class AmgXLinearSolverContext;
 
 /*---------------------------------------------------------------------------*\
                      Class AmgXLinearSolverContext Declaration
 \*---------------------------------------------------------------------------*/
-
+template<class matrix>
 class AmgXLinearSolverContext
 :
     public linearSolverContext
@@ -69,7 +69,7 @@ class AmgXLinearSolverContext
     // Private member function
 
     //- Generic get value from dict
-    word genericGet(const dictionary& dict, const word k)
+    word get(const dictionary* dict, const word k)
     {
         OStringStream os;
 
@@ -78,15 +78,15 @@ class AmgXLinearSolverContext
 
         try
         {
-            os << dict.get<word>(k);
+            os << dict->get<word>(k);
         }
         catch (const Foam::IOerror& err)
         {
-            os << dict.get<scalar>(k);
+            os << dict->get<scalar>(k);
         }
         catch (const Foam::error& err)
         {
-            os << dict.get<scalar>(k);
+            os << dict->get<scalar>(k);
         }
 
         FatalError.throwing(oldThrowingError);
@@ -120,8 +120,8 @@ class AmgXLinearSolverContext
                 }
                 else if(key != "scope" && key != "solver")
                 {
-                    if(scope != "") configStream << scope << ":" << key << "=" << genericGet(*dict, key) << ",";
-                    else configStream << key << "=" << genericGet(*dict, key) << ",";
+                    if(scope != "") configStream << scope << ":" << key << "=" << get(dict, key) << ",";
+                    else configStream << key << "=" << get(dict, key) << ",";
                 }
             }
 
@@ -149,8 +149,8 @@ public:
 
     // Public Members
 
-        AmgXSolver amgx;
-        deviceCsrMatrix Amat;
+        AmgXSolver amgx_;
+        matrix Amat_;
 
         static const word packageName;
 
@@ -164,7 +164,6 @@ public:
         {
             int err = 0;
 
-            //std::string optionsFile = "system/" + eqName + "_AmgXconfig";
             word mode = "dDDI";
 
             if (isFile(optionsFile))
@@ -172,15 +171,14 @@ public:
                 // AMGx initialize
                 if(!Pstream::parRun())
                 {
-                    amgx.initialize(mode, optionsFile);
+                    amgx_.initialize(mode, optionsFile);
                 }
                 else
                 {
                     const label nReq = Pstream::nRequests();
-                    amgx.initialize(Pstream::myWorldID(), mode, optionsFile);
+                    amgx_.initialize(Pstream::myWorldID(), mode, optionsFile);
                     Pstream::waitRequests(nReq);
                 }
-
             }
             else
             {
@@ -193,7 +191,7 @@ public:
 
             if (!err)
             {
-                Info<< "Initializing AmgX-" << eqName << nl;
+                Info<< "Initializing AmgX-" << eqName << " context" << nl;
                 loaded_ = 1;
             }
             else
@@ -213,16 +211,16 @@ public:
 
             if(!Pstream::parRun())
             {
-                amgx.initialize(mode, configStr);
+                amgx_.initialize(mode, configStr);
             }
             else
             {
                 const label nReq = Pstream::nRequests();
-                amgx.initialize(Pstream::myWorldID(), mode, configStr);
+                amgx_.initialize(Pstream::myWorldID(), mode, configStr);
                 Pstream::waitRequests(nReq);
             }
 
-            Info<< "Initializing AmgX-" << eqName << nl;
+            Info<< "Initializing AmgX-" << eqName << " context" << nl;
             loaded_ = 1;
         }
 
@@ -232,7 +230,7 @@ public:
             if (loaded_ > 0)
             {
                 Info<< "Finalizing AmgX-" << eqName << nl;
-                amgx.finalize();
+                amgx_.finalize();
                 // Amat.finalise();
                 loaded_ = 0;
             }

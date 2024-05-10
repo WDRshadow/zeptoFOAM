@@ -243,16 +243,16 @@ void cudaInitializeValueExt
 
 // * * * * * * * * * * * * * *  Wrapper functions * * * * * * * * * * * * * * //
 
-inline void initializeAddressing
+void Foam::deviceCsrMatrix::initializeAddressing
 (
-    const int   nCells,
     const int   nInternalFaces,
     const int   totNnz,
     const int * const owner,
     const int * const neighbour,
           int * tmpPerm,
           int * rowIndTmp,
-          int * colIndTmp
+          int * colIndTmp,
+    const int   nCells
 )
 {
     // Initialize tmpPerm = [0, 1, ... totNnz-1]
@@ -265,13 +265,16 @@ inline void initializeAddressing
 
     // Initialize: rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
     //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
-    numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
-    cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nCells,
-        rowIndTmp,
-        colIndTmp
-    );
+    if(nCells > 0)
+    {
+        numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+        cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            nCells,
+            rowIndTmp,
+            colIndTmp
+        );
+    }
 
     numBlocks = (nInternalFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeAddr<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -291,9 +294,8 @@ inline void initializeAddressing
 }
 
 
-inline void initializeAddressingExt
+void Foam::deviceCsrMatrix::initializeAddressingExt
 (
-    const int   nCells,
     const int   nInternalFaces,
     const int   nnzExt,
     const int   totNnz,
@@ -303,7 +305,8 @@ inline void initializeAddressingExt
     const int * const extCols,
           int * tmpPerm,
           int * rowIndTmp,
-          int * colIndTmp
+          int * colIndTmp,
+    const int   nCells
 )
 {
     // Initialize tmpPerm = [0, 1, ... totNnz-1]
@@ -311,14 +314,14 @@ inline void initializeAddressingExt
     //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
     initializeAddressing
     (
-        nCells,
         nInternalFaces,
         totNnz,
         owner,
         neighbour,
         tmpPerm,
         rowIndTmp,
-        colIndTmp
+        colIndTmp,
+        nCells
     );
 
     int numBlocks = (nnzExt + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
@@ -340,7 +343,7 @@ inline void initializeAddressingExt
 }
 
 
-inline void computeSorting
+void Foam::deviceCsrMatrix::computeSorting
 (
     const int   totNnz,
           int * tmpPerm,
@@ -371,23 +374,28 @@ inline void computeSorting
 }
 
 
-inline void localToGlobalColIndices
+void Foam::deviceCsrMatrix::localToGlobalColIndices
 (
-    const int nRows,
     const int nIntFaces,
-    const int diagIndexGlobal,
     const int lowOffGlobal,
     const int uppOffGlobal,
-    int *colIndicesGlobal
+    int *colIndicesGlobal,
+    const int nRows,
+    const int diagIndexGlobal
 )
 {
-    int numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaLocToGlobD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nRows,
-        diagIndexGlobal,
-        colIndicesGlobal
-    );
+    int numBlocks;
+    
+    if(nRows > 0)
+    {
+        numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaLocToGlobD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            nRows,
+            diagIndexGlobal,
+            colIndicesGlobal
+        );
+    }
 
     numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaLocToGlobON<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -406,7 +414,7 @@ inline void localToGlobalColIndices
 }
 
 
-inline void applyAddressingPermutation
+void Foam::deviceCsrMatrix::applyAddressingPermutation
 (
     const int   nCells,
     const int   totNnz,
@@ -460,26 +468,30 @@ inline void applyAddressingPermutation
 }
 
 
-inline void initializeValue
+void Foam::deviceCsrMatrix::initializeValue
 (
-    const int   nCells,
     const int   nIntFaces,
-    const double * const diag,
     const double * const upper,
     const double * const lower,
-          double * valuesTmp
+          double * valuesTmp,
+    const int   nCells,
+    const double * const diag
 )
 {
+    int numBlocks;
+    
     // Initialize valuesTmp = [(diag), (upper), (lower)]
-
-    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nCells,
-        diag,
-        valuesTmp
-    );
-
+    if(nCells > 0)
+    {
+        numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            nCells,
+            diag,
+            valuesTmp
+        );
+    }
+    
     numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInitializeValueUL<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -497,27 +509,28 @@ inline void initializeValue
 }
 
 
-inline void initializeValueExt
+void Foam::deviceCsrMatrix::initializeValueExt
 (
-    const int   nCells,
     const int   nIntFaces,
     const int   nnzExt,
-    const double * const diag,
     const double * const upper,
     const double * const lower,
     const double * const extValue,
-          double * valuesTmp
+          double * valuesTmp,
+    const int   nCells,
+    const double * const diag
+
 )
 {
     // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
     initializeValue
     (
-        nCells,
         nIntFaces,
-        diag,
         upper,
         lower,
-        valuesTmp
+        valuesTmp,
+        nCells,
+        diag
     );
 
     int numBlocks = (nnzExt + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
@@ -537,7 +550,7 @@ inline void initializeValueExt
 }
 
 
-inline void applyValuePermutation
+void Foam::deviceCsrMatrix::applyValuePermutation
 (
     const int   totNnz,
     const int * const ldu2csr,
@@ -558,300 +571,6 @@ inline void applyValuePermutation
 
     CHECK_LAST_CUDA_ERROR();
     return;
-}
-
-// * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
-
-//- Find permutation array and new addressing vectors (no interface)
-void Foam::deviceCsrMatrix::computePermutation(const devicelduMatrix& lduMatrix)
-{
-    const label nCells = lduMatrix.mesh().nCells();
-    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    const label totNnz = nCells + 2*nIntFaces;
-
-    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
-    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
-
-    ownerStartPtr_ = new deviceField<Foam::label>(nCells+1, Foam::Zero);
-    ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
-    colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
-
-    deviceField<Foam::label> rowIndices(totNnz);
-    deviceField<Foam::label> tmpPerm(totNnz);
-    deviceField<Foam::label> rowindicesTmp(totNnz);
-    deviceField<Foam::label> colindicesTmp(totNnz);
-
-    // Initialize: tmpPerm = [0, 1, ... totNnz-1]
-    //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour)]
-    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
-    initializeAddressing
-    (
-        nCells,
-        nIntFaces,
-        totNnz,
-        own.cdata(),
-        neigh.cdata(),
-        tmpPerm.data(),
-        rowindicesTmp.data(),
-        colindicesTmp.data()
-    );
-
-    // Compute sorting to obtain permutation
-    computeSorting
-    (
-        totNnz,
-        tmpPerm.data(),
-        rowindicesTmp.data(),
-        rowIndices.data(),
-        ldu2csrPerm_->data()
-    );
-
-    // Apply permutation vector to find colIndices + compute ownerStart
-    applyAddressingPermutation
-    (
-        nCells,
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        colindicesTmp.cdata(),
-        rowIndices.cdata(),
-        colIndicesPtr_->data(),
-        ownerStartPtr_->data()
-    );
-}
-
-//- Find permutation array and new addressing vectors
-void Foam::deviceCsrMatrix::computePermutation
-(
-    const devicelduMatrix& lduMatrix,
-    const label diagIndexGlobal,
-    const label lowOffGlobal,
-    const label uppOffGlobal,
-    const deviceField<label>& extRows,
-    const deviceField<label>& extCols
-)
-{
-    const label nCells = lduMatrix.mesh().nCells();
-    const label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    const label nnzExt = extRows.size();
-    const label totNnz = nCells + 2*nIntFaces + nnzExt;
-
-    const deviceField<Foam::label>& own = lduMatrix.mesh().owner();
-    const deviceField<Foam::label>& neigh = lduMatrix.mesh().neighbour();
-
-    ownerStartPtr_ = new deviceField<Foam::label>(nCells+1, Foam::Zero);
-    ldu2csrPerm_ = new deviceField<Foam::label>(totNnz);
-    colIndicesPtr_ = new deviceField<Foam::label>(totNnz);
-
-    deviceField<Foam::label> rowIndices(totNnz);
-    deviceField<Foam::label> tmpPerm(totNnz);
-    deviceField<Foam::label> rowindicesTmp(totNnz);
-    deviceField<Foam::label> colindicesTmp(totNnz);
-
-    // Initialize: tmpPerm = [0, 1, ... totNnz-1]
-    //             rowindicesTmp = [0, ... nCells-1, (owner), (neighbour), (extrows)]
-    //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner), (extcols)]
-    initializeAddressingExt
-    (
-        nCells,
-        nIntFaces,
-        nnzExt,
-        totNnz,
-        own.cdata(),
-        neigh.cdata(),
-        extRows.cdata(),
-        extCols.cdata(),
-        tmpPerm.data(),
-        rowindicesTmp.data(),
-        colindicesTmp.data()
-    );
-
-    // Compute sorting to obtain permutation
-    computeSorting
-    (
-        totNnz,
-        tmpPerm.data(),
-        rowindicesTmp.data(),
-        rowIndices.data(),
-        ldu2csrPerm_->data()
-    );
-
-    // Make column indices from local to global
-    localToGlobalColIndices
-    (
-        nCells,
-        nIntFaces,
-        diagIndexGlobal,
-        lowOffGlobal,
-        uppOffGlobal,
-        colindicesTmp.data()
-    );
-
-    // Apply permutation vector to find colIndices + compute ownerStart
-    applyAddressingPermutation
-    (
-        nCells,
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        colindicesTmp.cdata(),
-        rowIndices.cdata(),
-        colIndicesPtr_->data(),
-        ownerStartPtr_->data()
-    );
-}
-
-//- Apply permutation to LDU values (no permutation)
-void Foam::deviceCsrMatrix::applyPermutation(const devicelduMatrix& lduMatrix)
-{
-    // Verify that the permutation has already been computed
-    if(!ldu2csrPerm_)
-    {
-        computePermutation(lduMatrix);
-    }
-
-    label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    label nCells = lduMatrix.mesh().nCells();
-    label totNnz = nCells + 2*nIntFaces;
-
-    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
-    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
-    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
-
-    if(!valuesPtr_)
-    {
-        valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
-    }
-
-    // Initialize valuesTmp = [(diag), (upper), (lower)]
-    deviceField<Foam::scalar> valuesTmp(totNnz);
-
-    initializeValue
-    (
-        nCells,
-        nIntFaces,
-        diag.cdata(),
-        upper.cdata(),
-        lower.cdata(),
-        valuesTmp.data()
-    );
-
-    // Apply permutation
-    applyValuePermutation
-    (
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        valuesTmp.cdata(),
-        valuesPtr_->data()
-    );
-}
-
-//- Apply permutation from LDU to CSR considering the interface values
-void Foam::deviceCsrMatrix:: applyPermutation
-(
-    const devicelduMatrix& lduMatrix,
-    const label diagIndexGlobal,
-    const label lowOffGlobal,
-    const label uppOffGlobal,
-    const deviceField<label>& extRows,
-    const deviceField<label>& extCols,
-    const deviceField<scalar>& extVals
-)
-{
-    // Verify that the permutation has already been computed
-    if(!ldu2csrPerm_)
-    {
-        computePermutation(
-            lduMatrix,
-            diagIndexGlobal,
-            lowOffGlobal,
-            uppOffGlobal,
-            extRows,
-            extCols
-        );
-    }
-
-    label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    label nCells = lduMatrix.mesh().nCells();
-    label nnzExt = extVals.size();
-    label totNnz = nCells + 2*nIntFaces + nnzExt;
-
-    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
-    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
-    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
-
-    if(!valuesPtr_)
-    {
-        valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
-    }
-
-    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
-    deviceField<Foam::scalar> valuesTmp(totNnz);
-
-    initializeValueExt
-    (
-        nCells,
-        nIntFaces,
-        nnzExt,
-        diag.cdata(),
-        upper.cdata(),
-        lower.cdata(),
-        extVals.cdata(),
-        valuesTmp.data()
-    );
-
-    // Apply permutation
-    applyValuePermutation
-    (
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        valuesTmp.cdata(),
-        valuesPtr_->data()
-    );
-}
-
-//- Apply permutation from LDU to CSR considering the interface values
-void Foam::deviceCsrMatrix:: applyPermutation
-(
-    const devicelduMatrix& lduMatrix,
-    const deviceField<scalar>& extVals
-)
-{
-    label nIntFaces = lduMatrix.mesh().nInternalFaces();
-    label nCells = lduMatrix.mesh().nCells();
-    label nnzExt = extVals.size();
-    label totNnz = nCells + 2*nIntFaces + nnzExt;
-
-    const deviceField<Foam::scalar>& diag = lduMatrix.diag();
-    const deviceField<Foam::scalar>& upper = lduMatrix.upper();
-    const deviceField<Foam::scalar>& lower = lduMatrix.lower();
-
-    if(!valuesPtr_)
-    {
-        valuesPtr_ = new deviceField<Foam::scalar>(totNnz);
-    }
-
-    // Initialize valuesTmp = [(diag), (upper), (lower), (extValues)]
-    deviceField<Foam::scalar> valuesTmp(totNnz);
-
-    initializeValueExt
-    (
-        nCells,
-        nIntFaces,
-        nnzExt,
-        diag.cdata(),
-        upper.cdata(),
-        lower.cdata(),
-        extVals.cdata(),
-        valuesTmp.data()
-    );
-
-    // Apply permutation
-    applyValuePermutation
-    (
-        totNnz,
-        ldu2csrPerm_->cdata(),
-        valuesTmp.cdata(),
-        valuesPtr_->data()
-    );
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //
