@@ -28,8 +28,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussLaplacianScheme.H"
-#include "kernels.H"
 #include "deviceField.H"
+#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -69,31 +69,23 @@ template <int nComps>
 __global__
 void cudaFvmLaplacianUncorrectedBoundary
 (
-    const int            beginFace,
-    const int            endFace,
-    const int *    const owners,
+    const int            size,
     const double * const gamma,
-    const double * const deltaCoeffs, // To remove
     const double * const gradientInternalCoeffs,
     const double * const gradientBoundaryCoeffs,
           double * const internalCoeffs,
-          double * const diag,
           double * const boundaryCoeffs
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
-    int facei = beginFace + iLocFace;
-    if (facei < endFace)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < size)
     {
-        // Extract indices
-        int own = owners[facei];
-
-        double gammaMagSf = gamma[iLocFace];
+        double gammaMagSf = gamma[facei];
 
         for(int cmpt=0; cmpt < nComps; ++cmpt)
         {
-            internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-            boundaryCoeffs[cmpt + iLocFace*nComps] += -gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
+            internalCoeffs[cmpt + facei*nComps] +=  gammaMagSf*gradientInternalCoeffs[cmpt + facei*nComps];
+            boundaryCoeffs[cmpt + facei*nComps] += -gammaMagSf*gradientBoundaryCoeffs[cmpt + facei*nComps];
         }
     }
 
@@ -116,8 +108,8 @@ template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
 deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 (
-    const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
-    const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& deltaCoeffs,
+    const deviceSurfaceScalarField& gammaMagSf,
+    const deviceSurfaceScalarField& deltaCoeffs,
     const deviceGeometricField<Type, fvPatchField, volMesh>&  vf
 )
 {
@@ -130,65 +122,96 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
     );
     deviceFvMatrix<Type>& fvm = tfvm.ref();
 
-    int numBlocks       = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<scalar>& gammaMagSfi = gammaMagSf.internalField();
+    const deviceField<scalar>& deltaCoeffsi = deltaCoeffs.internalField();
+
+    deviceField<scalar>& diag  = fvm.diag();
+    deviceField<scalar>& upper = fvm.upper();
+
+    const label nComps = pTraits<Type>::nComponents;
+    const label numPatches = vf.mesh().boundaryMesh().size();
+    const label nFaces = vf.mesh().nInternalFaces();
+
+    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaFvmLaplacianUncorrectedInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        vf.mesh().nInternalFaces(),
-        vf.mesh().owner().cdata(),
-        vf.mesh().neighbour().cdata(),
-        gamma.internalField().cdata(),
-        deltaCoeffs.internalField().cdata(),
-        fvm.diag().data(),
-        fvm.upper().data()
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        gammaMagSfi.cdata(),
+        deltaCoeffsi.cdata(),
+        diag.data(),
+        upper.data()
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
 
-    const label numPatches = vf.mesh().boundaryMesh().size();
-    const label nComps = pTraits<Type>::nComponents;
+
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
-        int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
-        int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const deviceField<scalar>& gammaMagSfbf = gammaMagSf.boundaryField()[patchi];
+        deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
+        deviceField<Type>& boundaryCoeffs = fvm.boundaryCoeffs()[patchi];
+        bool sync = ((patchi + 1) == numPatches);
 
         if (vf.boundaryField()[patchi].coupled())
         {
-            tmp<deviceField<Foam::scalar>> pDeltaCoeffs = deltaCoeffs.boundaryField()[patchi];
-            cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                beginFace,
-                endFace,
-                vf.mesh().owner().cdata(),
-                gamma.boundaryField()[patchi].cdata(),
-                deltaCoeffs.boundaryField()[patchi].cdata(),
-                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs(pDeltaCoeffs).cref().cdata()),
-                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs(pDeltaCoeffs).cref().cdata()),
-                reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
-                fvm.diag().data(),
-                reinterpret_cast<double*>(fvm.boundaryCoeffs()[patchi].data())
-            );
-            CHECK_LAST_CUDA_ERROR();
+            // tmp coeffs objects created locally to prevent them going out of scope
+            tmp<deviceField<Type>> tgradientInternalCoeffs =
+                vf.boundaryField()[patchi].gradientInternalCoeffs(deltaCoeffs.boundaryField()[patchi]);
+            const deviceField<Type>& gradientInternalCoeffs = tgradientInternalCoeffs();
+            tmp<deviceField<Type>> tgradientBoundaryCoeffs =
+                    vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
+            const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
+
+            if (patchSize)
+            {
+                const label nComps = pTraits<Type>::nComponents;
+                int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    patchSize,
+                    gammaMagSfbf.cdata(),
+                    reinterpret_cast<const double*>(gradientInternalCoeffs.cdata()),
+                    reinterpret_cast<const double*>(gradientBoundaryCoeffs.cdata()),
+                    reinterpret_cast<double*>(internalCoeffs.data()),
+                    reinterpret_cast<double*>(boundaryCoeffs.data())
+                );
+                CHECK_LAST_CUDA_ERROR();
+                if (sync)
+                    deviceSynchronize();
+            }
         }
         else
         {
-            cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                beginFace,
-                endFace,
-                vf.mesh().owner().cdata(),
-                gamma.boundaryField()[patchi].cdata(),
-                deltaCoeffs.boundaryField()[patchi].cdata(),
-                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientInternalCoeffs().cref().cdata()),
-                reinterpret_cast<const double*>(vf.boundaryField()[patchi].gradientBoundaryCoeffs().cref().cdata()),
-                reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data()),
-                fvm.diag().data(),
-                reinterpret_cast<double*>(fvm.boundaryCoeffs()[patchi].data())
-            );
-            CHECK_LAST_CUDA_ERROR();
+            // tmp coeffs objects created locally to prevent them going out of scope
+            tmp<deviceField<Type>> tgradientInternalCoeffs = vf.boundaryField()[patchi].gradientInternalCoeffs();
+            const deviceField<Type>& gradientInternalCoeffs = tgradientInternalCoeffs();
+            tmp<deviceField<Type>> tgradientBoundaryCoeffs = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
+            const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
+
+            if (patchSize)
+            {
+                const label nComps = pTraits<Type>::nComponents;
+                int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    patchSize,
+                    gammaMagSfbf.cdata(),
+                    reinterpret_cast<const double*>(gradientInternalCoeffs.cdata()),
+                    reinterpret_cast<const double*>(gradientBoundaryCoeffs.cdata()),
+                    reinterpret_cast<double*>(internalCoeffs.data()),
+                    reinterpret_cast<double*>(boundaryCoeffs.data())
+                );
+                CHECK_LAST_CUDA_ERROR();
+                if (sync)
+                    deviceSynchronize();
+            }
         }
     }
-    deviceSynchronize();
 
     return tfvm;
 }
@@ -198,9 +221,9 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 template tmp<deviceFvMatrix<Type>>                                \
 deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacianUncorrected \
 (                                                                 \
-    const deviceSurfaceScalarField& gamma,                      \
-    const deviceSurfaceScalarField& deltaCoeffs,                \
-    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf                            \
+    const deviceSurfaceScalarField& gamma,                        \
+    const deviceSurfaceScalarField& deltaCoeffs,                  \
+    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf  \
 );
 
 makefvmLaplacianUncorrected(scalar)

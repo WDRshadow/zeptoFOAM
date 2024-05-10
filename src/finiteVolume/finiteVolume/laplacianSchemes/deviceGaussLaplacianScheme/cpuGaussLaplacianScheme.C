@@ -28,7 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussLaplacianScheme.H"
-#include "kernels.H"
 #include "deviceField.H"
 
 namespace Foam
@@ -45,9 +44,9 @@ template<class Type, class GType>
 tmp<deviceFvMatrix<Type>>
 deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 (
-    const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
-    const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& deltaCoeffs,
-    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf
+    const deviceSurfaceScalarField& gammaMagSf,
+    const deviceSurfaceScalarField& deltaCoeffs,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 )
 {
     tmp<deviceFvMatrix<Type>> tfvm
@@ -59,89 +58,65 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
     );
     deviceFvMatrix<Type>& fvm = tfvm.ref();
 
-    const int* owners = vf.mesh().owner().cdata();
-    const int* neighs = vf.mesh().neighbour().cdata();
-    const double* gammaPtr = gamma.internalField().cdata();
-    const double* deltaCoeffsPtr = deltaCoeffs.internalField().cdata();
-    double* diag = fvm.diag().data();
-    double* upper = fvm.upper().data();
-    //double* source = reinterpret_cast<double*>(fvm.source().data());
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<scalar>& gammaMagSfi = gammaMagSf.internalField();
+    const deviceField<scalar>& deltaCoeffsi = deltaCoeffs.internalField();
+
+    deviceField<scalar>& diag  = fvm.diag();
+    deviceField<scalar>& upper = fvm.upper();
+
     const label nComps = pTraits<Type>::nComponents;
     const label numPatches = vf.mesh().boundaryMesh().size();
+    const label nFaces = vf.mesh().nInternalFaces();
 
-    for(int facei=0; facei < vf.mesh().nInternalFaces(); ++facei)
+    for(int facei=0; facei < nFaces; ++facei)
     {
-        // Get the indices of the previous and the next cell
-        int own = owners[facei];
-        int nei = neighs[facei];
-
         // Compute contribution
-        double gammaMagSfDeltaCoeffs = gammaPtr[facei]*deltaCoeffsPtr[facei];
+        const scalar gammaMagSfDeltaCoeffs = gammaMagSfi[facei]*deltaCoeffsi[facei];
 
         // Assembly contributions
-        upper[facei] += gammaMagSfDeltaCoeffs;
-        diag[own]    -= gammaMagSfDeltaCoeffs;
-        diag[nei]    -= gammaMagSfDeltaCoeffs;
+        upper[facei]           += gammaMagSfDeltaCoeffs;
+        diag[owner[facei]]     -= gammaMagSfDeltaCoeffs;
+        diag[neighbour[facei]] -= gammaMagSfDeltaCoeffs;
     }
 
-    for (label patchi = 0; patchi<numPatches; ++patchi)
+    for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
-        const int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        const double* pGammaPtr = gamma.boundaryField()[patchi].cdata();
-        double* internalCoeffs = reinterpret_cast<double*>(fvm.internalCoeffs()[patchi].data());
-        double* boundaryCoeffs = reinterpret_cast<double*>(fvm.boundaryCoeffs()[patchi].data());
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const deviceField<scalar>& gammaMagSfbf = gammaMagSf.boundaryField()[patchi];
+        deviceField<Type>& internalCoeffs = fvm.internalCoeffs()[patchi];
+        deviceField<Type>& boundaryCoeffs = fvm.boundaryCoeffs()[patchi];
+        bool sync = ((patchi + 1) == numPatches);
+
         if (vf.boundaryField()[patchi].coupled())
         {
-
             // tmp coeffs objects created locally to prevent them going out of scope
-            tmp<deviceField<Type>> gradientInternalCoeffsTmp =
+            tmp<deviceField<Type>> tgradientInternalCoeffs =
                 vf.boundaryField()[patchi].gradientInternalCoeffs(deltaCoeffs.boundaryField()[patchi]);
-            const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
-            tmp<deviceField<Type>> gradientBoundaryCoeffsTmp =
+            const deviceField<Type>& gradientInternalCoeffs = tgradientInternalCoeffs();
+            tmp<deviceField<Type>> tgradientBoundaryCoeffs =
                     vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
-            const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
+            const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
 
-
-            for(int facei=beginFace; facei<endFace; ++facei)
+            for(int facei = 0; facei < patchSize; ++facei)
             {
-                // Extract indices
-                int own = owners[facei];
-                int iLocFace = facei - beginFace;
-
-                double gammaMagSf = pGammaPtr[iLocFace];
-
-                for(int cmpt=0; cmpt < nComps; ++cmpt)
-                {
-                    internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-                    boundaryCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
-                }
+                internalCoeffs[facei] += gammaMagSfbf[facei]*gradientInternalCoeffs[facei];
+                boundaryCoeffs[facei] -= gammaMagSfbf[facei]*gradientBoundaryCoeffs[facei];
             }
-
         }
         else
         {
             // tmp coeffs objects created locally to prevent them going out of scope
-            tmp<deviceField<Type>> gradientInternalCoeffsTmp = vf.boundaryField()[patchi].gradientInternalCoeffs();
-            const double* gradientInternalCoeffs = reinterpret_cast<const double*>(gradientInternalCoeffsTmp.cref().cdata());
-            tmp<deviceField<Type>> gradientBoundaryCoeffsTmp = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
-            const double* gradientBoundaryCoeffs = reinterpret_cast<const double*>(gradientBoundaryCoeffsTmp.cref().cdata());
+            tmp<deviceField<Type>> tgradientInternalCoeffs = vf.boundaryField()[patchi].gradientInternalCoeffs();
+            const deviceField<Type>& gradientInternalCoeffs = tgradientInternalCoeffs();
+            tmp<deviceField<Type>> tgradientBoundaryCoeffs = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
+            const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
 
-
-            for(int facei=beginFace; facei<endFace; ++facei)
+            for(int facei = 0; facei < patchSize; ++facei)
             {
-                // Extract indices
-                int own = owners[facei];
-                int iLocFace = facei - beginFace;
-
-                double gammaMagSf = pGammaPtr[iLocFace];
-
-                for(int cmpt=0; cmpt < nComps; ++cmpt)
-                {
-                    internalCoeffs[cmpt + iLocFace*nComps] += gammaMagSf*gradientInternalCoeffs[cmpt + iLocFace*nComps];
-                    boundaryCoeffs[cmpt + iLocFace*nComps] -= gammaMagSf*gradientBoundaryCoeffs[cmpt + iLocFace*nComps];
-                }
-
+                internalCoeffs[facei] += gammaMagSfbf[facei]*gradientInternalCoeffs[facei];
+                boundaryCoeffs[facei] -= gammaMagSfbf[facei]*gradientBoundaryCoeffs[facei];
             }
         }
     }
@@ -154,9 +129,9 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 template tmp<deviceFvMatrix<Type>>                                \
 deviceGaussLaplacianScheme<Type, scalar>::fvmLaplacianUncorrected \
 (                                                                 \
-    const deviceSurfaceScalarField& gamma,                      \
-    const deviceSurfaceScalarField& deltaCoeffs,                \
-    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf                            \
+    const deviceSurfaceScalarField& gamma,                        \
+    const deviceSurfaceScalarField& deltaCoeffs,                  \
+    const deviceGeometricField<Type, fvPatchField, volMesh>&  vf  \
 );
 
 makefvmLaplacianUncorrected(scalar)

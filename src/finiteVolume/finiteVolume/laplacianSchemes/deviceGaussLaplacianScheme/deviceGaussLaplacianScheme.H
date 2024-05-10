@@ -112,8 +112,8 @@ public:
 
         tmp<deviceFvMatrix<Type>> fvmLaplacianUncorrected
         (
-            const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& gamma,
-            const deviceGeometricField<GType, fvsPatchField, surfaceMesh>& deltaCoeffs,
+            const deviceSurfaceScalarField& gamma,
+            const deviceSurfaceScalarField& deltaCoeffs,
             const deviceGeometricField<Type, fvPatchField, volMesh>&  vf
         );
 
