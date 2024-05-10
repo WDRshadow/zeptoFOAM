@@ -27,9 +27,14 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "kernels.H"
 #include "UPtrList.H"
+#include "kernels.H"
 
+#ifdef have_cuda
+template<class Type>Foam::deviceFvMatrixExecutor Foam::deviceFvMatrix<Type>::exec_ = cudaFvMatrixExecutor();
+#else
+template<class Type>Foam::deviceFvMatrixExecutor Foam::deviceFvMatrix<Type>::exec_ = cpuFvMatrixExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -487,7 +492,213 @@ Foam::deviceFvMatrix<Type>::flux() const
     return tfieldFlux;
 }
 
-// * * * * * * * * * * * * * * * Members Operators  * * * * * * * * * * * * * //
+template<class Type>
+void Foam::deviceFvMatrix<Type>::setReference
+(
+    const label celli,
+    const Type& value,
+    const bool forceReference
+)
+{
+    if ((forceReference || true /*psi_.needReference()*/) && celli >= 0)
+    {
+        deviceField<Type>& source = this->source();
+        deviceField<scalar>& diag = this->diag();
+
+        std::visit
+        (
+            [
+                celli,
+                value,
+                &source,
+                &diag
+            ]
+            (const auto& exec)
+            {
+                exec.template setReference<Type>
+                (
+                    celli,
+                    value,
+                    source,
+                    diag
+                );
+            },
+            exec_
+        );
+        deviceSynchronize();
+
+    }
+}
+
+template<class Type>
+void Foam::deviceFvMatrix<Type>::addBoundaryDiag
+(
+    deviceField<scalar>& diag,
+    const direction cmpt
+) const
+{
+    label numPatches = psi_.mesh().boundaryMesh().size();
+    for(label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const label size = psi_.mesh().boundaryMesh()[patchi].size();
+        const deviceField<label>& owner = psi_.mesh().owner();
+        tmp<deviceField<scalar>> internalCoeffsRef = this->internalCoeffs_[patchi].component(cmpt);
+        const deviceField<scalar>& internalCoeffs = internalCoeffsRef.ref();
+
+        std::visit
+        (
+            [
+                beginFace,
+                size,
+                &owner,
+                &internalCoeffs,
+                &diag
+            ]
+            (const auto& exec)
+            {
+                exec.addBoundaryDiagToInternalField
+                (
+                    beginFace,
+                    size,
+                    owner,
+                    internalCoeffs,
+                    diag
+                );
+            },
+            exec_
+        );
+
+    }
+    deviceSynchronize();
+
+    return;
+}
+
+template<class Type>
+void Foam::deviceFvMatrix<Type>::addCmptAvBoundaryDiag
+(
+    deviceField<scalar>& diag
+) const
+{
+    label numPatches = psi_.mesh().boundaryMesh().size();
+    for(label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const label size = psi_.mesh().boundaryMesh()[patchi].size();
+        const deviceField<label>& owner = psi_.mesh().owner();
+        const deviceField<Type>& internalCoeffs = this->internalCoeffs_[patchi];
+
+        std::visit
+        (
+            [
+                beginFace,
+                size,
+                &owner,
+                &internalCoeffs,
+                &diag
+            ]
+            (const auto& exec)
+            {
+                exec.template addCmptAvBoundaryDiagToInternalField<Type>
+                (
+                    beginFace,
+                    size,
+                    owner,
+                    internalCoeffs,
+                    diag
+                );
+            },
+            exec_
+        );
+
+    }
+    deviceSynchronize();
+
+    return;
+}
+
+template<class Type>
+void Foam::deviceFvMatrix<Type>::addBoundarySource
+(
+    deviceField<Type>& source,
+    const bool couples
+) const
+{
+    label numPatches = psi_.mesh().boundaryMesh().size();
+    for(label patchi = 0; patchi < numPatches; ++patchi)
+    {
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const label size = psi_.mesh().boundaryMesh()[patchi].size();
+        const deviceField<label>& owner = psi_.mesh().owner();
+        const deviceField<Type>& pbc = this->boundaryCoeffs_[patchi];
+
+        if (!psi_.boundaryField()[patchi].coupled())
+        {
+
+            std::visit
+            (
+                [
+                    beginFace,
+                    size,
+                    &owner,
+                    &pbc,
+                    &source
+                ]
+                (const auto& exec)
+                {
+                    exec.template addToSource<Type>
+                    (
+                        beginFace,
+                        size,
+                        owner,
+                        pbc,
+                        source
+                    );
+                },
+                exec_
+            );
+
+        }
+        else if (couples)
+        {
+            const devicePatchField<Type>& ptf = psi_.boundaryField()[patchi];
+            const tmp<deviceField<Type>> tpnf = ptf.patchNeighbourField();
+            const deviceField<Type>& pnf = tpnf();
+
+            std::visit
+            (
+                [
+                    beginFace,
+                    size,
+                    &owner,
+                    &pbc,
+                    &pnf,
+                    &source
+                ]
+                (const auto& exec)
+                {
+                    exec.template coupledAddToSource<Type>
+                    (
+                        beginFace,
+                        size,
+                        owner,
+                        pbc,
+                        pnf,
+                        source
+                    );
+                },
+                exec_
+            );
+
+        }
+    }
+    deviceSynchronize();
+
+    return;
+}
+
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
 
 template<class Type>
 void Foam::deviceFvMatrix<Type>::negate()

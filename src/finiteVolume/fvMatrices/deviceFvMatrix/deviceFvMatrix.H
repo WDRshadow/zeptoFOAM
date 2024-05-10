@@ -51,6 +51,7 @@ SourceFiles
 #include "devicelduMatrix.H"
 #include "devicelduInterfaceField.H"
 #include "FieldField.H"
+#include "deviceFvMatrixExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -76,6 +77,9 @@ public:
             deviceGeometricField<Type, fvsPatchField, surfaceMesh> faceFluxFieldType;
 
 private:
+
+    // Executor associated with deviceFvMatrix. (CPU, GPU, openMP, etc.)
+    static deviceFvMatrixExecutor exec_;
 
     // Private Data
 
