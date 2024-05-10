@@ -100,7 +100,7 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
     }
 }
 
-//- Construct with given size initializing all elements to constant int value
+//- Construct with given size initializing all elements to constant int value of zero
 template<class T>
 Foam::deviceList<T>::deviceList(const label size, const Foam::zero)
 {

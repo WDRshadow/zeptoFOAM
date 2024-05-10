@@ -99,7 +99,7 @@ void Foam::cudaManagedMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInB
             ptr,
             value,
             sizeOfValue,
-            cudaMemcpyHostToDevice
+            cudaMemcpyDefault
         )
     );
 

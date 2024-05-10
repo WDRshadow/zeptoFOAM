@@ -28,20 +28,6 @@ volVectorField U
 
 Info<< "Reading dynamic viscosity\n" << endl;
 
-volScalarField nu
-(
-    IOobject
-    (
-        "nu",
-        runTime.timeName(),
-        mesh,
-        IOobject::READ_IF_PRESENT,
-        IOobject::AUTO_WRITE
-    ),
-    mesh,
-    dimensionedScalar(dimViscosity, Zero)
-);
-
 IOdictionary transportProperties
 (
     IOobject
@@ -54,8 +40,24 @@ IOdictionary transportProperties
     )
 );
 
-nu = dimensionedScalar("nu", dimViscosity, transportProperties);
-scalar viscosity(readScalar(transportProperties.lookup("nu")));
+volScalarField nu
+(
+    IOobject
+    (
+        "nu",
+        runTime.timeName(),
+        mesh,
+        IOobject::READ_IF_PRESENT,
+        IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar
+    (
+        "nu",
+        dimViscosity,
+        transportProperties
+    )
+);
 
 #include "createPhi.H"
 
