@@ -259,22 +259,21 @@ public:
         ) const;
 };
 
-
-/*template<>
+template<>
 tmp
 <
-    GeometricField
+    deviceGeometricField
     <
         typename innerProduct<vector, scalar>::type,
         fvsPatchField,
         surfaceMesh
     >
 >
-surfaceInterpolationScheme<scalar>::dotInterpolate
+deviceSurfaceInterpolationScheme<scalar>::dotInterpolate
 (
-    const surfaceVectorField& Sf,
-    const GeometricField<scalar, fvPatchField, volMesh>&
-) const;*/
+    const deviceSurfaceVectorField& Sf,
+    const deviceGeometricField<scalar, fvPatchField, volMesh>&
+) const;
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

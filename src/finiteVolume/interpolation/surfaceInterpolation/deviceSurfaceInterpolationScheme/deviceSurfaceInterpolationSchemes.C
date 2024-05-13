@@ -69,20 +69,20 @@ makeBaseDeviceSurfaceInterpolationScheme(tensor)
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-/*template<>
+template<>
 Foam::tmp
 <
-    Foam::GeometricField
+    Foam::deviceGeometricField
     <
         typename Foam::innerProduct<Foam::vector, Foam::scalar>::type,
         Foam::fvsPatchField,
         Foam::surfaceMesh
     >
 >
-Foam::surfaceInterpolationScheme<Foam::scalar>::dotInterpolate
+Foam::deviceSurfaceInterpolationScheme<Foam::scalar>::dotInterpolate
 (
-    const surfaceVectorField& Sf,
-    const GeometricField<scalar, fvPatchField, volMesh>&
+    const deviceSurfaceVectorField& Sf,
+    const deviceGeometricField<scalar, fvPatchField, volMesh>&
 ) const
 {
     NotImplemented;
@@ -90,7 +90,7 @@ Foam::surfaceInterpolationScheme<Foam::scalar>::dotInterpolate
     return
         tmp
         <
-            GeometricField
+            deviceGeometricField
             <
                 typename innerProduct<vector, scalar>::type,
                 fvsPatchField,
@@ -98,14 +98,14 @@ Foam::surfaceInterpolationScheme<Foam::scalar>::dotInterpolate
             >
         >
         (
-            GeometricField
+            deviceGeometricField
             <
                 typename innerProduct<vector, scalar>::type,
                 fvsPatchField,
                 surfaceMesh
-            >::null()
+            >("Null", Sf.mesh())
         );
-}*/
+}
 
 
 // ************************************************************************* //
