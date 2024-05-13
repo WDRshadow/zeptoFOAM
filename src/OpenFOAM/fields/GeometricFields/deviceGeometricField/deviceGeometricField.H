@@ -89,6 +89,9 @@ protected:
 
 public:
 
+    //- The value type the geometric field contains
+    typedef Type value_type;
+
     //- Component type
     typedef typename pTraits<Type>::cmptType cmptType;
 

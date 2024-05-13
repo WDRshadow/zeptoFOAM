@@ -82,6 +82,9 @@ public:
     // Static Data
         ClassName("deviceList");
 
+    //- The value type the list contains
+            typedef T value_type;
+
     //- Construct with given size initializing from array
         deviceList(const label size = 0, const T* srcData = nullptr);
 
