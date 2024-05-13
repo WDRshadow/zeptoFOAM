@@ -32,6 +32,7 @@ Description
 #include "deviceSurfaceInterpolation.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
+#include "deviceField.H"
 
 // * * * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //
 
@@ -49,6 +50,106 @@ Foam::deviceSurfaceInterpolation::~deviceSurfaceInterpolation()
 {}
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>&
+Foam::deviceSurfaceInterpolation::weights() const
+{
+    if (!weights_)
+    {
+        surfaceScalarField weightsOr(this->mesh_.openFoamMesh().weights());
+        this->weights_.reset
+        (
+            new deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>
+            (
+                "weights",
+                this->mesh_,
+                weightsOr
+            )
+        );
+    }
+
+    return weights_();
+}
+
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>&
+Foam::deviceSurfaceInterpolation::deltaCoeffs() const
+{
+    if (!deltaCoeffs_)
+    {
+        surfaceScalarField deltaC(this->mesh_.openFoamMesh().deltaCoeffs());
+        this->deltaCoeffs_.reset
+        (
+            new deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>
+            (
+                "deltaCoeffs",
+                this->mesh_,
+                deltaC
+            )
+        );
+    }
+
+    return deltaCoeffs_();
+}
+
+const Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>&
+Foam::deviceSurfaceInterpolation::nonOrthoDeltaCoeffs() const
+{
+    if (!nonOrthoDeltaCoeffs_)
+    {
+        surfaceScalarField noDeltaC(this->mesh_.openFoamMesh().nonOrthDeltaCoeffs());
+        this->nonOrthoDeltaCoeffs_.reset
+        (
+            new deviceGeometricField<Foam::scalar, fvsPatchField, surfaceMesh>
+            (
+                "nonOrthoDeltaCoeffs",
+                this->mesh_,
+                noDeltaC
+            )
+        );
+    }
+
+    return nonOrthoDeltaCoeffs_();
+}
+
+const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>&
+Foam::deviceSurfaceInterpolation::nonOrthCorrectionVectors() const
+{
+    if (!nonOrthCorrectionVectors_)
+    {
+        surfaceVectorField noCorrV(this->mesh_.openFoamMesh().nonOrthCorrectionVectors());
+        this->nonOrthCorrectionVectors_.reset
+        (
+            new deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>
+            (
+                "nonOrthCorrectionVectors",
+                this->mesh_,
+                noCorrV
+            )
+        );
+    }
+
+    return nonOrthCorrectionVectors_();
+}
+
+const Foam::deviceGeometricField<Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh>&
+Foam::deviceSurfaceInterpolation::delta() const
+{
+    if (!delta_)
+    {
+        surfaceVectorField deltaOr(this->mesh_.openFoamMesh().delta());
+        this->delta_.reset
+        (
+            new deviceGeometricField<Foam::vector, fvsPatchField, surfaceMesh>
+            (
+                "delta",
+                this->mesh_,
+                deltaOr
+            )
+        );
+    }
+
+    return delta_();
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
