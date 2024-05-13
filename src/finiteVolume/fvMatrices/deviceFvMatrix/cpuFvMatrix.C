@@ -43,8 +43,10 @@ void Foam::deviceFvMatrix<Type>::setReference
 {
     if ((forceReference || true /*psi_.needReference()*/) && celli >= 0)
     {
+
         this->source()[celli] += this->diag()[celli]*value;
         this->diag()[celli] += this->diag()[celli];
+
     }
 }
 
@@ -55,22 +57,23 @@ void Foam::deviceFvMatrix<Type>::addBoundaryDiag
     const direction cmpt
 ) const
 {
-    for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    label numPatches = psi_.mesh().boundaryMesh().size();
+    for(label patchi = 0; patchi < numPatches; ++patchi)
     {
         const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
-        const label endFace = psi_.mesh().boundaryMesh()[patchi].end();
+        const label size = psi_.mesh().boundaryMesh()[patchi].size();
         const deviceField<label>& owner = psi_.mesh().owner();
         tmp<deviceField<scalar>> internalCoeffsRef = this->internalCoeffs_[patchi].component(cmpt);
         const deviceField<scalar>& internalCoeffs = internalCoeffsRef.ref();
+        bool sync = ((patchi + 1) == numPatches);
 
-        for(label facei=beginFace; facei<endFace; ++facei)
+        for(label facei = 0; facei < size; ++facei)
         {
-            label own = owner[facei];
-            label iLocFace = facei - beginFace;
-
-            diag[own] += internalCoeffs[iLocFace];
+            diag[owner[facei + beginFace]] += internalCoeffs[facei];
         }
+
     }
+    return;
 }
 
 template<class Type>
@@ -79,21 +82,20 @@ void Foam::deviceFvMatrix<Type>::addCmptAvBoundaryDiag
     deviceField<scalar>& diag
 ) const
 {
-    for(label patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    label numPatches = psi_.mesh().boundaryMesh().size();
+    for(label patchi = 0; patchi < numPatches; ++patchi)
     {
         const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
-        const label endFace = psi_.mesh().boundaryMesh()[patchi].end();
+        const label size = psi_.mesh().boundaryMesh()[patchi].size();
         const deviceField<label>& owner = psi_.mesh().owner();
         const deviceField<Type>& internalCoeffs = this->internalCoeffs_[patchi];
+        bool sync = ((patchi + 1) == numPatches);
 
-        for(label facei=beginFace; facei<endFace; ++facei)
+        for(label facei = 0; facei < size; ++facei)
         {
-            // Extract indices
-            label own = owner[facei];
-            label iLocFace = facei - beginFace;
-
-            diag[own] += cmptAv(internalCoeffs[iLocFace]);
+            diag[owner[facei + beginFace]] += cmptAv(internalCoeffs[facei]);
         }
+
     }
 }
 
@@ -104,43 +106,34 @@ void Foam::deviceFvMatrix<Type>::addBoundarySource
     const bool couples
 ) const
 {
-    const label nComps = pTraits<Type>::nComponents;
-    double* sourcePtr = reinterpret_cast<double*>(source.data());
-    for(int patchi=0; patchi<psi_.mesh().boundaryMesh().size(); ++patchi)
+    label numPatches = psi_.mesh().boundaryMesh().size();
+    for(label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const int beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
-        const int endFace = psi_.mesh().boundaryMesh()[patchi].end();
-        const int* owners = psi_.mesh().owner().cdata();
-        const double* pbc = reinterpret_cast<const double*>(this->boundaryCoeffs_[patchi].cdata());
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+        const label size = psi_.mesh().boundaryMesh()[patchi].size();
+        const deviceField<label>& owner = psi_.mesh().owner();
+        const deviceField<Type>& pbc = this->boundaryCoeffs_[patchi];
+        bool sync = ((patchi + 1) == numPatches);
         if (!psi_.boundaryField()[patchi].coupled())
         {
-            for(int facei=beginFace; facei<endFace; ++facei)
-            {
-                // Extract indices
-                int own = owners[facei];
-                int iLocFace = facei - beginFace;
 
-                for(int cmpt=0; cmpt < nComps; ++cmpt)
-                {
-                    sourcePtr[cmpt + own*nComps] += pbc[cmpt + iLocFace*nComps];
-                }
+            for(label facei = 0; facei < size; ++facei)
+            {
+                source[owner[facei + beginFace]] += pbc[facei];
             }
+
         }
         else if (couples)
         {
             const devicePatchField<Type>& ptf = psi_.boundaryField()[patchi];
             const tmp<deviceField<Type>> tpnf = ptf.patchNeighbourField();
-            const double* pnf = reinterpret_cast<const double*>(tpnf().cdata());
-            for(int facei=beginFace; facei<endFace; ++facei)
+            const deviceField<Type>& pnf = tpnf();
+
+            for(label facei = 0; facei < size; ++facei)
             {
-                // Extract indices
-                int own = owners[facei];
-                int iLocFace = facei - beginFace;
-                for(int cmpt=0; cmpt < nComps; ++cmpt)
-                {
-                    sourcePtr[cmpt + own*nComps] += pbc[cmpt + iLocFace*nComps]*pnf[cmpt + iLocFace*nComps];
-                }
+                source[owner[facei + beginFace]] += cmptMultiply(pbc[facei], pnf[facei]);
             }
+
         }
     }
     return;
@@ -154,38 +147,23 @@ template void Foam::deviceFvMatrix<Foam::scalar>::setReference
     const bool forceReference
 );
 
-template void Foam::deviceFvMatrix<Foam::scalar>::addBoundaryDiag
-(
-    deviceField<scalar>& diag,
-    const direction cmpt
-) const;
+#define makecpuFvMatrixExecutor(Type)                                     \
+    template void Foam::deviceFvMatrix<Foam::Type>::addBoundaryDiag       \
+    (                                                                     \
+        deviceField<scalar>& diag,                                        \
+        const direction cmpt                                              \
+    ) const;                                                              \
+    template void Foam::deviceFvMatrix<Foam::Type>::addCmptAvBoundaryDiag \
+    (                                                                     \
+        deviceField<scalar>& diag                                         \
+    ) const;                                                              \
+    template void Foam::deviceFvMatrix<Foam::Type>::addBoundarySource     \
+    (                                                                     \
+        deviceField<Type>& source,                                        \
+        const bool couples                                                \
+    ) const;
 
-template void Foam::deviceFvMatrix<Foam::vector>::addBoundaryDiag
-(
-    deviceField<scalar>& diag,
-    const direction cmpt
-) const;
-
-template void Foam::deviceFvMatrix<Foam::scalar>::addCmptAvBoundaryDiag
-(
-    deviceField<scalar>& diag
-) const;
-
-template void Foam::deviceFvMatrix<Foam::vector>::addCmptAvBoundaryDiag
-(
-    deviceField<scalar>& diag
-) const;
-
-template void Foam::deviceFvMatrix<Foam::scalar>::addBoundarySource
-(
-    deviceField<scalar>& source,
-    const bool couples
-) const;
-
-template void Foam::deviceFvMatrix<Foam::vector>::addBoundarySource
-(
-    deviceField<vector>& source,
-    const bool couples
-) const;
+makecpuFvMatrixExecutor(scalar)
+makecpuFvMatrixExecutor(vector)
 
 // ************************************************************************* //
