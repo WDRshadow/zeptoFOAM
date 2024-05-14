@@ -52,7 +52,14 @@ void cudaMemSet(uint64_t nElementsInBytes, int dataSize, char *target, const cha
     int ii = blockIdx.x * blockDim.x + threadIdx.x;
     int jj = ii % dataSize;
     if (ii < nElementsInBytes) target[ii] = source[jj];
-    //return;
+};
+
+__global__
+void cudaMemSetOne(uint64_t nElements, scalar *target)
+{
+    const scalar one = 1.0;
+    int ii = blockIdx.x * blockDim.x + threadIdx.x;
+    if (ii < nElements) target[ii] = one;
 }
 
 }
@@ -119,6 +126,21 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
         (int) sizeOfValue,
         (char*)ptr + sizeOfValue,
         (const char*) ptr
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+}
+
+void Foam::cudaMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeInBytes) const
+{
+    Sout<< "memSet one"<< endl;
+    std::cout<<std::flush;
+
+    size_t numBlocks = (sizeInBytes + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    Foam::cudaMemSetOne<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        sizeInBytes/sizeof(scalar),
+        (scalar*)ptr
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();

@@ -101,10 +101,31 @@ public:
     void copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
 
     // Set the memory to a value for each byte of specified memory
-    void memSet(void* poolPtr, const void* value, size_t sizeOfValue, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
+    void memSet
+    (
+        void* poolPtr,
+        const void* value,
+        size_t sizeOfValue,
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
+    );
     
+    // set the memory to scalar one
+    void memSetScalarOne
+    (
+        void* poolPtr,
+        uint64_t nElementsInBytes,
+        uint64_t offsetInBytes
+    );
+
     // Set the memory to an int value using built in memset function of umpire 
-    void memSet(void* poolPtr, const int value, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
+    void memSet
+    (
+        void* poolPtr,
+        const int value,
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
+    );
     
     // Copy from one block of the memory pool to another
     void memCopy

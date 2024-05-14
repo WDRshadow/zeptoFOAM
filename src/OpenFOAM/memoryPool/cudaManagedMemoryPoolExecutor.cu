@@ -52,7 +52,14 @@ void cudaManagedMemSet(uint64_t nElementsInBytes, int dataSize, char *target, co
     int ii = blockIdx.x * blockDim.x + threadIdx.x;
     int jj = ii % dataSize;
     if (ii < nElementsInBytes) target[ii] = source[jj];
-    //return;
+};
+
+__global__
+void cudaManagedMemSetOne(uint64_t nElements, scalar *target)
+{
+    const scalar one = 1.0;
+    int ii = blockIdx.x * blockDim.x + threadIdx.x;
+    if (ii < nElements) target[ii] = one;
 }
 
 }
@@ -102,18 +109,34 @@ void Foam::cudaManagedMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInB
             cudaMemcpyDefault
         )
     );
-
+    Sout<< "memSet brutta"<< endl;
+    std::cout<<std::flush;
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 
     size_t numBlocks = (sizeInBytes - sizeOfValue + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    numBlocks= numBlocks == 0 ? 1 : numBlocks;
+    numBlocks = numBlocks == 0 ? 1 : numBlocks;
     Foam::cudaManagedMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         sizeInBytes - sizeOfValue,
         (int) sizeOfValue,
         (char*)ptr + sizeOfValue,
         (const char*) ptr
+    );
+    CHECK_LAST_CUDA_ERROR();
+    deviceSynchronize();
+}
+
+void Foam::cudaManagedMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeInBytes) const
+{
+    Sout<< "memSet one"<< endl;
+    std::cout<<std::flush;
+
+    size_t numBlocks = (sizeInBytes + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    Foam::cudaManagedMemSetOne<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        sizeInBytes/sizeof(scalar),
+        (scalar*)ptr
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
