@@ -43,6 +43,8 @@ SourceFiles
 #include "deviceSurfaceInterpolationScheme.H"
 #include "deviceMesh.H"
 #include "volFields.H"
+#include "deviceFilteredLinear3VExecutor.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -57,6 +59,9 @@ class deviceFilteredLinear3V
 :
     public deviceSurfaceInterpolationScheme<Type>
 {
+    // Executor associated with deviceFilteredLinear3V. (CPU, GPU, openMP, etc.)
+    static deviceFilteredLinear3VExecutor exec_;
+
     // Scaling coefficient for the gradient ratio,
     // 0 = linear
     // 1 = fully limited

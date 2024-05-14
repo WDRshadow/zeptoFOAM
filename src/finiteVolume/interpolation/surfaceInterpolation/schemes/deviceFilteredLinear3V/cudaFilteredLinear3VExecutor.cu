@@ -1,9 +1,8 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2017 OpenFOAM Foundation
     Copyright (C) 2016-2022 OpenCFD Ltd.
@@ -27,10 +26,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceFilteredLinear3V.C"
-#include "deviceMesh.H"
-#include "deviceGeometricField.H"
-#include "devicefvcGrad.H"
+#include "cudaFilteredLinear3VExecutor.H"
 #include "kernels.H"
 #include "global.cuh"
 
@@ -179,23 +175,18 @@ void cuda3VCalcBouLimiter
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<>
-Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>>
-Foam::deviceFilteredLinear3V<Foam::vector>::weights
+namespace Foam
+{
+
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
+
+void cudaFilteredLinear3VExecutor::filteredLinear3VWeightsCalculation
 (
-    const deviceVolVectorField& vf,
-    const deviceSurfaceScalarField& CDweights,
-    tmp<deviceSurfaceScalarField> tLimiter
+    deviceField<scalar>& pWeights,
+    const deviceField<scalar>& CDweightsInt,
+    const deviceField<scalar>& faceFluxInt
 ) const
 {
-    // Note that here the weights field is initialised as the limiter
-    // from which the weight is calculated using the limiter value
-    deviceSurfaceScalarField& Weights = tLimiter.ref();
-
-    deviceField<scalar>& pWeights = Weights.internalField();
-    const deviceField<scalar>& CDweightsInt = CDweights.internalField();
-    const deviceField<scalar>& faceFluxInt = faceFlux_().internalField();
-
     int numBlocks = (pWeights.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cuda3VWeightsCalculation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -205,75 +196,25 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
         pWeights.data()
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
-
-    deviceBoundaryField<scalar,GeometricBoundaryField<scalar,fvsPatchField,surfaceMesh>>&
-    bWeights = Weights.boundaryField();
-
-    for(label patchi=0; patchi<bWeights.numPatches(); patchi++)
-    {
-        deviceField<scalar>& pWeights = bWeights[patchi];
-
-        if (pWeights.size())
-        {
-            const deviceField<scalar>& pCDweights = CDweights.boundaryField()[patchi];
-            const deviceField<scalar>& pFaceFlux = faceFlux_().boundaryField()[patchi];
-
-            int numBlocks = (pWeights.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-            cuda3VWeightsCalculation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                pWeights.size(),
-                pCDweights.cdata(),
-                pFaceFlux.cdata(),
-                pWeights.data()
-            );
-            CHECK_LAST_CUDA_ERROR();
-            deviceSynchronize();
-        }
-    }
-
-    return tLimiter;
+    return;
 }
 
-template<>
-void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
+void cudaFilteredLinear3VExecutor::filteredLinear3VCalcLimiter
 (
-    const deviceVolVectorField& vf,
-    deviceSurfaceScalarField& tlimiterField
+    const scalar k,
+    const deviceField<label>& owner,
+    const deviceField<label>& neighbour,
+    const deviceField<vector>& C,
+    const deviceField<vector>& vfInt,
+    const deviceField<tensor>& gradcInt,
+    deviceField<scalar>& pLim
 ) const
 {
-    //typedef GeometricField<typename Limiter::phiType, fvPatchField, volMesh>
-     //   VolFieldType;
-
-    //typedef GeometricField<typename Limiter::gradPhiType, fvPatchField, volMesh>
-    //    GradVolFieldType;
-
-    typedef deviceVolVectorField volFieldType;
-    typedef deviceGeometricField<tensor, fvPatchField, volMesh> GradVolFieldType;
-
-    const deviceMesh& mesh = vf.mesh();
-
-    //tmp<VolFieldType> tlPhi = LimitFunc<Type>()(phi);
-    //const VolFieldType& lPhi = tlPhi();
-
-    tmp<GradVolFieldType> tgradc(devicefvc::grad(vf));
-    const GradVolFieldType& gradc = tgradc();
-
-    const deviceSurfaceScalarField& CDweights = vf.mesh().deviceSurfaceInterpolation::weights();
-    const deviceSurfaceVectorField& deltas = vf.mesh().deviceSurfaceInterpolation::delta();
-
-    const deviceField<label>& owner = mesh.owner();
-    const deviceField<label>& neighbour = mesh.neighbour();
-    const deviceField<vector>& C = mesh.C().internalField();
-    const deviceField<vector>& vfInt = vf.internalField();
-    const deviceField<tensor>& gradcInt = gradc.internalField();
-    deviceField<scalar>& pLim = tlimiterField.internalField();
-
     int numBlocks = (pLim.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cuda3VCalcLimiter<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         pLim.size(),
-        this->k_,
+        k,
         owner.cdata(),
         neighbour.cdata(),
         reinterpret_cast<const double*>(C.cdata()),
@@ -282,74 +223,41 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
         pLim.data()
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
-
-
-    deviceBoundaryField<scalar,GeometricBoundaryField<scalar,fvsPatchField,surfaceMesh>>&
-    bLim = tlimiterField.boundaryField();
-
-    for(label patchi=0; patchi<bLim.numPatches(); patchi++)
-    {
-        deviceField<scalar>& pbLim = bLim[patchi];
-
-        if (bLim[patchi].coupled())
-        {
-           // const deviceField<scalar>& pCDweights = CDweights.boundaryField()[patchi];
-           // const deviceField<scalar>& pFaceFlux =
-           //     this->faceFlux_.boundaryField()[patchi];
-
-            const deviceField<vector> plPhiP
-            (
-                vf.boundaryField()[patchi].patchInternalField()
-            );
-            const deviceField<vector> plPhiN
-            (
-                vf.boundaryField()[patchi].patchNeighbourField()
-            );
-            const deviceField<tensor> pGradcP
-            (
-                gradc.boundaryField()[patchi].patchInternalField()
-            );
-            const deviceField<tensor> pGradcN
-            (
-                gradc.boundaryField()[patchi].patchNeighbourField()
-            );
-
-            // Build the d-vectors
-            deviceField<vector> pd(deltas.boundaryField()[patchi]);
-
-            int numBlocks = (pbLim.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-            cuda3VCalcBouLimiter<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                pbLim.size(),
-                this->k_,
-                reinterpret_cast<const double*>(plPhiN.cdata()),
-                reinterpret_cast<const double*>(plPhiP.cdata()),
-                reinterpret_cast<const double*>(pGradcN.cdata()),
-                reinterpret_cast<const double*>(pGradcP.cdata()),
-                reinterpret_cast<const double*>(pd.cdata()),
-                pbLim.data()
-            );
-            CHECK_LAST_CUDA_ERROR();
-            deviceSynchronize();
-        }
-        else
-        {
-            pbLim = 1.0;
-        }
-    }
-
-    //tlimiterField.setOriented();
+    return;
 }
 
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+void cudaFilteredLinear3VExecutor::filteredLinear3VCalcBouLimiter
+(
+    const scalar k,
+    const deviceField<vector>& plPhiP,
+    const deviceField<vector>& plPhiN,
+    const deviceField<tensor>& pGradcP,
+    const deviceField<tensor>& pGradcN,
+    deviceField<vector>& pd,
+    deviceField<scalar>& pbLim
+) const
+{
+    int numBlocks = (pbLim.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cuda3VCalcBouLimiter<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        pbLim.size(),
+        k,
+        reinterpret_cast<const double*>(plPhiN.cdata()),
+        reinterpret_cast<const double*>(plPhiP.cdata()),
+        reinterpret_cast<const double*>(pGradcN.cdata()),
+        reinterpret_cast<const double*>(pGradcP.cdata()),
+        reinterpret_cast<const double*>(pd.cdata()),
+        pbLim.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
+}
 
-template class Foam::deviceFilteredLinear3V<Foam::scalar>;
-template class Foam::deviceFilteredLinear3V<Foam::vector>;
-template class Foam::deviceFilteredLinear3V<Foam::tensor>;
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-
+} // End namespace Foam
 
 // ************************************************************************* //
+
