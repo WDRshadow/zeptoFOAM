@@ -46,7 +46,7 @@ SourceFiles
 #include "surfaceMesh.H"
 #include "deviceVolFieldsFwd.H"
 #include "deviceSurfaceFieldsFwd.H"
-
+#include "deviceSurfaceInterpolationSchemeExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -65,6 +65,9 @@ class deviceSurfaceInterpolationScheme
     public refCount
 {
     // Private data
+
+        //- Executor associated with deviceSurfaceInterpolationScheme. (CPU, GPU, openMP, etc.)
+        static deviceSurfaceInterpolationSchemeExecutor exec_;
 
         //- Hold reference to mesh
         const fvMesh& mesh_;
