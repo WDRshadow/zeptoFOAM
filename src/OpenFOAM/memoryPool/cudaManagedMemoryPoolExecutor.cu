@@ -109,8 +109,6 @@ void Foam::cudaManagedMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInB
             cudaMemcpyDefault
         )
     );
-    Sout<< "memSet brutta"<< endl;
-    std::cout<<std::flush;
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 
@@ -129,9 +127,6 @@ void Foam::cudaManagedMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInB
 
 void Foam::cudaManagedMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeInBytes) const
 {
-    Sout<< "memSet one"<< endl;
-    std::cout<<std::flush;
-
     size_t numBlocks = (sizeInBytes + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     Foam::cudaManagedMemSetOne<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (

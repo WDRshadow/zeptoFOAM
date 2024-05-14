@@ -133,9 +133,6 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
 
 void Foam::cudaMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeInBytes) const
 {
-    Sout<< "memSet one"<< endl;
-    std::cout<<std::flush;
-
     size_t numBlocks = (sizeInBytes + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     Foam::cudaMemSetOne<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
