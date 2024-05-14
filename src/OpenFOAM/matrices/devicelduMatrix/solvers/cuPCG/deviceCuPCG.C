@@ -119,9 +119,9 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     #define L1(field) normL1(field)
     #define isLog3 this->log_ >= 3
 
-    deviceField<Foam::scalar> pA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> pA(nCells, Zero);
 
-    deviceField<Foam::scalar> wA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> wA(nCells, Zero);
 
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;

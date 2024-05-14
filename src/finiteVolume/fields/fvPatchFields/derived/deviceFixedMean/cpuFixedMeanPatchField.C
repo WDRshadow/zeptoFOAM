@@ -54,7 +54,7 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
     label sizeNV = newValues.size();
     double* newValuesPtr = reinterpret_cast<double*>(newValues.data());
     const deviceField<scalar>& magSf = this->mesh().magSf().boundaryField()[this->patch().index()];
-    deviceField<scalar> meanValuePsiNum(nComps,0.0);
+    deviceField<scalar> meanValuePsiNum(nComps, Zero);
     scalar meanValuePsiDen = 0.0;
     for (label i=0; i<sizeNV; i++)
     {
@@ -70,7 +70,7 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs
     {
        reduce(meanValuePsiNum[j], sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
     }
-    deviceField<scalar> meanValuePsi(nComps,0.0);
+    deviceField<scalar> meanValuePsi(nComps, Zero);
     for (label j=0; j<nComps;j++)
     {
         meanValuePsi[j] = meanValuePsiNum[j] / meanValuePsiDen;

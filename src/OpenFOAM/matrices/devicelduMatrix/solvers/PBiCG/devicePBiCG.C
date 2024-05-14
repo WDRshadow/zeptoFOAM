@@ -87,9 +87,9 @@ Foam::solverPerformance Foam::devicePBiCG::solve
 
     label nCells = psi.size();
 
-    deviceField<Foam::scalar> pA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> pA(nCells, Zero);
 
-    deviceField<Foam::scalar> wA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> wA(nCells, Zero);
 
     // --- Calculate A.psi
     this->matrix_.Amul(wA, psi, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
@@ -135,9 +135,9 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     )
     {
 
-        deviceField<Foam::scalar> pT(nCells, scalar(0.0));
+        deviceField<Foam::scalar> pT(nCells, Zero);
 
-        deviceField<Foam::scalar> wT(nCells, scalar(0.0));
+        deviceField<Foam::scalar> wT(nCells, Zero);
 
         // --- Calculate T.psi
         this->matrix_.Tmul(wT, psi, this->interfaceIntCoeffs_, this->interfaces_, cmpt);

@@ -86,9 +86,9 @@ Foam::solverPerformance Foam::devicePCG::solve
 
     label nCells = psi.size();
 
-    deviceField<Foam::scalar> pA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> pA(nCells, Zero);
 
-    deviceField<Foam::scalar> wA(nCells, scalar(0.0));
+    deviceField<Foam::scalar> wA(nCells, Zero);
 
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;
