@@ -76,86 +76,67 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
             vf.mesh()
         )
     );
-    const label nComps = pTraits<Type>::nComponents;
-    const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
-    const int* owner = vf.mesh().owner().cdata();
-    const int* neighbour = vf.mesh().neighbour().cdata();
-    const double* SfPtr = reinterpret_cast<const double*>(Sf.internalField().cdata());
-    const double* vfPtr = reinterpret_cast<const double*>(vf.internalField().cdata());
-//    const double* weights = reinterpret_cast<const double*>(this->weights(vf).internalField().cdata());
-    const double* weights = reinterpret_cast<const double*>(tlambdas.cref().internalField().cdata());
-    double* sf = reinterpret_cast<double*>(tsf.ref().internalField().data());
-    for (int facei = 0; facei < vf.mesh().nInternalFaces(); ++facei)
-    {
-        // Extract indices
-        int own = owner[facei];
-        int nei = neighbour[facei];
 
-        //v.x()*t.xx() + v.y()*t.yx() + v.z()*t.zx(),
-        //v.x()*t.xy() + v.y()*t.yy() + v.z()*t.zy(),
-        //v.x()*t.xz() + v.y()*t.yz() + v.z()*t.zz()
-        for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
-        {
-            sf[rcmpt + nCompsRes*facei] = 0.;
-            for (int cmpt=0; cmpt<3; ++cmpt)
-            {
-                sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] * (weights[facei]*
-                        (vfPtr[rcmpt + nCompsRes*cmpt + own*nComps] - vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps])
-                        + vfPtr[rcmpt + nCompsRes*cmpt + nei*nComps]);
-            }
-        }
+    const label nFaces = vf.mesh().nInternalFaces();
+
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<vector>& Sfi = Sf.internalField();
+    const deviceField<Type>& vfi = vf.internalField();
+    const deviceField<scalar>& lambda = tlambdas.cref().internalField();
+    deviceField<typename innerProduct<vector, Type>::type>& sfi = tsf.ref().internalField();
+
+// --------------------------------------------------------------------------------------------
+    for (int facei = 0; facei < nFaces; ++facei)
+    {
+        sfi[facei] = Sfi[facei] &
+                    (
+                        lambda[facei]*(vfi[owner[facei]] - vfi[neighbour[facei]]) +
+                        vfi[neighbour[facei]]
+                    );
     }
+// --------------------------------------------------------------------------------------------
 
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const double* vfPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata());
-        const double* SfPtr = reinterpret_cast<const double*>(Sf.boundaryField()[patchi].cdata());
-        double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const bool sync = ((patchi + 1) == numPatches);
+
+        const deviceField<vector>& pSf = Sf.boundaryField()[patchi];
+        deviceField<typename innerProduct<vector, Type>::type>& psf = tsf.ref().boundaryField()[patchi];
 
         if (vf.boundaryField()[patchi].coupled())
         {
-            const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
-            const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField().cref().cdata());
-            const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
-            for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
+            tmp<deviceField<Type>> tpvfInt = vf.boundaryField()[patchi].patchInternalField();
+            const deviceField<Type>& pvfInt = tpvfInt.cref();
+            tmp<deviceField<Type>> tpvfNei = vf.boundaryField()[patchi].patchNeighbourField();
+            const deviceField<Type>& pvfNei = tpvfNei.cref();
+            const deviceField<scalar>& pLambda = tlambdas.cref().boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            for (int facei = 0; facei < patchSize; ++facei)
             {
-                const scalar t = pLambda[facei];
-                for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
-                {
-                    sf[rcmpt + nCompsRes*facei] = 0.;
-                    for (int cmpt=0; cmpt<3; ++cmpt)
-                    {
-                        sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] *
-                                (t*vfIntPtr[rcmpt + nCompsRes*cmpt + facei*nComps] + (1-t)*vfNeiPtr[rcmpt + nCompsRes*cmpt + facei*nComps]);
-                    }
-                }
-                //for (int cmpt = 0; cmpt < nComps; ++cmpt)
-                //{
-                //    const scalar rightElem = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
-                //    sf[facei] += SfPtr[cmpt + facei*3] * rightElem;
-                //}
+                psf[facei] = pSf[facei] &
+                            (
+                                pLambda[facei]*(pvfInt[facei] - pvfNei[facei]) +
+                                pvfNei[facei]
+                            );
             }
+// --------------------------------------------------------------------------------------------
 
         }
         else
         {
-            for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
+            const deviceField<Type>& pvf = vf.boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            for (int facei = 0; facei < patchSize; ++facei)
             {
-                for (int rcmpt=0; rcmpt<nCompsRes; ++rcmpt)
-                {
-                    sf[rcmpt + nCompsRes*facei] = 0.;
-                    for (int cmpt=0; cmpt<3; ++cmpt)
-                    {
-                        sf[rcmpt + nCompsRes*facei] += SfPtr[cmpt + facei*3] * vfPtr[rcmpt + nCompsRes*cmpt + facei*nComps];
-                    }
-                }
-                //sf[facei] = 0.0;
-                //for (int cmpt = 0; cmpt < nComps; ++cmpt)
-                //{
-                //    sf[facei] += SfPtr[cmpt + facei*3] * vfPtr[cmpt + facei*nComps];
-                //}
+                psf[facei] = pSf[facei] & pvf[facei];
             }
+// --------------------------------------------------------------------------------------------
+
         }
     }
 
@@ -240,58 +221,59 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
             vf.mesh()
         )
     );
-    const label nComps = pTraits<Type>::nComponents;
-    const int* owner = vf.mesh().owner().cdata();
-    const int* neighbour = vf.mesh().neighbour().cdata();
-    const double* vfPtr = reinterpret_cast<const double*>(vf.internalField().cdata());
-    const double* weights = reinterpret_cast<const double*>(tlambdas.cref().internalField().cdata());
-    double* sf = reinterpret_cast<double*>(tsf.ref().internalField().data());
-    for (int facei = 0; facei < vf.mesh().nInternalFaces(); ++facei)
-    {
-        // Extract indices
-        int own = owner[facei];
-        int nei = neighbour[facei];
 
-        //sf[facei] = 0.;
-        for (int cmpt = 0; cmpt < nComps; ++cmpt)
-        {
-            sf[facei*nComps+cmpt] = weights[facei]*(vfPtr[cmpt + own*nComps] - vfPtr[cmpt + nei*nComps])
-                        + vfPtr[cmpt + nei*nComps];
-        }
+    const label nFaces = vf.mesh().nInternalFaces();
+
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<Type>& vfi = vf.internalField();
+    const deviceField<scalar>& lambda = tlambdas.cref().internalField();
+    deviceField<Type>& sfi = tsf.ref().internalField();
+
+// --------------------------------------------------------------------------------------------
+    for (int facei = 0; facei < nFaces; ++facei)
+    {
+        sfi[facei] = lambda[facei]*(vfi[owner[facei]] - vfi[neighbour[facei]])
+                    + vfi[neighbour[facei]];
     }
+// --------------------------------------------------------------------------------------------
 
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const double* vfPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata());
-        double* sf = reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data());
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const bool sync = ((patchi + 1) == numPatches);
+
+        deviceField<Type>& psf = tsf.ref().boundaryField()[patchi];
 
         if (vf.boundaryField()[patchi].coupled())
         {
-            const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
-            const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
-            const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
-            for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
+            tmp<deviceField<Type>> tpvfInt = vf.boundaryField()[patchi].patchInternalField();
+            const deviceField<Type>& pvfInt = tpvfInt.cref();
+            tmp<deviceField<Type>> tpvfNei = vf.boundaryField()[patchi].patchNeighbourField();
+            const deviceField<Type>& pvfNei = tpvfNei.cref();
+            const deviceField<scalar>& pLambda = tlambdas.cref().boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            for (int facei = 0; facei < patchSize; ++facei)
             {
-                //sf[facei] = 0.0;
-                const scalar t = pLambda[facei];
-                for (int cmpt = 0; cmpt < nComps; ++cmpt)
-                {
-                    sf[facei*nComps+cmpt] = vfNeiPtr[cmpt+facei*nComps]*(1-t) + vfIntPtr[cmpt+facei*nComps]*t;
-                }
+                psf[facei] = pLambda[facei]*(pvfInt[facei] - pvfNei[facei])
+                            + pvfNei[facei];
             }
+// --------------------------------------------------------------------------------------------
 
         }
         else
         {
-            for (int facei = 0; facei < vf.mesh().boundaryMesh()[patchi].size(); ++facei)
+            const deviceField<Type>& pvf = vf.boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            for (int facei = 0; facei < patchSize; ++facei)
             {
-                //sf[facei] = 0.0;
-                for (int cmpt = 0; cmpt < nComps; ++cmpt)
-                {
-                    sf[facei*nComps+cmpt] = vfPtr[cmpt + facei*nComps];
-                }
+                psf[facei] = pvf[facei];
             }
+// --------------------------------------------------------------------------------------------
+
         }
     }
 

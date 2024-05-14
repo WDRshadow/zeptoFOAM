@@ -72,13 +72,11 @@ template <int nComps>
 __global__
 void cudaInterpolateBoundary
 (
-    const int            beginFace,
-    const int            endFace,
+    const int            nBoundaryFaces,
     const double * const vf,
           double * const sf
 )
 {
-    int nBoundaryFaces = endFace - beginFace;
     int facei = blockIdx.x * blockDim.x + threadIdx.x;
     if (facei < nBoundaryFaces)
     {
@@ -156,8 +154,8 @@ void cudaDotInterpolateCoupledBoundary
 (
     const int            nPatchFaces,
     const double * const Sf,
-    const double * const vfNei,
     const double * const vfInt,
+    const double * const vfNei,
     const double * const pLambda,
           double * const sf
 )
@@ -184,8 +182,8 @@ __global__
 void cudaInterpolateCoupledBoundary
 (
     const int            nPatchFaces,
-    const double * const vfNei,
     const double * const vfInt,
+    const double * const vfNei,
     const double * const pLambda,
           double * const sf
 )
@@ -241,46 +239,84 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         )
     );
 
-    const double* weights = reinterpret_cast<const double*>(tlambdas.cref().internalField().cdata());
+    const label nFaces = vf.mesh().nInternalFaces();
+
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<vector>& Sfi = Sf.internalField();
+    const deviceField<Type>& vfi = vf.internalField();
+    const deviceField<scalar>& lambda = tlambdas.cref().internalField();
+    deviceField<typename innerProduct<vector, Type>::type>& sfi = tsf.ref().internalField();
+
+// --------------------------------------------------------------------------------------------
     const label nComps = pTraits<Type>::nComponents;
     const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
-    int numBlocks = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaDotInterpolateInternal<nComps,nCompsRes><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        vf.mesh().nInternalFaces(),
-        vf.mesh().owner().cdata(),
-        vf.mesh().neighbour().cdata(),
-        reinterpret_cast<const double*>(Sf.internalField().cdata()),
-        reinterpret_cast<const double*>(vf.internalField().cdata()),
-        weights,
-        reinterpret_cast<double*>(tsf.ref().internalField().data())
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        reinterpret_cast<const double*>(Sfi.cdata()),
+        reinterpret_cast<const double*>(vfi.cdata()),
+        lambda.cdata(),
+        reinterpret_cast<double*>(sfi.data())
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
+// --------------------------------------------------------------------------------------------
+
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
-    {
-        int numBlocks = (vf.mesh().boundaryMesh()[patchi].size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-        if (vf.mesh().boundaryMesh()[patchi].size())
-        {
-            if (vf.boundaryField()[patchi].coupled())
+    {       
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const bool sync = ((patchi + 1) == numPatches);
+
+        const deviceField<vector>& pSf = Sf.boundaryField()[patchi];
+        deviceField<typename innerProduct<vector, Type>::type>& psf = tsf.ref().boundaryField()[patchi];
+
+        if (vf.boundaryField()[patchi].coupled())
+        {        
+            tmp<deviceField<Type>> tpvfInt = vf.boundaryField()[patchi].patchInternalField();
+            const deviceField<Type>& pvfInt = tpvfInt.cref();
+            tmp<deviceField<Type>> tpvfNei = vf.boundaryField()[patchi].patchNeighbourField();
+            const deviceField<Type>& pvfNei = tpvfNei.cref();
+            const deviceField<scalar>& pLambda = tlambdas.cref().boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            if (patchSize)
             {
-		tmp<deviceField<Type>> patchIntFld = vf.boundaryField()[patchi].patchInternalField();
-                const double* vfIntPtr = reinterpret_cast<const double*>(patchIntFld.ref().cdata());
-                const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
-                const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
+                int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                const label nComps = pTraits<Type>::nComponents;
+                const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
+ 
                 cudaDotInterpolateCoupledBoundary<nComps,nCompsRes><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                    vf.mesh().boundaryMesh()[patchi].size(),
-                    reinterpret_cast<const double*>(Sf.boundaryField()[patchi].cdata()),
-                    vfNeiPtr,
-                    vfIntPtr,
-                    pLambda,
-                    reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
+                    patchSize,
+                    reinterpret_cast<const double*>(pSf.cdata()),
+                    reinterpret_cast<const double*>(pvfInt.cdata()),
+                    reinterpret_cast<const double*>(pvfNei.cdata()),
+                    pLambda.cdata(),
+                    reinterpret_cast<double*>(psf.data())
                 );
+                CHECK_LAST_CUDA_ERROR();
             }
-            else
+            if (sync)
+                deviceSynchronize();
+// --------------------------------------------------------------------------------------------
+
+        }
+        else
+        {
+            const deviceField<Type>& pvf = vf.boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            if (patchSize)
             {
+                int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                const label nComps = pTraits<Type>::nComponents;
+                const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
+
                 cudaDotInterpolateBoundary<nComps,nCompsRes><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
                     vf.mesh().boundaryMesh()[patchi].size(),
@@ -288,11 +324,14 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
                     reinterpret_cast<const double*>(vf.boundaryField()[patchi].cdata()),
                     reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
                 );
+                CHECK_LAST_CUDA_ERROR();
             }
+            if (sync)
+                deviceSynchronize();
+// --------------------------------------------------------------------------------------------
+
         }
-        CHECK_LAST_CUDA_ERROR();
     }
-    deviceSynchronize();
 
     return tsf;
 }
@@ -374,28 +413,41 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         )
     );
 
+    const label nFaces = vf.mesh().nInternalFaces();
+
+    const deviceField<label>& owner = vf.mesh().owner();
+    const deviceField<label>& neighbour = vf.mesh().neighbour();
+    const deviceField<Type>& vfi = vf.internalField();
+    const deviceField<scalar>& lambda = tlambdas.cref().internalField();
+    deviceField<Type>& sfi = tsf.ref().internalField();
+
+// --------------------------------------------------------------------------------------------
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (vf.mesh().nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        vf.mesh().nInternalFaces(),
-        vf.mesh().owner().cdata(),
-        vf.mesh().neighbour().cdata(),
-        reinterpret_cast<const double *>(vf.internalField().cdata()),
-        reinterpret_cast<const double *>(tlambdas.cref().internalField().cdata()),
-        reinterpret_cast<double *>(tsf.ref().internalField().data())
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        reinterpret_cast<const double *>(vfi.cdata()),
+        reinterpret_cast<const double *>(lambda.cdata()),
+        reinterpret_cast<double *>(sfi.data())
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
+// --------------------------------------------------------------------------------------------
+
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
-        const label nComps = pTraits<Type>::nComponents;
-        int beginFace = vf.mesh().boundaryMesh()[patchi].begin();
-        int endFace = vf.mesh().boundaryMesh()[patchi].end();
-        int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
+        const label patchSize = vf.mesh().boundaryMesh()[patchi].size();
+        const bool sync = ((patchi + 1) == numPatches);
+    
+        deviceField<Type>& psf = tsf.ref().boundaryField()[patchi];
+    
         if (vf.boundaryField()[patchi].coupled())
         {
+<<<<<<< HEAD
 	    tmp<deviceField<Type>> patchIntFld = vf.boundaryField()[patchi].patchInternalField();
             const double* vfIntPtr = reinterpret_cast<const double*>(patchIntFld.ref().cdata());
             const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
@@ -409,19 +461,57 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
                 reinterpret_cast<double*>(tsf.ref().boundaryField()[patchi].data())
             );
             CHECK_LAST_CUDA_ERROR();
+=======
+            tmp<deviceField<Type>> tpvfInt = vf.boundaryField()[patchi].patchInternalField();
+            const deviceField<Type>& pvfInt = tpvfInt.cref();
+            tmp<deviceField<Type>> tpvfNei = vf.boundaryField()[patchi].patchNeighbourField();
+            const deviceField<Type>& pvfNei = tpvfNei.cref();
+            const deviceField<scalar>& pLambda = tlambdas.cref().boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            if (patchSize)
+            {
+                int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                const label nComps = pTraits<Type>::nComponents;
+
+                cudaInterpolateCoupledBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    patchSize,
+                    reinterpret_cast<const double *>(pvfInt.cdata()),
+                    reinterpret_cast<const double *>(pvfNei.cdata()),
+                    pLambda.cdata(),
+                    reinterpret_cast<double *>(psf.data())
+                );
+                CHECK_LAST_CUDA_ERROR();
+            }
+            if (sync)
+                deviceSynchronize();
+// --------------------------------------------------------------------------------------------
+>>>>>>> 30609cf6 (ENH: CPU and GPU kernels for deviceFvMatrix class use Foam native types (Issue #32).)
         }
-        else if (vf.mesh().boundaryMesh()[patchi].type() != "empty")
+        else
         {
-            cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                beginFace,
-                endFace,
-                reinterpret_cast<const double *>(vf.boundaryField()[patchi].cdata()),
-                reinterpret_cast<double *>(tsf.ref().boundaryField()[patchi].data())
-            );
-            CHECK_LAST_CUDA_ERROR();
+            const deviceField<Type>& pvf = vf.boundaryField()[patchi];
+
+// --------------------------------------------------------------------------------------------
+            if (patchSize)
+            {
+                int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+                const label nComps = pTraits<Type>::nComponents;
+
+                cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    patchSize,
+                    reinterpret_cast<const double *>(pvf.cdata()),
+                    reinterpret_cast<double *>(psf.data())
+                );
+                CHECK_LAST_CUDA_ERROR();
+            }
+            if (sync)
+                deviceSynchronize();
+// --------------------------------------------------------------------------------------------
+
         }
-    deviceSynchronize();
     }
 
     return tsf;
