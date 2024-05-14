@@ -88,7 +88,7 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientIntern
 {
     tmp<deviceField<T>> tfld
     (
-        new deviceField<T>(this->size(), -T(pTraits<T>::one))
+        new deviceField<T>(this->size(), -pTraits<T>::one)
     );
     for (label cmpt = 0; cmpt < pTraits<T>::nComponents; ++cmpt)
     {
@@ -97,7 +97,6 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientIntern
         tfld.ref().replace(cmpt, temp_1.ref());
     }
     return tfld;
-    //return -T(pTraits<T>::one)*deltaCoeffs;
 }
 
 
@@ -106,7 +105,6 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientIntern
 {
     NotImplemented;
     return *this;
-//    return -T(pTraits<T>::one)*this->patch().deltaCoeffs();
 }
 
 
@@ -118,7 +116,7 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientBounda
 {
     tmp<deviceField<T>> tfld
     (
-        new deviceField<T>(this->size(), T(pTraits<T>::one))
+        new deviceField<T>(this->size(), pTraits<T>::one)
     );
     for (label cmpt = 0; cmpt < pTraits<T>::nComponents; ++cmpt)
     {
@@ -127,7 +125,6 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceCoupledPatchField<T>::gradientBounda
         tfld.ref().replace(cmpt, temp_1.ref());
     }
     return tfld;
-    //return T(pTraits<T>::one)*deltaCoeffs;
 }
 
 
@@ -148,7 +145,7 @@ Foam::deviceCoupledPatchField<T>::valueInternalCoeffs
 {
     tmp<deviceField<T>> tfld
     (
-        new deviceField<T>(this->size(), T(pTraits<T>::one))
+        new deviceField<T>(this->size(), pTraits<T>::one)
     );
     for (label cmpt = 0; cmpt <pTraits<T>::nComponents; ++cmpt)
     {
@@ -157,7 +154,6 @@ Foam::deviceCoupledPatchField<T>::valueInternalCoeffs
         tfld.ref().replace(cmpt, temp_1.ref());
     }
     return tfld;
-    //return T(pTraits<T>::one)*w;
 }
 
 
@@ -170,7 +166,7 @@ Foam::deviceCoupledPatchField<T>::valueBoundaryCoeffs
 {
     tmp<deviceField<T>> tfld
     (
-        new deviceField<T>(this->size(), T(pTraits<T>::one))
+        new deviceField<T>(this->size(), pTraits<T>::one)
     );
     for (label cmpt = 0; cmpt <pTraits<T>::nComponents; ++cmpt)
     {
@@ -179,7 +175,6 @@ Foam::deviceCoupledPatchField<T>::valueBoundaryCoeffs
         tfld.ref().replace(cmpt, temp_1.ref());
     }
     return tfld;
-    //return T(pTraits<T>::one)*(1.0 - w);
 }
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 

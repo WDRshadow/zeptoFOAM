@@ -292,11 +292,11 @@ Foam::deviceMixedPatchField<Type>::valueInternalCoeffs
 {
     tmp<deviceField<Type>> tfld
     (
-        new deviceField<Type>(this->size(), Type(pTraits<Type>::one))
+        new deviceField<Type>(this->size(), pTraits<Type>::one)
     );
     tmp<deviceField<scalar>> tone // WIP: this can be avoided by implementing a "deviceField<Type> - Type" operator
     (
-        new deviceField<scalar>(this->size(), scalar(pTraits<scalar>::one))
+        new deviceField<scalar>(this->size(), pTraits<scalar>::one)
     );
     tfld.ref()*=(tone() - valueFraction_);
     return tfld;
@@ -326,7 +326,7 @@ Foam::deviceMixedPatchField<Type>::gradientInternalCoeffs() const
 {
     tmp<deviceField<Type>> tfld
     (
-        new deviceField<Type>(this->size(), -Type(pTraits<Type>::one))
+        new deviceField<Type>(this->size(), -pTraits<Type>::one)
     );
     tfld.ref()*=(valueFraction_*this->mesh().deltaCoeffs().boundaryField()[this->patch().index()]);
     return tfld;
