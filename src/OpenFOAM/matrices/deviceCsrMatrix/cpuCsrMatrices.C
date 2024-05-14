@@ -251,7 +251,7 @@ void Foam::deviceCsrMatrix::initializeValueExt
         valuesTmp[nCells + nIntFaces + i] = lower[i];
     }
 
-    for(int i=0; i<nIntFaces; ++i)
+    for(int i=0; i<nnzExt; ++i)
     {
         valuesTmp[nCells + 2*nIntFaces + i] = extValue[i];
     }
