@@ -64,7 +64,7 @@ Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
         const deviceField<T>& internalField,
         const deviceMesh& mesh,
         const word&           type,
-              T               value
+        const  T               value
 ):
     Foam::devicePatchField<T>::devicePatchField
     (

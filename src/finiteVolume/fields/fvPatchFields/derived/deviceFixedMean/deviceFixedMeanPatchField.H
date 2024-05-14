@@ -98,7 +98,7 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh& mesh,
         const word&           type,
-              T               value
+        const  T               value
     );
 
     // Default destructor for the class

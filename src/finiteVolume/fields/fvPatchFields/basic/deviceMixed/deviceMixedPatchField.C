@@ -114,7 +114,7 @@ Foam::deviceMixedPatchField<Type>::deviceMixedPatchField
     const deviceField<Type>& internalField,
     const deviceMesh& mesh,
     const word& type,
-    Type value
+    const Type value
 )
 :
     Foam::devicePatchField<Type>::devicePatchField

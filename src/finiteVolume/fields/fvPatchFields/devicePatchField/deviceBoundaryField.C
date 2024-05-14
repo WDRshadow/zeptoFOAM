@@ -103,7 +103,7 @@ Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 (
     const deviceField<T>& internalField,
     const deviceMesh& mesh,
-    T value,
+    const T value,
     const word patchFieldType
 )
 {

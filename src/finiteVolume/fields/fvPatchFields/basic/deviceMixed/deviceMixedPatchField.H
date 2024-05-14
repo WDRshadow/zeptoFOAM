@@ -145,7 +145,7 @@ public:
             const deviceField<Type>& internalField,
             const deviceMesh& mesh,
             const word& type,
-            Type value
+            const Type value
         );
 
         //- Construct as copy
