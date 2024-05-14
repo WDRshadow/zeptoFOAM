@@ -121,7 +121,7 @@ public:
         virtual void copyOut(T* tgtData, uint64_t nElements = 0, uint64_t offset = 0) const;
 
         // Set the memory to a value for each byte of specified memory
-        virtual void memSet(T& value, uint64_t nElements = 0, uint64_t offset = 0);
+        virtual void memSet(const T& value, uint64_t nElements = 0, uint64_t offset = 0);
 
         //- Adjust allocated size of list \b without necessarily
         //  retaining old content.

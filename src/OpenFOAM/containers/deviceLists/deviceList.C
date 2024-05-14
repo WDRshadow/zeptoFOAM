@@ -30,6 +30,7 @@ License
 #include "deviceList.H"
 #include "error.H"
 
+#include <type_traits>
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -79,12 +80,7 @@ Foam::deviceList<T>::deviceList(const label size, const T value)
     {
         this->size_ = size;
         this->v_ = reinterpret_cast<T*>(MemoryPool::getInstance()->allocate(size*sizeof(T)));
-        MemoryPool::getInstance()->memSet
-        (
-            (void*)this->v_,
-            (const void*)&value,
-            sizeof(T)
-        );
+        this->memSet(value);
 
         DebugInFunction
             << " Allocating list "<< reinterpret_cast<uint64_t>(this)
@@ -294,17 +290,51 @@ void Foam::deviceList<T>::copyOut(T* tgtData, uint64_t nElements, uint64_t offse
 
 // Set the memory to a value for each byte of specified memory
 template<class T>
-void Foam::deviceList<T>::memSet(T& value, uint64_t nElements, uint64_t offset)
+void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t offset)
 {
-    if (this->v_)
+    if (!this->v_)
+        return;
+
+    if constexpr(std::is_integral<T>::value) // this works with char and label
+    {   
         MemoryPool::getInstance()->memSet
         (
             (void*)this->v_,
-            (void *)&value,
+            static_cast<int>(value),
+            nElements*sizeof(T),
+            offset*sizeof(T)
+        );
+    }
+    else if (value == pTraits<T>::zero)
+    {
+        MemoryPool::getInstance()->memSet
+        (
+            (void*)this->v_,
+            0,
+            nElements*sizeof(T),
+            offset*sizeof(T)
+        );
+    }
+    else if (value == pTraits<T>::one)
+    {
+        MemoryPool::getInstance()->memSetScalarOne
+        (
+            (void*)this->v_,
+            nElements*sizeof(T),
+            offset*sizeof(T)
+        );
+    }
+    else
+    {
+        MemoryPool::getInstance()->memSet
+        (
+            (void*)this->v_,
+            (const void*)&value,
             sizeof(T),
             nElements*sizeof(T),
             offset*sizeof(T)
         );
+    }
 }
 
 template<class T>
@@ -480,13 +510,7 @@ void Foam::deviceList<T>::operator=(const deviceList<T>& list)
 template<class T>
 void Foam::deviceList<T>::operator=(const T& value)
 {
-    if (this->v_)
-        MemoryPool::getInstance()->memSet
-        (
-            (void*)this->v_,
-            (const void*)&value,
-            sizeof(T)
-        );
+    this->memSet(value);
 }
 
 // * * * * * * * * * * * *  Explicit Instantation  * * * * * * * * * * * * * //
