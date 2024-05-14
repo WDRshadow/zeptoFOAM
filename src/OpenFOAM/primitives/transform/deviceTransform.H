@@ -40,11 +40,19 @@ Description
 #include "tensor.H"
 #include "mathematicalConstants.H"
 #include <type_traits>
+#include "deviceTransformExecutor.H"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
+
+#ifdef have_cuda
+static deviceTransformExecutor deviceTransformExec = cudaTransformExecutor();
+#else
+static deviceTransformExecutor deviceTransformExec = cpuTransformExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -59,8 +67,32 @@ inline void transform(const deviceField<tensor>& tt, deviceField<tensor>& val)
 
 //- Use rotational tensor to transform a vector.
 //  Same as (rot & v)
-void transform(const deviceField<tensor>& tt, deviceField<vector>& v);
+inline void transform
+(
+    const deviceField<tensor>& tt,
+    deviceField<vector>& v
+)
+{
 
+    std::visit
+    (
+        [
+            &tt,
+            &v
+        ]
+        (const auto& exec)
+        {
+            exec.transformTensorVector
+            (
+                tt,
+                v
+            );
+        },
+        deviceTransformExec
+    );
+    deviceSynchronize();
+
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

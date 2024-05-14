@@ -1,11 +1,12 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2016 OpenFOAM Foundation
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -25,23 +26,24 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceTransform.H"
+#include "cpuTransformExecutor.H"
 
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void Foam::transform
+void Foam::cpuTransformExecutor::transformTensorVector
 (
     const deviceField<Foam::tensor>& tt,
     deviceField<Foam::vector>& v
-)
+) const
 {
-
     for (label tensi = 0; tensi < tt.size(); tensi++)
     {
         v[tensi] = tt[tensi] & v[tensi];
     }
 }
 
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // ************************************************************************* //
+

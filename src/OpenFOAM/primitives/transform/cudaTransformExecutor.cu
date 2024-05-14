@@ -1,11 +1,12 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2016 OpenFOAM Foundation
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -25,7 +26,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceTransform.H"
+#include "cudaTransformExecutor.H"
+#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -54,13 +56,14 @@ void cudaTransformTensorVector
         }
     }
 }
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-void Foam::transform
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
+
+void Foam::cudaTransformExecutor::transformTensorVector
 (
     const deviceField<Foam::tensor>& tt,
     deviceField<Foam::vector>& v
-)
+) const
 {
     const int tensorSize = tt.size();
     int numBlocks = (tensorSize + 1) / NUM_THREADS_PER_BLOCK + 1;
@@ -71,8 +74,10 @@ void Foam::transform
         reinterpret_cast<double *>(v.data())
     );
     CHECK_LAST_CUDA_ERROR();
+    return;
 }
 
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // ************************************************************************* //
+

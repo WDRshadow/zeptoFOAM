@@ -18,5 +18,5 @@ OpenFOAM/matrices/deviceCsrMatrix/cpuCsrMatrices.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrix.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrixTemplates.C
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/deviceProcessorLduInterfaceField/cpuProcessorLduInterfaceFieldExecutor.C
-OpenFOAM/primitives/transform/cpuTransform.C
+OpenFOAM/primitives/transform/cpuTransformExecutor.C
 tools/cpuTaylorGreen.C
