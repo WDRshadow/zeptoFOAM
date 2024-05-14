@@ -1,12 +1,11 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
     Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
@@ -29,7 +28,13 @@ License
 
 #include "deviceProcessorLduInterfaceField.H"
 
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+#ifdef have_cuda
+Foam::deviceProcessorLduInterfaceFieldExecutor Foam::deviceProcessorLduInterfaceField::exec_ = cudaProcessorLduInterfaceFieldExecutor();
+#else
+Foam::deviceProcessorLduInterfaceFieldExecutor Foam::deviceProcessorLduInterfaceField::exec_ = cpuProcessorLduInterfaceFieldExecutor();
+#endif
+
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 void Foam::deviceProcessorLduInterfaceField::transformCoupleField
 (
@@ -41,14 +46,36 @@ void Foam::deviceProcessorLduInterfaceField::transformCoupleField
     {
         const deviceField<tensor>& forwardT = this->forwardT();
         const int rank = this->rank();
-        for (label tensi = 0; tensi < forwardT.size(); tensi++)
-        {
-            f[tensi] *= pow(forwardT[tensi](cmpt,cmpt),rank);
-        }
+        const int sizeF = forwardT.size();
+        const int cCmpt = int(cmpt);
+
+        std::visit
+        (
+            [
+                sizeF,
+                cCmpt,
+                rank,
+                &forwardT,
+                &f
+            ]
+            (const auto& exec)
+            {
+                exec.transformCoupleField
+                (
+                    sizeF,
+                    cCmpt,
+                    rank,
+                    forwardT,
+                    f
+                );
+            },
+            exec_
+        );
+
     }
+
+    return;
 }
 
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
 // ************************************************************************* //
+

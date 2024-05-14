@@ -38,6 +38,7 @@ SourceFiles
 */
 
 #include "deviceField.H"
+#include "deviceProcessorLduInterfaceFieldExecutor.H"
 
 #ifndef device_Processor_Ldu_Interface_Field_H
 #define device_Processor_Ldu_Interface_Field_H
@@ -51,6 +52,9 @@ namespace Foam
 
 class deviceProcessorLduInterfaceField
 {
+
+    // Executor associated with deviceProcessorLduInterfaceField. (CPU, GPU, openMP, etc.)
+    static deviceProcessorLduInterfaceFieldExecutor exec_;
 
 public:
     // Constructors

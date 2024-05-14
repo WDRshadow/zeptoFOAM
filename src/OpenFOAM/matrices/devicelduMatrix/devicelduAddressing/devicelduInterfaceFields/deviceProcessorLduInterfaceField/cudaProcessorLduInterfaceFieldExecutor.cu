@@ -1,12 +1,11 @@
-/*---------------------------------------------------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+/*---------------------------------------------------------------------------*  =========                 |
+  \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \    /   O peration     |
+    \  /    A nd           | www.openfoam.com
+     \/     M anipulation  |
 -------------------------------------------------------------------------------
-    Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+    Copyright (C) 2016-2022 OpenCFD Ltd.
     Copyright (C) 2022-2023 Cineca
 -------------------------------------------------------------------------------
 License
@@ -27,13 +26,13 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "deviceField.H"
-#include "global.cuh"
-#include "kernels.H"
+#include "cudaProcessorLduInterfaceFieldExecutor.H"
 #include "deviceProcessorLduInterfaceField.H"
-
+#include "kernels.H"
+#include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
+
 
 __global__
 void cudaTransformCoupleField
@@ -52,35 +51,33 @@ void cudaTransformCoupleField
           result[i] *= pow(forwardT[i+cmpt+3*cmpt], rank);
       }
 }
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-void Foam::deviceProcessorLduInterfaceField::transformCoupleField
+// * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
+
+void Foam::cudaProcessorLduInterfaceFieldExecutor::transformCoupleField
 (
-    deviceField<Foam::scalar>& f,
-    const Foam::direction cmpt
+    const int sizeF,
+    const int cCmpt,
+    const int rank,
+    const deviceField<tensor>& forwardT,
+    deviceField<Foam::scalar>& f
 ) const
 {
-    if (doTransform())
-    {
-        const deviceField<tensor>& forwardT = this->forwardT();
-        const int rank = this->rank();
-        const int sizeF = forwardT.size();
-        const int cCmpt = int(cmpt);
-        int numBlocks = (sizeF + 1) / NUM_THREADS_PER_BLOCK + 1;
-        cudaTransformCoupleField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            sizeF,
-            cCmpt,
-            rank,
-            reinterpret_cast<const double *>(forwardT.cdata()),
-            reinterpret_cast<double *>(f.data())
-        );
-        CHECK_LAST_CUDA_ERROR();
-    }
+    int numBlocks = (sizeF + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    cudaTransformCoupleField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        sizeF,
+        cCmpt,
+        rank,
+        reinterpret_cast<const double *>(forwardT.cdata()),
+        reinterpret_cast<double *>(f.data())
+    );
+    CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
+    return;
 }
 
-
-// * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
+// * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 // ************************************************************************* //
+
