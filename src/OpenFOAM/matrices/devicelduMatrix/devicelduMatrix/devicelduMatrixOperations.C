@@ -7,6 +7,7 @@
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2016 OpenFOAM Foundation
     Copyright (C) 2019 OpenCFD Ltd.
+    Copyright (C) 2023      Cineca
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -185,3 +186,4 @@ void Foam::devicelduMatrix::operator-=(const devicelduMatrix& A)
     }
 }
 
+// ************************************************************************* //

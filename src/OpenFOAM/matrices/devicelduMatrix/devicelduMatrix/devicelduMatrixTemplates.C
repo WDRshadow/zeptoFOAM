@@ -6,6 +6,7 @@
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2023      Cineca
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -32,7 +33,6 @@ Description
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-
 template<class Type>
 Foam::tmp<Foam::deviceField<Type>>
 Foam::devicelduMatrix::H(const tmp<Foam::deviceField<Type>>& tpsi) const
@@ -41,3 +41,5 @@ Foam::devicelduMatrix::H(const tmp<Foam::deviceField<Type>>& tpsi) const
     tpsi.clear();
     return tHpsi;
 }
+
+// ************************************************************************* //
