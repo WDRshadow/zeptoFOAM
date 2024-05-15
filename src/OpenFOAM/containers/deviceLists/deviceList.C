@@ -317,12 +317,35 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
     }
     else if (value == pTraits<T>::one)
     {
-        MemoryPool::getInstance()->memSetScalarOne
-        (
-            (void*)this->v_,
-            nElements*sizeof(T),
-            offset*sizeof(T)
-        );
+        typedef typename pTraits<T>::cmptType oneType;
+
+        if constexpr(std::is_same<oneType,scalar>::value)
+        {
+            MemoryPool::getInstance()->memSetScalarOne
+            (
+                (void*)this->v_,
+                nElements*sizeof(T),
+                offset*sizeof(T)
+            );
+        }
+        else if constexpr(std::is_same<oneType,label>::value)
+        {
+            MemoryPool::getInstance()->memSet
+            (
+                (void*)this->v_,
+                1,
+                nElements*sizeof(T),
+                offset*sizeof(T)
+            );
+        }
+        else
+        {
+            FatalErrorInFunction
+                << "unable to set memory to one at: "
+                << reinterpret_cast<uint64_t>(this->v_)
+                << abort(FatalError);
+        }
+        
     }
     else
     {
