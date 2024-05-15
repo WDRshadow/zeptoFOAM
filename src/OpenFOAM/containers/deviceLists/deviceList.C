@@ -328,7 +328,7 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
                 offset*sizeof(T)
             );
         }
-        else if constexpr(std::is_same<oneType,label>::value)
+        else if constexpr(std::is_same<oneType,label>::value && (sizeof(label)==sizeof(int)))
         {
             MemoryPool::getInstance()->memSet
             (
@@ -340,10 +340,14 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
         }
         else
         {
-            FatalErrorInFunction
-                << "unable to set memory to one at: "
-                << reinterpret_cast<uint64_t>(this->v_)
-                << abort(FatalError);
+            MemoryPool::getInstance()->memSet
+            (
+                (void*)this->v_,
+                (const void*)&value,
+                sizeof(T),
+                nElements*sizeof(T),
+                offset*sizeof(T)
+            );
         }
         
     }
