@@ -42,20 +42,20 @@ Foam::devicelduMatrix::H(const Foam::deviceField<Type>& psi) const
         new deviceField<Type>(this->mesh().nCells(), Zero)
     );
 
-    if (this->lowerPtr_ || this->upperPtr_)
+       if (this->lowerPtr_ || this->upperPtr_)
     {
-        Type* __restrict__ HpsiPtr = tHpsi.ref().data();
-        const Type* __restrict__ psiPtr = psi.cdata();
-        const label* __restrict__ uPtr = this->mesh().neighbour().cdata(); // lduAddr().upperAddr().begin();
-        const label* __restrict__ lPtr = this->mesh().owner().cdata(); // lduAddr().lowerAddr().begin();
-        const scalar* __restrict__ lowerPtr = this->lower().cdata();
-        const scalar* __restrict__ upperPtr = this->upper().cdata();
         const label nInternalFaces = this->mesh().nInternalFaces();
 
-        for (label facei=0; facei<nInternalFaces; facei++)
+        /* const deviceField<Type>& psi = psi; */
+        const deviceField<label>& u = this->mesh().neighbour();
+        const deviceField<label>& l = this->mesh().owner();
+        const deviceField<scalar>& lower = this->lower();
+        const deviceField<scalar>& upper = this->upper();
+        deviceField<Type>& Hpsi = tHpsi.ref();
+        for (label facei = 0; facei < nInternalFaces; facei++)
         {
-            HpsiPtr[uPtr[facei]] -= lowerPtr[facei]*psiPtr[lPtr[facei]];
-            HpsiPtr[lPtr[facei]] -= upperPtr[facei]*psiPtr[uPtr[facei]];
+            Hpsi[u[facei]] -= lower[facei]*psi[l[facei]];
+            Hpsi[l[facei]] -= upper[facei]*psi[u[facei]];
         }
     }
 
@@ -66,40 +66,39 @@ template<class Type>
 Foam::tmp<Foam::deviceField<Type>>
 Foam::devicelduMatrix::faceH(const Foam::deviceField<Type>& psi) const
 {
-    if (this->lowerPtr_ || this->upperPtr_)
+    tmp<deviceField<Type>> tfaceHpsi
+    (
+        new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
+    );
+
+       if (this->lowerPtr_ || this->upperPtr_)
     {
-        const Type* __restrict__ psiPtr = psi.cdata();
-
-        const label* __restrict__ uPtr = this->mesh().neighbour().cdata();
-        const label* __restrict__ lPtr = this->mesh().owner().cdata();
-
-        const scalar* __restrict__ lowerPtr = this->lower().cdata();
-        const scalar* __restrict__ upperPtr = this->upper().cdata();
-
         const label nInternalFaces = this->mesh().nInternalFaces();
-        tmp<deviceField<Type>> tfaceHpsi
-        (
-            new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
-        );
 
-        Type* __restrict__ faceHpsiPtr = tfaceHpsi.ref().data();
+        /* const deviceField<Type>& psi = psi; */
+        const deviceField<label>& u = this->mesh().neighbour();
+        const deviceField<label>& l = this->mesh().owner();
+        const deviceField<scalar>& lower = this->lower();
+        const deviceField<scalar>& upper = this->upper();
+        deviceField<Type>& faceHpsi = tfaceHpsi.ref();
 
-        for (label facei=0; facei<nInternalFaces; ++facei)
+        for (label facei = 0; facei < nInternalFaces; ++facei)
         {
-            faceHpsiPtr[facei] =
-                upperPtr[facei]*psiPtr[uPtr[facei]]
-              - lowerPtr[facei]*psiPtr[lPtr[facei]];
+            faceHpsi[facei] =
+                upper[facei]*psi[u[facei]]
+              - lower[facei]*psi[l[facei]];
         }
 
-        return tfaceHpsi;
+    }
+    else
+    {
+        FatalErrorInFunction
+            << "Cannot calculate faceH"
+            " the matrix does not have any off-diagonal coefficients."
+            << exit(FatalError);
     }
 
-    FatalErrorInFunction
-        << "Cannot calculate faceH"
-           " the matrix does not have any off-diagonal coefficients."
-        << exit(FatalError);
-
-    return nullptr;
+    return tfaceHpsi;
 }
 
 

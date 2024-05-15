@@ -40,23 +40,24 @@ void Foam::devicelduMatrix::sumA
 
 ) const
 {
-    const int* owner = this->mesh_.owner().cdata();
-    const int* neighbour = this->mesh_.neighbour().cdata();
-    const double* diag = this->diagPtr_->cdata();
-    const double* upper = this->upperPtr_->cdata();
-    const double* lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
-    double* sumAPtr = sumA.data();
-    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    const label nCells = this->mesh_.nCells();
+    const label nFaces = this->mesh_.nInternalFaces();
+
+    const deviceField<label>& owner = this->mesh_.owner();
+    const deviceField<label>& neighbour = this->mesh_.neighbour();
+    const deviceField<scalar>& diag = *(this->diagPtr_);
+    const deviceField<scalar>& upper = *(this->upperPtr_);
+    const deviceField<scalar>& lower = (this->symmetric()) ? *(this->upperPtr_) : *(this->lowerPtr_);
+    /* deviceField<scalar>& sumA = sumA; */
+    for (int celli = 0; celli < nCells; ++celli)
     {
-        sumAPtr[celli] = diag[celli];
+        sumA[celli] = diag[celli];
     }
 
-    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    for (int facei = 0; facei < nFaces; ++facei)
     {
-        int own = owner[facei];
-        int nei = neighbour[facei];
-        sumAPtr[own] += upper[facei];
-        sumAPtr[nei] += lower[facei];
+        sumA[owner[facei]] += upper[facei];
+        sumA[neighbour[facei]] += lower[facei];
     }
 
     return;
@@ -70,24 +71,9 @@ void Foam::devicelduMatrix::sumA
 
 ) const
 {
-    const int* owner = this->mesh_.owner().cdata();
-    const int* neighbour = this->mesh_.neighbour().cdata();
-    const double* diag = this->diagPtr_->cdata();
-    const double* upper = this->upperPtr_->cdata();
-    const double* lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
-    double* sumAPtr = sumA.data();
-    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
-    {
-        sumAPtr[celli] = diag[celli];
-    }
 
-    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-    {
-        int own = owner[facei];
-        int nei = neighbour[facei];
-        sumAPtr[own] += upper[facei];
-        sumAPtr[nei] += lower[facei];
-    }
+    //- Sum the coefficients on each row of the matrix
+    this->sumA(sumA);
 
     // Add the interface internal coefficients to diagonal
     // and the interface boundary coefficients to the sum-off-diagonal
@@ -96,13 +82,14 @@ void Foam::devicelduMatrix::sumA
         if (interfaces.set(patchi))
         {
             const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
-            const int endFace = this->mesh_.boundaryMesh()[patchi].end();
+            const int patchSize = this->mesh_.boundaryMesh()[patchi].size();
+
+            const deviceField<label>& owner = this->mesh_.owner();
             const deviceField<scalar>& pCoeffs = interfaceBouCoeffs[patchi];
-            for(int facei=beginFace; facei<endFace; ++facei)
+            /* deviceField<scalar>& sumA = sumA; */
+            for(int facei = 0; facei < patchSize; ++facei)
             {
-                // Extract indices
-                int iLocFace = facei - beginFace;
-                sumAPtr[owner[facei]] -= pCoeffs[iLocFace];
+                sumA[owner[facei + beginFace]] -= pCoeffs[facei];
             }
         }
     }
@@ -116,26 +103,25 @@ void Foam::devicelduMatrix::Amul
     const deviceField<scalar>& psi
 ) const
 {
-    const label startRequest = UPstream::nRequests();
+    const label nCells = this->mesh_.nCells();
+    const label nFaces = this->mesh_.nInternalFaces();
 
-    const int*  owner = this->mesh_.owner().cdata();
-    const int*  neighbour = this->mesh_.neighbour().cdata();
-    const double*  diag = this->diagPtr_->cdata();
-    const double*  upper = this->upperPtr_->cdata();
-    const double*  lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
-    const double*  psiPtr = psi.cdata();
-    double* ApsiPtr = Apsi.data();
-    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    const deviceField<label>& owner = this->mesh_.owner();
+    const deviceField<label>& neighbour = this->mesh_.neighbour();
+    const deviceField<scalar>& diag = *(this->diagPtr_);
+    const deviceField<scalar>& upper = *(this->upperPtr_);
+    const deviceField<scalar>& lower = (this->symmetric()) ? *(this->upperPtr_) : *(this->lowerPtr_);
+    /* const deviceField<scalar>& psi = psi; */
+    /* deviceField<scalar>& Apsi = Apsi; */
+    for (int celli = 0; celli < nCells; ++celli)
     {
-        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
+        Apsi[celli] = diag[celli]*psi[celli];
     }
 
-    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    for (int facei = 0; facei < nFaces; ++facei)
     {
-        int own = owner[facei];
-        int nei = neighbour[facei];
-        ApsiPtr[own] += upper[facei]*psiPtr[nei];
-        ApsiPtr[nei] += lower[facei]*psiPtr[own];
+        Apsi[owner[facei]] += upper[facei]*psi[neighbour[facei]];
+        Apsi[neighbour[facei]] += lower[facei]*psi[owner[facei]];
     }
 
     return;
@@ -163,25 +149,7 @@ void Foam::devicelduMatrix::Amul
         cmpt
     );
 
-    const int*  owner = this->mesh_.owner().cdata();
-    const int*  neighbour = this->mesh_.neighbour().cdata();
-    const double*  diag = this->diagPtr_->cdata();
-    const double*  upper = this->upperPtr_->cdata();
-    const double*  lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
-    const double*  psiPtr = psi.cdata();
-    double* ApsiPtr = Apsi.data();
-    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
-    {
-        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
-    }
-
-    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-    {
-        int own = owner[facei];
-        int nei = neighbour[facei];
-        ApsiPtr[own] += upper[facei]*psiPtr[nei];
-        ApsiPtr[nei] += lower[facei]*psiPtr[own];
-    }
+    this->Amul(Apsi, psi);
 
     // Update interface interfaces
     updateMatrixInterfaces
@@ -202,29 +170,27 @@ void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
 ) const
 {
-    const int*  owner = this->mesh_.owner().cdata();
-    const int*  neighbour = this->mesh_.neighbour().cdata();
-    const double*  diag = this->diagPtr_->cdata();
-    const double*  upper = this->upperPtr_->cdata();
-    const double*  lower = (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata();
-    const double*  psiPtr = psi.cdata();
-    double* ApsiPtr = Apsi.data();
-    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
+    const label nCells = this->mesh_.nCells();
+    const label nFaces = this->mesh_.nInternalFaces();
+
+    const deviceField<label>& owner = this->mesh_.owner();
+    const deviceField<label>& neighbour = this->mesh_.neighbour();
+    const deviceField<scalar>& diag = *(this->diagPtr_);
+    const deviceField<scalar>& upper = *(this->upperPtr_);
+    const deviceField<scalar>& lower = (this->symmetric()) ? *(this->upperPtr_) : *(this->lowerPtr_);
+    /* const deviceField<scalar>& psi = psi; */
+    /* deviceField<scalar>& sumA = sumA; */
+    for (int celli = 0; celli < nCells; ++celli)
     {
-        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
+        Apsi[celli] = diag[celli]*psi[celli];
     }
 
-    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
+    for (int facei = 0; facei < nFaces; ++facei)
     {
-        int own = owner[facei];
-        int nei = neighbour[facei];
-        ApsiPtr[own] += lower[facei]*psiPtr[nei];
-        ApsiPtr[nei] += upper[facei]*psiPtr[own];
+        Apsi[owner[facei]] += lower[facei]*psi[neighbour[facei]];
+        Apsi[neighbour[facei]] += upper[facei]*psi[owner[facei]];
     }
     return;
 }
@@ -259,18 +225,7 @@ void Foam::devicelduMatrix::Tmul
         cmpt
     );
 
-    for (int celli = 0; celli < this->mesh_.nCells(); ++celli)
-    {
-        ApsiPtr[celli] = diag[celli]*psiPtr[celli];
-    }
-
-    for (int facei = 0; facei < this->mesh_.nInternalFaces(); ++facei)
-    {
-        int own = owner[facei];
-        int nei = neighbour[facei];
-        ApsiPtr[own] += lower[facei]*psiPtr[nei];
-        ApsiPtr[nei] += upper[facei]*psiPtr[own];
-    }
+    this->Tmul(Apsi, psi);
 
     // Update interface interfaces
     updateMatrixInterfaces
@@ -296,8 +251,9 @@ Foam::scalar Foam::devicelduMatrix::solver::normFactor
 ) const
 {
     // --- Calculate A dot reference value of psi
-    matrix_.sumA(tmpField, this->interfaceBouCoeffs_, this->interfaces_);
     //matrix_.sumA(tmpField);
+    matrix_.sumA(tmpField, this->interfaceBouCoeffs_, this->interfaces_);
+
     label psiSize = psi.size();
     scalar psiSum = sum(psi);
     sumReduce(psiSum, psiSize, UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
@@ -307,14 +263,12 @@ Foam::scalar Foam::devicelduMatrix::solver::normFactor
     scalar result = 0;
     deviceField<scalar> temp(1);
     temp.copyIn(&result);
-    const double* ApsiPtr = Apsi.cdata();
-    const double* avgPsiSumA = tmpField.cdata();
-    const double* sourcePtr = source.cdata();
-    double* normFactor = temp.data();
-    for (int celli = 0; celli < psi.size(); ++celli)
+
+    const label size = psi.size();
+    for (int celli = 0; celli < size; ++celli)
     {
-        *normFactor += std::abs(ApsiPtr[celli]   - avgPsiSumA[celli]);
-        *normFactor += std::abs(sourcePtr[celli] - avgPsiSumA[celli]);
+        temp[0] += std::abs(Apsi[celli]   - tmpField[celli]);
+        temp[0] += std::abs(source[celli] - tmpField[celli]);
     }
     temp.copyOut(&result);
     reduce(result, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
