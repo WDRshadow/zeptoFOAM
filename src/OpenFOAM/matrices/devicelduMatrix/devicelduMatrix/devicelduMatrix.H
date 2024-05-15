@@ -58,6 +58,7 @@ SourceFiles
 #include "deviceProcessorPatchField.H"
 #include "devicelduInterfaceField.H"
 #include "deviceField.H"
+#include "devicelduMatrixExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -74,6 +75,9 @@ class devicelduMatrix;
 
 class devicelduMatrix
 {
+    // Executor associated with devicelduMatrix. (CPU, GPU, openMP, etc.)
+    static devicelduMatrixExecutor exec_;
+
     // Private Data
 
         //- LDU mesh reference

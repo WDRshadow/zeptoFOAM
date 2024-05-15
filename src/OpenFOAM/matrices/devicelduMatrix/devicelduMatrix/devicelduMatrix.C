@@ -30,6 +30,12 @@ License
 #include "devicelduMatrix.H"
 #include "kernels.H"
 
+#ifdef have_cuda
+Foam::devicelduMatrixExecutor Foam::devicelduMatrix::exec_ = cudalduMatrixExecutor();
+#else
+Foam::devicelduMatrixExecutor Foam::devicelduMatrix::exec_ = cpulduMatrixExecutor();
+#endif
+
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam
@@ -332,6 +338,335 @@ void Foam::devicelduMatrix::negate()
     }
 }
 
+//- Sum the coefficients on each row of the matrix
+void Foam::devicelduMatrix::sumA
+(
+    deviceField<scalar>& sumA
+) const
+{
+
+    std::visit
+    (
+        [
+            this,
+            &sumA
+        ]
+        (const auto& exec)
+        {
+            exec.computeSumADiag
+            (
+                *this,
+                sumA
+            );
+           },
+        exec_
+    );
+    deviceSynchronize();
+
+    std::visit
+    (
+        [
+            this,
+            &sumA
+        ]
+        (const auto& exec)
+        {
+            exec.computeSumAOffDiag
+            (
+                *this,
+                sumA
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    return;
+}
+
+//- Sum the coefficients on each row of the matrix
+void Foam::devicelduMatrix::sumA
+(
+    deviceField<scalar>& sumA,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField>& interfaces
+
+) const
+{
+
+    //- Sum the coefficients on each row of the matrix
+    this->sumA(sumA);
+
+    // Add the interface internal coefficients to diagonal
+    // and the interface boundary coefficients to the sum-off-diagonal
+    forAll(interfaces, patchi)
+    {
+        if (interfaces.set(patchi))
+        {
+            const deviceField<scalar>& pCoeffs = interfaceBouCoeffs[patchi];
+
+            std::visit
+            (
+                [
+                    this,
+                    patchi,
+                    &pCoeffs,
+                    &sumA
+                ]
+                (const auto& exec)
+                {
+                    exec.computeSumAInterfaces
+                    (
+                        *this,
+                        patchi,
+                        pCoeffs,
+                        sumA
+                    );
+                },
+                exec_
+            );
+            deviceSynchronize();
+
+        }
+    }
+
+    return;
+}
+
+void Foam::devicelduMatrix::Amul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi
+) const
+{
+
+    std::visit
+    (
+        [
+            this,
+            &psi,
+            &Apsi
+        ]
+        (const auto& exec)
+        {
+            exec.computeAmulDiag
+            (
+                *this,
+                psi,
+                Apsi
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    std::visit
+    (
+        [
+            this,
+            &psi,
+            &Apsi
+        ]
+        (const auto& exec)
+        {
+            exec.computeAmulOffDiag
+            (
+                *this,
+                psi,
+                Apsi
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    return;
+}
+
+void Foam::devicelduMatrix::Amul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
+    const direction cmpt
+) const
+{
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
+
+    this->Amul(Apsi, psi);
+
+    // Update interface interfaces
+    updateMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt,
+        startRequest
+    );
+
+    return;
+}
+
+void Foam::devicelduMatrix::Tmul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi
+) const
+{
+
+    std::visit
+    (
+        [
+            this,
+            &psi,
+            &Apsi
+        ]
+        (const auto& exec)
+        {
+            exec.computeAmulDiag
+            (
+                *this,
+                psi,
+                Apsi
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    std::visit
+    (
+        [
+            this,
+            &psi,
+            &Apsi
+        ]
+        (const auto& exec)
+        {
+            exec.computeTmulOffDiag
+            (
+                *this,
+                psi,
+                Apsi
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    return;
+}
+
+void Foam::devicelduMatrix::Tmul
+(
+    deviceField<scalar>& Apsi,
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
+    const direction cmpt
+) const
+{
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceIntCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
+
+    this->Tmul(Apsi, psi);
+
+    // Update interface interfaces
+    updateMatrixInterfaces
+    (
+        true,
+        interfaceIntCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt,
+        startRequest
+    );
+
+    return;
+}
+
+Foam::scalar Foam::devicelduMatrix::solver::normFactor
+(
+    const deviceField<scalar>& psi,
+    const deviceField<scalar>& source,
+    const deviceField<scalar>& Apsi,
+    deviceField<scalar>& tmpField
+) const
+{
+    // --- Calculate A dot reference value of psi
+    //matrix_.sumA(tmpField);
+    matrix_.sumA(tmpField, this->interfaceBouCoeffs_, this->interfaces_);
+
+    label psiSize = psi.size();
+    scalar psiSum = sum(psi);
+    sumReduce(psiSum, psiSize, UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+
+    tmpField *= psiSum/psiSize;
+
+    scalar result = 0;
+    deviceField<scalar> temp(1);
+    temp.copyIn(&result);
+
+    const label size = psi.size();
+
+    std::visit
+    (
+        [
+            size,
+            &Apsi,
+            &tmpField,
+            &source,
+            &temp
+        ]
+        (const auto& exec)
+        {
+            exec.computeNormFactor
+            (
+                size,
+                Apsi,
+                tmpField,
+                source,
+                temp
+            );
+        },
+        exec_
+    );
+    deviceSynchronize();
+
+    temp.copyOut(&result);
+    reduce(result, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+    return result + solverPerformance::small_;
+
+    // Equivalent at convergence:
+    // return 2*gSumMag(source) + solverPerformance::small_;
+
+}
 
 /* void Foam::devicelduMatrix::setResidualField
 (

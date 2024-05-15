@@ -15,7 +15,6 @@ finiteVolume/interpolation/surfaceInterpolation/schemes/deviceFilteredLinear3V/c
 finiteVolume/cfdTools/general/adjustPhi/cpuAdjustPhiExecutor.C
 OpenFOAM/fields/Fields/deviceField/cpuFieldExecutor.C
 OpenFOAM/matrices/deviceCsrMatrix/cpuCsrMatrices.C
-OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrix.C
-OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrixTemplates.C
+OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrixExecutor.C
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/deviceProcessorLduInterfaceField/cpuProcessorLduInterfaceFieldExecutor.C
 OpenFOAM/primitives/transform/cpuTransformExecutor.C

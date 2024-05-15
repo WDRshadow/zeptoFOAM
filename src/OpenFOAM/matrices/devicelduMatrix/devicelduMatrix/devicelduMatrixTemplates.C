@@ -30,8 +30,47 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "devicelduMatrix.H"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::H(const Foam::deviceField<Type>& psi) const
+{
+    tmp<deviceField<Type>> tHpsi
+    (
+        new deviceField<Type>(this->mesh().nCells(), Zero)
+    );
+
+    if (this->lowerPtr_ || this->upperPtr_)
+    {
+        deviceField<Type>& Hpsi = tHpsi.ref();
+
+        std::visit
+        (
+            [
+                this,
+                &psi,
+                &Hpsi
+            ]
+            (const auto& exec)
+            {
+                exec.template computeH<Type>
+                (
+                    *this,
+                    psi,
+                    Hpsi
+                );
+            },
+            exec_
+        );
+        deviceSynchronize();
+
+    }
+
+    return tHpsi;
+}
 
 template<class Type>
 Foam::tmp<Foam::deviceField<Type>>
@@ -40,6 +79,60 @@ Foam::devicelduMatrix::H(const tmp<Foam::deviceField<Type>>& tpsi) const
     tmp<deviceField<Type>> tHpsi(H(tpsi()));
     tpsi.clear();
     return tHpsi;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::faceH(const Foam::deviceField<Type>& psi) const
+{
+    tmp<deviceField<Type>> tfaceHpsi
+    (
+        new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
+    );
+
+       if (this->lowerPtr_ || this->upperPtr_)
+    {
+        deviceField<Type>& faceHpsi = tfaceHpsi.ref();
+
+        std::visit
+        (
+            [
+                this,
+                &psi,
+                &faceHpsi
+            ]
+            (const auto& exec)
+            {
+                exec.template computeFaceH<Type>
+                (
+                    *this,
+                    psi,
+                    faceHpsi
+                );
+            },
+            exec_
+        );
+        deviceSynchronize();
+
+    }
+    else
+    {
+        FatalErrorInFunction
+            << "Cannot calculate faceH"
+            " the matrix does not have any off-diagonal coefficients."
+            << exit(FatalError);
+    }
+
+    return tfaceHpsi;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>>
+Foam::devicelduMatrix::faceH(const tmp<Foam::deviceField<Type>>& tpsi) const
+{
+    tmp<deviceField<Type>> tfaceHpsi(faceH(tpsi()));
+    tpsi.clear();
+    return tfaceHpsi;
 }
 
 // ************************************************************************* //
