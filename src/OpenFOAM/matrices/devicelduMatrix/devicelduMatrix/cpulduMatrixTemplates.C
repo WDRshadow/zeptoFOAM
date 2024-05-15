@@ -114,40 +114,24 @@ Foam::devicelduMatrix::faceH(const tmp<Foam::deviceField<Type>>& tpsi) const
 
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template Foam::tmp<Foam::deviceField<Foam::scalar>>
-Foam::devicelduMatrix::H
-(
-    const deviceField<scalar>& psi
-) const;
+#define makedevicelduMatrixTemplates(Type)            \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> \
+    Foam::devicelduMatrix::H<Foam::Type>              \
+    (                                                 \
+        const deviceField<Type>& psi                  \
+    ) const;                                          \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> \
+    Foam::devicelduMatrix::faceH<Foam::Type>          \
+    (                                                 \
+        const deviceField<Type>& psi                  \
+    ) const;                                          \
+    template Foam::tmp<Foam::deviceField<Foam::Type>> \
+    Foam::devicelduMatrix::faceH<Foam::Type>          \
+    (                                                 \
+        const tmp<deviceField<Type>>& tpsi            \
+    ) const;
 
-template Foam::tmp<Foam::deviceField<Foam::vector>>
-Foam::devicelduMatrix::H
-(
-    const deviceField<vector>& psi
-) const;
-
-template Foam::tmp<Foam::deviceField<Foam::scalar>>
-Foam::devicelduMatrix::faceH
-(
-    const deviceField<scalar>& psi
-) const;
-
-template Foam::tmp<Foam::deviceField<Foam::vector>>
-Foam::devicelduMatrix::faceH
-(
-    const deviceField<vector>& psi
-) const;
-
-template Foam::tmp<Foam::deviceField<Foam::scalar>>
-Foam::devicelduMatrix::faceH
-(
-    const tmp<deviceField<scalar>>& tpsi
-) const;
-
-template Foam::tmp<Foam::deviceField<Foam::vector>>
-Foam::devicelduMatrix::faceH
-(
-    const tmp<deviceField<vector>>& tpsi
-) const;
+makedevicelduMatrixTemplates(scalar)
+makedevicelduMatrixTemplates(vector)
 
 // ************************************************************************* //
