@@ -74,19 +74,17 @@ __global__
 void cudaComputeSumAInterfaces
 (
     const int beginFace,
-    const int endFace,
+    const int patchSize,
     const int * const owner,
     const double * const intBouCoeffs,
     double * const sumA
 )
 {
-    int iLocFace = blockIdx.x * blockDim.x + threadIdx.x;
-    int facei = beginFace + iLocFace;
-    if (facei < endFace)
+    int facei = blockIdx.x * blockDim.x + threadIdx.x;
+    if (facei < patchSize)
     {
-        // Extract indices
-        int own = owner[facei];
-        atomicAdd(&sumA[own],-intBouCoeffs[iLocFace]);
+        int own = owner[facei + beginFace];
+        atomicAdd(&sumA[own],-intBouCoeffs[facei]);
     }
 }
 
@@ -168,23 +166,32 @@ void Foam::devicelduMatrix::sumA
     deviceField<scalar>& sumA
 ) const
 {
-    int numBlocks = (this->mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label nCells = this->mesh_.nCells();
+    const label nFaces = this->mesh_.nInternalFaces();
+
+    const deviceField<label>& owner = this->mesh_.owner();
+    const deviceField<label>& neighbour = this->mesh_.neighbour();
+    const deviceField<scalar>& diag = *(this->diagPtr_);
+    const deviceField<scalar>& upper = *(this->upperPtr_);
+    const deviceField<scalar>& lower = (this->symmetric()) ? *(this->upperPtr_) : *(this->lowerPtr_);
+    /* deviceField<scalar>& sumA = sumA; */
+    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->mesh_.nCells(),
-        this->diagPtr_->cdata(),
+        nCells,
+        diag.cdata(),
         sumA.data()
     );
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
-    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    /* int */ numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->mesh_.nInternalFaces(),
-        this->mesh_.owner().cdata(),
-        this->mesh_.neighbour().cdata(),
-        this->upperPtr_->cdata(),
-        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        upper.cdata(),
+        lower.cdata(),
         sumA.data()
     );
     CHECK_LAST_CUDA_ERROR();
@@ -200,27 +207,9 @@ void Foam::devicelduMatrix::sumA
 
 ) const
 {
-    int numBlocks = this->mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        this->mesh_.nCells(),
-        this->diagPtr_->cdata(),
-        sumA.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
-    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        this->mesh_.nInternalFaces(),
-        this->mesh_.owner().cdata(),
-        this->mesh_.neighbour().cdata(),
-        this->upperPtr_->cdata(),
-        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
-        sumA.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
+
+   //- Sum the coefficients on each row of the matrix
+    this->sumA(sumA);
 
     // Add the interface internal coefficients to diagonal
     // and the interface boundary coefficients to the sum-off-diagonal
@@ -228,13 +217,19 @@ void Foam::devicelduMatrix::sumA
     {
         if (interfaces.set(patchi))
         {
-            numBlocks = (this->mesh_.boundaryMesh()[patchi].size() + 1) / NUM_THREADS_PER_BLOCK + 1;
+            const int beginFace = this->mesh_.boundaryMesh()[patchi].begin();
+            const int patchSize = this->mesh_.boundaryMesh()[patchi].size();
+
+            const deviceField<label>& owner = this->mesh_.owner();
+            const deviceField<scalar>& pCoeffs = interfaceBouCoeffs[patchi];
+            /* deviceField<scalar>& sumA = sumA; */
+            int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
             cudaComputeSumAInterfaces<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
             (
-                this->mesh_.boundaryMesh()[patchi].begin(),
-                this->mesh_.boundaryMesh()[patchi].end(),
-                this->mesh_.owner().cdata(),
-                interfaceBouCoeffs[patchi].cdata(),
+                beginFace,
+                patchSize,
+                owner.cdata(),
+                pCoeffs.cdata(),
                 sumA.data()
             );
             CHECK_LAST_CUDA_ERROR();
@@ -248,29 +243,36 @@ void Foam::devicelduMatrix::Amul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
 ) const
 {
-    int numBlocks = (mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label nCells = this->mesh_.nCells();
+    const label nFaces = this->mesh_.nInternalFaces();
+
+    const deviceField<label>& owner = this->mesh_.owner();
+    const deviceField<label>& neighbour = this->mesh_.neighbour();
+    const deviceField<scalar>& diag = *(this->diagPtr_);
+    const deviceField<scalar>& upper = *(this->upperPtr_);
+    const deviceField<scalar>& lower = (this->symmetric()) ? *(this->upperPtr_) : *(this->lowerPtr_);
+    /* const deviceField<scalar>& psi = psi; */
+    /* deviceField<scalar>& Apsi = Apsi; */
+    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        mesh_.nCells(),
-        this->diagPtr_->cdata(),
+        nCells,
+        diag.cdata(),
         psi.cdata(),
         Apsi.data()
     );
     CHECK_LAST_CUDA_ERROR();
     cudaDeviceSynchronize();
-    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->mesh_.nInternalFaces(),
-        this->mesh_.owner().cdata(),
-        this->mesh_.neighbour().cdata(),
-        this->upperPtr_->cdata(),
-        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        upper.cdata(),
+        lower.cdata(),
         psi.cdata(),
         Apsi.data()
     );
@@ -301,29 +303,7 @@ void Foam::devicelduMatrix::Amul
         cmpt
     );
 
-    int numBlocks = mesh_.nCells() / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        mesh_.nCells(),
-        this->diagPtr_->cdata(),
-        psi.cdata(),
-        Apsi.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    cudaDeviceSynchronize();
-    numBlocks = this->mesh_.nInternalFaces() / NUM_THREADS_PER_BLOCK + 1;
-    cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        this->mesh_.nInternalFaces(),
-        this->mesh_.owner().cdata(),
-        this->mesh_.neighbour().cdata(),
-        this->upperPtr_->cdata(),
-        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
-        psi.cdata(),
-        Apsi.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
+    this->Amul(Apsi, psi);
 
     // Update interface interfaces
     updateMatrixInterfaces
@@ -343,29 +323,36 @@ void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
     const deviceField<scalar>& psi
-    /* const FieldField<Field, scalar>&,
-    const lduInterfaceFieldPtrsList&,
-    const direction cmpt */
 ) const
 {
-    int numBlocks = (mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label nCells = this->mesh_.nCells();
+    const label nFaces = this->mesh_.nInternalFaces();
+
+    const deviceField<label>& owner = this->mesh_.owner();
+    const deviceField<label>& neighbour = this->mesh_.neighbour();
+    const deviceField<scalar>& diag = *(this->diagPtr_);
+    const deviceField<scalar>& upper = *(this->upperPtr_);
+    const deviceField<scalar>& lower = (this->symmetric()) ? *(this->upperPtr_) : *(this->lowerPtr_);
+    /* const deviceField<scalar>& psi = psi; */
+    /* deviceField<scalar>& sumA = sumA; */
+    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        mesh_.nCells(),
-        this->diagPtr_->cdata(),
+        nCells,
+        diag.cdata(),
         psi.cdata(),
         Apsi.data()
     );
     CHECK_LAST_CUDA_ERROR();
     cudaDeviceSynchronize();
-    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
-        this->mesh_.nInternalFaces(),
-        this->mesh_.owner().cdata(),
-        this->mesh_.neighbour().cdata(),
-        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
-        this->upperPtr_->cdata(),
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        lower.cdata(),
+        upper.cdata(),
         psi.cdata(),
         Apsi.data()
     );
@@ -396,29 +383,8 @@ void Foam::devicelduMatrix::Tmul
         cmpt
     );
 
-    int numBlocks = (mesh_.nCells() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        mesh_.nCells(),
-        this->diagPtr_->cdata(),
-        psi.cdata(),
-        Apsi.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    cudaDeviceSynchronize();
-    numBlocks = (this->mesh_.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        this->mesh_.nInternalFaces(),
-        this->mesh_.owner().cdata(),
-        this->mesh_.neighbour().cdata(),
-        (this->symmetric()) ? this->upperPtr_->cdata() : this->lowerPtr_->cdata(),
-        this->upperPtr_->cdata(),
-        psi.cdata(),
-        Apsi.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
+    this->Tmul(Apsi, psi);
+
     // Update interface interfaces
     updateMatrixInterfaces
     (
@@ -454,10 +420,12 @@ Foam::scalar Foam::devicelduMatrix::solver::normFactor
     scalar result = 0;
     deviceField<scalar> temp(1);
     temp.copyIn(&result);
+
+    const label size = psi.size();
     int numBlocks = (psi.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaComputeNormFactor<<<numBlocks, NUM_THREADS_PER_BLOCK>>> // |Apsi - tmpField| - |source - tmpField|
     (
-        psi.size(),
+        size,
         Apsi.cdata(),
         tmpField.cdata(),
         source.cdata(),
