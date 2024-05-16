@@ -250,13 +250,13 @@ int main(int argc, char *argv[])
             (
                 "phiHbyA",
                 fvc::flux(HbyA)
-              // + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
+              + fvc::interpolate(rAU)*fvc::ddtCorr(U, phi)
             );
             deviceSurfaceScalarField devPhiHbyA
             (
                 "devPhiHbyA",
                 devicefvc::flux(devHbyA)
-              // + devicefvc::interpolate(rAU)*devicefvc::ddtCorr(U, phi)
+              + devicefvc::interpolate(devrAU)*devicefvc::ddtCorr(devU, devphi)
             );
 
             // ------------------------------------------------
