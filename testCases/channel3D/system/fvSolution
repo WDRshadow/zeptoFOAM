@@ -152,9 +152,9 @@ relaxationFactors
 {
     equations
     {
-        U             0.5;
-        p             0.5;
-        ".*"          0.5;
+        U             1.0;
+        p             1.0;
+        ".*"          1.0;
     }
 }
 
