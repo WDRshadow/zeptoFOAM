@@ -291,8 +291,8 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
     if (!this->v_)
         return;
 
-    if constexpr(std::is_integral<T>::value) // this works with char and label
-    {
+    if constexpr(std::is_integral<T>::value && (sizeof(label)==sizeof(int)))
+    {   
         MemoryPool::getInstance()->memSet
         (
             (void*)this->v_,
