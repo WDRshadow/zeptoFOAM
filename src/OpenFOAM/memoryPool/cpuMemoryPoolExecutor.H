@@ -86,8 +86,17 @@ public:
                 tmpPtr[i+j] = tmpValue[j];                
             } 
         }
-    };   
-    
+    };
+
+    void memSetScalarOne(void* ptr, const size_t sizeInBytes) const
+    {
+        scalar* tmpPtr = static_cast<scalar*>(ptr);
+        for (size_t i = 0; i < sizeInBytes/sizeof(scalar); i++)
+        {
+            tmpPtr[i] = 1.0;
+        }
+    };
+
     void memSet(void* ptr, const uint64_t sizeInBytes, const int value) const
     {
         std::memset(ptr, value, sizeInBytes);
