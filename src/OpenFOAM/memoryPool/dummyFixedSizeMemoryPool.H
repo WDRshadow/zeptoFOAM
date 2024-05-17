@@ -1,0 +1,163 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2011-2016 OpenFOAM Foundation
+    Copyright (C) 2017-2022 OpenCFD Ltd.
+    Copyright (C) 2022-2023 Cineca
+-------------------------------------------------------------------------------
+License
+    This file is part of OpenFOAM.
+
+    OpenFOAM is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    OpenFOAM is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    dummyFixedSizeMemoryPool
+
+Description
+    A naive implementation of a memory pool with a fixed size
+
+SourceFiles
+    MemoryPool.H
+    dummyFixedSizeMemoryPool.H
+    dummyFixedSizeMemoryPool.C
+*/
+
+
+#ifndef dummy_fixed_Size_Memory_Pool_Executor_H
+#define dummy_fixed_Size_Memory_Pool_Executor_H
+
+#include <iostream>
+#include "MemoryPool.H"
+#include "memoryPoolExecutor.H"
+
+namespace Foam
+{
+
+class dummyFixedSizeMemoryPool:
+    public MemoryPool
+{
+
+private:
+
+    // Executor associated with the memory Pool. (CPU, GPU, openMP, etc.)
+    const memoryPoolExecutor exec_;
+
+    // Private constructor to prevent instancing
+    dummyFixedSizeMemoryPool(uint64_t estimatedNumBytes = 134217728);
+
+protected:
+    uint64_t v_ = 1;
+public:
+    
+    //declare interface as friend
+    friend class MemoryPool;
+
+    // Static Data
+        ClassName("dummyFixedSizeMemoryPool");
+
+    // Class destructor
+    virtual ~dummyFixedSizeMemoryPool();
+
+    // new function
+    void* allocate(uint64_t size, void* ptr = nullptr);
+
+    // free function
+    void free(void* ptr);
+
+    // Returns size of array (in bytes if type not specified)
+    uint64_t arraySizeInBytes(void* poolPtr);
+
+    // Copies data in pool
+    void copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
+
+    // Copies data from pool
+    void copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes = 0, uint64_t offsetInBytes = 0);
+
+    // Set the memory to a value for each byte of specified memory
+    void memSet
+    (
+        void* poolPtr,
+        const void* value,
+        size_t sizeOfValue,
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
+    );
+
+    // Set the memory to scalar one
+    void memSetScalarOne
+    (
+        void* poolPtr,
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
+    );
+    // Set the memory to an int value using built-in memSet function
+    void memSet
+    (
+        void* poolPtr,
+        const int value,
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
+    );
+
+    // Copy from one block of the memory pool to another
+    void memCopy
+    (
+        void* tgtPtr,
+        void* srcPtr,
+        uint64_t nElementsInBytes = 0,
+        uint64_t tgtOffsetInBytes = 0,
+        uint64_t srcOffsetInBytes = 0
+    );
+
+    // Returns pool size
+    uint64_t size() const
+    {
+        return size_;
+    };
+
+    // Returns allocated size
+    uint64_t allocatedSize() const
+    {
+        return allocatedSize_;
+    };
+    
+    // Returns unallocated size
+    uint64_t unallocatedSize() const
+    {
+        return unallocatedSize_;
+    };
+
+    // Prints list of allocated blocks
+    void showAllocated(bool relative = false);
+
+    // Prints list of unallocated blocks
+    void showUnallocated(bool relative = false);
+
+};
+
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
+
+// ************************************************************************* //
+
