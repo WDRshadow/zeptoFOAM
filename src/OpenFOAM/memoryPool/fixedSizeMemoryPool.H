@@ -63,11 +63,6 @@ private:
 protected:
 
     char* v_;
-    typedef std::map<char*, uint64_t> blockList;
-    typedef std::pair<char*, uint64_t> blockPair;
-
-    blockList unusedBlockList_;
-    blockList usedBlockList_;
 
 public:
     

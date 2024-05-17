@@ -70,6 +70,12 @@ protected:
     uint64_t unallocatedSize_;
     uint64_t maxOccupancy_;
 
+    typedef std::map<char*, uint64_t> blockList;
+    typedef std::pair<char*, uint64_t> blockPair;
+
+    blockList unusedBlockList_;
+    blockList usedBlockList_;
+
 public:
     // Static Data
         ClassName("MemoryPool");

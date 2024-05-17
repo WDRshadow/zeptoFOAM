@@ -41,14 +41,15 @@ namespace Foam
 
 Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64_t estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes),
+    v_(nullptr),
 #ifdef have_cuda
-        #ifdef have_managed
-        exec_(Foam::cudaManagedMemoryPoolExecutor())
-        #else
-        exec_(Foam::cudaMemoryPoolExecutor())
-        #endif
+    #ifdef have_managed
+    exec_(Foam::cudaManagedMemoryPoolExecutor())
+    #else
+    exec_(Foam::cudaMemoryPoolExecutor())
+    #endif
 #else
-        exec_(Foam::cpuMemoryPoolExecutor())
+    exec_(Foam::cpuMemoryPoolExecutor())
 #endif
 {
     if (estimatedNumBytes > 0)
@@ -57,8 +58,8 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64_t estimatedNumBytes):
         std::visit([this, &ptr, estimatedNumBytes](const auto& exec)
                    { ptr = exec.alloc(estimatedNumBytes); },
                    exec_);
-    this->v_ = static_cast<char*>(ptr);
-    this->size_ = estimatedNumBytes;
+        this->v_ = static_cast<char*>(ptr);
+        this->size_ = estimatedNumBytes;
     }
 
     this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
