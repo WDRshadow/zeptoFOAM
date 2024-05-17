@@ -69,6 +69,8 @@ public:
 
     void memSet(void* ptr, const size_t sizeInBytes, const void* value, size_t sizeOfValue) const;
     
+    void memSetScalarOne(void* ptr, const size_t sizeInBytes) const;
+    
     void memSet(void* ptr, const size_t sizeInBytes, const int value) const;
 };
 

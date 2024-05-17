@@ -215,11 +215,21 @@ void cudaComputeSum
     int celli    = blockIdx.x * blockDim.x + threadIdx.x;
     int celliLoc = threadIdx.x;
     temp[celliLoc] = 0.0;
+    
+    /*if (celli == 0)
+    {
+        for (int cmpt=0; cmpt < nComps; ++cmpt)
+        {
+            result[cmpt] = 0;
+        }
+    }*/
+
     if (celli < size)
     {
         for (int cmpt=0; cmpt < nComps; ++cmpt)
             temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
         __syncthreads();
+
         if (celliLoc == 0)
         {
             double sum[nComps];
@@ -459,9 +469,8 @@ void Foam::cudaFieldExecutor::dot
     scalar& result
 ) const
 {
-    result = 0;
-    deviceField<scalar> tresult(1);
-    tresult.copyIn(&result);
+    result = Zero;
+    deviceField<scalar> tresult(1,Zero);
     const label nComps = pTraits<Type>::nComponents;
     const label numBlocks = (fld1.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)
@@ -600,9 +609,8 @@ void Foam::cudaFieldExecutor::normL1
     scalar& result
 ) const
 {
-    result = 0;
-    deviceField<scalar> tresult(1);
-    tresult.copyIn(&result);
+    result = Zero;
+    deviceField<scalar> tresult(1,Zero);
     const label nComps = pTraits<Type>::nComponents;
     const label numBlocks = (fld.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)
@@ -626,8 +634,7 @@ void Foam::cudaFieldExecutor::average
 ) const
 {
     result = Zero;
-    deviceField<Type> tresult(1);
-    tresult.copyIn(&result);
+    deviceField<Type> tresult(1,Zero);
     const label nComps = pTraits<Type>::nComponents;
     const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)
@@ -651,8 +658,7 @@ void Foam::cudaFieldExecutor::sum
 ) const
 {
     result = Zero;
-    deviceField<Type> tresult(1);
-    tresult.copyIn(&result);
+    deviceField<Type> tresult(1,Zero);
     const label nComps = pTraits<Type>::nComponents;
     const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)

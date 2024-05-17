@@ -62,7 +62,7 @@ Foam::deviceNoSlipPatchField<T>::deviceNoSlipPatchField
         const deviceField<T>& internalField,
         const deviceMesh& mesh,
         const word&           type,
-              T               value
+        const  T               value
 ):
     Foam::deviceFixedValuePatchField<T>::deviceFixedValuePatchField
     (
@@ -133,7 +133,7 @@ Foam::tmp<Foam::deviceField<T>> Foam::deviceNoSlipPatchField<T>::gradientBoundar
 {
     tmp<deviceField<T>> tfld
     (
-        new deviceField<T>(this->size(), pTraits<T>::zero)
+        new deviceField<T>(this->size(), Zero)
     );
     tfld.ref() = *this;
     for (label cmpt = 0; cmpt < pTraits<T>::nComponents; ++cmpt)

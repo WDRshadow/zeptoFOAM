@@ -197,6 +197,42 @@ void Foam::umpireMemoryPool::memSet
     }
 };
 
+void Foam::umpireMemoryPool::memSetScalarOne
+(
+    void* poolPtr,
+    uint64_t nElementsInBytes,
+    uint64_t offsetInBytes
+)
+{
+    if (poolPtr != nullptr)
+    {
+        this->rm_.findAllocationRecord(poolPtr);
+        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
+
+        poolPtr = (char*)poolPtr + offsetInBytes;
+        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
+            size = nElementsInBytes;
+        /*
+        T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
+        *tmPtr= value;
+        this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
+        trova modo di copiare il primo elemento del pool sul resto
+        this->tmpAllocator_.deallocate(tmpPtr);
+        */
+
+        scalar* tmpPtr = (scalar*)tmpAllocator_.allocate(size);
+        const scalar one = 1.0;
+        for (size_t i = 0; i < size/sizeof(scalar); i++)
+        {
+            tmpPtr[i] = one;
+        }
+
+        this->rm_.copy(poolPtr, (void*)tmpPtr, size);
+
+        this->tmpAllocator_.deallocate(tmpPtr);
+    }
+};
+
 void Foam::umpireMemoryPool::memSet
 (
     void* poolPtr,
@@ -240,7 +276,7 @@ void Foam::umpireMemoryPool::memCopy(
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
-        FatalErroInFunction
+        FatalErrorInFunction
             <<" Not enough space in target block "<< nl;
         return;
     }

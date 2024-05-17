@@ -63,7 +63,7 @@ Foam::deviceFixedMeanPatchField<T>::deviceFixedMeanPatchField
         const deviceField<T>& internalField,
         const deviceMesh& mesh,
         const word&           type,
-              T               value
+        const  T               value
 ):
     Foam::deviceFixedValuePatchField<T>::deviceFixedValuePatchField
     (

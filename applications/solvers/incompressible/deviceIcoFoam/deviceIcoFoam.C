@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     deviceVolScalarField devp("p", devMesh, p);
 
     Info << "Copying Dynamic Viscosity field..." << nl << nl;
-    deviceVolScalarField devnu("nu", devMesh, viscosity);
+    deviceVolScalarField devnu("nu", devMesh, nu);
 
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceScalarField devphi("phi", devMesh, phi);

@@ -87,7 +87,7 @@ Foam::tmp<Foam::deviceField<Type>> Foam::lerp
 {
     tmp<deviceField<Type>> tD
     (
-        new deviceField<Type>(tA.size(), Type(pTraits<Type>::zero))
+       new deviceField<Type>(tA.size(), Zero)
     );
     deviceField<Type>& tDRef = tD.ref();
     std::visit([&tA, &tB, &tC, &tDRef](const auto& exec)

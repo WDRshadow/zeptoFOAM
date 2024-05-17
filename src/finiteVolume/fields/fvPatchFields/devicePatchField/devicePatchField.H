@@ -103,7 +103,7 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh& mesh,
         const word&           type,
-              T               value
+        const  T               value
     );
 
     // Field boundary patch copy constructor
@@ -134,7 +134,7 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh& mesh,
         const devicePatch&    patch,
-              T               value
+        const T               value
     );
 
     // Member functions

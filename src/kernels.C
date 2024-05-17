@@ -36,8 +36,7 @@ License
 
 void deviceSynchronize()
 {
-#ifdef have_cuda
-    cudaDeviceSynchronize();
-#endif
-    return;
+// #ifdef have_cuda
+//     cudaDeviceSynchronize();
+// #endif
 }

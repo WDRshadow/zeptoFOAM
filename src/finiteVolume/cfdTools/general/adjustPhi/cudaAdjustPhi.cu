@@ -101,9 +101,9 @@ bool Foam::adjustPhi
 {
     if (p.needReference())
     {
-        deviceField<scalar> massInFld(1, 0.0);
-        deviceField<scalar> fixedMassOutFld(1, 0.0);
-        deviceField<scalar> adjustableMassOutFld(1, 0.0);
+        deviceField<scalar> massInFld(1, Zero);
+        deviceField<scalar> fixedMassOutFld(1, Zero);
+        deviceField<scalar> adjustableMassOutFld(1, Zero);
         scalar* massInPtr = massInFld.data();
         scalar* fixedMassOutPtr = fixedMassOutFld.data();
         scalar* adjustableMassOutPtr = adjustableMassOutFld.data();

@@ -115,7 +115,14 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
-
+    
+    virtual void memSetScalarOne
+    (
+        void* poolPtr,
+        uint64_t nElementsInBytes = 0,
+        uint64_t offsetInBytes = 0
+    ) = 0;
+    
     // Set the memory to an int value using built-in memset function  
     virtual void memSet
     (
