@@ -39,7 +39,7 @@ Foam::devicelduMatrix::H(const Foam::deviceField<Type>& psi) const
 {
     tmp<deviceField<Type>> tHpsi
     (
-        new deviceField<Type>(this->mesh().nInternalFaces(), Zero)
+        new deviceField<Type>(this->mesh().nCells(), Zero)
     );
 
     if (this->lowerPtr_ || this->upperPtr_)
