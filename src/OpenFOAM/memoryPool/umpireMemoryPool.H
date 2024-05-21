@@ -74,7 +74,7 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        ClassName("umpireMemoryPool");
+        TypeName("umpireMemoryPool");
 
     // Class destructor
     virtual ~umpireMemoryPool();

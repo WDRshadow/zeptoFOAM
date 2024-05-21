@@ -26,6 +26,10 @@ License
 #include "umpireMemoryPool.H"
 #include "error.H"
 
+namespace Foam
+{
+    defineTemplateTypeNameAndDebug(umpireMemoryPool,  0);
+}
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):

@@ -28,6 +28,15 @@ License
 
 #include <type_traits>
 
+namespace Foam
+{
+    defineTemplateTypeNameAndDebug(deviceList<label>,  0);
+    defineTemplateTypeNameAndDebug(deviceList<scalar>, 0);
+    defineTemplateTypeNameAndDebug(deviceList<vector>, 0);
+    defineTemplateTypeNameAndDebug(deviceList<tensor>, 0);
+    defineTemplateTypeNameAndDebug(deviceList<char>, 0);
+}
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 //- Construct with given size initializing from array
@@ -389,7 +398,7 @@ Foam::Ostream& Foam::deviceList<T>::writeList
 ) const
 {
 #ifdef have_cuda
-    NotImplemented;
+    NotImplemented; //copy the list before in a temp on host and then output
     return os;
 #else
     const deviceList<T>& list = *this;
@@ -551,11 +560,7 @@ template class Foam::deviceList<Foam::vector>;
 template class Foam::deviceList<Foam::tensor>;
 template class Foam::deviceList<char>;
 
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::label>,  0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::scalar>, 0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::vector>, 0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::tensor>, 0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<char>, 0);
+
 
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::scalar>& list);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::vector>& list);

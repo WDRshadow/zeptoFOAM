@@ -64,7 +64,7 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        ClassName("fixedSizeMemoryPool");
+        TypeName("fixedSizeMemoryPool");
 
     // Class destructor
     virtual ~fixedSizeMemoryPool();
