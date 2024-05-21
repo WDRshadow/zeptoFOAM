@@ -122,9 +122,9 @@ void Foam::dummyFixedSizeMemoryPool::free(void* ptr)
     this->unallocatedSize_ += size;
 
     this->usedBlockList_.erase(reinterpret_cast<char*>(ptr));
-    block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
 
-    /*// Check if previous empty block is contiguous
+    /*block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
+    // Check if previous empty block is contiguous
     if (block != this->unusedBlockList_.begin())
     {
         blockList::iterator block_previous = block;

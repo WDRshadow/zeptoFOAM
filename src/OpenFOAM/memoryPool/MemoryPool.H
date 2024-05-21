@@ -43,6 +43,10 @@ SourceFiles
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+namespace Foam
+{
+    class MemoryPool;
+}
 
 namespace Foam
 {
@@ -72,7 +76,7 @@ protected:
 
 public:
     // Static Data
-        ClassName("MemoryPool");
+        TypeName("MemoryPool");
 
     // Constructor
     MemoryPool(uint64_t estimatedSize = 134217728):

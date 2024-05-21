@@ -28,6 +28,11 @@ License
 #include "fixedSizeMemoryPool.H"
 #include "dummyFixedSizeMemoryPool.H"
 
+namespace Foam
+{
+    defineTypeNameAndDebug(MemoryPool,  0);
+}
+
 /* Null, because instance will be initialized on demand. */
 Foam::MemoryPool* Foam::MemoryPool::instance = 0;
 
