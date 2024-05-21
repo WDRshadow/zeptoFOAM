@@ -196,7 +196,7 @@ void cudaInterpolateCoupledBoundary
         const double t = pLambda[facei];
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            sf[facei*nComps + cmpt] = vfNei[cmpt+facei*nComps]*(1-t) + vfInt[cmpt+facei*nComps]*t;
+            sf[facei*nComps + cmpt] = vfNei[facei*nComps + cmpt]*(1-t) + vfInt[facei*nComps + cmpt]*t;
         }
     }
 }
@@ -265,7 +265,8 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         {
             if (vf.boundaryField()[patchi].coupled())
             {
-                const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
+		tmp<deviceField<Type>> patchIntFld = vf.boundaryField()[patchi].patchInternalField();
+                const double* vfIntPtr = reinterpret_cast<const double*>(patchIntFld.ref().cdata());
                 const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
                 const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
                 cudaDotInterpolateCoupledBoundary<nComps,nCompsRes><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -395,7 +396,8 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         int numBlocks = (endFace - beginFace + NUM_THREADS_PER_BLOCK) / NUM_THREADS_PER_BLOCK;
         if (vf.boundaryField()[patchi].coupled())
         {
-            const double* vfIntPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchInternalField()().cdata());
+	    tmp<deviceField<Type>> patchIntFld = vf.boundaryField()[patchi].patchInternalField();
+            const double* vfIntPtr = reinterpret_cast<const double*>(patchIntFld.ref().cdata());
             const double* vfNeiPtr = reinterpret_cast<const double*>(vf.boundaryField()[patchi].patchNeighbourField()().cdata());
             const double* pLambda = reinterpret_cast<const double*>(tlambdas.cref().boundaryField()[patchi].cdata());
             cudaInterpolateCoupledBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
