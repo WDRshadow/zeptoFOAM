@@ -23,7 +23,7 @@ solvers
         preconditioner  diagonal;
         tolerance       1e-06;
         relTol          0.05;
-        //log             3;
+        //log             2;
         maxIter         100;
     }
 
@@ -33,7 +33,7 @@ solvers
         preconditioner  diagonal;
         tolerance       1e-06;
         relTol          0.05;
-        //log             3;
+        //log             2;
         maxIter         100;
     }
 
@@ -110,7 +110,7 @@ solvers
         preconditioner  diagonal;
         tolerance       1e-10;
         relTol          0;
-        // log             3;
+        // log             2;
         maxIter         10;
     }
 
@@ -120,7 +120,7 @@ solvers
         preconditioner  diagonal;
         tolerance       1e-10;
         relTol          0;
-        // log             3;
+        // log             2;
         maxIter         10;
     }
 

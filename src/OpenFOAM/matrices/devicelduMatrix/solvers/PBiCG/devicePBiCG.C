@@ -82,8 +82,6 @@ Foam::solverPerformance Foam::devicePBiCG::solve
         devicelduMatrix::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
         this->fieldName_
     );
-    #define L1(field) normL1(field)
-    #define isLog3 this->log_ >= 3
 
     label nCells = psi.size();
 
@@ -93,15 +91,11 @@ Foam::solverPerformance Foam::devicePBiCG::solve
 
     // --- Calculate A.psi
     this->matrix_.Amul(wA, psi, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (initial)", L1(psi));
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*psi|_L1", L1(wA));
 
     // --- Calculate initial residual field
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|source|_L1", L1(source));
     deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
     rA = source;
     rA -= wA;
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1 (initial)", L1(rA));
 
     // matrix().setResidualField
     // (
@@ -112,7 +106,6 @@ Foam::solverPerformance Foam::devicePBiCG::solve
 
     // --- Calculate   normalisation factor
     scalar normFactor = this->normFactor(psi, source, wA, pA);
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "Normalisation factor", normFactor);
 
     if ((this->log_ >= 2) || (devicelduMatrix::debug >= 2))
     {
@@ -125,7 +118,6 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     solverPerf.initialResidual() =
         rANormL1/normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
-    if (isLog3) printf("\t====\t%28s = %23.16e\n", "SolverPerf.initialResidual()", solverPerf.initialResidual());
 
     // --- Check convergence, solve if not converged
     if
@@ -134,7 +126,6 @@ Foam::solverPerformance Foam::devicePBiCG::solve
      || !solverPerf.checkConvergence(this->tolerance_, this->relTol_, this->log_)
     )
     {
-
         deviceField<Foam::scalar> pT(nCells, Zero);
 
         deviceField<Foam::scalar> wT(nCells, Zero);
@@ -143,15 +134,12 @@ Foam::solverPerformance Foam::devicePBiCG::solve
         this->matrix_.Tmul(wT, psi, this->interfaceIntCoeffs_, this->interfaces_, cmpt);
 
         // --- Calculate initial transpose residual field
-        if (isLog3) printf("\t====\t%28s = %23.16e\n", "|source|_L1", L1(source));
         deviceField<Foam::scalar> rT(nCells);
         rT = source;
         rT -= wT;
-        if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rT|_L1 (initial)", L1(rT));
 
         // --- Initial value not used
         scalar wArT = 0;
-        if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArT (initial)", wArT);
 
         // --- Select and construct the preconditioner
         if (!this->preconPtr_)
@@ -172,44 +160,31 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             // --- Precondition residuals
             this->preconPtr_->precondition(wA, rA, cmpt);
             this->preconPtr_->preconditionT(wT, rT, cmpt);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |M^-1*rA|_L1", L1(wA));
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wT|_L1 = |M^-1*rT|_L1", L1(wT));
 
             // --- Update search directions:
             wArT = dot(wA, rT);
-//            reduce(wArT, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             reduce(wArT, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArT = dot(wA,rA)", wArT);
 
             if (solverPerf.nIterations() == 0)
             {
-                if (isLog3) printf("\t====\tNo beta for the first iteration!\n");
                 pA = wA;
                 pT = wT;
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pA|_L1 = |wA|_L1", L1(pA));
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pT|_L1 = |wT|_L1", L1(pT));
             }
             else
             {
                 const scalar beta = wArT/wArTold;
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "beta = wArT/wArTold", beta);
+
                 pA.aypx(beta, wA);
                 pT.aypx(beta, wT);
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pA|_L1 = |wA+beta*pA|_L1", L1(pA));
-                if (isLog3) printf("\t====\t%28s = %23.16e\n", "|pT|_L1 = |wT+beta*pT|_L1", L1(pT));
             }
 
 
             // --- Update preconditioned residual
             this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
             this->matrix_.Tmul(wT, pT, this->interfaceIntCoeffs_, this->interfaces_, cmpt);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wT|_L1 = |A*pT|_L1", L1(wT));
 
             scalar wApT = dot(wA, pT);
-//            reduce(wApT, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             reduce(wApT, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wApT = dot(wA,pA)", wApT);
 
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApT)/normFactor))
@@ -221,22 +196,14 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             // --- Update solution and residual:
 
             const scalar alpha = wArT/wApT;
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "alpha = wArT/wApT", alpha);
 
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (before update)", L1(psi));
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (before update)", L1(rA));
             psi.axpy(alpha, pA);
             rA.axpy(-alpha, wA);
             rT.axpy(-alpha, wT);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|psi|_L1 (after update)", L1(psi));
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (after update)", L1(rA));
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rT|_L1  (after update)", L1(rT));
 
             rANormL1 = normL1(rA);
             reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
             solverPerf.finalResidual() = rANormL1/normFactor;
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "solverPerf.finalResidual()", solverPerf.finalResidual());
-
         } while
         (
             (
@@ -258,8 +225,6 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     //     fieldName_,
     //     false
     // );
-
-
 
     return solverPerf;
 }
