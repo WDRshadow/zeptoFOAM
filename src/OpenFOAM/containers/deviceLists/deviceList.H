@@ -46,6 +46,7 @@ SourceFiles
 #include "tensor.H"
 #include "zero.H"
 #include "one.H"
+#include "typeInfo.H"
 #include <iterator>
 #include "UList.H"
 
@@ -76,7 +77,7 @@ class deviceList
 
 public:
     // Static Data
-        ClassName("deviceList");
+        TypeName("deviceList");
 
     //- The value type the list contains
             typedef T value_type;
