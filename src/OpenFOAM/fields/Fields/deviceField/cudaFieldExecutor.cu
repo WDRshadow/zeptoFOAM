@@ -216,69 +216,27 @@ void cudaComputeSum
     int celliLoc = threadIdx.x;
     temp[celliLoc] = 0.0;
 
-    /*if (celli == 0)
-    {
-        for (int cmpt=0; cmpt < nComps; ++cmpt)
-        {
-            result[cmpt] = 0;
-        }
-    }*/
-
     if (celli < size)
     {
         for (int cmpt=0; cmpt < nComps; ++cmpt)
             temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
-        __syncthreads();
+        
+	__syncthreads();
 
         if (celliLoc == 0)
         {
             double sum[nComps];
             for (int cmpt=0; cmpt < nComps; ++cmpt)
                 sum[cmpt] = 0.0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+            
+	    for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
             {
                 for (int cmpt=0; cmpt < nComps; ++cmpt)
                     sum[cmpt] += temp[iThread*nComps+cmpt];
             }
-            for (int cmpt=0; cmpt < nComps; ++cmpt)
+            
+	    for (int cmpt=0; cmpt < nComps; ++cmpt)
             {
-                atomicAdd(&result[cmpt], sum[cmpt]);
-            }
-        }
-    }
-}
-
-template<int nComps>
-__global__
-void cudaComputeAverage
-(
-    const int            size,
-    const double * const fld,
-          double * const result
-)
-{
-    __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    int celliLoc = threadIdx.x;
-    temp[celliLoc] = 0.0;
-    if (celli < size)
-    {
-        for (int cmpt=0; cmpt < nComps; ++cmpt)
-            temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
-        __syncthreads();
-        if (celliLoc == 0)
-        {
-            double sum[nComps];
-            for (int cmpt=0; cmpt < nComps; ++cmpt)
-                sum[cmpt] = 0.0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                for (int cmpt=0; cmpt < nComps; ++cmpt)
-                    sum[cmpt] += temp[iThread*nComps+cmpt];
-            }
-            for (int cmpt=0; cmpt < nComps; ++cmpt)
-            {
-                sum[cmpt] /= size;
                 atomicAdd(&result[cmpt], sum[cmpt]);
             }
         }
@@ -634,12 +592,12 @@ void Foam::cudaFieldExecutor::average
 ) const
 {
     result = Zero;
-    deviceField<Type> tresult(1,Zero);
+    deviceField<Type> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
     const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     if (numBlocks <= 0)
         return;
-    cudaComputeAverage<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         fld.size(),
         reinterpret_cast<const double*>(fld.cdata()),
@@ -648,6 +606,7 @@ void Foam::cudaFieldExecutor::average
     CHECK_LAST_CUDA_ERROR();
     deviceSynchronize();
     tresult.copyOut(&result);
+    result /= fld.size();
 }
 
 template<typename Type>
