@@ -26,7 +26,7 @@ License
     #include "umpireMemoryPool.H"
 #endif
 #include "fixedSizeMemoryPool.H"
-#include "dummyFixedSizeMemoryPool.H"
+#include "dummyMemoryPool.H"
 
 namespace Foam
 {
@@ -44,7 +44,7 @@ Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64_t estimatedNumBytes)
         instance = new Foam::umpireMemoryPool(estimatedNumBytes);
         #else
         //instance = new Foam::fixedSizeMemoryPool(estimatedNumBytes);
-        instance = new Foam::dummyFixedSizeMemoryPool(estimatedNumBytes);
+        instance = new Foam::dummyMemoryPool(estimatedNumBytes);
         #endif
     }
     return instance;

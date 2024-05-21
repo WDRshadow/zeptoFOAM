@@ -39,6 +39,7 @@ SourceFiles
 #include "vector.H"
 #include "tensor.H"
 #include "error.H"
+#include "typeInfo.H"
 #include <map>
 
 

@@ -30,16 +30,16 @@ License
 
 #include <cstring>
 #include "memCopyKind.H"
-#include "dummyFixedSizeMemoryPool.H"
+#include "dummyMemoryPool.H"
 #include "error.H"
 
 namespace Foam
 {
-    defineTypeNameAndDebug(dummyFixedSizeMemoryPool, 0);
+    defineTypeNameAndDebug(dummyMemoryPool, 0);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::dummyFixedSizeMemoryPool::dummyFixedSizeMemoryPool(uint64_t estimatedNumBytes):
+Foam::dummyMemoryPool::dummyMemoryPool(uint64_t estimatedNumBytes):
     Foam::MemoryPool::MemoryPool(estimatedNumBytes),
 #ifdef have_cuda
         #ifdef have_managed
@@ -56,14 +56,14 @@ Foam::dummyFixedSizeMemoryPool::dummyFixedSizeMemoryPool(uint64_t estimatedNumBy
 
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
 
-Foam::dummyFixedSizeMemoryPool::~dummyFixedSizeMemoryPool()
+Foam::dummyMemoryPool::~dummyMemoryPool()
 {
     Info << "MEMPOOL: destroy dummy fixed size memory Pool"<<nl;
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-void* Foam::dummyFixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
+void* Foam::dummyMemoryPool::allocate(uint64_t size, void* ptr)
 {
     void* head;
     std::visit([this, &head, size](const auto& exec)
@@ -95,7 +95,7 @@ void* Foam::dummyFixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
 };
 
 // free function
-void Foam::dummyFixedSizeMemoryPool::free(void* ptr)
+void Foam::dummyMemoryPool::free(void* ptr)
 {
 
     blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
@@ -154,7 +154,7 @@ void Foam::dummyFixedSizeMemoryPool::free(void* ptr)
 };
 
 // Returns size of array (in bytes if type not specified)
-uint64_t Foam::dummyFixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
+uint64_t Foam::dummyMemoryPool::arraySizeInBytes(void* poolPtr)
 {
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     if (mapElement == this->usedBlockList_.end())
@@ -165,7 +165,7 @@ uint64_t Foam::dummyFixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
     return mapElement->second;
 };
 
-void Foam::dummyFixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
+void Foam::dummyMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     if (poolPtr != nullptr)
     {
@@ -190,7 +190,7 @@ void Foam::dummyFixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t n
     }
 };
 
-void Foam::dummyFixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
+void Foam::dummyMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {   
     if (poolPtr != nullptr)
     {
@@ -215,7 +215,7 @@ void Foam::dummyFixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t 
     }
 };
 
-void Foam::dummyFixedSizeMemoryPool::memSet
+void Foam::dummyMemoryPool::memSet
 (
     void* poolPtr,
     const void* value,
@@ -247,7 +247,7 @@ void Foam::dummyFixedSizeMemoryPool::memSet
     }
 }
 
-void Foam::dummyFixedSizeMemoryPool::memSetScalarOne
+void Foam::dummyMemoryPool::memSetScalarOne
 (
     void* poolPtr,
     uint64_t nElementsInBytes,
@@ -277,7 +277,7 @@ void Foam::dummyFixedSizeMemoryPool::memSetScalarOne
     }
 }
 
-void Foam::dummyFixedSizeMemoryPool::memSet
+void Foam::dummyMemoryPool::memSet
 (
     void* poolPtr,
     const int value,
@@ -309,7 +309,7 @@ void Foam::dummyFixedSizeMemoryPool::memSet
 }
 
 
-void Foam::dummyFixedSizeMemoryPool::memCopy
+void Foam::dummyMemoryPool::memCopy
 (
     void* tgtPtr,
     void* srcPtr,
@@ -358,7 +358,7 @@ void Foam::dummyFixedSizeMemoryPool::memCopy
 
 }
 
-void Foam::dummyFixedSizeMemoryPool::showAllocated(bool relative)
+void Foam::dummyMemoryPool::showAllocated(bool relative)
 {
     uint64_t offset = 0;
     if (relative)
@@ -370,7 +370,7 @@ void Foam::dummyFixedSizeMemoryPool::showAllocated(bool relative)
 
 }
 
-void Foam::dummyFixedSizeMemoryPool::showUnallocated(bool relative)
+void Foam::dummyMemoryPool::showUnallocated(bool relative)
 {
     uint64_t offset = 0;
     if (relative)

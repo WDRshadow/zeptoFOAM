@@ -26,20 +26,20 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    dummyFixedSizeMemoryPool
+    dummyMemoryPool
 
 Description
     A naive implementation of a memory pool with a fixed size
 
 SourceFiles
     MemoryPool.H
-    dummyFixedSizeMemoryPool.H
-    dummyFixedSizeMemoryPool.C
+    dummyMemoryPool.H
+    dummyMemoryPool.C
 */
 
 
-#ifndef dummy_fixed_Size_Memory_Pool_Executor_H
-#define dummy_fixed_Size_Memory_Pool_Executor_H
+#ifndef dummy_Memory_Pool_Executor_H
+#define dummy_Memory_Pool_Executor_H
 
 #include <iostream>
 #include "MemoryPool.H"
@@ -48,7 +48,7 @@ SourceFiles
 namespace Foam
 {
 
-class dummyFixedSizeMemoryPool:
+class dummyMemoryPool:
     public MemoryPool
 {
 
@@ -58,7 +58,7 @@ private:
     const memoryPoolExecutor exec_;
 
     // Private constructor to prevent instancing
-    dummyFixedSizeMemoryPool(uint64_t estimatedNumBytes = 134217728);
+    dummyMemoryPool(uint64_t estimatedNumBytes = 134217728);
 
 protected:
     uint64_t v_ = 1;
@@ -68,10 +68,10 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        ClassName("dummyFixedSizeMemoryPool");
+        TypeName("dummyMemoryPool");
 
     // Class destructor
-    virtual ~dummyFixedSizeMemoryPool();
+    virtual ~dummyMemoryPool();
 
     // new function
     void* allocate(uint64_t size, void* ptr = nullptr);
