@@ -220,22 +220,22 @@ void cudaComputeSum
     {
         for (int cmpt=0; cmpt < nComps; ++cmpt)
             temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
-        
-	__syncthreads();
+
+        __syncthreads();
 
         if (celliLoc == 0)
         {
             double sum[nComps];
             for (int cmpt=0; cmpt < nComps; ++cmpt)
                 sum[cmpt] = 0.0;
-            
-	    for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
+
+            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
             {
                 for (int cmpt=0; cmpt < nComps; ++cmpt)
                     sum[cmpt] += temp[iThread*nComps+cmpt];
             }
-            
-	    for (int cmpt=0; cmpt < nComps; ++cmpt)
+
+                   for (int cmpt=0; cmpt < nComps; ++cmpt)
             {
                 atomicAdd(&result[cmpt], sum[cmpt]);
             }
