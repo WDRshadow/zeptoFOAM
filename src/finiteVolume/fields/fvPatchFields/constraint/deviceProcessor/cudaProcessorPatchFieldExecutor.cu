@@ -29,7 +29,6 @@ License
 #include "cudaProcessorPatchFieldExecutor.H"
 #include "deviceProcessorPatchField.H"
 #include "deviceMesh.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -144,7 +143,6 @@ void Foam::cudaProcessorPatchFieldExecutor::copyInternalToBuffer
         reinterpret_cast<double *>(scalarSendBuf.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
     return;
 }
 

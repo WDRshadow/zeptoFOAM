@@ -30,7 +30,6 @@ Description
 
 #include "deviceFilteredLinear3V.H"
 #include "fvMesh.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<class Type>Foam::deviceFilteredLinear3VExecutor Foam::deviceFilteredLinear3V<Type>::exec_ = cudaFilteredLinear3VExecutor();
@@ -121,7 +120,6 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
         },
         exec_
     );
-    deviceSynchronize();
 
     deviceBoundaryField<scalar,GeometricBoundaryField<scalar,fvsPatchField,surfaceMesh>>&
     bWeights = Weights.boundaryField();
@@ -156,7 +154,6 @@ Foam::deviceFilteredLinear3V<Foam::vector>::weights
 
         }
     }
-    deviceSynchronize();
 
     return tLimiter;
 }
@@ -223,7 +220,6 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
         },
         exec_
     );
-    deviceSynchronize();
 
     deviceBoundaryField<scalar,GeometricBoundaryField<scalar,fvsPatchField,surfaceMesh>>&
     bLim = tlimiterField.boundaryField();
@@ -291,7 +287,6 @@ void Foam::deviceFilteredLinear3V<Foam::vector>::calcLimiter
             pbLim = 1.0;
         }
     }
-    deviceSynchronize();
 
     //tlimiterField.setOriented();
 }

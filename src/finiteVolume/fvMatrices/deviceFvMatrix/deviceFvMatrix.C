@@ -28,7 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "UPtrList.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<class Type>Foam::deviceFvMatrixExecutor Foam::deviceFvMatrix<Type>::exec_ = cudaFvMatrixExecutor();
@@ -525,7 +524,6 @@ void Foam::deviceFvMatrix<Type>::setReference
             },
             exec_
         );
-        deviceSynchronize();
 
     }
 }
@@ -570,7 +568,6 @@ void Foam::deviceFvMatrix<Type>::addBoundaryDiag
         );
 
     }
-    deviceSynchronize();
 
     return;
 }
@@ -613,7 +610,6 @@ void Foam::deviceFvMatrix<Type>::addCmptAvBoundaryDiag
         );
 
     }
-    deviceSynchronize();
 
     return;
 }
@@ -693,7 +689,6 @@ void Foam::deviceFvMatrix<Type>::addBoundarySource
 
         }
     }
-    deviceSynchronize();
 
     return;
 }

@@ -46,7 +46,6 @@ SourceFiles
 #include "deviceLinear.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
-#include "kernels.H"
 #include "deviceField.H"
 
 

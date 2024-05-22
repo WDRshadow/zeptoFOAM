@@ -30,7 +30,6 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "devicelduMatrix.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -65,7 +64,6 @@ Foam::devicelduMatrix::H(const Foam::deviceField<Type>& psi) const
             },
             exec_
         );
-        deviceSynchronize();
 
     }
 
@@ -112,7 +110,6 @@ Foam::devicelduMatrix::faceH(const Foam::deviceField<Type>& psi) const
             },
             exec_
         );
-        deviceSynchronize();
 
     }
     else

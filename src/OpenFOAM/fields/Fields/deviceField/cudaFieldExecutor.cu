@@ -29,7 +29,6 @@ License
 
 #include <cmath>
 
-#include "kernels.H"
 #include "zero.H"
 #include "global.cuh"
 
@@ -416,7 +415,6 @@ void Foam::cudaFieldExecutor::negate(deviceField<Type>& fld) const
         reinterpret_cast<double*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -441,7 +439,6 @@ void Foam::cudaFieldExecutor::dot
         reinterpret_cast<double*>(tresult.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
     tresult.copyOut(&result);
 }
 
@@ -465,7 +462,6 @@ void Foam::cudaFieldExecutor::axpy
         reinterpret_cast<double*>(fldy.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -488,7 +484,6 @@ void Foam::cudaFieldExecutor::aypx
         reinterpret_cast<double*>(fldy.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -511,7 +506,6 @@ void Foam::cudaFieldExecutor::component
         reinterpret_cast<double*>(fldCmpt.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -534,7 +528,6 @@ void Foam::cudaFieldExecutor::replace
         reinterpret_cast<double*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -557,7 +550,6 @@ void Foam::cudaFieldExecutor::replace
         reinterpret_cast<double*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -580,7 +572,6 @@ void Foam::cudaFieldExecutor::normL1
         reinterpret_cast<double*>(tresult.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
     tresult.copyOut(&result);
 }
 
@@ -604,7 +595,6 @@ void Foam::cudaFieldExecutor::average
         reinterpret_cast<double*>(tresult.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
     tresult.copyOut(&result);
     result /= fld.size();
 }
@@ -629,7 +619,6 @@ void Foam::cudaFieldExecutor::sum
         reinterpret_cast<double*>(tresult.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
     tresult.copyOut(&result);
 }
 
@@ -649,7 +638,6 @@ void Foam::cudaFieldExecutor::reciprocal
         reinterpret_cast<scalar*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -670,7 +658,6 @@ void Foam::cudaFieldExecutor::add
         reinterpret_cast<double*>(fld1.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -691,7 +678,6 @@ void Foam::cudaFieldExecutor::subtract
         reinterpret_cast<double*>(fld1.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -712,7 +698,6 @@ void Foam::cudaFieldExecutor::mul
         reinterpret_cast<double*>(fld1.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -733,7 +718,6 @@ void Foam::cudaFieldExecutor::divide
         reinterpret_cast<double*>(fld1.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -754,7 +738,6 @@ void Foam::cudaFieldExecutor::add
         reinterpret_cast<double*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 template<typename Type>
@@ -775,7 +758,6 @@ void Foam::cudaFieldExecutor::scale
         reinterpret_cast<double*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 
@@ -801,7 +783,6 @@ void Foam::cudaFieldExecutor::lerp
             reinterpret_cast<double *>(fldD.data())
         );
         CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
     }
     return;
 }

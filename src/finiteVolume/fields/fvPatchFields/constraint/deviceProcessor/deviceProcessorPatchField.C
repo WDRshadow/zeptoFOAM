@@ -29,6 +29,7 @@ License
 
 #include "deviceProcessorPatchField.H"
 #include "deviceMesh.H"
+#include "kernels.H"
 
 #ifdef have_cuda
 template<typename T>Foam::deviceProcessorPatchFieldExecutor Foam::deviceProcessorPatchField<T>::exec_ = cudaProcessorPatchFieldExecutor();
@@ -181,6 +182,7 @@ void Foam::deviceProcessorPatchField<T>::initInterfaceMatrixUpdate
             procPatch_.comm()
         );
 
+        deviceSynchronize();
         sendRequest_ = UPstream::nRequests();
         UOPstream::write
         (
@@ -299,7 +301,6 @@ void Foam::deviceProcessorPatchField<T>::updateInterfaceMatrix
         );
 
     }
-    deviceSynchronize();
 
     this->updatedMatrix(true);
 
@@ -348,7 +349,7 @@ void Foam::deviceProcessorPatchField<T>::initEvaluate
         sendBuf_.resize_nocopy(this->patch().size());
         this->patchInternalField(this->internalField(), this->sendBuf_);
 
-/*         std::visit([this, &internalField, &sendBuf](const auto& exec)
+        /* std::visit([this, &internalField, &sendBuf](const auto& exec)
                     { exec.template copyInternalToBuffer<T>(*this, internalField, sendBuf); },
                         exec_); */
 
@@ -379,6 +380,7 @@ void Foam::deviceProcessorPatchField<T>::initEvaluate
                 procPatch_.comm()
             );
 
+            deviceSynchronize();
             sendRequest_ = UPstream::nRequests();
             UOPstream::write
             (

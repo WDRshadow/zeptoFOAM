@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cudaFilteredLinear3VExecutor.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

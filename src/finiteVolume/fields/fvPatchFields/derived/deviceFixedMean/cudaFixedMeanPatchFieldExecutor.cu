@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cudaFixedMeanPatchFieldExecutor.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -157,7 +156,6 @@ void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation
             meanValuePsiNum.data()
         );
         CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
     }
     return;
 }
@@ -183,7 +181,6 @@ void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
             reinterpret_cast<double*>(newValues.data())
         );
         CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
     }
     return;
 }

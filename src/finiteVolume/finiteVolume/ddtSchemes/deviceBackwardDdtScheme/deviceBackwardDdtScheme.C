@@ -31,7 +31,6 @@ License
 #include "deviceSurfaceInterpolate.H"
 #include "deviceFvMatrix.H"
 #include "deviceGeometricField.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<class Type>Foam::fv::deviceBackwardDdtSchemeExecutor Foam::fv::deviceBackwardDdtScheme<Type>::exec_ = cudaBackwardDdtSchemeExecutor();

@@ -28,7 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceMesh.H"
-#include "kernels.H"
 #include "deviceField.H"
 #include "deviceGeometricField.H"
 
@@ -112,7 +111,6 @@ void Foam::deviceMesh::makeOwnerFaceDist() const
     std::visit([this, &iownerFaceDist](const auto& exec)
                 { exec.makeOwnerFaceDistInternal(*this, iownerFaceDist); },
                     exec_);
-    deviceSynchronize();
 
     for (int patchi = 0; patchi < this->boundaryMesh().size(); patchi++)
     {
@@ -123,7 +121,6 @@ void Foam::deviceMesh::makeOwnerFaceDist() const
                         exec_);
 
     }
-    deviceSynchronize();
 
     return;
 };

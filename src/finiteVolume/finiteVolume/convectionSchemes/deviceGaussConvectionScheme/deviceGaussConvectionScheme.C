@@ -28,7 +28,6 @@ License
 #include "deviceGaussConvectionScheme.H"
 #include "devicefvcSurfaceIntegrate.H"
 #include "deviceFvMatrix.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cudaGaussConvectionSchemeExecutor();
@@ -151,7 +150,6 @@ deviceGaussConvectionScheme<Type>::fvmDiv
         },
         exec_
     );
-    // deviceSynchronize();
 
     for (label patchi = 0; patchi<numPatches; ++patchi)
     {
@@ -196,7 +194,6 @@ deviceGaussConvectionScheme<Type>::fvmDiv
         );
 
     }
-    deviceSynchronize();
 
     if (tinterpScheme_().corrected())
     {

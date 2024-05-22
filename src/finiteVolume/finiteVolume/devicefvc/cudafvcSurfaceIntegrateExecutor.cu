@@ -31,7 +31,6 @@ License
 #include "fvMesh.H"
 #include "extrapolatedCalculatedFvPatchFields.H"
 #include "global.cuh"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

@@ -34,7 +34,6 @@ License
 #include "cyclicAMIFvPatch.H"
 #include "registerSwitch.H"
 #include "deviceDdtScheme.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<class Type>Foam::fv::deviceDdtSchemeExecutor Foam::fv::deviceDdtScheme<Type>::exec_ = cudaDdtSchemeExecutor();
@@ -175,7 +174,6 @@ tmp<deviceSurfaceScalarField> deviceDdtScheme<Type>::fvcDdtPhiCoeff
             },
             exec_
         );
-        deviceSynchronize();
         // Patch fields
 
         for (label patchi = 0; patchi < phi.boundaryField().numPatches(); ++patchi)
@@ -207,7 +205,6 @@ tmp<deviceSurfaceScalarField> deviceDdtScheme<Type>::fvcDdtPhiCoeff
             );
 
         }
-        deviceSynchronize();
     }
     else
     {

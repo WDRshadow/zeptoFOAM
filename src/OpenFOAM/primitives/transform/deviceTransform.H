@@ -41,7 +41,6 @@ Description
 #include "mathematicalConstants.H"
 #include <type_traits>
 #include "deviceTransformExecutor.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -90,7 +89,6 @@ inline void transform
         },
         deviceTransformExec
     );
-    deviceSynchronize();
 
 }
 

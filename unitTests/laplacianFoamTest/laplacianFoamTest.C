@@ -49,7 +49,6 @@ Description
 #include "deviceCsrMatrix.H"
 
 #include "timer.H"
-#include "kernels.H"
 #include <cmath>
 
 #ifdef have_cuda

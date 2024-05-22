@@ -28,7 +28,6 @@ License
 
 #include "cudaAdjustPhiExecutor.H"
 #include "global.cuh"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -114,7 +113,6 @@ void Foam::cudaAdjustPhiExecutor::massInOut
             massOutFld.data()
         );
         CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
         massInFld.copyOut(&massIn);
         massOutFld.copyOut(&massOut);
     }

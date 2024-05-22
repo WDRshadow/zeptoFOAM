@@ -30,7 +30,6 @@ License
 #include "deviceFvMatrix.H"
 #include "devicefvcDiv.H"
 #include "devicefvcGrad.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -192,7 +191,6 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
         },
         exec_
     );
-    deviceSynchronize();
 
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
@@ -272,7 +270,6 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 
         }
     }
-    deviceSynchronize();
 
     return tfvm;
 }

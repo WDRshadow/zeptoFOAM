@@ -30,7 +30,6 @@ License
 #include "devicePatchField.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -112,7 +111,6 @@ void Foam::cudaPatchFieldExecutor::computeGradientOnBoundaryFace
             reinterpret_cast<double *>(fld.data())
         );
         CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
     }
     return;
 }
@@ -140,7 +138,6 @@ void Foam::cudaPatchFieldExecutor::computePatchInternalField
             reinterpret_cast<double *>(pfld.data())
         );
         CHECK_LAST_CUDA_ERROR();
-        deviceSynchronize();
     }
     return;
 }

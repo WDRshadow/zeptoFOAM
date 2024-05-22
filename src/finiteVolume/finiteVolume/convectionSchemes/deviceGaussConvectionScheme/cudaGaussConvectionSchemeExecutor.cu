@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cudaGaussConvectionSchemeExecutor.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

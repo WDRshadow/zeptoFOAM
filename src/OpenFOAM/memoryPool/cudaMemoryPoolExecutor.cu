@@ -38,7 +38,6 @@ License
 #include "cudaMemoryPoolExecutor.H"
 #include "error.H"
 #include "global.cuh"
-#include "kernels.H"
 
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -128,7 +127,6 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
         (const char*) ptr
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 void Foam::cudaMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeInBytes) const
@@ -140,7 +138,6 @@ void Foam::cudaMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeI
         (scalar*)ptr
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 }
 
 void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, const int value) const
@@ -158,7 +155,6 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 
-    deviceSynchronize();
 }
 
 

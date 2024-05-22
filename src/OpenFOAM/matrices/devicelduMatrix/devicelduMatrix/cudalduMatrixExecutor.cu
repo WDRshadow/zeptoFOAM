@@ -29,7 +29,6 @@ License
 
 #include "cudalduMatrixExecutor.H"
 #include "devicelduMatrix.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

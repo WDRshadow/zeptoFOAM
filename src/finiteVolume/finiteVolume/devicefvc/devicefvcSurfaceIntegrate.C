@@ -28,7 +28,6 @@ License
 #include "devicefvcSurfaceIntegrate.H"
 #include "fvMesh.H"
 #include "extrapolatedCalculatedFvPatchFields.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -125,7 +124,6 @@ void surfaceIntegrate
         },
         devicefvcSurfaceIntegrateExec
     );
-    // deviceSynchronize();
 
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
@@ -159,7 +157,6 @@ void surfaceIntegrate
         );
 
     }
-    deviceSynchronize();
 
     // We use V() instead of Vsc()
     vf /= vf.mesh().V();

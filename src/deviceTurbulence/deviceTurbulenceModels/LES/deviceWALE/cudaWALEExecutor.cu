@@ -29,7 +29,6 @@ License
 
 #include "cudaWALEExecutor.H"
 #include "global.cuh"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

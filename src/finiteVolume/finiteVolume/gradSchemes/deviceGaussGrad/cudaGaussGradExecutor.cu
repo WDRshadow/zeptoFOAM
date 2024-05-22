@@ -28,7 +28,6 @@ License
 
 #include "cudaGaussGradExecutor.H"
 #include "global.cuh"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

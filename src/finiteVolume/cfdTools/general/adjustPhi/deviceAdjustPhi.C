@@ -165,7 +165,6 @@ bool Foam::adjustPhi
                 }
             }
         }
-        deviceSynchronize();
 
         result =  mag(massIn)/totalFlux < SMALL
             && mag(fixedMassOut)/totalFlux < SMALL

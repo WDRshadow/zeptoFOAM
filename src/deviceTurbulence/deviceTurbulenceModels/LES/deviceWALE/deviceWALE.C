@@ -145,7 +145,6 @@ Foam::tmp<Foam::deviceVolTensorField> Foam::deviceWALE::Sd
         );
 
     }
-    deviceSynchronize();
 
     return sdVf;
     // return devSymm(gradU & gradU);
@@ -221,7 +220,6 @@ Foam::tmp<Foam::deviceVolScalarField> Foam::deviceWALE::k
         );
 
     }
-    deviceSynchronize();
 
     const deviceField<scalar>& idelta = delta.internalField();
     deviceField<scalar>& ikRet = kRet.ref().internalField();
@@ -285,7 +283,6 @@ Foam::tmp<Foam::deviceVolScalarField> Foam::deviceWALE::k
         );
 
     }
-    deviceSynchronize();
 
     return kRet;
 }
@@ -349,7 +346,6 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
         );
 
     }
-    deviceSynchronize();
 
 
     return
@@ -423,7 +419,6 @@ void Foam::deviceWALE::correctNut()
         );
 
     }
-    deviceSynchronize();
 
 
     // this->nut_ = Ck_*this->delta()*sqrt(this->k(fvc::grad(this->U_)));

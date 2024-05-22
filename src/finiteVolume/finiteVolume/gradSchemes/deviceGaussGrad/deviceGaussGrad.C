@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceGaussGrad.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -135,7 +134,6 @@ Foam::fv::deviceGaussGrad<Type>::gradf
         },
         exec_
     );
-    deviceSynchronize();
 
     const label numPatches = ssf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi<numPatches; ++patchi)
@@ -174,7 +172,6 @@ Foam::fv::deviceGaussGrad<Type>::gradf
         );
 
     }
-    deviceSynchronize();
 
     gGrad.internalField() /= ssf.mesh().V();
 
@@ -232,7 +229,6 @@ void Foam::fv::deviceGaussGrad<Type>::correctBoundaryConditions
                 },
             exec_
             );
-            deviceSynchronize();
 
         }
     }

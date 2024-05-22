@@ -29,7 +29,6 @@ License
 #include "deviceSteadyStateDdtScheme.H"
 #include "deviceFvMatrix.H"
 #include "deviceGeometricField.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -50,7 +50,6 @@ Description
 #include "deviceField.H"
 
 #include "timer.H"
-#include "kernels.H"
 #include <cmath>
 
 #ifdef have_cuda
@@ -120,7 +119,6 @@ int main(int argc, char *argv[])
     (
         devicefvc::grad<scalar>(devT)
     );
-    deviceSynchronize();
     popProf
     timeElapsed = timer_.toc();
     InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;
@@ -156,7 +154,6 @@ int main(int argc, char *argv[])
         (
             devicefvc::div<vector>(devGradT)
         );
-        deviceSynchronize();
         popProf
         timeElapsed = timer_.toc();
         InfoIfVerbose << nl << "Time elapsed: " << timeElapsed << " [s]." << nl << nl;

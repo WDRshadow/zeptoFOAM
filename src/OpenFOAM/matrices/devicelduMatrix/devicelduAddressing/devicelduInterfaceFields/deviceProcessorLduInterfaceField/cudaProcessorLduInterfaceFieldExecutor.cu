@@ -28,7 +28,6 @@ License
 
 #include "cudaProcessorLduInterfaceFieldExecutor.H"
 #include "deviceProcessorLduInterfaceField.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -73,7 +72,6 @@ void Foam::cudaProcessorLduInterfaceFieldExecutor::transformCoupleField
         reinterpret_cast<double *>(f.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
     return;
 }
 

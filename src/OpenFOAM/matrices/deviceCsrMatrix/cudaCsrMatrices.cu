@@ -31,7 +31,6 @@ License
 
 #include "deviceCsrMatrix.C"
 #include "deviceField.H"
-#include "kernels.H"
 #include "global.cuh"
 #include <cub/cub.cuh>
 

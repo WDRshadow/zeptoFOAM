@@ -28,7 +28,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "devicelduMatrix.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 Foam::devicelduMatrixExecutor Foam::devicelduMatrix::exec_ = cudalduMatrixExecutor();
@@ -361,7 +360,6 @@ void Foam::devicelduMatrix::sumA
            },
         exec_
     );
-    deviceSynchronize();
 
     std::visit
     (
@@ -379,7 +377,6 @@ void Foam::devicelduMatrix::sumA
         },
         exec_
     );
-    deviceSynchronize();
 
     return;
 }
@@ -425,7 +422,6 @@ void Foam::devicelduMatrix::sumA
                 },
                 exec_
             );
-            deviceSynchronize();
 
         }
     }
@@ -458,7 +454,6 @@ void Foam::devicelduMatrix::Amul
         },
         exec_
     );
-    deviceSynchronize();
 
     std::visit
     (
@@ -478,7 +473,6 @@ void Foam::devicelduMatrix::Amul
         },
         exec_
     );
-    deviceSynchronize();
 
     return;
 }
@@ -547,7 +541,6 @@ void Foam::devicelduMatrix::Tmul
         },
         exec_
     );
-    deviceSynchronize();
 
     std::visit
     (
@@ -567,7 +560,6 @@ void Foam::devicelduMatrix::Tmul
         },
         exec_
     );
-    deviceSynchronize();
 
     return;
 }
@@ -657,7 +649,6 @@ Foam::scalar Foam::devicelduMatrix::solver::normFactor
         },
         exec_
     );
-    deviceSynchronize();
 
     temp.copyOut(&result);
     reduce(result, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());

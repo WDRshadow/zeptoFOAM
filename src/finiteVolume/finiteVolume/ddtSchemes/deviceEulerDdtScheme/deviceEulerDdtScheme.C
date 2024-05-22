@@ -30,7 +30,6 @@ License
 #include "deviceEulerDdtScheme.H"
 #include "deviceFvMatrix.H"
 #include "deviceGeometricField.H"
-#include "kernels.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

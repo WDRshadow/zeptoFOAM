@@ -28,7 +28,6 @@ License
 
 #include "cudaBackwardDdtSchemeExecutor.H"
 #include "tmp.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
@@ -113,7 +112,6 @@ void cudaBackwardDdtSchemeExecutor::fvmBackInternal
         reinterpret_cast<double*>(source.data())
     );
     CHECK_LAST_CUDA_ERROR();
-    deviceSynchronize();
 
     return;
 }

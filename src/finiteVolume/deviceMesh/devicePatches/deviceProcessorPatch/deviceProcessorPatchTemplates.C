@@ -28,6 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceProcessorPatch.H"
+#include "kernels.H"
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 template<typename T>
@@ -45,6 +46,7 @@ void Foam::deviceProcessorPatch::send
      || commsType == UPstream::commsTypes::scheduled
     )
     {
+        deviceSynchronize();
         UOPstream::write
         (
             commsType,
@@ -81,6 +83,7 @@ void Foam::deviceProcessorPatch::send
             comm()
         );
 
+        deviceSynchronize();
         UOPstream::write
         (
             commsType,
@@ -142,6 +145,7 @@ void Foam::deviceProcessorPatch::compressedSend
     //     || commsType == UPstream::commsTypes::scheduled
     //    )
     //    {
+    //        deviceSynchronize();
     //        UOPstream::write
     //        (
     //            commsType,
@@ -166,6 +170,7 @@ void Foam::deviceProcessorPatch::compressedSend
     //            comm()
     //        );
 
+    //        deviceSynchronize();
     //        UOPstream::write
     //        (
     //            commsType,

@@ -28,7 +28,6 @@ License
 
 #include "deviceSurfaceInterpolationScheme.H"
 #include "deviceGeometricField.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<class Type>Foam::deviceSurfaceInterpolationSchemeExecutor Foam::deviceSurfaceInterpolationScheme<Type>::exec_ = cudaSurfaceInterpolationSchemeExecutor();
@@ -240,7 +239,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
         },
         exec_
     );
-    deviceSynchronize();
 
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
@@ -311,7 +309,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::dotInterpolate
 
         }
     }
-    deviceSynchronize();
 
     return tsf;
 }
@@ -425,7 +422,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
         },
         exec_
     );
-    deviceSynchronize();
 
     const label numPatches = vf.mesh().boundaryMesh().size();
     for (label patchi = 0; patchi < numPatches; ++patchi)
@@ -491,7 +487,6 @@ Foam::deviceSurfaceInterpolationScheme<Type>::interpolate
 
         }
     }
-    deviceSynchronize();
 
     return tsf;
 }

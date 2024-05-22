@@ -30,7 +30,6 @@ License
 #include "lduMatrix.H"
 #include "devicelduMatrix.H"
 #include "deviceDiagonalSolver.H"
-#include "kernels.H"
 
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //

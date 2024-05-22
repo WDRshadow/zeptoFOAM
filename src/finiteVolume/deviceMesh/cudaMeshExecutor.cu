@@ -29,7 +29,6 @@ License
 #include "cudaMeshExecutor.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
-#include "kernels.H"
 #include "global.cuh"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

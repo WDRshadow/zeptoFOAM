@@ -26,7 +26,6 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "kernels.H"
 #include "deviceField.H"
 #include "deviceFvMatrix.H"
 
