@@ -86,6 +86,8 @@ public:
         unallocatedSize_(0),
         maxOccupancy_(0)
     {};
+    // No copy constructor
+    MemoryPool(MemoryPool &other) = delete;
 
     // Destructor
     virtual ~MemoryPool() {};
@@ -175,6 +177,8 @@ public:
 
     /* Static access method. */
     static MemoryPool* getInstance();
+    // remove copy assignement operator
+    virtual void operator=(const MemoryPool &) = delete;
 
 };
 
