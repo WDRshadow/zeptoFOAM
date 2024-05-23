@@ -79,6 +79,9 @@ public:
     // free function
     void free(void* ptr);
 
+    // check if pool pointer is valid
+    inline bool isValid(void* poolPtr);
+
     // Returns size of array (in bytes if type not specified)
     uint64_t arraySizeInBytes(void* poolPtr);
 
@@ -156,6 +159,21 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// inline member functions
+
+inline bool Foam::dummyMemoryPool::isValid(void* poolPtr)
+{
+    blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+    bool valid = block == this->usedBlockList_.end() ? false : true;
+    if (!valid)
+    {
+        FatalErrorInFunction
+            << "MEMPOOL: pointer " << reinterpret_cast<uint64_t>(poolPtr)
+            << "is not valid" << endl;
+    }
+    return valid;
+}
 
 #endif
 

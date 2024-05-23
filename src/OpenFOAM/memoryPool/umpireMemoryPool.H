@@ -85,6 +85,9 @@ public:
     // free function
     void free(void* ptr);
 
+    // check if pool pointer is valid
+    inline bool isValid(void* poolPtr);
+
     // Returns size of array (in bytes if type not specified)
     uint64_t arraySizeInBytes(void* poolPtr);
 
@@ -176,6 +179,21 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// inline member functions
+
+inline bool Foam::umpireMemoryPool::isValid(void* poolPtr)
+{
+    auto record = rm_.findAllocationRecord(poolPtr);
+    bool valid = record->ptr == nullptr ? false : true;
+    if (!valid)
+    {
+        FatalErrorInFunction
+            << "MEMPOOL: pointer " << reinterpret_cast<uint64_t>(poolPtr)
+            << "is not valid" << endl;
+    }
+    return valid;
+}
 
 #endif
 

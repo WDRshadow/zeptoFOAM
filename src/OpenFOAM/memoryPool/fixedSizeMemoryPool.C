@@ -138,14 +138,11 @@ void* Foam::fixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
 // free function
 void Foam::fixedSizeMemoryPool::free(void* ptr)
 {
-    blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
-
-    if (block == this->usedBlockList_.end())
-    {
-        FatalErrorInFunction
-            << "trying to deallocate non-existent block at address "<< reinterpret_cast<uint64_t>(ptr) <<nl;
+    //check if pointer was allocated with pool
+    if (!this->isValid(ptr))
         return;
-    }
+
+   blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
 
     label memAlignBytes;
     std::visit([this, &memAlignBytes](const auto& exec)
@@ -165,6 +162,7 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
     this->usedBlockList_.erase(reinterpret_cast<char*>(ptr));
     block = this->unusedBlockList_.find(reinterpret_cast<char*>(ptr));
 
+    // coalesce logic
     // Check if previous empty block is contiguous
     if (block != this->unusedBlockList_.begin())
     {
@@ -197,61 +195,46 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
 // Returns size of array (in bytes if type not specified)
 uint64_t Foam::fixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
 {
-    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-    if (mapElement == this->usedBlockList_.end())
-    {
-        FatalErrorInFunction<< "No allocated block found at address "<< reinterpret_cast<uint64_t>(poolPtr) << nl;
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
         return 0;
-    }
+
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     return mapElement->second;
 };
 
 void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
-    if (poolPtr != nullptr)
-    {
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        if (mapElement == this->usedBlockList_.end())
-        {
-            FatalErrorInFunction<< "No allocated block found at address "<< reinterpret_cast<uint64_t>(poolPtr) << nl;
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr) && !ptr)
             return;
-        }
 
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         poolPtr = (char*)poolPtr + offsetInBytes;
-
         uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-
         if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
                     { exec.memCopy(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
                     exec_);
-    }
 };
 
 void Foam::fixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
-    if (poolPtr != nullptr)
-    {
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        if (mapElement == this->usedBlockList_.end())
-        {
-            FatalErrorInFunction<< "No allocated block found at address "<< reinterpret_cast<uint64_t>(poolPtr) << nl;
+    //check if pointer was allocated with pool
+    if (!this->isValid(ptr) && !ptr)
             return;
-        }
 
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         poolPtr = (char*)poolPtr + offsetInBytes;
-
         uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-
         if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, ptr, poolPtr, sizeInBytes](const auto& exec)
                     { exec.memCopy(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
                     exec_);
-    }
 };
 
 void Foam::fixedSizeMemoryPool::memSet
@@ -263,26 +246,19 @@ void Foam::fixedSizeMemoryPool::memSet
     uint64_t offsetInBytes
 )
 {
-    if (poolPtr != nullptr)
-    {
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        if (mapElement == this->usedBlockList_.end())
-        {
-            FatalErrorInFunction<< "No allocated block found at address "<< reinterpret_cast<uint64_t>(poolPtr) << nl;
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
             return;
-        }
 
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
         poolPtr = (char*)poolPtr + offsetInBytes;
-
         uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-
         if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, sizeInBytes, value, sizeOfValue](const auto& exec)
                     { exec.memSet(poolPtr, sizeInBytes, value, sizeOfValue); },
                     exec_);
-    }
 }
 
 void Foam::fixedSizeMemoryPool::memSetScalarOne
@@ -292,26 +268,18 @@ void Foam::fixedSizeMemoryPool::memSetScalarOne
     uint64_t offsetInBytes
 )
 {
-    if (poolPtr != nullptr)
-    {
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
+        return;
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        if (mapElement == this->usedBlockList_.end())
-        {
-            FatalErrorInFunction<< "No allocated block found at address "<< reinterpret_cast<uint64_t>(poolPtr) << nl;
-            return;
-        }
-
         poolPtr = (char*)poolPtr + offsetInBytes;
-
         uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-
         if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, sizeInBytes](const auto& exec)
                     { exec.memSetScalarOne(poolPtr, sizeInBytes); },
                     exec_);
-    }
 }
 
 void Foam::fixedSizeMemoryPool::memSet
@@ -322,26 +290,19 @@ void Foam::fixedSizeMemoryPool::memSet
     uint64_t offsetInBytes
 )
 {
-    if (poolPtr != nullptr)
-    {
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
+        return;
+    
         blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        if (mapElement == this->usedBlockList_.end())
-        {
-            FatalErrorInFunction<< "No allocated block found at address "<< reinterpret_cast<uint64_t>(poolPtr) << nl;
-            return ;
-        }
-
         poolPtr = (char*)poolPtr + offsetInBytes;
-
         uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-
         if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
             sizeInBytes = nElementsInBytes;
 
         std::visit([this, poolPtr, sizeInBytes, value](const auto& exec)
                     { exec.memSet(poolPtr, sizeInBytes, value); },
                     exec_);
-    }
 }
 
 
@@ -354,31 +315,21 @@ void Foam::fixedSizeMemoryPool::memCopy
     uint64_t srcOffsetInBytes
 )
 {
+    if (!this->isValid(tgtPtr))
+        return;
     blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
-    if (tgtElement == this->usedBlockList_.end())
-    {
-        FatalErrorInFunction
-            << " No allocated block found at target address " << reinterpret_cast<uint64_t>(tgtPtr) << nl;
+    
+    if (!this->isValid(srcPtr))
         return;
-    }
-
     blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
-    if (srcElement == this->usedBlockList_.end())
-    {
-        FatalErrorInFunction
-            << " No allocated block found at source address " << reinterpret_cast<uint64_t>(srcPtr) << nl;
-        return;
-    }
 
     srcPtr = (char*)srcPtr + srcOffsetInBytes;
     tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
     uint64_t srcSizeInBytes = srcElement->second - srcOffsetInBytes;
-
     if (nElementsInBytes != 0 && nElementsInBytes <= srcSizeInBytes)
         srcSizeInBytes = nElementsInBytes;
 
     uint64_t tgtSizeInBytes = tgtElement->second - tgtOffsetInBytes;
-
     if (tgtSizeInBytes < srcSizeInBytes)
     {
         FatalErrorInFunction

@@ -96,6 +96,9 @@ public:
     // free function
     virtual void free(void* ptr) = 0;
 
+    // check if pool pointer is valid
+    virtual inline bool isValid(void* poolPtr) = 0;
+
     // Returns size of array (in bytes if type not specified)
     virtual uint64_t arraySizeInBytes(void* poolPtr) = 0;
 

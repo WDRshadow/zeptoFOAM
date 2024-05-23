@@ -97,59 +97,53 @@ void* Foam::umpireMemoryPool::allocate(uint64_t sizeInBytes, void* ptr)
 // free function
 void Foam::umpireMemoryPool::free(void* ptr)
 {
-    this->rm_.findAllocationRecord(ptr);
-    this->allocator_.deallocate(ptr);
+    //check if pointer was allocated with pool
+    if (!this->isValid(ptr))
+        return;
+    allocator_.deallocate(ptr);
 };
 
 uint64_t Foam::umpireMemoryPool::arraySizeInBytes(void* poolPtr)
 {
-    this->rm_.findAllocationRecord(poolPtr);
-    return this->allocator_.getSize(poolPtr);
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
+        return 0;
+    return allocator_.getSize(poolPtr);
 };
 
 void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
-    if (poolPtr != nullptr)
-    {
-        rm_.findAllocationRecord(poolPtr);
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr) && !ptr)
+        return;
+    
         uint64_t sizeInBytes = allocator_.getSize(poolPtr);
-
         poolPtr =  (char*) poolPtr + offsetInBytes;
-
         sizeInBytes -= offsetInBytes;
         if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
             sizeInBytes = nElementsInBytes;
 
         // workaround: umpire does not support copies between non umpire pointers
         inspector_.registerAllocation(ptr, sizeInBytes, st_);
-
-        this->rm_.copy(poolPtr, ptr, sizeInBytes);
-
+    rm_.copy(poolPtr, ptr, sizeInBytes);
         inspector_.deregisterAllocation(ptr, st_);
-    }
 };
 
 void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
-    if (poolPtr != nullptr)
-    {
-        rm_.findAllocationRecord(poolPtr);
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr) && !ptr)
+        return;
+
         uint64_t sizeInBytes = allocator_.getSize(poolPtr);
-
         poolPtr = (char*)poolPtr + offsetInBytes;
-
         sizeInBytes -= offsetInBytes;
-
         if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
             sizeInBytes = nElementsInBytes;
 
         inspector_.registerAllocation(ptr, sizeInBytes, st_);
-
-        this->rm_.copy(ptr, poolPtr, sizeInBytes);
-
-
+    rm_.copy(ptr, poolPtr, sizeInBytes);
         inspector_.deregisterAllocation(ptr, st_);
-    }
 };
 
 void Foam::umpireMemoryPool::memSet
@@ -161,11 +155,11 @@ void Foam::umpireMemoryPool::memSet
     uint64_t offsetInBytes
 )
 {
-    if (poolPtr != nullptr)
-    {
-        this->rm_.findAllocationRecord(poolPtr);
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
+        return;
+    
         uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
-
         poolPtr = (char*)poolPtr + offsetInBytes;
         if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
             size = nElementsInBytes;
@@ -188,10 +182,8 @@ void Foam::umpireMemoryPool::memSet
             }
         }
         // -------------------------------------------//
-       this->rm_.copy(poolPtr, (void*)tmpPtr, size);
-
-       this->tmpAllocator_.deallocate(tmpPtr);
-    }
+    rm_.copy(poolPtr, (void*)tmpPtr, size);
+    tmpAllocator_.deallocate(tmpPtr);
 };
 
 void Foam::umpireMemoryPool::memSetScalarOne
@@ -201,11 +193,11 @@ void Foam::umpireMemoryPool::memSetScalarOne
     uint64_t offsetInBytes
 )
 {
-    if (poolPtr != nullptr)
-    {
-        this->rm_.findAllocationRecord(poolPtr);
-        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
+        return;
 
+        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
         poolPtr = (char*)poolPtr + offsetInBytes;
         if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
             size = nElementsInBytes;
@@ -216,7 +208,6 @@ void Foam::umpireMemoryPool::memSetScalarOne
         trova modo di copiare il primo elemento del pool sul resto
         this->tmpAllocator_.deallocate(tmpPtr);
         */
-
         scalar* tmpPtr = (scalar*)tmpAllocator_.allocate(size);
         const scalar one = 1.0;
         for (size_t i = 0; i < size/sizeof(scalar); i++)
@@ -224,10 +215,8 @@ void Foam::umpireMemoryPool::memSetScalarOne
             tmpPtr[i] = one;
         }
 
-        this->rm_.copy(poolPtr, (void*)tmpPtr, size);
-
-        this->tmpAllocator_.deallocate(tmpPtr);
-    }
+    rm_.copy(poolPtr, (void*)tmpPtr, size);
+    tmpAllocator_.deallocate(tmpPtr);
 };
 
 void Foam::umpireMemoryPool::memSet
@@ -238,16 +227,16 @@ void Foam::umpireMemoryPool::memSet
     uint64_t offsetInBytes
 )
 {
-    if (poolPtr != nullptr)
-    {
-        this->rm_.findAllocationRecord(poolPtr);
+    //check if pointer was allocated with pool
+    if (!this->isValid(poolPtr))
+        return;
+    
         uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
-
         poolPtr = (char*)poolPtr + offsetInBytes;
         if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
             size = nElementsInBytes;
-        this->rm_.memset(poolPtr,value,size); // does not work with anything but int
-    }
+
+    rm_.memset(poolPtr,value,size); // does not work with anything but int
 };
 
 void Foam::umpireMemoryPool::memCopy(
@@ -259,17 +248,15 @@ void Foam::umpireMemoryPool::memCopy(
 )
 {
     //check if allocation record associated with an tgtPtr and srcPtr exist
-    this->rm_.findAllocationRecord(tgtPtr);
-    this->rm_.findAllocationRecord(srcPtr);
-    uint64_t srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffsetInBytes;
-    uint64_t tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffsetInBytes;
+    if(!this->isValid(tgtPtr) && !this->isValid(srcPtr))
+        return;
 
+    uint64_t srcSizeInBytes = this->allocator_.getSize(srcPtr) - srcOffsetInBytes;
+    const uint64_t tgtSizeInBytes = this->allocator_.getSize(tgtPtr) -  tgtOffsetInBytes;
     srcPtr = (char*)srcPtr + srcOffsetInBytes;
     tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
-
     if (nElementsInBytes != 0 && nElementsInBytes <= srcSizeInBytes)
         srcSizeInBytes = nElementsInBytes;
-
 
     if (tgtSizeInBytes < srcSizeInBytes)
     {
