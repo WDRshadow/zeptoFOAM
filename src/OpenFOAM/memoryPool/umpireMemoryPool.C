@@ -144,16 +144,16 @@ void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElements
     if (!this->isValid(poolPtr) && !ptr)
         return;
     
-        uint64_t sizeInBytes = allocator_.getSize(poolPtr);
-        poolPtr =  (char*) poolPtr + offsetInBytes;
-        sizeInBytes -= offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
-            sizeInBytes = nElementsInBytes;
+    uint64_t sizeInBytes = allocator_.getSize(poolPtr);
+    poolPtr =  (char*) poolPtr + offsetInBytes;
+    sizeInBytes -= offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+        sizeInBytes = nElementsInBytes;
 
-        // workaround: umpire does not support copies between non umpire pointers
-        inspector_.registerAllocation(ptr, sizeInBytes, st_);
+    // workaround: umpire does not support copies between non umpire pointers
+    inspector_.registerAllocation(ptr, sizeInBytes, st_);
     rm_.copy(poolPtr, ptr, sizeInBytes);
-        inspector_.deregisterAllocation(ptr, st_);
+    inspector_.deregisterAllocation(ptr, st_);
 };
 
 void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
@@ -162,15 +162,15 @@ void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElement
     if (!this->isValid(poolPtr) && !ptr)
         return;
 
-        uint64_t sizeInBytes = allocator_.getSize(poolPtr);
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        sizeInBytes -= offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
-            sizeInBytes = nElementsInBytes;
+    uint64_t sizeInBytes = allocator_.getSize(poolPtr);
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    sizeInBytes -= offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+        sizeInBytes = nElementsInBytes;
 
-        inspector_.registerAllocation(ptr, sizeInBytes, st_);
+    inspector_.registerAllocation(ptr, sizeInBytes, st_);
     rm_.copy(ptr, poolPtr, sizeInBytes);
-        inspector_.deregisterAllocation(ptr, st_);
+    inspector_.deregisterAllocation(ptr, st_);
 };
 
 void Foam::umpireMemoryPool::memSet
@@ -186,29 +186,29 @@ void Foam::umpireMemoryPool::memSet
     if (!this->isValid(poolPtr))
         return;
     
-        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
-            size = nElementsInBytes;
-        /*
-        T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
-        *tmPtr= value;
-        this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
-        trova modo di copiare il primo elemento del pool sul resto
-        this->tmpAllocator_.deallocate(tmpPtr);
-        */
+    uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
+        size = nElementsInBytes;
+    /*
+    T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
+    *tmPtr= value;
+    this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
+    trova modo di copiare il primo elemento del pool sul resto
+    this->tmpAllocator_.deallocate(tmpPtr);
+    */
 
-        //-- workaround to delete type info in function --//
-        char* tmpPtr = (char*)tmpAllocator_.allocate(size);
-        char* tmpValue = (char*)value;
-        for (size_t i = 0; i < size; i+=sizeOfValue)
+    //-- workaround to delete type info in function --//
+    char* tmpPtr = (char*)tmpAllocator_.allocate(size);
+    char* tmpValue = (char*)value;
+    for (size_t i = 0; i < size; i+=sizeOfValue)
+    {
+        for (size_t j = 0; j < sizeOfValue; j++ )
         {
-            for (size_t j = 0; j < sizeOfValue; j++ )
-            {
-                tmpPtr[i+j] = tmpValue[j];
-            }
+            tmpPtr[i+j] = tmpValue[j];
         }
-        // -------------------------------------------//
+    }
+    // -------------------------------------------//
     rm_.copy(poolPtr, (void*)tmpPtr, size);
     tmpAllocator_.deallocate(tmpPtr);
 };
@@ -224,23 +224,23 @@ void Foam::umpireMemoryPool::memSetScalarOne
     if (!this->isValid(poolPtr))
         return;
 
-        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
-            size = nElementsInBytes;
-        /*
-        T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
-        *tmPtr= value;
-        this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
-        trova modo di copiare il primo elemento del pool sul resto
-        this->tmpAllocator_.deallocate(tmpPtr);
-        */
-        scalar* tmpPtr = (scalar*)tmpAllocator_.allocate(size);
-        const scalar one = 1.0;
-        for (size_t i = 0; i < size/sizeof(scalar); i++)
-        {
-            tmpPtr[i] = one;
-        }
+    uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
+        size = nElementsInBytes;
+    /*
+    T* tmpPtr =(T*)tmpAllocator_.allocate(sizeof(T));
+    *tmPtr= value;
+    this->rm_.copy(poolPtr,tmpPtr,sizeof(T));
+    trova modo di copiare il primo elemento del pool sul resto
+    this->tmpAllocator_.deallocate(tmpPtr);
+    */
+    scalar* tmpPtr = (scalar*)tmpAllocator_.allocate(size);
+    const scalar one = 1.0;
+    for (size_t i = 0; i < size/sizeof(scalar); i++)
+    {
+        tmpPtr[i] = one;
+    }
 
     rm_.copy(poolPtr, (void*)tmpPtr, size);
     tmpAllocator_.deallocate(tmpPtr);
@@ -258,10 +258,10 @@ void Foam::umpireMemoryPool::memSet
     if (!this->isValid(poolPtr))
         return;
     
-        uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
-            size = nElementsInBytes;
+    uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
+        size = nElementsInBytes;
 
     rm_.memset(poolPtr,value,size); // does not work with anything but int
 };

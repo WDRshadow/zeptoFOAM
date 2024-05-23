@@ -236,34 +236,34 @@ void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nEleme
 {
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr) && !ptr)
-            return;
-
+        return;
+    
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
-            sizeInBytes = nElementsInBytes;
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    uint64_t sizeInBytes = mapElement->second - offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+        sizeInBytes = nElementsInBytes;
 
-        std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
-                    { exec.memCopy(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
-                    exec_);
+    std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
+                { exec.memCopy(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
+                exec_);
 };
 
 void Foam::fixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     //check if pointer was allocated with pool
     if (!this->isValid(ptr) && !ptr)
-            return;
-
+        return;
+    
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
-            sizeInBytes = nElementsInBytes;
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    uint64_t sizeInBytes = mapElement->second - offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
+        sizeInBytes = nElementsInBytes;
 
-        std::visit([this, ptr, poolPtr, sizeInBytes](const auto& exec)
-                    { exec.memCopy(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
-                    exec_);
+    std::visit([this, ptr, poolPtr, sizeInBytes](const auto& exec)
+                { exec.memCopy(ptr, poolPtr, sizeInBytes, memCopyKind::memCopyDeviceToHost); },
+                exec_);
 };
 
 void Foam::fixedSizeMemoryPool::memSet
@@ -277,17 +277,17 @@ void Foam::fixedSizeMemoryPool::memSet
 {
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
-            return;
+        return;
 
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
-            sizeInBytes = nElementsInBytes;
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    uint64_t sizeInBytes = mapElement->second - offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
+        sizeInBytes = nElementsInBytes;
 
-        std::visit([this, poolPtr, sizeInBytes, value, sizeOfValue](const auto& exec)
-                    { exec.memSet(poolPtr, sizeInBytes, value, sizeOfValue); },
-                    exec_);
+    std::visit([this, poolPtr, sizeInBytes, value, sizeOfValue](const auto& exec)
+                { exec.memSet(poolPtr, sizeInBytes, value, sizeOfValue); },
+                exec_);
 }
 
 void Foam::fixedSizeMemoryPool::memSetScalarOne
@@ -300,15 +300,15 @@ void Foam::fixedSizeMemoryPool::memSetScalarOne
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
-            sizeInBytes = nElementsInBytes;
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    uint64_t sizeInBytes = mapElement->second - offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
+        sizeInBytes = nElementsInBytes;
 
-        std::visit([this, poolPtr, sizeInBytes](const auto& exec)
-                    { exec.memSetScalarOne(poolPtr, sizeInBytes); },
-                    exec_);
+    std::visit([this, poolPtr, sizeInBytes](const auto& exec)
+                { exec.memSetScalarOne(poolPtr, sizeInBytes); },
+                exec_);
 }
 
 void Foam::fixedSizeMemoryPool::memSet
@@ -323,15 +323,15 @@ void Foam::fixedSizeMemoryPool::memSet
     if (!this->isValid(poolPtr))
         return;
     
-        blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
-        poolPtr = (char*)poolPtr + offsetInBytes;
-        uint64_t sizeInBytes = mapElement->second - offsetInBytes;
-        if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
-            sizeInBytes = nElementsInBytes;
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+    poolPtr = (char*)poolPtr + offsetInBytes;
+    uint64_t sizeInBytes = mapElement->second - offsetInBytes;
+    if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
+        sizeInBytes = nElementsInBytes;
 
-        std::visit([this, poolPtr, sizeInBytes, value](const auto& exec)
-                    { exec.memSet(poolPtr, sizeInBytes, value); },
-                    exec_);
+    std::visit([this, poolPtr, sizeInBytes, value](const auto& exec)
+                { exec.memSet(poolPtr, sizeInBytes, value); },
+                exec_);
 }
 
 
