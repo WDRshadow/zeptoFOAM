@@ -29,6 +29,7 @@ License
 namespace Foam
 {
     defineTypeNameAndDebug(fixedSizeMemoryPool, 0);
+    addToRunTimeSelectionTable(MemoryPool,fixedSizeMemoryPool,dictionary);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -57,6 +58,34 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64_t estimatedNumBytes):
 
     this->unusedBlockList_.insert(blockPair(this->v_, this->size_));
     this->unallocatedSize_ = this->size_;
+};
+
+Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const Foam::dictionary& dict):
+    Foam::MemoryPool::MemoryPool(dict),
+    v_(nullptr),
+#ifdef have_cuda
+    #ifdef have_managed
+    exec_(Foam::cudaManagedMemoryPoolExecutor())
+    #else
+    exec_(Foam::cudaMemoryPoolExecutor())
+    #endif
+#else
+    exec_(Foam::cpuMemoryPoolExecutor())
+#endif
+{
+    this->readProperties(properties_);
+
+    if (size_ > 0)
+    {
+        void* ptr = nullptr;
+        std::visit([this, &ptr](const auto& exec)
+                   { ptr = exec.alloc(size_); },
+                   exec_);
+        v_ = static_cast<char*>(ptr);
+    }
+
+    unusedBlockList_.insert(blockPair(v_, size_));
+    unallocatedSize_ = size_;
 };
 
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
@@ -364,3 +393,9 @@ void Foam::fixedSizeMemoryPool::showUnallocated(bool relative)
             << " allocated block of size " << ii->second << " bytes." << nl;
 };
 
+// read memory pool properties
+void Foam::fixedSizeMemoryPool::readProperties(const dictionary &typeDict)
+{   
+    constexpr uint64_t MB = 1024*1024ul;
+    size_ = typeDict.get<uint64_t>("size")*MB;
+}

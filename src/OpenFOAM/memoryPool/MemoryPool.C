@@ -31,10 +31,65 @@ License
 namespace Foam
 {
     defineTypeNameAndDebug(MemoryPool,  0);
+    defineRunTimeSelectionTable(MemoryPool,dictionary);
+}
+/* Null, because instance will be initialized on demand. */
+Foam::MemoryPool* Foam::MemoryPool::instance = nullptr;
+
+// Constructors
+Foam::MemoryPool::MemoryPool(const dictionary& dict):
+    size_(0),
+    allocatedSize_(0),
+    unallocatedSize_(0),
+    maxOccupancy_(0)
+{
+    this->readProperties(dict);
+};
+
+// Selector
+Foam::MemoryPool* Foam::MemoryPool::New
+(
+    const dictionary& dict
+)
+{
+    if (!instance)
+    {
+        const word poolType(dict.get<word>("type"));
+
+        auto* ctroPtr = dictionaryConstructorTable(poolType);
+
+        if (!ctroPtr)
+        {
+            FatalIOErrorInFunction(dict)
+                << "Unknown memory pool type " << poolType << nl
+                << "Valid memory pool types are : "<< nl << nl
+                << dictionaryConstructorTablePtr_->sortedToc()
+                << exit(FatalIOError);
+        };
+
+        instance = autoPtr<MemoryPool>(ctroPtr(dict)).release();
+        
+        const bool printProperties(dict.getOrDefault("printProperties", 1));
+        if (printProperties)
+        {   
+            Info
+                << "created memory pool of type : "
+                << instance->type() << nl
+                << "memoryResource : " << instance->memoryResource_ << nl << nl
+                << instance->type()
+                << instance->properties_ << endl;
+        }
+    }
+    
+    return instance;
 }
 
-/* Null, because instance will be initialized on demand. */
-Foam::MemoryPool* Foam::MemoryPool::instance = 0;
+// read pool properties
+void Foam::MemoryPool::readProperties(const dictionary &typeDict)
+{
+    memoryResource_ = typeDict.get<word>("memoryResource");
+    properties_ = typeDict.subDict(typeDict.get<word>("type"));
+}
 
 Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64_t estimatedNumBytes)
 {
@@ -52,5 +107,12 @@ Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64_t estimatedNumBytes)
 
 Foam::MemoryPool* Foam::MemoryPool::getInstance()
 {
+    if (!instance)
+    {
+       FatalErrorInFunction
+        << "no instance of memory pool initialized" << nl
+        << abort(FatalError);
+    }
+
     return instance;
 }

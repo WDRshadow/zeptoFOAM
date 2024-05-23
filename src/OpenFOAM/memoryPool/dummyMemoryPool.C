@@ -36,6 +36,7 @@ License
 namespace Foam
 {
     defineTypeNameAndDebug(dummyMemoryPool, 0);
+    addToRunTimeSelectionTable(MemoryPool,dummyMemoryPool,dictionary);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -51,14 +52,29 @@ Foam::dummyMemoryPool::dummyMemoryPool(uint64_t estimatedNumBytes):
         exec_(Foam::cpuMemoryPoolExecutor())
 #endif
 {
-    Info << "MEMPOOL: using dummy fixed size memory Pool"<<nl;
+    DebugInFunction << "MEMPOOL: using dummy memory Pool " << nl;
 };
 
+Foam::dummyMemoryPool::dummyMemoryPool(const Foam::dictionary& dict):
+    Foam::MemoryPool::MemoryPool(dict),
+#ifdef have_cuda
+        #ifdef have_managed
+        exec_(Foam::cudaManagedMemoryPoolExecutor())
+        #else
+        exec_(Foam::cudaMemoryPoolExecutor())
+        #endif
+#else
+        exec_(Foam::cpuMemoryPoolExecutor())
+#endif
+{
+    DebugInFunction << "MEMPOOL: using dummy memory Pool" << nl;
+    this->readProperties(properties_);
+}
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
 
 Foam::dummyMemoryPool::~dummyMemoryPool()
 {
-    Info << "MEMPOOL: destroy dummy fixed size memory Pool"<<nl;
+    DebugInFunction << "MEMPOOL: destroy dummy memory Pool"<<nl;
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
@@ -301,3 +317,6 @@ void Foam::dummyMemoryPool::showUnallocated(bool relative)
 
 };
 
+// read memory pool properties dictionary
+void Foam::dummyMemoryPool::readProperties(const dictionary &typeDict)
+{};

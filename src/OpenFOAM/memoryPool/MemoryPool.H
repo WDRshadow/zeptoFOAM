@@ -40,6 +40,12 @@ SourceFiles
 #include "tensor.H"
 #include "error.H"
 #include "typeInfo.H"
+
+#include "dictionary.H"
+#include "autoPtr.H"
+#include "runTimeSelectionTables.H"
+#include "addToRunTimeSelectionTable.H"
+
 #include <map>
 
 
@@ -75,9 +81,21 @@ protected:
     blockList unusedBlockList_;
     blockList usedBlockList_;
 
+    dictionary properties_;
+    word memoryResource_;
+
 public:
     // Static Data
-        TypeName("MemoryPool");
+    TypeName("MemoryPool");
+
+    declareRunTimeSelectionTable
+    (
+        autoPtr,
+        MemoryPool,
+        dictionary,
+        (const dictionary& dict),
+        (dict)
+    );
 
     // Constructor
     MemoryPool(uint64_t estimatedSize = 134217728):
@@ -86,8 +104,17 @@ public:
         unallocatedSize_(0),
         maxOccupancy_(0)
     {};
+
+    MemoryPool(const dictionary& dict);
+
     // No copy constructor
     MemoryPool(MemoryPool &other) = delete;
+
+    // Selectors
+    static MemoryPool* New
+    (
+        const dictionary& dict
+    );
 
     // Destructor
     virtual ~MemoryPool() {};
@@ -120,14 +147,15 @@ public:
         uint64_t offsetInBytes = 0
     ) = 0;
 
+    // Set the memory to a value of one fo a scalar type for each byte of specified memory
     virtual void memSetScalarOne
     (
         void* poolPtr,
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
-
-    // Set the memory to an int value using built-in memset function
+    
+    // Set the memory to an int value using built-in memset function  
     virtual void memSet
     (
         void* poolPtr,
@@ -135,6 +163,7 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
+
     // Copy from one block of the memory pool to another
     virtual void memCopy
     (
@@ -177,9 +206,15 @@ public:
 
     /* Static access method. */
     static MemoryPool* getInstance();
+
+    // read memory Pool properties
+    virtual void readProperties(const dictionary &typeDict);    
+
+    // operators
+
     // remove copy assignement operator
     virtual void operator=(const MemoryPool &) = delete;
-
+ 
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -60,15 +60,15 @@ private:
     // Private constructor to prevent instancing
     dummyMemoryPool(uint64_t estimatedNumBytes = 134217728);
 
-protected:
-    uint64_t v_ = 1;
+    dummyMemoryPool(const dictionary& dict);
+
 public:
-    
+
     //declare interface as friend
     friend class MemoryPool;
 
     // Static Data
-        TypeName("dummyMemoryPool");
+    TypeName("dummyMemoryPool");
 
     // Class destructor
     virtual ~dummyMemoryPool();
@@ -151,6 +151,8 @@ public:
     // Prints list of unallocated blocks
     void showUnallocated(bool relative = false);
 
+    // read memory Pool properties
+    void readProperties(const dictionary &typeDict);
 };
 
 

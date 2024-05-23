@@ -48,15 +48,15 @@ class fixedSizeMemoryPool:
 
 private:
 
+    // pointer to pool
+    char* v_;
     // Executor associated with the memory Pool. (CPU, GPU, openMP, etc.)
     const memoryPoolExecutor exec_;
 
     // Private constructor to prevent instancing
     fixedSizeMemoryPool(uint64_t estimatedNumBytes = 134217728);
-
-protected:
-
-    char* v_;
+    
+    fixedSizeMemoryPool(const dictionary& dict);
 
 public:
 
@@ -64,8 +64,8 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        TypeName("fixedSizeMemoryPool");
-
+    TypeName("fixedSizeMemoryPool");
+ 
     // Class destructor
     virtual ~fixedSizeMemoryPool();
 
@@ -148,6 +148,8 @@ public:
     // Prints list of unallocated blocks
     void showUnallocated(bool relative = false);
 
+    // read memory pool properties
+    void readProperties(const dictionary &typeDict);
 };
 
 

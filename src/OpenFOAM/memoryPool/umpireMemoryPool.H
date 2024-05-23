@@ -65,8 +65,13 @@ private:
     umpire::strategy::DynamicPoolList* st_;
     umpire::strategy::mixins::Inspector inspector_;
 
+    uint64_t initialSize_;
+    uint64_t minBlockSize_;
+
     // Private constructor to prevent instancing
     umpireMemoryPool(uint64_t estimatedNumBytes);
+    
+    umpireMemoryPool(const dictionary& dict);
 
 public:
 
@@ -74,7 +79,7 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        TypeName("umpireMemoryPool");
+    TypeName("umpireMemoryPool");
 
     // Class destructor
     virtual ~umpireMemoryPool();
@@ -171,6 +176,8 @@ public:
         NotImplemented;
     };
 
+    // read memory pool properties
+    void readProperties(const dictionary &typeDict);
 };
 
 

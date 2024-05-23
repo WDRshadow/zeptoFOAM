@@ -28,12 +28,13 @@ License
 
 namespace Foam
 {
-    defineTemplateTypeNameAndDebug(umpireMemoryPool,  0);
+    defineTypeNameAndDebug(umpireMemoryPool,  0);
+    addToRunTimeSelectionTable(MemoryPool, umpireMemoryPool, dictionary);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
-    Foam::MemoryPool::MemoryPool(),
+    Foam::MemoryPool::MemoryPool(estimatedNumBytes),
     rm_(umpire::ResourceManager::getInstance()),
     inspector_()
 {
@@ -43,11 +44,11 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
         #else
         auto allocator = rm_.getAllocator("DEVICE");
         #endif
-        auto hostAllocator = rm_.getAllocator("HOST");
 #else
         auto allocator = rm_.getAllocator("HOST");
-        auto hostAllocator = rm_.getAllocator("HOST");
 #endif
+    
+    auto hostAllocator = rm_.getAllocator("HOST");
 
     const size_t initial_size = estimatedNumBytes > 0 ? estimatedNumBytes : 1024ul*1024*1024; //1Gb
     const size_t min_block_size = 1024*1024; //1Mb
@@ -61,6 +62,32 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
 
 };
 
+Foam::umpireMemoryPool::umpireMemoryPool(const dictionary& dict):
+    Foam::MemoryPool::MemoryPool(dict),
+    rm_(umpire::ResourceManager::getInstance()),
+    inspector_()
+{
+#ifdef have_cuda
+        #ifdef have_managed
+        auto allocator = rm_.getAllocator("UM");
+        #else
+        auto allocator = rm_.getAllocator("DEVICE");
+        #endif
+#else
+        auto allocator = rm_.getAllocator("HOST");
+#endif
+    
+    this->readProperties(properties_);
+
+    auto hostAllocator = rm_.getAllocator("HOST");
+    allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
+                                                                        initialSize_, /*default 512 Mb*/
+                                                                        minBlockSize_); /*default 1Mb*/
+
+    tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator);
+    st_ = new umpire::strategy::DynamicPoolList("strategy",hostAllocator.getId(),hostAllocator);
+
+};
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
 
 Foam::umpireMemoryPool::~umpireMemoryPool()
@@ -268,3 +295,9 @@ void Foam::umpireMemoryPool::memCopy(
     rm_.copy(tgtPtr,srcPtr,srcSizeInBytes);
 }
 
+void Foam::umpireMemoryPool::readProperties(const dictionary& typeDict)
+{
+    constexpr uint64_t MB = 1024*1024ul;
+    initialSize_ = typeDict.get<uint64_t>("initialSize")*MB;
+    minBlockSize_ = typeDict.get<uint64_t>("minBlockSize")*MB;
+}
