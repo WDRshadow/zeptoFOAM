@@ -23,7 +23,7 @@ solvers
         preconditioner  diagonal;
         tolerance       1e-06;
         relTol          0.05;
-        //log             2;
+        // log             2;
         maxIter         100;
     }
 
@@ -37,7 +37,23 @@ solvers
         preconditioner  diagonal;
         tolerance       1e-06;
         relTol          0.05;
-        //log             2;
+        // log             2;
+        maxIter         100;
+    }
+
+    pcgGAMG
+    {
+        solver          PCG;
+        preconditioner
+        {
+           preconditioner  GAMG;
+           tolerance       1e-5;
+           relTol          0.05;
+           smoother        DICGaussSeidel;
+        }
+        tolerance       1e-6;
+        relTol          0.05;
+        // log             2;
         maxIter         100;
     }
 
