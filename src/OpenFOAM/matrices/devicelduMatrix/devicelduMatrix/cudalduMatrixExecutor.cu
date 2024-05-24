@@ -135,7 +135,7 @@ void cudaComputeNormFactor
         {
             sdata[tid] = std::abs(Apsi[id]   - avgPsiSumA[id]) +
                          std::abs(source[id] - avgPsiSumA[id]) +
-			 std::abs(Apsi[idplusoffset]   - avgPsiSumA[idplusoffset]) +
+                         std::abs(Apsi[idplusoffset]   - avgPsiSumA[idplusoffset]) +
                          std::abs(source[idplusoffset] - avgPsiSumA[idplusoffset]);
         }
         else

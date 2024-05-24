@@ -207,21 +207,21 @@ void cudaComputeNormL1
     if (id < gsize)
     {
         if (idplusoffset < gsize)
-	{
+        {
             sdata[tid] = fabs(fld[id]) + fabs(fld[idplusoffset]);
-	}
-	else
-	{
+        }
+        else
+        {
             sdata[tid] = fabs(fld[id]);
-	}
-        
-	__syncthreads();
+        }
+
+        __syncthreads();
 
         if (blockSize >= 512) { if (tid < 256) { sdata[tid] += sdata[tid + 256]; } __syncthreads(); }
         if (blockSize >= 256) { if (tid < 128) { sdata[tid] += sdata[tid + 128]; } __syncthreads(); }
         if (blockSize >= 128) { if (tid < 64)  { sdata[tid] += sdata[tid + 64];  } __syncthreads(); }
 
-	if (tid < 32)
+        if (tid < 32)
         {
             warpReduce<blockSize>(sdata, tid);
         }
@@ -242,7 +242,7 @@ void cudaComputeSum
     const double * const fld,
           double * const result
 )
-{   
+{
     int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
     int tid = threadIdx.x;
     int idplusoffset = id + blockDim.x;
@@ -658,7 +658,7 @@ void Foam::cudaFieldExecutor::sum
     {
         cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
-	    cmpt,
+            cmpt,
             fld.size(),
             reinterpret_cast<const double*>(fld.cdata()),
             reinterpret_cast<double*>(tresult.data())
