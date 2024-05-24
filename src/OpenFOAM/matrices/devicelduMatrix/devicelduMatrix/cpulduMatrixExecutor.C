@@ -38,16 +38,22 @@ void Foam::cpulduMatrixExecutor::computeSumAOffDiag
     deviceField<scalar>& sumA
 ) const
 {
+    scalar* const __restrict__ sumAPtr = sumA.begin();
+
+    const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+
     const label nFaces = matrix.mesh().nInternalFaces();
-    const deviceField<label>& owner = matrix.mesh().owner();
-    const deviceField<label>& neighbour = matrix.mesh().neighbour();
-    const deviceField<scalar>& upper = matrix.upper();
-    const deviceField<scalar>& lower = matrix.lower();
+
     for (int facei = 0; facei < nFaces; ++facei)
     {
-        sumA[owner[facei]] += upper[facei];
-        sumA[neighbour[facei]] += lower[facei];
+        sumAPtr[uPtr[facei]] += lowerPtr[facei];
+        sumAPtr[lPtr[facei]] += upperPtr[facei];
     }
+
     return;
 }
 
@@ -59,13 +65,19 @@ void Foam::cpulduMatrixExecutor::computeSumAInterfaces
     deviceField<scalar>& sumA
 ) const
 {
+    scalar* const __restrict__ sumAPtr = sumA.begin();
+
+    const label*  const __restrict__ paPtr = matrix.mesh().owner().begin();
+    const scalar* const __restrict__ pCoeffsPtr = pCoeffs.begin();
+
     const label beginFace = matrix.mesh().boundaryMesh()[patchi].begin();
     const label patchSize = matrix.mesh().boundaryMesh()[patchi].size();
-    const deviceField<label>& owner = matrix.mesh().owner();
+
     for(int facei = 0; facei < patchSize; ++facei)
     {
-        sumA[owner[facei + beginFace]] -= pCoeffs[facei];
+        sumAPtr[paPtr[facei + beginFace]] -= pCoeffsPtr[facei];
     }
+
     return;
 }
 
@@ -76,12 +88,19 @@ void Foam::cpulduMatrixExecutor::computeAmulDiag
     deviceField<scalar>& Apsi
 ) const
 {
+    scalar* const __restrict__  ApsiPtr = Apsi.begin();
+
+    const scalar* const __restrict__  psiPtr = psi.begin();
+
+    const scalar* const __restrict__ diagPtr = matrix.diag().begin();
+
     const label nCells = matrix.mesh().nCells();
-    const deviceField<scalar>& diag = matrix.diag();
+
     for (int celli = 0; celli < nCells; ++celli)
     {
-        Apsi[celli] = diag[celli]*psi[celli];
+        ApsiPtr[celli] = diagPtr[celli]*psiPtr[celli];
     }
+
     return;
 }
 
@@ -92,16 +111,24 @@ void Foam::cpulduMatrixExecutor::computeAmulOffDiag
     deviceField<scalar>& Apsi
 ) const
 {
+    scalar* const __restrict__  ApsiPtr = Apsi.begin();
+
+    const scalar* const __restrict__ psiPtr = psi.begin();
+
+    const label*  const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label*  const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+
     const label nFaces = matrix.mesh().nInternalFaces();
-    const deviceField<label>& owner = matrix.mesh().owner();
-    const deviceField<label>& neighbour = matrix.mesh().neighbour();
-    const deviceField<scalar>& upper = matrix.upper();
-    const deviceField<scalar>& lower = matrix.lower();
+
     for (int facei = 0; facei < nFaces; ++facei)
     {
-        Apsi[owner[facei]] += upper[facei]*psi[neighbour[facei]];
-        Apsi[neighbour[facei]] += lower[facei]*psi[owner[facei]];
+        ApsiPtr[uPtr[facei]] += lowerPtr[facei]*psiPtr[lPtr[facei]];
+        ApsiPtr[lPtr[facei]] += upperPtr[facei]*psiPtr[uPtr[facei]];
     }
+
     return;
 }
 
@@ -112,15 +139,22 @@ void Foam::cpulduMatrixExecutor::computeTmulOffDiag
     deviceField<scalar>& Apsi
 ) const
 {
+    scalar* const __restrict__  ApsiPtr = Apsi.begin();
+
+    const scalar* const __restrict__ psiPtr = psi.begin();
+
+    const label*  const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label*  const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+
     const label nFaces = matrix.mesh().nInternalFaces();
-    const deviceField<label>& owner = matrix.mesh().owner();
-    const deviceField<label>& neighbour = matrix.mesh().neighbour();
-    const deviceField<scalar>& upper = matrix.upper();
-    const deviceField<scalar>& lower = matrix.lower();
+
     for (int facei = 0; facei < nFaces; ++facei)
     {
-        Apsi[owner[facei]] += lower[facei]*psi[neighbour[facei]];
-        Apsi[neighbour[facei]] += upper[facei]*psi[owner[facei]];
+        ApsiPtr[uPtr[facei]] += upperPtr[facei]*psiPtr[lPtr[facei]];
+        ApsiPtr[lPtr[facei]] += lowerPtr[facei]*psiPtr[uPtr[facei]];
     }
     return;
 }
@@ -134,11 +168,17 @@ void Foam::cpulduMatrixExecutor::computeNormFactor
     deviceField<scalar>& temp
 ) const
 {
+    scalar* const __restrict__ tempPtr = temp.begin();
+    const scalar* const __restrict__  ApsiPtr = Apsi.begin();
+    const scalar* const __restrict__ tmpFieldPtr = tmpField.begin();
+    const scalar* const __restrict__ sourcePtr = source.begin();
+
     for (int celli = 0; celli < size; ++celli)
     {
-        temp[0] += std::abs(Apsi[celli]   - tmpField[celli]);
-        temp[0] += std::abs(source[celli] - tmpField[celli]);
+        tempPtr[0] += std::abs(ApsiPtr[celli]   - tmpFieldPtr[celli]);
+        tempPtr[0] += std::abs(sourcePtr[celli] - tmpFieldPtr[celli]);
     }
+
     return;
 }
 
@@ -150,16 +190,24 @@ void Foam::cpulduMatrixExecutor::computeH
     deviceField<Type>& Hpsi
 ) const
 {
-    const label nInternalFaces = matrix.mesh().nInternalFaces();
-    const deviceField<label>& u = matrix.mesh().neighbour();
-    const deviceField<label>& l = matrix.mesh().owner();
-    const deviceField<scalar>& lower = matrix.lower();
-    const deviceField<scalar>& upper = matrix.upper();
-    for (label facei = 0; facei < nInternalFaces; facei++)
+    Type* const __restrict__ HpsiPtr = Hpsi.begin();
+
+    const Type* const __restrict__ psiPtr = psi.begin();
+
+    const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+
+    const label nFaces = matrix.mesh().nInternalFaces();
+
+    for (label facei = 0; facei < nFaces; facei++)
     {
-        Hpsi[u[facei]] -= lower[facei]*psi[l[facei]];
-        Hpsi[l[facei]] -= upper[facei]*psi[u[facei]];
+        HpsiPtr[uPtr[facei]] -= lowerPtr[facei]*psiPtr[lPtr[facei]];
+        HpsiPtr[lPtr[facei]] -= upperPtr[facei]*psiPtr[uPtr[facei]];
     }
+
     return;
 }
 
@@ -171,17 +219,25 @@ void Foam::cpulduMatrixExecutor::computeFaceH
     deviceField<Type>& faceHpsi
 ) const
 {
-    const label nInternalFaces = matrix.mesh().nInternalFaces();
-    const deviceField<label>& u = matrix.mesh().neighbour();
-    const deviceField<label>& l = matrix.mesh().owner();
-    const deviceField<scalar>& lower = matrix.lower();
-    const deviceField<scalar>& upper = matrix.upper();
-    for (label facei = 0; facei < nInternalFaces; ++facei)
+    Type* const __restrict__ faceHpsiPtr = faceHpsi.begin();
+
+    const Type* const __restrict__ psiPtr = psi.begin();
+
+    const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+
+    const label nFaces = matrix.mesh().nInternalFaces();
+
+    for (label facei = 0; facei < nFaces; ++facei)
     {
-        faceHpsi[facei] =
-            upper[facei]*psi[u[facei]]
-            - lower[facei]*psi[l[facei]];
+        faceHpsiPtr[facei] =
+            upperPtr[facei]*psiPtr[uPtr[facei]]
+            - lowerPtr[facei]*psiPtr[lPtr[facei]];
     }
+
     return;
 }
 
