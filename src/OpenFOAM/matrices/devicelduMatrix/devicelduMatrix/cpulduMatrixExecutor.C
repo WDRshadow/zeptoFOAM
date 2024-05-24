@@ -187,7 +187,7 @@ void Foam::cpulduMatrixExecutor::computeFaceH
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define makecudalduMatrixExecutor(Type)                                \
+#define makecpulduMatrixExecutor(Type)                                 \
     template void Foam::cpulduMatrixExecutor::computeH<Foam::Type>     \
     (                                                                  \
         const devicelduMatrix& matrix,                                 \
@@ -201,8 +201,8 @@ void Foam::cpulduMatrixExecutor::computeFaceH
         deviceField<Type>& faceHpsi                                    \
     ) const;
 
-makecudalduMatrixExecutor(scalar)
-makecudalduMatrixExecutor(vector)
+makecpulduMatrixExecutor(scalar)
+makecpulduMatrixExecutor(vector)
 
 // ************************************************************************* //
 
