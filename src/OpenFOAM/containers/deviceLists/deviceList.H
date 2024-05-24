@@ -188,9 +188,15 @@ public:
         //- Random access iterator for traversing a UList
         typedef T* iterator;
 
+        //- Random access iterator for traversing a UList
+        typedef const T* const_iterator;
+
         // Random access iterator (non-const)
         //- Return an iterator to begin traversing the UList
         inline iterator begin() noexcept;
+
+        //- Return const_iterator to begin traversing the constant UList
+        inline const_iterator begin() const noexcept;
 
    // Member Operators
 

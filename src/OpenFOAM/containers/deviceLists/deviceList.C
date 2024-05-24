@@ -510,6 +510,13 @@ Foam::deviceList<T>::begin() noexcept
     return this->v_;
 }
 
+//- Return const_iterator to begin traversing the constant UList
+template<class T>
+inline typename Foam::deviceList<T>::const_iterator Foam::deviceList<T>::begin() const noexcept
+{
+    return this->v_;
+}
+
 template<class T>
 inline std::streamsize Foam::deviceList<T>::size_bytes() const noexcept
 {
