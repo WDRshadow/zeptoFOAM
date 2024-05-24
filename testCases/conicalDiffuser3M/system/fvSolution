@@ -1,0 +1,217 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2106                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+
+    pcgGAMG
+    {
+        solver          PCG;
+        preconditioner
+        {
+           preconditioner  GAMG;
+           tolerance       1e-5;
+           relTol          0.05;
+           smoother        DICGaussSeidel;
+        }
+        tolerance       1e-4;
+        relTol          0.05;
+              // log             2;
+        maxIter         300;
+    }
+
+    pcgNative
+    {
+        solver          PCG;
+        preconditioner  diagonal;
+        tolerance       1e-04;
+        relTol          0.05;
+        // log             2;
+        maxIter         300;
+    }
+
+    pcgAmgXrel
+    {
+        solver          AmgX;
+        matrixType      CSR;
+        AmgXconfig
+        {
+            config_version 2;
+            solver
+            {
+                preconditioner
+                {
+                    print_grid_stats  0;
+                    print_vis_data  0;
+                    solver  AMG;
+                    selector SIZE_8;
+                    algorithm  AGGREGATION;
+                    smoother
+                    {
+                        scope  smootherSolver;
+                        solver  BLOCK_JACOBI;
+                        monitor_residual  0;
+                        print_solve_stats  0;
+                    }
+                    print_solve_stats  0 ;
+                    aggressive_levels  3;
+                    min_coarse_rows  2000;
+                    presweeps  1 ;
+                    interpolator  D1;
+                    max_iters  1 ;
+                    monitor_residual  0 ;
+                    store_res_history  0 ;
+                    scope  precondSolver;
+                    max_levels  100 ;
+                    cycle  V;
+                    postsweeps  1;
+                }
+                solver  PCG;
+                print_solve_stats  0;
+                obtain_timings  0;
+                max_iters  300;
+                monitor_residual  1;
+                store_res_history 1;
+                convergence  RELATIVE_INI_CORE;
+                scope  mainSolver;
+                tolerance  0.05;
+                norm  L1_SCALED;
+            }
+        }
+    }
+
+    pcgAmgXabs
+    {
+        solver          AmgX;
+        matrixType      CSR;
+        AmgXconfig
+        {
+            config_version 2;
+            solver
+            {
+                preconditioner
+                {
+                    print_grid_stats 0;
+                    print_vis_data  0;
+                    solver  AMG;
+                    smoother
+                    {
+                        scope  smootherSolver;
+                        solver BLOCK_JACOBI;
+                        monitor_residual  0;
+                        print_solve_stats  0;
+                        relaxation_factor 0.8;
+                    }
+                    algorithm  AGGREGATION;
+                    selector SIZE_8;
+                    min_coarse_rows  20;
+                    print_solve_stats  0;
+                    aggressive_levels  2;
+                    presweeps  1;
+                    interpolator  D1;
+                    max_iters  2;
+                    monitor_residual  0 ;
+                    store_res_history  0 ;
+                    scope  precondSolver;
+                    max_levels 6;
+                    cycle  V;
+                    postsweeps 1;
+                }
+                solver  PCG;
+                print_solve_stats  0;
+                obtain_timings  0;
+                max_iters  300;
+                monitor_residual  1;
+                store_res_history 1;
+                convergence  COMBINED_REL_INI_ABS;
+                scope  mainSolver;
+                alt_rel_tolerance 0.05;
+                tolerance  1e-04;
+                norm  L1_SCALED;
+            }
+        }
+    }
+
+    p
+    {
+        $pcgNative
+        // $pcgGAMG
+        // $pcgAmgXrel
+        // $pcgAmgXabs
+    }
+
+    T
+    {
+        $pcgNative
+        // $pcgGAMG
+        // $pcgAmgXrel
+        // $pcgAmgXabs
+    }
+
+    pFinal
+    {
+        $p;
+        relTol          0;
+    }
+
+    Phi
+    {
+        $p
+    };
+
+    U
+    {
+        solver          PBiCG;
+        preconditioner  diagonal;
+        // solver          smoothSolver;
+        // smoother        symGaussSeidel;
+        tolerance       1e-10;
+        relTol          0;
+           // log             2;
+        maxIter 10;
+    }
+
+    UFinal
+    {
+        $U;
+        relTol          0;
+    }
+}
+
+PISO
+{
+    nCorrectors              2;
+    nNonOrthogonalCorrectors 0;
+    pRefCell                 0;
+    pRefValue                0;
+}
+
+PIMPLE
+{
+    nOuterCorrectors         1;
+    nCorrectors              2;
+    nNonOrthogonalCorrectors 0;
+    pRefCell                 0;
+    pRefValue                0;
+}
+
+potentialFlow
+{
+    nNonOrthogonalCorrectors 10;
+}
+
+
+// ************************************************************************* //
