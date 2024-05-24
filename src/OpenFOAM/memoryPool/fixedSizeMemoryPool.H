@@ -54,7 +54,7 @@ private:
     const memoryPoolExecutor exec_;
 
     // Private constructor to prevent instancing
-    fixedSizeMemoryPool(uint64_t estimatedNumBytes = 134217728);
+    fixedSizeMemoryPool(const uint64_t size);
     
     fixedSizeMemoryPool(const dictionary& dict);
 

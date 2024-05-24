@@ -32,6 +32,7 @@ namespace Foam
 {
     defineTypeNameAndDebug(MemoryPool,  0);
     defineRunTimeSelectionTable(MemoryPool,dictionary);
+    defineRunTimeSelectionTable(MemoryPool,word);
 }
 /* Null, because instance will be initialized on demand. */
 Foam::MemoryPool* Foam::MemoryPool::instance = nullptr;
@@ -84,6 +85,30 @@ Foam::MemoryPool* Foam::MemoryPool::New
     return instance;
 }
 
+Foam::MemoryPool* Foam::MemoryPool::New
+(
+    const word& type,
+    const uint64_t size
+)
+{
+    if (!instance)
+    {
+        auto* ctroPtr = wordConstructorTable(type);
+        if (!ctroPtr)
+        {
+            FatalErrorInFunction
+                << "Unknown memory pool type " << type << nl
+                << "Valid memory pool types are : "<< nl << nl
+                << wordConstructorTablePtr_->sortedToc()
+                << exit(FatalError);
+        };
+
+        instance = autoPtr<MemoryPool>(ctroPtr(size)).release();
+    }
+
+    return instance;
+}
+
 // read pool properties
 void Foam::MemoryPool::readProperties(const dictionary &typeDict)
 {
@@ -91,19 +116,6 @@ void Foam::MemoryPool::readProperties(const dictionary &typeDict)
     properties_ = typeDict.subDict(typeDict.get<word>("type"));
 }
 
-Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64_t estimatedNumBytes)
-{
-    if (instance == 0)
-    {
-        #ifdef have_umpire
-        instance = new Foam::umpireMemoryPool(estimatedNumBytes);
-        #else
-        //instance = new Foam::fixedSizeMemoryPool(estimatedNumBytes);
-        instance = new Foam::dummyMemoryPool(estimatedNumBytes);
-        #endif
-    }
-    return instance;
-}
 
 Foam::MemoryPool* Foam::MemoryPool::getInstance()
 {

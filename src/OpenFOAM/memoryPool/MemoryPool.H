@@ -97,8 +97,17 @@ public:
         (dict)
     );
 
+    declareRunTimeSelectionTable
+    (
+        autoPtr,
+        MemoryPool,
+        word,
+        (const uint64_t size),
+        (size)
+    );
+
     // Constructor
-    MemoryPool(uint64_t estimatedSize = 134217728):
+    MemoryPool():
         size_(0),
         allocatedSize_(0),
         unallocatedSize_(0),
@@ -115,6 +124,13 @@ public:
     (
         const dictionary& dict
     );
+    
+    static MemoryPool* New
+    (
+        const word& type,
+        const uint64_t size
+    );
+
 
     // Destructor
     virtual ~MemoryPool() {};

@@ -30,11 +30,12 @@ namespace Foam
 {
     defineTypeNameAndDebug(umpireMemoryPool,  0);
     addToRunTimeSelectionTable(MemoryPool, umpireMemoryPool, dictionary);
+    addToRunTimeSelectionTable(MemoryPool, umpireMemoryPool, word);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
-    Foam::MemoryPool::MemoryPool(estimatedNumBytes),
+Foam::umpireMemoryPool::umpireMemoryPool(const uint64_t size):
+    Foam::MemoryPool::MemoryPool(),
     rm_(umpire::ResourceManager::getInstance()),
     inspector_()
 {
@@ -51,7 +52,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
     auto hostAllocator = rm_.getAllocator("HOST");
  
     constexpr uint64_t GB = 1024ul*1024*1024;
-    initialSize_ = estimatedNumBytes >  GB ? estimatedNumBytes : GB;
+    initialSize_ = size >  GB ? size : GB;
     minBlockSize_ = 1024*1024; //1Mb
 
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,

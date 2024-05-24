@@ -69,7 +69,7 @@ private:
     uint64_t minBlockSize_;
 
     // Private constructor to prevent instancing
-    umpireMemoryPool(uint64_t estimatedNumBytes);
+    umpireMemoryPool(const uint64_t size);
     
     umpireMemoryPool(const dictionary& dict);
 

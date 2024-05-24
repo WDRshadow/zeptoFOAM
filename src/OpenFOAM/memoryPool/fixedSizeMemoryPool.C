@@ -30,11 +30,12 @@ namespace Foam
 {
     defineTypeNameAndDebug(fixedSizeMemoryPool, 0);
     addToRunTimeSelectionTable(MemoryPool,fixedSizeMemoryPool,dictionary);
+    addToRunTimeSelectionTable(MemoryPool,fixedSizeMemoryPool,word);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64_t estimatedNumBytes):
-    Foam::MemoryPool::MemoryPool(estimatedNumBytes),
+Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const uint64_t size):
+    Foam::MemoryPool::MemoryPool(),
     v_(nullptr),
 #ifdef have_cuda
     #ifdef have_managed
@@ -46,14 +47,20 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(uint64_t estimatedNumBytes):
     exec_(Foam::cpuMemoryPoolExecutor())
 #endif
 {
-    if (estimatedNumBytes > 0)
+    if (size > 0)
     {
         void* ptr = nullptr;
-        std::visit([this, &ptr, estimatedNumBytes](const auto& exec)
-                   { ptr = exec.alloc(estimatedNumBytes); },
+        std::visit([this, &ptr, size](const auto& exec)
+                   { ptr = exec.alloc(size); },
                    exec_);
         this->v_ = static_cast<char*>(ptr);
-        this->size_ = estimatedNumBytes;
+        this->size_ = size;
+    }
+    else
+    {
+        FatalErrorInFunction
+            << "size must be a positve integer" 
+            << exit(FatalError);
     }
 
     this->unusedBlockList_.insert(blockPair(this->v_, this->size_));

@@ -58,7 +58,8 @@ private:
     const memoryPoolExecutor exec_;
 
     // Private constructor to prevent instancing
-    dummyMemoryPool(uint64_t estimatedNumBytes = 134217728);
+    
+    dummyMemoryPool(const uint64_t size = 0);
 
     dummyMemoryPool(const dictionary& dict);
 

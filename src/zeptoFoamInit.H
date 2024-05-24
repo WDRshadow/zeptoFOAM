@@ -34,7 +34,7 @@ class zeptoFoamInit
     public:
 
         // Constructor
-        zeptoFoamInit(uint64_t bytesRequired)
+        zeptoFoamInit(const uint64_t bytesRequired,const word& type = "fixedSizeMemoryPool")
         {
 
             #ifdef have_cuda
@@ -47,7 +47,7 @@ class zeptoFoamInit
                 // cudaGetDevice(&test);
                 // Pout << "-> Bound to device " << test << nl;
             #endif
-            device_pool_ = MemoryPool::getInstance(bytesRequired);
+            device_pool_ = MemoryPool::New(type,bytesRequired);
         }
 
         // Destructor

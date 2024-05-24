@@ -37,11 +37,12 @@ namespace Foam
 {
     defineTypeNameAndDebug(dummyMemoryPool, 0);
     addToRunTimeSelectionTable(MemoryPool,dummyMemoryPool,dictionary);
+    addToRunTimeSelectionTable(MemoryPool,dummyMemoryPool,word);
 }
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
-Foam::dummyMemoryPool::dummyMemoryPool(uint64_t estimatedNumBytes):
-    Foam::MemoryPool::MemoryPool(estimatedNumBytes),
+Foam::dummyMemoryPool::dummyMemoryPool(const uint64_t size):
+    Foam::MemoryPool::MemoryPool(),
 #ifdef have_cuda
         #ifdef have_managed
         exec_(Foam::cudaManagedMemoryPoolExecutor())
