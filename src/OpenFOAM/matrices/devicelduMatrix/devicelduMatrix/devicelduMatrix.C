@@ -344,22 +344,7 @@ void Foam::devicelduMatrix::sumA
 ) const
 {
 
-    std::visit
-    (
-        [
-            this,
-            &sumA
-        ]
-        (const auto& exec)
-        {
-            exec.computeSumADiag
-            (
-                *this,
-                sumA
-            );
-           },
-        exec_
-    );
+    sumA = this->diag();
 
     std::visit
     (

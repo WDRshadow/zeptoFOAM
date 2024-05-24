@@ -56,12 +56,6 @@ public:
 
     ~cpulduMatrixExecutor() {};
 
-    void computeSumADiag
-    (
-        const devicelduMatrix& matrix,
-        deviceField<scalar>& sumA
-    ) const;
-
     void computeSumAOffDiag
     (
         const devicelduMatrix& matrix,

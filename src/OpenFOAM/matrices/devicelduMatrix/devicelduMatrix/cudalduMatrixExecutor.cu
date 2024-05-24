@@ -34,21 +34,6 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void cudaComputeSumADiag
-(
-    const int nCells,
-    const double * const diag,
-    double * const sumA
-)
-{
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < nCells)
-    {
-        sumA[celli] = diag[celli];
-    }
-}
-
-__global__
 void cudaComputeSumAOffDiag
 (
     const int nInternalFaces,
@@ -208,25 +193,6 @@ void cudaComputeFaceH
 }
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
-
-void Foam::cudalduMatrixExecutor::computeSumADiag
-(
-    const devicelduMatrix& matrix,
-    deviceField<scalar>& sumA
-) const
-{
-    const label nCells = matrix.mesh().nCells();
-    const deviceField<scalar>& diag = matrix.diag();
-    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    cudaComputeSumADiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nCells,
-        diag.cdata(),
-        sumA.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
-    return;
-}
 
 void Foam::cudalduMatrixExecutor::computeSumAOffDiag
 (

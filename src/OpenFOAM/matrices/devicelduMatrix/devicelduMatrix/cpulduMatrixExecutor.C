@@ -32,21 +32,6 @@ License
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void Foam::cpulduMatrixExecutor::computeSumADiag
-(
-    const devicelduMatrix& matrix,
-    deviceField<scalar>& sumA
-) const
-{
-    const label nCells = matrix.mesh().nCells();
-    const deviceField<scalar>& diag = matrix.diag();
-    for (int celli = 0; celli < nCells; ++celli)
-    {
-        sumA[celli] = diag[celli];
-    }
-    return;
-}
-
 void Foam::cpulduMatrixExecutor::computeSumAOffDiag
 (
     const devicelduMatrix& matrix,
