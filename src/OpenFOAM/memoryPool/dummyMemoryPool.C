@@ -79,19 +79,12 @@ Foam::dummyMemoryPool::~dummyMemoryPool()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-void* Foam::dummyMemoryPool::allocate(uint64_t size, void* ptr)
+void* Foam::dummyMemoryPool::allocate(uint64_t size)
 {
     void* head;
     std::visit([this, &head, size](const auto& exec)
                { head = exec.alloc(size); },
                exec_);
-    
-    if (ptr != nullptr)
-    {
-        std::visit([this, head, ptr, size](const auto& exec)
-            { exec.memCopy((void*)head, ptr, size, memCopyKind::memCopyHostToDevice); },
-            exec_);
-    }
 
     usedBlockList_.insert(blockPair(static_cast<char*>(head),size));
     this->size_ += size;
@@ -152,8 +145,10 @@ uint64_t Foam::dummyMemoryPool::arraySizeInBytes(void* poolPtr)
 void Foam::dummyMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {    
     //check if pointer was allocated with pool
-    if (!this->isValid(poolPtr) && !ptr)
+    if (!this->isValid(poolPtr))
         return;
+    if (!ptr)
+        FatalErrorInFunction << "source pointer is null" << abort(FatalError);
     
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr)); 
     poolPtr = (char*)poolPtr + offsetInBytes;
@@ -161,7 +156,7 @@ void Foam::dummyMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsI
 
     if (nElementsInBytes != 0 && nElementsInBytes <= sizeInBytes)
         sizeInBytes = nElementsInBytes;
-    
+
     std::visit([this, poolPtr, ptr, sizeInBytes](const auto& exec)
                 { exec.memCopy(poolPtr, ptr, sizeInBytes, memCopyKind::memCopyHostToDevice); },
                 exec_);
@@ -171,9 +166,11 @@ void Foam::dummyMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsI
 void Foam::dummyMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     //check if pointer was allocated with pool
-    if (!this->isValid(poolPtr) && !ptr)
+    if (!this->isValid(poolPtr))
         return;   
-        
+    if (!ptr)
+        FatalErrorInFunction << "source pointer is null" << abort(FatalError);
+    
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));    
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;

@@ -85,7 +85,7 @@ public:
     virtual ~umpireMemoryPool();
 
     // new function
-    void* allocate(uint64_t size, void* ptr = nullptr);
+    void* allocate(uint64_t size);
 
     // free function
     void free(void* ptr);

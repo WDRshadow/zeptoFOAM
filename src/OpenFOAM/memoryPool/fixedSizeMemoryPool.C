@@ -93,16 +93,14 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const Foam::dictionary& dict):
 Foam::fixedSizeMemoryPool::~fixedSizeMemoryPool()
 {
     if (this->v_)
-    {
         std::visit([this](const auto& exec)
                    { exec.clear(this->v_); },
                    exec_);
-    }
 };
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-void* Foam::fixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
+void* Foam::fixedSizeMemoryPool::allocate(uint64_t size)
 {
     uint64_t sizeAvailable;
 
@@ -129,19 +127,12 @@ void* Foam::fixedSizeMemoryPool::allocate(uint64_t size, void* ptr)
 
             DebugInFunction
                 << "Allocated block of size "
-                << size << " at address "<< reinterpret_cast<uint64_t>(hex) << nl;
+                << size << " at address "<< reinterpret_cast<uint64_t>(head) << nl;
 
             this->unusedBlockList_.erase(head);
 
             if (sizeAvailable - sizeAligned > 0)
                 this->unusedBlockList_.insert(blockPair(head + sizeAligned, sizeAvailable - sizeAligned));
-
-            if (ptr != nullptr)
-            {
-                std::visit([this, head, ptr, size](const auto& exec)
-                    { exec.memCopy((void*)head, ptr, size, memCopyKind::memCopyHostToDevice); },
-                    exec_);
-            }
 
             this->allocatedSize_   += sizeAligned;
             this->unallocatedSize_ -= sizeAligned;
@@ -171,7 +162,7 @@ void Foam::fixedSizeMemoryPool::free(void* ptr)
     if (!this->isValid(ptr))
         return;
 
-   blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
+    blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
 
     label memAlignBytes;
     std::visit([this, &memAlignBytes](const auto& exec)
@@ -235,9 +226,11 @@ uint64_t Foam::fixedSizeMemoryPool::arraySizeInBytes(void* poolPtr)
 void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     //check if pointer was allocated with pool
-    if (!this->isValid(poolPtr) && !ptr)
+    if (!this->isValid(poolPtr))
         return;
-    
+    if (!ptr)
+        FatalErrorInFunction << "source pointer is null" << abort(FatalError);
+
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
@@ -252,9 +245,11 @@ void Foam::fixedSizeMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nEleme
 void Foam::fixedSizeMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     //check if pointer was allocated with pool
-    if (!this->isValid(ptr) && !ptr)
+    if (!this->isValid(poolPtr))
         return;
-    
+    if (!ptr)
+        FatalErrorInFunction << "source pointer is null" << abort(FatalError);
+
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;

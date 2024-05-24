@@ -74,7 +74,7 @@ public:
     virtual ~dummyMemoryPool();
 
     // new function
-    void* allocate(uint64_t size, void* ptr = nullptr);
+    void* allocate(uint64_t size);
 
     // free function
     void free(void* ptr);
@@ -172,7 +172,7 @@ inline bool Foam::dummyMemoryPool::isValid(void* poolPtr)
     {
         FatalErrorInFunction
             << "MEMPOOL: pointer " << reinterpret_cast<uint64_t>(poolPtr)
-            << "is not valid" << endl;
+            << "is not valid" << abort(FatalError);
     }
     return valid;
 }

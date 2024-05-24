@@ -120,7 +120,7 @@ public:
     virtual ~MemoryPool() {};
 
     // new function
-    virtual void* allocate(uint64_t size, void* ptr = nullptr) = 0;
+    virtual void* allocate(uint64_t size) = 0;
 
     // free function
     virtual void free(void* ptr) = 0;

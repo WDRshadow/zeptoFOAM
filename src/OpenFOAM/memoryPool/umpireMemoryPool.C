@@ -49,13 +49,14 @@ Foam::umpireMemoryPool::umpireMemoryPool(uint64_t estimatedNumBytes):
 #endif
     
     auto hostAllocator = rm_.getAllocator("HOST");
-
-    const size_t initial_size = estimatedNumBytes > 0 ? estimatedNumBytes : 1024ul*1024*1024; //1Gb
-    const size_t min_block_size = 1024*1024; //1Mb
+ 
+    constexpr uint64_t GB = 1024ul*1024*1024;
+    initialSize_ = estimatedNumBytes >  GB ? estimatedNumBytes : GB;
+    minBlockSize_ = 1024*1024; //1Mb
 
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,
-                                                                        initial_size, /*default 512 Mb*/
-                                                                        min_block_size); /*default 1Mb*/
+                                                                        initialSize_, /*default 512 Mb*/
+                                                                        minBlockSize_); /*default 1Mb*/
 
     tmpAllocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("tmp_dynamic_pool", hostAllocator);
     st_ = new umpire::strategy::DynamicPoolList("strategy",hostAllocator.getId(),hostAllocator);
@@ -95,7 +96,7 @@ Foam::umpireMemoryPool::~umpireMemoryPool()
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 
-void* Foam::umpireMemoryPool::allocate(uint64_t sizeInBytes, void* ptr)
+void* Foam::umpireMemoryPool::allocate(uint64_t sizeInBytes)
 {
 
     if (!sizeInBytes)
@@ -105,13 +106,6 @@ void* Foam::umpireMemoryPool::allocate(uint64_t sizeInBytes, void* ptr)
     }
 
     void* poolPtr = this->allocator_.allocate(sizeInBytes);
-
-    if (ptr != nullptr)
-    {
-        inspector_.registerAllocation(ptr, sizeInBytes, st_);
-        this->rm_.copy(poolPtr, ptr, sizeInBytes);
-        inspector_.deregisterAllocation(ptr, st_);
-    }
 
     // update max occupancy
     const uint64_t allocatedSizeInBytes = this->allocatedSize();
@@ -141,9 +135,11 @@ uint64_t Foam::umpireMemoryPool::arraySizeInBytes(void* poolPtr)
 void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     //check if pointer was allocated with pool
-    if (!this->isValid(poolPtr) && !ptr)
+    if (!this->isValid(poolPtr))
         return;
-    
+    if (!ptr)
+        FatalErrorInFunction << "source pointer is null" << abort(FatalError);
+
     uint64_t sizeInBytes = allocator_.getSize(poolPtr);
     poolPtr =  (char*) poolPtr + offsetInBytes;
     sizeInBytes -= offsetInBytes;
@@ -159,8 +155,10 @@ void Foam::umpireMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElements
 void Foam::umpireMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
 {
     //check if pointer was allocated with pool
-    if (!this->isValid(poolPtr) && !ptr)
+    if (!this->isValid(poolPtr))
         return;
+    if (!ptr)
+        FatalErrorInFunction << "source pointer is null" << abort(FatalError);
 
     uint64_t sizeInBytes = allocator_.getSize(poolPtr);
     poolPtr = (char*)poolPtr + offsetInBytes;
