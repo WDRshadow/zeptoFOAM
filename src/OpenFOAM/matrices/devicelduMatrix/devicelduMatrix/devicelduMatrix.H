@@ -224,13 +224,6 @@ public:
             void Amul
             (
                 deviceField<scalar>&,
-                const deviceField<scalar>&
-            ) const;
-
-            //- Matrix multiplication with updated interfaces.
-            void Amul
-            (
-                deviceField<scalar>&,
                 const deviceField<scalar>&,
                 const FieldField<deviceField, scalar>&,
                 const UPtrList<const devicelduInterfaceField>&,
@@ -245,16 +238,6 @@ public:
                 const FieldField<deviceField, scalar>&,
                 const UPtrList<const devicelduInterfaceField>&,
                 const direction cmpt
-            ) const;
-
-            //- Matrix transpose multiplication with updated interfaces.
-            void Tmul
-            (
-                deviceField<scalar>&,
-                const deviceField<scalar>&
-                /* const FieldField<Field, scalar>&,
-                const UPtrList<const devicelduInterfaceField>&,
-                const direction cmpt */
             ) const;
 
             //- Sum the coefficients on each row of the matrix

@@ -417,9 +417,24 @@ void Foam::devicelduMatrix::sumA
 void Foam::devicelduMatrix::Amul
 (
     deviceField<scalar>& Apsi,
-    const deviceField<scalar>& psi
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
+    const direction cmpt
 ) const
 {
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceBouCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
 
     std::visit
     (
@@ -459,33 +474,6 @@ void Foam::devicelduMatrix::Amul
         exec_
     );
 
-    return;
-}
-
-void Foam::devicelduMatrix::Amul
-(
-    deviceField<scalar>& Apsi,
-    const deviceField<scalar>& psi,
-    const FieldField<deviceField, scalar>& interfaceBouCoeffs,
-    const UPtrList<const devicelduInterfaceField>& interfaces,
-    const direction cmpt
-) const
-{
-    const label startRequest = UPstream::nRequests();
-
-    // Initialise the update of interfaced interfaces
-    initMatrixInterfaces
-    (
-        true,
-        interfaceBouCoeffs,
-        interfaces,
-        psi,
-        Apsi,
-        cmpt
-    );
-
-    this->Amul(Apsi, psi);
-
     // Update interface interfaces
     updateMatrixInterfaces
     (
@@ -504,9 +492,24 @@ void Foam::devicelduMatrix::Amul
 void Foam::devicelduMatrix::Tmul
 (
     deviceField<scalar>& Apsi,
-    const deviceField<scalar>& psi
+    const deviceField<scalar>& psi,
+    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
+    const UPtrList<const devicelduInterfaceField>& interfaces,
+    const direction cmpt
 ) const
 {
+    const label startRequest = UPstream::nRequests();
+
+    // Initialise the update of interfaced interfaces
+    initMatrixInterfaces
+    (
+        true,
+        interfaceIntCoeffs,
+        interfaces,
+        psi,
+        Apsi,
+        cmpt
+    );
 
     std::visit
     (
@@ -545,33 +548,6 @@ void Foam::devicelduMatrix::Tmul
         },
         exec_
     );
-
-    return;
-}
-
-void Foam::devicelduMatrix::Tmul
-(
-    deviceField<scalar>& Apsi,
-    const deviceField<scalar>& psi,
-    const FieldField<deviceField, scalar>& interfaceIntCoeffs,
-    const UPtrList<const devicelduInterfaceField>& interfaces,
-    const direction cmpt
-) const
-{
-    const label startRequest = UPstream::nRequests();
-
-    // Initialise the update of interfaced interfaces
-    initMatrixInterfaces
-    (
-        true,
-        interfaceIntCoeffs,
-        interfaces,
-        psi,
-        Apsi,
-        cmpt
-    );
-
-    this->Tmul(Apsi, psi);
 
     // Update interface interfaces
     updateMatrixInterfaces
