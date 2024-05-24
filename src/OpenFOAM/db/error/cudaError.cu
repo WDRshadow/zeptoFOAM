@@ -27,7 +27,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include <global.cuh>
+#include <cudaError.H>
 
 template <typename T>
 int checkCudaError
@@ -68,31 +68,4 @@ int checkLastCudaError
 template int checkCudaError<cudaError_t>(cudaError_t err, const char* const func,
                                           const char* const file, const int line);
 
-__global__
-void cudaPrintDeviceDouble(const double* value, int length)
-{
-    for(int i=0; i<length; ++i) printf("%23.16e ", value[i]);
-    printf("\n");
-}
-
-void cudaKernels::printDeviceDouble(const double* value, int length)
-{
-    cudaPrintDeviceDouble<<<1, 1>>>(value, length);
-    cudaDeviceSynchronize();
-    return;
-}
-
-__global__
-void cudaPrintDeviceInteger(const int* value, int length)
-{
-    for(int i=0; i<length; ++i) printf("%d ", value[i]);
-    printf("\n");
-}
-
-void cudaKernels::printDeviceInteger(const int* value, int length)
-{
-    cudaPrintDeviceInteger<<<1, 1>>>(value, length);
-    cudaDeviceSynchronize();
-    return;
-}
 

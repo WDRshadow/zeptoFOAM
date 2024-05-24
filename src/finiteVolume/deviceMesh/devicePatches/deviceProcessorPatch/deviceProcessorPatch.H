@@ -48,8 +48,6 @@ SourceFiles
 #include "UPstream.H"
 #include "label.H"
 #include "word.H"
-// #include "scalar.H"
-// #include "vector.H"
 #include "error.H"
 
 namespace Foam

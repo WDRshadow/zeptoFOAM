@@ -31,7 +31,7 @@ License
 
 #include "deviceCsrMatrix.C"
 #include "deviceField.H"
-#include "global.cuh"
+#include "cudaError.H"
 #include <cub/cub.cuh>
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

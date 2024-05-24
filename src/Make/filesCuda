@@ -1,4 +1,4 @@
-global.cu
+OpenFOAM/db/error/cudaError.cu
 deviceTurbulence/deviceTurbulenceModels/LES/deviceWALE/cudaWALEExecutor.cu
 finiteVolume/deviceMesh/cudaMeshExecutor.cu
 finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cudaFixedMeanPatchFieldExecutor.cu

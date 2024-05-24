@@ -32,7 +32,7 @@ License
 #include "cspCsrMatrix.H"
 #include <limits>
 #include "deviceField.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 /* initialize cspCsrMatrix::count to 0 */
 int Foam::cspCsrMatrix::count = 0;

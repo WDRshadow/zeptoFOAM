@@ -34,7 +34,7 @@ License
 #include "cuPCGLinearSolverContext.H"
 #include "linearSolverContextTable.H"
 #include "cspCsrMatrix.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 

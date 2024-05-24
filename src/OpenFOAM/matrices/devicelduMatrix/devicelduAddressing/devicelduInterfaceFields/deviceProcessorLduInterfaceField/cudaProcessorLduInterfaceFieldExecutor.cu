@@ -28,7 +28,7 @@ License
 
 #include "cudaProcessorLduInterfaceFieldExecutor.H"
 #include "deviceProcessorLduInterfaceField.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

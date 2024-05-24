@@ -1,5 +1,4 @@
 memoryPool
 cpuMemoryPool.C
 cudaMemoryPool.C
-cudaKernels_MemoryPool.cu
 Make/*

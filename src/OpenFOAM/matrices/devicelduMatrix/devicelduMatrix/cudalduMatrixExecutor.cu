@@ -29,7 +29,8 @@ License
 
 #include "cudalduMatrixExecutor.H"
 #include "devicelduMatrix.H"
-#include "global.cuh"
+#include "cudaError.H"
+#include "reduction.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
@@ -120,25 +121,43 @@ void cudaComputeNormFactor
     double * const normFactor
 )
 {
-    __shared__ double temp[NUM_THREADS_PER_BLOCK];
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    int celliLoc = threadIdx.x;
-    temp[celliLoc] = 0.0;
-    if (celli < size)
+    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
+    int tid = threadIdx.x;
+    int idplusoffset = id + blockDim.x;
+    const int blockSize = NUM_THREADS_PER_BLOCK;
+
+    __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    sdata[tid] = 0.0;
+
+    if (id < size)
     {
-        temp[celliLoc] =  std::abs(Apsi[celli]   - avgPsiSumA[celli]) +
-                          std::abs(source[celli] - avgPsiSumA[celli]);
+        if (idplusoffset < size)
+        {
+            sdata[tid] = std::abs(Apsi[id]   - avgPsiSumA[id]) +
+                         std::abs(source[id] - avgPsiSumA[id]) +
+			 std::abs(Apsi[idplusoffset]   - avgPsiSumA[idplusoffset]) +
+                         std::abs(source[idplusoffset] - avgPsiSumA[idplusoffset]);
+        }
+        else
+        {
+            sdata[tid] = std::abs(Apsi[id]   - avgPsiSumA[id]) +
+                         std::abs(source[id] - avgPsiSumA[id]);
+        }
 
         __syncthreads();
 
-        if (celliLoc == 0)
+        if (blockSize >= 512) { if (tid < 256) { sdata[tid] += sdata[tid + 256]; } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { sdata[tid] += sdata[tid + 128]; } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { sdata[tid] += sdata[tid + 64];  } __syncthreads(); }
+
+        if (tid < 32)
         {
-            double sum = 0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                sum += temp[iThread];
-            }
-            atomicAdd(normFactor, sum);
+            warpReduce<blockSize>(sdata, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicAdd(normFactor, sdata[0]);
         }
     }
 }

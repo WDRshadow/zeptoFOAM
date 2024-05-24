@@ -1,4 +1,4 @@
-kernels.C
+OpenFOAM/algorithms/synchronize/synchronize.C
 finiteVolume/cfdTools/general/constrainHbyA/deviceConstrainHbyA.C
 finiteVolume/cfdTools/general/adjustPhi/deviceAdjustPhi.C
 finiteVolume/deviceMesh/deviceBoundaryMesh/deviceBoundaryMesh.C

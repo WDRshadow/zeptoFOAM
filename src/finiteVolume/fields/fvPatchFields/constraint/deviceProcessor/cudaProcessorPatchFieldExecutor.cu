@@ -29,7 +29,7 @@ License
 #include "cudaProcessorPatchFieldExecutor.H"
 #include "deviceProcessorPatchField.H"
 #include "deviceMesh.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

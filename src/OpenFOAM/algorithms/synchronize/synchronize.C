@@ -27,54 +27,18 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include <iostream>
-#include <cuda.h>
+#include "synchronize.H"
+
+#ifdef have_cuda
 #include <cuda_runtime_api.h>
-#include <cusparse.h>
-
-#ifndef CUDA_GLOBAL
-#define CUDA_GLOBAL
-
-#define NUM_THREADS_PER_BLOCK 128
-#define CUDA_MEM_ALIGN_BYTES 16
-
-int checkLastCudaError
-(
-    const char* const file,
-    const int line
-);
-#define CHECK_LAST_CUDA_ERROR() checkLastCudaError(__FILE__, __LINE__)
-
-template <typename T>
-int checkCudaError
-(
-    T err,
-    const char* const func,
-    const char* const file,
-    const int line
-);
-#define CHECK_CUDA_ERROR(val) checkCudaError((val), #val, __FILE__, __LINE__)
-
-namespace cudaKernels
-{
-    void printDeviceDouble(const double* value, int length);
-    void printDeviceInteger(const int* value, int length);
-}
-
-template<typename T>
-int checkCusparse(T f, const char* const func, const char* const file, const int line)
-{
-    const cusparseStatus_t __s = f;
-
-    if(__s != CUSPARSE_STATUS_SUCCESS)
-    {
-        std::cerr << "CUDA status in: " << f << " [" << __FILE__ << ","
-            << __LINE__ << "], " << std::endl;
-        exit(1);
-    }
-    return static_cast<int>(__s);
-}
-
-#define CHECK_CUSPARSE(val) checkCusparse((val), #val, __FILE__, __LINE__)
-
+#else
+#include <cstdio>
 #endif
+
+void deviceSynchronize()
+{
+#ifdef have_cuda
+    cudaDeviceSynchronize();
+#endif
+    return;
+}

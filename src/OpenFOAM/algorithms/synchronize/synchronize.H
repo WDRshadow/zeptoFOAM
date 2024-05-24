@@ -27,17 +27,9 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "kernels.H"
-#ifdef have_cuda
-#include "global.cuh"
-#else
-#include <cstdio>
-#endif
+#ifndef synchronize_H
+#define synchronize_H
 
-void deviceSynchronize()
-{
-#ifdef have_cuda
-    cudaDeviceSynchronize();
+void deviceSynchronize();
+
 #endif
-    return;
-}

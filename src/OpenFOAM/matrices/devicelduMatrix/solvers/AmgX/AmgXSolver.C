@@ -31,7 +31,7 @@ License
 
 #include "AmgXSolver.H"
 #include "deviceField.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 #include "PstreamGlobals.H"
 

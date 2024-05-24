@@ -29,7 +29,6 @@ License
 
 #include "deviceProcessorPatchField.H"
 #include "deviceMesh.H"
-#include "kernels.H"
 
 #ifdef have_cuda
 template<typename T>Foam::deviceProcessorPatchFieldExecutor Foam::deviceProcessorPatchField<T>::exec_ = cudaProcessorPatchFieldExecutor();

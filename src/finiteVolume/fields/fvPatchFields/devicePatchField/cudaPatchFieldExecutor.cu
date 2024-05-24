@@ -30,7 +30,7 @@ License
 #include "devicePatchField.H"
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

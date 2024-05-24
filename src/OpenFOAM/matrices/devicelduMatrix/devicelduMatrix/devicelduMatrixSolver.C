@@ -31,7 +31,6 @@ License
 #include "devicelduMatrix.H"
 #include "deviceDiagonalSolver.H"
 
-
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 namespace Foam

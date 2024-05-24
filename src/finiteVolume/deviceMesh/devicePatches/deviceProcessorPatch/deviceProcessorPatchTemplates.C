@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "deviceProcessorPatch.H"
-#include "kernels.H"
+#include "synchronize.H"
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
 template<typename T>

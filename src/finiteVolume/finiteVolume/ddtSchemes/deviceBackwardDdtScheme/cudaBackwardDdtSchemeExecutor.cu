@@ -28,7 +28,7 @@ License
 
 #include "cudaBackwardDdtSchemeExecutor.H"
 #include "tmp.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

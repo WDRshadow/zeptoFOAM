@@ -37,7 +37,7 @@ License
 #include "memCopyKind.H"
 #include "cudaManagedMemoryPoolExecutor.H"
 #include "error.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //

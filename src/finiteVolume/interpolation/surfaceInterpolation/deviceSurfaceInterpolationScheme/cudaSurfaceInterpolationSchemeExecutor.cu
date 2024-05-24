@@ -28,7 +28,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cudaSurfaceInterpolationSchemeExecutor.H"
-#include "global.cuh"
+#include "cudaError.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 

@@ -30,8 +30,8 @@ License
 #include <cmath>
 
 #include "zero.H"
-#include "global.cuh"
-
+#include "cudaError.H"
+#include "reduction.H"
 #include "cudaFieldExecutor.H"
 #include "deviceField.H"
 
@@ -62,24 +62,40 @@ void cudaComputeDot
           double * const result
 )
 {
-    __shared__ double temp[NUM_THREADS_PER_BLOCK];
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    int celliLoc = threadIdx.x;
-    temp[celliLoc] = 0.0;
-    if (celli < size*nComps)
+    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
+    int tid = threadIdx.x;
+    int idplusoffset = id + blockDim.x;
+    const int gsize = size*nComps;
+    const int blockSize = NUM_THREADS_PER_BLOCK;
+
+    __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    sdata[tid] = 0.0;
+
+    if (id < gsize)
     {
-        temp[celliLoc] = fldX[celli]*fldY[celli];
+        if (idplusoffset < gsize)
+        {
+            sdata[tid] = fldX[id]*fldY[id] + fldX[idplusoffset]*fldY[idplusoffset];
+        }
+        else
+        {
+            sdata[tid] = fldX[id]*fldY[id];
+        }
 
         __syncthreads();
 
-        if (celliLoc == 0)
+        if (blockSize >= 512) { if (tid < 256) { sdata[tid] += sdata[tid + 256]; } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { sdata[tid] += sdata[tid + 128]; } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { sdata[tid] += sdata[tid + 64];  } __syncthreads(); }
+
+        if (tid < 32)
         {
-            double sum = 0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                sum += temp[iThread];
-            }
-            atomicAdd(result, sum);
+            warpReduce<blockSize>(sdata, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicAdd(result, sdata[0]);
         }
     }
 }
@@ -179,24 +195,40 @@ void cudaComputeNormL1
           double * const result
 )
 {
-    __shared__ double temp[NUM_THREADS_PER_BLOCK];
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    int celliLoc = threadIdx.x;
-    temp[celliLoc] = 0.0;
-    if (celli < size*nComps)
+    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
+    int tid = threadIdx.x;
+    int idplusoffset = id + blockDim.x;
+    const int gsize = size*nComps;
+    const int blockSize = NUM_THREADS_PER_BLOCK;
+
+    __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    sdata[tid] = 0.0;
+
+    if (id < gsize)
     {
-        temp[celliLoc] = fabs(fld[celli]);
+        if (idplusoffset < gsize)
+	{
+            sdata[tid] = fabs(fld[id]) + fabs(fld[idplusoffset]);
+	}
+	else
+	{
+            sdata[tid] = fabs(fld[id]);
+	}
+        
+	__syncthreads();
 
-        __syncthreads();
+        if (blockSize >= 512) { if (tid < 256) { sdata[tid] += sdata[tid + 256]; } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { sdata[tid] += sdata[tid + 128]; } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { sdata[tid] += sdata[tid + 64];  } __syncthreads(); }
 
-        if (celliLoc == 0)
+	if (tid < 32)
         {
-            double sum = 0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                sum += temp[iThread];
-            }
-            atomicAdd(result, sum);
+            warpReduce<blockSize>(sdata, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicAdd(result, sdata[0]);
         }
     }
 }
@@ -205,39 +237,45 @@ template<int nComps>
 __global__
 void cudaComputeSum
 (
+    const int            cmpt,
     const int            size,
     const double * const fld,
           double * const result
 )
-{
-    __shared__ double temp[NUM_THREADS_PER_BLOCK*nComps];
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    int celliLoc = threadIdx.x;
-    temp[celliLoc] = 0.0;
+{   
+    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
+    int tid = threadIdx.x;
+    int idplusoffset = id + blockDim.x;
+    const int blockSize = NUM_THREADS_PER_BLOCK;
 
-    if (celli < size)
+    __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    sdata[tid] = 0.0;
+
+    if (id < size)
     {
-        for (int cmpt=0; cmpt < nComps; ++cmpt)
-            temp[celliLoc*nComps+cmpt] = fld[celli*nComps+cmpt];
+        if (idplusoffset < size)
+        {
+            sdata[tid] = fld[cmpt + id*nComps] + fld[cmpt + idplusoffset*nComps];
+        }
+        else
+        {
+            sdata[tid] = fld[cmpt + id*nComps];
+        }
 
         __syncthreads();
 
-        if (celliLoc == 0)
+        if (blockSize >= 512) { if (tid < 256) { sdata[tid] += sdata[tid + 256]; } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { sdata[tid] += sdata[tid + 128]; } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { sdata[tid] += sdata[tid + 64];  } __syncthreads(); }
+
+        if (tid < 32)
         {
-            double sum[nComps];
-            for (int cmpt=0; cmpt < nComps; ++cmpt)
-                sum[cmpt] = 0.0;
+            warpReduce<blockSize>(sdata, tid);
+        }
 
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                for (int cmpt=0; cmpt < nComps; ++cmpt)
-                    sum[cmpt] += temp[iThread*nComps+cmpt];
-            }
-
-                   for (int cmpt=0; cmpt < nComps; ++cmpt)
-            {
-                atomicAdd(&result[cmpt], sum[cmpt]);
-            }
+        if (tid == 0)
+        {
+            atomicAdd(&result[cmpt], sdata[0]);
         }
     }
 }
@@ -426,9 +464,9 @@ void Foam::cudaFieldExecutor::dot
 ) const
 {
     result = Zero;
-    deviceField<scalar> tresult(1,Zero);
+    deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label numBlocks = (fld1.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
     if (numBlocks <= 0)
         return;
     cudaComputeDot<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -560,9 +598,9 @@ void Foam::cudaFieldExecutor::normL1
 ) const
 {
     result = Zero;
-    deviceField<scalar> tresult(1,Zero);
+    deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label numBlocks = (fld.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
     if (numBlocks <= 0)
         return;
     cudaComputeNormL1<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -585,16 +623,20 @@ void Foam::cudaFieldExecutor::average
     result = Zero;
     deviceField<Type> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label numBlocks = (fld.size() + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
     if (numBlocks <= 0)
         return;
-    cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        fld.size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(tresult.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
+    for (label cmpt=0; cmpt<nComps; ++cmpt)
+    {
+        cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            cmpt,
+            fld.size(),
+            reinterpret_cast<const double*>(fld.cdata()),
+            reinterpret_cast<double*>(tresult.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     tresult.copyOut(&result);
     result /= fld.size();
 }
@@ -609,16 +651,20 @@ void Foam::cudaFieldExecutor::sum
     result = Zero;
     deviceField<Type> tresult(1,Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const label numBlocks = (fld.size() + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
     if (numBlocks <= 0)
         return;
-    cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        fld.size(),
-        reinterpret_cast<const double*>(fld.cdata()),
-        reinterpret_cast<double*>(tresult.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
+    for (label cmpt=0; cmpt<nComps; ++cmpt)
+    {
+        cudaComputeSum<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+	    cmpt,
+            fld.size(),
+            reinterpret_cast<const double*>(fld.cdata()),
+            reinterpret_cast<double*>(tresult.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     tresult.copyOut(&result);
 }
 
