@@ -80,7 +80,7 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
-    uint64_t bytesRequired = 1024 * mesh.nCells();
+    uint64_t bytesRequired = std::min(131072 + 2048LLU*mesh.nCells(), 60129542144ULL);
 
     InfoIfVerbose << "Creating timer" << nl << nl;
     timer timer_;
