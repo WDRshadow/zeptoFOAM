@@ -305,6 +305,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
         else applyMatrixPermutation(&Amat, nGlobalCells);
     }
 
+    deviceSynchronize();
     label nnz = Amat.values().size();
 
     if(!ctx.initialized())

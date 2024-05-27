@@ -285,11 +285,7 @@ void Foam::deviceCsrMatrix::initializeAddressing
         rowIndTmp,
         colIndTmp
     );
-
-    cudaDeviceSynchronize();
-
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 
@@ -334,11 +330,7 @@ void Foam::deviceCsrMatrix::initializeAddressingExt
         rowIndTmp,
         colIndTmp
     );
-
-    cudaDeviceSynchronize();
-
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 
@@ -369,7 +361,6 @@ void Foam::deviceCsrMatrix::computeSorting
     cudaFree(tempStorage);
 
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 
@@ -405,11 +396,7 @@ void Foam::deviceCsrMatrix::localToGlobalColIndices
         uppOffGlobal,
         colIndicesGlobal
     );
-
-    cudaDeviceSynchronize();
     CHECK_LAST_CUDA_ERROR();
-
-    return;
 }
 
 
@@ -436,7 +423,6 @@ void Foam::deviceCsrMatrix::applyAddressingPermutation
         rowInd,
         nnz.data()
     );
-    cudaDeviceSynchronize();
 
     // Determine temporary device storage requirements for exclusive prefix scan
     void     *d_temp_storage = NULL;
@@ -457,13 +443,10 @@ void Foam::deviceCsrMatrix::applyAddressingPermutation
         colInd
     );
 
-    cudaDeviceSynchronize();
-
     // cudaFree(nnz);
     cudaFree(d_temp_storage);
 
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 
@@ -500,11 +483,7 @@ void Foam::deviceCsrMatrix::initializeValue
         lower,
         valuesTmp
     );
-
-    cudaDeviceSynchronize();
-
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 
@@ -540,11 +519,7 @@ void Foam::deviceCsrMatrix::initializeValueExt
         extValue,
         valuesTmp
     );
-
-    cudaDeviceSynchronize();
-
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 
@@ -564,11 +539,7 @@ void Foam::deviceCsrMatrix::applyValuePermutation
         valuesTmp,
         values
     );
-
-    cudaDeviceSynchronize();
-
     CHECK_LAST_CUDA_ERROR();
-    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * *  //
