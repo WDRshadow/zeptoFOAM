@@ -92,7 +92,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     const linearSolverContextTable<cuPCGLinearSolverContext>& contexts =
         linearSolverContextTable<cuPCGLinearSolverContext>::New(fvm);
 
-    cuPCGLinearSolverContext& ctx = contexts.getContext(eqName_);
+    cuPCGLinearSolverContext& ctx = contexts.getContext(eqName_, &controlDict_);
 
     if (!ctx.loaded())
     {

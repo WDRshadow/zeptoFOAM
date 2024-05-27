@@ -110,7 +110,11 @@ public:
 
 
         //- Get existing or a new context by name and matrix
-        T& getContext(const word& name) const
+        T& getContext
+        (
+            const word& name,
+            const dictionary* dict = nullptr
+        ) const
         {
             auto iter = contexts().find(name);
 
@@ -125,7 +129,7 @@ public:
                 }
                 else
                 {
-                    contexts().set(name, new T{name, this->mesh_.solverDict(name)});
+                    contexts().set(name, new T{name, *dict});
                 }
 
                 iter = contexts().find(name);

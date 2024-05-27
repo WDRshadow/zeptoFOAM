@@ -278,7 +278,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
     const linearSolverContextTable<AmgXLinearSolverContext<matrix>>& contexts =
         linearSolverContextTable<AmgXLinearSolverContext<matrix>>::New(fvm);
 
-    AmgXLinearSolverContext<matrix>& ctx = contexts.getContext(eqName_);
+    AmgXLinearSolverContext<matrix>& ctx = contexts.getContext(eqName_, &controlDict_);
 
     if (!ctx.loaded())
     {
@@ -355,7 +355,7 @@ Foam::solverPerformance Foam::deviceAmgX::solve
 
     if(matType_ == "NA")
     {
-        matType_ = this->matrix_.mesh().openFoamMesh().solverDict(eqName_).get<word>("matrixType");
+        matType_ = this->controlDict_.get<word>("matrixType");
     }
 
     if(matType_ == "CSR")
