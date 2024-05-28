@@ -1,0 +1,83 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2306                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      AmgXUnitTestDict;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+AXutGAMG
+{
+    solver          PCG;
+    preconditioner
+    {
+       preconditioner  GAMG;
+       tolerance       1e-06;
+       relTol          0.05;
+       smoother        DICGaussSeidel;
+    }
+    tolerance       1e-12;
+    maxIter         250;
+}
+
+AXutAmgX
+{
+    // solver          PCG;
+    // preconditioner  none;
+    // tolerance       1e-12;
+    // maxIter         250;
+    solver          AmgX;
+    matrixType      CSR;
+    AmgXconfig
+    {
+        config_version 2;
+        solver
+        {
+            preconditioner
+            {
+                print_grid_stats  0;
+                print_vis_data  0 ;
+                solver AMG;
+                smoother
+                {
+                    scope smootherSolver;
+                    solver BLOCK_JACOBI;
+                    monitor_residual  0;
+                    print_solve_stats  0;
+                }
+                print_solve_stats  0 ;
+                aggressive_levels  2 ;
+                presweeps  1 ;
+                interpolator  D2;
+                max_iters  1 ;
+                monitor_residual  0 ;
+                store_res_history  0 ;
+                scope  precondSolver;
+                max_levels  100 ;
+                cycle  V;
+                postsweeps  1;
+            }
+            solver PCG;
+            print_solve_stats  0 ;
+            obtain_timings  1 ;
+            max_iters  250 ;
+            monitor_residual  1 ;
+            store_res_history 1;
+            convergence  ABSOLUTE;
+            scope  mainSolver;
+            tolerance  1e-12 ;
+            norm  L1_SCALED;
+        }
+    }
+}
+
+// ************************************************************************* //

@@ -36,6 +36,8 @@ printHelp()
     echo "  -ut LIST | -unittests LIST : Specify which unit tests to run"
     echo "  -tc LIST | -testcases LIST : Specify which test cases to run the"
     echo "                               unit tests on"
+    echo "  -am      | -amgx           : Compare AmgX and GAMG results for"
+    echo "                               solver tests (requires CUDA)"
     echo ""
 };
 
@@ -66,6 +68,7 @@ launchUnitTest()
     tempFileName="$2"
     numProcesses="$3"
     have_cuda="$4"
+    have_amgx="$5"
 
     if [[ ${numProcesses} -gt 1 ]]; then :
 
@@ -95,12 +98,21 @@ launchUnitTest()
             # Simple parallel execution command (CPU version)
             launchCommand="-np ${numProcesses} ./${unitTest} -parallel"
         #fi
+
+        if [[ "${have_amgx}" == "true" ]]; then :
+            launchCommand="${launchCommand} -amgx"
+        fi
+
         launchCommand="mpirun ${launchCommand}"
+
         # Parallel run
         ${launchCommand} > ${tempFileName} 2> ${tempFileName}_err
+
     else
+
         # Serial run
         ./${unitTest} > ${tempFileName} 2> ${tempFileName}_err
+
     fi
 }
 
@@ -191,6 +203,11 @@ do
             done
             ;;
 
+        # Specify whether to use AmgX
+        -am | -amgx*)
+            export have_amgx=true
+            ;;
+
         # Default
         *)
             break
@@ -229,7 +246,7 @@ for unitTest in "${unitTestList[@]}"; do :
         echo ""
         echo "Running ${unitTest} unit test with ${testCase} setup${parallelMessage}:"
 
-        launchUnitTest ${unitTest} ${tempFileName} ${numProcesses} ${have_cuda}
+        launchUnitTest ${unitTest} ${tempFileName} ${numProcesses} ${have_cuda} ${have_amgx}
 
         grep -E "(PASS|FAIL)" ${tempFileName}
         passed=$((passed+$(grep "PASS" ${tempFileName} | wc -l)))

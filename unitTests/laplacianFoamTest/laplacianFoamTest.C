@@ -61,12 +61,16 @@ Description
 #endif
 
 #include "unitTestTools.H"
+#include "IFstream.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
-    bool verbose = checkVerbosity(argc, argv);
+    bool verbose;
+    bool amgxTest;
+    checkVerbosity(argc, argv, verbose, amgxTest);
+
     argList::addNote
     (
         "Laplace equation solver for a scalar quantity."
@@ -134,9 +138,23 @@ int main(int argc, char *argv[])
         InfoIfVerbose << nl;
 
         // ------------------------------------------------
-        // Solve linear system
-        auto sp = TEqn.solve();
-        auto devSp = devTEqn.solve();
+        // Solve linear systems
+        SolverPerformance<scalar> sp;
+        SolverPerformance<scalar> devSp;
+        if (amgxTest)
+        {
+            dictionary testDict(IFstream("system/AmgXUnitTestDict", IOstreamOption::ASCII)());
+            dictionary& AXutGAMG = *testDict.findDict("AXutGAMG");
+            dictionary& AXutAmgX = *testDict.findDict("AXutAmgX");
+
+            sp = TEqn.solve(AXutGAMG);
+            devSp = devTEqn.solve(AXutAmgX);
+        }
+        else
+        {
+            sp = TEqn.solve();
+            devSp = devTEqn.solve();
+        }
 
         // ------------------------------------------------
         // Compare Residuals

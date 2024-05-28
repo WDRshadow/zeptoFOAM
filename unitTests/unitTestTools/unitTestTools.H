@@ -40,11 +40,13 @@ License
         printf( __VA_ARGS__ )
 
 
-inline bool checkVerbosity(int& argc, char *argv[])
+void checkVerbosity(int& argc, char *argv[], bool& verbose, bool& amgxTest)
 {
-    bool verbose = false;
+    verbose = false;
+    amgxTest = false;
     for (int ii=0; ii < argc; ii++)
     {
+        Info << word(argv[ii]) << endl;
         if (word(argv[ii]) == "-v" || word(argv[ii]) == "-verbose")
         {
             verbose = true;
@@ -53,9 +55,20 @@ inline bool checkVerbosity(int& argc, char *argv[])
                 argv[jj] = argv[jj + 1];
             }
             argc--;
+            ii--;
+        }
+        if (word(argv[ii]) == "-am" || word(argv[ii]) == "-amgx")
+        {
+            amgxTest = true;
+            for (int jj=(argc - 2) ; jj >= ii; jj--)
+            {
+                argv[jj] = argv[jj + 1];
+            }
+            argc--;
+            ii--;
         }
     }
-    return verbose;
+    return;
 }
 
 inline bool testPassed(scalar difference, scalar value1, scalar value2 = 0, scalar tolerance = UNIT_TEST_TOLERANCE)

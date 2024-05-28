@@ -78,12 +78,16 @@ Description
 #include "deviceIcoWrappers.H"
 
 #include "unitTestTools.H"
+#include "IFstream.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
-    bool verbose = checkVerbosity(argc, argv);
+    bool verbose;
+    bool amgxTest;
+    checkVerbosity(argc, argv, verbose, amgxTest);
+
     argList::addNote
     (
         "Transient solver for incompressible, laminar flow"
@@ -318,13 +322,27 @@ int main(int argc, char *argv[])
 
                 // ------------------------------------------------
                 // Solve linear systems
+                SolverPerformance<scalar> spp;
+                SolverPerformance<scalar> devSpp;
+                if (amgxTest)
+                {
+                    dictionary testDict(IFstream("system/AmgXUnitTestDict", IOstreamOption::ASCII)());
+                    dictionary& AXutGAMG = *testDict.findDict("AXutGAMG");
+                    dictionary& AXutAmgX = *testDict.findDict("AXutAmgX");
+
+                    spp = pEqn.solve(AXutGAMG);
+                    devSpp = devpEqn.solve(AXutAmgX);
+                }
+                else
+                {
 #if OPENFOAM >= 2312
-                SolverPerformance<scalar> spp = pEqn.solve(p.select(piso.finalInnerIter()));
-                SolverPerformance<scalar> devSpp = devpEqn.solve(p.select(piso.finalInnerIter()));
+                    spp = pEqn.solve(p.select(piso.finalInnerIter()));
+                    devSpp = devpEqn.solve(p.select(piso.finalInnerIter()));
 #else
-                SolverPerformance<scalar> spp = pEqn.solve();
-                SolverPerformance<scalar> devSpp = devpEqn.solve();
+                    spp = pEqn.solve();
+                    devSpp = devpEqn.solve();
 #endif
+                }
 
                 // ------------------------------------------------
                 // Compare residuals after p linear system solution

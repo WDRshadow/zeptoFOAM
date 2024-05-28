@@ -58,7 +58,10 @@ Description
 
 int main(int argc, char *argv[])
 {
-    bool verbose = checkVerbosity(argc, argv);
+    bool verbose;
+    bool amgxTest;
+    checkVerbosity(argc, argv, verbose, amgxTest);
+
     #include "addCheckCaseOptions.H"
     #include "setRootCaseLists.H"
     #include "createTime.H"

@@ -86,3 +86,10 @@ Unit tests can be run on any of the test cases in the ./testCases
 folder. To specify a list of test cases, use the -tc flag
 
     ./runUnitTests.sh -tc <test cases>
+
+Unit tests can be run with the -am flag to compare the results of
+AmgX with those of OpenFOAM's GAMG precinditioner
+
+    ./runUnitTests.sh -am
+
+This requires the AmgX coupling interface to be compiled, see above.
