@@ -73,7 +73,10 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     const direction cmpt
 ) const
 {
+    // PrecisionAdaptor<solveScalar, scalar> tpsi(psi_s);
+    // deviceField<scalar>& psi = tpsi.ref();
 
+    // --- Setup class containing solver performance data
     solverPerformance solverPerf
     (
         devicelduMatrix::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
@@ -110,10 +113,9 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     }
 
     // --- Calculate normalised residual norm
-    scalar rAsumMag = sumMag(rA);
-    reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
     solverPerf.initialResidual() =
-        rAsumMag/normFactor;
+        gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
+        /normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
 
     // --- Check convergence, solve if not converged
@@ -159,8 +161,7 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             this->preconPtr_->preconditionT(wT, rT, cmpt);
 
             // --- Update search directions:
-            wArT = sumProd(wA, rT);
-            reduce(wArT, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            wArT = gSumProd(wA, rT, this->matrix().mesh().openFoamMesh().comm());
 
             if (solverPerf.nIterations() == 0)
             {
@@ -180,8 +181,7 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
             this->matrix_.Tmul(wT, pT, this->interfaceIntCoeffs_, this->interfaces_, cmpt);
 
-            scalar wApT = sumProd(wA, pT);
-            reduce(wApT, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            scalar wApT = gSumProd(wA, pT, this->matrix().mesh().openFoamMesh().comm());
 
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApT)/normFactor))
@@ -198,9 +198,9 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             rA.axpy(-alpha, wA);
             rT.axpy(-alpha, wT);
 
-            rAsumMag = sumMag(rA);
-            reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-            solverPerf.finalResidual() = rAsumMag/normFactor;
+            solverPerf.finalResidual() =
+                gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
+                /normFactor;
         } while
         (
             (
@@ -210,6 +210,18 @@ Foam::solverPerformance Foam::devicePBiCG::solve
          || solverPerf.nIterations() < this->minIter_
         );
     }
+
+    // Recommend PBiCGStab if PBiCG fails to converge
+    // const label upperMaxIters = max(maxIter_, lduMatrix::defaultMaxIter);
+
+    // if (solverPerf.nIterations() > upperMaxIters)
+    // {
+    //     FatalErrorInFunction
+    //         << "PBiCG has failed to converge within the maximum iterations: "
+    //         << upperMaxIters << nl
+    //         << "    Please try the more robust PBiCGStab solver."
+    //         << exit(FatalError);
+    // }
 
     // if (preconPtr_)
     // {

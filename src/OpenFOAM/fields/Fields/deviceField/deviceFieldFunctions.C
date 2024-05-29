@@ -41,6 +41,18 @@ scalar sumMag(const deviceField<Type>& fld)
 }
 
 template<class Type>
+scalar gSumMag
+(
+    const deviceField<Type>& fld,
+    const label comm
+)
+{
+    scalar result = sumMag(fld);
+    reduce(result, sumOp<scalar>(), UPstream::msgType(), comm);
+    return result;
+}
+
+template<class Type>
 Type average(const deviceField<Type>& fld)
 {
     Type result;
@@ -71,6 +83,20 @@ scalar sumProd
     std::visit([&fld1, &fld2, &result](const auto& exec)
                { exec.template sumProd<Type>(fld1, fld2, result); },
                  fld1.exec());
+    return result;
+}
+
+
+template<class Type>
+scalar gSumProd
+(
+    const deviceField<Type>& fld1,
+    const deviceField<Type>& fld2,
+    const label comm
+)
+{
+    scalar result = sumProd(fld1, fld2);
+    reduce(result, sumOp<scalar>(), UPstream::msgType(), comm);
     return result;
 }
 
@@ -115,12 +141,23 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
 
 #define makedeviceFieldFunctions(Type)                                        \
     template Foam::scalar Foam::sumMag(const Foam::deviceField<Type>& fld);   \
+    template Foam::scalar Foam::gSumMag                                       \
+    (                                                                         \
+        const Foam::deviceField<Type>& fld,                                   \
+        const label comm                                                      \
+    );                                                                        \
     template Foam::Type Foam::average(const Foam::deviceField<Type>& fld);    \
     template Foam::Type Foam::sum(const Foam::deviceField<Type>& fld);        \
     template Foam::scalar Foam::sumProd                                       \
     (                                                                         \
         const Foam::deviceField<Foam::Type>& fld1,                            \
         const Foam::deviceField<Foam::Type>& fld2                             \
+    );                                                                        \
+    template Foam::scalar Foam::gSumProd                                      \
+    (                                                                         \
+        const Foam::deviceField<Foam::Type>& fld1,                            \
+        const Foam::deviceField<Foam::Type>& fld2,                            \
+        const label comm                                                      \
     );                                                                        \
     template Foam::tmp<Foam::deviceField<Foam::Type>> Foam::lerp              \
     (                                                                         \

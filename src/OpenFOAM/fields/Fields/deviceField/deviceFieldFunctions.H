@@ -31,10 +31,17 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
 
-
 // Return the L1 norm of the field
 template<class Type>
 scalar sumMag(const deviceField<Type>& fld);
+
+// Return the L1 norm of the field over all processes
+template<class Type>
+scalar gSumMag
+(
+    const deviceField<Type>& fld,
+    const label comm
+);
 
 // Return the average of the field elements
 template<class Type>
@@ -50,6 +57,15 @@ scalar sumProd
 (
     const deviceField<Type>& fld1,
     const deviceField<Type>& fld2
+);
+
+//- Perform dot product between two fields over all processes
+template<class Type>
+scalar gSumProd
+(
+    const deviceField<Type>& fld1,
+    const deviceField<Type>& fld2,
+    const label comm
 );
 
 template<class Type>

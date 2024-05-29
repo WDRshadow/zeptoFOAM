@@ -145,7 +145,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
 
     // --- Calculate normalised residual norm
     solverPerf.initialResidual() =
-        sumMag(rA)/normFactor;
+        gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())/normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
 
     // --- Check convergence, solve if not converged
@@ -176,7 +176,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             // wA = rA;
 
             // --- Update search directions:
-            wArA = sumProd(wA, rA);
+            wArA = gSumProd(wA, rA, this->matrix().mesh().openFoamMesh().comm());
 
             if (solverPerf.nIterations() == 0)
             {
@@ -193,7 +193,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             Amat.cspSpMV(pA, wA);
             // this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
 
-            scalar wApA = sumProd(wA, pA);
+            scalar wApA = gSumProd(wA, pA, this->matrix().mesh().openFoamMesh().comm());
 
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;
@@ -207,7 +207,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             rA.axpy(-alpha, wA);
 
             solverPerf.finalResidual() =
-                sumMag(rA)
+                gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
                /normFactor;
 
         } while

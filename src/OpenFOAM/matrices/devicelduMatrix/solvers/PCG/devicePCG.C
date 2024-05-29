@@ -72,7 +72,7 @@ Foam::solverPerformance Foam::devicePCG::solve
     const direction cmpt
 ) const
 {
-
+    // --- Setup class containing solver performance data
     solverPerformance solverPerf
     (
         devicelduMatrix::preconditioner::getName(this->controlDict_) + word(this->typeName_()),
@@ -112,9 +112,9 @@ Foam::solverPerformance Foam::devicePCG::solve
     }
 
     // --- Calculate normalised residual norm
-    scalar rAsumMag = sumMag(rA);
-    reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-    solverPerf.initialResidual() = rAsumMag/normFactor;
+    solverPerf.initialResidual() =
+        gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
+        /normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
 
     // --- Check convergence, solve if not converged
@@ -144,8 +144,7 @@ Foam::solverPerformance Foam::devicePCG::solve
             this->preconPtr_->precondition(wA, rA, cmpt);
 
             // --- Update search directions:
-            wArA = sumProd(wA, rA);
-            reduce(wArA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            wArA = gSumProd(wA, rA, this->matrix().mesh().openFoamMesh().comm());
 
             if (solverPerf.nIterations() == 0)
             {
@@ -159,14 +158,13 @@ Foam::solverPerformance Foam::devicePCG::solve
             }
 
             // --- Update preconditioned residual
-            //this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
             this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
 
-            scalar wApA = sumProd(wA, pA);
-            reduce(wApA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            scalar wApA = gSumProd(wA, pA, this->matrix().mesh().openFoamMesh().comm());
 
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;
+
 
             // --- Update solution and residual:
 
@@ -175,9 +173,10 @@ Foam::solverPerformance Foam::devicePCG::solve
             psi.axpy(alpha, pA);
             rA.axpy(-alpha, wA);
 
-            rAsumMag = sumMag(rA);
-            reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-            solverPerf.finalResidual() = rAsumMag/normFactor;
+            solverPerf.finalResidual() =
+                gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
+                /normFactor;
+
         } while
         (
             (
