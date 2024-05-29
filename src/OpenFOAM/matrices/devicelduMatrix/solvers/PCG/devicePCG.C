@@ -144,7 +144,7 @@ Foam::solverPerformance Foam::devicePCG::solve
             this->preconPtr_->precondition(wA, rA, cmpt);
 
             // --- Update search directions:
-            wArA = dot(wA, rA);
+            wArA = sumProd(wA, rA);
             reduce(wArA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
 
             if (solverPerf.nIterations() == 0)
@@ -162,7 +162,7 @@ Foam::solverPerformance Foam::devicePCG::solve
             //this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
             this->matrix_.Amul(wA, pA, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
 
-            scalar wApA = dot(wA, pA);
+            scalar wApA = sumProd(wA, pA);
             reduce(wApA, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
 
             // --- Test for singularity

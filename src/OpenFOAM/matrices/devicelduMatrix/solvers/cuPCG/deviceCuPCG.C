@@ -187,8 +187,8 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |M^-1*rA|_L1", L1(wA));
 
             // --- Update search directions:
-            wArA = dot(wA, rA);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA = dot(wA,rA)", wArA);
+            wArA = sumProd(wA, rA);
+            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wArA = sumProd(wA,rA)", wArA);
 
             if (solverPerf.nIterations() == 0)
             {
@@ -210,8 +210,8 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             // this->matrix_.Amul(wA, pA); // , interfaceBouCoeffs_, interfaces_, cmpt
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|wA|_L1 = |A*pA|_L1", L1(wA));
 
-            scalar wApA = dot(wA, pA);
-            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wApA = dot(wA,pA)", wApA);
+            scalar wApA = sumProd(wA, pA);
+            if (isLog3) printf("\t====\t%28s = %23.16e\n", "wApA = sumProd(wA,pA)", wApA);
 
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;

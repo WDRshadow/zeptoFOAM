@@ -46,7 +46,7 @@ Type sum(const deviceField<Type>& fld);
 
 //- Perform dot product between two fields
 template<class Type>
-scalar dot
+scalar sumProd
 (
     const deviceField<Type>& fld1,
     const deviceField<Type>& fld2

@@ -61,7 +61,7 @@ Type sum(const deviceField<Type>& fld)
 }
 
 template<class Type>
-scalar dot
+scalar sumProd
 (
     const deviceField<Type>& fld1,
     const deviceField<Type>& fld2
@@ -69,7 +69,7 @@ scalar dot
 {
     scalar result;
     std::visit([&fld1, &fld2, &result](const auto& exec)
-               { exec.template dot<Type>(fld1, fld2, result); },
+               { exec.template sumProd<Type>(fld1, fld2, result); },
                  fld1.exec());
     return result;
 }
@@ -117,7 +117,7 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
     template Foam::scalar Foam::normL1(const Foam::deviceField<Type>& fld);   \
     template Foam::Type Foam::average(const Foam::deviceField<Type>& fld);    \
     template Foam::Type Foam::sum(const Foam::deviceField<Type>& fld);        \
-    template Foam::scalar Foam::dot                                                 \
+    template Foam::scalar Foam::sumProd                                       \
     (                                                                         \
         const Foam::deviceField<Foam::Type>& fld1,                            \
         const Foam::deviceField<Foam::Type>& fld2                             \

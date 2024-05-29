@@ -46,7 +46,7 @@ void Foam::cpuFieldExecutor::negate(deviceField<Type>& fld) const
 }
 
 template<typename Type>
-void Foam::cpuFieldExecutor::dot
+void Foam::cpuFieldExecutor::sumProd
 (
     const deviceField<Type>& fld1,
     const deviceField<Type>& fld2,
@@ -378,27 +378,33 @@ void Foam::cpuFieldExecutor::neg
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
-#define makecpuFieldExecutorFunctions(Type)                                                                                     \
-template void Foam::cpuFieldExecutor::negate(Foam::deviceField<Type>&) const;                                                   \
-template void Foam::cpuFieldExecutor::dot(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&, Foam::scalar&) const; \
-template void Foam::cpuFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&, const Foam::scalar) const; \
-template void Foam::cpuFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&, const Foam::scalar) const; \
-template void Foam::cpuFieldExecutor::component(const Foam::deviceField<Type>&, Foam::deviceField<typename Foam::deviceField<Type>::cmptType> &, const Foam::label) const; \
-template void Foam::cpuFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::deviceField<typename Foam::deviceField<Type>::cmptType>&, const Foam::label) const;    \
-template void Foam::cpuFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
-template void Foam::cpuFieldExecutor::normL1(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
-template void Foam::cpuFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
-template void Foam::cpuFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \
-template void Foam::cpuFieldExecutor::reciprocal(Foam::deviceField<Type>&) const;                                     \
-template void Foam::cpuFieldExecutor::add(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const;            \
-template void Foam::cpuFieldExecutor::subtract(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const;       \
-template void Foam::cpuFieldExecutor::mul(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;          \
-template void Foam::cpuFieldExecutor::divide(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;       \
-template void Foam::cpuFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
-template void Foam::cpuFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
-template void Foam::cpuFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
-                                            const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
-
+#define makecpuFieldExecutorFunctions(Type)                                                                               \
+    template void Foam::cpuFieldExecutor::negate(Foam::deviceField<Type>&) const;                                         \
+    template void Foam::cpuFieldExecutor::sumProd(const Foam::deviceField<Type>&,                                         \
+                                                    const Foam::deviceField<Type>&, Foam::scalar&) const;                 \
+    template void Foam::cpuFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
+                                                const Foam::scalar) const;                                                \
+    template void Foam::cpuFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
+                                                const Foam::scalar) const;                                                \
+    template void Foam::cpuFieldExecutor::component(const Foam::deviceField<Type>&,                                       \
+                                                    Foam::deviceField<typename Foam::deviceField<Type>::cmptType> &,      \
+                                                    const Foam::label) const;                                             \
+    template void Foam::cpuFieldExecutor::replace(Foam::deviceField<Type>&,                                               \
+                                                    const Foam::deviceField<typename Foam::deviceField<Type>::cmptType>&, \
+                                                    const Foam::label) const;                                             \
+    template void Foam::cpuFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
+    template void Foam::cpuFieldExecutor::normL1(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
+    template void Foam::cpuFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
+    template void Foam::cpuFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \
+    template void Foam::cpuFieldExecutor::reciprocal(Foam::deviceField<Type>&) const;                                     \
+    template void Foam::cpuFieldExecutor::add(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const;            \
+    template void Foam::cpuFieldExecutor::subtract(Foam::deviceField<Type>&, const Foam::deviceField<Type>&) const;       \
+    template void Foam::cpuFieldExecutor::mul(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;          \
+    template void Foam::cpuFieldExecutor::divide(Foam::deviceField<Type>&, const Foam::deviceField<scalar>&) const;       \
+    template void Foam::cpuFieldExecutor::add(Foam::deviceField<Type>&, const Type&) const;                               \
+    template void Foam::cpuFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
+    template void Foam::cpuFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
+                                                const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
 
 makecpuFieldExecutorFunctions(Foam::scalar)
 makecpuFieldExecutorFunctions(Foam::vector)

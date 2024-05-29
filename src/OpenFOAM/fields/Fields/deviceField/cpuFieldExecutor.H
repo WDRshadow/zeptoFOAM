@@ -52,7 +52,7 @@ public:
     void negate(deviceField<Type>& fld) const;
 
     template<typename Type>
-    void dot
+    void sumProd
     (
         const deviceField<Type>& fld1,
         const deviceField<Type>& fld2,
