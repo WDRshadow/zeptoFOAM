@@ -31,11 +31,11 @@ namespace Foam
 /* * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * */
 
 template<class Type>
-scalar normL1(const deviceField<Type>& fld)
+scalar sumMag(const deviceField<Type>& fld)
 {
     scalar result;
     std::visit([&fld, &result](const auto& exec)
-               { exec.template normL1<Type>(fld, result); },
+               { exec.template sumMag<Type>(fld, result); },
                  fld.exec());
     return result;
 }
@@ -114,7 +114,7 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makedeviceFieldFunctions(Type)                                        \
-    template Foam::scalar Foam::normL1(const Foam::deviceField<Type>& fld);   \
+    template Foam::scalar Foam::sumMag(const Foam::deviceField<Type>& fld);   \
     template Foam::Type Foam::average(const Foam::deviceField<Type>& fld);    \
     template Foam::Type Foam::sum(const Foam::deviceField<Type>& fld);        \
     template Foam::scalar Foam::sumProd                                       \

@@ -110,10 +110,10 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     }
 
     // --- Calculate normalised residual norm
-    scalar rANormL1 = normL1(rA);
-    reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+    scalar rAsumMag = sumMag(rA);
+    reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
     solverPerf.initialResidual() =
-        rANormL1/normFactor;
+        rAsumMag/normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
 
     // --- Check convergence, solve if not converged
@@ -198,9 +198,9 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             rA.axpy(-alpha, wA);
             rT.axpy(-alpha, wT);
 
-            rANormL1 = normL1(rA);
-            reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-            solverPerf.finalResidual() = rANormL1/normFactor;
+            rAsumMag = sumMag(rA);
+            reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            solverPerf.finalResidual() = rAsumMag/normFactor;
         } while
         (
             (

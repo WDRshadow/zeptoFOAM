@@ -182,7 +182,7 @@ void cudaReplaceComponent
 
 template<int nComps>
 __global__
-void cudaComputeNormL1
+void cudaComputesumMag
 (
     const int            size,
     const double * const fld,
@@ -585,7 +585,7 @@ void Foam::cudaFieldExecutor::replace
 }
 
 template<typename Type>
-void Foam::cudaFieldExecutor::normL1
+void Foam::cudaFieldExecutor::sumMag
 (
     const deviceField<Type>& fld,
     scalar& result
@@ -597,7 +597,7 @@ void Foam::cudaFieldExecutor::normL1
     const label numBlocks = (fld.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
     if (numBlocks <= 0)
         return;
-    cudaComputeNormL1<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputesumMag<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         fld.size(),
         reinterpret_cast<const double*>(fld.cdata()),
@@ -865,7 +865,7 @@ template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&,        
                                                 const Foam::deviceField<typename Foam::deviceField<Type>::cmptType>&,  \
                                                 const Foam::label) const;                                              \
 template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
-template void Foam::cudaFieldExecutor::normL1(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
+template void Foam::cudaFieldExecutor::sumMag(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
 template void Foam::cudaFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
 template void Foam::cudaFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \
 template void Foam::cudaFieldExecutor::reciprocal(Foam::deviceField<Type>&) const;                                     \

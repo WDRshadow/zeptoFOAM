@@ -156,7 +156,7 @@ void Foam::cpuFieldExecutor::replace
 }
 
 template<typename Type>
-void Foam::cpuFieldExecutor::normL1
+void Foam::cpuFieldExecutor::sumMag
 (
     const deviceField<Type>& fld,
     scalar& result
@@ -393,7 +393,7 @@ void Foam::cpuFieldExecutor::neg
                                                     const Foam::deviceField<typename Foam::deviceField<Type>::cmptType>&, \
                                                     const Foam::label) const;                                             \
     template void Foam::cpuFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
-    template void Foam::cpuFieldExecutor::normL1(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
+    template void Foam::cpuFieldExecutor::sumMag(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
     template void Foam::cpuFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
     template void Foam::cpuFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \
     template void Foam::cpuFieldExecutor::reciprocal(Foam::deviceField<Type>&) const;                                     \

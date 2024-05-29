@@ -100,7 +100,7 @@ public:
     ) const;
 
     template<typename Type>
-    void normL1
+    void sumMag
     (
         const deviceField<Type>& fld,
         scalar& result

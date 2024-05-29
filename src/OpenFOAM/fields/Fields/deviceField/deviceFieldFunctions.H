@@ -34,7 +34,7 @@ namespace Foam
 
 // Return the L1 norm of the field
 template<class Type>
-scalar normL1(const deviceField<Type>& fld);
+scalar sumMag(const deviceField<Type>& fld);
 
 // Return the average of the field elements
 template<class Type>

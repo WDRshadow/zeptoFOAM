@@ -154,7 +154,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
 
     // --- Calculate normalised residual norm
     solverPerf.initialResidual() =
-        normL1(rA)/normFactor;
+        sumMag(rA)/normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
     if (isLog3) printf("\t====\t%28s = %23.16e\n", "SolverPerf.initialResidual()", solverPerf.initialResidual());
 
@@ -230,7 +230,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "|rA|_L1  (after update)", L1(rA));
 
             solverPerf.finalResidual() =
-                normL1(rA)
+                sumMag(rA)
                /normFactor;
             if (isLog3) printf("\t====\t%28s = %23.16e\n", "solverPerf.finalResidual()", solverPerf.finalResidual());
 

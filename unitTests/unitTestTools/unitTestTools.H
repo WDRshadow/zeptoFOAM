@@ -344,12 +344,12 @@ inline scalar cmpScalingFactor
     const scalar cmpt = 0
 )
 {
-    scalar scalingFactor = normL1(A.source());
+    scalar scalingFactor = sumMag(A.source());
     for (label patchi = 0; patchi < A.boundaryCoeffs().size(); ++patchi)
     {
         if (!A.psi().boundaryField()[patchi].coupled())
         {
-            scalingFactor += normL1(A.boundaryCoeffs()[patchi].component(cmpt)());
+            scalingFactor += sumMag(A.boundaryCoeffs()[patchi].component(cmpt)());
         }
     }
     return scalingFactor;

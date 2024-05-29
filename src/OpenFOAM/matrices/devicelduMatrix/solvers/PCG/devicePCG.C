@@ -112,9 +112,9 @@ Foam::solverPerformance Foam::devicePCG::solve
     }
 
     // --- Calculate normalised residual norm
-    scalar rANormL1 = normL1(rA);
-    reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-    solverPerf.initialResidual() = rANormL1/normFactor;
+    scalar rAsumMag = sumMag(rA);
+    reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+    solverPerf.initialResidual() = rAsumMag/normFactor;
     solverPerf.finalResidual() = solverPerf.initialResidual();
 
     // --- Check convergence, solve if not converged
@@ -168,7 +168,6 @@ Foam::solverPerformance Foam::devicePCG::solve
             // --- Test for singularity
             if (solverPerf.checkSingularity(mag(wApA)/normFactor)) break;
 
-
             // --- Update solution and residual:
 
             const scalar alpha = wArA/wApA;
@@ -176,10 +175,9 @@ Foam::solverPerformance Foam::devicePCG::solve
             psi.axpy(alpha, pA);
             rA.axpy(-alpha, wA);
 
-            rANormL1 = normL1(rA);
-            reduce(rANormL1, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
-            solverPerf.finalResidual() = rANormL1/normFactor;
-
+            rAsumMag = sumMag(rA);
+            reduce(rAsumMag, sumOp<scalar>(), UPstream::msgType(), this->matrix().mesh().openFoamMesh().comm());
+            solverPerf.finalResidual() = rAsumMag/normFactor;
         } while
         (
             (
