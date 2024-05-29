@@ -37,9 +37,11 @@ License
 template<typename Type>
 void Foam::cpuFieldExecutor::negate(deviceField<Type>& fld) const
 {
+    Type* const __restrict__ fldPtr = fld.begin();
+
     for (label celli=0; celli<fld.size(); ++celli)
     {
-        fld[celli] = -fld[celli];
+        fldPtr[celli] = -fldPtr[celli];
     }
 }
 
@@ -53,13 +55,14 @@ void Foam::cpuFieldExecutor::dot
 {
     const label nComps = pTraits<Type>::nComponents;
     result = 0.;
-    const scalar* fldPtr1 = reinterpret_cast<const scalar*>(fld1.cdata());
-    const scalar* fldPtr2 = reinterpret_cast<const scalar*>(fld2.cdata());
+    const scalar* const __restrict__ fldPtr1 = reinterpret_cast<const scalar*>(fld1.begin());
+    const scalar* const __restrict__ fldPtr2 = reinterpret_cast<const scalar*>(fld2.begin());
+
     for (label celli=0; celli<fld1.size(); ++celli)
     {
         for (label cmpt=0; cmpt<nComps; ++cmpt)
         {
-            result += fldPtr1[celli*nComps + cmpt] * fldPtr2[celli*nComps + cmpt];
+            result += fldPtr1[celli*nComps + cmpt]*fldPtr2[celli*nComps + cmpt];
         }
     }
 }
@@ -72,9 +75,12 @@ void Foam::cpuFieldExecutor::axpy
     const scalar alpha
 ) const
 {
+    const Type* const __restrict__ fldxPtr = fldx.begin();
+    Type* const __restrict__ fldyPtr = fldy.begin();
+
     for (label celli=0; celli<fldx.size(); ++celli)
     {
-        fldy[celli] += alpha*fldx[celli];
+        fldyPtr[celli] += alpha*fldxPtr[celli];
     }
 }
 
@@ -86,13 +92,13 @@ void Foam::cpuFieldExecutor::aypx
     const scalar beta
 ) const
 {
-    label nComps = pTraits<Type>::nComponents;
-    const double* fldX = reinterpret_cast<const double*>(fldx.cdata());
-    double* fldY = reinterpret_cast<double*>(fldy.data());
-    for (int celli = 0; celli < nComps*fldy.size(); ++celli)
+    const Type* const __restrict__ fldXPtr = fldx.begin();
+    Type* const __restrict__ fldYPtr = fldy.begin();
+
+    for (int celli = 0; celli < fldy.size(); ++celli)
     {
-        fldY[celli] *= beta;
-        fldY[celli] += fldX[celli];
+        fldYPtr[celli] *= beta;
+        fldYPtr[celli] += fldXPtr[celli];
     }
 }
 
@@ -105,8 +111,9 @@ void Foam::cpuFieldExecutor::component
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const scalar* fldPtr = reinterpret_cast<const scalar*>(fld.cdata());
-    scalar* fldCmptPtr = reinterpret_cast<scalar*>(fldCmpt.data());
+    const scalar* const __restrict__ fldPtr = reinterpret_cast<const scalar*>(fld.begin());
+    scalar* const __restrict__ fldCmptPtr = reinterpret_cast<scalar*>(fldCmpt.begin());
+
     for (label celli=0; celli<fld.size(); ++celli)
     {
         fldCmptPtr[celli] = fldPtr[nComps*celli + direction];
@@ -122,8 +129,9 @@ void Foam::cpuFieldExecutor::replace
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    scalar* fldPtr = reinterpret_cast<scalar*>(fld.data());
-    const scalar* fldCmptPtr = reinterpret_cast<const scalar*>(fldCmpt.cdata());
+    scalar* const __restrict__ fldPtr = reinterpret_cast<scalar*>(fld.begin());
+    const scalar* const __restrict__ fldCmptPtr = reinterpret_cast<const scalar*>(fldCmpt.begin());
+
     for (label celli=0; celli<fld.size(); ++celli)
     {
         fldPtr[nComps*celli + direction] = fldCmpt[celli];
@@ -139,7 +147,8 @@ void Foam::cpuFieldExecutor::replace
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    scalar* fldPtr = reinterpret_cast<scalar*>(fld.data());
+    scalar* const __restrict__ fldPtr = reinterpret_cast<scalar*>(fld.begin());
+
     for (label celli=0; celli<fld.size(); ++celli)
     {
         fldPtr[direction + nComps*celli] = value;
@@ -154,7 +163,7 @@ void Foam::cpuFieldExecutor::normL1
 ) const
 {
     label nComps = pTraits<Type>::nComponents;
-    const scalar* fldPtr = reinterpret_cast<const scalar*>(fld.cdata());
+    const scalar* const __restrict__ fldPtr = reinterpret_cast<const scalar*>(fld.begin());
     result = 0;
     for (label celli=0; celli<fld.size(); ++celli)
     {
@@ -176,8 +185,8 @@ void Foam::cpuFieldExecutor::average
 
     const label nCells = fld.size();
     const label nComps = pTraits<Type>::nComponents;
-    const scalar* fldPtr = reinterpret_cast<const scalar*>(fld.cdata());
-    scalar* resultPtr = reinterpret_cast<scalar*>(&result);
+    const scalar* const __restrict__ fldPtr = reinterpret_cast<const scalar*>(fld.begin());
+    scalar* const __restrict__ resultPtr = reinterpret_cast<scalar*>(&result);
 
     for (label celli=0; celli<nCells; ++celli)
     {
@@ -202,8 +211,8 @@ void Foam::cpuFieldExecutor::sum
 {
     result = Zero;
     label nComps = pTraits<Type>::nComponents;
-    const scalar* fldPtr = reinterpret_cast<const scalar*>(fld.cdata());
-    scalar* resultPtr = reinterpret_cast<scalar*>(&result);
+    const scalar* const __restrict__ fldPtr = reinterpret_cast<const scalar*>(fld.begin());
+    scalar* const __restrict__ resultPtr = reinterpret_cast<scalar*>(&result);
 
     for (label celli=0; celli<fld.size(); ++celli)
     {
@@ -221,13 +230,13 @@ void Foam::cpuFieldExecutor::reciprocal
 ) const
 {
     label nComps = pTraits<Type>::nComponents;
-    scalar* fldPtr = reinterpret_cast<scalar*>(fld.data());
+    scalar* const __restrict__ fldPtr = reinterpret_cast<scalar*>(fld.begin());
 
     for (label celli=0; celli<fld.size(); ++celli)
     {
         for (label cmpt=0; cmpt<nComps; ++cmpt)
         {
-            fldPtr[cmpt + nComps*celli] = 1.0 / (fldPtr[cmpt + nComps*celli] + 1.e-20);
+            fldPtr[cmpt + nComps*celli] = 1.0 / (fldPtr[cmpt + nComps*celli] + SMALL);
         }
     }
 }
@@ -239,9 +248,12 @@ void Foam::cpuFieldExecutor::add
     const deviceField<Type>& fld2
 ) const
 {
+    const Type* const __restrict__ fld2Ptr = fld2.begin();
+    Type* const __restrict__ fld1Ptr = fld1.begin();
+
     for (label celli=0; celli<fld1.size(); ++celli)
     {
-        fld1[celli] += fld2[celli];
+        fld1Ptr[celli] += fld2Ptr[celli];
     }
 }
 
@@ -252,9 +264,12 @@ void Foam::cpuFieldExecutor::subtract
     const deviceField<Type>& fld2
 ) const
 {
+    const Type* const __restrict__ fld2Ptr = fld2.begin();
+    Type* const __restrict__ fld1Ptr = fld1.begin();
+
     for (label celli=0; celli<fld1.size(); ++celli)
     {
-        fld1[celli] -= fld2[celli];
+        fld1Ptr[celli] -= fld2Ptr[celli];
     }
 }
 
@@ -265,9 +280,12 @@ void Foam::cpuFieldExecutor::mul
     const deviceField<scalar>& fld2
 ) const
 {
+    const scalar* const __restrict__ fld2Ptr = fld2.begin();
+    Type* const __restrict__ fld1Ptr = fld1.begin();
+
     for (label celli=0; celli<fld1.size(); ++celli)
     {
-        fld1[celli] *= fld2[celli];
+        fld1Ptr[celli] *= fld2Ptr[celli];
     }
 }
 
@@ -278,16 +296,12 @@ void Foam::cpuFieldExecutor::divide
     const deviceField<scalar>& fld2
 ) const
 {
-    const label nComps = pTraits<Type>::nComponents;
-    scalar* fld1Ptr = reinterpret_cast<scalar*>(fld1.data());
-    const scalar* fld2Ptr = reinterpret_cast<const scalar*>(fld2.cdata());
+    Type* const __restrict__ fld1Ptr = fld1.begin();
+    const scalar* const __restrict__ fld2Ptr = fld2.begin();
 
     for (label celli=0; celli<fld1.size(); ++celli)
     {
-        for (label cmpt=0; cmpt<nComps; ++cmpt)
-        {
-            fld1Ptr[nComps*celli + cmpt] /= fld2Ptr[celli];
-        }
+        fld1Ptr[celli] /= fld2Ptr[celli];
     }
 }
 
@@ -299,8 +313,8 @@ void Foam::cpuFieldExecutor::add
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    scalar* fldPtr = reinterpret_cast<scalar*>(fld.data());
-    const scalar* valuePtr = reinterpret_cast<const scalar*>(&value);
+    scalar* const __restrict__ fldPtr = reinterpret_cast<scalar*>(fld.begin());
+    const scalar* const __restrict__ valuePtr = reinterpret_cast<const scalar*>(&value);
 
     for (label celli=0; celli<fld.size(); ++celli)
     {
@@ -319,9 +333,9 @@ void Foam::cpuFieldExecutor::scale
 ) const
 {
     label nComps = pTraits<Type>::nComponents;
-    scalar* fldPtr = reinterpret_cast<scalar*>(fld.data());
+    Type* const __restrict__ fldPtr = fld.begin();
 
-    for (label celli=0; celli<nComps*fld.size(); ++celli)
+    for (label celli=0; celli<fld.size(); ++celli)
     {
         fldPtr[celli] *= value;
     }
@@ -336,11 +350,15 @@ void Foam::cpuFieldExecutor::lerp
     deviceField<Type>& fldD
 ) const
 {
+    const Type* const __restrict__ fldAPtr = fldA.begin();
+    const Type* const __restrict__ fldBPtr = fldB.begin();
+    const scalar* const __restrict__ fldCPtr = fldC.begin();
+    Type* const __restrict__ fldDPtr = fldD.begin();
+
     for (label celli=0; celli<fldA.size(); ++celli)
     {
-        fldD[celli] = (1.0 - fldC[celli])*fldA[celli] + fldC[celli]*fldB[celli];
+        fldDPtr[celli] = (1.0 - fldCPtr[celli])*fldAPtr[celli] + fldCPtr[celli]*fldBPtr[celli];
     }
-    return;
 }
 
 void Foam::cpuFieldExecutor::neg
@@ -349,13 +367,13 @@ void Foam::cpuFieldExecutor::neg
     deviceField<scalar>& fldB
 ) const
 {
-    const scalar* fldAPtr = fldA.cdata();
-    scalar* fldBPtr = fldB.data();
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    scalar* const __restrict__ fldBPtr = fldB.begin();
+
     for (label celli=0; celli<fldA.size(); ++celli)
     {
         fldBPtr[celli] = Foam::neg(fldAPtr[celli]);
     }
-    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
