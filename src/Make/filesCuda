@@ -19,6 +19,7 @@ OpenFOAM/matrices/deviceCsrMatrix/cudaCsrMatrices.cu
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cudalduMatrixExecutor.cu
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/deviceProcessorLduInterfaceField/cudaProcessorLduInterfaceFieldExecutor.cu
 OpenFOAM/matrices/devicelduMatrix/preconditioners/deviceDiagonalPreconditioner/cudaDiagonalPreconditionerExecutor.cu
+OpenFOAM/matrices/devicelduMatrix/solvers/PBiCG//cudaPBiCGExecutor.cu
 OpenFOAM/matrices/devicelduMatrix/solvers/PCG/cudaPCGExecutor.cu
 OpenFOAM/memoryPool/cudaMemoryPoolExecutor.cu
 OpenFOAM/primitives/transform/cudaTransformExecutor.cu

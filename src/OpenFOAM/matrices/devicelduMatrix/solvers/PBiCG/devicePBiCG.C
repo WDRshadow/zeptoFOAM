@@ -30,6 +30,12 @@ License
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
+#ifdef have_cuda
+Foam::devicePBiCGExecutor Foam::devicePBiCG::exec_ = cudaPBiCGExecutor();
+#else
+Foam::devicePBiCGExecutor Foam::devicePBiCG::exec_ = cpuPBiCGExecutor();
+#endif
+
 namespace Foam
 {
     defineTypeNameAndDebug(devicePBiCG, 0);
@@ -85,9 +91,13 @@ Foam::solverPerformance Foam::devicePBiCG::solve
 
     label nCells = psi.size();
 
-    deviceField<Foam::scalar> pA(nCells, Zero);
+    scalar* __restrict__ psiPtr = psi.begin();
 
-    deviceField<Foam::scalar> wA(nCells, Zero);
+    deviceField<Foam::scalar> pA(nCells);
+    scalar* __restrict__ pAPtr = pA.begin();
+
+    deviceField<Foam::scalar> wA(nCells);
+    scalar* __restrict__ wAPtr = wA.begin();
 
     // --- Calculate A.psi
     this->matrix_.Amul(wA, psi, this->interfaceBouCoeffs_, this->interfaces_, cmpt);
@@ -96,6 +106,7 @@ Foam::solverPerformance Foam::devicePBiCG::solve
     deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
     rA = source;
     rA -= wA;
+    scalar* __restrict__ rAPtr = rA.begin();
 
     // matrix().setResidualField
     // (
@@ -125,9 +136,12 @@ Foam::solverPerformance Foam::devicePBiCG::solve
      || !solverPerf.checkConvergence(this->tolerance_, this->relTol_, this->log_)
     )
     {
-        deviceField<Foam::scalar> pT(nCells, Zero);
 
-        deviceField<Foam::scalar> wT(nCells, Zero);
+        deviceField<Foam::scalar> pT(nCells); //, 0);
+        scalar* __restrict__ pTPtr = pT.begin();
+
+        deviceField<Foam::scalar> wT(nCells); //, 0);
+        scalar* __restrict__ wTPtr = wT.begin();
 
         // --- Calculate T.psi
         this->matrix_.Tmul(wT, psi, this->interfaceIntCoeffs_, this->interfaces_, cmpt);
@@ -136,6 +150,7 @@ Foam::solverPerformance Foam::devicePBiCG::solve
         deviceField<Foam::scalar> rT(nCells);
         rT = source;
         rT -= wT;
+        scalar* __restrict__ rTPtr = rT.begin();
 
         // --- Initial value not used
         scalar wArT = 0;
@@ -172,8 +187,14 @@ Foam::solverPerformance Foam::devicePBiCG::solve
             {
                 const scalar beta = wArT/wArTold;
 
-                pA.aypx(beta, wA);
-                pT.aypx(beta, wT);
+                std::visit
+                (
+                    [nCells, beta, &wAPtr, &wTPtr, &pAPtr, &pTPtr]
+                    (const auto& exec)
+                    { exec.aypxLoop(nCells, beta, wAPtr, wTPtr, pAPtr, pTPtr); },
+                    exec_
+                );
+
             }
 
 
@@ -194,9 +215,13 @@ Foam::solverPerformance Foam::devicePBiCG::solve
 
             const scalar alpha = wArT/wApT;
 
-            psi.axpy(alpha, pA);
-            rA.axpy(-alpha, wA);
-            rT.axpy(-alpha, wT);
+            std::visit
+            (
+                [nCells, alpha, &pAPtr, &wAPtr, &wTPtr, &psiPtr, &rAPtr, &rTPtr]
+                (const auto& exec)
+                { exec.axpyLoop(nCells, alpha, pAPtr, wAPtr, wTPtr, psiPtr, rAPtr, rTPtr); },
+                exec_
+            );
 
             solverPerf.finalResidual() =
                 gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
