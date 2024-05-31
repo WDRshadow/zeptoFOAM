@@ -40,6 +40,7 @@ SourceFiles
 #define device_PCG_H
 
 #include "devicelduMatrix.H"
+#include "devicePCGExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -55,6 +56,9 @@ class devicePCG
 :
     public devicelduMatrix::solver
 {
+    // Executor associated with devicePCG. (CPU, GPU, openMP, etc.)
+    static devicePCGExecutor exec_;
+
     // Private Member Data
 
         //- Cached preconditioner

@@ -18,4 +18,5 @@ OpenFOAM/matrices/deviceCsrMatrix/cpuCsrMatrices.C
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cpulduMatrixExecutor.C
 OpenFOAM/matrices/devicelduMatrix/devicelduAddressing/devicelduInterfaceFields/deviceProcessorLduInterfaceField/cpuProcessorLduInterfaceFieldExecutor.C
 OpenFOAM/matrices/devicelduMatrix/preconditioners/deviceDiagonalPreconditioner/cpuDiagonalPreconditionerExecutor.C
+OpenFOAM/matrices/devicelduMatrix/solvers/PCG/cpuPCGExecutor.C
 OpenFOAM/primitives/transform/cpuTransformExecutor.C
