@@ -26,6 +26,12 @@ License
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
+#ifdef have_cuda
+Foam::deviceDiagonalPreconditionerExecutor Foam::deviceDiagonalPreconditioner::exec_ = cudaDiagonalPreconditionerExecutor();
+#else
+Foam::deviceDiagonalPreconditionerExecutor Foam::deviceDiagonalPreconditioner::exec_ = cpuDiagonalPreconditionerExecutor();
+#endif
+
 namespace Foam
 {
 
@@ -51,10 +57,28 @@ Foam::deviceDiagonalPreconditioner::deviceDiagonalPreconditioner
 )
 :
     devicelduMatrix::preconditioner(sol),
-    rD(sol.matrix().diag().size(), 1.0)
+    rD(sol.matrix().diag().size())
 {
-    // Generate reciprocal diagonal
-    rD /= sol.matrix().diag();
+    const deviceField<scalar>& D = sol.matrix().diag();
+    deviceField<scalar>& rDRef = this->rD;
+
+    std::visit
+    (
+        [
+            &D,
+            &rDRef
+        ]
+        (const auto& exec)
+        {
+            exec.initializePreconditioner
+            (
+                D,
+                rDRef
+            );
+        },
+        exec_
+    );
+
 }
 
 
@@ -67,8 +91,27 @@ void Foam::deviceDiagonalPreconditioner::precondition
     const direction
 ) const
 {
-    wA = rA;
-    wA *= rD;
+    const deviceField<scalar>& rDRef = this->rD;
+
+    std::visit
+    (
+        [
+            &rA,
+            &rDRef,
+            &wA
+        ]
+        (const auto& exec)
+        {
+            exec.applyPreconditioner
+            (
+                rA,
+                rDRef,
+                wA
+            );
+        },
+        exec_
+    );
+
 }
 
 // ************************************************************************* //

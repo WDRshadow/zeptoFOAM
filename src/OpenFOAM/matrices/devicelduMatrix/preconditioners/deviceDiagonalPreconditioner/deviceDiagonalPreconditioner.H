@@ -45,6 +45,7 @@ SourceFiles
 #include "direction.H"
 #include "devicelduMatrix.H"
 #include "deviceField.H"
+#include "deviceDiagonalPreconditionerExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -59,6 +60,9 @@ class deviceDiagonalPreconditioner
 :
     public devicelduMatrix::preconditioner
 {
+    // Executor associated with deviceDiagonalPreconditioner. (CPU, GPU, openMP, etc.)
+    static deviceDiagonalPreconditionerExecutor exec_;
+
     // Private data
 
         //- The reciprocal diagonal
