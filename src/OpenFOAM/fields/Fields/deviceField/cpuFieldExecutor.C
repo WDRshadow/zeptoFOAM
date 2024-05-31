@@ -45,6 +45,42 @@ void Foam::cpuFieldExecutor::negate(deviceField<Type>& fld) const
     }
 }
 
+template<>
+void Foam::cpuFieldExecutor::sumProd
+(
+    const deviceField<scalar>& fld1,
+    const deviceField<scalar>& fld2,
+    scalar& result
+) const
+{
+    result = 0.;
+    const scalar* const __restrict__ fldPtr1 = fld1.begin();
+    const scalar* const __restrict__ fldPtr2 = fld2.begin();
+
+    for (label celli=0; celli<fld1.size(); ++celli)
+    {
+        result += fldPtr1[celli] * fldPtr2[celli];
+    }
+}
+
+template<>
+void Foam::cpuFieldExecutor::sumProd
+(
+    const deviceField<vector>& fld1,
+    const deviceField<vector>& fld2,
+    scalar& result
+) const
+{
+    result = 0.;
+    const vector* const __restrict__ fldPtr1 = fld1.begin();
+    const vector* const __restrict__ fldPtr2 = fld2.begin();
+
+    for (label celli=0; celli<fld1.size(); ++celli)
+    {
+        result += fldPtr1[celli] & fldPtr2[celli];
+    }
+}
+
 template<typename Type>
 void Foam::cpuFieldExecutor::sumProd
 (
@@ -53,17 +89,13 @@ void Foam::cpuFieldExecutor::sumProd
     scalar& result
 ) const
 {
-    const label nComps = pTraits<Type>::nComponents;
     result = 0.;
-    const scalar* const __restrict__ fldPtr1 = reinterpret_cast<const scalar*>(fld1.begin());
-    const scalar* const __restrict__ fldPtr2 = reinterpret_cast<const scalar*>(fld2.begin());
+    const Type* const __restrict__ fldPtr1 = fld1.begin();
+    const Type* const __restrict__ fldPtr2 = fld2.begin();
 
     for (label celli=0; celli<fld1.size(); ++celli)
     {
-        for (label cmpt=0; cmpt<nComps; ++cmpt)
-        {
-            result += fldPtr1[celli*nComps + cmpt]*fldPtr2[celli*nComps + cmpt];
-        }
+        result += fldPtr1[celli] && fldPtr2[celli];
     }
 }
 
@@ -162,15 +194,11 @@ void Foam::cpuFieldExecutor::sumMag
     scalar& result
 ) const
 {
-    label nComps = pTraits<Type>::nComponents;
-    const scalar* const __restrict__ fldPtr = reinterpret_cast<const scalar*>(fld.begin());
+    const Type* const __restrict__ fldPtr = fld.begin();
     result = 0;
     for (label celli=0; celli<fld.size(); ++celli)
     {
-        for (label cmpt = 0; cmpt < nComps; ++cmpt)
-        {
-            result += std::abs(fldPtr[celli*nComps + cmpt]);
-        }
+        result += mag(fldPtr[celli]);
     }
 }
 
@@ -380,8 +408,6 @@ void Foam::cpuFieldExecutor::neg
 
 #define makecpuFieldExecutorFunctions(Type)                                                                               \
     template void Foam::cpuFieldExecutor::negate(Foam::deviceField<Type>&) const;                                         \
-    template void Foam::cpuFieldExecutor::sumProd(const Foam::deviceField<Type>&,                                         \
-                                                    const Foam::deviceField<Type>&, Foam::scalar&) const;                 \
     template void Foam::cpuFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
                                                 const Foam::scalar) const;                                                \
     template void Foam::cpuFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
@@ -405,6 +431,13 @@ void Foam::cpuFieldExecutor::neg
     template void Foam::cpuFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
     template void Foam::cpuFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
                                                 const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
+
+template void Foam::cpuFieldExecutor::sumProd
+(
+    const Foam::deviceField<Foam::tensor>&,
+    const Foam::deviceField<Foam::tensor>&,
+    Foam::scalar&
+) const;
 
 makecpuFieldExecutorFunctions(Foam::scalar)
 makecpuFieldExecutorFunctions(Foam::vector)
