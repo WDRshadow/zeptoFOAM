@@ -100,41 +100,6 @@ void Foam::cpuFieldExecutor::sumProd
 }
 
 template<typename Type>
-void Foam::cpuFieldExecutor::axpy
-(
-    deviceField<Type>& fldy,
-    const deviceField<Type>& fldx,
-    const scalar alpha
-) const
-{
-    const Type* const __restrict__ fldxPtr = fldx.begin();
-    Type* const __restrict__ fldyPtr = fldy.begin();
-
-    for (label celli=0; celli<fldx.size(); ++celli)
-    {
-        fldyPtr[celli] += alpha*fldxPtr[celli];
-    }
-}
-
-template<typename Type>
-void Foam::cpuFieldExecutor::aypx
-(
-    deviceField<Type>& fldy,
-    const deviceField<Type>& fldx,
-    const scalar beta
-) const
-{
-    const Type* const __restrict__ fldXPtr = fldx.begin();
-    Type* const __restrict__ fldYPtr = fldy.begin();
-
-    for (int celli = 0; celli < fldy.size(); ++celli)
-    {
-        fldYPtr[celli] *= beta;
-        fldYPtr[celli] += fldXPtr[celli];
-    }
-}
-
-template<typename Type>
 void Foam::cpuFieldExecutor::component
 (
     const deviceField<Type>& fld,
@@ -408,10 +373,6 @@ void Foam::cpuFieldExecutor::neg
 
 #define makecpuFieldExecutorFunctions(Type)                                                                               \
     template void Foam::cpuFieldExecutor::negate(Foam::deviceField<Type>&) const;                                         \
-    template void Foam::cpuFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
-                                                const Foam::scalar) const;                                                \
-    template void Foam::cpuFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
-                                                const Foam::scalar) const;                                                \
     template void Foam::cpuFieldExecutor::component(const Foam::deviceField<Type>&,                                       \
                                                     Foam::deviceField<typename Foam::deviceField<Type>::cmptType> &,      \
                                                     const Foam::label) const;                                             \

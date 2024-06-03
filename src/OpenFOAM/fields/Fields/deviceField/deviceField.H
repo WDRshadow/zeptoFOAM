@@ -132,12 +132,6 @@ public:
         //- Compute the reciprocal of the field in-place
         void reciprocal();
 
-        // y = alpha * x + y (in-place)
-        void axpy(const scalar alpha, const deviceField<Type>& x);
-
-        // y = x + beta * y (in-place)
-        void aypx(const scalar beta, const deviceField<Type>& x);
-
         //- Return a component field of the field
         tmp<deviceField<cmptType>> component(const label direction) const;
 

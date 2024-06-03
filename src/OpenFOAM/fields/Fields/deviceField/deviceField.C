@@ -46,24 +46,6 @@ void Foam::deviceField<Type>::negate()
                  exec_);
 }
 
-// y = alpha * x + y
-template<class Type>
-void Foam::deviceField<Type>::axpy(const scalar alpha, const deviceField<Type>& fld)
-{
-    std::visit([this, &fld, alpha](const auto& exec)
-               { exec.template axpy<Type>(*this, fld, alpha); },
-                 exec_);
-}
-
-// y = x + beta * y
-template<class Type>
-void Foam::deviceField<Type>::aypx(const scalar beta, const deviceField<Type>& fld)
-{
-    std::visit([this, &fld, beta](const auto& exec)
-               { exec.template aypx<Type>(*this, fld, beta); },
-                 exec_);
-}
-
 //- Return a component field of the field
 template<class Type>
 Foam::tmp<Foam::deviceField<typename Foam::deviceField<Type>::cmptType>>

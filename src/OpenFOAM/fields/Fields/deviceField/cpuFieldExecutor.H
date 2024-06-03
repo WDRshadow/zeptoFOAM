@@ -60,22 +60,6 @@ public:
     ) const;
 
     template<typename Type>
-    void axpy
-    (
-        deviceField<Type>& fldy,
-        const deviceField<Type>& fldx,
-        const scalar alpha
-    ) const;
-
-    template<typename Type>
-    void aypx
-    (
-        deviceField<Type>& fldy,
-        const deviceField<Type>& fldx,
-        const scalar beta
-    ) const;
-
-    template<typename Type>
     void component
     (
         const deviceField<Type>& fld,

@@ -96,41 +96,6 @@ void cudaComputeDot
 
 template<int nComps>
 __global__
-void cudaComputeAxpy
-(
-    const int            size,
-    const double         alpha,
-    const double * const fldX,
-          double * const fldY
-)
-{
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
-    {
-        fldY[celli] += alpha*fldX[celli];
-    }
-}
-
-template<int nComps>
-__global__
-void cudaComputeAypx
-(
-    const int            size,
-    const double         beta,
-    const double * const fldX,
-          double * const fldY
-)
-{
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
-    {
-        fldY[celli] *= beta;
-        fldY[celli] += fldX[celli];
-    }
-}
-
-template<int nComps>
-__global__
 void cudaExtractComponent
 (
     const int            direction,
@@ -475,50 +440,6 @@ void Foam::cudaFieldExecutor::sumProd
 }
 
 template<typename Type>
-void Foam::cudaFieldExecutor::axpy
-(
-    deviceField<Type>& fldy,
-    const deviceField<Type>& fldx,
-    const scalar alpha
-) const
-{
-    const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fldy.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    if (numBlocks <= 0)
-        return;
-    cudaComputeAxpy<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        fldy.size(),
-        alpha,
-        reinterpret_cast<const double*>(fldx.cdata()),
-        reinterpret_cast<double*>(fldy.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
-}
-
-template<typename Type>
-void Foam::cudaFieldExecutor::aypx
-(
-    deviceField<Type>& fldy,
-    const deviceField<Type>& fldx,
-    const scalar beta
-) const
-{
-    const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fldy.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
-    if (numBlocks <= 0)
-        return;
-    cudaComputeAypx<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        fldy.size(),
-        beta,
-        reinterpret_cast<const double*>(fldx.cdata()),
-        reinterpret_cast<double*>(fldy.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
-}
-
-template<typename Type>
 void Foam::cudaFieldExecutor::component
 (
     const deviceField<Type>& fld,
@@ -854,10 +775,6 @@ void Foam::cudaFieldExecutor::neg
 template void Foam::cudaFieldExecutor::negate(Foam::deviceField<Type>&) const;                                         \
 template void Foam::cudaFieldExecutor::sumProd(const Foam::deviceField<Type>&,                                         \
                                                 const Foam::deviceField<Type>&, Foam::scalar&) const;                  \
-template void Foam::cudaFieldExecutor::axpy(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
-                                            const Foam::scalar) const;                                                 \
-template void Foam::cudaFieldExecutor::aypx(Foam::deviceField<Type>&, const Foam::deviceField<Type>&,                  \
-                                            const Foam::scalar) const;                                                 \
 template void Foam::cudaFieldExecutor::component(const Foam::deviceField<Type>&,                                       \
                                                     Foam::deviceField<typename Foam::deviceField<Type>::cmptType> &,   \
                                                     const Foam::label) const;                                          \
