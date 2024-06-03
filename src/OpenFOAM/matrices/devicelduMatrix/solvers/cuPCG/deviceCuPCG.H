@@ -40,6 +40,7 @@ SourceFiles
 
 #include "devicelduMatrix.H"
 #include "deviceField.H"
+#include "devicePCGExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -55,6 +56,9 @@ class deviceCuPCG
 :
     public devicelduMatrix::solver
 {
+    // Executor associated with deviceCuPCG. (CPU, GPU, openMP, etc.)
+    static devicePCGExecutor exec_;
+
     // Private Data
 
         //- Equation name for solver context

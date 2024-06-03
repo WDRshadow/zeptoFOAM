@@ -41,6 +41,11 @@ namespace Foam
         addcpudeviceCuPCGSymMatrixConstructorToTable_;
 }
 
+#ifdef have_cuda
+Foam::devicePCGExecutor Foam::deviceCuPCG::exec_ = cudaPCGExecutor();
+#else
+Foam::devicePCGExecutor Foam::deviceCuPCG::exec_ = cpuPCGExecutor();
+#endif
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -102,6 +107,8 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     label nCells = psi.size();
     // label nNz = Amat.values().size();
 
+    scalar* __restrict__ psiPtr = psi.begin();
+
     if(!ctx.initialized())
     {
         Info<< "Initializing CuPCG Linear Solver " << eqName_ << nl;
@@ -112,8 +119,10 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     }
 
     deviceField<Foam::scalar> pA(nCells, Zero);
+    scalar* __restrict__ pAPtr = pA.begin();
 
     deviceField<Foam::scalar> wA(nCells, Zero);
+    scalar* __restrict__ wAPtr = wA.begin();
 
     scalar wArA = solverPerf.great_;
     scalar wArAold = wArA;
@@ -127,6 +136,7 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
     deviceField<Foam::scalar> rA(nCells); // deviceField<Foam::scalar> rA(source - wA);
     rA = source;
     rA -= wA;
+    scalar* __restrict__ rAPtr = rA.begin();
 
     // matrix().setResidualField
     // (
@@ -185,7 +195,15 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
             else
             {
                 const scalar beta = wArA/wArAold;
-                pA.aypx(beta, wA);
+
+                std::visit
+                (
+                    [nCells, beta, &wAPtr, &pAPtr]
+                    (const auto& exec)
+                    { exec.aypxLoop(nCells, beta, wAPtr, pAPtr); },
+                    exec_
+                );
+
             }
 
 
@@ -203,8 +221,13 @@ Foam::solverPerformance Foam::deviceCuPCG::solve
 
             const scalar alpha = wArA/wApA;
 
-            psi.axpy(alpha, pA);
-            rA.axpy(-alpha, wA);
+            std::visit
+            (
+                [nCells, alpha, &pAPtr, &wAPtr, &psiPtr, &rAPtr]
+                (const auto& exec)
+                { exec.axpyLoop(nCells, alpha, pAPtr, wAPtr, psiPtr, rAPtr); },
+                exec_
+            );
 
             solverPerf.finalResidual() =
                 gSumMag(rA, this->matrix().mesh().openFoamMesh().comm())
