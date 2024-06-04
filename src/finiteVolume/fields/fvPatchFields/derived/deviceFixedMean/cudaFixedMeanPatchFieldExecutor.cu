@@ -68,7 +68,7 @@ void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation
 
 	for (label cmpt=0; cmpt<nComps; ++cmpt)
 	{
-            setComponent(meanValuePsiNum, cmpt) = dot
+            setComponent(meanValuePsiNum, cmpt) = sumProd
             (
                 magSf,
                 newValues.component(cmpt).ref()
