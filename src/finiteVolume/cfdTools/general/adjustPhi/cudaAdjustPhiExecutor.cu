@@ -23,47 +23,71 @@ License
 
 #include "cudaAdjustPhiExecutor.H"
 #include "cudaError.H"
+#include "reduction.H"
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
 void cudaMassInOut
 (
-    const int nPatchFaces,
+    const int size,
     const double * const phiPtr,
     double * const massIn,
     double * const massOut
 )
 {
+    int id  = blockIdx.x * blockDim.x + threadIdx.x;
+    int tid = threadIdx.x;
+    const int blockSize = NUM_THREADS_PER_BLOCK;
+
     __shared__ double massInTemp[NUM_THREADS_PER_BLOCK];
     __shared__ double massOutTemp[NUM_THREADS_PER_BLOCK];
-    int facei    = blockIdx.x * blockDim.x + threadIdx.x;
-    int faceiLoc = threadIdx.x;
-    massInTemp[faceiLoc] = 0.0;
-    massOutTemp[faceiLoc] = 0.0;
-    if (facei < nPatchFaces)
+    massInTemp[tid] = 0.0;
+    massOutTemp[tid] = 0.0;
+
+    if (id < size)
     {
-        if (phiPtr[facei] < 0.0)
+        if (phiPtr[id] < 0.0)
         {
-            massInTemp[faceiLoc] -= phiPtr[facei];
+            massInTemp[tid] -= phiPtr[id];
         }
         else
         {
-            massOutTemp[faceiLoc] += phiPtr[facei];
+            massOutTemp[tid] += phiPtr[id];
         }
+
         __syncthreads();
 
-        if (faceiLoc == 0)
+        // mass out
+
+        if (blockSize >= 512) { if (tid < 256) { massInTemp[tid] += massInTemp[tid + 256]; } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { massInTemp[tid] += massInTemp[tid + 128]; } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { massInTemp[tid] += massInTemp[tid + 64];  } __syncthreads(); }
+
+        if (tid < 32)
         {
-            double massInSum = 0;
-            double massOutSum = 0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                massInSum += massInTemp[iThread];
-                massOutSum += massOutTemp[iThread];
-            }
-            atomicAdd(massIn, massInSum);
-            atomicAdd(massOut, massOutSum);
+            warpReduce<blockSize>(massInTemp, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicAdd(massIn, massInTemp[0]);
+        }
+
+	// mass in
+
+        if (blockSize >= 512) { if (tid < 256) { massOutTemp[tid] += massOutTemp[tid + 256]; } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { massOutTemp[tid] += massOutTemp[tid + 128]; } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { massOutTemp[tid] += massOutTemp[tid + 64];  } __syncthreads(); }
+
+        if (tid < 32)
+        {
+	    warpReduce<blockSize>(massOutTemp, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicAdd(massOut, massOutTemp[0]);
         }
     }
 }

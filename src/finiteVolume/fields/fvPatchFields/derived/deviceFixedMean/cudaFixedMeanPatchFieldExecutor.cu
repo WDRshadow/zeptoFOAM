@@ -26,86 +26,6 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
-//template <int nComps>
-//__global__
-//void cudaCopyInternalToBoundary
-//(
-//    const int            beginFace,
-//    const int            endFace,
-//    const int    * const owner,
-//    const double * const vf,
-//          double * const sf
-//)
-//{
-//    // Computation
-//    int nBoundaryFaces = endFace - beginFace;
-//    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-//    if (facei < nBoundaryFaces)
-//    {
-//        int globFacei = facei + beginFace;
-//        for (int cmpt = 0; cmpt < nComps; ++cmpt)
-//        {
-//            sf[cmpt + facei*nComps] = vf[cmpt + owner[globFacei]*nComps];
-//        }
-//    }
-//}
-
-template <int nComps>
-__global__
-void cudaFixedMeanCalculation
-(
-    const int            sizeNV,
-    const double * const magSf,
-    const double * const NV,
-          double * const meanDen,
-          double * const meanNum
-)
-{
-    __shared__ double tempNum[NUM_THREADS_PER_BLOCK*nComps];
-    __shared__ double tempDen[NUM_THREADS_PER_BLOCK];
-    int ni    = blockIdx.x * blockDim.x + threadIdx.x;
-    int niLoc = threadIdx.x;
-    for (int j=0; j<nComps;j++)
-    {
-        tempNum[niLoc*nComps+j] = 0.0;
-    }
-    tempDen[niLoc] = 0.0;
-
-    if (ni < sizeNV)
-    {
-        tempDen[niLoc] = magSf[ni];
-        for (int j=0; j<nComps;j++)
-        {
-            tempNum[niLoc*nComps+j] = magSf[ni]*NV[ni*nComps+j];
-        }
-
-        __syncthreads();
-
-        if (niLoc == 0)
-        {
-            double sumNum[nComps];
-            for (int j=0; j<nComps;j++)
-            {
-                sumNum[j] = 0.0;
-            }
-            double sumDen = 0;
-            for (int iThread = 0; iThread < NUM_THREADS_PER_BLOCK; ++iThread)
-            {
-                sumDen += tempDen[iThread];
-                for (int j=0; j<nComps;j++)
-                {
-                    sumNum[j] += tempNum[iThread*nComps+j];
-                }
-            }
-            atomicAdd(meanDen, sumDen);
-            for (int j=0; j<nComps;j++)
-            {
-                atomicAdd(&meanNum[j], sumNum[j]);
-            }
-        }
-    }
-}
-
 template <int nComps>
 __global__
 void cudaNVUpdate
@@ -134,25 +54,27 @@ void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation
     const int sizeNV,
     const deviceField<scalar>& magSf,
     const deviceField<T>& newValues,
-    deviceField<scalar>& meanValuePsiNum,
-    deviceField<scalar>& meanValuePsiDen
+    T& meanValuePsiNum,
+    scalar& meanValuePsiDen
 ) const
 {
     const label nComps = pTraits<T>::nComponents;
-    int numBlocks = sizeNV / NUM_THREADS_PER_BLOCK + (sizeNV % NUM_THREADS_PER_BLOCK > 0 ? 1 : 0);
     if (sizeNV > 0)
     {
-        cudaFixedMeanCalculation<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        meanValuePsiDen = sum
         (
-            sizeNV,
-            magSf.cdata(),
-            reinterpret_cast<const double*>(newValues.cdata()),
-            meanValuePsiDen.data(),
-            meanValuePsiNum.data()
+            magSf
         );
-        CHECK_LAST_CUDA_ERROR();
+
+	for (label cmpt=0; cmpt<nComps; ++cmpt)
+	{
+            setComponent(meanValuePsiNum, cmpt) = dot
+            (
+                magSf,
+                newValues.component(cmpt).ref()
+            );
+	}
     }
-    return;
 }
 
 template <typename T>
@@ -177,7 +99,6 @@ void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
         );
         CHECK_LAST_CUDA_ERROR();
     }
-    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
@@ -188,8 +109,8 @@ void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
         const int sizeNV,                                                        \
         const deviceField<scalar>& magSf,                                        \
         const deviceField<T>& newValues,                                         \
-        deviceField<scalar>& meanValuePsiNum,                                    \
-        deviceField<scalar>& meanValuePsiDen                                     \
+        T& meanValuePsiNum,                                                      \
+        scalar& meanValuePsiDen                                                  \
     ) const;                                                                     \
     template void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate<T>             \
     (                                                                            \

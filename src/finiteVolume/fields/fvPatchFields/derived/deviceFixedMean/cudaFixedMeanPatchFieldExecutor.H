@@ -54,8 +54,8 @@ public:
         const int sizeNV,
         const deviceField<scalar>& magSf,
         const deviceField<T>& newValues,
-        deviceField<scalar>& meanValuePsiNum,
-        deviceField<scalar>& meanValuePsiDen
+        T& meanValuePsiNum,
+        scalar& meanValuePsiDen
     ) const;
 
     template <typename T>
