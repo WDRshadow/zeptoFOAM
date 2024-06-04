@@ -429,7 +429,7 @@ template<typename Type>
 void Foam::cudaFieldExecutor::negate(deviceField<Type>& fld) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size()*nComps);
     if (numBlocks <= 0)
         return;
     cudaNegate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -474,7 +474,7 @@ void Foam::cudaFieldExecutor::component
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size());
     if (numBlocks <= 0)
         return;
     cudaExtractComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -496,7 +496,7 @@ void Foam::cudaFieldExecutor::replace
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size());
     if (numBlocks <= 0)
         return;
     cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -518,7 +518,7 @@ void Foam::cudaFieldExecutor::replace
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size());
     if (numBlocks <= 0)
         return;
     cudaReplaceComponent<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -616,7 +616,7 @@ void Foam::cudaFieldExecutor::reciprocal
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size()*nComps);
     if (numBlocks <= 0)
         return;
     cudaComputeReciprocal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -635,7 +635,7 @@ void Foam::cudaFieldExecutor::add
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld1.size()*nComps);
     if (numBlocks <= 0)
         return;
     cudaComputeUnarySumField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -655,7 +655,7 @@ void Foam::cudaFieldExecutor::subtract
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld1.size()*nComps);
     if (numBlocks <= 0)
         return;
     cudaComputeUnarySubtractionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -675,7 +675,7 @@ void Foam::cudaFieldExecutor::mul
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld1.size());
     if (numBlocks <= 0)
         return;
     cudaComputeUnaryProductField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -695,7 +695,7 @@ void Foam::cudaFieldExecutor::divide
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld1.size());
     if (numBlocks <= 0)
         return;
     cudaComputeUnaryDivisionField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -715,7 +715,7 @@ void Foam::cudaFieldExecutor::add
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size());
     if (numBlocks <= 0)
         return;
     cudaComputeOffset<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -735,7 +735,7 @@ void Foam::cudaFieldExecutor::scale
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size()*nComps + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size()*nComps);
     if (numBlocks <= 0)
         return;
     cudacomputeScaling<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -760,7 +760,7 @@ void Foam::cudaFieldExecutor::lerp
     if (fldA.size()) // This check is made since the function can be called for patches
     {
         const label nComps = pTraits<Type>::nComponents;
-        const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(fldA.size());
         cudaLerp<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             fldA.size(),
@@ -780,7 +780,7 @@ void Foam::cudaFieldExecutor::neg
     deviceField<scalar>& fldB
 ) const
 {
-    const label numBlocks = (fldA.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
     const scalar* fldAPtr = fldA.cdata();
     scalar* fldBPtr = fldB.data();
     if (fldA.size()) // This check is made since the function can be called for patches

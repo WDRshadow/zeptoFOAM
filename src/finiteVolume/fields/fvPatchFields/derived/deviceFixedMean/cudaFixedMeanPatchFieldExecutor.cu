@@ -89,7 +89,7 @@ void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
 ) const
 {
     const label nComps = pTraits<T>::nComponents;
-    int numBlocks = sizeNV / NUM_THREADS_PER_BLOCK + (sizeNV % NUM_THREADS_PER_BLOCK > 0 ? 1 : 0);
+    int numBlocks = SET_NUM_BLOCKS(sizeNV);
     if (sizeNV > 0)
     {
         cudaNVUpdate<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>

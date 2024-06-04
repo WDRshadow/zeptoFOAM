@@ -99,7 +99,7 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateInternal
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (nInternalFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nInternalFaces);
     cudaFvcSurfaceIntegrateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
@@ -125,7 +125,7 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateBoundary
     if (patchSize)
     {
         const label nComps = pTraits<Type>::nComponents;
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         cudaFvcSurfaceIntegrateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,

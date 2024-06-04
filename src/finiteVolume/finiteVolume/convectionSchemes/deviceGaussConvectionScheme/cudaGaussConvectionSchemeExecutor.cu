@@ -101,7 +101,7 @@ void cudaGaussConvectionSchemeExecutor::fvmGaussDivInternal
     deviceField<scalar>& lower
 ) const
 {
-    int numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nIntFaces);
     cudaFvmGaussDivInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nIntFaces,
@@ -132,7 +132,7 @@ void cudaGaussConvectionSchemeExecutor::fvmGaussDivBoundary
     if (nPatchFaces)
     {
         const label nComps = pTraits<Type>::nComponents;
-        int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(nPatchFaces);
         cudaFvmGaussDivBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nPatchFaces,

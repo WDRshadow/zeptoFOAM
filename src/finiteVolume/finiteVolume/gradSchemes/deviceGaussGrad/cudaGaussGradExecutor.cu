@@ -164,7 +164,7 @@ void cudaGaussGradExecutor::computeGaussGradInternal
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaComputeGaussGradInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -192,7 +192,7 @@ void cudaGaussGradExecutor::computeGaussGradBoundary
     const label nComps = pTraits<Type>::nComponents;
     if (patchSize)
     {
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         cudaComputeGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
@@ -220,7 +220,7 @@ void cudaGaussGradExecutor::correctGaussGradBoundary
     if (patchSize)
     {
         const label nComps = pTraits<Type>::nComponents;
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         cudaCorrectGaussGradBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             patchSize,

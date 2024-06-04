@@ -75,7 +75,7 @@ void Foam::cudaDiagonalPreconditionerExecutor::initializePreconditioner
 {
     const label nCells = rD.size();
 
-    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nCells);
     cudaInitializePreconditioner<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -96,7 +96,7 @@ void Foam::cudaDiagonalPreconditionerExecutor::applyPreconditioner
 {
     const label nCells = wA.size();
 
-    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nCells);
     cudaApplyPreconditioner<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,

@@ -286,7 +286,7 @@ void Foam::deviceCsrMatrix::initializeAddressing
 )
 {
     // Initialize tmpPerm = [0, 1, ... totNnz-1]
-    int numBlocks = (totNnz + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = SET_NUM_BLOCKS(totNnz);
     cudaInitializeSequence<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,
@@ -297,7 +297,7 @@ void Foam::deviceCsrMatrix::initializeAddressing
     //             colindicesTmp = [0, ... nCells-1, (neighbour), (owner)]
     if(nCells > 0)
     {
-        numBlocks = nCells / NUM_THREADS_PER_BLOCK + 1;
+        numBlocks = SET_NUM_BLOCKS(nCells);
         cudaInitializeSequencePair<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nCells,
@@ -306,7 +306,7 @@ void Foam::deviceCsrMatrix::initializeAddressing
         );
     }
 
-    numBlocks = (nInternalFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = SET_NUM_BLOCKS(nInternalFaces);
     cudaInitializeAddr<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -350,7 +350,7 @@ void Foam::deviceCsrMatrix::initializeAddressingExt
         nCells
     );
 
-    int numBlocks = (nnzExt + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nnzExt);
     cudaInitializeAddrExt<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -409,7 +409,7 @@ void Foam::deviceCsrMatrix::localToGlobalColIndices
 
     if(nRows > 0)
     {
-        numBlocks = (nRows + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        numBlocks = SET_NUM_BLOCKS(nRows);
         cudaLocToGlobD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nRows,
@@ -418,7 +418,7 @@ void Foam::deviceCsrMatrix::localToGlobalColIndices
         );
     }
 
-    numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = SET_NUM_BLOCKS(nIntFaces);
     cudaLocToGlobON<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nRows,
@@ -447,7 +447,7 @@ void Foam::deviceCsrMatrix::applyAddressingPermutation
     // cudaMalloc((void **)&nnz, (nCells + 1)*sizeof(int));
     // cudaMemset((void **)&nnz, 0, (nCells + 1)*sizeof(int));
 
-    int numBlocks = (totNnz + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(totNnz);
     cudaComputeNNZ<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,
@@ -496,7 +496,7 @@ void Foam::deviceCsrMatrix::initializeValue
     // Initialize valuesTmp = [(diag), (upper), (lower)]
     if(nCells > 0)
     {
-        numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        numBlocks = SET_NUM_BLOCKS(nCells);
         cudaInitializeValueD<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nCells,
@@ -505,7 +505,7 @@ void Foam::deviceCsrMatrix::initializeValue
         );
     }
 
-    numBlocks = (nIntFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    numBlocks = SET_NUM_BLOCKS(nIntFaces);
     cudaInitializeValueUL<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -541,7 +541,7 @@ void Foam::deviceCsrMatrix::initializeValueExt
         diag
     );
 
-    int numBlocks = (nnzExt + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nnzExt);
     cudaInitializeValueExt<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -562,7 +562,7 @@ void Foam::deviceCsrMatrix::applyValuePermutation
           double * values
 )
 {
-    int numBlocks = (totNnz + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(totNnz);
     cudaApplyPermutation<double><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         totNnz,

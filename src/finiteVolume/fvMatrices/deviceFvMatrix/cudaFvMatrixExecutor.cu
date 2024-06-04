@@ -179,7 +179,7 @@ void cudaFvMatrixExecutor::addBoundaryDiagToInternalField
     deviceField<scalar>& diag
 ) const
 {
-    label numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(size);
     if (numBlocks)
     {
         cudaAddBoundaryDiagToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -206,7 +206,7 @@ void cudaFvMatrixExecutor::addCmptAvBoundaryDiagToInternalField
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    label numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(size);
     if (numBlocks)
     {
         cudaAddCmptAvBoundaryDiagToInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -233,7 +233,7 @@ void cudaFvMatrixExecutor::addToSource
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(size);
     if (numBlocks)
     {
         cudaAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -261,7 +261,7 @@ void cudaFvMatrixExecutor::coupledAddToSource
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(size);
     if (numBlocks)
     {
         cudaCoupledAddToSource<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>

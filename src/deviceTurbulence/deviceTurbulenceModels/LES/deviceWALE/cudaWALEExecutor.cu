@@ -194,7 +194,7 @@ void Foam::cudaWALEExecutor::SdWALE
     const label size = sdVf.size();
     if (size)
     {
-        int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(size);
         cudaSdWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size,
@@ -217,7 +217,7 @@ void Foam::cudaWALEExecutor::magSqrGUWALE
     const label size = sdVf.size();
     if (size)
     {
-        int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(size);
         cudaMagSqrGUWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size,
@@ -244,7 +244,7 @@ void Foam::cudaWALEExecutor::kRetWALE
     int size = kRet.size();
     if (size)
     {
-        int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(size);
         cudaKRetWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size,
@@ -271,7 +271,7 @@ void Foam::cudaWALEExecutor::divArgWALE
     const label size = gradU.size();
     if (size)
     {
-        const int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(size);
         cudaDivArgWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size,
@@ -295,7 +295,7 @@ void Foam::cudaWALEExecutor::correctNut
     const int size = k.size();
     if (size)
     {
-        const int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(size);
         cudaNutWALE<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size,

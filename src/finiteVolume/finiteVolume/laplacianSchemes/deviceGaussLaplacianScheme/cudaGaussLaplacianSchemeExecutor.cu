@@ -111,7 +111,7 @@ void cudaGaussLaplacianSchemeExecutor::fvmLaplacianUncorrectedInternal
     deviceField<scalar>& upper
 ) const
 {
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaFvmLaplacianUncorrectedInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -140,7 +140,7 @@ void cudaGaussLaplacianSchemeExecutor::fvmLaplacianUncorrectedBoundary
     if (patchSize)
     {
         const label nComps = pTraits<Type>::nComponents;
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         cudaFvmLaplacianUncorrectedBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             patchSize,

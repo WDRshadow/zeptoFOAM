@@ -96,7 +96,7 @@ void Foam::cudaPatchFieldExecutor::computeGradientOnBoundaryFace
     const label nComps = pTraits<T>::nComponents;
     int beginFace = patchField.patch().begin();
     int nBoundaryFaces = patchField.patch().size();
-    int numBlocks = (nBoundaryFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nBoundaryFaces);
     if (numBlocks)
     {
         cudaComputeGradientOnBoundaryFace<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -125,7 +125,7 @@ void Foam::cudaPatchFieldExecutor::computePatchInternalField
     const label nComps = pTraits<T>::nComponents;
     const int beginFace = patchField.patch().begin();
     const int nBoundaryFaces = patchField.patch().size();
-    const int numBlocks = (nBoundaryFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nBoundaryFaces);
     if (numBlocks)
     {
         cudaComputePatchInternalField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>

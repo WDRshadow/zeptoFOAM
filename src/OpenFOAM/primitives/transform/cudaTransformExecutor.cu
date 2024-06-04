@@ -57,7 +57,7 @@ void Foam::cudaTransformExecutor::transformTensorVector
 ) const
 {
     const int tensorSize = tt.size();
-    int numBlocks = (tensorSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(tensorSize);
     cudaTransformTensorVector<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         tensorSize,

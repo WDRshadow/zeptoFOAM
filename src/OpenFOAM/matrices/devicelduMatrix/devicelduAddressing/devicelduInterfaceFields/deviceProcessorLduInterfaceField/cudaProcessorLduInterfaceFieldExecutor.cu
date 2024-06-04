@@ -57,7 +57,7 @@ void Foam::cudaProcessorLduInterfaceFieldExecutor::transformCoupleField
     deviceField<Foam::scalar>& f
 ) const
 {
-    int numBlocks = (sizeF + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(sizeF);
     cudaTransformCoupleField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         sizeF,

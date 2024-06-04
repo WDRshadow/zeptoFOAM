@@ -230,7 +230,7 @@ void Foam::cudalduMatrixExecutor::computeSumAOffDiag
     const deviceField<label>& neighbour = matrix.mesh().neighbour();
     const deviceField<scalar>& upper = matrix.upper();
     const deviceField<scalar>& lower = matrix.lower();
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -255,7 +255,7 @@ void Foam::cudalduMatrixExecutor::computeSumAInterfaces
     const label beginFace = matrix.mesh().boundaryMesh()[patchi].begin();
     const label patchSize = matrix.mesh().boundaryMesh()[patchi].size();
     const deviceField<label>& owner = matrix.mesh().owner();
-    int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(patchSize);
     cudaComputeSumAInterfaces<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
@@ -277,7 +277,7 @@ void Foam::cudalduMatrixExecutor::computeAmulDiag
 {
     const label nCells = matrix.mesh().nCells();
     const deviceField<scalar>& diag = matrix.diag();
-    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nCells);
     cudaComputeAmulDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -301,7 +301,7 @@ void Foam::cudalduMatrixExecutor::computeAmulOffDiag
     const deviceField<label>& neighbour = matrix.mesh().neighbour();
     const deviceField<scalar>& upper = matrix.upper();
     const deviceField<scalar>& lower = matrix.lower();
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -328,7 +328,7 @@ void Foam::cudalduMatrixExecutor::computeTmulOffDiag
     const deviceField<label>& neighbour = matrix.mesh().neighbour();
     const deviceField<scalar>& upper = matrix.upper();
     const deviceField<scalar>& lower = matrix.lower();
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaComputeAmulOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -379,7 +379,7 @@ void Foam::cudalduMatrixExecutor::computeH
     const deviceField<scalar>& lower = matrix.lower();
     const deviceField<scalar>& upper = matrix.upper();
     const label nComps = pTraits<Type>::nComponents;
-    const int numBlocks = (nInternalFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nInternalFaces);
     cudaComputeH<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,
@@ -407,7 +407,7 @@ void Foam::cudalduMatrixExecutor::computeFaceH
     const deviceField<scalar>& lower = matrix.lower();
     const deviceField<scalar>& upper = matrix.upper();
     const label nComps = pTraits<Type>::nComponents;
-    const int numBlocks = (nInternalFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nInternalFaces);
     cudaComputeFaceH<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nInternalFaces,

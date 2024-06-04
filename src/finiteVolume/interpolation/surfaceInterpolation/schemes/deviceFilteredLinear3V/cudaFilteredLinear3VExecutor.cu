@@ -187,7 +187,7 @@ void cudaFilteredLinear3VExecutor::filteredLinear3VWeightsCalculation
     const deviceField<scalar>& faceFluxInt
 ) const
 {
-    int numBlocks = (pWeights.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(pWeights.size());
     cuda3VWeightsCalculation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         pWeights.size(),
@@ -210,7 +210,7 @@ void cudaFilteredLinear3VExecutor::filteredLinear3VCalcLimiter
     deviceField<scalar>& pLim
 ) const
 {
-    int numBlocks = (pLim.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(pLim.size());
     cuda3VCalcLimiter<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         pLim.size(),
@@ -237,7 +237,7 @@ void cudaFilteredLinear3VExecutor::filteredLinear3VCalcBouLimiter
     deviceField<scalar>& pbLim
 ) const
 {
-    int numBlocks = (pbLim.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(pbLim.size());
     cuda3VCalcBouLimiter<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         pbLim.size(),

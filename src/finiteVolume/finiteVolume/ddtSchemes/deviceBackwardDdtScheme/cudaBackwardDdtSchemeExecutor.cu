@@ -94,7 +94,7 @@ void cudaBackwardDdtSchemeExecutor::fvmBackInternal
     deviceField<Type>& source = fvm.source();
 
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nCells);
     cudaFvmBackInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,

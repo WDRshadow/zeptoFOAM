@@ -227,7 +227,7 @@ void Foam::cudaMeshExecutor::makeOwnerFaceDistInternal
     deviceField<scalar>& iownerFaceDist
 ) const
 {
-    int numBlocks = (mesh.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(mesh.nInternalFaces());
     cudaMakeOwnerFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         mesh.nInternalFaces(),
@@ -249,7 +249,7 @@ void Foam::cudaMeshExecutor::makeOwnerFaceDistBoundary
 {
     const label patchi = pownerFaceDist.patch().index();
     const label patchSize = mesh.boundaryMesh()[patchi].size();
-    int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(patchSize);
     cudaMakeOwnerFaceDistBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         mesh.boundaryMesh()[patchi].begin(),
@@ -272,7 +272,7 @@ void Foam::cudaMeshExecutor::makeNeighFaceDist
     deviceField<scalar>& neighFaceDist
 ) const
 {
-    int numBlocks = (mesh.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(mesh.nInternalFaces());
     cudaMakeNeighFaceDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         mesh.nInternalFaces(),
@@ -293,7 +293,7 @@ void Foam::cudaMeshExecutor::makeCellCentreDist
     deviceField<scalar>& cellCentreDist
 ) const
 {
-    int numBlocks = (mesh.nInternalFaces() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(mesh.nInternalFaces());
     cudaMakeCellCentreDistInternal<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         mesh.nInternalFaces(),

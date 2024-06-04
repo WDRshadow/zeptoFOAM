@@ -119,7 +119,7 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
     if (err != 0)
         FatalErrorInFunction << "ERROR: cudaMemcpy returned " << err << abort(FatalError);
 
-    size_t numBlocks = (sizeInBytes - sizeOfValue + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = SET_NUM_BLOCKS(sizeInBytes - sizeOfValue);
     numBlocks= numBlocks == 0 ? 1 : numBlocks;
     Foam::cudaMemSet<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
@@ -133,7 +133,7 @@ void Foam::cudaMemoryPoolExecutor::memSet(void* ptr, const size_t sizeInBytes, c
 
 void Foam::cudaMemoryPoolExecutor::memSetScalarOne(void* ptr, const size_t sizeInBytes) const
 {
-    size_t numBlocks = (sizeInBytes + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(sizeInBytes);
     Foam::cudaMemSetOne<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         sizeInBytes/sizeof(scalar),

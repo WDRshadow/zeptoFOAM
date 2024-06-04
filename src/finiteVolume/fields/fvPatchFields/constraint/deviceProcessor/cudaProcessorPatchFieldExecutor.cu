@@ -134,7 +134,7 @@ void Foam::cudaProcessorPatchFieldExecutor::copyInternalToBuffer
 ) const
 {
     const label nComps = pTraits<scalar>::nComponents;
-    int numBlocks = (patchField.size() + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(patchField.size());
     cudaCopyInternalToBuffer<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         patchField.begin(),
@@ -159,7 +159,7 @@ void Foam::cudaProcessorPatchFieldExecutor::interfaceMatrixResultAdd
     const label nBoundaryFaces = patchField.size();
     if (nBoundaryFaces)
     {
-        int numBlocks = (nBoundaryFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(nBoundaryFaces);
         cudaInterfaceMatrixResultAdd<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             patchField.begin(),
@@ -186,7 +186,7 @@ void Foam::cudaProcessorPatchFieldExecutor::interfaceMatrixResultSubtract
     const label nBoundaryFaces = patchField.size();
     if (nBoundaryFaces)
     {
-        int numBlocks = (nBoundaryFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(nBoundaryFaces);
         cudaInterfaceMatrixResultSubtract<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             patchField.begin(),

@@ -149,7 +149,7 @@ void Foam::cudaAdjustPhiExecutor::adjustPhi
 {
     if (nPatchFaces)
     {
-        const int numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(nPatchFaces);
         cudaAdjustPhi<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nPatchFaces,

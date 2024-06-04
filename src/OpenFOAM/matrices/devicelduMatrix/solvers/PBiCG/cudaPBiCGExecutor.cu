@@ -86,7 +86,7 @@ void Foam::cudaPBiCGExecutor::aypxLoop
     scalar * const pTPtr
 ) const
 {
-    const label numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nCells);
     cudaAypxLoop<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,
@@ -112,7 +112,7 @@ void Foam::cudaPBiCGExecutor::axpyLoop
     scalar * const rTPtr
 ) const
 {
-    const label numBlocks = (nCells + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nCells);
     cudaAxpyLoop<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nCells,

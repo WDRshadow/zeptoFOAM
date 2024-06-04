@@ -220,7 +220,7 @@ void cudaSurfaceInterpolationSchemeExecutor::interpolateInternal
 ) const
 {
     const label nComps = pTraits<Type>::nComponents;
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaInterpolateInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -244,7 +244,7 @@ void cudaSurfaceInterpolationSchemeExecutor::interpolateBoundary
 {
     if (patchSize)
     {
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         const label nComps = pTraits<Type>::nComponents;
 
         cudaInterpolateBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -270,7 +270,7 @@ void cudaSurfaceInterpolationSchemeExecutor::interpolateCoupledBoundary
 {
     if (patchSize)
     {
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         const label nComps = pTraits<Type>::nComponents;
 
         cudaInterpolateCoupledBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -300,7 +300,7 @@ void cudaSurfaceInterpolationSchemeExecutor::dotInterpolateInternal
 {
     const label nComps = pTraits<Type>::nComponents;
     const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
-    int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
     cudaDotInterpolateInternal<nComps,nCompsRes><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
@@ -326,7 +326,7 @@ void cudaSurfaceInterpolationSchemeExecutor::dotInterpolateBoundary
 {
     if (patchSize)
     {
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         const label nComps = pTraits<Type>::nComponents;
         const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
 
@@ -355,7 +355,7 @@ void cudaSurfaceInterpolationSchemeExecutor::dotInterpolateCoupledBoundary
 {
     if (patchSize)
     {
-        int numBlocks = (patchSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(patchSize);
         const label nComps = pTraits<Type>::nComponents;
         const label nCompsRes = pTraits<typename Foam::innerProduct<Foam::vector, Type>::type>::nComponents;
 

@@ -84,7 +84,7 @@ void cudaDdtSchemeExecutor::fvcDdtPhiCoeff
     if (nFaces)
     {
         const label nComps = pTraits<Type>::nComponents;
-        int numBlocks = (nFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const int numBlocks = SET_NUM_BLOCKS(nFaces);
         cudaFvcDdtPhiCoeff<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nFaces,
