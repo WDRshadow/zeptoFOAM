@@ -38,12 +38,12 @@ void cudaTransformCoupleField
           double * const result
 )
 {
-    for (int i = blockIdx.x * blockDim.x + threadIdx.x;
-         i < sizeF;
-         i += blockDim.x * gridDim.x)
-      {
-          result[i] *= pow(forwardT[i+cmpt+3*cmpt], rank);
-      }
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int stride = blockDim.x * gridDim.x;
+    for (int i = idx; i < sizeF; i += stride)
+    {
+        result[i] *= pow(forwardT[i+cmpt+3*cmpt], rank);
+    }
 }
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //

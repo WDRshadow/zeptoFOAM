@@ -40,8 +40,10 @@ void cudaFvcSurfaceIntegrateInternal
     double * const vfi
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -62,8 +64,10 @@ void cudaFvcSurfaceIntegrateBoundary
     double * const vfi
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < patchSize)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < patchSize; facei += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {

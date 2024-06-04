@@ -35,8 +35,10 @@ void cuda3VWeightsCalculation
           double * const pWeights
 )
 {
-    int face = blockIdx.x * blockDim.x + threadIdx.x;
-    if (face < nElems)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int face = idx; face < nElems; face += stride)
+
     {
         pWeights[face] =
             pWeights[face]*pCDWeights[face]
@@ -59,8 +61,10 @@ void cuda3VCalcLimiter
           double * const pLim
 )
 {
-    int face = blockIdx.x * blockDim.x + threadIdx.x;
-    if (face < nElems)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int face = idx; face < nElems; face += stride)
+
     {
         int own = owners[face];
         int nei = neighs[face];
@@ -121,8 +125,10 @@ void cuda3VCalcBouLimiter
           double * const pLim
 )
 {
-    int face = blockIdx.x * blockDim.x + threadIdx.x;
-    if (face < nElems)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int face = idx; face < nElems; face += stride)
+
     {
            // Difference across face
            double dfVx = plPhiN[face*3     ] - plPhiP[face*3    ];

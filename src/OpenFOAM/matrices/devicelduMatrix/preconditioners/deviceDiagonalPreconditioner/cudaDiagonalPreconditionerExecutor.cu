@@ -36,8 +36,10 @@ void cudaInitializePreconditioner
     double * const rDPtr
 )
 {
-    int cell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (cell < nCells)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int cell = idx; cell < nCells; cell += stride)
+
     {
         rDPtr[cell] = 1.0/DPtr[cell];
     }
@@ -53,8 +55,10 @@ void cudaApplyPreconditioner
     double * const wAPtr
 )
 {
-    int cell = blockIdx.x * blockDim.x + threadIdx.x;
-    if (cell < nCells)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int cell = idx; cell < nCells; cell += stride)
+
     {
         wAPtr[cell] = rDPtr[cell]*rAPtr[cell];
     }

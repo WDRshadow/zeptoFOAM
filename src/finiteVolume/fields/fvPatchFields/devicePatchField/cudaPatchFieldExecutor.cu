@@ -43,8 +43,10 @@ void cudaComputeGradientOnBoundaryFace
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nBoundaryFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nBoundaryFaces; facei += stride)
+
     {
         int globFacei = facei + beginFace;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
@@ -69,8 +71,10 @@ void cudaComputePatchInternalField
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nBoundaryFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nBoundaryFaces; facei += stride)
+
     {
         int globFacei = facei + beginFace;
         for (int cmpt = 0; cmpt < nComps; ++cmpt)

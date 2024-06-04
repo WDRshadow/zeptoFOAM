@@ -40,8 +40,10 @@ void cudaMakeOwnerFaceDistInternal
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         // Extract indices
         int own = owners[facei];
@@ -77,8 +79,9 @@ void cudaMakeOwnerFaceDistBoundary
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei <= patchSize)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for (int facei = idx; facei < patchSize; facei += stride)
     {
         // Extract indices
         int own = owners[facei + beginFace];
@@ -113,8 +116,10 @@ void cudaMakeNeighFaceDistInternal
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for (int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         // Extract indices
         int own = owners[facei];
@@ -147,8 +152,10 @@ void cudaMakeCellCentreDistInternal
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         // Extract indices
         int own = owners[facei];
@@ -179,8 +186,10 @@ void cudaMakeSfInternal
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         magSf[facei] = sqrt(Sf[3*facei + 0]*Sf[3*facei + 0] +
                             Sf[3*facei + 1]*Sf[3*facei + 1] +

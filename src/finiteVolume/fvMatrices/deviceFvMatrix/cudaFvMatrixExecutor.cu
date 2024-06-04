@@ -28,7 +28,7 @@ License
 
 
 template<int nComps>
-__global__
+__global__ // CUDA_SERIAL
 void cudaSetReference
 (
     const int celli,
@@ -54,8 +54,10 @@ void cudaAddBoundaryDiagToInternalField
           double * const diag
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+
     {
         atomicAdd(&diag[owner[facei + beginFace]], internalCoeffs[facei]);
     }
@@ -72,8 +74,10 @@ void cudaAddCmptAvBoundaryDiagToInternalField
           double * const diag
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+
     {
         double cmptAv = 0.0;
         for(int iComp = 0; iComp < nComps; ++iComp)
@@ -96,8 +100,10 @@ void cudaAddToSource
           double * const source
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+
     {
         for(int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -119,8 +125,10 @@ void cudaCoupledAddToSource
           double * const source
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+
     {
         for(int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -151,7 +159,7 @@ void cudaFvMatrixExecutor::setReference
     const label nComps = pTraits<Type>::nComponents;
 
     // serial execution on the device
-    cudaSetReference<nComps><<<1, 1>>>
+    cudaSetReference<nComps><<<1, 1>>> // CUDA_SERIAL
     (
         celli,
         reinterpret_cast<const double*>(dValue.cdata()),

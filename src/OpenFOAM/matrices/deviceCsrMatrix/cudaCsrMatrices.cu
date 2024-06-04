@@ -62,10 +62,12 @@ void cudaInitializeSequence
           int * tmpPerm
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
 
     // Initialize tmpPerm = [0, 1, ... totNnz-1]
-    if(iNnz < totNnz)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < totNnz; iNnz += stride)
+
     {
         tmpPerm[iNnz] = iNnz;
     }
@@ -79,9 +81,10 @@ void cudaInitializeSequencePair
           int * colInd
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < nnz; iNnz += stride)
 
-    if(iNnz < nnz)
     {
         rowInd[iNnz] = iNnz;
         colInd[iNnz] = iNnz;
@@ -99,9 +102,10 @@ void cudaInitializeAddr
           int * colIndTmp
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < nInternalFaces; iNnz += stride)
 
-    if(iNnz < nInternalFaces)
     {
         rowIndTmp[nCells + iNnz] = owner[iNnz];
         colIndTmp[nCells + iNnz] = neighbour[iNnz];
@@ -124,9 +128,10 @@ void cudaInitializeAddrExt
           int * colIndTmp
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < nnzExt; iNnz += stride)
 
-    if(iNnz < nnzExt)
     {
         rowIndTmp[nCells + 2*nInternalFaces + iNnz] = extRows[iNnz];
         colIndTmp[nCells + 2*nInternalFaces + iNnz] = extCols[iNnz];
@@ -142,9 +147,10 @@ void cudaLocToGlobD
           int * colIndicesGlobal
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < nRows; iNnz += stride)
 
-    if(iNnz < nRows)
     {
         colIndicesGlobal[iNnz] += diagIndexGlobal;
     }
@@ -161,9 +167,10 @@ void cudaLocToGlobON
           int * colIndicesGlobal
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < nIntFaces; iNnz += stride)
 
-    if(iNnz < nIntFaces)
     {
         colIndicesGlobal[nRows + iNnz] += uppOffGlobal;
         colIndicesGlobal[nRows + nIntFaces + iNnz] += lowOffGlobal;
@@ -179,9 +186,10 @@ void cudaComputeNNZ
           int * nnz
 )
 {
-    int iNnz = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int iNnz = idx; iNnz < totNnz; iNnz += stride)
 
-    if(iNnz<totNnz)
     {
         atomicAdd(&nnz[rowInd[iNnz]], 1);
     }
@@ -197,9 +205,10 @@ void cudaApplyPermutation
           T   *       dstArray
 )
 {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < length; i += stride)
 
-    if(i < length)
     {
         dstArray[i] = srcArray[permArray[i]];
     }
@@ -213,9 +222,10 @@ void cudaInitializeValueD
           double * valuesTmp
 )
 {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < nCells; i += stride)
 
-    if(i < nCells)
     {
         valuesTmp[i] = diag[i];
     }
@@ -231,9 +241,10 @@ void cudaInitializeValueUL
           double * valuesTmp
 )
 {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < nIntFaces; i += stride)
 
-    if(i < nIntFaces)
     {
         valuesTmp[nCells + i] = upper[i];
         valuesTmp[nCells + nIntFaces + i] = lower[i];
@@ -250,9 +261,10 @@ void cudaInitializeValueExt
           double * valuesTmp
 )
 {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < nnzExt; i += stride)
 
-    if(i < nnzExt)
     {
         valuesTmp[nCells + 2*nIntFaces + i] = extValues[i];
     }

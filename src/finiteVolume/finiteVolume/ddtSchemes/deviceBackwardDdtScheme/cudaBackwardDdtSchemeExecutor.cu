@@ -44,8 +44,10 @@ void cudaFvmBackInternal
 
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < nCells)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < nCells; celli += stride)
+
     {
         const double rDeltaTxVsc = rDeltaT * Vsc[celli];
         diag[celli] = coefft*rDeltaTxVsc;

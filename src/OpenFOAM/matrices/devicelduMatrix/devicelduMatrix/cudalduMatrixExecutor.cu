@@ -39,8 +39,10 @@ void cudaComputeSumAOffDiag
     double * const sumA
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         int own = owner[facei];
         int nei = neighbour[facei];
@@ -59,8 +61,10 @@ void cudaComputeSumAInterfaces
     double * const sumA
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < patchSize)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < patchSize; facei += stride)
+
     {
         int own = owner[facei + beginFace];
         atomicAdd(&sumA[own],-intBouCoeffs[facei]);
@@ -76,8 +80,10 @@ void cudaComputeAmulDiag
     double * const Apsi
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < nCells)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < nCells; celli += stride)
+
     {
         Apsi[celli] = diag[celli]*psi[celli];
     }
@@ -95,8 +101,10 @@ void cudaComputeAmulOffDiag
     double * const Apsi
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         int own = owner[facei];
         int nei = neighbour[facei];
@@ -105,7 +113,7 @@ void cudaComputeAmulOffDiag
     }
 }
 
-__global__
+__global__ // CUDA_REDUCTION_NEW
 void cudaComputeNormFactor
 (
     const int size,
@@ -169,8 +177,10 @@ void cudaComputeH
           double* const HpsiPtr
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -193,8 +203,10 @@ void cudaComputeFaceH
           double* const faceHpsiPtr
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -340,7 +352,7 @@ void Foam::cudalduMatrixExecutor::computeNormFactor
     deviceField<scalar>& temp
 ) const
 {
-    int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+    int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK; // CUDA_REDUCTION_NEW
     cudaComputeNormFactor<<<numBlocks, NUM_THREADS_PER_BLOCK>>> // |Apsi - tmpField| - |source - tmpField|
     (
         size,

@@ -38,8 +38,10 @@ void cudaFvmLaplacianUncorrectedInternal
           double * const upper
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         // Get the indices of the previous and the next cell
         int own = owners[facei];
@@ -69,8 +71,10 @@ void cudaFvmLaplacianUncorrectedBoundary
           double * const boundaryCoeffs
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+
     {
         double gammaMagSf = gamma[facei];
 

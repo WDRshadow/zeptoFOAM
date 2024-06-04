@@ -38,8 +38,10 @@ void cudaComputeGaussGradInternal
           double * const gGrad
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         // Get the indices of the previous and the next cell
         int own = owner[facei];
@@ -79,8 +81,10 @@ void cudaComputeGaussGradBoundary
           double * const gGrad
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nPatchFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nPatchFaces; facei += stride)
+
     {
         // Extract indices
         int own = owner[facei + beginFace];
@@ -113,8 +117,10 @@ void cudaCorrectGaussGradBoundary
           double * const gGradbf
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nPatchFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nPatchFaces; facei += stride)
+
     {
         double magSfInverse = 1.0/magSf[facei];
         double nx = Sf[3*facei+0]*magSfInverse;

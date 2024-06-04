@@ -64,8 +64,10 @@ void cudaCopyInternalToBuffer
 )
 {
     // Computation
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nBoundaryFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nBoundaryFaces; facei += stride)
+
     {
         int own = owners[facei + beginFace];
         for(int cmpt = 0; cmpt < nComps; ++cmpt)
@@ -86,8 +88,10 @@ void cudaInterfaceMatrixResultAdd
           double * const result
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nBoundaryFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nBoundaryFaces; facei += stride)
+
     {
         // Extract indices
         int own = owners[facei + beginFace];
@@ -107,8 +111,10 @@ void cudaInterfaceMatrixResultSubtract
           double * const result
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nBoundaryFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nBoundaryFaces; facei += stride)
+
     {
         // Extract indices
         int own = owners[facei + beginFace];

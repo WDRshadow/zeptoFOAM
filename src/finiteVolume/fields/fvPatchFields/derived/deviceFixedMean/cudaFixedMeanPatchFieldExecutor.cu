@@ -36,8 +36,10 @@ void cudaNVUpdate
           double * const NV
 )
 {
-    int ni = blockIdx.x * blockDim.x + threadIdx.x;
-    if (ni < sizeNV)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ni = idx; ni < sizeNV; ni += stride)
+
     {
         for (int j=0; j<nComps; ++j)
         {

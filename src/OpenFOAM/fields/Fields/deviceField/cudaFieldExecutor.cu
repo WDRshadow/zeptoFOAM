@@ -39,15 +39,17 @@ void cudaNegate
           double * const fld
 )
 {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < size*nComps)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < size*nComps; i += stride)
+
     {
         fld[i] = -fld[i];
     }
 }
 
 template<int nComps>
-__global__
+__global__ // CUDA_REDUCTION_NEW
 void cudaComputeDot
 (
     const int            size,
@@ -104,8 +106,10 @@ void cudaExtractComponent
           double * const dest
 )
 {
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli    = idx; celli    < size; celli    += stride)
+
     {
         dest[celli] = src[nComps*celli + direction];
     }
@@ -121,8 +125,10 @@ void cudaReplaceComponent
           double * const dest
 )
 {
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli    = idx; celli    < size; celli    += stride)
+
     {
         dest[nComps*celli + direction] = src[celli];
     }
@@ -138,15 +144,17 @@ void cudaReplaceComponent
           double * const dest
 )
 {
-    int celli    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli    = idx; celli    < size; celli    += stride)
+
     {
         dest[nComps*celli + direction] = value;
     }
 }
 
 template<int nComps>
-__global__
+__global__ // CUDA_REDUCTION_NEW
 void cudaComputesumMag
 (
     const int            size,
@@ -193,7 +201,7 @@ void cudaComputesumMag
 }
 
 template<int nComps>
-__global__
+__global__ // CUDA_REDUCTION_NEW
 void cudaComputeSum
 (
     const int            cmpt,
@@ -247,8 +255,10 @@ void cudaComputeReciprocal
            double * const fld
 )
 {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < size*nComps)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < size*nComps; i += stride)
+
     {
         fld[i] = 1.0 / (fld[i] + 1.e-20);
     }
@@ -263,8 +273,10 @@ void cudaComputeUnarySumField
           double * const result
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size*nComps; celli += stride)
+
     {
         result[celli] += fld[celli];
     }
@@ -279,8 +291,10 @@ void cudaComputeUnarySubtractionField
           double * const result
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size*nComps; celli += stride)
+
     {
         result[celli] -= fld[celli];
     }
@@ -295,8 +309,10 @@ void cudaComputeUnaryProductField
           double * const result
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -314,8 +330,10 @@ void cudaComputeUnaryDivisionField
           double * const result
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -334,8 +352,10 @@ void cudaComputeOffset
           double * const result
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -353,8 +373,10 @@ void cudacomputeScaling
           double * const result
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < size*nComps)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size*nComps; celli += stride)
+
     {
         result[celli] *= scalingFactor;
     }
@@ -371,8 +393,10 @@ void cudaLerp
     double * const fldD
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli<size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
     {
         for (int cmpt=0; cmpt<nComps; ++cmpt)
         {
@@ -390,8 +414,10 @@ void cudaNeg
     double* fldBPtr
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli<size)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
     {
         fldBPtr[celli] = (fldAPtr[celli] < 0) ? 1.0 : 0.0;
     }
@@ -425,7 +451,7 @@ void Foam::cudaFieldExecutor::sumProd
     result = Zero;
     deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
+    const label numBlocks = (fld1.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
     if (numBlocks <= 0)
         return;
     cudaComputeDot<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -515,7 +541,7 @@ void Foam::cudaFieldExecutor::sumMag
     result = Zero;
     deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
+    const label numBlocks = (fld.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
     if (numBlocks <= 0)
         return;
     cudaComputesumMag<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -538,7 +564,7 @@ void Foam::cudaFieldExecutor::average
     result = Zero;
     deviceField<Type> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK);
+    const label numBlocks = (fld.size() + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
     if (numBlocks <= 0)
         return;
     for (label cmpt=0; cmpt<nComps; ++cmpt)

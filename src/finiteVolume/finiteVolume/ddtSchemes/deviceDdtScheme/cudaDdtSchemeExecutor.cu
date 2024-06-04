@@ -37,8 +37,10 @@ void cudaFvcDdtPhiCoeff
     double * const ddtCouplingCoeff
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nFaces; facei += stride)
+
     {
         double magPhiCorr = 0.0;
         double magPhi = 0.0;

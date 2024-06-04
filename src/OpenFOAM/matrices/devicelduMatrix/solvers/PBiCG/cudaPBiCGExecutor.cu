@@ -38,8 +38,10 @@ void cudaAypxLoop
     double * const pTPtr
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < nCells)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < nCells; celli += stride)
+
     {
         pAPtr[celli] = wAPtr[celli] + beta*pAPtr[celli];
         pTPtr[celli] = wTPtr[celli] + beta*pTPtr[celli];
@@ -60,8 +62,10 @@ void cudaAxpyLoop
     double * const rTPtr
 )
 {
-    int celli = blockIdx.x * blockDim.x + threadIdx.x;
-    if (celli < nCells)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < nCells; celli += stride)
+
     {
         psiPtr[celli] += alpha*pAPtr[celli];
         rAPtr[celli] -= alpha*wAPtr[celli];

@@ -37,8 +37,10 @@ void cudaSdWALE
     // TENSOR OP REFERENCE
     // dev2 -> t - 2*sph(t);
     // sph -> 1.0/3.0*(t.xx() + t.yy() + t.zz());
-    int ti = blockIdx.x * blockDim.x + threadIdx.x;
-    if (ti < sizeFld)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ti = idx; ti < sizeFld; ti += stride)
+
     {
         // Get the indices of the previous and the next cell
         double txx = gU[ti*9+0]*gU[ti*9+0] + gU[ti*9+1]*gU[ti*9+3] + gU[ti*9+2]*gU[ti*9+6];
@@ -76,8 +78,10 @@ void cudaDivArgWALE
     // TENSOR OP REFERENCE
     // dev2 -> t - 2*sph(t);
     // sph -> 1.0/3.0*(t.xx() + t.yy() + t.zz());
-    int fldi = blockIdx.x * blockDim.x + threadIdx.x;
-    if (fldi < sizeFld)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int fldi = idx; fldi < sizeFld; fldi += stride)
+
     {
         // Get the indices of the previous and the next cell
         double sph2 = 2.0/3.0*(gU[fldi*9+0]+gU[fldi*9+4]+gU[fldi*9+8]);
@@ -106,8 +110,10 @@ void cudaMagSqrGUWALE
           double * const magSqrSymmGU
 )
 {
-    int ti = blockIdx.x * blockDim.x + threadIdx.x;
-    if (ti < sizeFld)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ti = idx; ti < sizeFld; ti += stride)
+
     {
        magSqrSdVf[ti] = pow(sd[9*ti+0],2) + 2*pow(sd[9*ti+1],2) + 2*pow(sd[9*ti+2],2)
                                           +   pow(sd[9*ti+4],2) + 2*pow(sd[9*ti+5],2)
@@ -137,8 +143,10 @@ void cudaKRetWALE
     double * kRet
 )
 {
-    int ti = blockIdx.x * blockDim.x + threadIdx.x;
-    if (ti < sizeFld)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ti = idx; ti < sizeFld; ti += stride)
+
     {
         kRet[ti] = pow(pow(Cw,2.)*delta[ti]/Ck,2.0)*
         (
@@ -164,8 +172,10 @@ void cudaNutWALE
     double * nut
 )
 {
-    int ti = blockIdx.x * blockDim.x + threadIdx.x;
-    if (ti < sizeFld)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ti = idx; ti < sizeFld; ti += stride)
+
     {
         nut[ti] = Ck*delta[ti]*sqrt(k[ti]);
     }

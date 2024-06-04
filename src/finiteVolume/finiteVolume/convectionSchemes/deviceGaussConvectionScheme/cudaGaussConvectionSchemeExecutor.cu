@@ -39,8 +39,10 @@ void cudaFvmGaussDivInternal
                  double * const upper
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nInternalFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+
     {
         lower[facei] = -weights[facei]*faceFlux[facei];
         upper[facei] = lower[facei] + faceFlux[facei];
@@ -62,8 +64,10 @@ void cudaFvmGaussDivBoundary
           double * const boundaryCoeffs
 )
 {
-    int facei = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nPatchFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nPatchFaces; facei += stride)
+
     {
         for(int iComp=0; iComp<nComps; ++iComp)
         {

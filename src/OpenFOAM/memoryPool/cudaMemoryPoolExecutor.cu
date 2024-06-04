@@ -42,17 +42,25 @@ namespace Foam
 __global__
 void cudaMemSet(uint64_t nElementsInBytes, int dataSize, char *target, const char *source)
 {
-    int ii = blockIdx.x * blockDim.x + threadIdx.x;
-    int jj = ii % dataSize;
-    if (ii < nElementsInBytes) target[ii] = source[jj];
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ii = idx; ii < nElementsInBytes; ii += stride)
+    {
+        int jj = ii % dataSize;
+        target[ii] = source[jj];
+    }
 };
 
 __global__
 void cudaMemSetOne(uint64_t nElements, scalar *target)
 {
     const scalar one = 1.0;
-    int ii = blockIdx.x * blockDim.x + threadIdx.x;
-    if (ii < nElements) target[ii] = one;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int ii = idx; ii < nElements; ii += stride)
+    {
+        target[ii] = one;
+    }
 }
 
 }

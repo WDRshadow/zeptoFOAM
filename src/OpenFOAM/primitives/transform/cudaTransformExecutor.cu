@@ -34,12 +34,9 @@ void cudaTransformTensorVector
           double * const vec
 )
 {
-    for
-    (
-        int i = blockIdx.x * blockDim.x + threadIdx.x;
-        i < sizeF;
-        i += blockDim.x * gridDim.x
-    )
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int stride = blockDim.x * gridDim.x;
+    for (int i = idx; i < sizeF; i += stride)
     {
         const double vxOld = vec[i];
         const double vyOld = vec[i+1];
@@ -60,7 +57,7 @@ void Foam::cudaTransformExecutor::transformTensorVector
 ) const
 {
     const int tensorSize = tt.size();
-    int numBlocks = (tensorSize + 1) / NUM_THREADS_PER_BLOCK + 1;
+    int numBlocks = (tensorSize + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
     cudaTransformTensorVector<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         tensorSize,

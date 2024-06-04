@@ -27,7 +27,7 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
-__global__
+__global__ // CUDA_REDUCTION_NEW
 void cudaMassInOut
 (
     const int size,
@@ -100,8 +100,10 @@ void cudaAdjustPhi
     double * const phiPtr
 )
 {
-    int facei    = blockIdx.x * blockDim.x + threadIdx.x;
-    if (facei < nPatchFaces)
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei    = idx; facei    < nPatchFaces; facei    += stride)
+
     {
         phiPtr[facei] *= massCorr;
     }
@@ -123,7 +125,7 @@ void Foam::cudaAdjustPhiExecutor::massInOut
         deviceField<scalar> massOutFld(1, 0.0);
         massInFld.copyIn(&massIn);
         massOutFld.copyIn(&massOut);
-        const label numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK;
+        const label numBlocks = (nPatchFaces + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
         cudaMassInOut<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nPatchFaces,
