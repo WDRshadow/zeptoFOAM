@@ -69,7 +69,6 @@ Foam::dummyMemoryPool::dummyMemoryPool(const Foam::dictionary& dict):
 #endif
 {
     DebugInFunction << "MEMPOOL: using dummy memory Pool" << nl;
-    this->readProperties(properties_);
 }
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
 

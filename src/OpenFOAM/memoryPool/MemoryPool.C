@@ -22,6 +22,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "MemoryPool.H"
+#include "error.H"
+#include "dictionary.H"
 #ifdef have_umpire
     #include "umpireMemoryPool.H"
 #endif
@@ -44,7 +46,7 @@ Foam::MemoryPool::MemoryPool(const dictionary& dict):
     unallocatedSize_(0),
     maxOccupancy_(0)
 {
-    this->readProperties(dict);
+    //this->readProperties(dict);
 };
 
 // Selector
@@ -71,7 +73,7 @@ Foam::MemoryPool* Foam::MemoryPool::New
         instance = autoPtr<MemoryPool>(ctroPtr(dict)).release();
         
         const bool printProperties(dict.getOrDefault("printProperties", 1));
-        if (printProperties)
+        /*if (printProperties)
         {   
             Info
                 << "created memory pool of type : "
@@ -79,7 +81,7 @@ Foam::MemoryPool* Foam::MemoryPool::New
                 << "memoryResource : " << instance->memoryResource_ << nl << nl
                 << instance->type()
                 << instance->properties_ << endl;
-        }
+        }*/
     }
     
     return instance;
@@ -109,12 +111,6 @@ Foam::MemoryPool* Foam::MemoryPool::New
     return instance;
 }
 
-// read pool properties
-void Foam::MemoryPool::readProperties(const dictionary &typeDict)
-{
-    memoryResource_ = typeDict.get<word>("memoryResource");
-    properties_ = typeDict.subDict(typeDict.get<word>("type"));
-}
 
 
 Foam::MemoryPool* Foam::MemoryPool::getInstance()

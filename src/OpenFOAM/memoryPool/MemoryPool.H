@@ -36,12 +36,8 @@ SourceFiles
 #include "label.H"
 #include "word.H"
 #include "scalar.H"
-#include "vector.H"
-#include "tensor.H"
-#include "error.H"
 #include "typeInfo.H"
 
-#include "dictionary.H"
 #include "autoPtr.H"
 #include "runTimeSelectionTables.H"
 #include "addToRunTimeSelectionTable.H"
@@ -53,10 +49,7 @@ SourceFiles
 namespace Foam
 {
     class MemoryPool;
-}
-
-namespace Foam
-{
+    class dictionary;
 
 /*---------------------------------------------------------------------------*\
                            Class MemoryPool Declaration
@@ -81,8 +74,7 @@ protected:
     blockList unusedBlockList_;
     blockList usedBlockList_;
 
-    dictionary properties_;
-    word memoryResource_;
+    virtual void readProperties(const dictionary &typeDict) = 0; 
 
 public:
     // Static Data
@@ -217,14 +209,8 @@ public:
     // Prints list of unallocated blocks
     virtual void showUnallocated(bool relative = false) = 0;
 
-    /* Static access method (first call). */
-    static MemoryPool* getInstance(uint64_t estimatedNumBytes);
-
     /* Static access method. */
     static MemoryPool* getInstance();
-
-    // read memory Pool properties
-    virtual void readProperties(const dictionary &typeDict);    
 
     // operators
 

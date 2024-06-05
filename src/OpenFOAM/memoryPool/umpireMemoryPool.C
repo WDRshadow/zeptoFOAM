@@ -25,6 +25,7 @@ License
 #include "memCopyKind.H"
 #include "umpireMemoryPool.H"
 #include "error.H"
+#include "dictionary.H"
 
 namespace Foam
 {
@@ -79,7 +80,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(const dictionary& dict):
         auto allocator = rm_.getAllocator("HOST");
 #endif
     
-    this->readProperties(properties_);
+    this->readProperties(dict.subDict(this->type()));
 
     auto hostAllocator = rm_.getAllocator("HOST");
     allocator_ = rm_.makeAllocator<umpire::strategy::DynamicPoolList>("dynamic_pool",allocator,

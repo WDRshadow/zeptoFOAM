@@ -25,6 +25,7 @@ License
 #include "memCopyKind.H"
 #include "fixedSizeMemoryPool.H"
 #include "error.H"
+#include "dictionary.H"
 
 namespace Foam
 {
@@ -80,7 +81,7 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const Foam::dictionary& dict):
     exec_(Foam::cpuMemoryPoolExecutor())
 #endif
 {
-    this->readProperties(properties_);
+    this->readProperties(dict.subDict(this->type()));
 
     if (size_ > 0)
     {
