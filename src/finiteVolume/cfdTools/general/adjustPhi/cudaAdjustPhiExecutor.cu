@@ -74,7 +74,7 @@ void cudaMassInOut
             atomicAdd(massIn, massInTemp[0]);
         }
 
-	// mass in
+        // mass in
 
         if (blockSize >= 512) { if (tid < 256) { massOutTemp[tid] += massOutTemp[tid + 256]; } __syncthreads(); }
         if (blockSize >= 256) { if (tid < 128) { massOutTemp[tid] += massOutTemp[tid + 128]; } __syncthreads(); }
@@ -82,7 +82,7 @@ void cudaMassInOut
 
         if (tid < 32)
         {
-	    warpReduce<blockSize>(massOutTemp, tid);
+            warpReduce<blockSize>(massOutTemp, tid);
         }
 
         if (tid == 0)
