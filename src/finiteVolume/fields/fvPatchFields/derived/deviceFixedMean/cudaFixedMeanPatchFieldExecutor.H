@@ -49,16 +49,6 @@ public:
     ~cudaFixedMeanPatchFieldExecutor() {};
 
     template <typename T>
-    void fixedMeanCalculation
-    (
-        const int sizeNV,
-        const deviceField<scalar>& magSf,
-        const deviceField<T>& newValues,
-        T& meanValuePsiNum,
-        scalar& meanValuePsiDen
-    ) const;
-
-    template <typename T>
     void NVUpdate
     (
         const int sizeNV,

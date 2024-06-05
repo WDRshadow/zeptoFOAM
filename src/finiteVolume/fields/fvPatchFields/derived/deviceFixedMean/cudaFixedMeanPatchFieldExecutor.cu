@@ -51,35 +51,6 @@ void cudaNVUpdate
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template <typename T>
-void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation
-(
-    const int sizeNV,
-    const deviceField<scalar>& magSf,
-    const deviceField<T>& newValues,
-    T& meanValuePsiNum,
-    scalar& meanValuePsiDen
-) const
-{
-    const label nComps = pTraits<T>::nComponents;
-    if (sizeNV > 0)
-    {
-        meanValuePsiDen = sum
-        (
-            magSf
-        );
-
-	for (label cmpt=0; cmpt<nComps; ++cmpt)
-	{
-            setComponent(meanValuePsiNum, cmpt) = sumProd
-            (
-                magSf,
-                newValues.component(cmpt).ref()
-            );
-	}
-    }
-}
-
-template <typename T>
 void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
 (
     const int sizeNV,
@@ -106,14 +77,6 @@ void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makeCudaFixedMeanPatchFieldExecutor(T)                                   \
-    template void Foam::cudaFixedMeanPatchFieldExecutor::fixedMeanCalculation<T> \
-    (                                                                            \
-        const int sizeNV,                                                        \
-        const deviceField<scalar>& magSf,                                        \
-        const deviceField<T>& newValues,                                         \
-        T& meanValuePsiNum,                                                      \
-        scalar& meanValuePsiDen                                                  \
-    ) const;                                                                     \
     template void Foam::cudaFixedMeanPatchFieldExecutor::NVUpdate<T>             \
     (                                                                            \
         const int sizeNV,                                                        \

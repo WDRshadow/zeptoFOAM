@@ -126,28 +126,22 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs()
     T meanValuePsiNum = Zero;
     scalar meanValuePsiDen = 0.;
 
-    std::visit
-    (
-        [
-            sizeNV,
-            &magSf,
-            &newValues,
-            &meanValuePsiNum,
-            &meanValuePsiDen
-        ]
-        (const auto& exec)
+    if (sizeNV > 0)
+    {
+        meanValuePsiDen = sum
+        (
+            magSf
+        );
+
+        for (label cmpt = 0; cmpt < nComps; ++cmpt)
         {
-            exec.template fixedMeanCalculation<T>
+            setComponent(meanValuePsiNum, cmpt) = sumProd
             (
-                sizeNV,
                 magSf,
-                newValues,
-                meanValuePsiNum,
-                meanValuePsiDen
+                newValues.component(cmpt).ref()
             );
-        },
-        exec_
-    );
+        }
+    }
 
     reduce(meanValuePsiDen, sumOp<scalar>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());
     reduce(meanValuePsiNum, sumOp<T>(), UPstream::msgType(), this->mesh().openFoamMesh().comm());

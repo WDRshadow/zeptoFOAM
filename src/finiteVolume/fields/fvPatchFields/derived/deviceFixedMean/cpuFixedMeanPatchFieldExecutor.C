@@ -28,29 +28,6 @@ License
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template <typename T>
-void Foam::cpuFixedMeanPatchFieldExecutor::fixedMeanCalculation
-(
-    const int sizeNV,
-    const deviceField<scalar>& magSf,
-    const deviceField<T>& newValues,
-    deviceField<scalar>& meanValuePsiNum,
-    deviceField<scalar>& meanValuePsiDen
-) const
-{
-    const label nComps = pTraits<T>::nComponents;
-    const scalar* newValuesPtr = reinterpret_cast<const scalar*>(newValues.cdata());
-    for (label i=0; i<sizeNV; i++)
-    {
-        meanValuePsiDen[0] += magSf[i];
-        for (label j=0; j<nComps; j++)
-        {
-          meanValuePsiNum[j] += magSf[i]*newValuesPtr[i*nComps+j];
-        }
-    }
-    return;
-}
-
-template <typename T>
 void Foam::cpuFixedMeanPatchFieldExecutor::NVUpdate
 (
     const int sizeNV,
@@ -78,14 +55,6 @@ void Foam::cpuFixedMeanPatchFieldExecutor::NVUpdate
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makeCpuFixedMeanPatchFieldExecutor(T)                                   \
-    template void Foam::cpuFixedMeanPatchFieldExecutor::fixedMeanCalculation<T> \
-    (                                                                           \
-        const int sizeNV,                                                       \
-        const deviceField<scalar>& magSf,                                       \
-        const deviceField<T>& newValues,                                        \
-        deviceField<scalar>& meanValuePsiNum,                                   \
-        deviceField<scalar>& meanValuePsiDen                                    \
-    ) const;                                                                    \
     template void Foam::cpuFixedMeanPatchFieldExecutor::NVUpdate<T>             \
     (                                                                           \
         const int sizeNV,                                                       \
