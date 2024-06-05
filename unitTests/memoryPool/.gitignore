@@ -1,4 +1,4 @@
 memoryPool
 cpuMemoryPool.C
 cudaMemoryPool.C
-Make/*
+*/Make/*/
