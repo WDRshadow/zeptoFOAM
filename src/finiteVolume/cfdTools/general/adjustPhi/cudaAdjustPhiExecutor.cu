@@ -125,7 +125,7 @@ void Foam::cudaAdjustPhiExecutor::massInOut
         deviceField<scalar> massOutFld(1, 0.0);
         massInFld.copyIn(&massIn);
         massOutFld.copyIn(&massOut);
-        const label numBlocks = (nPatchFaces + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
+        const label numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / (NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
         cudaMassInOut<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nPatchFaces,
