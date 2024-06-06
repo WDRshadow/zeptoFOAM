@@ -23,7 +23,7 @@ Class
     umpireMemoryPool
 
 Description
-    A naive implementation of a memory pool with a fixed size
+    wrapper for umpire library
 
 SourceFiles
     MemoryPool.H
@@ -65,8 +65,13 @@ private:
     umpire::strategy::DynamicPoolList* st_;
     umpire::strategy::mixins::Inspector inspector_;
 
+    uint64_t initialSize_;
+    uint64_t minBlockSize_;
+
     // Private constructor to prevent instancing
-    umpireMemoryPool(uint64_t estimatedNumBytes);
+    umpireMemoryPool(const uint64_t size);
+    
+    umpireMemoryPool(const dictionary& dict);
 
 public:
 
@@ -74,16 +79,19 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        ClassName("umpireMemoryPool");
+    TypeName("umpireMemoryPool");
 
     // Class destructor
     virtual ~umpireMemoryPool();
 
     // new function
-    void* allocate(uint64_t size, void* ptr = nullptr);
+    void* allocate(uint64_t size);
 
     // free function
     void free(void* ptr);
+
+    // check if pool pointer is valid
+    inline bool isValid(void* poolPtr);
 
     // Returns size of array (in bytes if type not specified)
     uint64_t arraySizeInBytes(void* poolPtr);
@@ -168,6 +176,8 @@ public:
         NotImplemented;
     };
 
+    // read memory pool properties
+    void readProperties(const dictionary &typeDict);
 };
 
 
@@ -176,6 +186,21 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// inline member functions
+
+inline bool Foam::umpireMemoryPool::isValid(void* poolPtr)
+{
+    auto record = rm_.findAllocationRecord(poolPtr);
+    bool valid = record->ptr == nullptr ? false : true;
+    if (!valid)
+    {
+        FatalErrorInFunction
+            << "MEMPOOL: pointer " << reinterpret_cast<uint64_t>(poolPtr)
+            << "is not valid" << endl;
+    }
+    return valid;
+}
 
 #endif
 

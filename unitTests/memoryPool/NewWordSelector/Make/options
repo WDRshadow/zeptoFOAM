@@ -1,0 +1,11 @@
+EXE_INC = \
+        -I$(LIB_SRC)/OpenFOAM/lnInclude \
+        -I../../../src/lnInclude \
+
+EXE_LIBS = \
+        -L$(FOAM_USER_LIBBIN) \
+        -lofZeptoFOAM
+
+WMAKE_LOCAL=$(MAKE_DIR)/../../../../wmake
+include $(WMAKE_LOCAL)/c++
+

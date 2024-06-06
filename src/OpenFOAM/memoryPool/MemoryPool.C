@@ -22,28 +22,105 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "MemoryPool.H"
+#include "error.H"
+#include "dictionary.H"
 #ifdef have_umpire
     #include "umpireMemoryPool.H"
 #endif
 #include "fixedSizeMemoryPool.H"
+#include "dummyMemoryPool.H"
 
-/* Null, because instance will be initialized on demand. */
-Foam::MemoryPool* Foam::MemoryPool::instance = 0;
-
-Foam::MemoryPool* Foam::MemoryPool::getInstance(uint64_t estimatedNumBytes)
+namespace Foam
 {
-    if (instance == 0)
+    defineTypeNameAndDebug(MemoryPool,  0);
+    defineRunTimeSelectionTable(MemoryPool,dictionary);
+    defineRunTimeSelectionTable(MemoryPool,word);
+}
+/* Null, because instance will be initialized on demand. */
+Foam::MemoryPool* Foam::MemoryPool::instance = nullptr;
+
+// Constructors
+Foam::MemoryPool::MemoryPool(const dictionary& dict):
+    size_(0),
+    allocatedSize_(0),
+    unallocatedSize_(0),
+    maxOccupancy_(0)
+{
+    //this->readProperties(dict);
+};
+
+// Selector
+Foam::MemoryPool* Foam::MemoryPool::New
+(
+    const dictionary& dict
+)
+{
+    if (!instance)
     {
-        #ifdef have_umpire
-        instance = new Foam::umpireMemoryPool(estimatedNumBytes);
-        #else
-        instance = new Foam::fixedSizeMemoryPool(estimatedNumBytes);
-        #endif
+        const word poolType(dict.get<word>("type"));
+
+        auto* ctroPtr = dictionaryConstructorTable(poolType);
+
+        if (!ctroPtr)
+        {
+            FatalIOErrorInFunction(dict)
+                << "Unknown memory pool type " << poolType << nl
+                << "Valid memory pool types are : "<< nl << nl
+                << dictionaryConstructorTablePtr_->sortedToc()
+                << exit(FatalIOError);
+        };
+
+        instance = autoPtr<MemoryPool>(ctroPtr(dict)).release();
+        
+        const bool printProperties(dict.getOrDefault("printProperties", 1));
+        /*if (printProperties)
+        {   
+            Info
+                << "created memory pool of type : "
+                << instance->type() << nl
+                << "memoryResource : " << instance->memoryResource_ << nl << nl
+                << instance->type()
+                << instance->properties_ << endl;
+        }*/
     }
+    
     return instance;
 }
 
+Foam::MemoryPool* Foam::MemoryPool::New
+(
+    const word& type,
+    const uint64_t size
+)
+{
+    if (!instance)
+    {
+        auto* ctroPtr = wordConstructorTable(type);
+        if (!ctroPtr)
+        {
+            FatalErrorInFunction
+                << "Unknown memory pool type " << type << nl
+                << "Valid memory pool types are : "<< nl << nl
+                << wordConstructorTablePtr_->sortedToc()
+                << exit(FatalError);
+        };
+
+        instance = autoPtr<MemoryPool>(ctroPtr(size)).release();
+    }
+
+    return instance;
+}
+
+
+
 Foam::MemoryPool* Foam::MemoryPool::getInstance()
 {
+    if (!instance)
+    {
+       FatalErrorInFunction
+        << "no instance of memory pool initialized" << nl
+        << abort(FatalError);
+    }
+
     return instance;
 }

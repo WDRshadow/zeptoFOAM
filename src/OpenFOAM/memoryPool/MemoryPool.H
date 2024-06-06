@@ -36,16 +36,20 @@ SourceFiles
 #include "label.H"
 #include "word.H"
 #include "scalar.H"
-#include "vector.H"
-#include "tensor.H"
-#include "error.H"
+#include "typeInfo.H"
+
+#include "autoPtr.H"
+#include "runTimeSelectionTables.H"
+#include "addToRunTimeSelectionTable.H"
+
 #include <map>
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
 namespace Foam
 {
+    class MemoryPool;
+    class dictionary;
 
 /*---------------------------------------------------------------------------*\
                            Class MemoryPool Declaration
@@ -70,26 +74,67 @@ protected:
     blockList unusedBlockList_;
     blockList usedBlockList_;
 
+    virtual void readProperties(const dictionary &typeDict) = 0; 
+
 public:
     // Static Data
-        ClassName("MemoryPool");
+    TypeName("MemoryPool");
+
+    declareRunTimeSelectionTable
+    (
+        autoPtr,
+        MemoryPool,
+        dictionary,
+        (const dictionary& dict),
+        (dict)
+    );
+
+    declareRunTimeSelectionTable
+    (
+        autoPtr,
+        MemoryPool,
+        word,
+        (const uint64_t size),
+        (size)
+    );
 
     // Constructor
-    MemoryPool(uint64_t estimatedSize = 134217728):
+    MemoryPool():
         size_(0),
         allocatedSize_(0),
         unallocatedSize_(0),
         maxOccupancy_(0)
     {};
 
+    MemoryPool(const dictionary& dict);
+
+    // No copy constructor
+    MemoryPool(MemoryPool &other) = delete;
+
+    // Selectors
+    static MemoryPool* New
+    (
+        const dictionary& dict
+    );
+    
+    static MemoryPool* New
+    (
+        const word& type,
+        const uint64_t size
+    );
+
+
     // Destructor
     virtual ~MemoryPool() {};
 
     // new function
-    virtual void* allocate(uint64_t size, void* ptr = nullptr) = 0;
+    virtual void* allocate(uint64_t size) = 0;
 
     // free function
     virtual void free(void* ptr) = 0;
+
+    // check if pool pointer is valid
+    virtual inline bool isValid(void* poolPtr) = 0;
 
     // Returns size of array (in bytes if type not specified)
     virtual uint64_t arraySizeInBytes(void* poolPtr) = 0;
@@ -110,13 +155,14 @@ public:
         uint64_t offsetInBytes = 0
     ) = 0;
 
+    // Set the memory to a value of one fo a scalar type for each byte of specified memory
     virtual void memSetScalarOne
     (
         void* poolPtr,
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
-
+    
     // Set the memory to an int value using built-in memset function
     virtual void memSet
     (
@@ -125,6 +171,7 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
+
     // Copy from one block of the memory pool to another
     virtual void memCopy
     (
@@ -162,12 +209,14 @@ public:
     // Prints list of unallocated blocks
     virtual void showUnallocated(bool relative = false) = 0;
 
-    /* Static access method (first call). */
-    static MemoryPool* getInstance(uint64_t estimatedNumBytes);
-
     /* Static access method. */
     static MemoryPool* getInstance();
 
+    // operators
+
+    // remove copy assignement operator
+    virtual void operator=(const MemoryPool &) = delete;
+ 
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

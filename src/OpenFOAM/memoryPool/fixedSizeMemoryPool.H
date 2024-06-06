@@ -48,15 +48,15 @@ class fixedSizeMemoryPool:
 
 private:
 
+    // pointer to pool
+    char* v_;
     // Executor associated with the memory Pool. (CPU, GPU, openMP, etc.)
     const memoryPoolExecutor exec_;
 
     // Private constructor to prevent instancing
-    fixedSizeMemoryPool(uint64_t estimatedNumBytes = 134217728);
-
-protected:
-
-    char* v_;
+    fixedSizeMemoryPool(const uint64_t size);
+    
+    fixedSizeMemoryPool(const dictionary& dict);
 
 public:
 
@@ -64,16 +64,19 @@ public:
     friend class MemoryPool;
 
     // Static Data
-        ClassName("fixedSizeMemoryPool");
-
+    TypeName("fixedSizeMemoryPool");
+ 
     // Class destructor
     virtual ~fixedSizeMemoryPool();
 
     // new function
-    void* allocate(uint64_t size, void* ptr = nullptr);
+    void* allocate(uint64_t size);
 
     // free function
     void free(void* ptr);
+
+    // check if pool pointer is valid
+    inline bool isValid(void* poolPtr);
 
     // Returns size of array (in bytes if type not specified)
     uint64_t arraySizeInBytes(void* poolPtr);
@@ -145,6 +148,8 @@ public:
     // Prints list of unallocated blocks
     void showUnallocated(bool relative = false);
 
+    // read memory pool properties
+    void readProperties(const dictionary &typeDict);
 };
 
 
@@ -153,6 +158,21 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// inline member functions
+
+inline bool Foam::fixedSizeMemoryPool::isValid(void* poolPtr)
+{
+    blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
+    bool valid = block == this->usedBlockList_.end() ? false : true;
+    if (!valid)
+    {
+        FatalErrorInFunction
+            << "MEMPOOL: pointer " << reinterpret_cast<uint64_t>(poolPtr)
+            << "is not valid" << abort(FatalError);
+    }
+    return valid;
+}
 
 #endif
 

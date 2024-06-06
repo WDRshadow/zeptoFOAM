@@ -28,6 +28,15 @@ License
 
 #include <type_traits>
 
+namespace Foam
+{
+    defineTemplateTypeNameAndDebug(deviceList<label>,  0);
+    defineTemplateTypeNameAndDebug(deviceList<scalar>, 0);
+    defineTemplateTypeNameAndDebug(deviceList<vector>, 0);
+    defineTemplateTypeNameAndDebug(deviceList<tensor>, 0);
+    defineTemplateTypeNameAndDebug(deviceList<char>, 0);
+}
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 //- Construct with given size initializing from array
@@ -45,9 +54,11 @@ Foam::deviceList<T>::deviceList(const label size, const T* srcData)
         this->size_ = size;
         this->v_ = reinterpret_cast<T*>
         (
-            MemoryPool::getInstance()->allocate(size*sizeof(T), (void*)srcData)
+            MemoryPool::getInstance()->allocate(size*sizeof(T))
         );
-
+        if (srcData)
+            MemoryPool::getInstance()->copyIn((void*)this->v_, (void*)srcData);
+        
         DebugInFunction
             << " Allocating list "<< reinterpret_cast<uint64_t>(this)
             << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
@@ -291,7 +302,7 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
     if (!this->v_)
         return;
 
-    if constexpr(std::is_integral<T>::value) // this works with char and label
+    if constexpr(std::is_integral<T>::value && (sizeof(label)==sizeof(int)))
     {
         MemoryPool::getInstance()->memSet
         (
@@ -389,7 +400,7 @@ Foam::Ostream& Foam::deviceList<T>::writeList
 ) const
 {
 #ifdef have_cuda
-    NotImplemented;
+    NotImplemented; //copy the list before in a temp on host and then output
     return os;
 #else
     const deviceList<T>& list = *this;
@@ -551,11 +562,7 @@ template class Foam::deviceList<Foam::vector>;
 template class Foam::deviceList<Foam::tensor>;
 template class Foam::deviceList<char>;
 
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::label>,  0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::scalar>, 0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::vector>, 0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<Foam::tensor>, 0);
-defineTemplateTypeNameAndDebug(Foam::deviceList<char>, 0);
+
 
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::scalar>& list);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::deviceList<Foam::vector>& list);
