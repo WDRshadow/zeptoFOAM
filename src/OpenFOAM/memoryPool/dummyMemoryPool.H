@@ -20,10 +20,11 @@ License
     If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    umpireMemoryPool
+    dummyMemoryPool
 
 Description
-    A naive implementation of a memory pool with a fixed size
+    A naive implementation of a memory pool that does not use any pooling
+    strategy.
 
 SourceFiles
     MemoryPool.H

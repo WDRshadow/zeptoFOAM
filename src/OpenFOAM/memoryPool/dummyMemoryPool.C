@@ -18,17 +18,6 @@ License
     You should have received a copy of the GNU General Public License
     along with zeptoFOAM.
     If not, see <http://www.gnu.org/licenses/>.
-
-Class
-    umpireMemoryPool
-
-Description
-    A naive implementation of a memory pool with a fixed size
-
-SourceFiles
-    MemoryPool.H
-    dummyMemoryPool.H
-    dummyMemoryPool.C
 \* ---------------------------------------------------------------------------*/
 
 #include <cstring>

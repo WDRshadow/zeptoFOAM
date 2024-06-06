@@ -23,7 +23,7 @@ Class
     umpireMemoryPool
 
 Description
-    A naive implementation of a memory pool with a fixed size
+    wrapper for umpire library
 
 SourceFiles
     MemoryPool.H
