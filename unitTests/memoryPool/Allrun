@@ -1,0 +1,20 @@
+#!/bin/bash
+#!/bin/bash
+if [[ $1 == "-cu" ]] || [[ $1 == "-cuda" ]]; then :
+    export have_cuda=true
+    shift
+fi
+
+for test in */ ; do
+    if [ -d "$test" ] ; then
+    
+        cd $test
+        if  [ ! -e $test$( basename $test ) ] ; then 
+            echo "building test: $test"
+            wmake $@ 
+        fi
+        ./$( basename $test )
+        cd ..
+
+    fi
+done

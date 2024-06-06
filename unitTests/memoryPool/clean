@@ -1,0 +1,15 @@
+#!/bin/bash
+
+for test in */ ; do
+    if [ -d "$test" ] ; then
+    
+        cd $test
+        if  [ ! -e $test$( basename $test ) ] ; then 
+            echo "clean test: $test"
+            wclean
+            rm $( basename $test) 
+        fi
+        cd ..
+
+    fi
+done

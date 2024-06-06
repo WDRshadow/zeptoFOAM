@@ -1,22 +1,8 @@
 #!/bin/bash
-
-touch Make/files
-
-for file in $(cat sourceFileList); do :
-    ln -svrf ../../${file}
-    echo "$(basename ${file})" >> Make/files
-done
-if [[ ${have_cuda} == "true" ]]; then :
-    for file in $(cat cudaFileList); do :
-        ln -svrf ../../${file} $(basename ${file})
-        echo "$(basename ${file})" >> Make/files
-    done
+if [[ $1 == "-cu" ]] || [[ $1 == "-cuda" ]]; then :
+    export have_cuda=true
+    shift
 fi
 
-echo "memoryPool.C" >> Make/files
-echo "" >> Make/files
-echo "EXE = memoryPool" >> Make/files
-echo "" >> Make/files
-
+# build tests
 wmake
-

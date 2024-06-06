@@ -1,17 +1,4 @@
 #!/bin/bash
 
-for file in $(cat sourceFileList); do :
-        rm -rf $(basename ${file})
-done
-for file in $(cat cudaFileList); do :
-    rm -rf $(basename ${file})
-done
-
-if [[ -f Make/files ]]; then :
-    wclean
-fi
-
-rm -rf Make/files
-
-rm -rf memoryPool
-
+wclean
+rm fixedSizeMemoryPool

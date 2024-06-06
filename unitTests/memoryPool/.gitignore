@@ -1,5 +1,4 @@
-memoryPool
-cpuMemoryPool.C
-cudaMemoryPool.C
-*/Make/*/
-main
+Make/linux*
+memberFunctions/memberFunctions
+NewDictSelector/NewDictSelector
+NewWordSelector/NewWordSelector

@@ -1,4 +1,2 @@
-memoryPool
-cpuMemoryPool.C
-cudaMemoryPool.C
-Make/*
+fixedSizeMemoryPool
+Make/linux*
