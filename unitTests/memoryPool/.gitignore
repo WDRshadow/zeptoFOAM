@@ -2,3 +2,4 @@ memoryPool
 cpuMemoryPool.C
 cudaMemoryPool.C
 */Make/*/
+main

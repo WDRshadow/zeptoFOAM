@@ -49,7 +49,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(const uint64_t size):
 #else
         auto allocator = rm_.getAllocator("HOST");
 #endif
-    
+
     auto hostAllocator = rm_.getAllocator("HOST");
  
     constexpr uint64_t GB = 1024ul*1024*1024;

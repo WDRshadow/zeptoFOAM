@@ -303,7 +303,7 @@ void Foam::deviceList<T>::memSet(const T& value, uint64_t nElements, uint64_t of
         return;
 
     if constexpr(std::is_integral<T>::value && (sizeof(label)==sizeof(int)))
-    {   
+    {
         MemoryPool::getInstance()->memSet
         (
             (void*)this->v_,
