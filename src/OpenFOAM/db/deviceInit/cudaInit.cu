@@ -31,10 +31,10 @@ License
 Foam::cudaInit::cudaInit()
 {
     Info << "Initializing CUDA devices..." << nl << nl;
-    
+
     label nDevs;
     cudaGetDeviceCount(&nDevs);
-    
+
     label devID = Pstream::myProcNo() % nDevs;
     cudaSetDevice(devID);
 }

@@ -37,14 +37,14 @@ Foam::deviceInit* Foam::deviceInit::New
 {
     if (!instance)
     {
-	#ifdef have_cuda
-	auto* ctroPtr = new cudaInit();
+        #ifdef have_cuda
+        auto* ctroPtr = new cudaInit();
         #else
         auto* ctroPtr = new deviceInit();
         #endif
-	instance = ctroPtr;
+        instance = ctroPtr;
     }
-    
+
     return instance;
 }
 

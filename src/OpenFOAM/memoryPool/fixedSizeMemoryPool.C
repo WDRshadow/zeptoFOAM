@@ -60,7 +60,7 @@ Foam::fixedSizeMemoryPool::fixedSizeMemoryPool(const uint64_t size):
     else
     {
         FatalErrorInFunction
-            << "size must be a positve integer" 
+            << "size must be a positve integer"
             << exit(FatalError);
     }
 
@@ -325,7 +325,7 @@ void Foam::fixedSizeMemoryPool::memSet
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-    
+
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
@@ -350,7 +350,7 @@ void Foam::fixedSizeMemoryPool::memCopy
     if (!this->isValid(tgtPtr))
         return;
     blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
-    
+
     if (!this->isValid(srcPtr))
         return;
     blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
@@ -398,7 +398,7 @@ void Foam::fixedSizeMemoryPool::showUnallocated(bool relative)
 
 // read memory pool properties
 void Foam::fixedSizeMemoryPool::readProperties(const dictionary &typeDict)
-{   
+{
     constexpr uint64_t MB = 1024*1024ul;
     size_ = typeDict.get<uint64_t>("size")*MB;
 }

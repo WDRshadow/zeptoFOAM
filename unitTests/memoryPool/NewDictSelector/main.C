@@ -45,7 +45,7 @@ using namespace Foam;
 
 int main(int argc, char *argv[] )
 {
-    
+
     fileName dictFileName = "memoryPoolDict";
     autoPtr<IFstream> dictFile(new IFstream(dictFileName));
     if (!dictFile().good())

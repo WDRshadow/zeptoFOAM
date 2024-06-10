@@ -51,7 +51,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(const uint64_t size):
 #endif
 
     auto hostAllocator = rm_.getAllocator("HOST");
- 
+
     constexpr uint64_t GB = 1024ul*1024*1024;
     initialSize_ = size >  GB ? size : GB;
     minBlockSize_ = 1024*1024; //1Mb
@@ -79,7 +79,7 @@ Foam::umpireMemoryPool::umpireMemoryPool(const dictionary& dict):
 #else
         auto allocator = rm_.getAllocator("HOST");
 #endif
-    
+
     this->readProperties(dict.subDict(this->type()));
 
     auto hostAllocator = rm_.getAllocator("HOST");
@@ -185,7 +185,7 @@ void Foam::umpireMemoryPool::memSet
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-    
+
     uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
     poolPtr = (char*)poolPtr + offsetInBytes;
     if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))
@@ -257,7 +257,7 @@ void Foam::umpireMemoryPool::memSet
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-    
+
     uint64_t size = allocator_.getSize(poolPtr) - offsetInBytes;
     poolPtr = (char*)poolPtr + offsetInBytes;
     if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(size))

@@ -55,7 +55,7 @@ private:
 
     // Private constructor to prevent instancing
     fixedSizeMemoryPool(const uint64_t size);
-    
+
     fixedSizeMemoryPool(const dictionary& dict);
 
 public:
@@ -65,7 +65,7 @@ public:
 
     // Static Data
     TypeName("fixedSizeMemoryPool");
- 
+
     // Class destructor
     virtual ~fixedSizeMemoryPool();
 

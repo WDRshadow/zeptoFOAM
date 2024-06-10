@@ -5,7 +5,7 @@ EXE_INC = \
 EXE_LIBS = \
     -L$(FOAM_USER_LIBBIN) \
     -lofZeptoFOAM \
-    -lOpenFOAM 
+    -lOpenFOAM
 
 WMAKE_LOCAL=$(MAKE_DIR)/../../../wmake
 include $(WMAKE_LOCAL)/c++

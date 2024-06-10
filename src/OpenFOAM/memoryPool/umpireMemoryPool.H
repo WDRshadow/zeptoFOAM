@@ -70,7 +70,7 @@ private:
 
     // Private constructor to prevent instancing
     umpireMemoryPool(const uint64_t size);
-    
+
     umpireMemoryPool(const dictionary& dict);
 
 public:

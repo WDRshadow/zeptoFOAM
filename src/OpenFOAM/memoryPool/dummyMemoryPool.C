@@ -87,8 +87,8 @@ void* Foam::dummyMemoryPool::allocate(uint64_t size)
     {
         totOccupancy += block.second;
     }
-   
-    this->maxOccupancy_ = 
+
+    this->maxOccupancy_ =
         totOccupancy > this->maxOccupancy_ ? totOccupancy : this->maxOccupancy_;
 
     return head;
@@ -103,7 +103,7 @@ void Foam::dummyMemoryPool::free(void* ptr)
         return;
 
     blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(ptr));
-    
+
     std::visit([this,&ptr](const auto& exec)
                    { exec.clear(ptr); },
                    exec_);
@@ -135,14 +135,14 @@ uint64_t Foam::dummyMemoryPool::arraySizeInBytes(void* poolPtr)
 };
 
 void Foam::dummyMemoryPool::copyIn(void* poolPtr, void* ptr, uint64_t nElementsInBytes, uint64_t offsetInBytes)
-{    
+{
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
     if (!ptr)
         FatalErrorInFunction << "source pointer is null" << abort(FatalError);
-    
-    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr)); 
+
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
 
@@ -159,11 +159,11 @@ void Foam::dummyMemoryPool::copyOut(void* poolPtr, void* ptr, uint64_t nElements
 {
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
-        return;   
+        return;
     if (!ptr)
         FatalErrorInFunction << "source pointer is null" << abort(FatalError);
-    
-    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));    
+
+    blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
 
@@ -188,7 +188,7 @@ void Foam::dummyMemoryPool::memSet
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-    
+
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
@@ -212,7 +212,7 @@ void Foam::dummyMemoryPool::memSetScalarOne
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-        
+
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
@@ -237,13 +237,13 @@ void Foam::dummyMemoryPool::memSet
     //check if pointer was allocated with pool
     if (!this->isValid(poolPtr))
         return;
-    
+
     blockList::iterator mapElement = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     poolPtr = (char*)poolPtr + offsetInBytes;
     uint64_t sizeInBytes = mapElement->second - offsetInBytes;
     if (nElementsInBytes != 0 && nElementsInBytes <= static_cast<uint64_t>(sizeInBytes))
         sizeInBytes = nElementsInBytes;
-    
+
     std::visit([this, poolPtr, sizeInBytes, value](const auto& exec)
                 { exec.memSet(poolPtr, sizeInBytes, value); },
                 exec_);
@@ -263,13 +263,13 @@ void Foam::dummyMemoryPool::memCopy
     if (!this->isValid(tgtPtr))
         return;
     blockList::iterator tgtElement = this->usedBlockList_.find(reinterpret_cast<char*>(tgtPtr));
-    
+
     if (!this->isValid(srcPtr))
         return;
     blockList::iterator srcElement = this->usedBlockList_.find(reinterpret_cast<char*>(srcPtr));
 
     srcPtr = (char*)srcPtr + srcOffsetInBytes;
-    tgtPtr = (char*)tgtPtr + tgtOffsetInBytes; 
+    tgtPtr = (char*)tgtPtr + tgtOffsetInBytes;
     uint64_t srcSizeInBytes = srcElement->second - srcOffsetInBytes;
     if (nElementsInBytes != 0 && nElementsInBytes <= srcSizeInBytes)
         srcSizeInBytes = nElementsInBytes;
@@ -292,7 +292,7 @@ void Foam::dummyMemoryPool::showAllocated(bool relative)
 {
     for ( blockList::iterator ii = this->usedBlockList_.begin(); ii != this->usedBlockList_.end(); ii++ )
         Info
-            << "At address: "<< reinterpret_cast<uint64_t>(ii->first) 
+            << "At address: "<< reinterpret_cast<uint64_t>(ii->first)
             << " allocated block of size " << ii->second << " bytes." << nl;
 
 }

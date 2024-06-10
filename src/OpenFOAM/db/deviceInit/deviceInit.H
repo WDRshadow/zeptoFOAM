@@ -62,7 +62,7 @@ public:
 
     // Selector
     static deviceInit* New();
-    
+
     // Destructor
     virtual ~deviceInit() = default;
 

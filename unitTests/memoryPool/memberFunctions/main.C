@@ -58,15 +58,15 @@ void checkCopyInCopyOut(label size, label offset)
 
     pool->copyOut(
         static_cast<void*>(buf),
-        static_cast<void*>(outputBuf) 
+        static_cast<void*>(outputBuf)
     );
-    
+
     for (size_t i = 0; i < size; i++)
     {
         assert(inputBuf[i] == outputBuf[i]);
     }
     Info << "check copyIn and copyOut functions" << endl;
-    
+
     //check copyIn and copyOut with offset
 
     std::fill_n(inputBuf, size, 0);
@@ -83,12 +83,12 @@ void checkCopyInCopyOut(label size, label offset)
         (size - offset)*sizeof(int),
         offset*sizeof(int)
     );
-    
+
     for (size_t i = offset; i < size; i++)
     {
         assert(inputBuf[i] == outputBuf[i]);
     }
-    Info << "check copyIn and copyOut functions with offset" << endl; 
+    Info << "check copyIn and copyOut functions with offset" << endl;
 
     pool->free(buf);
     delete inputBuf, outputBuf;
@@ -104,7 +104,7 @@ void checkIntegerMemSet(label size,label offset)
     std::fill_n(inTmp,size,0);
     pool->memSet(buf,0);
     pool->copyOut(buf,outTmp);
-    
+
     for (size_t i = 0; i < size; i++)
     {
         assert(inTmp[i] == outTmp[i]);
@@ -120,14 +120,14 @@ void checkIntegerMemSet(label size,label offset)
         offset*sizeof(int)
     );
     pool->copyOut(buf,outTmp);
-    
+
     for (size_t i = offset; i < size; i++)
     {
         assert(inTmp[i] == outTmp[i]);
     }
-    Info << "check integer memset with offset" << endl; 
+    Info << "check integer memset with offset" << endl;
     delete inTmp, outTmp;
-    
+
     // check scalarone memset
 
     // check general memset
@@ -147,7 +147,7 @@ void checkMemSetScalarOne(label size,label offset)
     std::fill_n(inTmp,size,1.0);
     pool->memSetScalarOne(buf);
     pool->copyOut(buf,outTmp);
-    
+
     for (size_t i = 0; i < size; i++)
     {
         assert(abs(inTmp[i] - outTmp[i]) < toll);
@@ -162,12 +162,12 @@ void checkMemSetScalarOne(label size,label offset)
         offset*sizeof(scalar)
     );
     pool->copyOut(buf,outTmp);
-    
+
     for (size_t i = offset; i < size; i++)
     {
         assert(abs(inTmp[i] - outTmp[i]) < toll);
     }
-    Info << "check memSetScalarOne with offset" << endl; 
+    Info << "check memSetScalarOne with offset" << endl;
     delete inTmp, outTmp;
     pool->free(buf);
 }
@@ -184,7 +184,7 @@ void checkMemSet(label size,label offset)
     std::fill_n(inTmp,size,value);
     pool->memSet(buf,&value,sizeof(scalar));
     pool->copyOut(buf,outTmp);
-    
+
     for (size_t i = 0; i < size; i++)
     {
         assert(abs(inTmp[i] - outTmp[i]) < toll);
@@ -201,12 +201,12 @@ void checkMemSet(label size,label offset)
         offset*sizeof(scalar)
     );
     pool->copyOut(buf,outTmp);
-    
+
     for (size_t i = offset; i < size; i++)
     {
         assert(abs(inTmp[i] - outTmp[i]) < toll);
     }
-    Info << "check memSet with offset" << endl; 
+    Info << "check memSet with offset" << endl;
     delete inTmp, outTmp;
     pool->free(buf);
 }
@@ -214,14 +214,14 @@ void checkMemSet(label size,label offset)
 void checkMemCopy(label size, label offset)
 {
     MemoryPool* pool = MemoryPool::getInstance();
-    
-    scalar* scalarBuf = static_cast<scalar*>(pool->allocate(size*sizeof(scalar))); 
-    scalar *copyBuf = static_cast<scalar*>(pool->allocate(size*sizeof(scalar))); 
+
+    scalar* scalarBuf = static_cast<scalar*>(pool->allocate(size*sizeof(scalar)));
+    scalar *copyBuf = static_cast<scalar*>(pool->allocate(size*sizeof(scalar)));
     scalar* inTmp = new scalar[size];
     scalar* outTmp = new scalar[size];
     std::fill_n(inTmp, size, 0.0);
     pool->copyIn(scalarBuf,inTmp);
-    
+
     pool->memCopy(copyBuf,scalarBuf);
 
     pool->copyOut(copyBuf, outTmp);
@@ -234,7 +234,7 @@ void checkMemCopy(label size, label offset)
     //check memCopy with offset
     std::fill_n(inTmp, size, 1.0);
     pool->copyIn(scalarBuf,inTmp);
-    
+
     pool->memCopy(
         copyBuf,                        //tgtptr
         scalarBuf,                      //srcptr
@@ -262,7 +262,7 @@ int main(int argc, char *argv[] )
     //argList::noJobInfo();
     //argList::addArgument("dict", "The dictionary file to process");
     //argList args(argc,argv);
-    
+
     //dictionary parsing
     fileName dictFileName = "memoryPoolDict";
     autoPtr<IFstream> dictFile(new IFstream(dictFileName));
@@ -279,7 +279,7 @@ int main(int argc, char *argv[] )
     auto poolProperties = dict.subDict(dict.get<word>("type"));
     label poolSize = poolProperties.get<label>("size");
     // ---------------------------------------//
-    
+
     // declare helper pointers of array allocated with mem pool
     int* buf;
     scalar* scalarBuf;
@@ -287,11 +287,11 @@ int main(int argc, char *argv[] )
     char* charBuf;
     // arraysize
     const label size = 40;
-    // auxiliary buffers    
+    // auxiliary buffers
 
     // offset helper variables
     const label offset = 30;
-    
+
     // construct memoryPool
     MemoryPool* pool
     (
@@ -307,7 +307,7 @@ int main(int argc, char *argv[] )
     MemoryPool* poolPtr_2 = pool->getInstance();
     assert(pool == poolPtr_2);
     Info << "check getInstance return the same instance" << endl;
- 
+
     // check allocate function and arraySize functions
     charBuf = static_cast<char*>(pool->allocate(size));
     assert(pool->arraySizeInBytes(charBuf) == size);

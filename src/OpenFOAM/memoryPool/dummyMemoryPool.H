@@ -53,7 +53,7 @@ private:
     const memoryPoolExecutor exec_;
 
     // Private constructor to prevent instancing
-    
+
     dummyMemoryPool(const uint64_t size = 0);
 
     dummyMemoryPool(const dictionary& dict);
@@ -134,7 +134,7 @@ public:
     {
         return allocatedSize_;
     };
-    
+
     // Returns unallocated size
     uint64_t unallocatedSize() const
     {

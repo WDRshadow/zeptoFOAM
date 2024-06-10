@@ -58,7 +58,7 @@ Foam::deviceList<T>::deviceList(const label size, const T* srcData)
         );
         if (srcData)
             MemoryPool::getInstance()->copyIn((void*)this->v_, (void*)srcData);
-        
+
         DebugInFunction
             << " Allocating list "<< reinterpret_cast<uint64_t>(this)
             << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;

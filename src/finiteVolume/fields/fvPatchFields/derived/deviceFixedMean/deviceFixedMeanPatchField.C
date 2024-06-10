@@ -110,7 +110,7 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs()
 
     deviceField<T> newValues(this->patchInternalField());
     int sizeNV = newValues.size();
-    
+
     const label nComps = pTraits<T>::nComponents;
     scalarField meanValue(nComps, 0.0);
     for (label j=0; j<nComps;j++)
@@ -154,7 +154,7 @@ void Foam::deviceFixedMeanPatchField<T>::updateCoeffs()
 
     deviceField<scalar> meanValuePsi(nComps);
     meanValuePsi.copyIn(cpuMVPsi.data());
-    
+
     scalar magMVPsi = 0.0, magMV = 0.0;
     for (label j=0; j<nComps;j++)
     {

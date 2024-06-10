@@ -71,10 +71,10 @@ Foam::MemoryPool* Foam::MemoryPool::New
         };
 
         instance = autoPtr<MemoryPool>(ctroPtr(dict)).release();
-        
+
         const bool printProperties(dict.getOrDefault("printProperties", 1));
         /*if (printProperties)
-        {   
+        {
             Info
                 << "created memory pool of type : "
                 << instance->type() << nl
@@ -83,7 +83,7 @@ Foam::MemoryPool* Foam::MemoryPool::New
                 << instance->properties_ << endl;
         }*/
     }
-    
+
     return instance;
 }
 

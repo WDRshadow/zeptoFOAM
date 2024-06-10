@@ -31,16 +31,16 @@ class zeptoFoamInit
 {
     private:
         MemoryPool* pool_;
-	deviceInit* init_;
+        deviceInit* init_;
 
     public:
 
         // Constructor
         zeptoFoamInit
-	(
-	    const uint64_t bytesRequired,
-	    const word& type = "fixedSizeMemoryPool"
-	)
+        (
+            const uint64_t bytesRequired,
+            const word& type = "fixedSizeMemoryPool"
+        )
         {
             init_ = deviceInit::New();
             pool_ = MemoryPool::New(type, bytesRequired);
@@ -49,11 +49,11 @@ class zeptoFoamInit
         // Destructor
         ~zeptoFoamInit()
         {
-	    if (pool_)
+            if (pool_)
                 delete pool_;
 
-	    if (init_)
-		delete init_;
+            if (init_)
+                delete init_;
         }
 
         // Returns memory pool

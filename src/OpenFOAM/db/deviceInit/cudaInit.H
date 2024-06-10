@@ -44,7 +44,7 @@ namespace Foam
                            Class cudaInit Declaration
 \*---------------------------------------------------------------------------*/
 
-class cudaInit : 
+class cudaInit :
     public deviceInit
 {
 public:

@@ -74,7 +74,7 @@ protected:
     blockList unusedBlockList_;
     blockList usedBlockList_;
 
-    virtual void readProperties(const dictionary &typeDict) = 0; 
+    virtual void readProperties(const dictionary &typeDict) = 0;
 
 public:
     // Static Data
@@ -116,7 +116,7 @@ public:
     (
         const dictionary& dict
     );
-    
+
     static MemoryPool* New
     (
         const word& type,
@@ -162,7 +162,7 @@ public:
         uint64_t nElementsInBytes = 0,
         uint64_t offsetInBytes = 0
     ) = 0;
-    
+
     // Set the memory to an int value using built-in memset function
     virtual void memSet
     (
@@ -216,7 +216,7 @@ public:
 
     // remove copy assignement operator
     virtual void operator=(const MemoryPool &) = delete;
- 
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -2,12 +2,12 @@
 
 for test in */ ; do
     if [ -d "$test" ] ; then
-    
+
         cd $test
-        if  [ ! -e $test$( basename $test ) ] ; then 
+        if  [ ! -e $test$( basename $test ) ] ; then
             echo "clean test: $test"
             wclean
-            rm $( basename $test) 
+            rm $( basename $test)
         fi
         cd ..
 

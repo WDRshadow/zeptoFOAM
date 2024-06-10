@@ -2,13 +2,13 @@
 
 for test in */ ;do
     if [[ -d "$test" ]] && [[ ! -e $test$( basename $test ) ]]  ; then
-    
+
     echo "running test: $test"
 
     cd $test
-    
+
     ./$( basename $test )
     cd ..
-    
+
     fi
 done
