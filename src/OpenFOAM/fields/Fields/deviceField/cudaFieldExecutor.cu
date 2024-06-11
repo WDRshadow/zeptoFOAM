@@ -49,7 +49,7 @@ void cudaNegate
 }
 
 template<int nComps>
-__global__ // CUDA_REDUCTION_NEW
+__global__
 void cudaComputeDot
 (
     const int            size,
@@ -58,17 +58,16 @@ void cudaComputeDot
           double * const result
 )
 {
-    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
-    int tid = threadIdx.x;
-    int idplusoffset = id + blockDim.x;
-    const int gsize = size*nComps;
     const int blockSize = NUM_THREADS_PER_BLOCK;
-
     __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = 2 * gridDim.x * blockDim.x;
+    const int tid = threadIdx.x;
+    const int gsize = size*nComps;
     sdata[tid] = 0.0;
-
-    if (id < gsize)
+    for (int id = idx; id < gsize; id += stride)
     {
+        const int idplusoffset = id + blockDim.x;
         if (idplusoffset < gsize)
         {
             sdata[tid] = fldX[id]*fldY[id] + fldX[idplusoffset]*fldY[idplusoffset];
@@ -154,7 +153,7 @@ void cudaReplaceComponent
 }
 
 template<int nComps>
-__global__ // CUDA_REDUCTION_NEW
+__global__
 void cudaComputesumMag
 (
     const int            size,
@@ -162,17 +161,17 @@ void cudaComputesumMag
           double * const result
 )
 {
-    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
-    int tid = threadIdx.x;
-    int idplusoffset = id + blockDim.x;
-    const int gsize = size*nComps;
     const int blockSize = NUM_THREADS_PER_BLOCK;
-
     __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = 2 * gridDim.x * blockDim.x;
+    const int tid = threadIdx.x;
+    const int gsize = size*nComps;
     sdata[tid] = 0.0;
 
-    if (id < gsize)
+    for (int id = idx; id < gsize; id += stride)
     {
+        const int idplusoffset = id + blockDim.x;
         if (idplusoffset < gsize)
         {
             sdata[tid] = fabs(fld[id]) + fabs(fld[idplusoffset]);
@@ -201,7 +200,7 @@ void cudaComputesumMag
 }
 
 template<int nComps>
-__global__ // CUDA_REDUCTION_NEW
+__global__
 void cudaComputeSum
 (
     const int            cmpt,
@@ -210,16 +209,16 @@ void cudaComputeSum
           double * const result
 )
 {
-    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
-    int tid = threadIdx.x;
-    int idplusoffset = id + blockDim.x;
     const int blockSize = NUM_THREADS_PER_BLOCK;
-
     __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = 2 * gridDim.x * blockDim.x;
+    const int tid = threadIdx.x;
+    const int gsize = size*nComps;
     sdata[tid] = 0.0;
-
-    if (id < size)
+    for (int id = idx; id < gsize; id += stride)
     {
+        const int idplusoffset = id + blockDim.x;
         if (idplusoffset < size)
         {
             sdata[tid] = fld[cmpt + id*nComps] + fld[cmpt + idplusoffset*nComps];
@@ -451,7 +450,7 @@ void Foam::cudaFieldExecutor::sumProd
     result = Zero;
     deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld1.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
+    const label numBlocks = SET_NUM_BLOCKS_MULTI(fld1.size()*nComps, 2);
     if (numBlocks <= 0)
         return;
     cudaComputeDot<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -541,7 +540,7 @@ void Foam::cudaFieldExecutor::sumMag
     result = Zero;
     deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size()*nComps + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
+    const label numBlocks = SET_NUM_BLOCKS_MULTI(fld.size()*nComps, 2);
     if (numBlocks <= 0)
         return;
     cudaComputesumMag<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
@@ -564,7 +563,7 @@ void Foam::cudaFieldExecutor::average
     result = Zero;
     deviceField<Type> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = (fld.size() + 2*NUM_THREADS_PER_BLOCK - 1) / (2*NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
+    const label numBlocks = SET_NUM_BLOCKS_MULTI(fld.size(), 2);
     if (numBlocks <= 0)
         return;
     for (label cmpt=0; cmpt<nComps; ++cmpt)

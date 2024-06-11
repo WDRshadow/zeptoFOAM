@@ -37,6 +37,11 @@ License
     / NUM_THREADS_PER_BLOCK
 // #define SET_NUM_BLOCKS(size) 128
 
+#define SET_NUM_BLOCKS_MULTI(size, multiple)    \
+    (size + multiple*NUM_THREADS_PER_BLOCK - 1) \
+    / (multiple*NUM_THREADS_PER_BLOCK)
+// #define SET_NUM_BLOCKS(size) 128
+
 int checkLastCudaError
 (
     const char* const file,

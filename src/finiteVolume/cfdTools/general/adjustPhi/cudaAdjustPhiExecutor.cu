@@ -36,16 +36,15 @@ void cudaMassInOut
     double * const massOut
 )
 {
-    int id  = blockIdx.x * blockDim.x + threadIdx.x;
-    int tid = threadIdx.x;
     const int blockSize = NUM_THREADS_PER_BLOCK;
-
     __shared__ double massInTemp[NUM_THREADS_PER_BLOCK];
     __shared__ double massOutTemp[NUM_THREADS_PER_BLOCK];
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    int tid = threadIdx.x;
     massInTemp[tid] = 0.0;
     massOutTemp[tid] = 0.0;
-
-    if (id < size)
+    for (int id = idx; id < size; id += stride)
     {
         if (phiPtr[id] < 0.0)
         {
@@ -125,7 +124,7 @@ void Foam::cudaAdjustPhiExecutor::massInOut
         deviceField<scalar> massOutFld(1, 0.0);
         massInFld.copyIn(&massIn);
         massOutFld.copyIn(&massOut);
-        const label numBlocks = (nPatchFaces + NUM_THREADS_PER_BLOCK - 1) / (NUM_THREADS_PER_BLOCK); // CUDA_REDUCTION_NEW
+        const label numBlocks = SET_NUM_BLOCKS(nPatchFaces);
         cudaMassInOut<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nPatchFaces,

@@ -113,7 +113,7 @@ void cudaComputeAmulOffDiag
     }
 }
 
-__global__ // CUDA_REDUCTION_NEW
+__global__
 void cudaComputeNormFactor
 (
     const int size,
@@ -123,16 +123,15 @@ void cudaComputeNormFactor
     double * const normFactor
 )
 {
-    int id  = blockIdx.x * (2*blockDim.x) + threadIdx.x;
-    int tid = threadIdx.x;
-    int idplusoffset = id + blockDim.x;
     const int blockSize = NUM_THREADS_PER_BLOCK;
-
     __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = 2 * gridDim.x * blockDim.x;
+    const int tid = threadIdx.x;
     sdata[tid] = 0.0;
-
-    if (id < size)
+    for (int id = idx; id < size; id += stride)
     {
+        int idplusoffset = id + blockDim.x;
         if (idplusoffset < size)
         {
             sdata[tid] = std::abs(Apsi[id]   - avgPsiSumA[id]) +
@@ -352,7 +351,7 @@ void Foam::cudalduMatrixExecutor::computeNormFactor
     deviceField<scalar>& temp
 ) const
 {
-    int numBlocks = (size + NUM_THREADS_PER_BLOCK - 1) / NUM_THREADS_PER_BLOCK; // CUDA_REDUCTION_NEW
+    int numBlocks = SET_NUM_BLOCKS_MULTI(size, 2);
     cudaComputeNormFactor<<<numBlocks, NUM_THREADS_PER_BLOCK>>> // |Apsi - tmpField| - |source - tmpField|
     (
         size,
