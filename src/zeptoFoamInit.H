@@ -42,8 +42,8 @@ class zeptoFoamInit
 	    const word& type = "fixedSizeMemoryPool"
 	)
         {
+            init_ = deviceInit::New();
             pool_ = MemoryPool::New(type, bytesRequired);
-	    init_ = deviceInit::New();
         }
 
         // Destructor
