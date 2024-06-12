@@ -88,6 +88,12 @@ public:
 
     // Member functions
 
+    //- Access function to velocity field
+    inline const deviceVolVectorField& U() const
+    {
+        return U_;
+    }
+
     virtual tmp<deviceVolScalarField> nu() const
     {
         return nu_;

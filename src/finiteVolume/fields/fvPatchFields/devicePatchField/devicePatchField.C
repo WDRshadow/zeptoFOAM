@@ -32,6 +32,7 @@ License
 #include "deviceMixedPatchField.H"
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
+#include "deviceNutUSpaldingWallFunction.H"
 #include "tmp.H"
 
 #ifdef have_cuda
@@ -96,19 +97,57 @@ Foam::devicePatchField<T>::devicePatchField
 {}
 
 // Generic patch field constructor
-#define newtmpPatchField(patchType, source)        \
-    tmp<devicePatchField<T>> tmpfield \
-        (                                          \
-            new patchType<T>          \
-            (                                      \
-                patch,                             \
-                internalField,                     \
-                mesh,                              \
-                patchFieldType,                    \
-                source                             \
-            )                                      \
-        );                                         \
+#define newtmpPatchField(patchType, source, Type) \
+    tmp<devicePatchField<Type>> tmpfield          \
+        (                                         \
+            new patchType<Type>                   \
+            (                                     \
+                patch,                            \
+                internalField,                    \
+                mesh,                             \
+                patchFieldType,                   \
+                source                            \
+            )                                     \
+        );                                        \
     return tmpfield;
+
+#define newtmpPatchFields(source, T)                              \
+    if (patchFieldType == "fixedValue")                           \
+    {                                                             \
+        newtmpPatchField(deviceFixedValuePatchField, source, T)   \
+    }                                                             \
+    else if (patchFieldType == "zeroGradient")                    \
+    {                                                             \
+        newtmpPatchField(deviceZeroGradientPatchField, source, T) \
+    }                                                             \
+    else if (patchFieldType == "empty")                           \
+    {                                                             \
+        newtmpPatchField(deviceEmptyPatchField, source, T)        \
+    }                                                             \
+    else if (patchFieldType == "noSlip")                          \
+    {                                                             \
+        newtmpPatchField(deviceNoSlipPatchField, source, T)       \
+    }                                                             \
+    else if (patchFieldType == "calculated")                      \
+    {                                                             \
+        newtmpPatchField(deviceCalculatedPatchField, source, T)   \
+    }                                                             \
+    else if (patchFieldType == "processor")                       \
+    {                                                             \
+        newtmpPatchField(deviceProcessorPatchField, source, T)    \
+    }                                                             \
+    else if (patchFieldType == "mixed")                           \
+    {                                                             \
+        newtmpPatchField(deviceMixedPatchField, source, T)        \
+    }                                                             \
+    else if (patchFieldType == "inletOutlet")                     \
+    {                                                             \
+        newtmpPatchField(deviceInletOutletPatchField, source, T)  \
+    }                                                             \
+    else if (patchFieldType == "fixedMean")                       \
+    {                                                             \
+        newtmpPatchField(deviceFixedMeanPatchField, source, T)    \
+    }
 
 // Static constructor method with data source
 template <typename T>
@@ -122,47 +161,12 @@ Foam::devicePatchField<T>::New
     const T* srcData
 )
 {
-    if (patchFieldType == "fixedValue")
-    {
-        newtmpPatchField(deviceFixedValuePatchField, srcData)
-    }
-    else if (patchFieldType == "zeroGradient")
-    {
-        newtmpPatchField(deviceZeroGradientPatchField, srcData)
-    }
-    else if (patchFieldType == "empty")
-    {
-        newtmpPatchField(deviceEmptyPatchField, srcData)
-    }
-    else if (patchFieldType == "noSlip")
-    {
-        newtmpPatchField(deviceNoSlipPatchField, srcData)
-    }
-    else if (patchFieldType == "calculated")
-    {
-        newtmpPatchField(deviceCalculatedPatchField, srcData)
-    }
-    else if (patchFieldType == "processor")
-    {
-        newtmpPatchField(deviceProcessorPatchField, srcData)
-    }
-    else if (patchFieldType == "mixed")
-    {
-        newtmpPatchField(deviceMixedPatchField, srcData)
-    }
-    else if (patchFieldType == "inletOutlet")
-    {
-        newtmpPatchField(deviceInletOutletPatchField, srcData)
-    }
-    else if (patchFieldType == "fixedMean")
-    {
-        newtmpPatchField(deviceFixedMeanPatchField, srcData)
-    }
+    newtmpPatchFields(srcData, T)
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
         " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, srcData)
+        newtmpPatchField(deviceEmptyPatchField, srcData, T)
     }
 }
 
@@ -171,54 +175,19 @@ template <typename T>
 Foam::tmp<Foam::devicePatchField<T>>
 Foam::devicePatchField<T>::New
 (
-    const word&           patchFieldType,
+    const word& patchFieldType,
     const deviceField<T>& internalField,
     const deviceMesh& mesh,
-    const devicePatch&    patch,
-    const  T               value
+    const devicePatch& patch,
+    const  T value
 )
 {
-    if (patchFieldType == "fixedValue")
-    {
-        newtmpPatchField(deviceFixedValuePatchField, value)
-    }
-    else if (patchFieldType == "zeroGradient")
-    {
-        newtmpPatchField(deviceZeroGradientPatchField, value)
-    }
-    else if (patchFieldType == "empty")
-    {
-        newtmpPatchField(deviceEmptyPatchField, value)
-    }
-    else if (patchFieldType == "noSlip")
-    {
-        newtmpPatchField(deviceNoSlipPatchField, value)
-    }
-    else if (patchFieldType == "calculated")
-    {
-        newtmpPatchField(deviceCalculatedPatchField, value)
-    }
-    else if (patchFieldType == "processor")
-    {
-        newtmpPatchField(deviceProcessorPatchField, value)
-    }
-    else if (patchFieldType == "mixed")
-    {
-        newtmpPatchField(deviceMixedPatchField, value)
-    }
-    else if (patchFieldType == "inletOutlet")
-    {
-        newtmpPatchField(deviceInletOutletPatchField, value)
-    }
-    else if (patchFieldType == "fixedMean")
-    {
-        newtmpPatchField(deviceFixedMeanPatchField, value)
-    }
+    newtmpPatchFields(value, T)
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
         " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, value)
+        newtmpPatchField(deviceEmptyPatchField, value, T)
     }
 }
 
@@ -358,5 +327,77 @@ void Foam::devicePatchField<T>::operator==
 template class Foam::devicePatchField<Foam::scalar>;
 template class Foam::devicePatchField<Foam::vector>;
 template class Foam::devicePatchField<Foam::tensor>;
+
+// Static constructor method with data source for scalar patches
+template <>
+Foam::tmp<Foam::devicePatchField<Foam::scalar>>
+Foam::devicePatchField<Foam::scalar>::New
+(
+    const word& patchFieldType,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const devicePatch& patch,
+    const scalar* srcData
+)
+{
+    newtmpPatchFields(srcData, scalar)
+    else if (patchFieldType == "nutUSpaldingWallFunction")
+    {
+        tmp<devicePatchField<scalar>> tmpfield
+        (
+            new deviceNutUSpaldingWallFunction
+            (
+                patch,
+                internalField,
+                mesh,
+                patchFieldType,
+                srcData
+            )
+        );
+        return tmpfield;
+    }
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+        " boundary condition is not implemented" << abort(FatalError);
+        newtmpPatchField(deviceEmptyPatchField, srcData, scalar)
+    }
+}
+
+// Static constructor method with fixed value for scalar patches
+template <>
+Foam::tmp<Foam::devicePatchField<Foam::scalar>>
+Foam::devicePatchField<Foam::scalar>::New
+(
+    const word& patchFieldType,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const devicePatch& patch,
+    const scalar value
+)
+{
+    newtmpPatchFields(value, scalar)
+    else if (patchFieldType == "nutUSpaldingWallFunction")
+    {
+        tmp<devicePatchField<scalar>> tmpfield
+        (
+            new deviceNutUSpaldingWallFunction
+            (
+                patch,
+                internalField,
+                mesh,
+                patchFieldType,
+                value
+            )
+        );
+        return tmpfield;
+    }
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+        " boundary condition is not implemented" << abort(FatalError);
+        newtmpPatchField(deviceEmptyPatchField, value, scalar)
+    }
+}
 
 // ************************************************************************* //

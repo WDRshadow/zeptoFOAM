@@ -1,3 +1,4 @@
+deviceTurbulence/deviceTurbulenceModels/derivedFvPatchFields/wallFunctions/nutWallFunctions/deviceNutUSpaldingWallFunction/cpuNutUSpaldingWallFunctionExecutor.C
 deviceTurbulence/deviceTurbulenceModels/LES/deviceWALE/cpuWALEExecutor.C
 finiteVolume/deviceMesh/cpuMeshExecutor.C
 finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cpuFixedMeanPatchFieldExecutor.C
