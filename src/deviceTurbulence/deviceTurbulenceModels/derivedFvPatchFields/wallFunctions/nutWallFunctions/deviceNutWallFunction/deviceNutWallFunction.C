@@ -97,7 +97,8 @@ Foam::deviceNutWallFunction::deviceNutWallFunction
         srcData
     ),
     UName_(),
-    wallCoeffs_()
+    wallCoeffs_(),
+    turbModel_(nullptr)
 {
     checkType();
 }
@@ -120,7 +121,8 @@ Foam::deviceNutWallFunction::deviceNutWallFunction
         value
     ),
     UName_(),
-    wallCoeffs_()
+    wallCoeffs_(),
+    turbModel_(nullptr)
 {
     checkType();
 }

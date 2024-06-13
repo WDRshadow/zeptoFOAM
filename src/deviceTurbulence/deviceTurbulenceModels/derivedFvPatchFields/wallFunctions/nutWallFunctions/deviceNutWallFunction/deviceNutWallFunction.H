@@ -99,6 +99,8 @@ protected:
         //- Wall-function coefficients
         wallFunctionCoefficients wallCoeffs_;
 
+        // Pointer to the turbulence model
+        deviceTurbulenceModel* turbModel_;
 
     // Protected Member Functions
 
@@ -201,6 +203,15 @@ public:
             return wallCoeffs_;
         }
 
+        deviceTurbulenceModel*& turbModelPtr()
+        {
+            return turbModel_;
+        }
+
+        const deviceTurbulenceModel& turbModel() const
+        {
+            return *turbModel_;
+        }
 
         // Evaluation
 

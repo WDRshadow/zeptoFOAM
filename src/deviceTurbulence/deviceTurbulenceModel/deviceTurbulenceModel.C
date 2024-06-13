@@ -26,6 +26,7 @@ License
 #include "deviceFvMatrix.H"
 #include "deviceWALE.H"
 #include "tmp.H"
+#include "deviceNutUSpaldingWallFunction.H"
 
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
@@ -41,6 +42,16 @@ Foam::deviceTurbulenceModel::deviceTurbulenceModel
     nut_(deviceVolScalarField("nut", devU.mesh(), nutFoam)),
     nu_(deviceVolScalarField("nu", devU.mesh(), 0.0))
 {
+    // Set up nutUSpalding Wall Function manually - UGLY
+    for (label patchi = 0; patchi < nut_.boundaryField().numPatches(); ++patchi)
+    {
+        if (nut_.boundaryField()[patchi].type() == "nutUSpaldingWallFunction")
+        {
+            devicePatchField<scalar>& pFld = nut_.boundaryField()[patchi];
+            deviceNutUSpaldingWallFunction& pFldUSWF = *reinterpret_cast<deviceNutUSpaldingWallFunction*>(&pFld);
+            pFldUSWF.turbModelPtr() = this;
+        }
+    }
     Info << "Copying nu field..." << nl << nl;
     volScalarField nu(foamModel.nu()());
     nu_ = deviceVolScalarField("nu", devU.mesh(), nu);
