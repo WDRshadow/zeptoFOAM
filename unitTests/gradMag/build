@@ -1,0 +1,12 @@
+#!/bin/bash
+if [[ $1 == "-cu" ]] || [[ $1 == "-cuda" ]]; then :
+    export have_cuda=true
+    shift
+fi
+echo "Compiling gradMag unit test:"
+echo "have_cuda is set to \"${have_cuda}\""
+wmake $@
+if [[ ! -d 0 ]] || [[ ! -d constant/polyMesh ]]; then :
+./createLinks
+fi
+

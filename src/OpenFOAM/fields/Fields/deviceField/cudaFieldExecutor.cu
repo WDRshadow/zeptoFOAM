@@ -146,9 +146,34 @@ void cudaReplaceComponent
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
     for(int celli    = idx; celli    < size; celli    += stride)
-
     {
         dest[nComps*celli + direction] = value;
+    }
+}
+
+template<int nCompsFld, int nCompsRes>
+__global__
+void cudaMagExecutor
+(
+    const int size,
+    const double * const fldPtr,
+    double * const resPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    const int nCompsRatio = nCompsFld / nCompsRes;
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        for(int cmptRes = 0; cmptRes < nCompsRes; ++cmptRes)
+        {
+            double tmp = 0.0;
+            for(int cmptFld = cmptRes*nCompsRatio; cmptFld < (cmptRes+1)*nCompsRatio; ++cmptFld)
+            {
+                tmp += fldPtr[nCompsFld*celli + cmptFld]*fldPtr[nCompsFld*celli + cmptFld];
+            }
+            resPtr[nCompsRes*celli + cmptRes] = sqrt(tmp);
+        }
     }
 }
 
@@ -531,6 +556,27 @@ void Foam::cudaFieldExecutor::replace
 }
 
 template<typename Type>
+void Foam::cudaFieldExecutor::magExecutor
+(
+    const deviceField<Type>& fld,
+    deviceField<typename typeOfMag<Type>::type>& res
+) const
+{
+    const label nCompsFld = pTraits<Type>::nComponents;
+    const label nCompsRes = pTraits<typename typeOfMag<Type>::type>::nComponents;
+    const int numBlocks = SET_NUM_BLOCKS(fld.size());
+    if (numBlocks <= 0)
+        return;
+    cudaMagExecutor<nCompsFld, nCompsRes><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        fld.size(),
+        reinterpret_cast<const double*>(fld.cdata()),
+        reinterpret_cast<double*>(res.data())
+    );
+    CHECK_LAST_CUDA_ERROR();
+}
+
+template<typename Type>
 void Foam::cudaFieldExecutor::sumMag
 (
     const deviceField<Type>& fld,
@@ -807,6 +853,8 @@ template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&,        
                                                 const Foam::deviceField<typename Foam::deviceField<Type>::cmptType>&,  \
                                                 const Foam::label) const;                                              \
 template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
+template void Foam::cudaFieldExecutor::magExecutor(const Foam::deviceField<Type>& fld,                                 \
+                                                  Foam::deviceField<typename Foam::typeOfMag<Type>::type>& res) const; \
 template void Foam::cudaFieldExecutor::sumMag(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
 template void Foam::cudaFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
 template void Foam::cudaFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \

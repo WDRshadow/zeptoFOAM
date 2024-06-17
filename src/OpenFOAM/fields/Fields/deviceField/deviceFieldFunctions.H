@@ -31,6 +31,11 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * Global Functions  * * * * * * * * * * * * * //
 
+// Return mag of each element in the field
+template<class Type>
+tmp<deviceField<typename typeOfMag<Type>::type>>
+mag(const deviceField<Type>& fld);
+
 // Return the L1 norm of the field
 template<class Type>
 scalar sumMag(const deviceField<Type>& fld);

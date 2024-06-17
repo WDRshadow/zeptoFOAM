@@ -84,6 +84,13 @@ public:
     ) const;
 
     template<typename Type>
+    void magExecutor
+    (
+        const deviceField<Type>& fld,
+        deviceField<typename typeOfMag<Type>::type>& res
+    ) const;
+
+    template<typename Type>
     void sumMag
     (
         const deviceField<Type>& fld,
