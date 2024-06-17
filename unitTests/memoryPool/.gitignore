@@ -1,4 +1,7 @@
 Make/linux*
 memberFunctions/memberFunctions
+memberFunctions/Make/linux*
 NewDictSelector/NewDictSelector
+NewDictSelector/Make/linux*
 NewWordSelector/NewWordSelector
+NewWordSelector/Make/linux*
