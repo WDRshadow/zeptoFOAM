@@ -244,7 +244,7 @@ public:
         // Evaluation
 
             //- Calculate and return the yPlus at the boundary
-            virtual tmp<deviceField<scalar>> yPlus() const;
+            // virtual tmp<deviceField<scalar>> yPlus() const;
 
 
         // I-O

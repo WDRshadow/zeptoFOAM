@@ -384,7 +384,7 @@ Foam::deviceNutUSpaldingWallFunction::
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::deviceField<Foam::scalar>>
+/* Foam::tmp<Foam::deviceField<Foam::scalar>>
 Foam::deviceNutUSpaldingWallFunction::yPlus() const
 {
     /* const label patchi = patch().index();
@@ -406,7 +406,7 @@ Foam::deviceNutUSpaldingWallFunction::yPlus() const
     /* const deviceField<scalar>& nuw = tnuw();
 
     return y*calcUTau(mag(Uw.snGrad()))/nuw; */
-}
+} */
 
 
 /* void Foam::deviceNutUSpaldingWallFunction::write

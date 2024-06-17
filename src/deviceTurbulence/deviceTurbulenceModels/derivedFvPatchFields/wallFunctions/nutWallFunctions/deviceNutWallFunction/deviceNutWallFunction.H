@@ -195,7 +195,7 @@ public:
 
         //- Calculate and return the yPlus at the boundary
         //  yPlus is the first-cell-centre height from boundary in wall units
-        virtual tmp<deviceField<scalar>> yPlus() const = 0;
+        // virtual tmp<deviceField<scalar>> yPlus() const = 0;
 
         //- Return wallFunctionCoefficients
         inline const wallFunctionCoefficients& wallCoeffs() const noexcept
