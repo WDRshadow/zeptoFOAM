@@ -47,14 +47,15 @@ Foam::deviceNutUSpaldingWallFunction::calcNut() const
 {
     /* const label patchi = patch().index();
 
-    const auto& turbModel = db().lookupObject<turbulenceModel>
-    (
-        IOobject::groupName
-        (
-            turbulenceModel::propertiesName,
-            internalField().group()
-        )
-    );
+    const auto& turbModel = this->turbModel();
+    // const auto& turbModel = db().lookupObject<turbulenceModel>
+    // (
+    //     IOobject::groupName
+    //     (
+    //         turbulenceModel::propertiesName,
+    //         internalField().group()
+    //     )
+    // );
 
     const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi];
     const deviceField<scalar> magGradU(mag(Uw.snGrad()));
@@ -119,14 +120,15 @@ Foam::deviceNutUSpaldingWallFunction::calcUTau
 {
     /* const label patchi = patch().index();
 
-    const auto& turbModel = db().lookupObject<turbulenceModel>
-    (
-        IOobject::groupName
-        (
-            turbulenceModel::propertiesName,
-            internalField().group()
-        )
-    );
+    const auto& turbModel = this->turbModel();
+    // const auto& turbModel = db().lookupObject<turbulenceModel>
+    // (
+    //     IOobject::groupName
+    //     (
+    //         turbulenceModel::propertiesName,
+    //         internalField().group()
+    //     )
+    // );
 
     const deviceField<scalar>& y = turbModel.y()[patchi];
 
@@ -387,25 +389,26 @@ Foam::deviceNutUSpaldingWallFunction::
 /* Foam::tmp<Foam::deviceField<Foam::scalar>>
 Foam::deviceNutUSpaldingWallFunction::yPlus() const
 {
-    /* const label patchi = patch().index();
+    const label patchi = patch().index();
 
-    const auto& turbModel = db().lookupObject<turbulenceModel>
-    (
-        IOobject::groupName
-        (
-            turbulenceModel::propertiesName,
-            internalField().group()
-        )
-    );
+    const auto& turbModel = this->turbModel();
+    // const auto& turbModel = db().lookupObject<turbulenceModel>
+    // (
+    //     IOobject::groupName
+    //     (
+    //         turbulenceModel::propertiesName,
+    //         internalField().group()
+    //     )
+    // );
 
     const deviceField<scalar>& y = turbModel.y()[patchi];
 
-    const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi]; */
+    const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi];
 
-    const tmp<deviceField<scalar>> tnuw = tmp<deviceField<scalar>>::New(patch().size(), Zero); // = turbModel.nu(patchi);
-    /* const deviceField<scalar>& nuw = tnuw();
+    const tmp<deviceField<scalar>> tnuw = turbModel.nu()().boundaryField()[patchi];
+    const deviceField<scalar>& nuw = tnuw();
 
-    return y*calcUTau(mag(Uw.snGrad()))/nuw; */
+    return y*calcUTau(mag(Uw.snGrad()))/nuw;
 } */
 
 
