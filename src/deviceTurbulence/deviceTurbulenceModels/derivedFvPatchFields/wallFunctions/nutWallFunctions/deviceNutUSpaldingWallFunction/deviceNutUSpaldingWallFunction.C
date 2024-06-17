@@ -45,7 +45,7 @@ Foam::deviceNutUSpaldingWallFunctionExecutor Foam::deviceNutUSpaldingWallFunctio
 Foam::tmp<Foam::deviceField<Foam::scalar>>
 Foam::deviceNutUSpaldingWallFunction::calcNut() const
 {
-    /* const label patchi = patch().index();
+    const label patchi = patch().index();
 
     const auto& turbModel = this->turbModel();
     // const auto& turbModel = db().lookupObject<turbulenceModel>
@@ -58,10 +58,13 @@ Foam::deviceNutUSpaldingWallFunction::calcNut() const
     // );
 
     const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi];
-    const deviceField<scalar> magGradU(mag(Uw.snGrad()));
+    const tmp<deviceField<vector>> tsnGradU = Uw.snGrad();
+    const deviceField<vector>& snGradU = tsnGradU();
+    const tmp<deviceField<scalar>> tmagGradU = mag(snGradU);
+    const deviceField<scalar>& magGradU = tmagGradU();
 
-    const tmp<deviceField<scalar>> tnuw = turbModel.nu(patchi);
-    const deviceField<scalar>& nuw = tnuw(); */
+    const tmp<deviceField<scalar>> tnuw = turbModel.nu()().boundaryField()[patchi];
+    const deviceField<scalar>& nuw = tnuw();
 
 
     // Calculate new viscosity
@@ -118,7 +121,7 @@ Foam::deviceNutUSpaldingWallFunction::calcUTau
     deviceField<scalar>& err
 ) const
 {
-    /* const label patchi = patch().index();
+    const label patchi = patch().index();
 
     const auto& turbModel = this->turbModel();
     // const auto& turbModel = db().lookupObject<turbulenceModel>
@@ -130,26 +133,32 @@ Foam::deviceNutUSpaldingWallFunction::calcUTau
     //     )
     // );
 
-    const deviceField<scalar>& y = turbModel.y()[patchi];
+    // const deviceField<scalar>& y = turbModel.y()[patchi];
 
     const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi];
-    const deviceField<scalar> magUp(mag(Uw.patchInternalField() - Uw));
 
-    const tmp<deviceField<scalar>> tnuw = turbModel.nu(patchi);
+    const tmp<deviceField<vector>> tUwpif = Uw.patchInternalField();
+    const deviceField<vector>& Uwpif = tUwpif();
+    const tmp<deviceField<vector>> tdeltaUw = Uwpif - Uw;
+    const deviceField<vector>& deltaUw = tdeltaUw();
+    const tmp<deviceField<scalar>> tmagUp = mag(deltaUw);
+    const deviceField<scalar>& magUp = tmagUp();
+
+    const tmp<deviceField<scalar>> tnuw = turbModel.nu()().boundaryField()[patchi];
     const deviceField<scalar>& nuw = tnuw();
 
     const scalar kappa = wallCoeffs_.kappa();
     const scalar E = wallCoeffs_.E();
 
-    const deviceField<scalar>& nutw = *this; */
+    const deviceField<scalar>& nutw = *this;
 
     auto tuTau = tmp<deviceField<scalar>>::New(patch().size(), Zero);
-    /* auto& uTau = tuTau.ref();
+    auto& uTau = tuTau.ref();
 
-    err.setSize(uTau.size());
+    // err.setSize(uTau.size());
     err = 0.0;
 
-    forAll(uTau, facei)
+    /* forAll(uTau, facei)
     {
         scalar ut = sqrt((nutw[facei] + nuw[facei])*magGradU[facei]);
         // Note: for exact restart seed with laminar viscosity only:
