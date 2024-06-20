@@ -66,38 +66,72 @@ Foam::deviceNutUSpaldingWallFunction::calcNut() const
     const tmp<deviceField<scalar>> tnuw = turbModel.nu()().boundaryField()[patchi];
     const deviceField<scalar>& nuw = tnuw();
 
+    deviceField<scalar> err(patch().size());
 
     // Calculate new viscosity
     tmp<deviceField<scalar>> tnutw = tmp<deviceField<scalar>>::New(patch().size(), Zero);
-    /* (
-        max
-        (
-            scalar(0),
-            sqr(calcUTau(magGradU))/(magGradU + ROOTVSMALL) - nuw
-        )
+    deviceField<scalar>& nutw = tnutw.ref();
+
+    const tmp<deviceField<scalar>> tUTau(calcUTau(magGradU));
+    const deviceField<scalar>& UTau = tUTau.ref();
+
+    std::visit
+    (
+        [
+            &UTau,
+            &magGradU,
+            &nuw,
+            &nutw
+        ]
+        (const auto& exec)
+        {
+            exec.calcNut
+            (
+                UTau,
+                magGradU,
+                nuw,
+                nutw
+            );
+        },
+        exec_
     );
 
     if (tolerance_ != 0.01)
     {
+        const label& tolerance = this->tolerance_;
+        const deviceField<scalar>& patchField = *this;
+
+        // Run ut for one iteration
+        tmp<deviceField<scalar>> tUTau(calcUTau(magGradU, 1, err));
+        deviceField<scalar>& UTau = tUTau.ref();
+
         // User-specified tolerance. Find out if current nut already satisfies
         // eqns.
 
-        // Run ut for one iteration
-        deviceField<scalar> err;
-        tmp<deviceField<scalar>> UTau(calcUTau(magGradU, 1, err));
-
         // Preserve nutw if the initial error (err) already lower than the
         // tolerance.
-
-        deviceField<scalar>& nutw = tnutw.ref();
-        forAll(err, facei)
-        {
-            if (err[facei] < tolerance_)
+        std::visit
+        (
+            [
+                tolerance,
+                &err,
+                &patchField,
+                &nutw
+            ]
+            (const auto& exec)
             {
-                nutw[facei] = this->operator[](facei);
-            }
-        }
-    } */
+                exec.calcNutTol
+                (
+                    tolerance,
+                    err,
+                    patchField,
+                    nutw
+                );
+            },
+            exec_
+        );
+
+    }
     return tnutw;
 }
 
@@ -108,7 +142,7 @@ Foam::deviceNutUSpaldingWallFunction::calcUTau
     const deviceField<scalar>& magGradU
 ) const
 {
-    deviceField<scalar> err;
+    deviceField<scalar> err(patch().size());
     return calcUTau(magGradU, maxIter_, err);
 }
 
@@ -133,7 +167,7 @@ Foam::deviceNutUSpaldingWallFunction::calcUTau
     //     )
     // );
 
-    // const deviceField<scalar>& y = turbModel.y()[patchi];
+    const deviceField<scalar>& y = turbModel.y()[patchi]();
 
     const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi];
 
@@ -155,60 +189,44 @@ Foam::deviceNutUSpaldingWallFunction::calcUTau
     auto tuTau = tmp<deviceField<scalar>>::New(patch().size(), Zero);
     auto& uTau = tuTau.ref();
 
-    // err.setSize(uTau.size());
+    const scalar& tolerance = this->tolerance_;
+
     err = 0.0;
 
-    /* forAll(uTau, facei)
-    {
-        scalar ut = sqrt((nutw[facei] + nuw[facei])*magGradU[facei]);
-        // Note: for exact restart seed with laminar viscosity only:
-        //scalar ut = sqrt(nuw[facei]*magGradU[facei]);
-
-        if (ROOTVSMALL < ut)
+    std::visit
+    (
+        [
+            tolerance,
+            maxIter,
+            kappa,
+            E,
+            &nutw,
+            &nuw,
+            &magGradU,
+            &magUp,
+            &y,
+            &err,
+            &uTau
+        ]
+        (const auto& exec)
         {
-            int iter = 0;
-
-            do
-            {
-                const scalar kUu = min(kappa*magUp[facei]/ut, scalar(50));
-                const scalar fkUu = exp(kUu) - 1 - kUu*(1 + 0.5*kUu);
-
-                const scalar f =
-                    - ut*y[facei]/nuw[facei]
-                    + magUp[facei]/ut
-                    + 1.0/E*(fkUu - 1.0/6.0*kUu*sqr(kUu));
-
-                const scalar df =
-                    y[facei]/nuw[facei]
-                  + magUp[facei]/sqr(ut)
-                  + 1.0/E*kUu*fkUu/ut;
-
-                const scalar uTauNew = ut + f/df;
-                err[facei] = mag((ut - uTauNew)/ut);
-                ut = uTauNew;
-
-                //iterations_++;
-
-            } while
+            exec.calcUTau
             (
-                ut > ROOTVSMALL
-             && err[facei] > tolerance_
-             && ++iter < maxIter
+                tolerance,
+                maxIter,
+                kappa,
+                E,
+                nutw,
+                nuw,
+                magGradU,
+                magUp,
+                y,
+                err,
+                uTau
             );
-
-            uTau[facei] = max(scalar(0), ut);
-
-            //invocations_++;
-            //if (iter > 1)
-            //{
-            //    nontrivial_++;
-            //}
-            //if (iter >= maxIter_)
-            //{
-            //    nonconvergence_++;
-            //}
-        }
-    } */
+        },
+        exec_
+    );
 
     return tuTau;
 }
@@ -410,7 +428,7 @@ Foam::deviceNutUSpaldingWallFunction::yPlus() const
     //     )
     // );
 
-    const deviceField<scalar>& y = turbModel.y()[patchi];
+    const deviceField<scalar>& y = turbModel.y()[patchi]();
 
     const devicePatchField<vector>& Uw = U(turbModel).boundaryField()[patchi];
 

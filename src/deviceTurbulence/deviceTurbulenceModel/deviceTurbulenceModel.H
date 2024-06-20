@@ -46,6 +46,8 @@ SourceFiles
 namespace Foam
 {
 
+typedef List<tmp<deviceField<scalar>>> deviceNearWallDist;
+
 /*---------------------------------------------------------------------------*\
               Class deviceTurbulenceModel Declaration
 \*---------------------------------------------------------------------------*/
@@ -58,6 +60,9 @@ protected:
     const deviceVolVectorField& U_;
     deviceVolScalarField nut_;
     deviceVolScalarField nu_;
+
+    //- Near wall distance boundary field
+    deviceNearWallDist y_;
 
 public:
 
@@ -87,6 +92,12 @@ public:
 
 
     // Member functions
+
+    //- Return the near wall distances
+    const deviceNearWallDist& y() const
+    {
+        return y_;
+    }
 
     //- Access function to velocity field
     inline const deviceVolVectorField& U() const

@@ -41,7 +41,7 @@ namespace Foam
 
 void Foam::deviceNutWallFunction::checkType()
 {
-    if (!isA<wallFvPatch>(patch()))
+    /* if (!isA<wallFvPatch>(patch()))
     {
         FatalErrorInFunction
             << "Invalid wall function specification" << nl
@@ -49,7 +49,7 @@ void Foam::deviceNutWallFunction::checkType()
             << " must be wall" << nl
             << "    Current patch type is " << patch().type() << nl << endl
             << abort(FatalError);
-    }
+    } */
 }
 
 

@@ -34,6 +34,8 @@ SourceFiles
 #ifndef cuda_NutUSpaldingWallFunction_Executor_H
 #define cuda_NutUSpaldingWallFunction_Executor_H
 
+#include "deviceField.H"
+
 namespace Foam
 {
 
@@ -48,12 +50,36 @@ public:
 
     ~cudaNutUSpaldingWallFunctionExecutor() {};
 
-    // Sample executor
-    /* void FunctionName
+    void calcNut
     (
-        const deviceNutUSpaldingWallFunction& me,
-        otherArgsType& otherArguments
-    ) const; */
+        const deviceField<scalar>& UTau,
+        const deviceField<scalar>& magGradU,
+        const deviceField<scalar>& nuw,
+        deviceField<scalar>& nutw
+    ) const;
+
+    void calcNutTol
+    (
+        const scalar tolerance,
+        const deviceField<scalar>& err,
+        const deviceField<scalar>& patchField,
+        deviceField<scalar>& nutw
+    ) const;
+
+    void calcUTau
+    (
+        const scalar tolerance,
+        const scalar maxIter,
+        const scalar kappa,
+        const scalar E,
+        const deviceField<scalar>& nutw,
+        const deviceField<scalar>& nuw,
+        const deviceField<scalar>& magGradU,
+        const deviceField<scalar>& magUp,
+        const deviceField<scalar>& y,
+        deviceField<scalar>& err,
+        deviceField<scalar>& uTau
+    ) const;
 
 };
 

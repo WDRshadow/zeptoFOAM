@@ -27,7 +27,7 @@ License
 #include "deviceWALE.H"
 #include "tmp.H"
 #include "deviceNutUSpaldingWallFunction.H"
-
+#include "nearWallDist.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -40,12 +40,14 @@ Foam::deviceTurbulenceModel::deviceTurbulenceModel
 ):
     U_(devU),
     nut_(deviceVolScalarField("nut", devU.mesh(), nutFoam)),
-    nu_(deviceVolScalarField("nu", devU.mesh(), 0.0))
+    nu_(deviceVolScalarField("nu", devU.mesh(), 0.0)),
+    y_(devU.mesh().boundaryMesh().size())
 {
     // Set up nutUSpalding Wall Function manually - UGLY
     for (label patchi = 0; patchi < nut_.boundaryField().numPatches(); ++patchi)
     {
-        if (nut_.boundaryField()[patchi].type() == "nutUSpaldingWallFunction")
+        if (nut_.boundaryField()[patchi].type() == "nutUSpaldingWallFunction" ||
+            nut_.boundaryField()[patchi].type() == "nutWallFunction")
         {
             devicePatchField<scalar>& pFld = nut_.boundaryField()[patchi];
             deviceNutUSpaldingWallFunction& pFldUSWF = *reinterpret_cast<deviceNutUSpaldingWallFunction*>(&pFld);
@@ -55,6 +57,11 @@ Foam::deviceTurbulenceModel::deviceTurbulenceModel
     Info << "Copying nu field..." << nl << nl;
     volScalarField nu(foamModel.nu()());
     nu_ = deviceVolScalarField("nu", devU.mesh(), nu);
+    nearWallDist yFoam = nearWallDist(devU.mesh().openFoamMesh());
+    for(int patchi=0; patchi<devU.mesh().boundaryMesh().size(); ++patchi)
+    {
+        y_[patchi] = tmp<deviceField<scalar>>::New(yFoam[patchi].size(), yFoam[patchi].cdata());
+    }
 }
 
 // Generic patch field constructor

@@ -324,10 +324,6 @@ void Foam::devicePatchField<T>::operator==
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
-template class Foam::devicePatchField<Foam::scalar>;
-template class Foam::devicePatchField<Foam::vector>;
-template class Foam::devicePatchField<Foam::tensor>;
-
 // Static constructor method with data source for scalar patches
 template <>
 Foam::tmp<Foam::devicePatchField<Foam::scalar>>
@@ -341,7 +337,8 @@ Foam::devicePatchField<Foam::scalar>::New
 )
 {
     newtmpPatchFields(srcData, scalar)
-    else if (patchFieldType == "nutUSpaldingWallFunction")
+    else if (patchFieldType == "nutUSpaldingWallFunction" ||
+        patchFieldType == "nutWallFunction")
     {
         tmp<devicePatchField<scalar>> tmpfield
         (
@@ -377,7 +374,8 @@ Foam::devicePatchField<Foam::scalar>::New
 )
 {
     newtmpPatchFields(value, scalar)
-    else if (patchFieldType == "nutUSpaldingWallFunction")
+    else if (patchFieldType == "nutUSpaldingWallFunction" ||
+        patchFieldType == "nutWallFunction")
     {
         tmp<devicePatchField<scalar>> tmpfield
         (
@@ -399,5 +397,9 @@ Foam::devicePatchField<Foam::scalar>::New
         newtmpPatchField(deviceEmptyPatchField, value, scalar)
     }
 }
+
+template class Foam::devicePatchField<Foam::scalar>;
+template class Foam::devicePatchField<Foam::vector>;
+template class Foam::devicePatchField<Foam::tensor>;
 
 // ************************************************************************* //
