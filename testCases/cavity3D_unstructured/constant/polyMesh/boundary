@@ -20,15 +20,15 @@ FoamFile
 (
     fixedWalls
     {
-        type            patch;
-        physicalType    patch;
+        type            wall;
+        physicalType    wall;
         nFaces          32100;
         startFace       1874191;
     }
     movingWall
     {
-        type            patch;
-        physicalType    patch;
+        type            wall;
+        physicalType    wall;
         nFaces          29178;
         startFace       1906291;
     }

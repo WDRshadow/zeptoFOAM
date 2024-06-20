@@ -22,13 +22,15 @@ boundaryField
 {
     movingWall
     {
-        type            fixedValue;
+        // type            fixedValue;
+        type            nutUSpaldingWallFunction;
         value           uniform 0;
     }
 
     fixedWalls
     {
-        type            fixedValue;
+        // type            fixedValue;
+        type            nutUSpaldingWallFunction;
         value           uniform 0;
     }
 

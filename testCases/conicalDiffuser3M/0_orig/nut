@@ -27,23 +27,31 @@ boundaryField
     }
     rotSwirlWall
     {
-        type            calculated; // nutUSpaldingWallFunction;
-        value           $internalField;
+        // type            calculated;
+        // value           $internalField;
+        type            nutUSpaldingWallFunction;
+        value           0;
     }
     statSwirlWall
     {
-        type            calculated; // nutuspaldingwallfunction;
-        value           $internalField;
+        // type            calculated;
+        // value           $internalField;
+        type            nutUSpaldingWallFunction;
+        value           0;
     }
     wallDiffuser
     {
-        type            calculated; // nutuspaldingwallfunction;
-        value           $internalField;
+        // type            calculated;
+        // value           $internalField;
+        type            nutUSpaldingWallFunction;
+        value           0;
     }
     wallOutletPipe
     {
-        type            calculated; // nutuspaldingwallfunction;
-        value           $internalField;
+        // type            calculated;
+        // value           $internalField;
+        type            nutUSpaldingWallFunction;
+        value           0;
     }
     outlet
     {
