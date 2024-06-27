@@ -288,11 +288,12 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
     const deviceVolVectorField& U
 )
 {
-    const tmp<deviceVolScalarField> nuEff(this->nuEff());
+    const tmp<deviceVolScalarField> tnuEff = this->nuEff();
+    const deviceVolScalarField& nuEff = tnuEff.cref();
     const tmp<deviceVolTensorField> gradU(devicefvc::grad(U));
     deviceVolTensorField divArg("(nuEff*dev2(T(grad(U))))", U.mesh(), tensor());
 
-    const deviceField<scalar>& inuEff = nuEff().internalField();
+    const deviceField<scalar>& inuEff = nuEff.internalField();
     const deviceField<tensor>& igradU = gradU().internalField();
     deviceField<tensor>& idivArg = divArg.internalField();
 
@@ -318,7 +319,7 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
     label numPatches = gradU().boundaryField().numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        const deviceField<scalar>& pnuEff = nuEff().boundaryField()[patchi];
+        const deviceField<scalar>& pnuEff = nuEff.boundaryField()[patchi];
         const deviceField<tensor>& pgradU = gradU().boundaryField()[patchi];
         deviceField<tensor>& pdivArg = divArg.boundaryField()[patchi];
 
@@ -347,7 +348,7 @@ Foam::tmp<Foam::deviceFvMatrix<Foam::vector>> Foam::deviceWALE::divDevReff
     return
     (
       - devicefvc::div(divArg)
-      - devicefvm::laplacian(this->nuEff()(), U)
+      - devicefvm::laplacian(nuEff, U)
       // - devicefvc::div(this->nuEff()*dev2(T(devicefvc::grad(U))))
       // - devicefvm::laplacian(this->nuEff(), U)
     );
