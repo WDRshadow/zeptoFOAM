@@ -135,6 +135,13 @@ int main(int argc, char *argv[])
         devU,
         nutFoam
     ));
+
+    // ------------------------------------------------
+    // Compare nut right after it was created
+
+    InfoIfVerbose << "nut right after it was created:" << nl << nl;
+    compareDeviceVolumeFields<scalar>(turbulence().nut()(), deviceTurb().nut()(), verbose, false, 1.0 / (1<<24));
+    InfoIfVerbose << nl;
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // ------------------------------------------------
@@ -414,8 +421,19 @@ int main(int argc, char *argv[])
 
         }
 
+        // ------------------------------------------------
+        // Compare nut before turbulence correction
+        InfoIfVerbose << "nut before turbulence correction:" << nl << nl;
+        compareDeviceVolumeFields<scalar>(turbulence().nut()(), deviceTurb().nut()(), verbose, false, 1.0 / (1<<24));
+        InfoIfVerbose << nl;
         deviceTurb->correct();
         turbulence->correct();
+
+        // ------------------------------------------------
+        // Compare nut after turbulence correction
+        InfoIfVerbose << "nut after turbulence correction:" << nl << nl;
+        compareDeviceVolumeFields<scalar>(turbulence().nut()(), deviceTurb().nut()(), verbose, false, 1.0 / (1<<24));
+        InfoIfVerbose << nl;
         // runTime.write();
         InfoIfVerbose << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
         // runTime.printExecutionTime(Info);
