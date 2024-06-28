@@ -387,7 +387,7 @@ void Foam::deviceWALE::correctNut()
         exec_
     );
 
-    const label numPatches = k().boundaryField().numPatches();
+    /* const label numPatches = k().boundaryField().numPatches();
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
         const deviceField<scalar>& pdelta = delta.boundaryField()[patchi];
@@ -415,7 +415,7 @@ void Foam::deviceWALE::correctNut()
             exec_
         );
 
-    }
+    } */
 
 
     // this->nut_ = Ck_*this->delta()*sqrt(this->k(fvc::grad(this->U_)));
