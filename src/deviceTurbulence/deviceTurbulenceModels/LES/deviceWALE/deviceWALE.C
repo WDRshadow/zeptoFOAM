@@ -86,7 +86,7 @@ void Foam::deviceWALE::correct
 (
 )
 {
-       Foam::deviceTurbulenceModel::correct();
+    Foam::deviceTurbulenceModel::correct();
     correctNut();
 }
 
