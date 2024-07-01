@@ -104,6 +104,7 @@ int main(int argc, char *argv[])
     #include "initContinuityErrs.H"
 
     turbulence->validate();
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
@@ -137,6 +138,7 @@ int main(int argc, char *argv[])
         devU,
         nutFoam
     ));
+    // deviceTurb->validate();
 
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

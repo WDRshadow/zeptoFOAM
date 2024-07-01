@@ -64,6 +64,11 @@ Foam::deviceTurbulenceModel::deviceTurbulenceModel
     }
 }
 
+//- Validate the turbulence fields after construction
+//  Update derived fields as required
+void Foam::deviceTurbulenceModel::validate()
+{}
+
 // Generic patch field constructor
 #define newtmpTurbModel(modelType, foamModel, devU)   \
     autoPtr<deviceTurbulenceModel> tmpfield           \

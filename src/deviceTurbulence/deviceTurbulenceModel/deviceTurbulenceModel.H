@@ -118,6 +118,10 @@ public:
     //- Solve the turbulence equations and correct the turbulence viscosity
     virtual void correct() = 0;
 
+    //- Validate the turbulence fields after construction
+    //  Update derived fields as required
+    virtual void validate();
+
     //- Return the source term for the momentum equation
     virtual tmp<deviceFvVectorMatrix> divDevReff
     (

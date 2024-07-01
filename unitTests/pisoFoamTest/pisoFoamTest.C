@@ -104,6 +104,7 @@ int main(int argc, char *argv[])
     #include "createFields.H"
 
     turbulence->validate();
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // Compute memory pool required size
@@ -142,6 +143,8 @@ int main(int argc, char *argv[])
     InfoIfVerbose << "nut right after it was created:" << nl << nl;
     compareDeviceVolumeFields<scalar>(turbulence().nut()(), deviceTurb().nut()(), verbose, false, 1.0 / (1<<24));
     InfoIfVerbose << nl;
+    // deviceTurb->validate();
+
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     // ------------------------------------------------

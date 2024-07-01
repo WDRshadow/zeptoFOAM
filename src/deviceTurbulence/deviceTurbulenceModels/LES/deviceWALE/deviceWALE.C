@@ -82,6 +82,11 @@ Foam::deviceWALE::~deviceWALE()
 
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
+void Foam::deviceWALE::validate()
+{
+    correctNut();
+}
+
 void Foam::deviceWALE::correct
 (
 )
