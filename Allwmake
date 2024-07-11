@@ -220,6 +220,19 @@ if [[ ! -z ${WM_NCOMPPROCS} ]]; then :
     fi
 fi
 
+# Patch OpenFOAM v2406 files to avoid cuda version compilation errors (bug of nvcc?)
+if [[ ${WM_PROJECT_VERSION:1:4} -ge 2406 ]] && [[ "${have_cuda}" == "true" ]]; then :
+    filesToPatch=" \
+        OpenFOAM/db/IOstreams/memory/ICharStream.H \
+        OpenFOAM/db/IOstreams/memory/ISpanStream.H \
+        OpenFOAM/db/IOstreams/memory/OCharStream.H \
+        OpenFOAM/db/IOstreams/memory/OSpanStream.H "
+    for file in ${filesToPatch}; do :
+        cp "${FOAM_SRC}/${file}" "${FOAM_SRC}/${file}.bkp"
+        sed -i "s@\-> decltype(@//\-> decltype(@g" "${FOAM_SRC}/${file}"
+    done
+fi
+
 #------------------------------------------------------------------------------
 # Clean installation
 #------------------------------------------------------------------------------
@@ -310,4 +323,12 @@ for unitTest in ${UNIT_TEST_LIST}; do :
     ./build ${WM_ARGUMENTS}
     cd ../../
 done
+
+# Restore patched files
+if [[ ${WM_PROJECT_VERSION:1:4} -ge 2406 ]] && [[ "${have_cuda}" == "true" ]]; then :
+    for file in ${filesToPatch}; do :
+        rm -rf "${FOAM_SRC}/${file}"
+        mv "${FOAM_SRC}/${file}.bkp" "${FOAM_SRC}/${file}"
+    done
+fi
 
