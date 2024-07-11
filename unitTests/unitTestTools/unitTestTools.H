@@ -101,7 +101,8 @@ inline void compareDeviceFields
     const word testName,
     const bool verbose = false,
     const word devName = "zeptoFOAM",
-    const word hstName = " OpenFOAM"
+    const word hstName = " OpenFOAM",
+    const double relErrTol = 1.0 / (1<<29)
 )
 {
     T* devFieldPtr;
@@ -135,7 +136,7 @@ inline void compareDeviceFields
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", devName.c_str(), devL2Norm);
     printfIfVerbose("\t\t%18s (L1 Norm): %23.16e\n", "Total error", fldError);
     printf("\t%s%s: %s\n\n", testName.c_str(), parallelString().c_str(),
-            testPassedWord(fldError, hstL2Norm, devL2Norm, 1.0 / (1<<29)).c_str());
+            testPassedWord(fldError, hstL2Norm, devL2Norm, relErrTol).c_str());
     delete [] devFieldPtr;
     return;
 }
@@ -146,7 +147,8 @@ inline void compareDeviceVolumeFields
     const GeometricField<T, fvPatchField, volMesh>& hstField,
     const deviceGeometricField<T, fvPatchField, volMesh>& devField,
     const bool verbose = false,
-    bool testTimeIndex = false
+    bool testTimeIndex = false,
+    const double relErrTol = 1.0 / (1<<29)
 )
 {
     // Test time index
@@ -156,7 +158,7 @@ inline void compareDeviceVolumeFields
         printfIfVerbose("\t\t OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
         Info << "\t" << hstField.name() << " timeIndex test: " <<
             testPassedWord(std::fabs(hstField.timeIndex() - devField.timeIndex()),
-            hstField.timeIndex(), devField.timeIndex(), 1.0 / (1<<29)) << nl << nl;
+            hstField.timeIndex(), devField.timeIndex(), relErrTol) << nl << nl;
     }
 
     // Error estimate (internal field)
@@ -168,7 +170,8 @@ inline void compareDeviceVolumeFields
         word(devField.name() + " internal field"),
         verbose,
         word(devField.name() + " zeptoFOAM"),
-        word(devField.name() + "  OpenFOAM")
+        word(devField.name() + "  OpenFOAM"),
+        relErrTol
     );
 
     // Error estimate (patches)
@@ -182,7 +185,8 @@ inline void compareDeviceVolumeFields
             word(devField.name() + " patch " + std::to_string(patchi) + " field"),
             verbose,
             word(devField.name() + " zeptoFOAM"),
-            word(devField.name() + "  OpenFOAM")
+            word(devField.name() + "  OpenFOAM"),
+            relErrTol
         );
     }
     return;
@@ -194,7 +198,8 @@ inline void compareDeviceSurfaceFields
     const GeometricField<T, fvsPatchField, surfaceMesh>& hstField,
     const deviceGeometricField<T, fvsPatchField, surfaceMesh>& devField,
     const bool verbose = false,
-    bool testTimeIndex = false
+    bool testTimeIndex = false,
+    const double relErrTol = 1.0 / (1<<29)
 )
 {
     // Test time index
@@ -204,7 +209,7 @@ inline void compareDeviceSurfaceFields
         printfIfVerbose("\t\t OpenFOAM time index for %s: %d\n", hstField.name().c_str(), hstField.timeIndex());
         Info << "\t" << hstField.name() << " timeIndex test: " <<
             testPassedWord(std::fabs(hstField.timeIndex() - devField.timeIndex()),
-            hstField.timeIndex(), devField.timeIndex(), 1.0 / (1<<29)) << nl << nl;
+            hstField.timeIndex(), devField.timeIndex(), relErrTol) << nl << nl;
     }
 
     // Error estimate (internal field)
@@ -216,7 +221,8 @@ inline void compareDeviceSurfaceFields
         word(devField.name() + " internal field"),
         verbose,
         word(devField.name() + " zeptoFOAM"),
-        word(devField.name() + "  OpenFOAM")
+        word(devField.name() + "  OpenFOAM"),
+        relErrTol
     );
 
     // Error estimate (patches)
@@ -230,7 +236,8 @@ inline void compareDeviceSurfaceFields
             word(devField.name() + " patch " + std::to_string(patchi) + " field"),
             verbose,
             word(devField.name() + " zeptoFOAM"),
-            word(devField.name() + "  OpenFOAM")
+            word(devField.name() + "  OpenFOAM"),
+            relErrTol
         );
     }
     return;
@@ -241,7 +248,8 @@ inline void compareFvMatrices
 (
     const fvMatrix<T>& hstMatrix,
     const deviceFvMatrix<T>& devMatrix,
-    const bool verbose = false
+    const bool verbose = false,
+    const double relErrTol = 1.0 / (1<<29)
 )
 {
 
@@ -256,7 +264,8 @@ inline void compareFvMatrices
             word("Matrix diagonal"),
             verbose,
             word("diag zeptoFOAM"),
-            word("diag  OpenFOAM")
+            word("diag  OpenFOAM"),
+            relErrTol
         );
     }
 
@@ -271,7 +280,8 @@ inline void compareFvMatrices
             word("Matrix upper triangular part"),
             verbose,
             word("upper zeptoFOAM"),
-            word("upper  OpenFOAM")
+            word("upper  OpenFOAM"),
+            relErrTol
         );
     }
 
@@ -286,7 +296,8 @@ inline void compareFvMatrices
             word("Matrix lower triangular part"),
             verbose,
             word("lower zeptoFOAM"),
-            word("lower  OpenFOAM")
+            word("lower  OpenFOAM"),
+            relErrTol
         );
     }
 
@@ -301,7 +312,8 @@ inline void compareFvMatrices
             word("Matrix internal coefficients for patch " + std::to_string(patchi) + " field"),
             verbose,
             word("ic patch " + std::to_string(patchi) + " zeptoFOAM"),
-            word("ic patch " + std::to_string(patchi) + "  OpenFOAM")
+            word("ic patch " + std::to_string(patchi) + "  OpenFOAM"),
+            relErrTol
         );
     }
 
@@ -315,7 +327,8 @@ inline void compareFvMatrices
             word("Linear system source term"),
             verbose,
             word("source zeptoFOAM"),
-            word("source  OpenFOAM")
+            word("source  OpenFOAM"),
+            relErrTol
         );
     }
 
@@ -330,7 +343,8 @@ inline void compareFvMatrices
             word("Matrix boundary coefficients for patch " + std::to_string(patchi) + " field"),
             verbose,
             word("bc patch " + std::to_string(patchi) + " zeptoFOAM"),
-            word("bc patch " + std::to_string(patchi) + "  OpenFOAM")
+            word("bc patch " + std::to_string(patchi) + "  OpenFOAM"),
+            relErrTol
         );
     }
 
