@@ -111,8 +111,8 @@ Foam::devicePatchField<T>::devicePatchField
         );                                        \
     return tmpfield;
 
-#define newtmpPatchFields(source, T)                              \
-    if (patchFieldType == "fixedValue")                           \
+#define newtmpPatchFields(source, T)                                           \
+    if (patchFieldType == "fixedValue" || patchFieldType == "codedFixedValue") \
     {                                                             \
         newtmpPatchField(deviceFixedValuePatchField, source, T)   \
     }                                                             \
