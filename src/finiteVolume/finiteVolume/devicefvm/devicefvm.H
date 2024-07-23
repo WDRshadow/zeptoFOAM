@@ -43,7 +43,7 @@ Description
 // #include "fvmD2dt2.H"
 #include "devicefvmDiv.H"
 #include "devicefvmLaplacian.H"
-// #include "fvmSup.H"
+#include "devicefvmSup.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
