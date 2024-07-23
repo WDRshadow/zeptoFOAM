@@ -2,6 +2,7 @@ fixedSizeMemoryPool
 memoryPool
 gradient
 gradMag
+fvmSuSpTest
 geoFieldCopy
 geoMeshFld
 laplacianFoamTest

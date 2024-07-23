@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ ! -f fvmSuSpTest ]]; then :
+   ./build $@
+fi
+./fvmSuSpTest
+
