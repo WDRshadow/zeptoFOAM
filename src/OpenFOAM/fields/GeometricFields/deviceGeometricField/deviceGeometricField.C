@@ -29,6 +29,16 @@ License
 #include "volMesh.H"
 #include "surfaceMesh.H"
 
+#define makedeviceGeometricField(Type)                                                                 \
+    typedef Foam::deviceGeometricField<Foam::Type, Foam::fvPatchField, Foam::volMesh> SSv##Type;       \
+    typedef Foam::deviceGeometricField<Foam::Type, Foam::fvsPatchField, Foam::surfaceMesh> SSs##Type;  \
+    defineTemplateTypeNameAndDebug(SSv##Type, 0);                                                      \
+    defineTemplateTypeNameAndDebug(SSs##Type, 0);
+
+makedeviceGeometricField(scalar)
+makedeviceGeometricField(vector)
+makedeviceGeometricField(tensor)
+
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 

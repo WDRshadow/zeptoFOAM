@@ -177,6 +177,19 @@ Foam::tmp<Foam::deviceField<Type>> Foam::max
     return tB;
 }
 
+tmp<deviceField<scalar>> fpos0
+(
+    const deviceField<scalar>& tA
+)
+{
+    tmp<deviceField<scalar>> tB = tA.clone();
+    deviceField<scalar>& tBRef = tB.ref();
+    std::visit([&tA, &tBRef](const auto& exec)
+               { exec.pos0(tA, tBRef); },
+                 tA.exec());
+    return tB;
+};
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

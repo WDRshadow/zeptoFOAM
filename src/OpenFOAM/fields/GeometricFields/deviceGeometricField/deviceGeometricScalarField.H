@@ -1,0 +1,60 @@
+/*---------------------------------------------------------------------------*\
+-------------------------------------------------------------------------------
+    Copyright (C) 2023-2024 CINECA
+    Copyright (C) 2011-2017 OpenFOAM Foundation
+-------------------------------------------------------------------------------
+License
+    This file is part of zeptoFOAM.
+
+    zeptoFOAM is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    zeptoFOAM is distributed in the hope that it will be useful, but
+    WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+    or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with zeptoFOAM.
+    If not, see <http://www.gnu.org/licenses/>.
+
+Class
+    deviceGeometricScalarField
+
+Description
+    Scalar specific part of the implementation of GeometricField.
+
+SourceFiles
+    deviceGeometricScalarField.H
+    deviceGeometricScalarField.C
+*/
+
+#ifndef device_Geometric_Scalar_Field_H
+#define device_Geometric_Scalar_Field_H
+
+#include "tmp.H"
+#include "deviceSurfaceFieldsFwd.H"
+#include "volMesh.H"
+#include "surfaceMesh.H"
+#include "fvPatchField.H"
+#include "fvsPatchField.H"
+
+namespace Foam
+{
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+//
+//- Compute the pos0 of a deviceGeometricField
+tmp<deviceSurfaceScalarField> pos0(const deviceSurfaceScalarField& fld);
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+} // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#endif
+
+// ************************************************************************* //

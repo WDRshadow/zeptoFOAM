@@ -85,6 +85,9 @@ protected:
 
 public:
 
+    //- Runtime type information
+    TypeName("deviceGeometricField");
+
     //- The value type the geometric field contains
     typedef Type value_type;
 

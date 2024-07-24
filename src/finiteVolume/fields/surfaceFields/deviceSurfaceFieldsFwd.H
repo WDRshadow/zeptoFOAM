@@ -35,6 +35,8 @@ SourceFiles
 #define Foam_deviceSurfaceFieldsFwd_H
 
 #include "fieldTypes.H"
+#include "surfaceMesh.H"
+#include "fvsPatchField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

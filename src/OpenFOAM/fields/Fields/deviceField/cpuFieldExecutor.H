@@ -187,6 +187,12 @@ public:
         scalar  val,
         deviceField<scalar>& fldB
     ) const;
+
+    void pos0
+    (
+	const deviceField<scalar>& fldA,
+        deviceField<scalar>& fldB
+    ) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

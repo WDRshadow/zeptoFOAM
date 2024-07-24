@@ -101,6 +101,11 @@ tmp<deviceField<Type>> lerp
     const deviceField<scalar>&
 );
 
+tmp<deviceField<scalar>> fpos0
+(
+    const deviceField<scalar>&
+);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

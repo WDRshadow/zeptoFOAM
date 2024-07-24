@@ -416,6 +416,21 @@ void Foam::cpuFieldExecutor::max
     }
 }
 
+void Foam::cpuFieldExecutor::pos0
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    scalar* const __restrict__ fldBPtr = fldB.begin();
+
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldBPtr[celli] = (fldAPtr[celli] >= 0) ? 1 : 0;
+    }
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecpuFieldExecutorFunctions(Type)                                                                               \

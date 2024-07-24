@@ -41,6 +41,7 @@ EXE_INC = \
     -IfiniteVolume/fvMatrices/deviceFvMatrix \
     -IfiniteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolation \
     -IfiniteVolume/interpolation/surfaceInterpolation/deviceSurfaceInterpolationScheme \
+    -IfiniteVolume/interpolation/surfaceInterpolation/limitedSchemes/deviceLimitedSurfaceInterpolationScheme \
     -IOpenFOAM/containers/deviceLists \
     -IOpenFOAM/fields/Fields/deviceField \
     -IOpenFOAM/fields/GeometricFields/deviceGeometricField \
