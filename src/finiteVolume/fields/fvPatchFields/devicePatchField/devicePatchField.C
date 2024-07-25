@@ -111,12 +111,20 @@ Foam::devicePatchField<T>::devicePatchField
         );                                        \
     return tmpfield;
 
-#define newtmpPatchFields(source, T)                                           \
-    if (patchFieldType == "fixedValue" || patchFieldType == "codedFixedValue") \
+#define newtmpPatchFields(source, T)                              \
+    if                                                            \
+    (                                                             \
+        patchFieldType == "fixedValue" ||                         \
+        patchFieldType == "codedFixedValue"                       \
+    )                                                             \
     {                                                             \
         newtmpPatchField(deviceFixedValuePatchField, source, T)   \
     }                                                             \
-    else if (patchFieldType == "zeroGradient")                    \
+    else if                                                       \
+    (                                                             \
+        patchFieldType == "zeroGradient" ||                       \
+        patchFieldType == "kqRWallFunction"                       \
+    )                                                             \
     {                                                             \
         newtmpPatchField(deviceZeroGradientPatchField, source, T) \
     }                                                             \
