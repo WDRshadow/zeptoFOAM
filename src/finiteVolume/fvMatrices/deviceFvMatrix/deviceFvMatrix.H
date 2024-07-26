@@ -262,6 +262,12 @@ public:
         void operator+=(const deviceFvMatrix<Type>&);
         void operator+=(const tmp<deviceFvMatrix<Type>>&);
 
+        void operator+=(const deviceGeometricField<Type, fvPatchField, volMesh>&);
+        void operator+=
+        (
+            const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
+        );
+
         //- Inplace negate
         void negate();
 

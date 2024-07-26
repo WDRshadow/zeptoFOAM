@@ -722,6 +722,19 @@ void Foam::deviceFvMatrix<Type>::operator+=(const tmp<deviceFvMatrix<Type>>& tfv
 }
 
 template<class Type>
+void Foam::deviceFvMatrix<Type>::operator+=(const deviceGeometricField<Type, fvPatchField, volMesh>& vf)
+{
+    source_ -= vf.internalField() * vf.mesh().V();
+}
+
+template<class Type>
+void Foam::deviceFvMatrix<Type>::operator+=(const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf)
+{
+    operator+=(tvf());
+    tvf.clear();
+}
+
+template<class Type>
 void Foam::deviceFvMatrix<Type>::operator-=(const deviceFvMatrix<Type>& fvmv)
 {
     internalCoeffs_ -= fvmv.internalCoeffs_;

@@ -204,11 +204,11 @@ public:
 
         //- Return the explicit correction to the face-interpolate
         //  for the given field
-        /*virtual tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>
-        correction(const GeometricField<Type, fvPatchField, volMesh>&) const
+        virtual tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+        correction(const deviceGeometricField<Type, fvPatchField, volMesh>&) const
         {
             return nullptr;
-        }*/
+        }
 
         //- Return the face-interpolate of the given cell field
         //  with explicit correction dotted with given field Sf

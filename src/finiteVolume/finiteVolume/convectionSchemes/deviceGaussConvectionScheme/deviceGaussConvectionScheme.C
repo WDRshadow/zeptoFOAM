@@ -27,9 +27,11 @@ License
 #include "deviceFvMatrix.H"
 
 #ifdef have_cuda
-template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cudaGaussConvectionSchemeExecutor();
+template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor 
+Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cudaGaussConvectionSchemeExecutor();
 #else
-template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cpuGaussConvectionSchemeExecutor();
+template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor 
+Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cpuGaussConvectionSchemeExecutor();
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -72,17 +74,7 @@ deviceGaussConvectionScheme<Type>::flux
     const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
-    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> sf
-    (
-        new deviceGeometricField<Type, fvsPatchField, surfaceMesh>
-        (
-            "test",
-            vf.mesh()
-        )
-    );
-    return sf;
-
-    // return faceFlux*interpolate(faceFlux, vf);
+    return faceFlux*interpolate(faceFlux, vf);
 }
 
 template<class Type>
@@ -93,8 +85,6 @@ deviceGaussConvectionScheme<Type>::fvmDiv
     const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
-
-
     tmp<deviceFvMatrix<Type>> tfvm
     (
         new deviceFvMatrix<Type>
@@ -194,8 +184,7 @@ deviceGaussConvectionScheme<Type>::fvmDiv
 
     if (tinterpScheme_().corrected())
     {
-        NotImplemented;
-        // fvm += fvc::surfaceIntegrate(faceFlux*tinterpScheme_().correction(vf));
+        fvm += devicefvc::surfaceIntegrate(faceFlux*tinterpScheme_().correction(vf));
     }
 
     return tfvm;
