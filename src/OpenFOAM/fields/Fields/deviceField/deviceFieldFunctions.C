@@ -147,6 +147,36 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
     return tB;
 };
 
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::min
+(
+    const deviceField<Type>& tA,
+    const scalar val
+)
+{
+    tmp<deviceField<Type>> tB = tA.clone();
+    deviceField<Type>& tBRef = tB.ref();
+    std::visit([&tA, val, &tBRef](const auto& exec)
+               { exec.min(tA, val, tBRef); },
+                 tA.exec());
+    return tB;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::max
+(
+    const deviceField<Type>& tA,
+    const scalar val
+)
+{
+    tmp<deviceField<Type>> tB = tA.clone();
+    deviceField<Type>& tBRef = tB.ref();
+    std::visit([&tA, val, &tBRef](const auto& exec)
+               { exec.max(tA, val, tBRef); },
+                 tA.exec());
+    return tB;
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
@@ -186,6 +216,16 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
 template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::neg
 (
         const Foam::deviceField<Foam::scalar>& tA
+);
+template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::min
+(
+    const deviceField<Foam::scalar>& tA,
+    const scalar val
+);
+template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::max
+(
+    const deviceField<Foam::scalar>& tA,
+    const scalar val
 );
 
 makedeviceFieldFunctions(scalar)

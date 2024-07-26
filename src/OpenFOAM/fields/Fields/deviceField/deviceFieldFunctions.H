@@ -80,6 +80,20 @@ tmp<deviceField<Type>> neg
 );
 
 template<class Type>
+tmp<deviceField<Type>> min
+(
+    const deviceField<Type>&,
+    const scalar
+);
+
+template<class Type>
+tmp<deviceField<Type>> max
+(
+    const deviceField<Type>&,
+    const scalar
+);
+
+template<class Type>
 tmp<deviceField<Type>> lerp
 (
     const deviceField<Type>&,

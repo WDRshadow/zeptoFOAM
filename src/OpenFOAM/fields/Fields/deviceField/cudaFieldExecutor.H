@@ -175,6 +175,20 @@ public:
         const deviceField<scalar>& fldA,
         deviceField<scalar>& fldB
     ) const;
+
+    void min
+    (
+        const deviceField<scalar>& fldA,
+        scalar val,
+        deviceField<scalar>& fldB
+    ) const;
+
+    void max
+    (
+        const deviceField<scalar>& fldA,
+        scalar  val,
+        deviceField<scalar>& fldB
+    ) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

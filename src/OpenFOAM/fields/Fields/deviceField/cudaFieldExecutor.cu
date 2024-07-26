@@ -447,6 +447,42 @@ void cudaNeg
     }
 }
 
+__global__
+void cudaMin
+(
+    const int size,
+    const double val,
+    const double* fldAPtr,
+    double* fldBPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        fldBPtr[celli] = min(fldAPtr[celli], val);
+    }
+}
+
+__global__
+void cudaMax
+(
+    const int size,
+    const double val,
+    const double* fldAPtr,
+    double* fldBPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        fldBPtr[celli] = max(fldAPtr[celli], val);
+    }
+}
+
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
@@ -833,6 +869,52 @@ void Foam::cudaFieldExecutor::neg
         cudaNeg<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             fldA.size(),
+            fldAPtr,
+            fldBPtr
+        );
+    }
+    return;
+}
+
+void Foam::cudaFieldExecutor::min
+(
+    const deviceField<scalar>& fldA,
+    scalar val,
+    deviceField<scalar>& fldB
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        cudaMin<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            val,
+            fldAPtr,
+            fldBPtr
+        );
+    }
+    return;
+}
+
+void Foam::cudaFieldExecutor::max
+(
+    const deviceField<scalar>& fldA,
+    scalar  val,
+    deviceField<scalar>& fldB
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        cudaMax<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            val,
             fldAPtr,
             fldBPtr
         );
