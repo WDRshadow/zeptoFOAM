@@ -33,8 +33,8 @@ SourceFiles
 #define Foam_deviceVolFieldsFwd_H
 
 #include "fieldTypes.H"
-#include "volMesh.H"
 #include "fvPatchField.H"
+#include "volMesh.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
