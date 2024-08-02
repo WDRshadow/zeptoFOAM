@@ -28,6 +28,7 @@ License
 #include <cuda.h>
 #include <cuda_runtime_api.h>
 #include <cusparse.h>
+#include "error.H"
 
 #define NUM_THREADS_PER_BLOCK 128
 #define CUDA_MEM_ALIGN_BYTES 16
