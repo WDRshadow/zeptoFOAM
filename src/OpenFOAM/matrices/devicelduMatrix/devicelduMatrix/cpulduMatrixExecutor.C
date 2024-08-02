@@ -28,13 +28,13 @@ License
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void Foam::cpulduMatrixExecutor::computeSumAOffDiag
+void Foam::cpulduMatrixExecutor::computeSumDiag
 (
     const devicelduMatrix& matrix,
-    deviceField<scalar>& sumA
+    deviceField<scalar>& diag
 ) const
 {
-    scalar* const __restrict__ sumAPtr = sumA.begin();
+    scalar* const __restrict__ diagPtr = diag.begin();
 
     const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
     const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
@@ -44,13 +44,57 @@ void Foam::cpulduMatrixExecutor::computeSumAOffDiag
 
     const label nFaces = matrix.mesh().nInternalFaces();
 
-    for (int facei = 0; facei < nFaces; ++facei)
+    for (label facei=0; facei<nFaces; ++facei)
     {
-        sumAPtr[uPtr[facei]] += lowerPtr[facei];
-        sumAPtr[lPtr[facei]] += upperPtr[facei];
+        diagPtr[uPtr[facei]] += lowerPtr[facei];
+        diagPtr[lPtr[facei]] += upperPtr[facei];
     }
+}
 
-    return;
+void Foam::cpulduMatrixExecutor::computeNegSumDiag
+(
+    const devicelduMatrix& matrix,
+    deviceField<scalar>& diag
+) const
+{
+    scalar* const __restrict__ diagPtr = diag.begin();
+
+    const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+
+    const label nFaces = matrix.mesh().nInternalFaces();
+
+    for (label facei=0; facei<nFaces; ++facei)
+    {
+        diagPtr[uPtr[facei]] -= lowerPtr[facei];
+        diagPtr[lPtr[facei]] -= upperPtr[facei];
+    }
+}
+
+void Foam::cpulduMatrixExecutor::computeSumMagOffDiag
+(
+    const devicelduMatrix& matrix,
+    deviceField<scalar>& sumOff
+) const
+{
+    scalar* const __restrict__ sumOffPtr = sumOff.begin();
+
+    const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+    const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+    const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+    const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+
+    const label nFaces = matrix.mesh().nInternalFaces();
+
+    for (label facei=0; facei<nFaces; ++facei)
+    {
+        sumOffPtr[uPtr[facei]] += mag(lowerPtr[facei]);
+        sumOffPtr[lPtr[facei]] += mag(upperPtr[facei]);
+    }
 }
 
 void Foam::cpulduMatrixExecutor::computeSumAInterfaces

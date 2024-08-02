@@ -217,9 +217,16 @@ public:
             //  Solver controls read from fvSolution
             SolverPerformance<Type> solve();
 
-            ////- Relax matrix (for steady-state solution).
+            //- Relax matrix (for steady-state solution).
+            //  alpha = 1 : diagonally equal
+            //  alpha < 1 : diagonally dominant
+            //  alpha = 0 : do nothing
+            //  Note: Requires positive diagonal.
+            void relax(const scalar alpha);
+	    
+	    ////- Relax matrix (for steady-state solution).
             ////  alpha is read from controlDict
-            //void relax();
+            void relax();
 
             //- Return the matrix scalar diagonal
             tmp<deviceField<scalar>> D() const;

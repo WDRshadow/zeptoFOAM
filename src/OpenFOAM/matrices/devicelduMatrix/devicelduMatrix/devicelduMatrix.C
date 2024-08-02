@@ -339,7 +339,6 @@ void Foam::devicelduMatrix::sumA
     deviceField<scalar>& sumA
 ) const
 {
-
     sumA = this->diag();
 
     std::visit
@@ -350,7 +349,7 @@ void Foam::devicelduMatrix::sumA
         ]
         (const auto& exec)
         {
-            exec.computeSumAOffDiag
+            exec.computeSumDiag
             (
                 *this,
                 sumA
@@ -358,8 +357,6 @@ void Foam::devicelduMatrix::sumA
         },
         exec_
     );
-
-    return;
 }
 
 //- Sum the coefficients on each row of the matrix

@@ -31,6 +31,78 @@ Description
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+void Foam::devicelduMatrix::sumDiag()
+{
+    deviceField<scalar>& diag = this->diag();
+
+    std::visit
+    (
+        [
+            this,
+            &diag
+        ]
+        (const auto& exec)
+        {
+            exec.computeSumDiag
+            (
+                *this,
+                diag
+            );
+        },
+        exec_
+    );
+}
+
+
+void Foam::devicelduMatrix::negSumDiag()
+{
+    deviceField<scalar>& diag = this->diag();
+
+    std::visit
+    (
+        [
+            this,
+            &diag
+        ]
+        (const auto& exec)
+        {
+            exec.computeNegSumDiag
+            (
+                *this,
+                diag
+            );
+        },
+        exec_
+    );
+}
+
+
+void Foam::devicelduMatrix::sumMagOffDiag
+(
+    deviceField<scalar>& sumOff
+) const
+{
+    std::visit
+    (
+        [
+            this,
+            &sumOff
+        ]
+        (const auto& exec)
+        {
+            exec.computeSumMagOffDiag
+            (
+                *this,
+                sumOff
+            );
+        },
+        exec_
+    );
+}
+
+
+// * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+
 void Foam::devicelduMatrix::operator+=(const devicelduMatrix& A)
 {
     if (A.diagPtr_)

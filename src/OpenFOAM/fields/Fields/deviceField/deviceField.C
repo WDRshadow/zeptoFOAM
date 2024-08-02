@@ -293,11 +293,12 @@ void Foam::deviceField<Type>::operator/=(const scalar& value)
 template<class Type>
 Foam::tmp<Foam::deviceField<Type>> Foam::operator-
 (
-    deviceField<Type>& tA
+    const deviceField<Type>& tA
 )
 {
-    tA.negate();
-    return tA;
+    tmp<deviceField<Type>> tC = tA.clone();
+    tC.ref().negate();
+    return tC;
 }
 
 template<class Type>
@@ -377,7 +378,7 @@ template class Foam::deviceField<Foam::tensor>;
 
 #define makeFieldUnaryGlobalOperator(deviceField, TypeA, Op)                  \
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
-        Foam::deviceField<Foam::TypeA>& tA                                    \
+        const Foam::deviceField<Foam::TypeA>& tA                              \
     );
 
 #define makeFieldGlobalOperator(deviceField, TypeA, TypeB, Op)                \

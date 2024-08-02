@@ -38,12 +38,6 @@ namespace Foam
 namespace fv
 {
 
-#ifdef have_cuda
-template<class Type, class GType> deviceGaussLaplacianSchemeExecutor deviceGaussLaplacianScheme<Type, GType>::exec_ = cudaGaussLaplacianSchemeExecutor();
-#else
-template<class Type, class GType> deviceGaussLaplacianSchemeExecutor deviceGaussLaplacianScheme<Type, GType>::exec_ = cpuGaussLaplacianSchemeExecutor();
-#endif
-
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<class Type, class GType>
@@ -162,32 +156,8 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
     const label numPatches = vf.mesh().boundaryMesh().size();
     const label nFaces = vf.mesh().nInternalFaces();
 
-    std::visit
-    (
-        [
-            nFaces,
-            &owner,
-            &neighbour,
-            &gammaMagSfi,
-            &deltaCoeffsi,
-            &diag,
-            &upper
-        ]
-        (const auto& exec)
-        {
-            exec.fvmLaplacianUncorrectedInternal
-            (
-                nFaces,
-                owner,
-                neighbour,
-                gammaMagSfi,
-                deltaCoeffsi,
-                diag,
-                upper
-            );
-        },
-        exec_
-    );
+    upper = deltaCoeffsi * gammaMagSfi;
+    fvm.negSumDiag();
 
     for (label patchi = 0; patchi < numPatches; ++patchi)
     {
@@ -206,31 +176,8 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
                     vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
             const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
 
-            std::visit
-            (
-                [
-                    patchSize,
-                    &gammaMagSfbf,
-                    &gradientInternalCoeffs,
-                    &gradientBoundaryCoeffs,
-                    &internalCoeffs,
-                    &boundaryCoeffs
-                ]
-                (const auto& exec)
-                {
-                    exec.template fvmLaplacianUncorrectedBoundary<Type>
-                    (
-                        patchSize,
-                        gammaMagSfbf,
-                        gradientInternalCoeffs,
-                        gradientBoundaryCoeffs,
-                        internalCoeffs,
-                        boundaryCoeffs
-                    );
-                },
-                exec_
-            );
-
+	    internalCoeffs = gradientInternalCoeffs * gammaMagSfbf;
+            boundaryCoeffs = gradientBoundaryCoeffs * (-gammaMagSfbf);
         }
         else
         {
@@ -240,31 +187,8 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
             tmp<deviceField<Type>> tgradientBoundaryCoeffs = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
             const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
 
-            std::visit
-            (
-                [
-                    patchSize,
-                    &gammaMagSfbf,
-                    &gradientInternalCoeffs,
-                    &gradientBoundaryCoeffs,
-                    &internalCoeffs,
-                    &boundaryCoeffs
-                ]
-                (const auto& exec)
-                {
-                    exec.template fvmLaplacianUncorrectedBoundary<Type>
-                    (
-                        patchSize,
-                        gammaMagSfbf,
-                        gradientInternalCoeffs,
-                        gradientBoundaryCoeffs,
-                        internalCoeffs,
-                        boundaryCoeffs
-                    );
-                },
-                exec_
-            );
-
+	    internalCoeffs = gradientInternalCoeffs * gammaMagSfbf;
+	    boundaryCoeffs = gradientBoundaryCoeffs * (-gammaMagSfbf);
         }
     }
 

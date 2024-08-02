@@ -308,6 +308,205 @@ const Foam::dictionary& Foam::deviceFvMatrix<Type>::solverDict() const
     );
 }
 
+template<class Type>
+void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
+{
+    if (alpha <= 0)
+    {
+        return;
+    }
+
+    // DebugInFunction
+    //     << "Relaxing " << psi_.name() << " by " << alpha << endl;
+
+    deviceField<Type>& S = source();
+    deviceField<scalar>& D = diag();
+
+    // Store the current unrelaxed diagonal for use in updating the source
+    deviceField<scalar> D0(D);
+
+    // Calculate the sum-mag off-diagonal from the interior faces
+    deviceField<scalar> sumOff(D.size(), Zero);
+    sumMagOffDiag(sumOff);
+
+    // Handle the boundary contributions to the diagonal
+    const deviceField<label>& owner = psi_.mesh().owner();
+    label numPatches = psi_.boundaryField().numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        const devicePatchField<Type>& ptf = psi_.boundaryField()[patchi];
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+
+        if (ptf.size())
+        {
+            const deviceField<label>& owner = psi_.mesh().owner();
+	    deviceField<Type>& iCoeffs = internalCoeffs_[patchi];
+
+            if (ptf.coupled())
+            {
+                const deviceField<Type>& pCoeffs = boundaryCoeffs_[patchi];
+
+                // For coupled boundaries add the diagonal and
+                // off-diagonal contributions
+                std::visit
+		(
+		    [beginFace, &owner, &iCoeffs, &pCoeffs, &D, &sumOff](const auto& exec)
+                    { 
+		        exec.template coupledPatchRelax<Type>(beginFace, owner, iCoeffs, pCoeffs, D, sumOff); 
+		    },
+                    exec_
+		);
+            }
+            else
+            {
+                // For non-coupled boundaries add the maximum magnitude diagonal
+                // contribution to ensure stability
+                std::visit
+                (
+                    [beginFace, &owner, &iCoeffs, &D](const auto& exec)
+                    {
+                        exec.template nonCoupledPatchRelax<Type>(beginFace, owner, iCoeffs, D);
+                    },
+                    exec_
+                );
+            }
+        }
+    }
+
+    /* if (debug)
+    {
+        // Calculate amount of non-dominance.
+        label nNon = 0;
+        scalar maxNon = 0.0;
+        scalar sumNon = 0.0;
+        forAll(D, celli)
+        {
+            scalar d = (sumOff[celli] - D[celli])/mag(D[celli]);
+
+            if (d > 0)
+            {
+                nNon++;
+                maxNon = max(maxNon, d);
+                sumNon += d;
+            }
+        }
+
+        reduce(nNon, sumOp<label>(), UPstream::msgType(), psi_.mesh().comm());
+        reduce
+        (
+            maxNon,
+            maxOp<scalar>(),
+            UPstream::msgType(),
+            psi_.mesh().comm()
+        );
+        reduce
+        (
+            sumNon,
+            sumOp<scalar>(),
+            UPstream::msgType(),
+            psi_.mesh().comm()
+        );
+        sumNon /= returnReduce
+        (
+            D.size(),
+            sumOp<label>(),
+            UPstream::msgType(),
+            psi_.mesh().comm()
+        );
+
+        InfoInFunction
+            << "Matrix dominance test for " << psi_.name() << nl
+            << "    number of non-dominant cells   : " << nNon << nl
+            << "    maximum relative non-dominance : " << maxNon << nl
+            << "    average relative non-dominance : " << sumNon << nl
+            << endl;
+    } */
+
+
+    // Ensure the matrix is diagonally dominant...
+    // Assumes that the central coefficient is positive and ensures it is
+    std::visit
+    (
+        [&D, &sumOff](const auto& exec)
+        {
+            exec.template diagRelax(D, sumOff);
+        },
+        exec_
+    );
+
+    // ... then relax
+    D /= alpha;
+
+    // Now remove the diagonal contribution from coupled boundaries
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        const devicePatchField<Type>& ptf = psi_.boundaryField()[patchi];
+        const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+
+        if (ptf.size())
+        {
+            const deviceField<label>& owner = psi_.mesh().owner();
+	    deviceField<Type>& iCoeffs = internalCoeffs_[patchi];
+
+            if (ptf.coupled())
+            {
+		std::visit
+                (
+                    [beginFace, &owner, &iCoeffs, &D](const auto& exec)
+                    {
+                        exec.template coupledPatchUnrelax<Type>(beginFace, owner, iCoeffs, D);
+                    },
+                    exec_
+                );
+            }
+            else
+            {
+		std::visit
+                (
+                    [beginFace, &owner, &iCoeffs, &D](const auto& exec)
+                    {
+                        exec.template nonCoupledPatchUnrelax<Type>(beginFace, owner, iCoeffs, D);
+                    },
+                    exec_
+                );
+	    }
+        }
+    }
+    
+    // Finally add the relaxation contribution to the source.
+    S += psi_.internalField() * (D - D0);
+}
+
+template<class Type>
+void Foam::deviceFvMatrix<Type>::relax()
+{
+    word name = psi_.geometricField().select
+    (
+#if OPENFOAM >= 2312
+        psi_.geometricField().mesh().data().isFinalIteration()
+#else
+        psi_.geometricField().mesh().data::template getOrDefault<bool>
+        (
+            "finalIteration",
+            false
+        )
+#endif
+    );
+
+    scalar relaxCoeff = 0;
+
+#if OPENFOAM >= 2312
+    if (psi_.geometricField().mesh().relaxEquation(name, relaxCoeff))
+    {
+        relax(relaxCoeff);
+    }
+#else
+    if (psi_.geometricField().mesh().relaxEquation(name))
+    {
+        relax(psi_.geometricField().mesh().equationRelaxationFactor(name));
+    }
+#endif
+}
 
 template<class Type>
 Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::deviceFvMatrix<Type>::D() const

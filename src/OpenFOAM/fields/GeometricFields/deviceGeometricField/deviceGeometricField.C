@@ -57,6 +57,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(GeoMesh::size(mesh.openFoamMesh()), reinterpret_cast<Type*>(geometricField.data())),
     boundaryField_(internalField_, mesh, geometricField.boundaryFieldRef(false)),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(geometricField.timeIndex())
 {
 }
@@ -76,6 +77,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(GeoMesh::size(mesh.openFoamMesh()), geometricField),
     boundaryField_(internalField_, mesh),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
@@ -95,6 +97,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(GeoMesh::size(mesh.openFoamMesh()), Zero),
     boundaryField_(internalField_, mesh, Zero, patchFieldType),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
@@ -115,6 +118,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(GeoMesh::size(mesh.openFoamMesh()), value),
     boundaryField_(internalField_, mesh, value, patchFieldType),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(mesh.openFoamMesh().time().timeIndex())
 {
 }
@@ -131,6 +135,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(vf.internalField()),
     boundaryField_(internalField_, vf.boundaryField()),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(vf.timeIndex())
 {
 }
@@ -147,6 +152,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(tvf.ref().internalField()),
     boundaryField_(internalField_, tvf.ref().boundaryField()),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(tvf.ref().timeIndex())
 {
 }
@@ -164,6 +170,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     internalField_(vf.ref().internalField()),
     boundaryField_(internalField_, vf.ref().boundaryField()),
     field0Ptr_(nullptr),
+    fieldPrevIterPtr_(nullptr),
     timeIndex_(vf.ref().timeIndex())
 {
 }
@@ -176,6 +183,9 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::~deviceGeometricField()
 {
     if (field0Ptr_)
         delete field0Ptr_;
+
+    if (fieldPrevIterPtr_)
+        delete fieldPrevIterPtr_;
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
@@ -281,6 +291,55 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::component(const label dir
     return tvf;
 }
 
+template<class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::relax(const scalar alpha)
+{
+    // DebugInFunction
+    //    << "Relaxing" << nl << this->info() << " by " << alpha << endl;
+
+    const deviceGeometricField<Type, PatchField, GeoMesh>& prIter = prevIter();
+    *this = prIter + (*this - prIter) * alpha;
+}
+
+template<class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::relax()
+{
+    word name = this->name();
+
+#if OPENFOAM >= 2312
+    if (this->geometricField().mesh().data().isFinalIteration())
+    {
+        name += "Final";
+    }
+#else
+    if
+    (
+        this->geometricField().mesh().data::template getOrDefault<bool>
+        (
+            "finalIteration",
+            false
+        )
+    )
+    {
+        name += "Final";
+    }
+#endif
+
+    scalar relaxCoeff = 1;
+
+#if OPENFOAM >= 2312
+    if (this->geometricField().mesh().relaxField(name, relaxCoeff))
+    {
+        relax(relaxCoeff);
+    }
+#else
+    if (this->geometricField().mesh().relaxField(name))
+    {
+        relax(this->geometricField().mesh().fieldRelaxationFactor(name));
+    }
+#endif
+}
+
 // Copies data in memory pool from OpenFOAM geometric volume field
 template <class Type, template<class> class PatchField, class GeoMesh>
 void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::copyIn
@@ -344,7 +403,6 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storeOldTime() const
 //        }
     if (field0Ptr_)
     {
-
         field0Ptr_->storeOldTime();
         field0Ptr_->internalField_ = this->internalField_;
         label numPatches = this->mesh_.boundaryMesh().size();
@@ -398,6 +456,45 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::oldTime()
         .oldTime();
 
     return *field0Ptr_;
+}
+
+template<class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storePrevIter()
+{
+    if (!fieldPrevIterPtr_)
+    {
+        /* DebugInFunction
+            << "Allocating previous iteration field" << nl
+            << this->info() << endl; */
+
+        fieldPrevIterPtr_ = new deviceGeometricField<Type, PatchField, GeoMesh>
+        (
+            this->name() + "PrevIter",
+            this->mesh(),
+	    this->geometricField()
+        );
+    }
+    else
+    {
+	*fieldPrevIterPtr_ = *this;
+    }
+}
+
+template<class Type, template<class> class PatchField, class GeoMesh>
+const Foam::deviceGeometricField<Type, PatchField, GeoMesh>&
+Foam::deviceGeometricField<Type, PatchField, GeoMesh>::prevIter() const
+{
+    if (!fieldPrevIterPtr_)
+    {
+	Info << " prevIter no data " << nl;
+        FatalErrorInFunction
+            << "previous iteration field" << endl /*<< this->info()*/ << endl
+            << "  not stored."
+            << "  Use field.storePrevIter() at start of iteration."
+            << abort(FatalError);
+    }
+
+    return *fieldPrevIterPtr_;
 }
 
 template <class Type, template<class> class PatchField, class GeoMesh>
@@ -491,7 +588,7 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator-=
 template <class Type, template<class> class PatchField, class GeoMesh>
 void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator*=
 (
-    const Foam::deviceGeometricField<scalar, PatchField, GeoMesh>& vf // TODO
+    const Foam::deviceGeometricField<scalar, PatchField, GeoMesh>& vf
 )
 {
     this->internalField_ *= vf.internalField();
@@ -653,7 +750,7 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 template <class Type, template<class> class PatchField, class GeoMesh>
 Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
-    const deviceGeometricField<scalar, PatchField, GeoMesh>& tA, // TODO
+    const deviceGeometricField<scalar, PatchField, GeoMesh>& tA,
     const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB
 )
 {

@@ -29,25 +29,68 @@ License
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
 __global__
-void cudaComputeSumAOffDiag
+void cudaComputeSumDiag
 (
     const int nInternalFaces,
     const int * const owner,
     const int * const neighbour,
     const double * const upper,
     const double * const lower,
-    double * const sumA
+    double * const diag
 )
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    for(int facei = idx; facei < nInternalFaces; facei += stride)
-
+    for(int facei=idx; facei<nInternalFaces; facei+=stride)
     {
         int own = owner[facei];
         int nei = neighbour[facei];
-        atomicAdd(&sumA[own], upper[facei]);
-        atomicAdd(&sumA[nei], lower[facei]);
+        atomicAdd(&diag[own], upper[facei]);
+        atomicAdd(&diag[nei], lower[facei]);
+    }
+}
+
+__global__
+void cudaComputeNegSumDiag
+(
+    const int nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const upper,
+    const double * const lower,
+    double * const diag
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei=idx; facei<nInternalFaces; facei+=stride)
+    {
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        atomicAdd(&diag[own], -upper[facei]);
+        atomicAdd(&diag[nei], -lower[facei]);
+    }
+}
+
+__global__
+void cudaComputeSumMagOffDiag
+(
+    const int nInternalFaces,
+    const int * const owner,
+    const int * const neighbour,
+    const double * const upper,
+    const double * const lower,
+    double * const sumOff
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei=idx; facei<nInternalFaces; facei+=stride)
+    {
+        int own = owner[facei];
+        int nei = neighbour[facei];
+        atomicAdd(&sumOff[own], fabs(upper[facei]));
+        atomicAdd(&sumOff[nei], fabs(lower[facei]));
     }
 }
 
@@ -218,10 +261,10 @@ void cudaComputeFaceH
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-void Foam::cudalduMatrixExecutor::computeSumAOffDiag
+void Foam::cudalduMatrixExecutor::computeSumDiag
 (
     const devicelduMatrix& matrix,
-    deviceField<scalar>& sumA
+    deviceField<scalar>& diag
 ) const
 {
     const label nFaces = matrix.mesh().nInternalFaces();
@@ -230,17 +273,64 @@ void Foam::cudalduMatrixExecutor::computeSumAOffDiag
     const deviceField<scalar>& upper = matrix.upper();
     const deviceField<scalar>& lower = matrix.lower();
     const int numBlocks = SET_NUM_BLOCKS(nFaces);
-    cudaComputeSumAOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    cudaComputeSumDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         nFaces,
         owner.cdata(),
         neighbour.cdata(),
         upper.cdata(),
         lower.cdata(),
-        sumA.data()
+        diag.data()
     );
     CHECK_LAST_CUDA_ERROR();
-    return;
+}
+
+void Foam::cudalduMatrixExecutor::computeNegSumDiag
+(
+    const devicelduMatrix& matrix,
+    deviceField<scalar>& diag
+) const
+{
+    const label nFaces = matrix.mesh().nInternalFaces();
+    const deviceField<label>& owner = matrix.mesh().owner();
+    const deviceField<label>& neighbour = matrix.mesh().neighbour();
+    const deviceField<scalar>& upper = matrix.upper();
+    const deviceField<scalar>& lower = matrix.lower();
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
+    cudaComputeNegSumDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        upper.cdata(),
+        lower.cdata(),
+        diag.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
+}
+
+void Foam::cudalduMatrixExecutor::computeSumMagOffDiag
+(
+    const devicelduMatrix& matrix,
+    deviceField<scalar>& sumOff
+) const
+{
+    const label nFaces = matrix.mesh().nInternalFaces();
+    const deviceField<label>& owner = matrix.mesh().owner();
+    const deviceField<label>& neighbour = matrix.mesh().neighbour();
+    const deviceField<scalar>& upper = matrix.upper();
+    const deviceField<scalar>& lower = matrix.lower();
+    const int numBlocks = SET_NUM_BLOCKS(nFaces);
+    cudaComputeSumMagOffDiag<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nFaces,
+        owner.cdata(),
+        neighbour.cdata(),
+        upper.cdata(),
+        lower.cdata(),
+        sumOff.data()
+    );
+    CHECK_LAST_CUDA_ERROR();
 }
 
 void Foam::cudalduMatrixExecutor::computeSumAInterfaces

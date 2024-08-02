@@ -26,9 +26,126 @@ License
 
 // * * * * * * * * * * * * * * * * CUDA Kernels  * * * * * * * * * * * * * * //
 
+template<int nComps>
+__global__
+void cudaCoupledPatchRelax
+(
+    const int beginFace,
+    const int nPatchFaces,
+    const int* owner,
+    const double * const iCoeffs,
+    const double * const pCoeffs,
+          double * const D,
+	  double * const sumOff
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei=idx; facei<nPatchFaces; facei+=stride)
+    {
+        const int own = owner[beginFace + facei];
+	atomicAdd(&D[own], iCoeffs[nComps*facei + 0]);
+	atomicAdd(&sumOff[own], fabs(pCoeffs[nComps*facei + 0]));
+    }
+}
 
 template<int nComps>
-__global__ // CUDA_SERIAL
+__global__
+void cudaNonCoupledPatchRelax
+(
+    const int beginFace,
+    const int nPatchFaces,
+    const int* owner,
+    const double * const iCoeffs,
+          double * const D
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei=idx; facei<nPatchFaces; facei+=stride)
+    {
+        double maxCmptMag = 0.;
+	double cmptMag;
+	for(int iComp=0; iComp<nComps; ++iComp)
+	{
+	    cmptMag = fabs(iCoeffs[nComps*facei + iComp]);
+            if(cmptMag > maxCmptMag)
+	    {
+                maxCmptMag = cmptMag;
+	    }
+	}
+
+        atomicAdd(&D[owner[beginFace + facei]], maxCmptMag);
+    }
+}
+
+__global__
+void cudaDiagRelax
+(
+    const int nCells,
+    const double * const sumOff,
+          double * const D
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli=idx; celli<nCells; celli+=stride)
+    {
+        D[celli] = max(fabs(D[celli]), sumOff[celli]);
+    }
+}
+
+template<int nComps>
+__global__
+void cudaCoupledPatchUnrelax
+(
+    const int beginFace,
+    const int nPatchFaces,
+    const int* owner,
+    const double * const iCoeffs,
+          double * const D
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei=idx; facei<nPatchFaces; facei+=stride)
+    {
+        atomicAdd(&D[owner[beginFace + facei]], -iCoeffs[nComps*facei + 0]);
+    }
+}
+
+template<int nComps>
+__global__
+void cudaNonCoupledPatchUnrelax
+(
+    const int beginFace,
+    const int nPatchFaces,
+    const int* owner,
+    const double * const iCoeffs,
+          double * const D
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei=idx; facei<nPatchFaces; facei+=stride)
+    {
+        double cmptVal;
+        double cmptMin = 0.; // TODO DBL_MAX;
+        for(int iComp=0; iComp<nComps; ++iComp)
+        {
+            cmptVal = iCoeffs[nComps*facei + iComp];
+            if(cmptVal < cmptMin)
+            {
+                cmptMin = cmptVal;
+            }
+        }
+
+        atomicAdd(&D[owner[beginFace + facei]], -cmptMin);
+    }
+}
+
+template<int nComps>
+__global__
 void cudaSetReference
 (
     const int celli,
@@ -57,7 +174,6 @@ void cudaAddBoundaryDiagToInternalField
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
     for(int facei = idx; facei < size; facei += stride)
-
     {
         atomicAdd(&diag[owner[facei + beginFace]], internalCoeffs[facei]);
     }
@@ -77,7 +193,6 @@ void cudaAddCmptAvBoundaryDiagToInternalField
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
     for(int facei = idx; facei < size; facei += stride)
-
     {
         double cmptAv = 0.0;
         for(int iComp = 0; iComp < nComps; ++iComp)
@@ -103,7 +218,6 @@ void cudaAddToSource
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
     for(int facei = idx; facei < size; facei += stride)
-
     {
         for(int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -128,7 +242,6 @@ void cudaCoupledAddToSource
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
     for(int facei = idx; facei < size; facei += stride)
-
     {
         for(int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -144,6 +257,129 @@ namespace Foam
 {
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
+
+template<class Type>
+void Foam::cudaFvMatrixExecutor::coupledPatchRelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,
+    const deviceField<Type>& iCoeffs,
+    const deviceField<Type>& pCoeffs,
+    deviceField<scalar>& D,
+    deviceField<scalar>& sumOff
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    const int numBlocks = SET_NUM_BLOCKS(iCoeffs.size());
+    if (numBlocks)
+    {
+        cudaCoupledPatchRelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+	    iCoeffs.size(),
+            owner.cdata(),
+            reinterpret_cast<const double*>(iCoeffs.cdata()),
+            reinterpret_cast<const double*>(pCoeffs.cdata()),
+            D.data(),
+	    sumOff.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+}
+
+template<class Type>
+void Foam::cudaFvMatrixExecutor::nonCoupledPatchRelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,
+    const deviceField<Type>& iCoeffs,
+    deviceField<scalar>& D
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    const int numBlocks = SET_NUM_BLOCKS(iCoeffs.size());
+    if (numBlocks)
+    {
+        cudaNonCoupledPatchRelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+	    iCoeffs.size(),
+            owner.cdata(),
+            reinterpret_cast<const double*>(iCoeffs.cdata()),
+            D.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+}
+
+void Foam::cudaFvMatrixExecutor::diagRelax
+(
+    const deviceField<scalar>& sumOff,
+    deviceField<scalar>& D
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(D.size());
+    if (numBlocks)
+    {
+        cudaDiagRelax<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+	    D.size(),
+            sumOff.cdata(),
+	    D.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+}
+
+template<class Type>
+void Foam::cudaFvMatrixExecutor::coupledPatchUnrelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,
+    const deviceField<Type>& iCoeffs,
+    deviceField<scalar>& D
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    const int numBlocks = SET_NUM_BLOCKS(iCoeffs.size());
+    if (numBlocks)
+    {
+        cudaCoupledPatchUnrelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+	    iCoeffs.size(),
+            owner.cdata(),
+            reinterpret_cast<const double*>(iCoeffs.cdata()),
+            D.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+}
+
+template<class Type>
+void Foam::cudaFvMatrixExecutor::nonCoupledPatchUnrelax
+(
+    const label beginFace,
+    const deviceField<label>& owner, 
+    const deviceField<Type>& iCoeffs,
+    deviceField<scalar>& D
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    const int numBlocks = SET_NUM_BLOCKS(iCoeffs.size());
+    if (numBlocks)
+    {
+        cudaNonCoupledPatchUnrelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+	    iCoeffs.size(),
+            owner.cdata(),
+            reinterpret_cast<const double*>(iCoeffs.cdata()),
+            D.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+}
 
 template<class Type>
 void cudaFvMatrixExecutor::setReference
@@ -281,6 +517,40 @@ void cudaFvMatrixExecutor::coupledAddToSource
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #define makecudaFvMatrixExecutor(Type)                                          \
+    template                                                                    \
+    void cudaFvMatrixExecutor::coupledPatchRelax<Foam::Type>                    \
+    (                                                                           \
+        const label beginFace,                                                  \
+        const deviceField<label>& owner,                                        \
+        const deviceField<Type>& iCoeffs,                                       \
+        const deviceField<Type>& pCoeffs,                                       \
+        deviceField<scalar>& D,                                                 \
+        deviceField<scalar>& sumOff                                             \
+    ) const;                                                                    \
+    template                                                                    \
+    void cudaFvMatrixExecutor::nonCoupledPatchRelax<Foam::Type>                 \
+    (                                                                           \
+        const label beginFace,                                                  \
+        const deviceField<label>& owner,                                        \
+        const deviceField<Type>& iCoeffs,                                       \
+        deviceField<scalar>& D                                                  \
+    ) const;                                                                    \
+    template                                                                    \
+    void cudaFvMatrixExecutor::coupledPatchUnrelax<Foam::Type>                  \
+    (                                                                           \
+        const label beginFace,                                                  \
+        const deviceField<label>& owner,                                        \
+        const deviceField<Type>& iCoeffs,                                       \
+        deviceField<scalar>& D                                                  \
+    ) const;                                                                    \
+    template                                                                    \
+    void cudaFvMatrixExecutor::nonCoupledPatchUnrelax<Foam::Type>               \
+    (                                                                           \
+        const label beginFace,                                                  \
+        const deviceField<label>& owner,                                        \
+        const deviceField<Type>& iCoeffs,                                       \
+        deviceField<scalar>& D                                                  \
+    ) const;                                                                    \
     template                                                                    \
     void cudaFvMatrixExecutor::setReference<Foam::Type>                         \
     (                                                                           \

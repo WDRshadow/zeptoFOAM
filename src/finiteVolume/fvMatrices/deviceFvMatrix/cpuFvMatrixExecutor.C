@@ -33,6 +33,87 @@ namespace Foam
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 template<class Type>
+void Foam::cpuFvMatrixExecutor::coupledPatchRelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,
+    const deviceField<Type>& iCoeffs,
+    const deviceField<Type>& pCoeffs,
+    deviceField<scalar>& D,
+    deviceField<scalar>& sumOff
+) const
+{
+    const label nPatchFaces = iCoeffs.size();
+    for(label facei=0; facei<nPatchFaces; ++facei)
+    {
+	const label own = owner[beginFace + facei];
+        D[own] += component(iCoeffs[facei], 0);
+        sumOff[own] += mag(component(pCoeffs[facei], 0));
+    }
+}
+
+template<class Type>
+void Foam::cpuFvMatrixExecutor::nonCoupledPatchRelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,
+    const deviceField<Type>& iCoeffs,
+    deviceField<scalar>& D
+) const
+{
+    const label nPatchFaces = iCoeffs.size();
+    for(label facei=0; facei<nPatchFaces; ++facei)
+    {
+        D[owner[beginFace + facei]] += cmptMax(cmptMag(iCoeffs[facei]));
+    }
+}
+
+void Foam::cpuFvMatrixExecutor::diagRelax
+(
+    const deviceField<scalar>& sumOff,
+    deviceField<scalar>& D
+) const
+{
+    const label nCells = D.size();
+    for(label celli=0; celli<nCells; ++celli)
+    {
+        D[celli] = max(mag(D[celli]), sumOff[celli]);
+    }
+}
+
+template<class Type>
+void Foam::cpuFvMatrixExecutor::coupledPatchUnrelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,
+    const deviceField<Type>& iCoeffs,
+    deviceField<scalar>& D
+) const
+{
+    const label nPatchFaces = iCoeffs.size();
+    for(label facei=0; facei<nPatchFaces; ++facei)
+    {
+        D[owner[beginFace + facei]] -= component(iCoeffs[facei], 0);
+    }
+}
+
+template<class Type>
+void Foam::cpuFvMatrixExecutor::nonCoupledPatchUnrelax
+(
+    const label beginFace,
+    const deviceField<label>& owner,   
+    const deviceField<Type>& iCoeffs,
+    deviceField<scalar>& D
+) const
+{
+    const label nPatchFaces = iCoeffs.size();
+    for(label facei=0; facei<nPatchFaces; ++facei)
+    {
+        D[owner[beginFace + facei]] -= cmptMin(iCoeffs[facei]);
+    }
+}
+
+template<class Type>
 void cpuFvMatrixExecutor::setReference
 (
     const label celli,
@@ -117,6 +198,40 @@ void cpuFvMatrixExecutor::coupledAddToSource
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #define makecpuFvMatrixExecutor(Type)                                          \
+    template                                                                   \
+    void cpuFvMatrixExecutor::coupledPatchRelax<Foam::Type>                    \
+    (                                                                          \
+        const label beginFace,                                                 \
+        const deviceField<label>& owner,                                       \
+        const deviceField<Type>& iCoeffs,                                      \
+        const deviceField<Type>& pCoeffs,                                      \
+        deviceField<scalar>& D,                                                \
+        deviceField<scalar>& sumOff                                            \
+    ) const;                                                                   \
+    template                                                                   \
+    void cpuFvMatrixExecutor::nonCoupledPatchRelax<Foam::Type>                 \
+    (                                                                          \
+        const label beginFace,                                                 \
+	const deviceField<label>& owner,                                       \
+        const deviceField<Type>& iCoeffs,                                      \
+        deviceField<scalar>& D                                                 \
+    ) const;                                                                   \
+    template                                                                   \
+    void Foam::cpuFvMatrixExecutor::coupledPatchUnrelax<Foam::Type>            \
+    (                                                                          \
+        const label beginFace,                                                 \
+        const deviceField<label>& owner,                                       \
+        const deviceField<Type>& iCoeffs,                                      \
+        deviceField<scalar>& D                                                 \
+    ) const;                                                                   \
+    template                                                                   \
+    void Foam::cpuFvMatrixExecutor::nonCoupledPatchUnrelax<Foam::Type>         \
+    (                                                                          \
+        const label beginFace,                                                 \
+	const deviceField<label>& owner,                                       \
+        const deviceField<Type>& iCoeffs,                                      \
+        deviceField<scalar>& D                                                 \
+    ) const;                                                                   \
     template                                                                   \
     void cpuFvMatrixExecutor::setReference<Foam::Type>                         \
     (                                                                          \

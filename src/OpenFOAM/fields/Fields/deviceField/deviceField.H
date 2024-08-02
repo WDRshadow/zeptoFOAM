@@ -195,7 +195,7 @@ public:
 template<class Type>
 tmp<deviceField<Type>> operator-
 (
-    deviceField<Type>&
+    const deviceField<Type>&
 );
 
 template<class Type>

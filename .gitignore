@@ -9,6 +9,10 @@ applications/solvers/incompressible/deviceIcoFoam/lnInclude
 applications/solvers/incompressible/deviceIcoFoam/Make/linux*
 applications/solvers/incompressible/devicePisoFoam/lnInclude
 applications/solvers/incompressible/devicePisoFoam/Make/linux*
+applications/solvers/incompressible/devicePimpleFoam/lnInclude
+applications/solvers/incompressible/devicePimpleFoam/Make/linux*
+applications/solvers/incompressible/deviceSimpleFoam/lnInclude
+applications/solvers/incompressible/deviceSimpleFoam/Make/linux*
 .vscode
 *.foam
 *cproject

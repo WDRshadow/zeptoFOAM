@@ -1,3 +1,5 @@
 basic/deviceLaplacianFoam
 incompressible/deviceIcoFoam
 incompressible/devicePisoFoam
+incompressible/deviceSimpleFoam
+incompressible/devicePimpleFoam

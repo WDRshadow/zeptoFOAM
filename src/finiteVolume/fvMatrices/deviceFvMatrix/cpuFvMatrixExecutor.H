@@ -52,6 +52,50 @@ public:
 
     ~cpuFvMatrixExecutor() {};
 
+    template <class Type>
+    void coupledPatchRelax
+    (
+        const label beginFace,
+        const deviceField<label>& owner,
+        const deviceField<Type>& iCoeffs,
+        const deviceField<Type>& pCoeffs,
+        deviceField<scalar>& D,
+        deviceField<scalar>& sumOff
+    ) const;
+
+    template<class Type>
+    void nonCoupledPatchRelax
+    (
+        const label beginFace,
+        const deviceField<label>& owner,
+        const deviceField<Type>& iCoeffs,
+        deviceField<scalar>& D
+    ) const;
+
+    void diagRelax
+    (
+        const deviceField<scalar>& sumOff,
+        deviceField<scalar>& D
+    ) const;
+
+    template<class Type>
+    void coupledPatchUnrelax
+    (
+        const label beginFace,
+        const deviceField<label>& owner,
+        const deviceField<Type>& iCoeffs,
+        deviceField<scalar>& D
+    ) const;
+
+    template<class Type>
+    void nonCoupledPatchUnrelax
+    (
+        const label beginFace,
+        const deviceField<label>& owner,
+        const deviceField<Type>& iCoeffs,
+        deviceField<scalar>& D
+    ) const;
+
     template<class Type>
     void setReference
     (
@@ -100,6 +144,7 @@ public:
         const deviceField<Type>& pnf,
         deviceField<Type>& source
     ) const;
+
 
 };
 

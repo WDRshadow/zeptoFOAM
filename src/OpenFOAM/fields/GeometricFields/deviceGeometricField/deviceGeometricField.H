@@ -73,6 +73,9 @@ protected:
     //- Pointer to old time field
     mutable deviceGeometricField<Type, PatchField, GeoMesh>* field0Ptr_;
 
+    //- Pointer to previous iteration (used for under-relaxation)
+    mutable deviceGeometricField<Type, PatchField, GeoMesh>* fieldPrevIterPtr_;
+
     //- Current time index.
     //  Used to trigger the storing of the old-time value
     mutable label timeIndex_;
@@ -244,6 +247,16 @@ public:
     //- Return a component field of the field
     tmp<deviceGeometricField<cmptType, PatchField, GeoMesh>> component(const label direction) const;
 
+    //- Relax field (for steady-state solution).
+    //  alpha = 1 : no relaxation
+    //  alpha < 1 : relaxation
+    //  alpha = 0 : do nothing
+    void relax(const scalar alpha);
+
+    //- Relax field (for steady-state solution).
+    //  alpha is read from controlDict
+    void relax();
+
     // Copies data in memory pool from OpenFOAM geometric field
     void copyIn(const GeometricField<Type, PatchField, GeoMesh>& fld);
 
@@ -261,6 +274,12 @@ public:
 
     //- Store the old-time field
     void storeOldTime() const;
+
+    //- Store the field as the previous iteration value
+    void storePrevIter();
+
+    //- Return previous iteration field
+    const deviceGeometricField<Type, PatchField, GeoMesh>& prevIter() const;
 
     //- Does the field need a reference level for solution
     bool needReference() const;

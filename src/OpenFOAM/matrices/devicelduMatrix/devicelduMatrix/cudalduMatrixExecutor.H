@@ -50,10 +50,22 @@ public:
 
     ~cudalduMatrixExecutor() {};
 
-    void computeSumAOffDiag
+    void computeSumDiag
     (
         const devicelduMatrix& matrix,
-        deviceField<scalar>& sumA
+        deviceField<scalar>& diag
+    ) const;
+
+    void computeNegSumDiag
+    (
+        const devicelduMatrix& matrix,
+        deviceField<scalar>& diag
+    ) const;
+
+    void computeSumMagOffDiag
+    (
+        const devicelduMatrix& matrix,
+        deviceField<scalar>& sumOff
     ) const;
 
     void computeSumAInterfaces

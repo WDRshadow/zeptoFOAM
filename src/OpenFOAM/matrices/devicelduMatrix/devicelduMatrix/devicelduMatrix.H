@@ -211,10 +211,10 @@ public:
 
         // Operations
 
-            // void sumDiag();
-            // void negSumDiag();
+            void sumDiag();
+            void negSumDiag();
 
-            // void sumMagOffDiag(scalarField& sumOff) const;
+            void sumMagOffDiag(deviceField<scalar>& sumOff) const;
 
             //- Matrix multiplication with updated interfaces.
             void Amul

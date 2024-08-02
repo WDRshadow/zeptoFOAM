@@ -40,7 +40,6 @@ SourceFiles
 
 #include "deviceLaplacianScheme.H"
 #include "deviceGeometricField.H"
-#include "deviceGaussLaplacianSchemeExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -61,10 +60,6 @@ class deviceGaussLaplacianScheme
 :
     public fv::deviceLaplacianScheme<Type, GType>
 {
-
-    // Executor associated with deviceGaussLaplacianScheme. (CPU, GPU, openMP, etc.)
-    static deviceGaussLaplacianSchemeExecutor exec_;
-
     // Private Member Functions
 
         //- No copy construct

@@ -7,6 +7,8 @@ deviceFvVectorMatrix UEqn
     + deviceTurb->divDevReff(devU)
 );
 
+UEqn.relax();
+
 if (piso.momentumPredictor())
 {
     solve(UEqn == -devicefvc::grad(devp));
