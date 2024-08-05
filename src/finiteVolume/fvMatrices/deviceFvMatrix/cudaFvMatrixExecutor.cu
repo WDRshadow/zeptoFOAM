@@ -130,7 +130,7 @@ void cudaNonCoupledPatchUnrelax
     for(int facei=idx; facei<nPatchFaces; facei+=stride)
     {
         double cmptVal;
-        double cmptMin = 0.; // TODO DBL_MAX;
+        double cmptMin = 1.7976931348623158e+308;
         for(int iComp=0; iComp<nComps; ++iComp)
         {
             cmptVal = iCoeffs[nComps*facei + iComp];

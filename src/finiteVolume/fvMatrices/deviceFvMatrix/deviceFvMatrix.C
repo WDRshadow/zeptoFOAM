@@ -427,9 +427,9 @@ void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
     // Assumes that the central coefficient is positive and ensures it is
     std::visit
     (
-        [&D, &sumOff](const auto& exec)
+        [&sumOff, &D](const auto& exec)
         {
-            exec.template diagRelax(D, sumOff);
+            exec.diagRelax(sumOff, D);
         },
         exec_
     );
