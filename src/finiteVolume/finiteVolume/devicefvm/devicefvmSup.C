@@ -22,8 +22,6 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-// #include "volFields.H"
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 /* template<class Type>
@@ -192,8 +190,8 @@ template<class Type>
 Foam::tmp<Foam::deviceFvMatrix<Type>>
 Foam::devicefvm::Sp
 (
-    const tmp<deviceVolScalarField>& tsp,
-    const deviceGeometricField<Type, fvPatchField, volMesh>& fld
+    const Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>>& tsp,
+    const Foam::deviceGeometricField<Type, Foam::fvPatchField, Foam::volMesh>& fld
 )
 {
     tmp<deviceFvMatrix<Type>> tmat = devicefvm::Sp(tsp().internalField(), fld);
