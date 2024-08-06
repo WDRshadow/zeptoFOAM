@@ -220,6 +220,13 @@ tmp<deviceField<Type>> operator*
 );
 
 template<class Type>
+tmp<deviceField<Type>> operator*
+(
+    const scalar s,
+    const deviceField<Type>&
+);
+
+template<class Type>
 tmp<deviceField<Type>> operator/
 (
     const deviceField<Type>&,
