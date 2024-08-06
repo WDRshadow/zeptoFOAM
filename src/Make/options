@@ -10,6 +10,7 @@ EXE_INC = \
     -IOpenFOAM/db/error \
     -IOpenFOAM/algorithms/reduction \
     -IOpenFOAM/algorithms/synchronize \
+    -IOpenFOAM/algorithms/atomic \
     -IfiniteVolume/cfdTools/general/constrainHbyA \
     -IfiniteVolume/deviceMesh/deviceBoundaryMesh \
     -IfiniteVolume/deviceMesh/devicePatches/devicePatch \
