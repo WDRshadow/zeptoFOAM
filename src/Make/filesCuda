@@ -1,7 +1,5 @@
 OpenFOAM/db/deviceInit/cudaInit.cu
 OpenFOAM/db/error/cudaError.cu
-deviceTurbulence/deviceTurbulenceModels/derivedFvPatchFields/wallFunctions/nutWallFunctions/deviceNutUSpaldingWallFunction/cudaNutUSpaldingWallFunctionExecutor.cu
-deviceTurbulence/deviceTurbulenceModels/LES/deviceWALE/cudaWALEExecutor.cu
 finiteVolume/deviceMesh/cudaMeshExecutor.cu
 finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cudaFixedMeanPatchFieldExecutor.cu
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cudaProcessorPatchFieldExecutor.cu
@@ -28,3 +26,6 @@ OpenFOAM/matrices/devicelduMatrix/solvers/PCG/cudaPCGExecutor.cu
 OpenFOAM/memoryPool/cudaMemoryPoolExecutor.cu
 OpenFOAM/primitives/transform/cudaTransformExecutor.cu
 OpenFOAM/memoryPool/cudaManagedMemoryPoolExecutor.cu
+TurbulenceModels/turbulenceModels/derivedFvPatchFields/wallFunctions/nutWallFunctions/nutUSpaldingWallFunction/cudaNutUSpaldingWFExecutor.cu
+TurbulenceModels/turbulenceModels/LES/WALE/cudaWALEExecutor.cu
+TurbulenceModels/turbulenceModels/linearViscousStress/cudaLVSExecutor.cu

@@ -32,7 +32,7 @@ License
 #include "deviceMixedPatchField.H"
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
-#include "deviceNutUSpaldingWallFunction.H"
+#include "devicenutUSpaldingWallFunctionFvPatchScalarField.H"
 #include "tmp.H"
 
 #ifdef have_cuda
@@ -345,12 +345,12 @@ Foam::devicePatchField<Foam::scalar>::New
 )
 {
     newtmpPatchFields(srcData, scalar)
-    else if (patchFieldType == "nutUSpaldingWallFunction" ||
-        patchFieldType == "nutWallFunction")
+    else if (patchFieldType == "nutUSpaldingWallFunction"/* ||
+        patchFieldType == "nutWallFunction"*/)
     {
         tmp<devicePatchField<scalar>> tmpfield
         (
-            new deviceNutUSpaldingWallFunction
+            new devicenutUSpaldingWallFunctionFvPatchScalarField
             (
                 patch,
                 internalField,
@@ -382,12 +382,12 @@ Foam::devicePatchField<Foam::scalar>::New
 )
 {
     newtmpPatchFields(value, scalar)
-    else if (patchFieldType == "nutUSpaldingWallFunction" ||
-        patchFieldType == "nutWallFunction")
+    else if (patchFieldType == "nutUSpaldingWallFunction"/* ||
+        patchFieldType == "nutWallFunction"*/)
     {
         tmp<devicePatchField<scalar>> tmpfield
         (
-            new deviceNutUSpaldingWallFunction
+            new devicenutUSpaldingWallFunctionFvPatchScalarField
             (
                 patch,
                 internalField,

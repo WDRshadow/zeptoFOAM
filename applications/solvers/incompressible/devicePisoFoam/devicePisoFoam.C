@@ -65,9 +65,10 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "deviceTurbulentTransportModel.H"
 #include "fvCFD.H"
+#include "deviceSinglePhaseTransportModel.H"
 #include "singlePhaseTransportModel.H"
-#include "turbulentTransportModel.H"
 #include "pisoControl.H"
 #include "fvOptions.H"
 #include "deviceConstrainHbyA.H"
@@ -82,7 +83,7 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
-
+#include "turbulentTransportModel.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -130,14 +131,21 @@ int main(int argc, char *argv[])
     devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
-    volScalarField nutFoam(turbulence().nut()());
-    autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
+    deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);
+
+    autoPtr<incompressible::deviceturbulenceModel> devTurbulence
     (
-        "WALE",
-        turbulence(),
-        devU,
-        nutFoam
-    ));
+        incompressible::deviceturbulenceModel::New(devU, devphi, devLaminarTransport)
+    );
+    devTurbulence->validate();
+    //volScalarField nutFoam(turbulence().nut()());
+    //autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
+    //(
+    //    "WALE",
+    //    turbulence(),
+    //    devU,
+    //    nutFoam
+    //));
     // deviceTurb->validate();
 
 
@@ -159,8 +167,8 @@ int main(int argc, char *argv[])
             #include "pEqn.H"
         }
 
-//      laminarTransport.correct();
-        deviceTurb->correct();
+//        laminarTransport.correct();
+        devTurbulence->correct();
         runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
