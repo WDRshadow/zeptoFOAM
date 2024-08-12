@@ -138,7 +138,7 @@ public:
             const deviceSurfaceScalarField& alphaRhoPhi,
             const deviceSurfaceScalarField& phi,
             const transportModel& transport,
-            const word& propertiesName = turbulenceModel::propertiesName,
+            const word& propertiesName = deviceturbulenceModel::propertiesName,
             const word& type = typeName
         );
 

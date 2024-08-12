@@ -96,7 +96,7 @@ public:
             const deviceVolVectorField& U,
             const deviceSurfaceScalarField& phi,
             const TransportModel& transportModel,
-            const word& propertiesName = turbulenceModel::propertiesName
+            const word& propertiesName = deviceturbulenceModel::propertiesName
         );
 
 

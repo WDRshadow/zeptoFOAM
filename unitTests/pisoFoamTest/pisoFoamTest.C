@@ -60,7 +60,9 @@ Description
 
 #include "fvCFD.H"
 #include "singlePhaseTransportModel.H"
+#include "deviceSinglePhaseTransportModel.H"
 #include "turbulentTransportModel.H"
+#include "deviceTurbulentTransportModel.H"
 #include "deviceConstrainHbyA.H"
 #include "pisoControl.H"
 #include "fvOptions.H"
@@ -73,7 +75,6 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 #include "devicePisoWrappers.H"
-#include "deviceTurbulenceModel.H"
 
 #include "unitTestTools.H"
 #include "IFstream.H"
@@ -128,14 +129,12 @@ int main(int argc, char *argv[])
     devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
-    volScalarField nutFoam(turbulence().nut()());
-    autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
+    deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);
+    autoPtr<incompressible::deviceturbulenceModel> deviceTurb
     (
-        "WALE",
-        turbulence(),
-        devU,
-        nutFoam
-    ));
+        incompressible::deviceturbulenceModel::New(devU, devphi, devLaminarTransport)
+    );
+    deviceTurb->validate();
 
     // ------------------------------------------------
     // Compare nut right after it was created
