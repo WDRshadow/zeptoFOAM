@@ -198,6 +198,14 @@ public:
 
         // Operations
 
+            //- Set solution in given cells to the specified value
+            //- and eliminate the corresponding equations from the matrix.
+            void setValues
+            (
+                const deviceField<label>& cellLabels,
+                const deviceField<Type>& values
+            );
+            
             //- Set reference level for solution
             void setReference
             (

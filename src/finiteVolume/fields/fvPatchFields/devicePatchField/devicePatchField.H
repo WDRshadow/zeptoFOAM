@@ -46,6 +46,9 @@ namespace Foam
 // Forward Declarations
 class deviceMesh;
 
+template<class Type>
+class deviceFvMatrix;
+
 /*---------------------------------------------------------------------------*\
               Class devicePatchField Declaration
 \*---------------------------------------------------------------------------*/
@@ -68,6 +71,10 @@ private:
     //- Update index used so that updateCoeffs is called only once during
     //- the construction of the matrix
     bool updated_;
+
+    //- Update index used so that manipulateMatrix is called only once
+    //- during the construction of the matrix
+    bool manipulatedMatrix_;
 
     // Name of the field
     const deviceField<T>& internalField_;
@@ -174,10 +181,22 @@ public:
         updated_ = state;
     }
 
+    //- Set matrix manipulated state
+    void setManipulated(bool state) noexcept
+    {
+        manipulatedMatrix_ = state;
+    }
+
     //- True if the boundary condition has already been updated
     bool updated() const noexcept
     {
         return updated_;
+    }
+
+    //- True if the matrix has already been manipulated
+    bool manipulatedMatrix() const noexcept
+    {
+        return manipulatedMatrix_;
     }
 
     // Returns the number of components in the field
@@ -338,6 +357,13 @@ public:
             Pstream::commsTypes::blocking
     )
     {}
+
+    //- Manipulate matrix
+    virtual void manipulateMatrix(deviceFvMatrix<T>& matrix)
+    {
+        setManipulated(true);
+    };
+
 
     // Member Operators
 

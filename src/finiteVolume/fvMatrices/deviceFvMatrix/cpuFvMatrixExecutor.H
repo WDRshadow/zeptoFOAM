@@ -34,15 +34,20 @@ SourceFiles
 #define cpu_FvMatrix_Executor_H
 
 #include "deviceField.H"
+#include "deviceMesh.H"
+#include "FieldField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
 
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
 // Forward Declarations
+
+template<template<class> class Field, class Type>
+class FieldField;
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 class cpuFvMatrixExecutor
 {
@@ -152,6 +157,29 @@ public:
         const deviceField<label>& owner,
         const deviceField<scalar>& pf,
         deviceField<scalar>& intf
+    ) const;
+
+    template<class Type>
+    void adjustMatrix
+    (
+        const deviceMesh& mesh,
+        const deviceField<label>& cellLabels,
+        const deviceField<Type>& values,
+        deviceField<scalar>& upper,
+        deviceField<scalar>& lower,
+        deviceField<Type>& source,
+        FieldField<deviceField, Type>& internalCoeffs,
+        FieldField<deviceField, Type>& boundaryCoeffs
+    ) const;
+
+    template<class Type>
+    void correctAdjustedCells
+    (
+        const deviceField<label>& cellLabels,
+        const deviceField<Type>& values,
+        const deviceField<scalar>& diag, 
+        deviceField<Type>& psi,
+        deviceField<Type>& source
     ) const;
 
 };

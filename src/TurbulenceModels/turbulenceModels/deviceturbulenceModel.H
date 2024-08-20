@@ -204,6 +204,11 @@ public:
         //- Return the specific dissipation rate
         virtual tmp<deviceVolScalarField> omega() const = 0;
 
+        //- Return turbulent kinetic energy production contribution
+        /*  NOTE: provisorial function because no deviceGeometricField
+                  in the FOAM registry */
+        virtual tmp<deviceVolScalarField> G() const = 0;
+
         ////- Return the Reynolds stress tensor
         //virtual tmp<volSymmTensorField> R() const = 0;
 

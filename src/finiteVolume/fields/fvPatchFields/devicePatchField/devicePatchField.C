@@ -34,6 +34,7 @@ License
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
 #include "devicenutUSpaldingWallFunctionFvPatchScalarField.H"
+#include "deviceOmegaWallFunctionPatchField.H"
 #include "deviceSymmetryPatchField.H"
 #include "tmp.H"
 
@@ -271,6 +272,7 @@ void Foam::devicePatchField<T>::evaluate
     }
 
     setUpdated(false);
+    setManipulated(false);
     return;
 }
 
@@ -386,6 +388,21 @@ Foam::devicePatchField<Foam::scalar>::New
         );
         return tmpfield;
     }
+    else if (patchFieldType == "omegaWallFunction")
+    {
+        tmp<devicePatchField<scalar>> tmpfield
+        (
+            new deviceOmegaWallFunctionPatchField
+            (
+                patch,
+                internalField,
+                mesh,
+                patchFieldType,
+                srcData
+            )
+        );
+        return tmpfield;
+    }
     else
     {
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
@@ -413,6 +430,21 @@ Foam::devicePatchField<Foam::scalar>::New
         tmp<devicePatchField<scalar>> tmpfield
         (
             new devicenutUSpaldingWallFunctionFvPatchScalarField
+            (
+                patch,
+                internalField,
+                mesh,
+                patchFieldType,
+                value
+            )
+        );
+        return tmpfield;
+    }
+    else if (patchFieldType == "omegaWallFunction")
+    {
+        tmp<devicePatchField<scalar>> tmpfield
+        (
+            new deviceOmegaWallFunctionPatchField
             (
                 patch,
                 internalField,

@@ -211,6 +211,100 @@ void cpuFvMatrixExecutor::addToInternalField
     return;
 }
 
+template<class Type>
+void cpuFvMatrixExecutor::adjustMatrix
+(
+    const deviceMesh& mesh,
+    const deviceField<label>& cellLabels,
+    const deviceField<Type>& values,
+    deviceField<scalar>& upper,
+    deviceField<scalar>& lower,
+    deviceField<Type>& source,
+    FieldField<deviceField, Type>& internalCoeffs,
+    FieldField<deviceField, Type>& boundaryCoeffs
+) const
+{
+    const label nIntFaces = mesh.nInternalFaces();
+    const PtrList<deviceField<label>>& cells = mesh.cellFaces();
+    const deviceField<label>& own = mesh.owner();
+    const deviceField<label>& nei = mesh.neighbour();
+    
+    forAll(cellLabels, i)
+    {
+        const label celli = cellLabels[i];
+        const Type& value = values[i];
+
+        for(label i=0; i<cells[celli].size(); ++i)
+        {
+            const label facei = cells[celli][i];
+            if (facei < nIntFaces)
+            {
+                if (!lower.cdata()) // symmetric())
+                {
+                    if (celli == own[facei])
+                    {
+                        source[nei[facei]] -= upper[facei]*value;
+                    }
+                    else
+                    {
+                        source[own[facei]] -= upper[facei]*value;
+                    }
+
+                    upper[facei] = 0.0;
+                }
+                else
+                {
+                    if (celli == own[facei])
+                    {
+                        source[nei[facei]] -= lower[facei]*value;
+                    }
+                    else
+                    {
+                        source[own[facei]] -= upper[facei]*value;
+                    }
+
+                    upper[facei] = 0.0;
+                    lower[facei] = 0.0;
+                }
+            }
+            else
+            {
+                const label patchi = mesh.openFoamMesh().boundaryMesh().whichPatch(facei);
+
+                if (internalCoeffs[patchi].size())
+                {
+                    const label patchFacei =
+                        mesh.openFoamMesh().boundaryMesh()[patchi].whichFace(facei);
+
+                    internalCoeffs[patchi][patchFacei] = Zero;
+                    boundaryCoeffs[patchi][patchFacei] = Zero;
+                }
+            }
+        }
+    }
+}
+
+
+template<class Type>
+void cpuFvMatrixExecutor::correctAdjustedCells
+(
+    const deviceField<label>& cellLabels,
+    const deviceField<Type>& values,
+    const deviceField<scalar>& diag, 
+    deviceField<Type>& psi,
+    deviceField<Type>& source
+) const
+{
+    forAll(cellLabels, i)
+    {
+        const label celli = cellLabels[i];
+        const Type& value = values[i];
+
+        psi[celli] = value;
+        source[celli] = value*diag[celli];
+    }
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #define makecpuFvMatrixExecutor(Type)                                          \
@@ -282,6 +376,27 @@ void cpuFvMatrixExecutor::addToInternalField
         const deviceField<label>& owner,                                       \
         const deviceField<Type>& pbc,                                          \
         const deviceField<Type>& pnf,                                          \
+        deviceField<Type>& source                                              \
+    ) const;                                                                   \
+    template                                                                   \
+    void cpuFvMatrixExecutor::adjustMatrix<Foam::Type>                         \
+    (                                                                          \
+        const deviceMesh& mesh,                                                \
+        const deviceField<label>& cellLabels,                                  \
+        const deviceField<Type>& values,                                       \
+        deviceField<scalar>& upper,                                            \
+        deviceField<scalar>& lower,                                            \
+        deviceField<Type>& source,                                             \
+        FieldField<deviceField, Type>& internalCoeffs,                         \
+        FieldField<deviceField, Type>& boundaryCoeffs                          \
+    ) const;                                                                   \
+    template                                                                   \
+    void cpuFvMatrixExecutor::correctAdjustedCells<Foam::Type>                 \
+    (                                                                          \
+        const deviceField<label>& cellLabels,                                  \
+        const deviceField<Type>& values,                                       \
+        const deviceField<scalar>& diag,                                       \
+        deviceField<Type>& psi,                                                \
         deviceField<Type>& source                                              \
     ) const;
 

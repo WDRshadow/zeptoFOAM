@@ -115,6 +115,10 @@ class deviceMesh:
     // Distance between the cells centres of the neighbour and the face centre
     mutable deviceField<scalar>* neighFaceDist_;
 
+    //- Cell-faces
+    mutable PtrList<deviceField<label>> cellFaces_;
+
+
 public:
 
     // Constructor of the class
@@ -280,6 +284,9 @@ public:
         return nBoundaryFaces_;
     };
 
+    // Returns the list of the faces per cell
+    const PtrList<deviceField<label>>& cellFaces() const;
+
   private:
 
     //- Compute distance between face centre and owner cell centre
@@ -290,6 +297,9 @@ public:
 
     //- Compute distance between the centres of neighbouring cells
     void makeCellCentreDist() const;
+
+    //- Get cellFaces_ from OpenFOAM mesh
+    void getCellFaces() const;
 
 };
 

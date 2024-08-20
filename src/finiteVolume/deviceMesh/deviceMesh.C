@@ -26,6 +26,7 @@ License
 #include "deviceMesh.H"
 #include "deviceField.H"
 #include "deviceGeometricField.H"
+#include "cellList.H"
 
 #ifdef have_cuda
 Foam::deviceMeshExecutor Foam::deviceMesh::exec_ = cudaMeshExecutor();
@@ -53,7 +54,8 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     SfPtr_(nullptr),
     cellCentreDist_(nullptr),
     ownerFaceDist_(nullptr),
-    neighFaceDist_(nullptr)
+    neighFaceDist_(nullptr),
+    cellFaces_(mesh.nCells())
 {
 };
 
@@ -153,7 +155,28 @@ void Foam::deviceMesh::makeCellCentreDist() const
     return;
 };
 
+const Foam::PtrList<Foam::deviceField<Foam::label>>& Foam::deviceMesh::cellFaces() const
+{
+    if(!cellFaces_.get(0))
+    {
+        getCellFaces();
+    }
+
+    return cellFaces_;
+}
+
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
+
+void Foam::deviceMesh::getCellFaces() const
+{
+    const cellList& faceCellsFoam = openFoamMesh().cells();
+
+    forAll(faceCellsFoam, cellIndex)
+    {
+        const cell& celli = faceCellsFoam[cellIndex];
+        cellFaces_.set(cellIndex, new deviceField<label>(celli.size(), celli.cdata()));
+    }
+}
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
