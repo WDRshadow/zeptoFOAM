@@ -9,6 +9,7 @@ finiteVolume/fields/fvPatchFields/basic/deviceCalculated/deviceCalculatedPatchFi
 finiteVolume/fields/fvPatchFields/basic/deviceFixedValue/deviceFixedValuePatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceCoupled/deviceCoupledPatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceMixed/deviceMixedPatchField.C
+finiteVolume/fields/fvPatchFields/basic/deviceTransform/deviceTransformPatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceZeroGradient/deviceZeroGradientPatchField.C
 finiteVolume/fields/fvPatchFields/constraint/deviceEmpty/deviceEmptyPatchField.C
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/deviceProcessorPatchField.C
