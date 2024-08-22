@@ -44,6 +44,23 @@ tmp<deviceField<typename typeOfMag<Type>::type>> mag
     return tres;
 }
 
+// Return element-wise product field
+template<class Type>
+tmp<deviceField<Type>>
+cmptMultiply
+(
+    const deviceField<Type>& fld1,
+    const deviceField<Type>& fld2
+)
+{
+    tmp<deviceField<Type>> tres = tmp<deviceField<Type>>::New(fld1.size());
+    deviceField<Type>& res = tres.ref();
+    std::visit([&fld1, &fld2, &res](const auto& exec)
+               { exec.template cmptMultiplyExecutor<Type>(fld1, fld2, res); },
+                 fld1.exec());
+    return tres;
+}
+
 template<class Type>
 scalar sumMag(const deviceField<Type>& fld)
 {
@@ -240,6 +257,13 @@ tmp<deviceField<scalar>> min
     template                                                                 \
     Foam::tmp<Foam::deviceField<typename Foam::typeOfMag<Foam::Type>::type>> \
     Foam::mag(const deviceField<Type>& fld);                                 \
+    template                                                                 \
+    Foam::tmp<Foam::deviceField<Foam::Type>>                                 \
+    Foam::cmptMultiply                                                       \
+    (                                                                        \
+        const deviceField<Type>& fld1,                                       \
+        const deviceField<Type>& fld2                                        \
+    );                                                                       \
     template Foam::scalar Foam::sumMag(const Foam::deviceField<Type>& fld);  \
     template Foam::scalar Foam::gSumMag                                      \
     (                                                                        \
@@ -284,8 +308,6 @@ template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::max
 makedeviceFieldFunctions(scalar)
 makedeviceFieldFunctions(vector)
 makedeviceFieldFunctions(tensor)
-
-
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

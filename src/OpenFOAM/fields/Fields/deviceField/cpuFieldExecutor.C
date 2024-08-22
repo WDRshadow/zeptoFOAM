@@ -168,6 +168,23 @@ void Foam::cpuFieldExecutor::magExecutor
 }
 
 template<typename Type>
+void Foam::cpuFieldExecutor::cmptMultiplyExecutor
+(
+    const deviceField<Type>& fld1,
+    const deviceField<Type>& fld2,
+    deviceField<Type>& res
+) const
+{
+    const Type* const __restrict__ fld1Ptr = fld1.begin();
+    const Type* const __restrict__ fld2Ptr = fld2.begin();
+    Type* const __restrict__ resPtr = res.begin();
+    for (label celli=0; celli<fld1.size(); ++celli)
+    {
+        resPtr[celli] = cmptMultiply(fld1Ptr[celli], fld2Ptr[celli]);
+    }
+}
+
+template<typename Type>
 void Foam::cpuFieldExecutor::sumMag
 (
     const deviceField<Type>& fld,
@@ -516,6 +533,8 @@ void Foam::cpuFieldExecutor::innerVec
     template void Foam::cpuFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
     template void Foam::cpuFieldExecutor::magExecutor(const Foam::deviceField<Type>& fld,                                 \
                                                      Foam::deviceField<typename Foam::typeOfMag<Type>::type>& res) const; \
+    template void Foam::cpuFieldExecutor::cmptMultiplyExecutor(const Foam::deviceField<Type>& fld1,                       \
+                                                const Foam::deviceField<Type>& fld2, Foam::deviceField<Type>& res) const; \
     template void Foam::cpuFieldExecutor::sumMag(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
     template void Foam::cpuFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
     template void Foam::cpuFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \

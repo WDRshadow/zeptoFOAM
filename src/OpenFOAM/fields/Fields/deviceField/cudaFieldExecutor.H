@@ -94,6 +94,14 @@ public:
     ) const;
 
     template<typename Type>
+    void cmptMultiplyExecutor
+    (
+        const deviceField<Type>& fld1,
+        const deviceField<Type>& fld2,
+        deviceField<Type>& res
+    ) const;
+
+    template<typename Type>
     void sumMag
     (
         const deviceField<Type>& fld,

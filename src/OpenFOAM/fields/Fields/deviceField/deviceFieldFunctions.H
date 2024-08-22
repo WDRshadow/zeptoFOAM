@@ -36,6 +36,15 @@ template<class Type>
 tmp<deviceField<typename typeOfMag<Type>::type>>
 mag(const deviceField<Type>& fld);
 
+// Return element-wise product field
+template<class Type>
+tmp<deviceField<Type>>
+cmptMultiply
+(
+    const deviceField<Type>& fld1,
+    const deviceField<Type>& fld2
+);
+
 // Return the L1 norm of the field
 template<class Type>
 scalar sumMag(const deviceField<Type>& fld);

@@ -180,6 +180,27 @@ void cudaMagExecutor
 
 template<int nComps>
 __global__
+void cudaCmptMultiplyExecutorExecutor
+(
+    const int size,
+    const double * const fld1Ptr,
+    const double * const fld2Ptr,
+    double * const resPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        for(int cmpt = 0; cmpt < nComps; ++cmpt)
+        {
+            resPtr[nComps*celli + cmpt] = fld1Ptr[nComps*celli + cmpt]*fld2Ptr[nComps*celli + cmpt];
+        }
+    }
+}
+
+template<int nComps>
+__global__
 void cudaComputesumMag
 (
     const int            size,
@@ -701,6 +722,28 @@ void Foam::cudaFieldExecutor::magExecutor
 }
 
 template<typename Type>
+void Foam::cudaFieldExecutor::cmptMultiplyExecutor
+(
+    const deviceField<Type>& fld1,
+    const deviceField<Type>& fld2,
+    deviceField<Type>& res
+) const
+{
+    const label nComps = pTraits<Type>::nComponents;
+    const int numBlocks = SET_NUM_BLOCKS(fld1.size());
+    if (numBlocks <= 0)
+        return;
+    cudaCmptMultiplyExecutorExecutor<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        fld1.size(),
+        reinterpret_cast<const double*>(fld1.cdata()),
+        reinterpret_cast<const double*>(fld2.cdata()),
+        reinterpret_cast<double*>(res.data())
+    );
+    CHECK_LAST_CUDA_ERROR();
+}
+
+template<typename Type>
 void Foam::cudaFieldExecutor::sumMag
 (
     const deviceField<Type>& fld,
@@ -1130,6 +1173,8 @@ template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&,        
 template void Foam::cudaFieldExecutor::replace(Foam::deviceField<Type>&, const Foam::label, const Foam::scalar) const; \
 template void Foam::cudaFieldExecutor::magExecutor(const Foam::deviceField<Type>& fld,                                 \
                                                   Foam::deviceField<typename Foam::typeOfMag<Type>::type>& res) const; \
+template void Foam::cudaFieldExecutor::cmptMultiplyExecutor(const Foam::deviceField<Type>& fld1,                       \
+                                            const Foam::deviceField<Type>& fld2, Foam::deviceField<Type>& res) const;  \
 template void Foam::cudaFieldExecutor::sumMag(const Foam::deviceField<Type>&, Foam::scalar&) const;                    \
 template void Foam::cudaFieldExecutor::average(const Foam::deviceField<Type>&, Type&) const;                           \
 template void Foam::cudaFieldExecutor::sum(const Foam::deviceField<Type>&, Type&) const;                               \
