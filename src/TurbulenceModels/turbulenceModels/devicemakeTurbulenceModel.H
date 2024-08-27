@@ -43,6 +43,9 @@ License
         typedef BaseModel<Transport>                                           \
             Transport##BaseModel;                                              \
                                                                                \
+        typedef deviceRASModel<Transport##BaseModel>                           \
+            deviceRAS##Transport##BaseModel;                                   \
+                                                                               \
         typedef deviceLESModel<Transport##BaseModel>                           \
             deviceLES##Transport##BaseModel;                                   \
     }
@@ -75,6 +78,18 @@ License
             deviceLES##Transport##BaseModel,                                         \
             dictionary                                                         \
         );                                                                     \
+        /* RAS models */                                                       \
+        defineNamedTemplateTypeNameAndDebug(deviceRAS##Transport##BaseModel, 0);     \
+                                                                               \
+        defineTemplateRunTimeSelectionTable                                    \
+        (deviceRAS##Transport##BaseModel, dictionary);                               \
+                                                                               \
+        addToRunTimeSelectionTable                                             \
+        (                                                                      \
+            Transport##baseModel,                                              \
+            deviceRAS##Transport##BaseModel,                                         \
+            dictionary                                                         \
+        );                                                                     \
     }
 
 
@@ -86,12 +101,12 @@ License
     {                                                                          \
         namespace SType##Models                                                \
         {                                                                      \
-            typedef Type<BaseModel> Type##device##SType##BaseModel;                    \
+            typedef Type<BaseModel> Type##device##SType##BaseModel;            \
                                                                                \
             addToRunTimeSelectionTable                                         \
             (                                                                  \
-                device##SType##BaseModel,                                              \
-                Type##device##SType##BaseModel,                                        \
+                device##SType##BaseModel,                                      \
+                Type##device##SType##BaseModel,                                \
                 dictionary                                                     \
             );                                                                 \
         }                                                                      \

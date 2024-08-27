@@ -29,3 +29,4 @@ OpenFOAM/memoryPool/cudaManagedMemoryPoolExecutor.cu
 TurbulenceModels/turbulenceModels/derivedFvPatchFields/wallFunctions/nutWallFunctions/nutUSpaldingWallFunction/cudaNutUSpaldingWFExecutor.cu
 TurbulenceModels/turbulenceModels/LES/WALE/cudaWALEExecutor.cu
 TurbulenceModels/turbulenceModels/linearViscousStress/cudaLVSExecutor.cu
+TurbulenceModels/turbulenceModels/Base/kOmegaSST/cudakOmegaSSTBaseExecutor.cu

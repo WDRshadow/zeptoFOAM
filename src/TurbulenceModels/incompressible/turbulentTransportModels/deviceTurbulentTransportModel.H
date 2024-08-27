@@ -47,7 +47,7 @@ SourceFiles
 
 #include "deviceIncompressibleTurbulenceModel.H"
 //#include "deviceLaminarModel.H"
-//#include "deviceRASModel.H"
+#include "deviceRASModel.H"
 #include "deviceLESModel.H"
 #include "deviceTransportModel.H"
 
@@ -60,7 +60,7 @@ namespace Foam
         typedef deviceIncompressibleTurbulenceModel<deviceTransportModel> deviceturbulenceModel;
 
         //typedef deviceLaminarModel<deviceturbulenceModel> deviceLaminarModel;
-        //typedef deviceRASModel<deviceturbulenceModel> deviceRASModel;
+        typedef deviceRASModel<deviceturbulenceModel> deviceRASModel;
         typedef deviceLESModel<deviceturbulenceModel> deviceLESModel;
 
         template<class BasicCompressibleTurbulenceModel>

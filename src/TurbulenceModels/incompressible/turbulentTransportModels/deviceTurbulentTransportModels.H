@@ -30,6 +30,7 @@ License
 #include "addToRunTimeSelectionTable.H"
 #include "devicemakeTurbulenceModel.H"
 #include "deviceLESModel.H"
+#include "deviceRASModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -46,9 +47,9 @@ makeDeviceTurbulenceModelTypes
 //    makeTemplatedTurbulenceModel                                               \
 //    (transportModelIncompressibleTurbulenceModel, laminar, Type)
 //
-//#define makeRASModel(Type)                                                     \
-//    makeTemplatedTurbulenceModel                                               \
-//    (transportModelIncompressibleTurbulenceModel, RAS, Type)
+#define makedeviceRASModel(Type)                                                     \
+    makeDeviceTemplatedTurbulenceModel                                               \
+    (deviceTransportModeldeviceIncompressibleTurbulenceModel, RAS, Type)
 
 #define makedeviceLESModel(Type)                                               \
     makeDeviceTemplatedTurbulenceModel                                         \

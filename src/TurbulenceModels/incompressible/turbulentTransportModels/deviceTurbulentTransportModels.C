@@ -88,8 +88,8 @@ makeDeviceBaseTurbulenceModel
 //#include "kOmega.H"
 //makeRASModel(kOmega);
 //
-//#include "kOmegaSST.H"
-//makeRASModel(kOmegaSST);
+#include "devicekOmegaSST.H"
+makedeviceRASModel(devicekOmegaSST);
 //
 //#include "kOmegaSSTSAS.H"
 //makeRASModel(kOmegaSSTSAS);
