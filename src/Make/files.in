@@ -5,6 +5,7 @@ finiteVolume/deviceMesh/deviceBoundaryMesh/deviceBoundaryMesh.C
 finiteVolume/deviceMesh/deviceMesh.C
 finiteVolume/deviceMesh/devicePatches/devicePatch/devicePatch.C
 finiteVolume/deviceMesh/devicePatches/deviceProcessorPatch/deviceProcessorPatch.C
+finiteVolume/fields/fvPatchFields/basic/deviceBasicSymmetry/deviceBasicSymmetryPatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceCalculated/deviceCalculatedPatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceFixedValue/deviceFixedValuePatchField.C
 finiteVolume/fields/fvPatchFields/basic/deviceCoupled/deviceCoupledPatchField.C
