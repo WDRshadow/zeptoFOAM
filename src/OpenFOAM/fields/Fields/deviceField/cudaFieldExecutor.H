@@ -231,6 +231,14 @@ public:
         const deviceField<vector>& fld2,
               deviceField<scalar>& result
     ) const;
+
+    template<typename Type>
+    void sqrExecutor
+    (
+        const deviceField<Type>& fld,
+        deviceField<typename outerProduct1<Type>::type>& res
+    ) const;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -520,6 +520,23 @@ void Foam::cpuFieldExecutor::innerVec
     return;
 }
 
+template<typename Type>
+void Foam::cpuFieldExecutor::sqrExecutor
+(
+    const deviceField<Type>& fld,
+    deviceField<typename outerProduct1<Type>::type>& res
+) const
+{
+    typedef typename outerProduct1<Type>::type resultType;
+    const Type* const __restrict__ fldPtr = fld.begin();
+    resultType* const __restrict__ resPtr = res.begin();
+
+    for (label celli=0; celli<fld.size(); ++celli)
+    {
+        resPtr[celli] = sqr(fldPtr[celli]);
+    }
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecpuFieldExecutorFunctions(Type)                                                                               \
@@ -553,6 +570,17 @@ template void Foam::cpuFieldExecutor::sumProd
     const Foam::deviceField<Foam::tensor>&,
     const Foam::deviceField<Foam::tensor>&,
     Foam::scalar&
+) const;
+
+template void Foam::cpuFieldExecutor::sqrExecutor
+(
+    const Foam::deviceField<Foam::scalar>& fld,
+    Foam::deviceField<typename Foam::outerProduct1<Foam::scalar>::type>& res
+) const;
+template void Foam::cpuFieldExecutor::sqrExecutor
+(
+    const Foam::deviceField<Foam::vector>& fld,
+    Foam::deviceField<typename Foam::outerProduct1<Foam::vector>::type>& res
 ) const;
 
 makecpuFieldExecutorFunctions(Foam::scalar)

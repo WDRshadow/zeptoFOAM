@@ -247,6 +247,22 @@ tmp<deviceField<scalar>> min
                  tA.exec());
     return tC;
 };
+
+template<class Type>
+tmp<deviceField<typename outerProduct1<Type>::type>> sqr
+(
+    const deviceField<Type>& fld
+)
+{
+    typedef typename outerProduct1<Type>::type resultType;
+    tmp<deviceField<resultType>> tres = tmp<deviceField<resultType>>::New(fld.size(), Zero);
+    deviceField<resultType>& res = tres.ref();
+    std::visit([&fld, &res](const auto& exec)
+               { exec.template sqrExecutor<Type>(fld, res); },
+                 fld.exec());
+    return tres;
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
@@ -303,6 +319,15 @@ template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::max
 (
     const deviceField<Foam::scalar>& tA,
     const scalar val
+);
+
+template Foam::tmp<Foam::deviceField<typename Foam::outerProduct1<Foam::scalar>::type>> Foam::sqr
+(
+    const deviceField<Foam::scalar>& fld
+);
+template Foam::tmp<Foam::deviceField<typename Foam::outerProduct1<Foam::vector>::type>> Foam::sqr
+(
+    const deviceField<Foam::vector>& fld
 );
 
 makedeviceFieldFunctions(scalar)

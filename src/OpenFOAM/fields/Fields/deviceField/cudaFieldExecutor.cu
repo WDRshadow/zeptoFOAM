@@ -592,6 +592,32 @@ void cudaComputeInnerProdVec
                         fld1[2 + celli*3]*fld2[2 + celli*3] ;
     }
 }
+
+template<int nComps>
+__global__
+void cudaSqrExecutor
+(
+    const int size,
+    const double * const fldPtr,
+    double * const resPtr
+)
+{
+    const int nCompsRes = nComps*nComps;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        for(int cmptFld1 = 0; cmptFld1 < nComps; ++cmptFld1)
+        {
+            for(int cmptFld2 = 0; cmptFld2 < nComps; ++cmptFld2)
+            {
+                const int cmptRes = nComps*cmptFld1 + cmptFld2;
+                resPtr[nCompsRes*celli + cmptRes] = fldPtr[nComps*celli + cmptFld1]*fldPtr[nComps*celli + cmptFld2];
+            }
+        }
+    }
+}
+
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
@@ -1158,6 +1184,28 @@ void Foam::cudaFieldExecutor::innerVec
     return;
 }
 
+template<typename Type>
+void Foam::cudaFieldExecutor::sqrExecutor
+(
+    const deviceField<Type>& fld,
+    deviceField<typename outerProduct1<Type>::type>& res
+) const
+{
+    if (fld.size()) // This check is made since the function can be called for patches
+    {
+        typedef typename outerProduct1<Type>::type resultType;
+        const label nComps = pTraits<Type>::nComponents;
+        const int numBlocks = SET_NUM_BLOCKS(fld.size());
+        cudaSqrExecutor<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fld.size(),
+            reinterpret_cast<const double *>(fld.cdata()),
+            reinterpret_cast<double *>(res.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecudaFieldExecutorFunctions(Type)                                                                           \
@@ -1187,6 +1235,17 @@ template void Foam::cudaFieldExecutor::add(Foam::deviceField<Type>&, const Type&
 template void Foam::cudaFieldExecutor::scale(Foam::deviceField<Type>&, const scalar&) const;                           \
 template void Foam::cudaFieldExecutor::lerp(const Foam::deviceField<Type>&, const Foam::deviceField<Type>&,            \
                                             const Foam::deviceField<scalar>&, deviceField<Type>& fldD) const;
+
+template void Foam::cudaFieldExecutor::sqrExecutor
+(
+    const Foam::deviceField<Foam::scalar>& fld,
+    Foam::deviceField<typename Foam::outerProduct1<Foam::scalar>::type>& res
+) const;
+template void Foam::cudaFieldExecutor::sqrExecutor
+(
+    const Foam::deviceField<Foam::vector>& fld,
+    Foam::deviceField<typename Foam::outerProduct1<Foam::vector>::type>& res
+) const;
 
 makecudaFieldExecutorFunctions(Foam::scalar)
 makecudaFieldExecutorFunctions(Foam::vector)

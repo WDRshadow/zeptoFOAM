@@ -131,6 +131,13 @@ tmp<deviceField<scalar>> min
     const deviceField<scalar>&,
     const tmp<deviceField<scalar>>&
 );
+
+template<class Type>
+tmp<deviceField<typename outerProduct1<Type>::type>> sqr
+(
+    const deviceField<Type>&
+);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
