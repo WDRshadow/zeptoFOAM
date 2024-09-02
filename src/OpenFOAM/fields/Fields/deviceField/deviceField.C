@@ -361,6 +361,19 @@ Foam::tmp<Foam::deviceField<Type>> Foam::operator/
     return tC;
 }
 
+Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::operator&
+(
+    const deviceField<vector>& tA,
+    const deviceField<vector>& tB
+)
+{
+    tmp<deviceField<scalar>> tC = tmp<deviceField<scalar>>::New(tA.size());
+    std::visit([&tC, &tB, &tA](const auto& exec)
+               { exec.innerVec(tA,tB,tC.ref()); },
+                 tA.exec());
+    return tC;
+}
+
 // * * * * * * * * * * * * * * * Ostream Operator  * * * * * * * * * * * * * //
 
 template<class Type>

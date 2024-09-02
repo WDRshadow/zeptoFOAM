@@ -233,6 +233,12 @@ tmp<deviceField<Type>> operator/
     const deviceField<scalar>&
 );
 
+tmp<deviceField<scalar>> operator&
+(
+    const deviceField<vector>&,
+    const deviceField<vector>&
+);
+
 template<class Type>
 Ostream& operator<< (Ostream&, const deviceField<Type>&);
 

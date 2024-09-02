@@ -177,6 +177,7 @@ public:
         deviceField<scalar>& fldB
     ) const;
 
+<<<<<<< HEAD
     void min
     (
         const deviceField<scalar>& fldA,
@@ -195,6 +196,13 @@ public:
     (
 	const deviceField<scalar>& fldA,
         deviceField<scalar>& fldB
+    ) const;
+
+    void innerVec
+    (
+        const deviceField<vector>& fld1,
+        const deviceField<vector>& fld2,
+              deviceField<scalar>& result
     ) const;
 };
 

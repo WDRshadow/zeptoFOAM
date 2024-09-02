@@ -24,6 +24,7 @@ License
 #include <cmath>
 
 #include "zero.H"
+#include "vector.H"
 #include "cudaError.H"
 #include "reduction.H"
 #include "cudaFieldExecutor.H"
@@ -448,6 +449,7 @@ void cudaNeg
 }
 
 __global__
+<<<<<<< HEAD
 void cudaMin
 (
     const int size,
@@ -471,6 +473,14 @@ void cudaMax
     const double val,
     const double* fldAPtr,
     double* fldBPtr
+=======
+void cudaComputeInnerProdVec
+(
+    const int            size,
+    const double * const fld1,
+    const double * const fld2,
+          double * const result
+>>>>>>> 13f0dc0f (cuda quick implementation of inner product of 2 deviceField<vector>)
 )
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -478,6 +488,7 @@ void cudaMax
 
     for(int celli = idx; celli < size; celli += stride)
     {
+<<<<<<< HEAD
         fldBPtr[celli] = max(fldAPtr[celli], val);
     }
 }
@@ -499,6 +510,13 @@ void cudaPos0
     }
 }
 
+=======
+        result[celli] = fld1[0 + celli*3]*fld2[0 + celli*3] +
+                        fld1[1 + celli*3]*fld2[1 + celli*3] +
+                        fld1[2 + celli*3]*fld2[2 + celli*3] ;
+    }
+}
+>>>>>>> 13f0dc0f (cuda quick implementation of inner product of 2 deviceField<vector>)
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
@@ -954,6 +972,27 @@ void Foam::cudaFieldExecutor::pos0
             fldBPtr
         );
     }
+}
+
+void Foam::cudaFieldExecutor::innerVec
+(
+    const deviceField<vector>& fld1,
+    const deviceField<vector>& fld2,
+	      deviceField<scalar>& result
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fld1.size());
+    if (numBlocks <= 0)
+        return;
+    cudaComputeInnerProdVec<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        fld1.size(),
+        reinterpret_cast<const double*>(fld1.cdata()),
+        reinterpret_cast<const double*>(fld2.cdata()),
+        reinterpret_cast<double*>(result.data())
+    );
+    CHECK_LAST_CUDA_ERROR();
+    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
