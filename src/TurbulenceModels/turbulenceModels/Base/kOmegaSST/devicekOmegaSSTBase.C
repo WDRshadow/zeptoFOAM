@@ -32,6 +32,7 @@ License
 #include "devicekOmegaSSTBase.H"
 #include "deviceVolFieldsFwd.H"
 #include "deviceField.H"
+#include "deviceGeometricField.H"
 #include "deviceeddyViscosity.H"
 #include "deviceRASModel.H"
 #include "devicekOmegaSSTBaseExecutor.H"
@@ -67,14 +68,17 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
     (
         [
             this,
-            &F1Result
+            &F1Result,
+			&CDkOmega
         ]
         (const auto& exec)
         {
             exec.F1
             (
                 this->betaStar_.value(),
+                CDkOmega,
                 this->k_,
+                this->mu(),
                 this->omega_,
 			    this->y_,
                 this->rho_,
@@ -110,48 +114,95 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
 }
 
 
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F2() const
-//{
-//    tmp<volScalarField> arg2 = min
-//    (
-//        max
-//        (
-//            (scalar(2)/betaStar_)*sqrt(k_)/(omega_*y_),
-//            scalar(500)*(this->mu()/this->rho_)/(sqr(y_)*omega_)
-//        ),
-//        scalar(100)
-//    );
-//
-//    return tanh(sqr(arg2));
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField> kOmegaSSTBase<BasicEddyViscosityModel>::F3() const
-//{
-//    tmp<volScalarField> arg3 = min
-//    (
-//        150*(this->mu()/this->rho_)/(omega_*sqr(y_)),
-//        scalar(10)
-//    );
-//
-//    return 1 - tanh(pow4(arg3));
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField> kOmegaSSTBase<BasicEddyViscosityModel>::F23() const
-//{
-//    tmp<volScalarField> f23(F2());
-//
-//    if (F3_)
-//    {
-//        f23.ref() *= F3();
-//    }
-//
-//    return f23;
-//}
+template<class BasicEddyViscosityModel>
+tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F2() const
+{
+    //tmp<volScalarField> arg2 = min
+    //(
+    //    max
+    //    (
+    //        (scalar(2)/betaStar_)*sqrt(k_)/(omega_*y_),
+    //        scalar(500)*(this->mu()/this->rho_)/(sqr(y_)*omega_)
+    //    ),
+    //    scalar(100)
+    //);
+
+    //return tanh(sqr(arg2));
+	tmp<deviceVolScalarField> F2Result(new deviceVolScalarField("F2Result", k_.mesh()));
+
+	std::visit
+    (
+        [
+            this,
+            &F2Result
+        ]
+        (const auto& exec)
+        {
+            exec.F2
+            (
+                this->betaStar_.value(),
+                this->k_,
+                this->mu(),
+                this->omega_,
+			    this->y_,
+                this->rho_,
+                F2Result
+            );
+        },
+        exec_
+    );
+
+	return F2Result;
+}
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F3() const
+{
+    //tmp<volScalarField> arg3 = min
+    //(
+    //    150*(this->mu()/this->rho_)/(omega_*sqr(y_)),
+    //    scalar(10)
+    //);
+
+    //return 1 - tanh(pow4(arg3));
+	tmp<deviceVolScalarField> F3Result(new deviceVolScalarField("F3Result", omega_.mesh()));
+	std::visit
+    (
+        [
+            this,
+            &F3Result
+        ]
+        (const auto& exec)
+        {
+            exec.F3
+            (
+                this->mu(),
+                this->omega_,
+			    this->y_,
+                this->rho_,
+                F3Result
+            );
+        },
+        exec_
+    );
+
+	return F3Result;
+}
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F23() const
+{
+    tmp<deviceVolScalarField> f23(F2());
+
+    if (F3_)
+    {
+        f23.ref() *= F3();
+    }
+
+    return f23;
+}
 //
 //
 //template<class BasicEddyViscosityModel>
@@ -174,14 +225,33 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
 //}
 //
 //
-//template<class BasicEddyViscosityModel>
-//Foam::tmp<Foam::volScalarField> kOmegaSSTBase<BasicEddyViscosityModel>::S2
-//(
-//    const volTensorField& gradU
-//) const
-//{
-//    return 2*magSqr(symm(gradU));
-//}
+template<class BasicEddyViscosityModel>
+Foam::tmp<Foam::deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::S2
+(
+    const deviceVolTensorField& gradU
+) const
+{
+	tmp<deviceVolScalarField> S2Result(new deviceVolScalarField("S2Result", gradU.mesh()));
+
+    std::visit
+    (
+        [
+            gradU,
+            &S2Result
+        ]
+        (const auto& exec)
+        {
+            exec.S2
+            (
+                gradU,
+                S2Result
+            );
+        },
+        exec_
+    );
+    return S2Result;
+    //return 2*magSqr(symm(gradU));
+}
 //
 //
 //template<class BasicEddyViscosityModel>
@@ -205,35 +275,82 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
 //}
 //
 
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField::Internal> kOmegaSSTBase<BasicEddyViscosityModel>::GbyNu0
-//(
-//    const volTensorField& gradU,
-//    const volScalarField& /* S2 not used */
-//) const
-//{
-//    return tmp<volScalarField::Internal>::New
-//    (
-//        IOobject::scopedName(this->type(), "GbyNu"),
-//        gradU() && devTwoSymm(gradU())
-//    );
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField::Internal> kOmegaSSTBase<BasicEddyViscosityModel>::GbyNu
-//(
-//    const volScalarField::Internal& GbyNu0,
-//    const volScalarField::Internal& F2,
-//    const volScalarField::Internal& S2
-//) const
-//{
-//    return min
-//    (
-//        GbyNu0,
-//        (c1_/a1_)*betaStar_*omega_()*max(a1_*omega_(), b1_*F2*sqrt(S2))
-//    );
-//}
+template<class BasicEddyViscosityModel>
+tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu0
+(
+    const deviceVolTensorField& gradU,
+    const deviceVolScalarField& /* S2 not used */
+) const
+{
+    //return tmp<deviceScalarField>::New
+    //(
+    //    gradU() && devTwoSymm(gradU())
+    //);
+	tmp<deviceScalarField> GbyNu0Result(new deviceScalarField(gradU.internalField().size()));
+
+    std::visit
+    (
+        [
+            gradU,
+            &GbyNu0Result
+        ]
+        (const auto& exec)
+        {
+            exec.GbyNu0
+            (
+                gradU,
+                GbyNu0Result
+            );
+        },
+        exec_
+    );
+    return GbyNu0Result;
+}
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu
+(
+    const deviceScalarField& GbyNu0,
+    const deviceScalarField& F2,
+    const deviceScalarField& S2
+) const
+{
+	tmp<deviceScalarField> GbyNuResult(new deviceScalarField(GbyNu0.size()));
+
+    std::visit
+    (
+        [
+		    this,
+            &GbyNu0,
+            &F2,
+            &S2,
+            &GbyNuResult
+        ]
+        (const auto& exec)
+        {
+            exec.GbyNu
+            (
+                GbyNu0,
+                F2,
+				S2,
+				this->omega(),
+				this->a1_.value(),
+				this->b1_.value(),
+				this->c1_.value(),
+				this->betaStar_.value(),
+                GbyNuResult
+            );
+        },
+        exec_
+    );
+    return GbyNuResult;
+    //return min
+    //(
+    //    GbyNu0,
+    //    (c1_/a1_)*betaStar_*omega_()*max(a1_*omega_(), b1_*F2*sqrt(S2))
+    //);
+}
 //
 //
 //template<class BasicEddyViscosityModel>
@@ -556,74 +673,75 @@ bool devicekOmegaSSTBase<BasicEddyViscosityModel>::read()
 template<class BasicEddyViscosityModel>
 void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
 {
-//    if (!this->turbulence_)
-//    {
-//        return;
-//    }
-//
-//    // Local references
-//    const alphaField& alpha = this->alpha_;
-//    const rhoField& rho = this->rho_;
-//    const surfaceScalarField& alphaRhoPhi = this->alphaRhoPhi_;
-//    const volVectorField& U = this->U_;
-//    volScalarField& nut = this->nut_;
-//    fv::options& fvOptions(fv::options::New(this->mesh_));
-//
-//    BasicEddyViscosityModel::correct();
-//
-//    const volScalarField::Internal divU
-//    (
-//        fvc::div(fvc::absolute(this->phi(), U))
-//    );
-//
-//    tmp<volTensorField> tgradU = fvc::grad(U);
-//    const volScalarField S2(this->S2(tgradU()));
-//    volScalarField::Internal GbyNu0(this->GbyNu0(tgradU(), S2));
-//    volScalarField::Internal G(this->GName(), nut*GbyNu0);
-//
-//
-//    // - boundary condition changes a cell value
-//    // - normally this would be triggered through correctBoundaryConditions
-//    // - which would do
-//    //      - fvPatchField::evaluate() which calls
-//    //      - fvPatchField::updateCoeffs()
-//    // - however any processor boundary conditions already start sending
-//    //   at initEvaluate so would send over the old value.
-//    // - avoid this by explicitly calling updateCoeffs early and then
-//    //   only doing the boundary conditions that rely on initEvaluate
-//    //   (currently only coupled ones)
-//
-//    //- 1. Explicitly swap values on coupled boundary conditions
-//    // Update omega and G at the wall
-//    omega_.boundaryFieldRef().updateCoeffs();
-//    // omegaWallFunctions change the cell value! Make sure to push these to
-//    // coupled neighbours. Note that we want to avoid the re-updateCoeffs
-//    // of the wallFunctions so make sure to bypass the evaluate on
-//    // those patches and only do the coupled ones.
-//    omega_.boundaryFieldRef().template evaluateCoupled<coupledFvPatch>();
-//
-//    ////- 2. Make sure the boundary condition calls updateCoeffs from
-//    ////     initEvaluate
-//    ////     (so before any swap is done - requires all coupled bcs to be
-//    ////      after wall bcs. Unfortunately this conflicts with cyclicACMI)
-//    //omega_.correctBoundaryConditions();
-//
-//
-//    const volScalarField CDkOmega
-//    (
-//        (2*alphaOmega2_)*(fvc::grad(k_) & fvc::grad(omega_))/omega_
-//    );
-//
-//    const volScalarField F1(this->F1(CDkOmega));
-//    const volScalarField F23(this->F23());
-//
-//    {
-//        const volScalarField::Internal gamma(this->gamma(F1));
-//        const volScalarField::Internal beta(this->beta(F1));
-//
-//        GbyNu0 = GbyNu(GbyNu0, F23(), S2());
-//
-//        // Turbulent frequency equation
+    if (!this->turbulence_)
+    {
+        return;
+    }
+
+    // Local references
+    const alphaField& alpha = this->alpha_;
+    const rhoField& rho = this->rho_;
+    const deviceSurfaceScalarField& alphaRhoPhi = this->alphaRhoPhi_;
+    const deviceVolVectorField& U = this->U_;
+    deviceVolScalarField& nut = this->nut_;
+    fv::options& fvOptions(fv::options::New(this->mesh_.openFoamMesh()));
+
+    BasicEddyViscosityModel::correct();
+
+    const deviceVolScalarField divUVol
+    (
+        devicefvc::div(devicefvc::absolute(this->phi(), U))
+    );
+
+    const deviceScalarField& divU = divUVol.internalField();
+
+    tmp<deviceVolTensorField> tgradU = devicefvc::grad(U);
+    const deviceVolScalarField S2(this->S2(tgradU()));
+    deviceScalarField GbyNu0(this->GbyNu0(tgradU(), S2));
+    deviceScalarField G(nut.internalField()*GbyNu0);
+
+
+    // - boundary condition changes a cell value
+    // - normally this would be triggered through correctBoundaryConditions
+    // - which would do
+    //      - fvPatchField::evaluate() which calls
+    //      - fvPatchField::updateCoeffs()
+    // - however any processor boundary conditions already start sending
+    //   at initEvaluate so would send over the old value.
+    // - avoid this by explicitly calling updateCoeffs early and then
+    //   only doing the boundary conditions that rely on initEvaluate
+    //   (currently only coupled ones)
+
+    //- 1. Explicitly swap values on coupled boundary conditions
+    // Update omega and G at the wall
+    omega_.boundaryField().updateCoeffs();
+    // omegaWallFunctions change the cell value! Make sure to push these to
+    // coupled neighbours. Note that we want to avoid the re-updateCoeffs
+    // of the wallFunctions so make sure to bypass the evaluate on
+    // those patches and only do the coupled ones.
+    //omega_.boundaryFieldRef().template evaluateCoupled<coupledFvPatch>();
+
+    ////- 2. Make sure the boundary condition calls updateCoeffs from
+    ////     initEvaluate
+    ////     (so before any swap is done - requires all coupled bcs to be
+    ////      after wall bcs. Unfortunately this conflicts with cyclicACMI)
+    //omega_.correctBoundaryConditions();
+
+    const deviceVolScalarField CDkOmega
+    (
+        (2*alphaOmega2_.value())*(devicefvc::grad(k_) & devicefvc::grad(omega_))/omega_
+    );
+
+    const deviceVolScalarField F1(this->F1(CDkOmega));
+    const deviceVolScalarField F23(this->F23());
+
+    {
+        const deviceScalarField gamma(this->gamma(F1.internalField()));
+        const deviceScalarField beta(this->beta(F1.internalField()));
+
+        GbyNu0 = GbyNu(GbyNu0, F23.internalField(), S2.internalField());
+
+        // Turbulent frequency equation
 //        tmp<fvScalarMatrix> omegaEqn
 //        (
 //            fvm::ddt(alpha, rho, omega_)
@@ -675,7 +793,7 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
 //        solve(kEqn);
 //        fvOptions.correct(k_);
 //        bound(k_, this->kMin_);
-//    }
+    }
 //
 //    correctNut(S2);
 }

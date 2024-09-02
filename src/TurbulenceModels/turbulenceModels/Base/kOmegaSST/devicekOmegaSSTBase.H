@@ -200,9 +200,9 @@ protected:
         void setDecayControl(const dictionary& dict);
 
         virtual tmp<deviceVolScalarField> F1(const deviceVolScalarField& CDkOmega) const;
-//        virtual tmp<deviceVolScalarField> F2() const;
-//        virtual tmp<deviceVolScalarField> F3() const;
-//        virtual tmp<deviceVolScalarField> F23() const;
+        virtual tmp<deviceVolScalarField> F2() const;
+        virtual tmp<deviceVolScalarField> F3() const;
+        virtual tmp<deviceVolScalarField> F23() const;
 //
 //        //- Return the blended field
 //        tmp<deviceVolScalarField> blend
@@ -215,16 +215,16 @@ protected:
 //            return F1*(psi1 - psi2) + psi2;
 //        }
 //
-//        //- Return the internal blended field
-//        tmp<deviceScalarField> blend
-//        (
-//            const deviceScalarField& F1,
-//            const dimensionedScalar& psi1,
-//            const dimensionedScalar& psi2
-//        ) const
-//        {
-//            return F1*(psi1 - psi2) + psi2;
-//        }
+        //- Return the internal blended field
+        tmp<deviceScalarField> blend
+        (
+            const deviceScalarField& F1,
+            const dimensionedScalar& psi1,
+            const dimensionedScalar& psi2
+        ) const
+        {
+            return F1*(psi1.value() - psi2.value()) + psi2.value();
+        }
 //
 //        tmp<deviceVolScalarField> alphaK(const deviceVolScalarField& F1) const
 //        {
@@ -236,37 +236,37 @@ protected:
 //            return blend(F1, alphaOmega1_, alphaOmega2_);
 //        }
 //
-//        tmp<deviceScalarField> beta
-//        (
-//            const deviceScalarField& F1
-//        ) const
-//        {
-//            return tmp<deviceScalarField>::New
-//            (
-//                blend(F1, beta1_, beta2_)
-//            );
-//        }
-//
-//        tmp<deviceScalarField> gamma
-//        (
-//            const deviceScalarField& F1
-//        ) const
-//        {
-//            return tmp<deviceScalarField>::New
-//            (
-//                blend(F1, gamma1_, gamma2_)
-//            );
-//        }
+        tmp<deviceScalarField> beta
+        (
+            const deviceScalarField& F1
+        ) const
+        {
+            return tmp<deviceScalarField>::New
+            (
+                blend(F1, beta1_, beta2_)
+            );
+        }
+
+        tmp<deviceScalarField> gamma
+        (
+            const deviceScalarField& F1
+        ) const
+        {
+            return tmp<deviceScalarField>::New
+            (
+                blend(F1, gamma1_, gamma2_)
+            );
+        }
 //
 //        virtual void correctNut(const deviceVolScalarField& S2);
 //
 //        virtual void correctNut();
 //
-//        //- Return square of strain rate
-//        virtual tmp<deviceVolScalarField> S2
-//        (
-//            const deviceVolTensorField& gradU
-//        ) const;
+        //- Return square of strain rate
+        virtual tmp<deviceVolScalarField> S2
+        (
+            const deviceVolTensorField& gradU
+        ) const;
 //
 //        //- Return k production rate
 //        virtual tmp<deviceScalarField> Pk
@@ -281,20 +281,20 @@ protected:
 //            const deviceVolTensorField& gradU
 //        ) const;
 //
-//        //- Return (G/nu)_0
-//        virtual tmp<deviceScalarField> GbyNu0
-//        (
-//            const deviceVolTensorField& gradU,
-//            const deviceVolScalarField& S2
-//        ) const;
-//
-//        //- Return G/nu
-//        virtual tmp<deviceScalarField> GbyNu
-//        (
-//            const deviceScalarField& GbyNu0,
-//            const deviceScalarField& F2,
-//            const deviceScalarField& S2
-//        ) const;
+        //- Return (G/nu)_0
+        virtual tmp<deviceScalarField> GbyNu0
+        (
+            const deviceVolTensorField& gradU,
+            const deviceVolScalarField& S2
+        ) const;
+
+        //- Return G/nu
+        virtual tmp<deviceScalarField> GbyNu
+        (
+            const deviceScalarField& GbyNu0,
+            const deviceScalarField& F2,
+            const deviceScalarField& S2
+        ) const;
 //
 //        virtual tmp<deviceFvScalarMatrix> kSource() const;
 //
