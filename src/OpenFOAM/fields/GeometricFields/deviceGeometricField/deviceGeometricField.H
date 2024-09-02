@@ -326,6 +326,9 @@ public:
 
         // Divide the input field by the internal field.
         void operator/=(const deviceField<scalar>& fld);
+
+        // Divide the input field by the internal field.
+        void operator/=(const deviceGeometricField<scalar, PatchField, GeoMesh>& vf);
 };
 
 template <class Type, template<class> class PatchField, class GeoMesh>
@@ -393,6 +396,13 @@ tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 template <class Type, template<class> class PatchField, class GeoMesh>
 tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 (
+    const scalar&,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
+(
     const deviceGeometricField<Type, PatchField, GeoMesh>&,
     const deviceGeometricField<scalar, PatchField, GeoMesh>&
 );
@@ -405,12 +415,25 @@ tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 );
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator/
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const deviceGeometricField<scalar, PatchField, GeoMesh>&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
 tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 (
     const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
     const tmp<deviceGeometricField<scalar, PatchField, GeoMesh>>&
 );
 
+template <template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<scalar, PatchField, GeoMesh>> operator&
+(
+    const tmp<deviceGeometricField<vector, PatchField, GeoMesh>>&,
+    const tmp<deviceGeometricField<vector, PatchField, GeoMesh>>&
+);
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

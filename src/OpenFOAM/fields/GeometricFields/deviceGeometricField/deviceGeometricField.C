@@ -619,6 +619,16 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator/=(const dev
     this->internalField_ /= fld;
 }
 
+template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator/=(const deviceGeometricField<scalar,PatchField,GeoMesh>& vf)
+{
+    this->internalField_ /= vf.internalField();
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] /= vf.boundaryField()[patchi];
+    }
+}
 // * * * * * * * * * * * * * * * Global Operators  * * * * * * * * * * * * * //
 
 template <class Type, template<class> class PatchField, class GeoMesh>
@@ -738,6 +748,18 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 template <class Type, template<class> class PatchField, class GeoMesh>
 Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
+    const scalar& tB,
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC(tA().clone());
+    tC.ref() *= tB;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
+(
     const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
     const deviceGeometricField<scalar, PatchField, GeoMesh>& tB
 )
@@ -760,6 +782,18 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 }
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator/
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB,
+    const deviceGeometricField<scalar, PatchField, GeoMesh>& tA // TODO
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tB.ref().clone();
+    tC.ref() /= tA;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
 Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
     const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA,
@@ -771,10 +805,27 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
     return tC;
 }
 
+template <template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::operator&
+(
+    const Foam::tmp<Foam::deviceGeometricField<Foam::vector, PatchField, GeoMesh>>& tA,
+    const Foam::tmp<Foam::deviceGeometricField<Foam::vector, PatchField, GeoMesh>>& tB
+)
+{
+    auto tC = tmp<deviceGeometricField<scalar, PatchField, GeoMesh>>::New("tC",tA().mesh(),0.0);
+    tC.ref().internalField() = tA().internalField() & tB().internalField();
+    label numPatches = tA().boundaryField().numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        tC.ref().boundaryField()[patchi] = tA().boundaryField()[patchi] & tB().boundaryField()[patchi];
+    }
+    return tC;
+}
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
+#include "deviceGeometricFieldFunctions.C"
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define maketmpVolumeFieldUnaryGlobalOperator(TypeA, PatchField, GeoMesh, Op)                       \
@@ -792,6 +843,12 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
     template Foam::tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>> Foam::operator Op (  \
         const Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>& tA,                           \
         const tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>>& tB                       \
+    );
+
+#define maketmpVolumeFieldGlobalOperator2(TypeA, TypeB, PatchField, GeoMesh, Op)                     \
+    template Foam::tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>> Foam::operator Op (  \
+        const tmp<Foam::deviceGeometricField<TypeB, PatchField, GeoMesh>>& tB,                       \
+        const Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>& tA                           \
     );
 
 #define maketmptmpVolumeFieldGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                 \
@@ -818,6 +875,18 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
         const TypeB& tB                                                                            \
     );
 
+#define maketmpVolumeFieldCmptGlobalOperator2(TypeA, TypeB, PatchField, GeoMesh, Op)                \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
+        const TypeB& tB,                                                                           \
+        const Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>>& tA                \
+    );
+
+#define maketmptmpVolumeFieldGlobalOperatorInner(PatchField, GeoMesh, Op)                     \
+		template Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::operator Op (  \
+        const tmp<Foam::deviceGeometricField<Foam::vector, PatchField, GeoMesh>>& tA,                           \
+        const tmp<Foam::deviceGeometricField<Foam::vector, PatchField, GeoMesh>>& tB                       \
+    );
+
 #define makeVolumeFieldGlobalOperators(Type, PatchField, GeoMesh)                     \
     makeVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, +)                 \
     maketmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, +)              \
@@ -828,10 +897,11 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
     maketmpVolumeFieldUnaryGlobalOperator(Type, PatchField, GeoMesh, -)               \
     makeVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)     \
     maketmpVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)  \
+    maketmpVolumeFieldCmptGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)  \
     makeVolumeFieldGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)         \
     maketmpVolumeFieldGlobalOperator(Foam::scalar, Type, PatchField, GeoMesh, *)      \
+    maketmpVolumeFieldGlobalOperator2(Foam::scalar, Type, PatchField, GeoMesh, /)      \
     maketmptmpVolumeFieldGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)
-
 
 #define makeVolumeField(Type, PatchField, GeoMesh)                                 \
     template class Foam::deviceGeometricField<Type, PatchField, GeoMesh>;          \
@@ -845,4 +915,6 @@ makeVolumeField(Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh)
 makeVolumeField(Foam::vector, Foam::fvsPatchField, Foam::surfaceMesh)
 makeVolumeField(Foam::tensor, Foam::fvsPatchField, Foam::surfaceMesh)
 
+maketmptmpVolumeFieldGlobalOperatorInner(Foam::fvPatchField, Foam::volMesh, &)
+maketmptmpVolumeFieldGlobalOperatorInner(Foam::fvsPatchField, Foam::surfaceMesh, &)
 // ************************************************************************* //
