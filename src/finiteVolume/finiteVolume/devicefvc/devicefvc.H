@@ -39,6 +39,7 @@ Description
 #include "devicefvcDdt.H"
 #include "devicefvcDiv.H"
 #include "devicefvcFlux.H"
+#include "devicefvcMeshPhi.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
