@@ -177,7 +177,6 @@ public:
         deviceField<scalar>& fldB
     ) const;
 
-<<<<<<< HEAD
     void min
     (
         const deviceField<scalar>& fldA,

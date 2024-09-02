@@ -449,7 +449,6 @@ void cudaNeg
 }
 
 __global__
-<<<<<<< HEAD
 void cudaMin
 (
     const int size,
@@ -473,14 +472,6 @@ void cudaMax
     const double val,
     const double* fldAPtr,
     double* fldBPtr
-=======
-void cudaComputeInnerProdVec
-(
-    const int            size,
-    const double * const fld1,
-    const double * const fld2,
-          double * const result
->>>>>>> 13f0dc0f (cuda quick implementation of inner product of 2 deviceField<vector>)
 )
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -488,7 +479,6 @@ void cudaComputeInnerProdVec
 
     for(int celli = idx; celli < size; celli += stride)
     {
-<<<<<<< HEAD
         fldBPtr[celli] = max(fldAPtr[celli], val);
     }
 }
@@ -510,13 +500,25 @@ void cudaPos0
     }
 }
 
-=======
+__global__
+void cudaComputeInnerProdVec
+(
+    const int            size,
+    const double * const fld1,
+    const double * const fld2,
+          double * const result
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+
+    for(int celli = idx; celli < size; celli += stride)
+    {
         result[celli] = fld1[0 + celli*3]*fld2[0 + celli*3] +
                         fld1[1 + celli*3]*fld2[1 + celli*3] +
                         fld1[2 + celli*3]*fld2[2 + celli*3] ;
     }
 }
->>>>>>> 13f0dc0f (cuda quick implementation of inner product of 2 deviceField<vector>)
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
