@@ -33,6 +33,7 @@ License
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
 #include "devicenutUSpaldingWallFunctionFvPatchScalarField.H"
+#include "deviceSymmetryPatchField.H"
 #include "tmp.H"
 
 #ifdef have_cuda
@@ -113,6 +114,25 @@ Foam::devicePatchField<T>::devicePatchField
 
 #define newtmpPatchFields(source, T)                              \
     if                                                            \
+    (                                                             \
+        patchFieldType == "symmetry" ||                           \
+        patch.type() == "symmetry"                                \
+    )                                                             \
+    {                                                             \
+        tmp<devicePatchField<T>> tmpfield                         \
+        (                                                         \
+            new deviceSymmetryPatchField<T>                       \
+            (                                                     \
+                patch,                                            \
+                internalField,                                    \
+                mesh,                                             \
+                "symmetry",                                       \
+                source                                            \
+            )                                                     \
+        );                                                        \
+        return tmpfield;                                          \
+    }                                                             \
+    else if                                                       \
     (                                                             \
         patchFieldType == "fixedValue" ||                         \
         patchFieldType == "codedFixedValue"                       \

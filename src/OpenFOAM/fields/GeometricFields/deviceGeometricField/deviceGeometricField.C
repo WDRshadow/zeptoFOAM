@@ -553,7 +553,17 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator=
     label numPatches = this->boundaryField_.numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        this->boundaryField_[patchi] = vf.boundaryField()[patchi];
+        if (std::is_same<PatchField<Type>, fvsPatchField<Type>>::value &&
+            this->boundaryField_[patchi].type() == "symmetry")
+        {
+            // Avoid calling "evaluate" function for symmetry patches of surface fields - UGLY
+            deviceField<Type>& fld = *dynamic_cast<deviceField<Type>*>(&(this->boundaryField_[patchi]));
+            fld = vf.boundaryField()[patchi];
+        }
+        else
+        {
+            this->boundaryField_[patchi] = vf.boundaryField()[patchi];
+        }
     }
 }
 
