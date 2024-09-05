@@ -301,6 +301,20 @@ tmp<deviceFvMatrix<Type>> operator+
 );
 
 template<class Type>
+tmp<deviceFvMatrix<Type>> operator+
+(
+    const tmp<deviceFvMatrix<Type>>&,
+    const tmp<deviceField<Type>>&
+);
+
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator+
+(
+    const tmp<deviceFvMatrix<Type>>&,
+    const Type&
+);
+
+template<class Type>
 tmp<deviceFvMatrix<Type>> operator-
 (
     const tmp<deviceFvMatrix<Type>>&,
@@ -313,6 +327,14 @@ tmp<deviceFvMatrix<Type>> operator-
     const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&,
     const tmp<deviceFvMatrix<Type>>&
 );
+
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator-
+(
+    const tmp<deviceField<Type>>&,
+    const tmp<deviceFvMatrix<Type>>&
+);
+
 template<class Type>
 tmp<deviceFvMatrix<Type>> operator==
 (
@@ -325,6 +347,13 @@ tmp<deviceFvMatrix<Type>> operator==
 (
     const deviceFvMatrix<Type>&,
     const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>&
+);
+
+template<class Type>
+tmp<deviceFvMatrix<Type>> operator==
+(
+    const tmp<deviceFvMatrix<Type>>&,
+    const tmp<deviceFvMatrix<Type>>&
 );
 
 #define defineDeviceFvMatrixSolve()                                            \

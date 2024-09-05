@@ -982,6 +982,33 @@ Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator+
 }
 
 template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator+
+(
+    const tmp<deviceFvMatrix<Type>>& tA,
+    const tmp<deviceField<Type>>& tsu
+)
+{
+    // checkMethod(tA(), tB(), "+");
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
+    tC.ref().source() += tsu()*tC().psi().mesh().V();
+    tsu.clear();
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator+
+(
+    const tmp<deviceFvMatrix<Type>>& tA,
+    const Type& su
+)
+{
+    //checkMethod(tA(), su, "+");
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
+    tC.ref().source() -= su*tC().psi().mesh().V();
+    return tC;
+}
+
+template<class Type>
 Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
 (
     const tmp<deviceFvMatrix<Type>>& tA,
@@ -1006,6 +1033,21 @@ Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
     tmp<deviceFvMatrix<Type>> tC(tA.ptr());
     tC.ref().negate();
     tC.ref().source() -= tsu().internalField()*tsu().mesh().V();
+    tsu.clear();
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator-
+(
+    const tmp<deviceField<Type>>& tsu,
+    const tmp<deviceFvMatrix<Type>>& tA
+)
+{
+    // checkMethod(tA(), tB(), "+");
+    tmp<deviceFvMatrix<Type>> tC(tA.ptr());
+    tC.ref().negate();
+    tC.ref().source() -= tsu()*tC.cref().psi().mesh().V();
     tsu.clear();
     return tC;
 }
@@ -1036,4 +1078,15 @@ Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
     tC.ref().source() += tb().internalField() * tb().mesh().V();
     tb.clear();
     return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceFvMatrix<Type>> Foam::operator==
+(
+    const tmp<deviceFvMatrix<Type>>& tA,
+    const tmp<deviceFvMatrix<Type>>& tB
+)
+{
+    // checkMethod(tA(), tb(), "+");
+    return (tA-tB);
 }
