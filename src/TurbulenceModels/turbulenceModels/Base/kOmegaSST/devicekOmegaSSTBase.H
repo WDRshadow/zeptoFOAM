@@ -164,16 +164,6 @@ protected:
 
         // Fields
 
-            //- Wall distance
-            //  Note: different to wall distance in parent RASModel
-            //  which is for near-wall cells only
-            deviceVolScalarField y_;
-
-            //- Turbulent kinetic energy field [m^2/s^2]
-            deviceVolScalarField k_;
-
-            //- Specific dissipation rate field [1/s]
-            deviceVolScalarField omega_;
 
             //- Wall distance
             //  Note: different to wall distance in parent RASModel
@@ -186,6 +176,16 @@ protected:
             //- Specific dissipation rate field [1/s]
             volScalarField omegaFoam_;
 
+            //- Wall distance
+            //  Note: different to wall distance in parent RASModel
+            //  which is for near-wall cells only
+            deviceVolScalarField y_;
+
+            //- Turbulent kinetic energy field [m^2/s^2]
+            deviceVolScalarField k_;
+
+            //- Specific dissipation rate field [1/s]
+            deviceVolScalarField omega_;
         // Decay control
 
             //- Flag to include the decay control
@@ -203,18 +203,18 @@ protected:
         virtual tmp<deviceVolScalarField> F2() const;
         virtual tmp<deviceVolScalarField> F3() const;
         virtual tmp<deviceVolScalarField> F23() const;
-//
-//        //- Return the blended field
-//        tmp<deviceVolScalarField> blend
-//        (
-//            const deviceVolScalarField& F1,
-//            const dimensionedScalar& psi1,
-//            const dimensionedScalar& psi2
-//        ) const
-//        {
-//            return F1*(psi1 - psi2) + psi2;
-//        }
-//
+
+        //- Return the blended field
+        tmp<deviceVolScalarField> blend
+        (
+            const deviceVolScalarField& F1,
+            const dimensionedScalar& psi1,
+            const dimensionedScalar& psi2
+        ) const
+        {
+            return F1*(psi1.value() - psi2.value()) + psi2.value();
+        }
+
         //- Return the internal blended field
         tmp<deviceScalarField> blend
         (
@@ -225,17 +225,17 @@ protected:
         {
             return F1*(psi1.value() - psi2.value()) + psi2.value();
         }
-//
-//        tmp<deviceVolScalarField> alphaK(const deviceVolScalarField& F1) const
-//        {
-//            return blend(F1, alphaK1_, alphaK2_);
-//        }
-//
-//        tmp<deviceVolScalarField> alphaOmega(const deviceVolScalarField& F1) const
-//        {
-//            return blend(F1, alphaOmega1_, alphaOmega2_);
-//        }
-//
+
+        tmp<deviceVolScalarField> alphaK(const deviceVolScalarField& F1) const
+        {
+            return blend(F1, alphaK1_, alphaK2_);
+        }
+
+        tmp<deviceVolScalarField> alphaOmega(const deviceVolScalarField& F1) const
+        {
+            return blend(F1, alphaOmega1_, alphaOmega2_);
+        }
+
         tmp<deviceScalarField> beta
         (
             const deviceScalarField& F1
@@ -257,30 +257,30 @@ protected:
                 blend(F1, gamma1_, gamma2_)
             );
         }
-//
-//        virtual void correctNut(const deviceVolScalarField& S2);
-//
-//        virtual void correctNut();
-//
+
+        virtual void correctNut(const deviceVolScalarField& S2);
+
+        virtual void correctNut();
+
         //- Return square of strain rate
         virtual tmp<deviceVolScalarField> S2
         (
             const deviceVolTensorField& gradU
         ) const;
-//
-//        //- Return k production rate
-//        virtual tmp<deviceScalarField> Pk
-//        (
-//            const deviceScalarField& G
-//        ) const;
-//
-//        //- Return epsilon/k which for standard RAS is betaStar*omega
-//        virtual tmp<deviceScalarField> epsilonByk
-//        (
-//            const deviceVolScalarField& F1,
-//            const deviceVolTensorField& gradU
-//        ) const;
-//
+
+        //- Return k production rate
+        virtual tmp<deviceScalarField> Pk
+        (
+            const deviceScalarField& G
+        ) const;
+
+        //- Return epsilon/k which for standard RAS is betaStar*omega
+        virtual tmp<deviceScalarField> epsilonByk
+        (
+            const deviceVolScalarField& F1,
+            const deviceVolTensorField& gradU
+        ) const;
+
         //- Return (G/nu)_0
         virtual tmp<deviceScalarField> GbyNu0
         (
@@ -295,18 +295,18 @@ protected:
             const deviceScalarField& F2,
             const deviceScalarField& S2
         ) const;
-//
-//        virtual tmp<deviceFvScalarMatrix> kSource() const;
-//
-//        virtual tmp<deviceFvScalarMatrix> omegaSource() const;
-//
-//        virtual tmp<deviceFvScalarMatrix> Qsas
-//        (
-//            const deviceScalarField& S2,
-//            const deviceScalarField& gamma,
-//            const deviceScalarField& beta
-//        ) const;
-//
+
+        virtual tmp<deviceFvScalarMatrix> kSource() const;
+
+        virtual tmp<deviceFvScalarMatrix> omegaSource() const;
+
+        virtual tmp<deviceFvScalarMatrix> Qsas
+        (
+            const deviceScalarField& S2,
+            const deviceScalarField& gamma,
+            const deviceScalarField& beta
+        ) const;
+
 
 public:
 
@@ -349,26 +349,26 @@ public:
         //- Re-read model coefficients if they have changed
         virtual bool read();
 
-//        //- Return the effective diffusivity for k
-//        tmp<deviceVolScalarField> DkEff(const deviceVolScalarField& F1) const
-//        {
-//            return tmp<deviceVolScalarField>::New
-//            (
-//                "DkEff",
-//                alphaK(F1)*this->nut_ + this->nu()
-//            );
-//        }
-//
-//        //- Return the effective diffusivity for omega
-//        tmp<deviceVolScalarField> DomegaEff(const deviceVolScalarField& F1) const
-//        {
-//            return tmp<deviceVolScalarField>::New
-//            (
-//                "DomegaEff",
-//                alphaOmega(F1)*this->nut_ + this->nu()
-//            );
-//        }
-//
+        //- Return the effective diffusivity for k
+        tmp<deviceVolScalarField> DkEff(const deviceVolScalarField& F1) const
+        {
+            return tmp<deviceVolScalarField>::New
+            (
+                "DkEff",
+                alphaK(F1)*this->nut_ + this->nu()
+            );
+        }
+
+        //- Return the effective diffusivity for omega
+        tmp<deviceVolScalarField> DomegaEff(const deviceVolScalarField& F1) const
+        {
+            return tmp<deviceVolScalarField>::New
+            (
+                "DomegaEff",
+                alphaOmega(F1)*this->nut_ + this->nu()
+            );
+        }
+
         //- Return the turbulence kinetic energy
         virtual tmp<deviceVolScalarField> k() const
         {

@@ -33,6 +33,7 @@ License
 #include "deviceVolFieldsFwd.H"
 #include "deviceField.H"
 #include "deviceGeometricField.H"
+#include "deviceGeometricScalarField.H"
 #include "deviceeddyViscosity.H"
 #include "deviceRASModel.H"
 #include "devicekOmegaSSTBaseExecutor.H"
@@ -203,28 +204,30 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F23() co
 
     return f23;
 }
-//
-//
-//template<class BasicEddyViscosityModel>
-//void kOmegaSSTBase<BasicEddyViscosityModel>::correctNut
-//(
-//    const volScalarField& S2
-//)
-//{
-//    // Correct the turbulence viscosity
-//    this->nut_ = a1_*k_/max(a1_*omega_, b1_*F23()*sqrt(S2));
-//    this->nut_.correctBoundaryConditions();
-//    fv::options::New(this->mesh_).correct(this->nut_);
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//void kOmegaSSTBase<BasicEddyViscosityModel>::correctNut()
-//{
-//    correctNut(2*magSqr(symm(fvc::grad(this->U_))));
-//}
-//
-//
+
+
+template<class BasicEddyViscosityModel>
+void devicekOmegaSSTBase<BasicEddyViscosityModel>::correctNut
+(
+    const deviceVolScalarField& S2
+)
+{
+    // Correct the turbulence viscosity
+    this->nut_ = a1_.value()*k_/max(a1_.value()*omega_, b1_.value()*F23()*sqrt(S2));
+    this->nut_.correctBoundaryConditions();
+   // fv::options::New(this->mesh_).correct(this->nut_);
+}
+
+
+template<class BasicEddyViscosityModel>
+void devicekOmegaSSTBase<BasicEddyViscosityModel>::correctNut()
+{
+
+//    correctNut(2*magSqr(symm(devicefvc::grad(this->U_))));
+    correctNut(this->S2(devicefvc::grad(this->U_)));
+}
+
+
 template<class BasicEddyViscosityModel>
 Foam::tmp<Foam::deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::S2
 (
@@ -252,28 +255,28 @@ Foam::tmp<Foam::deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityMode
     return S2Result;
     //return 2*magSqr(symm(gradU));
 }
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField::Internal> kOmegaSSTBase<BasicEddyViscosityModel>::Pk
-//(
-//    const volScalarField::Internal& G
-//) const
-//{
-//    return min(G, (c1_*betaStar_)*this->k_()*this->omega_());
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<volScalarField::Internal> kOmegaSSTBase<BasicEddyViscosityModel>::epsilonByk
-//(
-//    const volScalarField& /* F1 not used */,
-//    const volTensorField& /* gradU not used */
-//) const
-//{
-//    return betaStar_*omega_();
-//}
-//
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::Pk
+(
+    const deviceScalarField& G
+) const
+{
+    return min(G, (c1_.value()*betaStar_.value())*this->k_.internalField()*this->omega_.internalField());
+}
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::epsilonByk
+(
+    const deviceVolScalarField& /* F1 not used */,
+    const deviceVolTensorField& /* gradU not used */
+) const
+{
+    return betaStar_.value()*omega_.internalField();
+}
+
 
 template<class BasicEddyViscosityModel>
 tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu0
@@ -351,45 +354,42 @@ tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu
     //    (c1_/a1_)*betaStar_*omega_()*max(a1_*omega_(), b1_*F2*sqrt(S2))
     //);
 }
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<fvScalarMatrix> kOmegaSSTBase<BasicEddyViscosityModel>::kSource() const
-//{
-//    return tmp<fvScalarMatrix>::New
-//    (
-//        k_,
-//        dimVolume*this->rho_.dimensions()*k_.dimensions()/dimTime
-//    );
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<fvScalarMatrix> kOmegaSSTBase<BasicEddyViscosityModel>::omegaSource() const
-//{
-//    return tmp<fvScalarMatrix>::New
-//    (
-//        omega_,
-//        dimVolume*this->rho_.dimensions()*omega_.dimensions()/dimTime
-//    );
-//}
-//
-//
-//template<class BasicEddyViscosityModel>
-//tmp<fvScalarMatrix> kOmegaSSTBase<BasicEddyViscosityModel>::Qsas
-//(
-//    const volScalarField::Internal& S2,
-//    const volScalarField::Internal& gamma,
-//    const volScalarField::Internal& beta
-//) const
-//{
-//    return tmp<fvScalarMatrix>::New
-//    (
-//        omega_,
-//        dimVolume*this->rho_.dimensions()*omega_.dimensions()/dimTime
-//    );
-//}
-//
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceFvScalarMatrix> devicekOmegaSSTBase<BasicEddyViscosityModel>::kSource() const
+{
+    return tmp<deviceFvScalarMatrix>::New
+    (
+        k_
+    );
+}
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceFvScalarMatrix> devicekOmegaSSTBase<BasicEddyViscosityModel>::omegaSource() const
+{
+    return tmp<deviceFvScalarMatrix>::New
+    (
+        omega_
+    );
+}
+
+
+template<class BasicEddyViscosityModel>
+tmp<deviceFvScalarMatrix> devicekOmegaSSTBase<BasicEddyViscosityModel>::Qsas
+(
+    const deviceScalarField& S2,
+    const deviceScalarField& gamma,
+    const deviceScalarField& beta
+) const
+{
+    return tmp<deviceFvScalarMatrix>::New
+    (
+        omega_
+    );
+}
+
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -536,9 +536,8 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
         )
     ),
     yFoam_(wallDist::New(this->mesh_.openFoamMesh()).y()),
-    y_("y",this->mesh_),
-    omega_("omega",this->mesh_),
-    k_("k",this->mesh_),
+    //omega_("omega",this->mesh_),
+    //k_("k",this->mesh_),
     kFoam_
     (
         IOobject
@@ -551,12 +550,6 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
         ),
         this->mesh_.openFoamMesh()
     ),
-    //k_
-    //(
-    //	"k",
-    //    this->mesh_,
-	//	kFoam_
-    //),
     omegaFoam_
     (
         IOobject
@@ -569,13 +562,19 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
         ),
         this->mesh_.openFoamMesh()
     ),
-    //omega_
-    //(
-    //	"omega",
-    //    this->mesh_,
-	//	omegaFoam_
-    //),
-
+    y_("y",this->mesh_),
+    k_
+    (
+    	"k",
+        this->mesh_,
+		this->kFoam_
+    ),
+    omega_
+    (
+    	"omega",
+        this->mesh_,
+		this->omegaFoam_
+    ),
     decayControl_
     (
         Switch::getOrAddToDict
@@ -607,8 +606,8 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
     )
 {
 	y_.copyIn(yFoam_);
-	k_ = deviceVolScalarField("k",this->mesh_, kFoam_);
-	omega_ = deviceVolScalarField("omega",this->mesh_, omegaFoam_);
+	//k_ = deviceVolScalarField("k",this->mesh_, kFoam_);
+	//omega_ = deviceVolScalarField("omega",this->mesh_, omegaFoam_);
     //bound(k_, this->kMin_);
     //bound(omega_, this->omegaMin_);
 
@@ -741,61 +740,77 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
 
         GbyNu0 = GbyNu(GbyNu0, F23.internalField(), S2.internalField());
 
-        // Turbulent frequency equation
-//        tmp<fvScalarMatrix> omegaEqn
-//        (
-//            fvm::ddt(alpha, rho, omega_)
-//          + fvm::div(alphaRhoPhi, omega_)
-//          - fvm::laplacian(alpha*rho*DomegaEff(F1), omega_)
-//         ==
-//            alpha()*rho()*gamma*GbyNu0
-//          - fvm::SuSp((2.0/3.0)*alpha()*rho()*gamma*divU, omega_)
-//          - fvm::Sp(alpha()*rho()*beta*omega_(), omega_)
-//          - fvm::SuSp
-//            (
-//                alpha()*rho()*(F1() - scalar(1))*CDkOmega()/omega_(),
-//                omega_
-//            )
-//          + alpha()*rho()*beta*sqr(omegaInf_)
-//          + Qsas(S2(), gamma, beta)
-//          + omegaSource()
-//          + fvOptions(alpha, rho, omega_)
-//        );
-//
-//        omegaEqn.ref().relax();
-//        fvOptions.constrain(omegaEqn.ref());
-//        omegaEqn.ref().boundaryManipulate(omega_.boundaryFieldRef());
-//        solve(omegaEqn);
-//        fvOptions.correct(omega_);
-//        bound(omega_, this->omegaMin_);
-//    }
-//
-//    {
-//        // Turbulent kinetic energy equation
-//        tmp<fvScalarMatrix> kEqn
-//        (
-//            fvm::ddt(alpha, rho, k_)
-//          + fvm::div(alphaRhoPhi, k_)
-//          - fvm::laplacian(alpha*rho*DkEff(F1), k_)
-//         ==
-//            alpha()*rho()*Pk(G)
-//          - fvm::SuSp((2.0/3.0)*alpha()*rho()*divU, k_)
-//          - fvm::Sp(alpha()*rho()*epsilonByk(F1, tgradU()), k_)
-//          + alpha()*rho()*betaStar_*omegaInf_*kInf_
-//          + kSource()
-//          + fvOptions(alpha, rho, k_)
-//        );
-//
-//        tgradU.clear();
-//
-//        kEqn.ref().relax();
-//        fvOptions.constrain(kEqn.ref());
-//        solve(kEqn);
-//        fvOptions.correct(k_);
-//        bound(k_, this->kMin_);
+        if (typeid(rho) == typeid(geometricOneField) && typeid(alpha) == typeid(geometricOneField))
+        {
+            // Turbulent frequency equation
+            tmp<deviceFvScalarMatrix> omegaEqn
+            (
+                devicefvm::ddt(omega_)
+              + devicefvm::div(alphaRhoPhi, omega_)
+              - devicefvm::laplacian(DomegaEff(F1), omega_)
+             ==
+                gamma*GbyNu0
+              - devicefvm::SuSp((2.0/3.0)*gamma*divU, omega_)
+              - devicefvm::Sp(beta*omega_.internalField(), omega_)
+              - devicefvm::SuSp
+                (
+                    (F1.internalField() - scalar(1))*CDkOmega.internalField()/omega_.internalField(),
+                    omega_
+                )
+              + beta*sqr(omegaInf_.value())
+              + Qsas(S2.internalField(), gamma, beta)
+              + omegaSource()
+              //+ fvOptions(alpha, rho, omega_)
+            );
+
+            omegaEqn.ref().relax();
+            //fvOptions.constrain(omegaEqn.ref());
+            //omegaEqn.ref().boundaryManipulate(omega_.boundaryFieldRef());
+            solve(omegaEqn);
+            //fvOptions.correct(omega_);
+            //bound(omega_, this->omegaMin_);
+        }
+        else
+        {
+    	    Info << "Compressible case" << endl;
+    	    NotImplemented;
+        }
+    }
+
+    {
+        if (typeid(rho) == typeid(geometricOneField) && typeid(alpha) == typeid(geometricOneField))
+        {
+            // Turbulent kinetic energy equation
+            tmp<deviceFvScalarMatrix> kEqn
+            (
+                devicefvm::ddt(k_)
+              + devicefvm::div(alphaRhoPhi, k_)
+              - devicefvm::laplacian(DkEff(F1), k_)
+             ==
+                Pk(G)
+              - devicefvm::SuSp((2.0/3.0)*divU, k_)
+              - devicefvm::Sp(epsilonByk(F1, tgradU()), k_)
+              + betaStar_.value()*omegaInf_.value()*kInf_.value()
+              + kSource()
+              //+ fvOptions(alpha, rho, k_)
+            );
+
+            tgradU.clear();
+
+            kEqn.ref().relax();
+           // fvOptions.constrain(kEqn.ref());
+            solve(kEqn);
+           // fvOptions.correct(k_);
+           // bound(k_, this->kMin_);
+        }
+        else
+        {
+    	    Info << "Compressible case" << endl;
+    	    NotImplemented;
+        }
     }
 //
-//    correctNut(S2);
+    correctNut(S2);
 }
 
 
