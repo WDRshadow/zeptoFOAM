@@ -176,12 +176,12 @@ void cudaS2kOmegaSSTBase
     for(int ti = idx; ti < sizeFld; ti += stride)
 
     {
-       S2result[ti] =   pow(gradU[9*ti+0],2)
+       S2result[ti] =   2*(pow(gradU[9*ti+0],2)
                         + 2*pow(0.5*(gradU[9*ti+1] + gradU[9*ti+3]),2)
                         + 2*pow(0.5*(gradU[9*ti+2]+gradU[9*ti+6]),2)
                         +   pow(gradU[9*ti+4],2)
                         + 2*pow(0.5*(gradU[9*ti+5]+gradU[9*ti+7]),2)
-                        +   pow(gradU[9*ti+8],2);
+                        +   pow(gradU[9*ti+8],2));
     }
     return;
 }
