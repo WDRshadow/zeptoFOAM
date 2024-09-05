@@ -315,6 +315,9 @@ public:
         // Sum the input field to the internal field.
         void operator+=(const deviceGeometricField<Type, PatchField, GeoMesh>& vf);
 
+        // Multiply the input value to the internal field.
+        void operator+=(const scalar& vf);
+
         // Subtract the input field from the internal field.
         void operator-=(const deviceGeometricField<Type, PatchField, GeoMesh>& vf);
 
@@ -359,6 +362,13 @@ tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator+
 );
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator+
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const scalar&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
 tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator-
 (
     const deviceGeometricField<Type, PatchField, GeoMesh>&,
@@ -384,6 +394,13 @@ tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 (
     const deviceGeometricField<Type, PatchField, GeoMesh>&,
     const scalar&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
+(
+    const scalar&,
+    const deviceGeometricField<Type, PatchField, GeoMesh>&
 );
 
 template <class Type, template<class> class PatchField, class GeoMesh>
@@ -415,10 +432,24 @@ tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
 );
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator*
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const deviceGeometricField<scalar, PatchField, GeoMesh>&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
 tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator/
 (
     const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
     const deviceGeometricField<scalar, PatchField, GeoMesh>&
+);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>> operator/
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>&,
+    const tmp<deviceGeometricField<scalar, PatchField, GeoMesh>>&
 );
 
 template <class Type, template<class> class PatchField, class GeoMesh>

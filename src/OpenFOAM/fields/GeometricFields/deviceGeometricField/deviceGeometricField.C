@@ -572,6 +572,19 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator+=
 }
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator+=
+(
+    const scalar& vf
+)
+{
+    this->internalField_ += vf;
+    label numPatches = this->boundaryField_.numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        this->boundaryField_[patchi] += vf;
+    }
+}
+template <class Type, template<class> class PatchField, class GeoMesh>
 void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator-=
 (
     const Foam::deviceGeometricField<Type, PatchField, GeoMesh>& vf
@@ -686,6 +699,18 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator+
 }
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator+
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tA,
+    const scalar& tB
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC(tA().clone());
+    tC.ref() += tB;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
 Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator-
 (
     const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
@@ -726,6 +751,18 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
     const deviceGeometricField<Type, PatchField, GeoMesh>& tA,
     const scalar& tB
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
+(
+    const scalar& tB,
+    const deviceGeometricField<Type, PatchField, GeoMesh>& tA
 )
 {
     tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tA.clone();
@@ -782,6 +819,18 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 }
 
 template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB,
+    const deviceGeometricField<scalar, PatchField, GeoMesh>& tA
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tB.ref().clone();
+    tC.ref() *= tA;
+    return tC;
+}
+
+template <class Type, template<class> class PatchField, class GeoMesh>
 Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator/
 (
     const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB,
@@ -793,6 +842,17 @@ Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator/
     return tC;
 }
 
+template <class Type, template<class> class PatchField, class GeoMesh>
+Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator/
+(
+    const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& tB,
+    const tmp<deviceGeometricField<scalar, PatchField, GeoMesh>>& tA // TODO
+)
+{
+    tmp<deviceGeometricField<Type, PatchField, GeoMesh>> tC = tB.ref().clone();
+    tC.ref() /= tA();
+    return tC;
+}
 template <class Type, template<class> class PatchField, class GeoMesh>
 Foam::tmp<Foam::deviceGeometricField<Type, PatchField, GeoMesh>> Foam::operator*
 (
@@ -869,6 +929,12 @@ Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::o
         const TypeB& tB                                                                            \
     );
 
+#define makeVolumeFieldCmptGlobalOperator2(TypeA, TypeB, PatchField, GeoMesh, Op)                   \
+    template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
+        const TypeB& tB,                                                                            \
+        const Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>& tA                          \
+    );
+
 #define maketmpVolumeFieldCmptGlobalOperator(TypeA, TypeB, PatchField, GeoMesh, Op)                \
     template Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>> Foam::operator Op ( \
         const Foam::tmp<Foam::deviceGeometricField<TypeA, PatchField, GeoMesh>>& tA,               \
@@ -894,14 +960,18 @@ Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::o
     maketmptmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, -)           \
     makeVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, -)                 \
     maketmpVolumeFieldGlobalOperator(Type, Type, PatchField, GeoMesh, -)              \
+    maketmpVolumeFieldGlobalOperator2(Foam::scalar, Type, PatchField, GeoMesh, *)              \
     maketmpVolumeFieldUnaryGlobalOperator(Type, PatchField, GeoMesh, -)               \
     makeVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)     \
+    makeVolumeFieldCmptGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)     \
     maketmpVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)  \
+    maketmpVolumeFieldCmptGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, +)  \
     maketmpVolumeFieldCmptGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)  \
     makeVolumeFieldGlobalOperator(Type, Foam::scalar, PatchField, GeoMesh, *)         \
     maketmpVolumeFieldGlobalOperator(Foam::scalar, Type, PatchField, GeoMesh, *)      \
     maketmpVolumeFieldGlobalOperator2(Foam::scalar, Type, PatchField, GeoMesh, /)      \
-    maketmptmpVolumeFieldGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)
+    maketmptmpVolumeFieldGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, *)   \
+    maketmptmpVolumeFieldGlobalOperator2(Type, Foam::scalar, PatchField, GeoMesh, /)
 
 #define makeVolumeField(Type, PatchField, GeoMesh)                                 \
     template class Foam::deviceGeometricField<Type, PatchField, GeoMesh>;          \

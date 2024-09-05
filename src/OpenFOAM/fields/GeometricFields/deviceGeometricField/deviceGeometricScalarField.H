@@ -49,6 +49,12 @@ namespace Foam
 //- Compute the pos0 of a deviceGeometricField
 tmp<deviceSurfaceScalarField> pos0(const deviceSurfaceScalarField& fld);
 
+//- Compute the sqrt of a deviceGeometricField
+tmp<deviceVolScalarField> sqrt(const deviceVolScalarField& fld);
+
+//- Compute the sqrt of a deviceGeometricField
+tmp<deviceVolScalarField> max(const tmp<deviceVolScalarField>& fld1, const tmp<deviceVolScalarField>& fld2);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

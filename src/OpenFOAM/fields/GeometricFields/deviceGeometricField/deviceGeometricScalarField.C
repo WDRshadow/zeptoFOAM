@@ -60,6 +60,58 @@ pos0
     return tsf;
 }
 
+tmp<deviceVolScalarField>
+sqrt
+(
+    const deviceVolScalarField& sf
+)
+{
+    tmp<deviceVolScalarField> tsf
+    (
+        new deviceVolScalarField
+        (
+            "sf-sqrt",
+            sf.mesh()
+        )
+    );
+
+    deviceVolScalarField& osf = tsf.ref();
+    osf.internalField() = sqrt(sf.internalField()).ref();
+
+    for (Foam::label patchi = 0; patchi < sf.boundaryField().numPatches(); ++patchi)
+    {
+        osf.boundaryField()[patchi] = sqrt(sf.boundaryField()[patchi]).ref();
+    }
+
+    return tsf;
+}
+
+tmp<deviceVolScalarField>
+max
+(
+    const tmp<deviceVolScalarField>& fld1,
+    const tmp<deviceVolScalarField>& fld2
+)
+{
+    tmp<deviceVolScalarField> tsf
+    (
+        new deviceVolScalarField
+        (
+            "sf-max",
+            fld1().mesh()
+        )
+    );
+
+    deviceVolScalarField& osf = tsf.ref();
+    osf.internalField() = max(fld1().internalField(), fld2().internalField()).ref();
+
+    for (Foam::label patchi = 0; patchi < fld1().boundaryField().numPatches(); ++patchi)
+    {
+        osf.boundaryField()[patchi] = max(fld1().boundaryField()[patchi], fld2().boundaryField()[patchi]).ref();
+    }
+
+    return tsf;
+}
 }
 
 // ************************************************************************* //
