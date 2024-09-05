@@ -40,10 +40,10 @@ template<class BasicTurbulenceModel>
 void devicekOmegaSST<BasicTurbulenceModel>::correctNut(const deviceVolScalarField& S2)
 {
     // Correct the turbulence viscosity
-    //devicekOmegaSSTBase<deviceeddyViscosity<deviceRASModel<BasicTurbulenceModel>>>::correctNut
-    //(
-    //    S2
-    //);
+    devicekOmegaSSTBase<deviceeddyViscosity<deviceRASModel<BasicTurbulenceModel>>>::correctNut
+    (
+        S2
+    );
 
     // Correct the turbulence thermal diffusivity
     BasicTurbulenceModel::correctNut();
@@ -53,7 +53,8 @@ void devicekOmegaSST<BasicTurbulenceModel>::correctNut(const deviceVolScalarFiel
 template<class BasicTurbulenceModel>
 void devicekOmegaSST<BasicTurbulenceModel>::correctNut()
 {
-    //correctNut(2*magSqr(symm(fvc::grad(this->U_))));
+//    correctNut(2*magSqr(symm(fvc::grad(this->U_))));
+    correctNut(this->S2(devicefvc::grad(this->U_)));
 }
 
 
