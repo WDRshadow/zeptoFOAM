@@ -33,11 +33,11 @@ setRefCell(p, mesh.solutionDict().subDict("PISO"), pRefCell, pRefValue);
 mesh.setFluxRequired(p.name());
 
 
-singlePhaseTransportModel laminarTransport(U, phi);
-
-autoPtr<incompressible::turbulenceModel> turbulence
-(
-    incompressible::turbulenceModel::New(U, phi, laminarTransport)
-);
+//singlePhaseTransportModel laminarTransport(U, phi);
+//
+//autoPtr<incompressible::turbulenceModel> turbulence
+//(
+//    incompressible::turbulenceModel::New(U, phi, laminarTransport)
+//);
 
 #include "createFvOptions.H"
