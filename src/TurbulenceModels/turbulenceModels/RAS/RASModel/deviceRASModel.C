@@ -202,8 +202,8 @@ Foam::deviceRASModel<BasicTurbulenceModel>::epsilon() const
         //    this->mesh_
         //),
     	"epsilon",
-        //Cmu*this->k()*this->omega()   WARNING DA CORREGGERE
-        this->k()*this->omega()
+        Cmu*this->k()*this->omega()
+        //this->k()*this->omega()
     );
 }
 
@@ -224,8 +224,8 @@ Foam::deviceRASModel<BasicTurbulenceModel>::omega() const
         //    this->mesh_
         //),
     	"omega",
-        this->epsilon()
-        //this->epsilon()/(betaStar*(this->k()))+ k0.value())) //DA CORREGGERE WARNING TEMPORANEO
+        this->epsilon()/(betaStar*(this->k() + k0.value()))
+        //this->epsilon()
     );
 }
 

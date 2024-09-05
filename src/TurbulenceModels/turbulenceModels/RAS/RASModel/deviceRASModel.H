@@ -241,7 +241,7 @@ public:
                 new deviceVolScalarField
                 (
                     "nuEff",
-                    this->nut() + this->nu()
+                    this->nut()() + this->nu()()
                 )
             );
         }
