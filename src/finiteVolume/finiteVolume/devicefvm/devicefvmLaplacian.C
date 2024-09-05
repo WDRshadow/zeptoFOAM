@@ -72,6 +72,18 @@ laplacian
     );
 }
 
+template<class Type, class GType>
+tmp<deviceFvMatrix<Type>>
+laplacian
+(
+    const tmp<deviceGeometricField<GType, fvPatchField, volMesh>>& tgamma,
+    const deviceGeometricField<Type, fvPatchField, volMesh>& vf
+)
+{
+    tmp<deviceFvMatrix<Type>> Laplacian(devicefvm::laplacian(tgamma(), vf));
+    tgamma.clear();
+    return Laplacian;
+}
 }
 
 }

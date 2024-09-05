@@ -68,6 +68,14 @@ namespace devicefvm
         const deviceGeometricField<GType, fvPatchField, volMesh>& gamma,
         const deviceGeometricField<Type, fvPatchField, volMesh>& vf
     );
+
+    template<class Type, class GType>
+    tmp<deviceFvMatrix<Type>>
+    laplacian
+    (
+        const tmp<deviceGeometricField<GType, fvPatchField, volMesh>>& gamma,
+        const deviceGeometricField<Type, fvPatchField, volMesh>& vf
+    );
 }
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
