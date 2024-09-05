@@ -380,7 +380,6 @@ void cudaComputeOffset
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
     for(int celli = idx; celli < size; celli += stride)
-
     {
         for (int cmpt = 0; cmpt < nComps; ++cmpt)
         {
@@ -484,6 +483,42 @@ void cudaMax
 }
 
 __global__
+void cudaMaxField
+(
+    const int size,
+    const double* fldAPtr,
+    const double* fldBPtr,
+    double* fldCPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        fldCPtr[celli] = max(fldAPtr[celli], fldBPtr[celli]);
+    }
+}
+
+__global__
+void cudaMinField
+(
+    const int size,
+    const double* fldAPtr,
+    const double* fldBPtr,
+    double* fldCPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        fldCPtr[celli] = min(fldAPtr[celli], fldBPtr[celli]);
+    }
+}
+
+__global__
 void cudaPos0
 (
     const int size,
@@ -497,6 +532,23 @@ void cudaPos0
 
     {
         fldBPtr[celli] = (fldAPtr[celli] >= 0) ? 1 : 0;
+    }
+}
+
+__global__
+void cudaSqrt
+(
+    const int size,
+    const double* fldAPtr,
+    double* fldBPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
+    {
+        fldBPtr[celli] = sqrt(fldAPtr[celli]);
     }
 }
 
@@ -833,12 +885,13 @@ void Foam::cudaFieldExecutor::add
 {
     const label nComps = pTraits<Type>::nComponents;
     const int numBlocks = SET_NUM_BLOCKS(fld.size());
+    const deviceField<Type> tmpValue(1, value);
     if (numBlocks <= 0)
         return;
     cudaComputeOffset<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         fld.size(),
-        reinterpret_cast<const double*>(&value),
+        reinterpret_cast<const double*>(tmpValue.cdata()),
         reinterpret_cast<double*>(fld.data())
     );
     CHECK_LAST_CUDA_ERROR();
@@ -956,6 +1009,52 @@ void Foam::cudaFieldExecutor::max
     }
 }
 
+void Foam::cudaFieldExecutor::max
+(
+    const deviceField<scalar>& fldA,
+    const deviceField<scalar>& fldB,
+    deviceField<scalar>& fldC
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
+    const scalar* fldAPtr = fldA.cdata();
+    const scalar* fldBPtr = fldB.cdata();
+    scalar* fldCPtr = fldC.data();
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        cudaMaxField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            fldAPtr,
+            fldBPtr,
+            fldCPtr
+        );
+    }
+}
+
+void Foam::cudaFieldExecutor::min
+(
+    const deviceField<scalar>& fldA,
+    const deviceField<scalar>& fldB,
+    deviceField<scalar>& fldC
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
+    const scalar* fldAPtr = fldA.cdata();
+    const scalar* fldBPtr = fldB.cdata();
+    scalar* fldCPtr = fldC.data();
+    if (fldA.size()) // This check is made since the function can be called for patches
+    {
+        cudaMinField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            fldAPtr,
+            fldBPtr,
+            fldCPtr
+        );
+    }
+}
+
 void Foam::cudaFieldExecutor::pos0
 (
     const deviceField<scalar>& fldA,
@@ -976,6 +1075,25 @@ void Foam::cudaFieldExecutor::pos0
     }
 }
 
+void Foam::cudaFieldExecutor::sqrt
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    if (fldA.size())
+    {
+        cudaSqrt<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            fldAPtr,
+            fldBPtr
+        );
+    }
+}
 void Foam::cudaFieldExecutor::innerVec
 (
     const deviceField<vector>& fld1,

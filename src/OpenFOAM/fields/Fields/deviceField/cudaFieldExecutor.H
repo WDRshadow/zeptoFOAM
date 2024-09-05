@@ -191,7 +191,27 @@ public:
         deviceField<scalar>& fldB
     ) const;
 
+    void max
+    (
+        const deviceField<scalar>& fldA,
+        const deviceField<scalar>& fldB,
+        deviceField<scalar>& fldC
+    ) const;
+
+    void min
+    (
+        const deviceField<scalar>& fldA,
+        const deviceField<scalar>& fldB,
+        deviceField<scalar>& fldC
+    ) const;
+
     void pos0
+    (
+	const deviceField<scalar>& fldA,
+        deviceField<scalar>& fldB
+    ) const;
+
+    void sqrt
     (
 	const deviceField<scalar>& fldA,
         deviceField<scalar>& fldB

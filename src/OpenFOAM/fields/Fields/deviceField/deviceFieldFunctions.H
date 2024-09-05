@@ -106,6 +106,22 @@ tmp<deviceField<scalar>> fpos0
     const deviceField<scalar>&
 );
 
+tmp<deviceField<scalar>> sqrt
+(
+    const deviceField<scalar>&
+);
+
+tmp<deviceField<scalar>> max
+(
+    const deviceField<scalar>&,
+    const deviceField<scalar>&
+);
+
+tmp<deviceField<scalar>> min
+(
+    const deviceField<scalar>&,
+    const tmp<deviceField<scalar>>&
+);
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

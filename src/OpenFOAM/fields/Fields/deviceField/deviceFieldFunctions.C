@@ -190,6 +190,46 @@ tmp<deviceField<scalar>> fpos0
     return tB;
 };
 
+tmp<deviceField<scalar>> sqrt
+(
+    const deviceField<scalar>& tA
+)
+{
+    tmp<deviceField<scalar>> tB = tA.clone();
+    deviceField<scalar>& tBRef = tB.ref();
+    std::visit([&tA, &tBRef](const auto& exec)
+               { exec.sqrt(tA, tBRef); },
+                 tA.exec());
+    return tB;
+};
+
+tmp<deviceField<scalar>> max
+(
+    const deviceField<scalar>& tA,
+    const deviceField<scalar>& tB
+)
+{
+    tmp<deviceField<scalar>> tC = tA.clone();
+    deviceField<scalar>& tCRef = tC.ref();
+    std::visit([&tA, &tB, &tCRef](const auto& exec)
+               { exec.max(tA, tB, tCRef); },
+                 tA.exec());
+    return tC;
+};
+
+tmp<deviceField<scalar>> min
+(
+    const deviceField<scalar>& tA,
+    const tmp<deviceField<scalar>>& tB
+)
+{
+    tmp<deviceField<scalar>> tC = tA.clone();
+    deviceField<scalar>& tCRef = tC.ref();
+    std::visit([&tA, &tB, &tCRef](const auto& exec)
+               { exec.min(tA, tB.cref(), tCRef); },
+                 tA.exec());
+    return tC;
+};
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

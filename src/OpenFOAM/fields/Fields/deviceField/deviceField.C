@@ -326,6 +326,42 @@ Foam::tmp<Foam::deviceField<Type>> Foam::operator-
 }
 
 template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::operator-
+(
+    const deviceField<Type>& tA,
+    const scalar s
+)
+{
+    tmp<deviceField<Type>> tC = tA.clone();
+    tC.ref() -= s;
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::operator*
+(
+    const deviceField<Type>& tA,
+    const scalar s
+)
+{
+    tmp<deviceField<Type>> tC = tA.clone();
+    tC.ref() *= s;
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::operator*
+(
+    const tmp<deviceField<Type>>& tA,
+    const deviceField<scalar>& tB
+)
+{
+    tmp<deviceField<Type>> tC = tA().clone();
+    tC.ref() *= tB;
+    return tC;
+}
+
+template<class Type>
 Foam::tmp<Foam::deviceField<Type>> Foam::operator*
 (
     const deviceField<Type>& tA,
@@ -369,6 +405,18 @@ Foam::tmp<Foam::deviceField<Type>> Foam::operator/
 )
 {
     tmp<deviceField<Type>> tC = tA.clone();
+    tC.ref() /= tB;
+    return tC;
+}
+
+template<class Type>
+Foam::tmp<Foam::deviceField<Type>> Foam::operator/
+(
+    const tmp<deviceField<Type>>& tA,
+    const deviceField<scalar>& tB
+)
+{
+    tmp<deviceField<Type>> tC = tA().clone();
     tC.ref() /= tB;
     return tC;
 }
@@ -430,11 +478,25 @@ template class Foam::deviceField<Foam::tensor>;
         const Foam::deviceField<Foam::TypeA>& tA                              \
     );
 
+#define makeFieldTypeGlobalOperator(deviceField, TypeA, Op)                      \
+    template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
+        const Foam::deviceField<Foam::TypeA>& tA,                              \
+        const scalar s                                                       \
+    );
+
 #define makeTmpFieldGlobalOperator(deviceField, TypeA, Op)                      \
     template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
         const Foam::tmp<Foam::deviceField<Foam::TypeA>>& tA,                 \
         const scalar s                                                        \
     );
+
+#define makeTmpFieldGlobalOperator2(deviceField, TypeA, TypeB, Op)                      \
+    template Foam::tmp<Foam::deviceField<Foam::TypeA>> Foam::operator Op (    \
+        const Foam::tmp<Foam::deviceField<Foam::TypeA>>& tA,                 \
+        const Foam::deviceField<Foam::TypeB>& tB                              \
+    );
+
+
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::scalar>>& tf);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::vector>>& tf);
 template Foam::Ostream& Foam::operator<<(Foam::Ostream& os, const Foam::tmp<Foam::deviceField<Foam::tensor>>& tf);
@@ -470,4 +532,20 @@ makeFieldGlobalOperator2(deviceField, tensor, *)
 makeTmpFieldGlobalOperator(deviceField, scalar, +)
 makeTmpFieldGlobalOperator(deviceField, vector, +)
 makeTmpFieldGlobalOperator(deviceField, tensor, +)
+
+makeFieldTypeGlobalOperator(deviceField, scalar, -)
+makeFieldTypeGlobalOperator(deviceField, vector, -)
+makeFieldTypeGlobalOperator(deviceField, tensor, -)
+
+makeFieldTypeGlobalOperator(deviceField, scalar, *)
+makeFieldTypeGlobalOperator(deviceField, vector, *)
+makeFieldTypeGlobalOperator(deviceField, tensor, *)
+
+makeTmpFieldGlobalOperator2(deviceField, scalar, scalar, *)
+makeTmpFieldGlobalOperator2(deviceField, vector, scalar, *)
+makeTmpFieldGlobalOperator2(deviceField, tensor, scalar, *)
+
+makeTmpFieldGlobalOperator2(deviceField, scalar, scalar, /)
+makeTmpFieldGlobalOperator2(deviceField, vector, scalar, /)
+makeTmpFieldGlobalOperator2(deviceField, tensor, scalar, /)
 // ************************************************************************* //

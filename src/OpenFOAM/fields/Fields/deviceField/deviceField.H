@@ -213,10 +213,31 @@ tmp<deviceField<Type>> operator-
 );
 
 template<class Type>
+tmp<deviceField<Type>> operator-
+(
+    const deviceField<Type>&,
+    const scalar s
+);
+
+template<class Type>
 tmp<deviceField<Type>> operator*
 (
     const deviceField<Type>&,
     const deviceField<scalar>&
+);
+
+template<class Type>
+tmp<deviceField<Type>> operator*
+(
+    const tmp<deviceField<Type>>&,
+    const deviceField<scalar>&
+);
+
+template<class Type>
+tmp<deviceField<Type>> operator*
+(
+    const deviceField<Type>&,
+    const scalar s
 );
 
 template<class Type>
@@ -237,6 +258,13 @@ template<class Type>
 tmp<deviceField<Type>> operator/
 (
     const deviceField<Type>&,
+    const deviceField<scalar>&
+);
+
+template<class Type>
+tmp<deviceField<Type>> operator/
+(
+    const tmp<deviceField<Type>>&,
     const deviceField<scalar>&
 );
 
