@@ -68,7 +68,6 @@ Description
 #include "deviceTurbulentTransportModel.H"
 #include "fvCFD.H"
 #include "deviceSinglePhaseTransportModel.H"
-#include "singlePhaseTransportModel.H"
 #include "pisoControl.H"
 #include "fvOptions.H"
 #include "deviceConstrainHbyA.H"
@@ -83,7 +82,6 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
-#include "turbulentTransportModel.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])

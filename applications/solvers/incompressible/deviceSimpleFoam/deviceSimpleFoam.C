@@ -61,9 +61,9 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "deviceTurbulentTransportModel.H"
 #include "fvCFD.H"
-#include "singlePhaseTransportModel.H"
-#include "turbulentTransportModel.H"
+#include "deviceSinglePhaseTransportModel.H"
 #include "deviceConstrainHbyA.H"
 #include "deviceAdjustPhi.H"
 #include "deviceConstrainPressure.H"
@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
     #include "createControl.H"
     #include "createFields.H"
 
-    turbulence->validate();
+  //  turbulence->validate();
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -122,15 +122,13 @@ int main(int argc, char *argv[])
     devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
-    volScalarField nutFoam(turbulence().nut()());
-    autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
+    deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);
+
+    autoPtr<incompressible::deviceturbulenceModel> deviceTurb
     (
-        "WALE",
-        turbulence(),
-        devU,
-        nutFoam
-    ));
-    // deviceTurb->validate();
+        incompressible::deviceturbulenceModel::New(devU, devphi, devLaminarTransport)
+    );
+    deviceTurb->validate();
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
