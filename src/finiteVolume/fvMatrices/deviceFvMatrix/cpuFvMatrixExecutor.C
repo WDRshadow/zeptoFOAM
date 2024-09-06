@@ -212,7 +212,7 @@ void cpuFvMatrixExecutor::addToInternalField
 }
 
 template<class Type>
-void cpuFvMatrixExecutor::adjustMatrix
+void cpuFvMatrixExecutor::setMatrix
 (
     const deviceMesh& mesh,
     const deviceField<label>& cellLabels,
@@ -286,7 +286,7 @@ void cpuFvMatrixExecutor::adjustMatrix
 
 
 template<class Type>
-void cpuFvMatrixExecutor::correctAdjustedCells
+void cpuFvMatrixExecutor::setVectors
 (
     const deviceField<label>& cellLabels,
     const deviceField<Type>& values,
@@ -379,7 +379,7 @@ void cpuFvMatrixExecutor::correctAdjustedCells
         deviceField<Type>& source                                              \
     ) const;                                                                   \
     template                                                                   \
-    void cpuFvMatrixExecutor::adjustMatrix<Foam::Type>                         \
+    void cpuFvMatrixExecutor::setMatrix<Foam::Type>                            \
     (                                                                          \
         const deviceMesh& mesh,                                                \
         const deviceField<label>& cellLabels,                                  \
@@ -391,7 +391,7 @@ void cpuFvMatrixExecutor::correctAdjustedCells
         FieldField<deviceField, Type>& boundaryCoeffs                          \
     ) const;                                                                   \
     template                                                                   \
-    void cpuFvMatrixExecutor::correctAdjustedCells<Foam::Type>                 \
+    void cpuFvMatrixExecutor::setVectors<Foam::Type>                           \
     (                                                                          \
         const deviceField<label>& cellLabels,                                  \
         const deviceField<Type>& values,                                       \

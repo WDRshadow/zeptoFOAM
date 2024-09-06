@@ -274,6 +274,14 @@ Foam::devicelaminarModel<BasicTurbulenceModel>::omega() const
 }
 
 
+template<class BasicTurbulenceModel>
+Foam::tmp<Foam::deviceScalarField>
+Foam::devicelaminarModel<BasicTurbulenceModel>::G() const
+{
+    return tmp<deviceScalarField>::New(this->mesh_.nCells(), 0.0);
+}
+
+
 //template<class BasicTurbulenceModel>
 //Foam::tmp<Foam::volSymmTensorField>
 //Foam::laminarModel<BasicTurbulenceModel>::R() const

@@ -207,7 +207,7 @@ public:
         //- Return turbulent kinetic energy production contribution
         /*  NOTE: provisorial function because no deviceGeometricField
                   in the FOAM registry */
-        virtual tmp<deviceVolScalarField> G() const = 0;
+        virtual tmp<deviceScalarField> G() const = 0;
 
         ////- Return the Reynolds stress tensor
         //virtual tmp<volSymmTensorField> R() const = 0;

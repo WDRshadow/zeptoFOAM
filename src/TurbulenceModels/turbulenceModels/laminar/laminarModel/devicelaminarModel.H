@@ -180,6 +180,9 @@ public:
             //- Return the specific dissipation rate, i.e. 0 for laminar flow
             virtual tmp<deviceVolScalarField> omega() const;
 
+            //- Return the kinetic energy production rate
+            virtual tmp<deviceScalarField> G() const;
+
             ////- Return the Reynolds stress tensor, i.e. 0 for laminar flow
             //virtual tmp<volSymmTensorField> R() const;
 

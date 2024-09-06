@@ -251,6 +251,14 @@ Foam::deviceLESModel<BasicTurbulenceModel>::omega() const
 
 
 template<class BasicTurbulenceModel>
+Foam::tmp<Foam::deviceScalarField>
+Foam::deviceLESModel<BasicTurbulenceModel>::G() const
+{
+    return tmp<deviceScalarField>::New(this->mesh_.nCells(), 0.0);
+}
+
+
+template<class BasicTurbulenceModel>
 void Foam::deviceLESModel<BasicTurbulenceModel>::correct()
 {
     delta_().correct();

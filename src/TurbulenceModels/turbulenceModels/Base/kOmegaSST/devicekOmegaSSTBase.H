@@ -183,6 +183,10 @@ protected:
 
             //- Specific dissipation rate field [1/s]
             deviceVolScalarField omega_;
+
+            //- Turbulent kinetic energy production rate
+            deviceScalarField G_;
+
         // Decay control
 
             //- Flag to include the decay control
@@ -376,6 +380,12 @@ public:
         virtual tmp<deviceVolScalarField> omega() const
         {
             return omega_;
+        }
+
+        //- Return the turbulence kinetic energy production rate
+        virtual tmp<deviceScalarField> G() const
+        {
+            return G_;
         }
 //
 //        //- Solve the turbulence equations and correct the turbulence viscosity

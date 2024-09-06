@@ -90,11 +90,6 @@ void Foam::deviceOmegaWallFunctionPatchField::setMaster()
 
 void Foam::deviceOmegaWallFunctionPatchField::createAveragingWeights()
 {
-    // const deviceVolScalarField omega(
-    //     "omega",
-    //     this->mesh(),
-    //     const_cast<scalar*>(this->internalField().cdata()));
-
     // WARNING: ASSUMING EMPTY GROUP
     const deviceturbulenceModel& turbModel = this->mesh().openFoamMesh().thisDb().lookupObject<deviceturbulenceModel>
     (
@@ -131,7 +126,7 @@ void Foam::deviceOmegaWallFunctionPatchField::createAveragingWeights()
     {
         if (isA<deviceOmegaWallFunctionPatchField>(bf[patchi]))
         {
-            omegaPatches[patchi] = patchi;
+            omegaPatches.append(patchi); //[patchi] = patchi;
 
             deviceOmegaWallFunctionPatchField& bfi = omegaPatch(patchi);
 
@@ -147,7 +142,8 @@ void Foam::deviceOmegaWallFunctionPatchField::createAveragingWeights()
     for (const auto& patchi : omegaPatches)
     {
         const devicePatchField& wf = weights.boundaryField()[patchi];
-        cornerWeights_[patchi] = wf.patchInternalField()();
+        cornerWeights_[patchi].resize_nocopy(wf.patchInternalField().ref().size());
+        cornerWeights_[patchi] = wf.patchInternalField().ref();
         cornerWeights_[patchi].reciprocal();
         // cornerWeights_[patchi] = 1/wf.patchInternalField();
     }
@@ -271,6 +267,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculate
                        (const auto& exec){exec.calculateOmegaStepWise(faceCells, k, nuw, cornerWeights, y, omega0,
                                                                     Cmu25, this->beta1_, kappa, yPlusLam);},
                         exec_);
+            break;
         }
 
         case blenderType::BINOMIAL:
@@ -279,6 +276,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculate
                        (const auto& exec){exec.calculateOmegaBinomial(faceCells, k, nuw, cornerWeights, y, omega0,
                                                                 Cmu25, this->beta1_, kappa, yPlusLam, this->n_);},
                         exec_);
+            break;
         }
 
         case blenderType::MAX:
@@ -287,6 +285,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculate
                        (const auto& exec){exec.calculateOmegaMax(faceCells, k, nuw, cornerWeights, y, omega0,
                                                             Cmu25, this->beta1_, kappa, yPlusLam);},
                         exec_);
+            break;
         }
 
         case blenderType::EXPONENTIAL:
@@ -295,6 +294,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculate
                        (const auto& exec){exec.calculateOmegaExponential(faceCells, k, nuw, cornerWeights, y, omega0,
                                                                     Cmu25, this->beta1_, kappa, yPlusLam);},
                         exec_);
+            break;
         }
 
         case blenderType::TANH:
@@ -303,6 +303,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculate
                         (const auto& exec){exec.calculateOmegaTanh(faceCells, k, nuw, cornerWeights, y, omega0,
                                                             Cmu25, this->beta1_, kappa, yPlusLam);},
                         exec_);
+            break;
         }
     }
 
@@ -433,7 +434,11 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
         type,
         srcData
     ),
-    wallFunctionBlenders(),
+    wallFunctionBlenders(
+        dictionary(mesh.openFoamMesh().time().path()+"/0/omega"),
+        blenderType::BINOMIAL,
+        scalar(2)
+    ),
     faceCells_(boundaryMeshPatch.size(), &(mesh.owner().cdata()[boundaryMeshPatch.begin()])),
     initialised_(false),
     master_(-1),
@@ -462,7 +467,11 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
         type,
         value
     ),
-    wallFunctionBlenders(),
+    wallFunctionBlenders(
+        dictionary(mesh.openFoamMesh().time().path()+"/0/omega"),
+        blenderType::BINOMIAL,
+        scalar(2)
+    ),
     faceCells_(boundaryMeshPatch.size(), &(mesh.owner().cdata()[boundaryMeshPatch.begin()])),
     initialised_(false),
     master_(-1),
@@ -564,8 +573,8 @@ void Foam::deviceOmegaWallFunctionPatchField::updateCoeffs()
     // FieldType& G = db().lookupObjectRef<FieldType>(turbModel.GName());
     // FieldType& omega = const_cast<FieldType&>(internalField());
 
-    deviceVolScalarField& Gdim = *turbModel.G().get(); //.ref();
-    deviceField<scalar>& G = Gdim.internalField();
+    // deviceVolScalarField& Gdim = *turbModel.G().get(); //.ref();
+    deviceField<scalar>& G = turbModel.G().constCast(); // Gdim.internalField();
     deviceField<scalar>& omega = const_cast<deviceField<scalar>&>(internalField());
 
     std::visit([this, &G0, &omega0, &G, &omega](const auto& exec)
@@ -620,8 +629,8 @@ void Foam::deviceOmegaWallFunctionPatchField::updateWeightedCoeffs
     // FieldType& omega = const_cast<FieldType&>(internalField());
     // scalarField& omegaf = *this;
 
-    deviceVolScalarField& Gdim = *turbModel.G().get();
-    deviceField<scalar>& G = Gdim.internalField();
+    // deviceVolScalarField& Gdim = *turbModel.G().get(); //.ref();
+    deviceField<scalar>& G = turbModel.G().ref(); // Gdim.internalField();
     deviceField<scalar>& omega = const_cast<deviceField<scalar>&>(internalField());
     deviceField<scalar>& omegaf = *this;
 

@@ -269,6 +269,129 @@ void cudaAddToInternalField
     }
 }
 
+__global__
+void cudaSetSource
+(
+    const int size,
+    const int nIntFaces,
+    const int * const cellLabels,
+    const int * const cellFaces,
+    const int * const cellFacesStart,
+    const int * const own,
+    const int * const nei,
+    const double * const values,
+    double * upper,
+    double * lower,
+    double * source
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;    
+    for(int i = idx; i < size; i += stride)
+    {
+        const int celli = cellLabels[i];
+        const double& value = values[i];
+
+        for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
+        {
+            const int facei = cellFaces[j];
+            if (facei < nIntFaces)
+            {
+                if (!lower)
+                {
+                    if (celli == own[facei])
+                    {
+                        atomicAdd(&source[nei[facei]], -upper[facei]*value);
+                    }
+                    else
+                    {
+                        atomicAdd(&source[own[facei]], -upper[facei]*value);
+                    }
+
+                    upper[facei] = 0.0;
+                }
+                else
+                {
+                    if (celli == own[facei])
+                    {
+                        atomicAdd(&source[nei[facei]], -lower[facei]*value);
+                    }
+                    else
+                    {
+                        atomicAdd(&source[own[facei]], -upper[facei]*value);
+                    }
+
+                    upper[facei] = 0.0;
+                    lower[facei] = 0.0;
+                }
+            }
+        }
+    }
+    return;
+}
+
+__global__
+void cudaSetCoeffs
+(
+    const int size,
+    const int patchi,
+    const int nIntFaces,
+    const int * const cellLabels,
+    const int * const cellFaces,
+    const int * const cellFacesStart,
+    const int * const extFacesToPatch,
+    const int * const locToGlobFaceIdx,
+    double * internalCoeffsPatchi,
+    double * boundaryCoeffsPatchi
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < size; i += stride)
+    {
+        const int celli = cellLabels[i];
+        
+        for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
+        {
+            const int facei = cellFaces[j];
+            const int extFacei = facei - nIntFaces;
+
+            if (facei >= nIntFaces && extFacesToPatch[extFacei] == patchi)
+            {
+                const int patchFacei = locToGlobFaceIdx[extFacei];
+
+                internalCoeffsPatchi[patchFacei] = 0.0;
+                boundaryCoeffsPatchi[patchFacei] = 0.0;
+            }
+        }
+    }
+    return;
+}
+
+__global__
+void cudaSetVectors
+(
+    const int size,
+    const int * const cellLabels,
+    const double * const values,
+    const double * const diag,
+    double * psi,
+    double * source
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < size; i += stride)
+    {
+        const int celli = cellLabels[i];
+        const double& value = values[i];
+
+        psi[celli] = value;
+        source[celli] = value*diag[celli];
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -557,6 +680,91 @@ void cudaFvMatrixExecutor::addToInternalField
     return;
 }
 
+template<class Type>
+void cudaFvMatrixExecutor::setMatrix
+(
+    const deviceMesh& mesh,
+    const deviceField<label>& cellLabels,
+    const deviceField<Type>& values,
+    deviceField<scalar>& upper,
+    deviceField<scalar>& lower,
+    deviceField<Type>& source,
+    FieldField<deviceField, Type>& internalCoeffs,
+    FieldField<deviceField, Type>& boundaryCoeffs
+) const
+{
+    const label size = cellLabels.size();
+
+    const deviceField<label>& cells = mesh.cellFaces();
+
+    const int numBlocks = SET_NUM_BLOCKS(size);
+    cudaSetSource<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        mesh.nInternalFaces(),
+        cellLabels.cdata(),
+        mesh.cellFaces().cdata(),
+        mesh.cellFacesStart().cdata(),
+        mesh.owner().cdata(),
+        mesh.neighbour().cdata(),
+        reinterpret_cast<const double*>(values.cdata()),
+        upper.data(),
+        lower.data(), //(!lower.data()) ? lower.data() : upper.data(), //symmetric
+        reinterpret_cast<double*>(source.data())
+    );
+
+    for(label patchi=0; patchi < mesh.boundaryMesh().size(); ++patchi)
+    {
+        if(internalCoeffs[patchi].size())
+        {
+            cudaSetCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                size,
+                patchi,
+                mesh.nInternalFaces(),
+                cellLabels.cdata(),
+                mesh.cellFaces().cdata(),
+                mesh.cellFacesStart().cdata(),
+                mesh.extFacesToPatch().cdata(),
+                mesh.locToGlobFaceIdx().cdata(),
+                reinterpret_cast<double*>(internalCoeffs[patchi].data()),
+                reinterpret_cast<double*>(boundaryCoeffs[patchi].data())
+            );
+        }
+    }
+    
+    CHECK_LAST_CUDA_ERROR();
+
+    return;
+}
+
+template<class Type>
+void cudaFvMatrixExecutor::setVectors
+(
+    const deviceField<label>& cellLabels,
+    const deviceField<Type>& values,
+    const deviceField<scalar>& diag, 
+    deviceField<Type>& psi,
+    deviceField<Type>& source
+) const
+{
+    const label size = cellLabels.size();
+    const int numBlocks = SET_NUM_BLOCKS(size);
+    cudaSetVectors<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        size,
+        cellLabels.cdata(),
+        reinterpret_cast<const double*>(values.cdata()),
+        diag.cdata(),
+        reinterpret_cast<double*>(psi.data()),
+        reinterpret_cast<double*>(source.data())
+    );
+
+    CHECK_LAST_CUDA_ERROR();
+
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #define makecudaFvMatrixExecutor(Type)                                          \
@@ -628,6 +836,27 @@ void cudaFvMatrixExecutor::addToInternalField
         const deviceField<label>& owner,                                        \
         const deviceField<Type>& pbc,                                           \
         const deviceField<Type>& pnf,                                           \
+        deviceField<Type>& source                                               \
+    ) const;                                                                    \
+    template                                                                    \
+    void cudaFvMatrixExecutor::setMatrix<Foam::Type>                            \
+    (                                                                           \
+        const deviceMesh& mesh,                                                 \
+        const deviceField<label>& cellLabels,                                   \
+        const deviceField<Type>& values,                                        \
+        deviceField<scalar>& upper,                                             \
+        deviceField<scalar>& lower,                                             \
+        deviceField<Type>& source,                                              \
+        FieldField<deviceField, Type>& internalCoeffs,                          \
+        FieldField<deviceField, Type>& boundaryCoeffs                           \
+    ) const;                                                                    \
+    template                                                                    \
+    void cudaFvMatrixExecutor::setVectors<Foam::Type>                           \
+    (                                                                           \
+        const deviceField<label>& cellLabels,                                   \
+        const deviceField<Type>& values,                                        \
+        const deviceField<scalar>& diag,                                        \
+        deviceField<Type>& psi,                                                 \
         deviceField<Type>& source                                               \
     ) const;
 

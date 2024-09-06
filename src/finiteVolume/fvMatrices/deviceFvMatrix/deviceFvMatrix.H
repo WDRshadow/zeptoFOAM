@@ -236,6 +236,12 @@ public:
             ////  alpha is read from controlDict
             void relax();
 
+            //- Manipulate based on a boundary field
+            void boundaryManipulate
+            (
+                deviceBoundaryField<Type, GeometricBoundaryField<Type, fvPatchField, volMesh>>& values
+            );
+
             //- Return the matrix scalar diagonal
             tmp<deviceField<scalar>> D() const;
 

@@ -160,7 +160,7 @@ public:
     ) const;
 
     template<class Type>
-    void adjustMatrix
+    void setMatrix
     (
         const deviceMesh& mesh,
         const deviceField<label>& cellLabels,
@@ -173,7 +173,7 @@ public:
     ) const;
 
     template<class Type>
-    void correctAdjustedCells
+    void setVectors
     (
         const deviceField<label>& cellLabels,
         const deviceField<Type>& values,

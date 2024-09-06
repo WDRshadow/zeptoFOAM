@@ -572,6 +572,7 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
         this->mesh_,
         this->omegaFoam_
     ),
+    G_(this->mesh_.nCells()),
     decayControl_
     (
         Switch::getOrAddToDict
@@ -694,8 +695,8 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
     tmp<deviceVolTensorField> tgradU = devicefvc::grad(U);
     const deviceVolScalarField S2(this->S2(tgradU()));
     deviceScalarField GbyNu0(this->GbyNu0(tgradU(), S2));
-    deviceScalarField G(nut.internalField()*GbyNu0);
-
+    //deviceScalarField G(nut.internalField()*GbyNu0);
+    G_ = deviceScalarField(nut.internalField()*GbyNu0);
 
     // - boundary condition changes a cell value
     // - normally this would be triggered through correctBoundaryConditions
@@ -762,7 +763,7 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
 
             omegaEqn.ref().relax();
             //fvOptions.constrain(omegaEqn.ref());
-            //omegaEqn.ref().boundaryManipulate(omega_.boundaryFieldRef());
+            omegaEqn.ref().boundaryManipulate(omega_.boundaryField());
             solve(omegaEqn);
             //fvOptions.correct(omega_);
             //bound(omega_, this->omegaMin_);
@@ -784,7 +785,7 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
               + devicefvm::div(alphaRhoPhi, k_)
               - devicefvm::laplacian(DkEff(F1), k_)
              ==
-                Pk(G)
+                Pk(G_)
               - devicefvm::SuSp((2.0/3.0)*divU, k_)
               - devicefvm::Sp(epsilonByk(F1, tgradU()), k_)
               + betaStar_.value()*omegaInf_.value()*kInf_.value()

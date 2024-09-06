@@ -232,6 +232,9 @@ public:
         //- Return the specific dissipation rate
         virtual tmp<deviceVolScalarField> omega() const;
 
+        //- Return the kinetic energy production rate
+        virtual tmp<deviceScalarField> G() const;
+
         //- Solve the turbulence equations and correct the turbulence viscosity
         virtual void correct();
 };

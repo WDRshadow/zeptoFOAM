@@ -34,6 +34,8 @@ SourceFiles
 #define cuda_FvMatrix_Executor_H
 
 #include "deviceField.H"
+#include "deviceMesh.H"
+#include "FieldField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -152,6 +154,29 @@ public:
         const deviceField<label>& owner,
         const deviceField<scalar>& pf,
         deviceField<scalar>& intf
+    ) const;
+
+    template<class Type>
+    void setMatrix
+    (
+        const deviceMesh& mesh,
+        const deviceField<label>& cellLabels,
+        const deviceField<Type>& values,
+        deviceField<scalar>& upper,
+        deviceField<scalar>& lower,
+        deviceField<Type>& source,
+        FieldField<deviceField, Type>& internalCoeffs,
+        FieldField<deviceField, Type>& boundaryCoeffs
+    ) const;
+
+    template<class Type>
+    void setVectors
+    (
+        const deviceField<label>& cellLabels,
+        const deviceField<Type>& values,
+        const deviceField<scalar>& diag, 
+        deviceField<Type>& psi,
+        deviceField<Type>& source
     ) const;
 
 };

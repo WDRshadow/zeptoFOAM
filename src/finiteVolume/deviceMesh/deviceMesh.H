@@ -115,8 +115,18 @@ class deviceMesh:
     // Distance between the cells centres of the neighbour and the face centre
     mutable deviceField<scalar>* neighFaceDist_;
 
-    //- Cell-faces
-    mutable PtrList<deviceField<label>> cellFaces_;
+    // Cell-faces:
+    // _ cellFaces_      -> concatenation of all cell faces
+    // _ nFacesPerCell_  -> start index of cell faces i n cellFaces_
+    mutable deviceField<label>* cellFaces_;
+    mutable deviceField<label>* cellFacesStart_;
+    // mutable PtrList<deviceField<label>> cellFaces_;
+
+    // Map that indicates the patch of the external faces
+    mutable deviceField<label>* extFacesToPatch_;
+
+    // Map that indicates give the local face index relatively to its patch
+    mutable deviceField<label>* locToGlobFaceIdx_;
 
 
 public:
@@ -285,7 +295,13 @@ public:
     };
 
     // Returns the list of the faces per cell
-    const PtrList<deviceField<label>>& cellFaces() const;
+    const deviceField<label>& cellFaces() const;
+
+    const deviceField<label>& cellFacesStart() const;
+
+    const deviceField<label>& extFacesToPatch() const;
+
+    const deviceField<label>& locToGlobFaceIdx() const;
 
   private:
 
@@ -300,7 +316,6 @@ public:
 
     //- Get cellFaces_ from OpenFOAM mesh
     void getCellFaces() const;
-
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -509,6 +509,18 @@ void Foam::deviceFvMatrix<Type>::relax()
 }
 
 template<class Type>
+void Foam::deviceFvMatrix<Type>::boundaryManipulate
+(
+    deviceBoundaryField<Type, GeometricBoundaryField<Type, fvPatchField, volMesh>>& bFields
+)
+{
+    for(label patchi=0; patchi<bFields.numPatches(); ++patchi)
+    {
+        bFields[patchi].manipulateMatrix(*this);
+    }
+}
+
+template<class Type>
 Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::deviceFvMatrix<Type>::D() const
 {
     tmp<deviceField<scalar>> tdiag
@@ -781,8 +793,8 @@ void Foam::deviceFvMatrix<Type>::setValues
     if (symmetric() || asymmetric())
     {
         std::visit([&mesh, &cellLabels, &values, this](const auto& exec)
-                   {exec.template adjustMatrix<Type>(mesh, cellLabels, values, this->upper(), this->lower(), 
-                                                     this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
+                   {exec.template setMatrix<Type>(mesh, cellLabels, values, this->upper(), this->lower(), 
+                                                  this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
                    exec_);
         
         /*forAll(cellLabels, i)
@@ -843,7 +855,7 @@ void Foam::deviceFvMatrix<Type>::setValues
     // Note: above loop might have affected source terms on adjusted cells
     // so make sure to adjust them afterwards
     std::visit([&cellLabels, &values, &psi, this](const auto& exec)
-               {exec.template correctAdjustedCells(cellLabels, values, this->diag(), psi, this->source_);},
+               {exec.template setVectors(cellLabels, values, this->diag(), psi, this->source_);},
                exec_);
     /*forAll(cellLabels, i)
     {
