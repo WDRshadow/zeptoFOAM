@@ -38,12 +38,12 @@ void cudaTransformTensorVector
     int stride = blockDim.x * gridDim.x;
     for (int i = idx; i < sizeF; i += stride)
     {
-        const double vxOld = vec[i];
-        const double vyOld = vec[i+1];
-        const double vzOld = vec[i+2];
+        const double vxOld = vec[3*i];
+        const double vyOld = vec[3*i+1];
+        const double vzOld = vec[3*i+2];
         for (int cmpt = 0; cmpt < 3; cmpt++)
         {
-            vec[i+cmpt] = vxOld*tt[i+3*cmpt] + vyOld*tt[i+3*cmpt+1]+vzOld*tt[i+3*cmpt+2];
+            vec[3*i+cmpt] = vxOld*tt[9*i+3*cmpt] + vyOld*tt[9*i+3*cmpt+1]+vzOld*tt[9*i+3*cmpt+2];
         }
     }
 }
