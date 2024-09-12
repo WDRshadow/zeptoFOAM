@@ -43,6 +43,9 @@ License
         typedef BaseModel<Transport>                                           \
             Transport##BaseModel;                                              \
                                                                                \
+        typedef devicelaminarModel<Transport##BaseModel>                           \
+            devicelaminar##Transport##BaseModel;                                   \
+                                                                               \
         typedef deviceRASModel<Transport##BaseModel>                           \
             deviceRAS##Transport##BaseModel;                                   \
                                                                                \
@@ -88,6 +91,18 @@ License
         (                                                                      \
             Transport##baseModel,                                              \
             deviceRAS##Transport##BaseModel,                                         \
+            dictionary                                                         \
+        );                                                                     \
+        /* laminar models */                                                       \
+        defineNamedTemplateTypeNameAndDebug(devicelaminar##Transport##BaseModel, 0);     \
+                                                                               \
+        defineTemplateRunTimeSelectionTable                                    \
+        (devicelaminar##Transport##BaseModel, dictionary);                               \
+                                                                               \
+        addToRunTimeSelectionTable                                             \
+        (                                                                      \
+            Transport##baseModel,                                              \
+            devicelaminar##Transport##BaseModel,                                         \
             dictionary                                                         \
         );                                                                     \
     }

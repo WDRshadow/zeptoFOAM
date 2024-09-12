@@ -30,6 +30,7 @@ License
 
 #include "deviceLESModel.H"
 #include "deviceRASModel.H"
+#include "devicelaminarModel.H"
 #include "deviceIncompressibleTurbulenceModel.H"
 #include "deviceTransportModel.H"
 #include "devicefvc.H"
@@ -39,11 +40,15 @@ template <>
 Foam::deviceLVSExecutor Foam::devicelinearViscousStress<Foam::deviceLESModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>::exec_ = cudaLVSExecutor();
 template <>
 Foam::deviceLVSExecutor Foam::devicelinearViscousStress<Foam::deviceRASModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>::exec_ = cudaLVSExecutor();
+template <>
+Foam::deviceLVSExecutor Foam::devicelinearViscousStress<Foam::devicelaminarModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>::exec_ = cudaLVSExecutor();
 #else
 template <>
 Foam::deviceLVSExecutor Foam::devicelinearViscousStress<Foam::deviceLESModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>::exec_ = cpuLVSExecutor();
 template <>
 Foam::deviceLVSExecutor Foam::devicelinearViscousStress<Foam::deviceRASModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>::exec_ = cpuLVSExecutor();
+template <>
+Foam::deviceLVSExecutor Foam::devicelinearViscousStress<Foam::devicelaminarModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>::exec_ = cpuLVSExecutor();
 #endif
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //

@@ -53,8 +53,8 @@ makeDeviceBaseTurbulenceModel
 // Laminar models
 // -------------------------------------------------------------------------- //
 
-//#include "Stokes.H"
-//makeLaminarModel(Stokes);
+#include "deviceStokes.H"
+makedeviceLaminarModel(deviceStokes);
 //
 //#include "generalizedNewtonian.H"
 //makeLaminarModel(generalizedNewtonian);

@@ -31,6 +31,7 @@ License
 #include "devicemakeTurbulenceModel.H"
 #include "deviceLESModel.H"
 #include "deviceRASModel.H"
+#include "devicelaminarModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -43,10 +44,10 @@ makeDeviceTurbulenceModelTypes
     deviceTransportModel
 );
 
-//#define makeLaminarModel(Type)                                                 \
-//    makeTemplatedTurbulenceModel                                               \
-//    (transportModelIncompressibleTurbulenceModel, laminar, Type)
-//
+#define makedeviceLaminarModel(Type)                                                 \
+    makeDeviceTemplatedTurbulenceModel                                               \
+    (deviceTransportModeldeviceIncompressibleTurbulenceModel, laminar, Type)
+
 #define makedeviceRASModel(Type)                                                     \
     makeDeviceTemplatedTurbulenceModel                                               \
     (deviceTransportModeldeviceIncompressibleTurbulenceModel, RAS, Type)
