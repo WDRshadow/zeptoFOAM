@@ -164,14 +164,14 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::deviceGeometricField
     tmp<deviceGeometricField<Type, PatchField, GeoMesh>> vf
 ):
     name_(name),
-    mesh_(vf.ref().mesh()),
+    mesh_(vf.cref().mesh()),
     geometricField_(nullptr),
     srcCellData_(nullptr),
-    internalField_(vf.ref().internalField()),
-    boundaryField_(internalField_, vf.ref().boundaryField()),
+    internalField_(vf.cref().internalField()),
+    boundaryField_(internalField_, vf.cref().boundaryField()),
     field0Ptr_(nullptr),
     fieldPrevIterPtr_(nullptr),
-    timeIndex_(vf.ref().timeIndex())
+    timeIndex_(vf.cref().timeIndex())
 {
 }
 
