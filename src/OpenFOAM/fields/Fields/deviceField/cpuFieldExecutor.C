@@ -416,6 +416,42 @@ void Foam::cpuFieldExecutor::max
     }
 }
 
+void Foam::cpuFieldExecutor::max
+(
+    const deviceField<scalar>& fldA,
+    const deviceField<scalar>& fldB,
+    deviceField<scalar>& fldC
+) const
+{
+
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    const scalar* const __restrict__ fldBPtr = fldB.begin();
+    scalar* const __restrict__ fldCPtr = fldC.begin();
+
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldCPtr[celli] = Foam::max(fldAPtr[celli], fldBPtr[celli]);
+    }
+}
+
+void Foam::cpuFieldExecutor::min
+(
+    const deviceField<scalar>& fldA,
+    const deviceField<scalar>& fldB,
+    deviceField<scalar>& fldC
+) const
+{
+
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    const scalar* const __restrict__ fldBPtr = fldB.begin();
+    scalar* const __restrict__ fldCPtr = fldC.begin();
+
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldCPtr[celli] = Foam::min(fldAPtr[celli], fldBPtr[celli]);
+    }
+}
+
 void Foam::cpuFieldExecutor::pos0
 (
     const deviceField<scalar>& fldA,
@@ -429,6 +465,42 @@ void Foam::cpuFieldExecutor::pos0
     {
         fldBPtr[celli] = (fldAPtr[celli] >= 0) ? 1 : 0;
     }
+}
+
+void Foam::cpuFieldExecutor::sqrt
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    scalar* const __restrict__ fldBPtr = fldB.begin();
+
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldBPtr[celli] = std::sqrt(fldAPtr[celli]);
+    }
+    return;
+}
+
+void Foam::cpuFieldExecutor::innerVec
+(
+    const deviceField<vector>& fld1,
+    const deviceField<vector>& fld2,
+	      deviceField<scalar>& result
+) const
+{
+    const vector* const __restrict__ fld1Ptr = fld1.begin();
+    const vector* const __restrict__ fld2Ptr = fld2.begin();
+    scalar* const __restrict__ resultPtr = result.begin();
+
+    for (label celli=0; celli<fld1.size(); ++celli)
+    {
+        resultPtr[celli] = fld1Ptr[celli][0]*fld2Ptr[celli][0]
+                         + fld1Ptr[celli][1]*fld2Ptr[celli][1]
+                         + fld1Ptr[celli][2]*fld2Ptr[celli][2];
+    }
+    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
