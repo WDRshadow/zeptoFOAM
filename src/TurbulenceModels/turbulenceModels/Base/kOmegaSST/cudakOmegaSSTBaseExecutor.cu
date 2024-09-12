@@ -528,6 +528,7 @@ void Foam::cudakOmegaSSTBaseExecutor::GbyNu
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
 template void Foam::cudakOmegaSSTBaseExecutor::F1<Foam::geometricOneField> (
     Foam::scalar betaStar,
     const Foam::deviceVolScalarField& cdkOmega,
@@ -554,4 +555,5 @@ template void Foam::cudakOmegaSSTBaseExecutor::F3<Foam::geometricOneField> (
 	const Foam::deviceVolScalarField& y,
     const Foam::geometricOneField& rho,
 	Foam::tmp<Foam::deviceVolScalarField> F3result) const;
+
 // ************************************************************************* //

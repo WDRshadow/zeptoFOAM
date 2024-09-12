@@ -24,100 +24,328 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cpukOmegaSSTBaseExecutor.H"
+#include "geometricOneField.H"
+#include "deviceGeometricField.H"
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-template<class BasicEddyViscosityModel>
-void Foam::cpukOmegaSSTBaseExecutor<BasicEddyViscosityModel>::SdkOmegaSSTBase
+template <class rhoField>
+void Foam::cpukOmegaSSTBaseExecutor::F1
 (
-    const deviceField<tensor>& gradU,
-    deviceField<tensor>& sdVf
+    scalar betaStar,
+    const deviceVolScalarField &cdkOmega,
+    const deviceVolScalarField &k,
+    const deviceVolScalarField &mu,
+    const deviceVolScalarField &omega,
+    const deviceVolScalarField &y,
+    const rhoField &rho,
+    scalar alphaOmega2,
+    tmp<deviceVolScalarField> F1result
 ) const
 {
-    for (label ti = 0; ti < sdVf.size(); ++ti)
+    if (typeid(rho) == typeid(geometricOneField))
     {
-        sdVf[ti] = devSymm(gradU[ti] & gradU[ti]);
+        label size = F1result().internalField().size();
+        const scalar* const __restrict__ cdkOmegaPtr = cdkOmega.internalField().cdata();
+        const scalar* const __restrict__ kPtr = k.internalField().cdata();
+        const scalar* const __restrict__ muPtr = mu.internalField().cdata();
+        const scalar* const __restrict__ omegaPtr = omega.internalField().cdata();
+        const scalar* const __restrict__ yPtr = y.internalField().cdata();
+        scalar* const __restrict__ F1resultPtr = F1result.ref().internalField().data();
+        for (label ti = 0; ti < size; ++ti)
+        {
+            F1resultPtr[ti] = tanh(pow(
+                min
+                (
+                    min
+                    (
+                        max
+                        (
+                            (1.0/betaStar)*sqrt(kPtr[ti])/(omegaPtr[ti]*yPtr[ti]),
+                            500.0*muPtr[ti]/(yPtr[ti]*yPtr[ti]*omegaPtr[ti])
+                        ),
+                        4*alphaOmega2*kPtr[ti]/(max(cdkOmegaPtr[ti],1.0e-10)*yPtr[ti]*yPtr[ti])
+                    ),
+                    10.0
+                )
+            ,4));
+        }
+        const label numPatches = F1result.cref().boundaryField().numPatches();
+        for (label patchi = 0; patchi < numPatches; patchi++)
+        {
+            size = F1result.cref().boundaryField()[patchi].size();
+            const scalar* const __restrict__ cdkOmegaPtr = cdkOmega.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ kPtr = k.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ muPtr = mu.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ omegaPtr = omega.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ yPtr = y.boundaryField()[patchi].cdata();
+            scalar* const __restrict__ F1resultPtr = F1result.ref().boundaryField()[patchi].data();
+            for (label ti = 0; ti < size; ++ti)
+            {
+                F1resultPtr[ti] = tanh(pow(
+                    min
+                    (
+                        min
+                        (
+                            max
+                            (
+                                (1.0/betaStar)*sqrt(kPtr[ti])/(omegaPtr[ti]*yPtr[ti]),
+                                500.0*muPtr[ti]/(yPtr[ti]*yPtr[ti]*omegaPtr[ti])
+                            ),
+                            4*alphaOmega2*kPtr[ti]/(max(cdkOmegaPtr[ti],1.0e-10)*yPtr[ti]*yPtr[ti])
+                        ),
+                        10.0
+                    )
+                ,4));
+            }
+        }
+    }
+    else
+    {
+        Info << "Compressible case" << endl;
+        NotImplemented;
     }
     return;
 }
 
-template<class BasicEddyViscosityModel>
-void Foam::cpukOmegaSSTBaseExecutor<BasicEddyViscosityModel>::magSqrGUkOmegaSSTBase
+template <class rhoField>
+void Foam::cpukOmegaSSTBaseExecutor::F2
 (
-    const deviceField<tensor>& gradU,
-    const deviceField<tensor>& sdVf,
-    deviceField<scalar>& magSqrSdVf,
-    deviceField<scalar>& magSqrSymmGU
+    scalar betaStar,
+    const deviceVolScalarField &k,
+    const deviceVolScalarField &mu,
+    const deviceVolScalarField &omega,
+    const deviceVolScalarField &y,
+    const rhoField &rho,
+    tmp<deviceVolScalarField> F2result
 ) const
 {
-    const scalar* gU = reinterpret_cast<const scalar*>(gradU.cdata());
-    const scalar* sd = reinterpret_cast<const scalar*>(sdVf.cdata());
-
-    for (label ti = 0; ti < magSqrSdVf.size(); ++ti)
+    if (typeid(rho) == typeid(geometricOneField))
     {
-        magSqrSdVf[ti] = magSqr(sd[9*ti+0]) + 2*magSqr(sd[9*ti+1]) + 2*magSqr(sd[9*ti+2])
-                                            +   magSqr(sd[9*ti+4]) + 2*magSqr(sd[9*ti+5])
-                                            +   magSqr(sd[9*ti+8]);
-
-        magSqrSymmGU[ti] =   magSqr(gU[9*ti+0])
-                         + 2*magSqr(0.5*(gU[9*ti+1] + gU[9*ti+3]))
-                         + 2*magSqr(0.5*(gU[9*ti+2] + gU[9*ti+6]))
-                         +   magSqr(gU[9*ti+4])
-                         + 2*magSqr(0.5*(gU[9*ti+5] + gU[9*ti+7]))
-                         +   magSqr(gU[9*ti+8]);
+        label size = F2result().internalField().size();
+        const scalar* const __restrict__ kPtr = k.internalField().cdata();
+        const scalar* const __restrict__ muPtr = mu.internalField().cdata();
+        const scalar* const __restrict__ omegaPtr = omega.internalField().cdata();
+        const scalar* const __restrict__ yPtr = y.internalField().cdata();
+        scalar* const __restrict__ F2resultPtr = F2result.ref().internalField().data();
+        for (label ti = 0; ti < size; ++ti)
+        {
+            F2resultPtr[ti] = tanh(pow(
+                min
+                (
+                    max
+                    (
+                        (2.0/betaStar)*sqrt(kPtr[ti])/(omegaPtr[ti]*yPtr[ti]),
+                        500.0*muPtr[ti]/(yPtr[ti]*yPtr[ti]*omegaPtr[ti])
+                    ),
+                    100.0
+                )
+            ,2));
+        }
+        const label numPatches = F2result.cref().boundaryField().numPatches();
+        for (label patchi = 0; patchi < numPatches; patchi++)
+        {
+            size = F2result.cref().boundaryField()[patchi].size();
+            const scalar* const __restrict__ kPtr = k.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ muPtr = mu.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ omegaPtr = omega.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ yPtr = y.boundaryField()[patchi].cdata();
+            scalar* const __restrict__ F2resultPtr = F2result.ref().boundaryField()[patchi].data();
+            for (label ti = 0; ti < size; ++ti)
+            {
+                F2resultPtr[ti] = tanh(pow(
+                    min
+                    (
+                        max
+                        (
+                            (2.0/betaStar)*sqrt(kPtr[ti])/(omegaPtr[ti]*yPtr[ti]),
+                            500.0*muPtr[ti]/(yPtr[ti]*yPtr[ti]*omegaPtr[ti])
+                        ),
+                        100.0
+                    )
+                ,2));
+            }
+        }
+    }
+    else
+    {
+        Info << "Compressible case" << endl;
+        NotImplemented;
     }
     return;
 }
 
-template<class BasicEddyViscosityModel>
-void Foam::cpukOmegaSSTBaseExecutor<BasicEddyViscosityModel>::kRetkOmegaSSTBase
+template <class rhoField>
+void Foam::cpukOmegaSSTBaseExecutor::F3
 (
-    const scalar Ck,
-    const scalar Cw,
-    const deviceField<scalar>& delta,
-    const deviceField<scalar>& magSqrSd,
-    const deviceField<scalar>& magSqrSymmGU,
-    deviceField<scalar>& kRet
+    const deviceVolScalarField &mu,
+    const deviceVolScalarField &omega,
+    const deviceVolScalarField &y,
+    const rhoField &rho,
+    tmp<deviceVolScalarField> F3result
 ) const
 {
-    const label size = kRet.size();
+    if (typeid(rho) == typeid(geometricOneField))
+    {
+        label size = F3result().internalField().size();
+        const scalar* const __restrict__ muPtr = mu.internalField().cdata();
+        const scalar* const __restrict__ omegaPtr = omega.internalField().cdata();
+        const scalar* const __restrict__ yPtr = y.internalField().cdata();
+        scalar* const __restrict__ F3resultPtr = F3result.ref().internalField().data();
+        for (label ti = 0; ti < size; ++ti)
+        {
+            F3resultPtr[ti] = 1 - tanh(pow(
+                min
+                (
+                    150.0*muPtr[ti]/(yPtr[ti]*yPtr[ti]*omegaPtr[ti]),
+                    10.0
+                )
+            ,4));
+        }
+        const label numPatches = F3result.cref().boundaryField().numPatches();
+        for (label patchi = 0; patchi < numPatches; patchi++)
+        {
+            size = F3result.cref().boundaryField()[patchi].size();
+            const scalar* const __restrict__ muPtr = mu.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ omegaPtr = omega.boundaryField()[patchi].cdata();
+            const scalar* const __restrict__ yPtr = y.boundaryField()[patchi].cdata();
+            scalar* const __restrict__ F3resultPtr = F3result.ref().boundaryField()[patchi].data();
+            for(int ti = 0; ti < size; ++ti)
+            {
+                F3resultPtr[ti] = 1 - tanh(pow(
+                    min
+                    (
+                        150.0*muPtr[ti]/(yPtr[ti]*yPtr[ti]*omegaPtr[ti]),
+                        10.0
+                    )
+                ,4));
+            }
+        }
+    }
+    else
+    {
+        Info << "Compressible case" << endl;
+        NotImplemented;
+    }
+    return;
+}
+
+void Foam::cpukOmegaSSTBaseExecutor::S2
+(
+    const deviceVolTensorField &gradU,
+    tmp<deviceVolScalarField> S2result
+) const
+{
+    label size = gradU.internalField().size();
+    const tensor* const __restrict__ gradUPtr = gradU.internalField().cdata();
+    scalar* const __restrict__ S2resultPtr = S2result.ref().internalField().data();
     for (label ti = 0; ti < size; ++ti)
     {
-        kRet[ti] = sqr(sqr(Cw)*delta[ti]/Ck)*
-        (
-            pow3(magSqrSd[ti])
-            /(
-                sqr
-                (
-                      pow(magSqrSymmGU[ti],5.0/2.0)
-                    + pow(magSqrSd[ti],5.0/4.0)
-                )
-                + SMALL
-            )
-        );
+        S2resultPtr[ti] = 2*(pow(gradUPtr[ti][0], 2)
+                        + 2*pow(0.5*(gradUPtr[ti][1] + gradUPtr[ti][3]), 2)
+                        + 2*pow(0.5*(gradUPtr[ti][2] + gradUPtr[ti][6]), 2)
+                        +   pow(gradUPtr[ti][4], 2)
+                        + 2*pow(0.5*(gradUPtr[ti][5] + gradUPtr[ti][7]), 2)
+                        +   pow(gradUPtr[ti][8], 2));
+    }
+    const label numPatches = gradU.boundaryField().numPatches();
+    for (label patchi = 0; patchi < numPatches; patchi++)
+    {
+        size = gradU.boundaryField()[patchi].size();
+        const tensor* const __restrict__ gradUPtr = gradU.boundaryField()[patchi].cdata();
+        scalar* const __restrict__ S2resultPtr = S2result.ref().boundaryField()[patchi].data();
+        for (label ti = 0; ti < size; ++ti)
+        {
+            S2resultPtr[ti] = 2*(pow(gradUPtr[ti][0], 2)
+                            + 2*pow(0.5*(gradUPtr[ti][1] + gradUPtr[ti][3]), 2)
+                            + 2*pow(0.5*(gradUPtr[ti][2] + gradUPtr[ti][6]), 2)
+                            +   pow(gradUPtr[ti][4], 2)
+                            + 2*pow(0.5*(gradUPtr[ti][5] + gradUPtr[ti][7]), 2)
+                            +   pow(gradUPtr[ti][8], 2));
+        }
     }
     return;
 }
 
-template<class BasicEddyViscosityModel>
-void Foam::cpukOmegaSSTBaseExecutor<BasicEddyViscosityModel>::correctNut
+void Foam::cpukOmegaSSTBaseExecutor::GbyNu0
 (
-    const scalar Ck,
-    const deviceField<scalar>& delta,
-    const deviceField<scalar>& k,
-    deviceField<scalar>& nut
+    const deviceVolTensorField &gradU,
+    tmp<deviceScalarField> GbyNu0result
 ) const
 {
-    const double* deltaIntPtr = delta.cdata();
-    const double* kIntPtr = k.cdata();
-    double* nutIntPtr = nut.data();
-    for (label i = 0; i < nut.size(); i++)
+    label size = gradU.internalField().size();
+    const tensor* const __restrict__ gradUPtr = gradU.internalField().cdata();
+    scalar* const __restrict__ resultPtr = GbyNu0result.ref().data();
+    for (label ti = 0; ti < size; ++ti)
     {
-        nutIntPtr[i] = Ck*deltaIntPtr[i]*sqrt(kIntPtr[i]);
+        scalar sph = (gradUPtr[ti][0] + gradUPtr[ti][4] + gradUPtr[ti][8])/3.0;
+        resultPtr[ti] = gradUPtr[ti][0] * (2*gradUPtr[ti][0] - sph) +
+                        gradUPtr[ti][1] * (gradUPtr[ti][1] + gradUPtr[ti][3]) +
+                        gradUPtr[ti][2] * (gradUPtr[ti][2] + gradUPtr[ti][6]) +
+                        gradUPtr[ti][3] * (gradUPtr[ti][3] + gradUPtr[ti][1]) +
+                        gradUPtr[ti][4] * (2*gradUPtr[ti][4] - sph) +
+                        gradUPtr[ti][5] * (gradUPtr[ti][5] + gradUPtr[ti][7]) +
+                        gradUPtr[ti][6] * (gradUPtr[ti][6] + gradUPtr[ti][2]) +
+                        gradUPtr[ti][7] * (gradUPtr[ti][7] + gradUPtr[ti][5]) +
+                        gradUPtr[ti][8] * (2*gradUPtr[ti][8] - sph);
+    }
+    return;
+}
+
+void Foam::cpukOmegaSSTBaseExecutor::GbyNu
+(
+    const deviceScalarField &GbyNu0,
+    const deviceScalarField &F2,
+    const deviceScalarField &S2,
+    const deviceVolScalarField &omega,
+    scalar a1,
+    scalar b1,
+    scalar c1,
+    scalar betaStar,
+    tmp<deviceScalarField> GbyNuresult
+) const
+{
+    label size = GbyNu0.size();
+    const scalar* const __restrict__ GbyNu0Ptr = GbyNu0.cdata();
+    const scalar* const __restrict__ F2Ptr = F2.cdata();
+    const scalar* const __restrict__ S2Ptr = S2.cdata();
+    const scalar* const __restrict__ omegaPtr = omega.internalField().cdata();
+    scalar* const __restrict__ resultPtr = GbyNuresult.ref().data();
+    for (label ti = 0; ti < size; ++ti)
+    {
+        resultPtr[ti] = min(GbyNu0Ptr[ti],
+                        (c1/a1)*betaStar*omegaPtr[ti]*max(a1*omegaPtr[ti],b1*F2Ptr[ti]*sqrt(S2Ptr[ti])));
     }
     return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
+
+template void Foam::cpukOmegaSSTBaseExecutor::F1<Foam::geometricOneField>(
+    Foam::scalar betaStar,
+    const Foam::deviceVolScalarField &cdkOmega,
+    const Foam::deviceVolScalarField &k,
+    const Foam::deviceVolScalarField &mu,
+    const Foam::deviceVolScalarField &omega,
+    const Foam::deviceVolScalarField &y,
+    const Foam::geometricOneField &rho,
+    Foam::scalar alphaOmega2,
+    Foam::tmp<Foam::deviceVolScalarField> F1result) const;
+
+template void Foam::cpukOmegaSSTBaseExecutor::F2<Foam::geometricOneField>(
+    Foam::scalar betaStar,
+    const Foam::deviceVolScalarField &k,
+    const Foam::deviceVolScalarField &mu,
+    const Foam::deviceVolScalarField &omega,
+    const Foam::deviceVolScalarField &y,
+    const Foam::geometricOneField &rho,
+    Foam::tmp<Foam::deviceVolScalarField> F2result) const;
+
+template void Foam::cpukOmegaSSTBaseExecutor::F3<Foam::geometricOneField>(
+    const Foam::deviceVolScalarField &mu,
+    const Foam::deviceVolScalarField &omega,
+    const Foam::deviceVolScalarField &y,
+    const Foam::geometricOneField &rho,
+    Foam::tmp<Foam::deviceVolScalarField> F3result) const;
 
 // ************************************************************************* //

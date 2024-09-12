@@ -35,55 +35,81 @@ SourceFiles
 #define cpu_kOmegaSSTBase_Executor_H
 
 #include "deviceField.H"
+#include "devicePrimitiveFieldsFwd.H"
+#include "deviceVolFieldsFwd.H"
 
 namespace Foam
 {
 
 // Forward Declarations
 
-template<class BasicEddyViscosityModel>
 class cpukOmegaSSTBaseExecutor
 {
 public:
-
-    typedef typename BasicEddyViscosityModel::alphaField alphaField;
-    typedef typename BasicEddyViscosityModel::rhoField rhoField;
-    typedef typename BasicEddyViscosityModel::transportModel transportModel;
 
     cpukOmegaSSTBaseExecutor() {};
 
     ~cpukOmegaSSTBaseExecutor() {};
 
+    template <class rhoField>
     void F1
     (
-        const deviceField<tensor>& gradU,
-        deviceField<tensor>& sdVf
+        scalar betaStar,
+        const deviceVolScalarField& cdkOmega,
+        const deviceVolScalarField& k,
+        const deviceVolScalarField& mu,
+        const deviceVolScalarField& omega,
+        const deviceVolScalarField& y,
+        const rhoField& rho,
+        scalar alphaOmega2,
+        tmp<deviceVolScalarField> F1result
     ) const;
 
-    void magSqrGUkOmegaSSTBase
+    template <class rhoField>
+    void F2
     (
-        const deviceField<tensor>& gradU,
-        const deviceField<tensor>& sdVf,
-        deviceField<scalar>& magSqrSdVf,
-        deviceField<scalar>& magSqrSymmGU
+        scalar betaStar,
+        const deviceVolScalarField& k,
+        const deviceVolScalarField& mu,
+        const deviceVolScalarField& omega,
+        const deviceVolScalarField& y,
+        const rhoField& rho,
+        tmp<deviceVolScalarField> F2result
     ) const;
 
-    void kRetkOmegaSSTBase
+    template <class rhoField>
+    void F3
     (
-        const scalar Ck,
-        const scalar Cw,
-        const deviceField<scalar>& delta,
-        const deviceField<scalar>& magSqrSdVf,
-        const deviceField<scalar>& magSqrSymmGU,
-        deviceField<scalar>& kRet
+        const deviceVolScalarField& mu,
+        const deviceVolScalarField& omega,
+        const deviceVolScalarField& y,
+        const rhoField& rho,
+        tmp<deviceVolScalarField> F3result
     ) const;
 
-    void correctNut
+    void S2
     (
-        const scalar Ck,
-        const deviceField<scalar>& delta,
-        const deviceField<scalar>& k,
-        deviceField<scalar>& nut
+        const deviceVolTensorField& gradU,
+        tmp<deviceVolScalarField> S2result
+    ) const;
+
+    void GbyNu0
+    (
+        const deviceVolTensorField& gradU,
+        tmp<deviceScalarField> GbyNu0result
+    ) const;
+
+    void GbyNu
+    (
+        const deviceScalarField& GbyNu0,
+        const deviceScalarField& F2,
+        const deviceScalarField& S2,
+        const deviceVolScalarField& omega,
+        scalar a1,
+        scalar b1,
+        scalar c1,
+        scalar betaStar,
+        tmp<deviceScalarField> GbyNu0result
     ) const;
 
 };
