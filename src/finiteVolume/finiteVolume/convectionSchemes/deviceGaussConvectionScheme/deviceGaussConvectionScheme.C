@@ -27,10 +27,10 @@ License
 #include "deviceFvMatrix.H"
 
 #ifdef have_cuda
-template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor 
+template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor
 Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cudaGaussConvectionSchemeExecutor();
 #else
-template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor 
+template<class Type>Foam::fv::deviceGaussConvectionSchemeExecutor
 Foam::fv::deviceGaussConvectionScheme<Type>::exec_ = cpuGaussConvectionSchemeExecutor();
 #endif
 

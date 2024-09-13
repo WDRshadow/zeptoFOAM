@@ -471,12 +471,12 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storePrevIter()
         (
             this->name() + "PrevIter",
             this->mesh(),
-	    this->geometricField()
+            this->geometricField()
         );
     }
     else
     {
-	*fieldPrevIterPtr_ = *this;
+        *fieldPrevIterPtr_ = *this;
     }
 }
 
@@ -486,7 +486,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::prevIter() const
 {
     if (!fieldPrevIterPtr_)
     {
-	Info << " prevIter no data " << nl;
+        Info << " prevIter no data " << nl;
         FatalErrorInFunction
             << "previous iteration field" << endl /*<< this->info()*/ << endl
             << "  not stored."
@@ -948,7 +948,7 @@ Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::o
     );
 
 #define maketmptmpVolumeFieldGlobalOperatorInner(PatchField, GeoMesh, Op)                     \
-		template Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::operator Op (  \
+                template Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::operator Op (  \
         const tmp<Foam::deviceGeometricField<Foam::vector, PatchField, GeoMesh>>& tA,                           \
         const tmp<Foam::deviceGeometricField<Foam::vector, PatchField, GeoMesh>>& tB                       \
     );

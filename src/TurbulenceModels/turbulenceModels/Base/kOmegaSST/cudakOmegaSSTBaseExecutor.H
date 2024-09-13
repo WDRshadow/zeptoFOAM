@@ -59,10 +59,10 @@ public:
         const deviceVolScalarField& k,
         const deviceVolScalarField& mu,
         const deviceVolScalarField& omega,
-		const deviceVolScalarField& y,
+        const deviceVolScalarField& y,
         const rhoField& rho,
         scalar alphaOmega2,
-		tmp<deviceVolScalarField> F1result
+        tmp<deviceVolScalarField> F1result
     ) const;
 
     template <class rhoField>
@@ -72,9 +72,9 @@ public:
         const deviceVolScalarField& k,
         const deviceVolScalarField& mu,
         const deviceVolScalarField& omega,
-		const deviceVolScalarField& y,
+        const deviceVolScalarField& y,
         const rhoField& rho,
-		tmp<deviceVolScalarField> F2result
+        tmp<deviceVolScalarField> F2result
     ) const;
 
     template <class rhoField>
@@ -82,34 +82,34 @@ public:
     (
         const deviceVolScalarField& mu,
         const deviceVolScalarField& omega,
-		const deviceVolScalarField& y,
+        const deviceVolScalarField& y,
         const rhoField& rho,
-		tmp<deviceVolScalarField> F3result
+        tmp<deviceVolScalarField> F3result
     ) const;
 
     void S2
     (
-		const deviceVolTensorField& gradU,
-		tmp<deviceVolScalarField> S2result
+        const deviceVolTensorField& gradU,
+        tmp<deviceVolScalarField> S2result
     ) const;
 
     void GbyNu0
     (
-		const deviceVolTensorField& gradU,
-		tmp<deviceScalarField> GbyNu0result
+        const deviceVolTensorField& gradU,
+        tmp<deviceScalarField> GbyNu0result
     ) const;
 
     void GbyNu
     (
-		const deviceScalarField& GbyNu0,
-		const deviceScalarField& F2,
-		const deviceScalarField& S2,
-		const deviceVolScalarField& omega,
-		scalar a1,
-		scalar b1,
-		scalar c1,
-		scalar betaStar,
-		tmp<deviceScalarField> GbyNu0result
+        const deviceScalarField& GbyNu0,
+        const deviceScalarField& F2,
+        const deviceScalarField& S2,
+        const deviceVolScalarField& omega,
+        scalar a1,
+        scalar b1,
+        scalar c1,
+        scalar betaStar,
+        tmp<deviceScalarField> GbyNu0result
     ) const;
 };
 

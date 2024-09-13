@@ -56,8 +56,8 @@ class deviceLimitedSurfaceInterpolationScheme
 {
         //- Executor associated with deviceLimitedSurfaceInterpolationScheme. (CPU, GPU, openMP, etc.)
         static deviceLimitedSurfaceInterpolationSchemeExecutor exec_;
-    
-	// Private Member Functions
+
+        // Private Member Functions
 
         //- No copy construct
         deviceLimitedSurfaceInterpolationScheme
@@ -141,7 +141,7 @@ public:
                     word(is)
                 )
             )
-        {} 
+        {}
 
 
     // Selectors

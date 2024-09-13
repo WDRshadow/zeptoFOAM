@@ -26,10 +26,10 @@ License
 #include "fvMesh.H"
 
 #ifdef have_cuda
-template<class Type> Foam::deviceLinearUpwindExecutor 
+template<class Type> Foam::deviceLinearUpwindExecutor
 Foam::deviceLinearUpwind<Type>::exec_ = cudaLinearUpwindExecutor();
 #else
-template<class Type> Foam::deviceLinearUpwindExecutor 
+template<class Type> Foam::deviceLinearUpwindExecutor
 Foam::deviceLinearUpwind<Type>::exec_ = cpuLinearUpwindExecutor();
 #endif
 
@@ -151,8 +151,8 @@ Foam::deviceLinearUpwind<Foam::vector>::correction
     (
         new deviceSurfaceVectorField
         (
-	    "linearUpwind::correction(" + vf.name() + ')',
-	    vf.mesh()
+            "linearUpwind::correction(" + vf.name() + ')',
+            vf.mesh()
         )
     );
 
@@ -184,24 +184,24 @@ Foam::deviceLinearUpwind<Foam::vector>::correction
     (
         [
            &owner,
-	   &neighbour,
-	   &iC,
-	   &iCf,
-	   &ifaceFlux,
-	   &igradVf,
-	   &isfCorr
+           &neighbour,
+           &iC,
+           &iCf,
+           &ifaceFlux,
+           &igradVf,
+           &isfCorr
         ]
         (const auto& exec)
         {
             exec.computeSfCorrInternal
             (
                 owner,
-		neighbour,
-		iC,
-		iCf,
-		ifaceFlux,
-		igradVf,
-		isfCorr
+                neighbour,
+                iC,
+                iCf,
+                ifaceFlux,
+                igradVf,
+                isfCorr
             );
          },
          exec_
@@ -215,7 +215,7 @@ Foam::deviceLinearUpwind<Foam::vector>::correction
             const label beginFace = vf.mesh().boundaryMesh()[patchi].begin();
             const deviceField<tensor>& pGradVfNei = gradVf.boundaryField()[patchi].patchNeighbourField();
             const deviceField<tensor>& pgradVf = gradVf.boundaryField()[patchi];
-	    const deviceField<vector>& pCf = vf.mesh().Cf().boundaryField()[patchi];
+            const deviceField<vector>& pCf = vf.mesh().Cf().boundaryField()[patchi];
             const deviceField<scalar>& pfaceFlux = this->faceFlux_.boundaryField()[patchi];
             const deviceField<vector>& pd = vf.mesh().delta().boundaryField()[patchi];
             deviceField<vector>& psfCorr = sfCorr.boundaryField()[patchi];
@@ -223,35 +223,35 @@ Foam::deviceLinearUpwind<Foam::vector>::correction
             std::visit
             (
                 [
-	           beginFace,
+                   beginFace,
                    &owner,
                    &iC,
                    &pCf,
-	           &pd,
+                   &pd,
                    &pfaceFlux,
-	           &igradVf,
+                   &igradVf,
                    &pgradVf,
-	           &pGradVfNei,
+                   &pGradVfNei,
                    &psfCorr
                 ]
                 (const auto& exec)
                 {
                     exec.computeSfCorrBoundary
                     (
-		        beginFace,
+                        beginFace,
                         owner,
                         iC,
                         pCf,
-		        pd,
+                        pd,
                         pfaceFlux,
                         igradVf,
-		        pgradVf,
+                        pgradVf,
                         pGradVfNei,
-		        psfCorr
+                        psfCorr
                     );
                  },
                  exec_
-	    );
+            );
         }
     }
 

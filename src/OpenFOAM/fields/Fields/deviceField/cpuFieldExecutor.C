@@ -487,7 +487,7 @@ void Foam::cpuFieldExecutor::innerVec
 (
     const deviceField<vector>& fld1,
     const deviceField<vector>& fld2,
-	      deviceField<scalar>& result
+          deviceField<scalar>& result
 ) const
 {
     const vector* const __restrict__ fld1Ptr = fld1.begin();

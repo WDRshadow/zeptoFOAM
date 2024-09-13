@@ -59,8 +59,8 @@ Foam::deviceViscosityModel::deviceViscosityModel
 
 //Foam::tmp<Foam::deviceVolScalarField> Foam::deviceViscosityModel::strainRate() const
 //{
-//    //return sqrt(2.0)*mag(symm(devicefvc::grad(U_)));
-//	NotImplemented;
+//    // return sqrt(2.0)*mag(symm(devicefvc::grad(U_)));
+//    NotImplemented;
 //}
 
 

@@ -223,8 +223,8 @@ public:
             //  alpha = 0 : do nothing
             //  Note: Requires positive diagonal.
             void relax(const scalar alpha);
-	    
-	    ////- Relax matrix (for steady-state solution).
+
+            ////- Relax matrix (for steady-state solution).
             ////  alpha is read from controlDict
             void relax();
 

@@ -57,12 +57,12 @@ public:
     void computeSfCorrInternal
     (
         const deviceField<label>& owner,
-	const deviceField<label>& neighbour,
-	const deviceField<vector>& C,
+        const deviceField<label>& neighbour,
+        const deviceField<vector>& C,
         const deviceField<vector>& Cf,
         const deviceField<scalar>& faceFlux,
-	const deviceField<tensor>& gradVf, 
-	deviceField<vector>& sfCorr
+        const deviceField<tensor>& gradVf,
+        deviceField<vector>& sfCorr
     ) const;
 
     void computeSfCorrBoundary

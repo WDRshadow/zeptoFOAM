@@ -31,15 +31,15 @@ License
 __global__
 void cudaF1IncompressiblekOmegaSSTBase
 (
-	const int       size,
+    const int       size,
     const double    betaStar,
-	const double*   cdkOmega,
-	const double*   k,
-	const double*   mu,
-	const double*   omega,
-	const double*   y,
+    const double*   cdkOmega,
+    const double*   k,
+    const double*   mu,
+    const double*   omega,
+    const double*   y,
     const double    alphaOmega2,
-	      double*   F1result
+          double*   F1result
 )
 {
     //tmp<volScalarField> CDkOmegaPlus = max
@@ -67,20 +67,20 @@ void cudaF1IncompressiblekOmegaSSTBase
     const int stride = gridDim.x * blockDim.x;
     for(int ti = idx; ti < size; ti += stride)
     {
-    	F1result[ti] = tanh(pow(
-    	    min
-			(
+        F1result[ti] = tanh(pow(
+            min
+            (
                 min
-				(
+                (
                     max
-    	            (
-    	            	(1.0/betaStar)*sqrt(k[ti])/(omega[ti]*y[ti]),
-						500.0*mu[ti]/(y[ti]*y[ti]*omega[ti])
+                    (
+                        (1.0/betaStar)*sqrt(k[ti])/(omega[ti]*y[ti]),
+                        500.0*mu[ti]/(y[ti]*y[ti]*omega[ti])
                     ),
-					4*alphaOmega2*k[ti]/(max(cdkOmega[ti],1.0e-10)*y[ti]*y[ti])
+                    4*alphaOmega2*k[ti]/(max(cdkOmega[ti],1.0e-10)*y[ti]*y[ti])
                 ),
-			    10.0
-			)
+                10.0
+            )
         ,4));
     }
 
@@ -90,13 +90,13 @@ void cudaF1IncompressiblekOmegaSSTBase
 __global__
 void cudaF2IncompressiblekOmegaSSTBase
 (
-	const int       size,
+    const int       size,
     const double    betaStar,
-	const double*   k,
-	const double*   mu,
-	const double*   omega,
-	const double*   y,
-	      double*   F2result
+    const double*   k,
+    const double*   mu,
+    const double*   omega,
+    const double*   y,
+          double*   F2result
 )
 {
     //tmp<volScalarField> arg2 = min
@@ -114,15 +114,15 @@ void cudaF2IncompressiblekOmegaSSTBase
     const int stride = gridDim.x * blockDim.x;
     for(int ti = idx; ti < size; ti += stride)
     {
-    	F2result[ti] = tanh(pow(
+        F2result[ti] = tanh(pow(
             min
-			(
+            (
                 max
-    	        (
-    	        	(2.0/betaStar)*sqrt(k[ti])/(omega[ti]*y[ti]),
-				500.0*mu[ti]/(y[ti]*y[ti]*omega[ti])
+                (
+                    (2.0/betaStar)*sqrt(k[ti])/(omega[ti]*y[ti]),
+                    500.0*mu[ti]/(y[ti]*y[ti]*omega[ti])
                 ),
-				100.0
+                100.0
             )
         ,2));
     }
@@ -133,11 +133,11 @@ void cudaF2IncompressiblekOmegaSSTBase
 __global__
 void cudaF3IncompressiblekOmegaSSTBase
 (
-	const int       size,
-	const double*   mu,
-	const double*   omega,
-	const double*   y,
-	      double*   F3result
+    const int       size,
+    const double*   mu,
+    const double*   omega,
+    const double*   y,
+          double*   F3result
 )
 {
     //tmp<volScalarField> arg3 = min
@@ -151,11 +151,11 @@ void cudaF3IncompressiblekOmegaSSTBase
     const int stride = gridDim.x * blockDim.x;
     for(int ti = idx; ti < size; ti += stride)
     {
-    	F3result[ti] = 1 - tanh(pow(
+        F3result[ti] = 1 - tanh(pow(
             min
-			(
-				150.0*mu[ti]/(y[ti]*y[ti]*omega[ti]),
-				10.0
+            (
+                150.0*mu[ti]/(y[ti]*y[ti]*omega[ti]),
+                10.0
             )
         ,4));
     }
@@ -195,12 +195,12 @@ void cudaGbyNu0kOmegaSSTBase
 )
 {
     //    gradU() && devTwoSymm(gradU())
-	//devTwoSimm
+    //devTwoSimm
     //    2*t.xx() - sph,    (t.xy() + t.yx()),  (t.xz() + t.zx()),
     //    (t.xy() + t.yx()), 2*t.yy() - sph,     (t.yz() + t.zy()),
     //    (t.xz() + t.zx()), (t.yz() + t.zy()),  2*t.zz() - sph
-	// where sph = 1/3(txx + tyy + tzz)
-	// &&
+    // where sph = 1/3(txx + tyy + tzz)
+    // &&
     //    st1.xx()*t2.xx() + st1.xy()*t2.xy() + st1.xz()*t2.xz() +
     //    st1.xy()*t2.yx() + st1.yy()*t2.yy() + st1.yz()*t2.yz() +
     //    st1.xz()*t2.zx() + st1.yz()*t2.zy() + st1.zz()*t2.zz()
@@ -211,14 +211,14 @@ void cudaGbyNu0kOmegaSSTBase
     {
        double sph = (gradU[9*ti+0] + gradU[9*ti+4] + gradU[9*ti+8])/3.0;
        result[ti] =   gradU[9*ti+0] * (2*gradU[9*ti+0] - sph) +
-    		          gradU[9*ti+1] * (gradU[9*ti+1] + gradU[9*ti+3]) +
-    		          gradU[9*ti+2] * (gradU[9*ti+2] + gradU[9*ti+6]) +
-    		          gradU[9*ti+3] * (gradU[9*ti+3] + gradU[9*ti+1]) +
-    		          gradU[9*ti+4] * (2*gradU[9*ti+4] - sph) +
-    		          gradU[9*ti+5] * (gradU[9*ti+5] + gradU[9*ti+7]) +
-    		          gradU[9*ti+6] * (gradU[9*ti+6] + gradU[9*ti+2]) +
-    		          gradU[9*ti+7] * (gradU[9*ti+7] + gradU[9*ti+5]) +
-    		          gradU[9*ti+8] * (2*gradU[9*ti+8] - sph);
+                      gradU[9*ti+1] * (gradU[9*ti+1] + gradU[9*ti+3]) +
+                      gradU[9*ti+2] * (gradU[9*ti+2] + gradU[9*ti+6]) +
+                      gradU[9*ti+3] * (gradU[9*ti+3] + gradU[9*ti+1]) +
+                      gradU[9*ti+4] * (2*gradU[9*ti+4] - sph) +
+                      gradU[9*ti+5] * (gradU[9*ti+5] + gradU[9*ti+7]) +
+                      gradU[9*ti+6] * (gradU[9*ti+6] + gradU[9*ti+2]) +
+                      gradU[9*ti+7] * (gradU[9*ti+7] + gradU[9*ti+5]) +
+                      gradU[9*ti+8] * (2*gradU[9*ti+8] - sph);
     }
     return;
 }
@@ -249,7 +249,7 @@ void cudaGbyNukOmegaSSTBase
 
     {
        result[ti] = min(GbyNu0[ti],
-    		        (c1/a1)*betaStar*omega[ti]*max(a1*omega[ti],b1*F2[ti]*sqrt(S2[ti])));
+                    (c1/a1)*betaStar*omega[ti]*max(a1*omega[ti],b1*F2[ti]*sqrt(S2[ti])));
     }
     return;
 }
@@ -264,10 +264,10 @@ void Foam::cudakOmegaSSTBaseExecutor::F1
     const deviceVolScalarField& k,
     const deviceVolScalarField& mu,
     const deviceVolScalarField& omega,
-	const deviceVolScalarField& y,
+    const deviceVolScalarField& y,
     const rhoField& rho,
     scalar alphaOmega2,
-	tmp<deviceVolScalarField> F1result
+    tmp<deviceVolScalarField> F1result
 ) const
 {
     if (typeid(rho) == typeid(geometricOneField))
@@ -278,15 +278,15 @@ void Foam::cudakOmegaSSTBaseExecutor::F1
                 const int numBlocks = SET_NUM_BLOCKS(size);
                 cudaF1IncompressiblekOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                	size,
+                    size,
                     betaStar,
-	    	    	cdkOmega.internalField().cdata(),
-	    	    	k.internalField().cdata(),
-	    	    	mu.internalField().cdata(),
-	    	    	omega.internalField().cdata(),
-	    	    	y.internalField().cdata(),
-	    	    	alphaOmega2,
-	    	    	F1result.ref().internalField().data()
+                    cdkOmega.internalField().cdata(),
+                    k.internalField().cdata(),
+                    mu.internalField().cdata(),
+                    omega.internalField().cdata(),
+                    y.internalField().cdata(),
+                    alphaOmega2,
+                    F1result.ref().internalField().data()
                 );
                 CHECK_LAST_CUDA_ERROR();
         }
@@ -299,15 +299,15 @@ void Foam::cudakOmegaSSTBaseExecutor::F1
                 int numBlocks = SET_NUM_BLOCKS(size);
                 cudaF1IncompressiblekOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                	size,
+                    size,
                     betaStar,
-	    	    	cdkOmega.boundaryField()[patchi].cdata(),
-	    	    	k.boundaryField()[patchi].cdata(),
-	    	    	mu.boundaryField()[patchi].cdata(),
-	    	    	omega.boundaryField()[patchi].cdata(),
-	    	    	y.boundaryField()[patchi].cdata(),
-	    	    	alphaOmega2,
-	    	    	F1result.ref().boundaryField()[patchi].data()
+                    cdkOmega.boundaryField()[patchi].cdata(),
+                    k.boundaryField()[patchi].cdata(),
+                    mu.boundaryField()[patchi].cdata(),
+                    omega.boundaryField()[patchi].cdata(),
+                    y.boundaryField()[patchi].cdata(),
+                    alphaOmega2,
+                    F1result.ref().boundaryField()[patchi].data()
                 );
                 CHECK_LAST_CUDA_ERROR();
             }
@@ -315,8 +315,8 @@ void Foam::cudakOmegaSSTBaseExecutor::F1
     }
     else
     {
-    	Info << "Compressible case" << endl;
-    	NotImplemented;
+        Info << "Compressible case" << endl;
+        NotImplemented;
     }
     return;
 }
@@ -328,9 +328,9 @@ void Foam::cudakOmegaSSTBaseExecutor::F2
     const deviceVolScalarField& k,
     const deviceVolScalarField& mu,
     const deviceVolScalarField& omega,
-	const deviceVolScalarField& y,
+    const deviceVolScalarField& y,
     const rhoField& rho,
-	tmp<deviceVolScalarField> F2result
+    tmp<deviceVolScalarField> F2result
 ) const
 {
     if (typeid(rho) == typeid(geometricOneField))
@@ -341,13 +341,13 @@ void Foam::cudakOmegaSSTBaseExecutor::F2
                 const int numBlocks = SET_NUM_BLOCKS(size);
                 cudaF2IncompressiblekOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                	size,
+                    size,
                     betaStar,
-	    	    	k.internalField().cdata(),
-	    	    	mu.internalField().cdata(),
-	    	    	omega.internalField().cdata(),
-	    	    	y.internalField().cdata(),
-	    	    	F2result.ref().internalField().data()
+                    k.internalField().cdata(),
+                    mu.internalField().cdata(),
+                    omega.internalField().cdata(),
+                    y.internalField().cdata(),
+                    F2result.ref().internalField().data()
                 );
                 CHECK_LAST_CUDA_ERROR();
         }
@@ -360,13 +360,13 @@ void Foam::cudakOmegaSSTBaseExecutor::F2
                 int numBlocks = SET_NUM_BLOCKS(size);
                 cudaF2IncompressiblekOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                	size,
+                    size,
                     betaStar,
-	    	    	k.boundaryField()[patchi].cdata(),
-	    	    	mu.boundaryField()[patchi].cdata(),
-	    	    	omega.boundaryField()[patchi].cdata(),
-	    	    	y.boundaryField()[patchi].cdata(),
-	    	    	F2result.ref().boundaryField()[patchi].data()
+                    k.boundaryField()[patchi].cdata(),
+                    mu.boundaryField()[patchi].cdata(),
+                    omega.boundaryField()[patchi].cdata(),
+                    y.boundaryField()[patchi].cdata(),
+                    F2result.ref().boundaryField()[patchi].data()
                 );
                 CHECK_LAST_CUDA_ERROR();
             }
@@ -374,8 +374,8 @@ void Foam::cudakOmegaSSTBaseExecutor::F2
     }
     else
     {
-    	Info << "Compressible case" << endl;
-    	NotImplemented;
+        Info << "Compressible case" << endl;
+        NotImplemented;
     }
     return;
 }
@@ -385,9 +385,9 @@ void Foam::cudakOmegaSSTBaseExecutor::F3
 (
     const deviceVolScalarField& mu,
     const deviceVolScalarField& omega,
-	const deviceVolScalarField& y,
+    const deviceVolScalarField& y,
     const rhoField& rho,
-	tmp<deviceVolScalarField> F3result
+    tmp<deviceVolScalarField> F3result
 ) const
 {
     if (typeid(rho) == typeid(geometricOneField))
@@ -398,11 +398,11 @@ void Foam::cudakOmegaSSTBaseExecutor::F3
                 const int numBlocks = SET_NUM_BLOCKS(size);
                 cudaF3IncompressiblekOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                	size,
-	    	    	mu.internalField().cdata(),
-	    	    	omega.internalField().cdata(),
-	    	    	y.internalField().cdata(),
-	    	    	F3result.ref().internalField().data()
+                    size,
+                    mu.internalField().cdata(),
+                    omega.internalField().cdata(),
+                    y.internalField().cdata(),
+                    F3result.ref().internalField().data()
                 );
                 CHECK_LAST_CUDA_ERROR();
         }
@@ -415,11 +415,11 @@ void Foam::cudakOmegaSSTBaseExecutor::F3
                 int numBlocks = SET_NUM_BLOCKS(size);
                 cudaF3IncompressiblekOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
                 (
-                	size,
-	    	    	mu.boundaryField()[patchi].cdata(),
-	    	    	omega.boundaryField()[patchi].cdata(),
-	    	    	y.boundaryField()[patchi].cdata(),
-	    	    	F3result.ref().boundaryField()[patchi].data()
+                    size,
+                    mu.boundaryField()[patchi].cdata(),
+                    omega.boundaryField()[patchi].cdata(),
+                    y.boundaryField()[patchi].cdata(),
+                    F3result.ref().boundaryField()[patchi].data()
                 );
                 CHECK_LAST_CUDA_ERROR();
             }
@@ -427,8 +427,8 @@ void Foam::cudakOmegaSSTBaseExecutor::F3
     }
     else
     {
-    	Info << "Compressible case" << endl;
-    	NotImplemented;
+        Info << "Compressible case" << endl;
+        NotImplemented;
     }
     return;
 }
@@ -437,7 +437,7 @@ void Foam::cudakOmegaSSTBaseExecutor::F3
 void Foam::cudakOmegaSSTBaseExecutor::S2
 (
     const deviceVolTensorField& gradU,
-	tmp<deviceVolScalarField> S2result
+    tmp<deviceVolScalarField> S2result
 ) const
 {
     label size = gradU.internalField().size();
@@ -474,7 +474,7 @@ void Foam::cudakOmegaSSTBaseExecutor::S2
 void Foam::cudakOmegaSSTBaseExecutor::GbyNu0
 (
     const deviceVolTensorField& gradU,
-	tmp<deviceScalarField> GbyNu0result
+    tmp<deviceScalarField> GbyNu0result
 ) const
 {
     label size = gradU.internalField().size();
@@ -494,15 +494,15 @@ void Foam::cudakOmegaSSTBaseExecutor::GbyNu0
 
 void Foam::cudakOmegaSSTBaseExecutor::GbyNu
 (
-	const deviceScalarField& GbyNu0,
-	const deviceScalarField& F2,
-	const deviceScalarField& S2,
-	const deviceVolScalarField& omega,
-	scalar a1,
-	scalar b1,
-	scalar c1,
-	scalar betaStar,
-	tmp<deviceScalarField> GbyNuresult
+    const deviceScalarField& GbyNu0,
+    const deviceScalarField& F2,
+    const deviceScalarField& S2,
+    const deviceVolScalarField& omega,
+    scalar a1,
+    scalar b1,
+    scalar c1,
+    scalar betaStar,
+    tmp<deviceScalarField> GbyNuresult
 ) const
 {
     label size = GbyNu0.size();
@@ -512,10 +512,10 @@ void Foam::cudakOmegaSSTBaseExecutor::GbyNu
         cudaGbyNukOmegaSSTBase<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             size,
-			a1,
-			b1,
-			c1,
-			betaStar,
+            a1,
+            b1,
+            c1,
+            betaStar,
             reinterpret_cast<const double*>(GbyNu0.cdata()),
             reinterpret_cast<const double*>(F2.cdata()),
             reinterpret_cast<const double*>(S2.cdata()),
@@ -535,25 +535,25 @@ template void Foam::cudakOmegaSSTBaseExecutor::F1<Foam::geometricOneField> (
     const Foam::deviceVolScalarField& k,
     const Foam::deviceVolScalarField& mu,
     const Foam::deviceVolScalarField& omega,
-	const Foam::deviceVolScalarField& y,
+    const Foam::deviceVolScalarField& y,
     const Foam::geometricOneField& rho,
     Foam::scalar alphaOmega2,
-	Foam::tmp<Foam::deviceVolScalarField> F1result) const;
+    Foam::tmp<Foam::deviceVolScalarField> F1result) const;
 
 template void Foam::cudakOmegaSSTBaseExecutor::F2<Foam::geometricOneField> (
     Foam::scalar betaStar,
     const Foam::deviceVolScalarField& k,
     const Foam::deviceVolScalarField& mu,
     const Foam::deviceVolScalarField& omega,
-	const Foam::deviceVolScalarField& y,
+    const Foam::deviceVolScalarField& y,
     const Foam::geometricOneField& rho,
-	Foam::tmp<Foam::deviceVolScalarField> F2result) const;
+    Foam::tmp<Foam::deviceVolScalarField> F2result) const;
 
 template void Foam::cudakOmegaSSTBaseExecutor::F3<Foam::geometricOneField> (
     const Foam::deviceVolScalarField& mu,
     const Foam::deviceVolScalarField& omega,
-	const Foam::deviceVolScalarField& y,
+    const Foam::deviceVolScalarField& y,
     const Foam::geometricOneField& rho,
-	Foam::tmp<Foam::deviceVolScalarField> F3result) const;
+    Foam::tmp<Foam::deviceVolScalarField> F3result) const;
 
 // ************************************************************************* //

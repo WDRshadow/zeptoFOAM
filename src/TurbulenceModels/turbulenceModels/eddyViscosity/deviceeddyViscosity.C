@@ -81,7 +81,7 @@ Foam::deviceeddyViscosity<BasicTurbulenceModel>::deviceeddyViscosity
         //),
         IOobject::groupName("nut", alphaRhoPhi.geometricField().group()),
         this->mesh_,
-		nutFoam_
+        nutFoam_
     )
 {}
 
@@ -99,7 +99,7 @@ bool Foam::deviceeddyViscosity<BasicTurbulenceModel>::read()
 //Foam::tmp<Foam::volSymmTensorField>
 //Foam::deviceeddyViscosity<BasicTurbulenceModel>::R() const
 //{
-//	NotImplemented;
+//    NotImplemented;
 //    tmp<volScalarField> tk(k());
 //
 //    // Get list of patchField type names from k

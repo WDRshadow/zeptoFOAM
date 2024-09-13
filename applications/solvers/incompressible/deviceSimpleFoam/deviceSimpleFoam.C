@@ -136,7 +136,7 @@ int main(int argc, char *argv[])
 
     while (simple.loop())
     {
-	devp.storePrevIter();
+        devp.storePrevIter();
 
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
@@ -145,7 +145,7 @@ int main(int argc, char *argv[])
         #include "UEqn.H"
         #include "pEqn.H"
 
-	// laminarTransport.correct();
+        // laminarTransport.correct();
         deviceTurb->correct();
         runTime.write();
 

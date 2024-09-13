@@ -159,8 +159,8 @@ void cpuCellLimitedGradExecutor::limitFaceBoundary
     for(label facei=0; facei<nPatchFaces; ++facei)
     {
         const label own = owner[beginFace + facei];
- 
-	limitFace
+
+        limitFace
         (
             limiter[own],
             maxVsf[own],

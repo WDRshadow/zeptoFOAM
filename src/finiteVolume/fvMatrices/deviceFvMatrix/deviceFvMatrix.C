@@ -340,7 +340,7 @@ void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
         if (ptf.size())
         {
             const deviceField<label>& owner = psi_.mesh().owner();
-	    deviceField<Type>& iCoeffs = internalCoeffs_[patchi];
+            deviceField<Type>& iCoeffs = internalCoeffs_[patchi];
 
             if (ptf.coupled())
             {
@@ -349,13 +349,13 @@ void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
                 // For coupled boundaries add the diagonal and
                 // off-diagonal contributions
                 std::visit
-		(
-		    [beginFace, &owner, &iCoeffs, &pCoeffs, &D, &sumOff](const auto& exec)
-                    { 
-		        exec.template coupledPatchRelax<Type>(beginFace, owner, iCoeffs, pCoeffs, D, sumOff); 
-		    },
+                (
+                    [beginFace, &owner, &iCoeffs, &pCoeffs, &D, &sumOff](const auto& exec)
+                    {
+                        exec.template coupledPatchRelax<Type>(beginFace, owner, iCoeffs, pCoeffs, D, sumOff);
+                    },
                     exec_
-		);
+                );
             }
             else
             {
@@ -446,11 +446,11 @@ void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
         if (ptf.size())
         {
             const deviceField<label>& owner = psi_.mesh().owner();
-	    deviceField<Type>& iCoeffs = internalCoeffs_[patchi];
+            deviceField<Type>& iCoeffs = internalCoeffs_[patchi];
 
             if (ptf.coupled())
             {
-		std::visit
+                std::visit
                 (
                     [beginFace, &owner, &iCoeffs, &D](const auto& exec)
                     {
@@ -461,7 +461,7 @@ void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
             }
             else
             {
-		std::visit
+                std::visit
                 (
                     [beginFace, &owner, &iCoeffs, &D](const auto& exec)
                     {
@@ -469,10 +469,10 @@ void Foam::deviceFvMatrix<Type>::relax(const scalar alpha)
                     },
                     exec_
                 );
-	    }
+            }
         }
     }
-    
+
     // Finally add the relaxation contribution to the source.
     S += psi_.internalField() * (D - D0);
 }

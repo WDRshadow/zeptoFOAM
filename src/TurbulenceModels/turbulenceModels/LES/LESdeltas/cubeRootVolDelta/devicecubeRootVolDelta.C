@@ -65,8 +65,8 @@ void Foam::LESModels::devicecubeRootVolDelta::calcDelta()
 
     if (nD == 3)
     {
-    	foamDelta.primitiveFieldRef() = (deltaCoeff_*cbrt(mesh.V()));
-    	delta_ = deviceVolScalarField("delta", turbulenceModel_.mesh(),foamDelta);
+        foamDelta.primitiveFieldRef() = (deltaCoeff_*cbrt(mesh.V()));
+        delta_ = deviceVolScalarField("delta", turbulenceModel_.mesh(),foamDelta);
         //delta_.geometricField().primitiveFieldRef() = deltaCoeff_ * cbrt(mesh.V());
     }
     else if (nD == 2)
@@ -87,7 +87,7 @@ void Foam::LESModels::devicecubeRootVolDelta::calcDelta()
             }
         }
         foamDelta.primitiveFieldRef() = deltaCoeff_*sqrt(mesh.V()/thickness);
-    	delta_ = deviceVolScalarField("delta", turbulenceModel_.mesh(),foamDelta);
+        delta_ = deviceVolScalarField("delta", turbulenceModel_.mesh(),foamDelta);
 
         //delta_.geometricField().primitiveFieldRef() = deltaCoeff_*sqrt(mesh.V()/thickness);
     }

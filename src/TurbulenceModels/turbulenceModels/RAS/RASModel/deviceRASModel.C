@@ -201,7 +201,7 @@ Foam::deviceRASModel<BasicTurbulenceModel>::epsilon() const
         //    this->mesh_.time().timeName(),
         //    this->mesh_
         //),
-    	"epsilon",
+        "epsilon",
         Cmu*this->k()*this->omega()
         //this->k()*this->omega()
     );
@@ -223,7 +223,7 @@ Foam::deviceRASModel<BasicTurbulenceModel>::omega() const
         //    this->mesh_.time().timeName(),
         //    this->mesh_
         //),
-    	"omega",
+        "omega",
         this->epsilon()/(betaStar*(this->k() + k0.value()))
         //this->epsilon()
     );

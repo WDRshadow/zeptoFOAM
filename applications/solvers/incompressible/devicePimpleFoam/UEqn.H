@@ -12,5 +12,5 @@ UEqn.relax();
 
 if (pimple.momentumPredictor())
 {
-    solve(UEqn == -devicefvc::grad(devp));    
+    solve(UEqn == -devicefvc::grad(devp));
 }

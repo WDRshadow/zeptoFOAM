@@ -36,7 +36,7 @@ void cudaCoupledPatchRelax
     const double * const iCoeffs,
     const double * const pCoeffs,
           double * const D,
-	  double * const sumOff
+          double * const sumOff
 )
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
@@ -44,8 +44,8 @@ void cudaCoupledPatchRelax
     for(int facei=idx; facei<nPatchFaces; facei+=stride)
     {
         const int own = owner[beginFace + facei];
-	atomicAdd(&D[own], iCoeffs[nComps*facei + 0]);
-	atomicAdd(&sumOff[own], fabs(pCoeffs[nComps*facei + 0]));
+        atomicAdd(&D[own], iCoeffs[nComps*facei + 0]);
+        atomicAdd(&sumOff[own], fabs(pCoeffs[nComps*facei + 0]));
     }
 }
 
@@ -65,15 +65,15 @@ void cudaNonCoupledPatchRelax
     for(int facei=idx; facei<nPatchFaces; facei+=stride)
     {
         double maxCmptMag = 0.;
-	double cmptMag;
-	for(int iComp=0; iComp<nComps; ++iComp)
-	{
-	    cmptMag = fabs(iCoeffs[nComps*facei + iComp]);
+        double cmptMag;
+        for(int iComp=0; iComp<nComps; ++iComp)
+        {
+            cmptMag = fabs(iCoeffs[nComps*facei + iComp]);
             if(cmptMag > maxCmptMag)
-	    {
+            {
                 maxCmptMag = cmptMag;
-	    }
-	}
+            }
+        }
 
         atomicAdd(&D[owner[beginFace + facei]], maxCmptMag);
     }
@@ -276,12 +276,12 @@ void Foam::cudaFvMatrixExecutor::coupledPatchRelax
         cudaCoupledPatchRelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-	    iCoeffs.size(),
+            iCoeffs.size(),
             owner.cdata(),
             reinterpret_cast<const double*>(iCoeffs.cdata()),
             reinterpret_cast<const double*>(pCoeffs.cdata()),
             D.data(),
-	    sumOff.data()
+            sumOff.data()
         );
         CHECK_LAST_CUDA_ERROR();
     }
@@ -303,7 +303,7 @@ void Foam::cudaFvMatrixExecutor::nonCoupledPatchRelax
         cudaNonCoupledPatchRelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-	    iCoeffs.size(),
+            iCoeffs.size(),
             owner.cdata(),
             reinterpret_cast<const double*>(iCoeffs.cdata()),
             D.data()
@@ -323,9 +323,9 @@ void Foam::cudaFvMatrixExecutor::diagRelax
     {
         cudaDiagRelax<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
-	    D.size(),
+            D.size(),
             sumOff.cdata(),
-	    D.data()
+            D.data()
         );
         CHECK_LAST_CUDA_ERROR();
     }
@@ -347,7 +347,7 @@ void Foam::cudaFvMatrixExecutor::coupledPatchUnrelax
         cudaCoupledPatchUnrelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-	    iCoeffs.size(),
+            iCoeffs.size(),
             owner.cdata(),
             reinterpret_cast<const double*>(iCoeffs.cdata()),
             D.data()
@@ -360,7 +360,7 @@ template<class Type>
 void Foam::cudaFvMatrixExecutor::nonCoupledPatchUnrelax
 (
     const label beginFace,
-    const deviceField<label>& owner, 
+    const deviceField<label>& owner,
     const deviceField<Type>& iCoeffs,
     deviceField<scalar>& D
 ) const
@@ -372,7 +372,7 @@ void Foam::cudaFvMatrixExecutor::nonCoupledPatchUnrelax
         cudaNonCoupledPatchUnrelax<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             beginFace,
-	    iCoeffs.size(),
+            iCoeffs.size(),
             owner.cdata(),
             reinterpret_cast<const double*>(iCoeffs.cdata()),
             D.data()

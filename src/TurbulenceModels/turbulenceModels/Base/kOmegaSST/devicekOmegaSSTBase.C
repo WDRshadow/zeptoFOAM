@@ -62,7 +62,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
     const deviceVolScalarField& CDkOmega
 ) const
 {
-	tmp<deviceVolScalarField> F1Result(new deviceVolScalarField("F1Result", CDkOmega.mesh()));
+    tmp<deviceVolScalarField> F1Result(new deviceVolScalarField("F1Result", CDkOmega.mesh()));
     //deviceField<scalar>& F1internal = F1Result.ref().internalField();
 
     std::visit
@@ -70,7 +70,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
         [
             this,
             &F1Result,
-			&CDkOmega
+            &CDkOmega
         ]
         (const auto& exec)
         {
@@ -81,7 +81,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F1
                 this->k_,
                 this->mu(),
                 this->omega_,
-			    this->y_,
+                this->y_,
                 this->rho_,
                 this->alphaOmega2_.value(),
                 F1Result
@@ -129,9 +129,9 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F2() con
     //);
 
     //return tanh(sqr(arg2));
-	tmp<deviceVolScalarField> F2Result(new deviceVolScalarField("F2Result", k_.mesh()));
+    tmp<deviceVolScalarField> F2Result(new deviceVolScalarField("F2Result", k_.mesh()));
 
-	std::visit
+    std::visit
     (
         [
             this,
@@ -145,7 +145,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F2() con
                 this->k_,
                 this->mu(),
                 this->omega_,
-			    this->y_,
+                this->y_,
                 this->rho_,
                 F2Result
             );
@@ -153,7 +153,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F2() con
         exec_
     );
 
-	return F2Result;
+    return F2Result;
 }
 
 
@@ -167,8 +167,8 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F3() con
     //);
 
     //return 1 - tanh(pow4(arg3));
-	tmp<deviceVolScalarField> F3Result(new deviceVolScalarField("F3Result", omega_.mesh()));
-	std::visit
+    tmp<deviceVolScalarField> F3Result(new deviceVolScalarField("F3Result", omega_.mesh()));
+    std::visit
     (
         [
             this,
@@ -180,7 +180,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F3() con
             (
                 this->mu(),
                 this->omega_,
-			    this->y_,
+                this->y_,
                 this->rho_,
                 F3Result
             );
@@ -188,7 +188,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::F3() con
         exec_
     );
 
-	return F3Result;
+    return F3Result;
 }
 
 
@@ -234,7 +234,7 @@ Foam::tmp<Foam::deviceVolScalarField> devicekOmegaSSTBase<BasicEddyViscosityMode
     const deviceVolTensorField& gradU
 ) const
 {
-	tmp<deviceVolScalarField> S2Result(new deviceVolScalarField("S2Result", gradU.mesh()));
+    tmp<deviceVolScalarField> S2Result(new deviceVolScalarField("S2Result", gradU.mesh()));
 
     std::visit
     (
@@ -289,7 +289,7 @@ tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu0
     //(
     //    gradU() && devTwoSymm(gradU())
     //);
-	tmp<deviceScalarField> GbyNu0Result(new deviceScalarField(gradU.internalField().size()));
+    tmp<deviceScalarField> GbyNu0Result(new deviceScalarField(gradU.internalField().size()));
 
     std::visit
     (
@@ -319,12 +319,12 @@ tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu
     const deviceScalarField& S2
 ) const
 {
-	tmp<deviceScalarField> GbyNuResult(new deviceScalarField(GbyNu0.size()));
+    tmp<deviceScalarField> GbyNuResult(new deviceScalarField(GbyNu0.size()));
 
     std::visit
     (
         [
-		    this,
+            this,
             &GbyNu0,
             &F2,
             &S2,
@@ -336,12 +336,12 @@ tmp<deviceScalarField> devicekOmegaSSTBase<BasicEddyViscosityModel>::GbyNu
             (
                 GbyNu0,
                 F2,
-				S2,
-				this->omega(),
-				this->a1_.value(),
-				this->b1_.value(),
-				this->c1_.value(),
-				this->betaStar_.value(),
+                S2,
+                this->omega(),
+                this->a1_.value(),
+                this->b1_.value(),
+                this->c1_.value(),
+                this->betaStar_.value(),
                 GbyNuResult
             );
         },
@@ -565,15 +565,15 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
     y_("y",this->mesh_),
     k_
     (
-    	"k",
+        "k",
         this->mesh_,
-		this->kFoam_
+        this->kFoam_
     ),
     omega_
     (
-    	"omega",
+        "omega",
         this->mesh_,
-		this->omegaFoam_
+        this->omegaFoam_
     ),
     decayControl_
     (
@@ -605,9 +605,9 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
         )
     )
 {
-	y_.copyIn(yFoam_);
-	//k_ = deviceVolScalarField("k",this->mesh_, kFoam_);
-	//omega_ = deviceVolScalarField("omega",this->mesh_, omegaFoam_);
+    y_.copyIn(yFoam_);
+    //k_ = deviceVolScalarField("k",this->mesh_, kFoam_);
+    //omega_ = deviceVolScalarField("omega",this->mesh_, omegaFoam_);
     //bound(k_, this->kMin_);
     //bound(omega_, this->omegaMin_);
 
@@ -772,8 +772,8 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
         }
         else
         {
-    	    Info << "Compressible case" << endl;
-    	    NotImplemented;
+            Info << "Compressible case" << endl;
+            NotImplemented;
         }
     }
 
@@ -805,8 +805,8 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
         }
         else
         {
-    	    Info << "Compressible case" << endl;
-    	    NotImplemented;
+            Info << "Compressible case" << endl;
+            NotImplemented;
         }
     }
 //

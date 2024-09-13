@@ -340,7 +340,7 @@ void deviceWALE<BasicTurbulenceModel>::correctNut()
 
     } */
 
-	this->nut_.correctBoundaryConditions();
+    this->nut_.correctBoundaryConditions();
     //fv::options::New(this->mesh_).correct(this->nut_);
 
     BasicTurbulenceModel::correctNut();

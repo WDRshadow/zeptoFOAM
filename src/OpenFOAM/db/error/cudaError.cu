@@ -37,7 +37,7 @@ int checkCudaError
         std::cerr << "CUDA Runtime Error at: " << file << ":" << line
                   << std::endl;
         std::cerr << cudaGetErrorString(err) << " " << func << std::endl;
-        
+
         FatalErrorInFunction<<abort(Foam::FatalError);
     }
     return static_cast<int>(err);

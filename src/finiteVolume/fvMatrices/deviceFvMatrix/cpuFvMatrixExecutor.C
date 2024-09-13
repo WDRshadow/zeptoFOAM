@@ -46,7 +46,7 @@ void Foam::cpuFvMatrixExecutor::coupledPatchRelax
     const label nPatchFaces = iCoeffs.size();
     for(label facei=0; facei<nPatchFaces; ++facei)
     {
-	const label own = owner[beginFace + facei];
+        const label own = owner[beginFace + facei];
         D[own] += component(iCoeffs[facei], 0);
         sumOff[own] += mag(component(pCoeffs[facei], 0));
     }
@@ -101,7 +101,7 @@ template<class Type>
 void Foam::cpuFvMatrixExecutor::nonCoupledPatchUnrelax
 (
     const label beginFace,
-    const deviceField<label>& owner,   
+    const deviceField<label>& owner,
     const deviceField<Type>& iCoeffs,
     deviceField<scalar>& D
 ) const
@@ -212,7 +212,7 @@ void cpuFvMatrixExecutor::coupledAddToSource
     void cpuFvMatrixExecutor::nonCoupledPatchRelax<Foam::Type>                 \
     (                                                                          \
         const label beginFace,                                                 \
-	const deviceField<label>& owner,                                       \
+        const deviceField<label>& owner,                                       \
         const deviceField<Type>& iCoeffs,                                      \
         deviceField<scalar>& D                                                 \
     ) const;                                                                   \
@@ -228,7 +228,7 @@ void cpuFvMatrixExecutor::coupledAddToSource
     void Foam::cpuFvMatrixExecutor::nonCoupledPatchUnrelax<Foam::Type>         \
     (                                                                          \
         const label beginFace,                                                 \
-	const deviceField<label>& owner,                                       \
+        const deviceField<label>& owner,                                       \
         const deviceField<Type>& iCoeffs,                                      \
         deviceField<scalar>& D                                                 \
     ) const;                                                                   \

@@ -70,17 +70,17 @@ void cudaLimitGradient
     const int stride = gridDim.x * blockDim.x;
     for(int celli=idx; celli<nCells; celli+=stride)
     {
-	gIf[9*celli+0] = limiter[3*celli+0]*gIf[9*celli+0];
+        gIf[9*celli+0] = limiter[3*celli+0]*gIf[9*celli+0];
         gIf[9*celli+1] = limiter[3*celli+1]*gIf[9*celli+1];
-	gIf[9*celli+2] = limiter[3*celli+2]*gIf[9*celli+2];
-	
-	gIf[9*celli+3] = limiter[3*celli+0]*gIf[9*celli+3];
-	gIf[9*celli+4] = limiter[3*celli+1]*gIf[9*celli+4];
-	gIf[9*celli+5] = limiter[3*celli+2]*gIf[9*celli+5];
-	
-	gIf[9*celli+6] = limiter[3*celli+0]*gIf[9*celli+6];
-	gIf[9*celli+7] = limiter[3*celli+1]*gIf[9*celli+7];
-	gIf[9*celli+8] = limiter[3*celli+2]*gIf[9*celli+8];
+        gIf[9*celli+2] = limiter[3*celli+2]*gIf[9*celli+2];
+
+        gIf[9*celli+3] = limiter[3*celli+0]*gIf[9*celli+3];
+        gIf[9*celli+4] = limiter[3*celli+1]*gIf[9*celli+4];
+        gIf[9*celli+5] = limiter[3*celli+2]*gIf[9*celli+5];
+
+        gIf[9*celli+6] = limiter[3*celli+0]*gIf[9*celli+6];
+        gIf[9*celli+7] = limiter[3*celli+1]*gIf[9*celli+7];
+        gIf[9*celli+8] = limiter[3*celli+2]*gIf[9*celli+8];
     }
 }
 
@@ -103,14 +103,14 @@ void cudaComputeMaxMinVsfInternal
         const int own = owner[facei];
         const int nei = neighbour[facei];
 
-	for(int iComp=0; iComp<nComps; ++iComp)
-	{
-	    atomicMax(&maxVsf[nComps*own+iComp], vsf[nComps*nei+iComp]);
+        for(int iComp=0; iComp<nComps; ++iComp)
+        {
+            atomicMax(&maxVsf[nComps*own+iComp], vsf[nComps*nei+iComp]);
             atomicMin(&minVsf[nComps*own+iComp], vsf[nComps*nei+iComp]);
 
-	    atomicMax(&maxVsf[nComps*nei+iComp], vsf[nComps*own+iComp]);
+            atomicMax(&maxVsf[nComps*nei+iComp], vsf[nComps*own+iComp]);
             atomicMin(&minVsf[nComps*nei+iComp], vsf[nComps*own+iComp]);
-	}
+        }
     }
 }
 
@@ -134,7 +134,7 @@ void cudaComputeMaxMinVsfBoundary
 
         for(int iComp=0; iComp<nComps; ++iComp)
         {
-	    atomicMax(&maxVsf[nComps*own+iComp], psfNei[nComps*facei+iComp]);
+            atomicMax(&maxVsf[nComps*own+iComp], psfNei[nComps*facei+iComp]);
             atomicMin(&minVsf[nComps*own+iComp], psfNei[nComps*facei+iComp]);
         }
     }
@@ -159,11 +159,11 @@ void cudaLimitFaceInternal
     const int stride = gridDim.x * blockDim.x;
     for(int facei=idx; facei<nInternalFaces; facei+=stride)
     {
-	const int own = owner[facei];
+        const int own = owner[facei];
         const int nei = neighbour[facei];
 
         // owner side
-	{
+        {
             const double d[3] = {Cf[3*facei+0] - C[3*own+0],
                                  Cf[3*facei+1] - C[3*own+1],
                                  Cf[3*facei+2] - C[3*own+2]};
@@ -182,10 +182,10 @@ void cudaLimitFaceInternal
                     extrapolate
                 );
             }
-	}
+        }
 
-	// neighbour side
-	{
+        // neighbour side
+        {
             const double d[3] = {Cf[3*facei+0] - C[3*nei+0],
                                  Cf[3*facei+1] - C[3*nei+1],
                                  Cf[3*facei+2] - C[3*nei+2]};
@@ -204,7 +204,7 @@ void cudaLimitFaceInternal
                     extrapolate
                 );
             }
-	}
+        }
     }
 }
 
@@ -229,24 +229,24 @@ void cudaLimitFaceBoundary
     {
         const int own = owner[beginFace + facei];
 
-        const double d[3] = {pCf[3*facei+0] - C[3*own+0], 
-		             pCf[3*facei+1] - C[3*own+1], 
-			     pCf[3*facei+2] - C[3*own+2]};
+        const double d[3] = {pCf[3*facei+0] - C[3*own+0],
+                             pCf[3*facei+1] - C[3*own+1],
+                             pCf[3*facei+2] - C[3*own+2]};
 
-	for (int iComp=0; iComp<nComps; ++iComp)
-	{
-	    const double extrapolate = d[0] * g[3*nComps*own + iComp + 0] + 
-		                       d[1] * g[3*nComps*own + iComp + 1*nComps] +
-				       d[2] * g[3*nComps*own + iComp + 2*nComps];
+        for (int iComp=0; iComp<nComps; ++iComp)
+        {
+            const double extrapolate = d[0] * g[3*nComps*own + iComp + 0] +
+                                       d[1] * g[3*nComps*own + iComp + 1*nComps] +
+                                       d[2] * g[3*nComps*own + iComp + 2*nComps];
 
-	    limitFaceCmpt
-	    (
+            limitFaceCmpt
+            (
                 &limiter[nComps*own + iComp],
-		maxVsf[nComps*own + iComp],
+                maxVsf[nComps*own + iComp],
                 minVsf[nComps*own + iComp],
-		extrapolate
-	    );
-	}
+                extrapolate
+            );
+        }
     }
 }
 
@@ -351,11 +351,11 @@ void cudaCellLimitedGradExecutor::limitFaceInternal
     (
         nInternalFaces,
         owner.cdata(),
-	neighbour.cdata(),
+        neighbour.cdata(),
         reinterpret_cast<const double *>(Cf.cdata()),
-	reinterpret_cast<const double *>(C.cdata()),
-	reinterpret_cast<const double *>(maxVsf.cdata()),
-	reinterpret_cast<const double *>(minVsf.cdata()),
+        reinterpret_cast<const double *>(C.cdata()),
+        reinterpret_cast<const double *>(maxVsf.cdata()),
+        reinterpret_cast<const double *>(minVsf.cdata()),
         reinterpret_cast<const double *>(g.cdata()),
         reinterpret_cast<double *> (limiter.data())
     );
@@ -382,7 +382,7 @@ void cudaCellLimitedGradExecutor::limitFaceBoundary
     cudaLimitFaceBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         beginFace,
-	nPatchFaces,
+        nPatchFaces,
         owner.cdata(),
         reinterpret_cast<const double *>(pCf.cdata()),
         reinterpret_cast<const double *>(C.cdata()),

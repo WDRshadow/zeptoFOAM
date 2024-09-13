@@ -981,8 +981,8 @@ void Foam::cudaFieldExecutor::min
         (
             fldA.size(),
             val,
-	    fldAPtr,
-	    fldBPtr
+            fldAPtr,
+            fldBPtr
         );
     }
 }
@@ -1098,7 +1098,7 @@ void Foam::cudaFieldExecutor::innerVec
 (
     const deviceField<vector>& fld1,
     const deviceField<vector>& fld2,
-	      deviceField<scalar>& result
+              deviceField<scalar>& result
 ) const
 {
     const int numBlocks = SET_NUM_BLOCKS(fld1.size());

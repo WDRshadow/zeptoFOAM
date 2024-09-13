@@ -212,7 +212,7 @@ template<class BasicTurbulenceModel>
 Foam::tmp<Foam::deviceVolScalarField>
 Foam::deviceLESModel<BasicTurbulenceModel>::epsilon() const
 {
-		NotImplemented;
+        NotImplemented;
     return tmp<deviceVolScalarField>::New
     (
         //IOobject
@@ -221,10 +221,10 @@ Foam::deviceLESModel<BasicTurbulenceModel>::epsilon() const
         //    this->mesh_.openFoamMesh().time().timeName(),
         //    this->mesh_.openFoamMesh()
         //),
-    	"epsilon",
-		this->mesh_,
+        "epsilon",
+        this->mesh_,
         //this->Ce()*pow(this->k(), 1.5)/this->delta()
-		0.0
+        0.0
     );
 }
 
@@ -235,7 +235,7 @@ Foam::deviceLESModel<BasicTurbulenceModel>::omega() const
 {
     const scalar betaStar = 0.09;
     const dimensionedScalar k0(sqr(dimLength/dimTime), SMALL);
-		NotImplemented;
+        NotImplemented;
 
     return tmp<deviceVolScalarField>::New
     (
@@ -245,9 +245,9 @@ Foam::deviceLESModel<BasicTurbulenceModel>::omega() const
         //    this->mesh_.time().timeName(),
         //    this->mesh_
         //),
-    	"omega",
-		this->mesh_,
-		0.0
+        "omega",
+        this->mesh_,
+        0.0
         //this->epsilon()/(betaStar*(this->k() + k0))
     );
 }

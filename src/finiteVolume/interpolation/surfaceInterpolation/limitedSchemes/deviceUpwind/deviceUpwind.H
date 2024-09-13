@@ -112,14 +112,14 @@ public:
         ) const
         {
            tmp<deviceSurfaceScalarField> tsf
-	   (
+           (
                new deviceSurfaceScalarField
-	       (
-		   "limiter",
+               (
+                   "limiter",
                    vf.mesh()
-	       )
-	   );
-	   return tsf;
+               )
+           );
+           return tsf;
         }
 
         //- Return the interpolation weighting factors

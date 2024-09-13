@@ -29,10 +29,10 @@ License
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef have_cuda
-template<class Type>Foam::fv::deviceCellLimitedGradExecutor 
+template<class Type>Foam::fv::deviceCellLimitedGradExecutor
 Foam::fv::deviceCellLimitedGrad<Type>::exec_ = cudaCellLimitedGradExecutor();
 #else
-template<class Type>Foam::fv::deviceCellLimitedGradExecutor 
+template<class Type>Foam::fv::deviceCellLimitedGradExecutor
 Foam::fv::deviceCellLimitedGrad<Type>::exec_ = cpuCellLimitedGradExecutor();
 #endif
 
@@ -121,21 +121,21 @@ Foam::fv::deviceCellLimitedGrad<Type>::calcGrad
         const label beginFace = vsf.mesh().boundaryMesh()[patchi].begin();
         const label nPatchFaces = vsf.mesh().boundaryMesh()[patchi].size();
 
-	if (psf.coupled())
-	{
+        if (psf.coupled())
+        {
             const tmp<deviceField<Type>> tpsfNei = psf.patchNeighbourField();
             const deviceField<Type>& psfNei = tpsfNei();
 
-	    std::visit([beginFace, nPatchFaces, &owner, &psfNei, &maxVsf, &minVsf](const auto& exec)
+            std::visit([beginFace, nPatchFaces, &owner, &psfNei, &maxVsf, &minVsf](const auto& exec)
                        { exec.computeMaxMinVsfBoundary(beginFace, nPatchFaces, owner, psfNei, maxVsf, minVsf); },
                          exec_);
-	}
-	else
-	{
+        }
+        else
+        {
             std::visit([beginFace, nPatchFaces, &owner, &psf, &maxVsf, &minVsf](const auto& exec)
                        { exec.computeMaxMinVsfBoundary(beginFace, nPatchFaces, owner, psf, maxVsf, minVsf); },
                          exec_);
-	}
+        }
     }
 
     maxVsf -= vsf.internalField();
@@ -143,9 +143,9 @@ Foam::fv::deviceCellLimitedGrad<Type>::calcGrad
 
     if (k_ < 1.0)
     {
-	deviceField<Type> diffMaxMin = maxVsf - minVsf;
+        deviceField<Type> diffMaxMin = maxVsf - minVsf;
         deviceField<Type> maxMinVsf = (1.0/k_ - 1.0) * diffMaxMin;
-	maxVsf += maxMinVsf;
+        maxVsf += maxMinVsf;
         minVsf -= maxMinVsf;
     }
 
@@ -160,30 +160,30 @@ Foam::fv::deviceCellLimitedGrad<Type>::calcGrad
     std::visit
     (
         [
-	    nFaces,
-	    &owner,
-	    &neighbour,
-	    &iCf,
-	    &iC,
-	    &maxVsf,
-	    &minVsf,
-	    &ig,
-	    &limiter
+            nFaces,
+            &owner,
+            &neighbour,
+            &iCf,
+            &iC,
+            &maxVsf,
+            &minVsf,
+            &ig,
+            &limiter
         ](const auto& exec)
-        { 
-	    exec.limitFaceInternal
-	    (
-	        nFaces, 
-		owner, 
-		neighbour, 
-		iCf, 
-		iC, 
-		maxVsf,
-		minVsf,
-		ig,
-		limiter
-	    ); 
-	},
+        {
+            exec.limitFaceInternal
+            (
+                nFaces,
+                owner,
+                neighbour,
+                iCf,
+                iC,
+                maxVsf,
+                minVsf,
+                ig,
+                limiter
+            );
+        },
         exec_
     );
 
@@ -198,7 +198,7 @@ Foam::fv::deviceCellLimitedGrad<Type>::calcGrad
         (
             [
                 beginFace,
-		nPatchFaces,
+                nPatchFaces,
                 &owner,
                 &pCf,
                 &iC,
@@ -206,7 +206,8 @@ Foam::fv::deviceCellLimitedGrad<Type>::calcGrad
                 &minVsf,
                 &ig,
                 &limiter
-            ](const auto& exec)
+            ]
+            (const auto& exec)
             {
                 exec.limitFaceBoundary
                 (

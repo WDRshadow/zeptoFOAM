@@ -25,10 +25,10 @@ License
 #include "deviceLimitedSurfaceInterpolationScheme.H"
 
 #ifdef have_cuda
-template<class Type>Foam::deviceLimitedSurfaceInterpolationSchemeExecutor 
+template<class Type>Foam::deviceLimitedSurfaceInterpolationSchemeExecutor
 Foam::deviceLimitedSurfaceInterpolationScheme<Type>::exec_ = cudaLimitedSurfaceInterpolationSchemeExecutor();
 #else
-template<class Type>Foam::deviceLimitedSurfaceInterpolationSchemeExecutor 
+template<class Type>Foam::deviceLimitedSurfaceInterpolationSchemeExecutor
 Foam::deviceLimitedSurfaceInterpolationScheme<Type>::exec_ = cpuLimitedSurfaceInterpolationSchemeExecutor();
 #endif
 
@@ -62,7 +62,7 @@ Foam::deviceLimitedSurfaceInterpolationScheme<Type>::New
 
     auto* ctorPtr = MeshConstructorTable(schemeName);
 
-    Info << "Running limitedScheme" << nl; 
+    Info << "Running limitedScheme" << nl;
 
     if (!ctorPtr)
     {
@@ -163,10 +163,10 @@ Foam::deviceLimitedSurfaceInterpolationScheme<Type>::weights
          tmp<deviceField<scalar>> tpWeights = Weights.boundaryField()[patchi].patchInternalField();
          deviceField<scalar>& pWeights = tpWeights.ref();
 
-	 tmp<deviceField<scalar>> tpFaceFlux = faceFlux_.boundaryField()[patchi].patchInternalField();
+         tmp<deviceField<scalar>> tpFaceFlux = faceFlux_.boundaryField()[patchi].patchInternalField();
          const deviceField<scalar>& pFaceFlux = tpFaceFlux.cref();
-	    
-	 tmp<deviceField<scalar>> tpCDweights = CDweights.boundaryField()[patchi].patchInternalField();
+
+         tmp<deviceField<scalar>> tpCDweights = CDweights.boundaryField()[patchi].patchInternalField();
          const deviceField<scalar>& pCDweights = tpCDweights.cref();
 
          std::visit([this, &pCDweights, &pFaceFlux, &pWeights](const auto& exec)

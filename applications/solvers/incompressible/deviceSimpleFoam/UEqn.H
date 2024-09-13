@@ -10,5 +10,5 @@ UEqn.relax();
 
 if (simple.momentumPredictor())
 {
-    solve(UEqn == -devicefvc::grad(devp));    
+    solve(UEqn == -devicefvc::grad(devp));
 }

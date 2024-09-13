@@ -50,7 +50,7 @@ void cudaWeights
     {
        pWeights[facei] =
             pWeights[facei]*CDweights[facei]
-          + (1.0 - pWeights[facei])*pos0(faceFlux[facei]); 
+          + (1.0 - pWeights[facei])*pos0(faceFlux[facei]);
     }
 }
 

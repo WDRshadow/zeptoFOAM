@@ -150,8 +150,8 @@ int main(int argc, char *argv[])
         #include "CourantNo.H"
 
         ++runTime;
-	    
-	Info<< "Time = " << runTime.timeName() << nl << endl;
+
+        Info<< "Time = " << runTime.timeName() << nl << endl;
 
         // --- Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
@@ -166,13 +166,13 @@ int main(int argc, char *argv[])
                 #include "pEqn.H"
             }
 
-	    if (pimple.turbCorr())
+            if (pimple.turbCorr())
             {
                 // laminarTransport.correct();
                 deviceTurb->correct();
             }
 
-	}
+        }
 
         runTime.write();
 

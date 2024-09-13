@@ -176,7 +176,7 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
                     vf.boundaryField()[patchi].gradientBoundaryCoeffs(deltaCoeffs.boundaryField()[patchi]);
             const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
 
-	    internalCoeffs = gradientInternalCoeffs * gammaMagSfbf;
+            internalCoeffs = gradientInternalCoeffs * gammaMagSfbf;
             boundaryCoeffs = gradientBoundaryCoeffs * (-gammaMagSfbf);
         }
         else
@@ -187,8 +187,8 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
             tmp<deviceField<Type>> tgradientBoundaryCoeffs = vf.boundaryField()[patchi].gradientBoundaryCoeffs();
             const deviceField<Type>& gradientBoundaryCoeffs = tgradientBoundaryCoeffs();
 
-	    internalCoeffs = gradientInternalCoeffs * gammaMagSfbf;
-	    boundaryCoeffs = gradientBoundaryCoeffs * (-gammaMagSfbf);
+            internalCoeffs = gradientInternalCoeffs * gammaMagSfbf;
+            boundaryCoeffs = gradientBoundaryCoeffs * (-gammaMagSfbf);
         }
     }
 

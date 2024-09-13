@@ -208,8 +208,8 @@ Foam::devicelinearViscousStress<BasicTurbulenceModel>::divDevRhoReff
     deviceVolVectorField& U
 ) const
 {
-	NotImplemented;
-	return this->divDevRhoReff(U);
+    NotImplemented;
+    return this->divDevRhoReff(U);
 //    return
 //    (
 //      - fvc::div((this->alpha_*rho*this->nuEff())*dev2(T(fvc::grad(U))))
