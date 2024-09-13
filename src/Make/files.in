@@ -18,6 +18,7 @@ finiteVolume/fields/fvPatchFields/constraint/deviceSymmetry/deviceSymmetryPatchF
 finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/deviceFixedMeanPatchField.C
 finiteVolume/fields/fvPatchFields/derived/deviceNoSlip/deviceNoSlipPatchField.C
 finiteVolume/fields/fvPatchFields/derived/deviceInletOutlet/deviceInletOutletPatchField.C
+finiteVolume/fields/fvPatchFields/derived/deviceSlip/deviceSlipPatchField.C
 finiteVolume/fields/fvPatchFields/devicePatchField/devicePatchField.C
 finiteVolume/fields/fvPatchFields/devicePatchField/deviceBoundaryField.C
 finiteVolume/finiteVolume/convectionSchemes/deviceConvectionScheme/deviceConvectionSchemes.C

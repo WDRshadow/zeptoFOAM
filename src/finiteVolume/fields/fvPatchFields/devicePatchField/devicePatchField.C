@@ -26,6 +26,7 @@ License
 #include "deviceFixedValuePatchField.H"
 #include "deviceZeroGradientPatchField.H"
 #include "deviceNoSlipPatchField.H"
+#include "deviceSlipPatchField.H"
 #include "deviceEmptyPatchField.H"
 #include "deviceCalculatedPatchField.H"
 #include "deviceProcessorPatchField.H"
@@ -155,6 +156,10 @@ Foam::devicePatchField<T>::devicePatchField
     else if (patchFieldType == "noSlip")                          \
     {                                                             \
         newtmpPatchField(deviceNoSlipPatchField, source, T)       \
+    }                                                             \
+    else if (patchFieldType == "slip")                            \
+    {                                                             \
+        newtmpPatchField(deviceSlipPatchField, source, T)         \
     }                                                             \
     else if (patchFieldType == "calculated")                      \
     {                                                             \
