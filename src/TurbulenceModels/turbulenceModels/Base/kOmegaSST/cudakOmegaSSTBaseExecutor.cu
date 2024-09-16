@@ -209,7 +209,7 @@ void cudaGbyNu0kOmegaSSTBase
     for(int ti = idx; ti < sizeFld; ti += stride)
 
     {
-       double sph = (gradU[9*ti+0] + gradU[9*ti+4] + gradU[9*ti+8])/3.0;
+       double sph = 2.0*(gradU[9*ti+0] + gradU[9*ti+4] + gradU[9*ti+8])/3.0;
        result[ti] =   gradU[9*ti+0] * (2*gradU[9*ti+0] - sph) +
                       gradU[9*ti+1] * (gradU[9*ti+1] + gradU[9*ti+3]) +
                       gradU[9*ti+2] * (gradU[9*ti+2] + gradU[9*ti+6]) +
