@@ -278,7 +278,7 @@ void Foam::cpukOmegaSSTBaseExecutor::GbyNu0
     scalar* const __restrict__ resultPtr = GbyNu0result.ref().data();
     for (label ti = 0; ti < size; ++ti)
     {
-        scalar sph = (gradUPtr[ti][0] + gradUPtr[ti][4] + gradUPtr[ti][8])/3.0;
+        scalar sph = 2.0*(gradUPtr[ti][0] + gradUPtr[ti][4] + gradUPtr[ti][8])/3.0;
         resultPtr[ti] = gradUPtr[ti][0] * (2*gradUPtr[ti][0] - sph) +
                         gradUPtr[ti][1] * (gradUPtr[ti][1] + gradUPtr[ti][3]) +
                         gradUPtr[ti][2] * (gradUPtr[ti][2] + gradUPtr[ti][6]) +
