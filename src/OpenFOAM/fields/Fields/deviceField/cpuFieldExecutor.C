@@ -217,7 +217,7 @@ void Foam::cpuFieldExecutor::average
     {
         for (label cmpt=0; cmpt<nComps; ++cmpt)
         {
-            resultPtr[cmpt] += fldPtr[celli];
+            resultPtr[cmpt] += fldPtr[celli*nComps + cmpt];
         }
     }
 
