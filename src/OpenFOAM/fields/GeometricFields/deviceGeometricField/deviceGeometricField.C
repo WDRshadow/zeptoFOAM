@@ -276,7 +276,7 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::component(const label dir
     (
         new deviceGeometricField<cmptType, PatchField, GeoMesh>
         (
-            "vf-component",
+            this->name(),
             this->mesh()
         )
     );
