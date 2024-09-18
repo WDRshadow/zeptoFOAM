@@ -269,13 +269,16 @@ void cudaCellLimitedGradExecutor::limitGradient
 ) const
 {
     const int numBlocks = SET_NUM_BLOCKS(limiter.size());
-    cudaLimitGradient<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        limiter.size(),
-        reinterpret_cast<const double *>(limiter.cdata()),
-        reinterpret_cast<double *>(gIf.data())
-    );
+    if (numBlocks)
+    {
+        cudaLimitGradient<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            limiter.size(),
+            reinterpret_cast<const double *>(limiter.cdata()),
+            reinterpret_cast<double *>(gIf.data())
+        );
     CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -292,16 +295,19 @@ void cudaCellLimitedGradExecutor::computeMaxMinVsfInternal
 {
     const label nComps = pTraits<Type>::nComponents;
     const int numBlocks = SET_NUM_BLOCKS(nFaces);
-    cudaComputeMaxMinVsfInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nFaces,
-        owner.cdata(),
-        neighbour.cdata(),
-        reinterpret_cast<const double *>(vsf.cdata()),
-        reinterpret_cast<double *>(maxVsf.data()),
-        reinterpret_cast<double *>(minVsf.data())
-    );
+    if (numBlocks)
+    {
+        cudaComputeMaxMinVsfInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            nFaces,
+            owner.cdata(),
+            neighbour.cdata(),
+            reinterpret_cast<const double *>(vsf.cdata()),
+            reinterpret_cast<double *>(maxVsf.data()),
+            reinterpret_cast<double *>(minVsf.data())
+        );
     CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -318,16 +324,19 @@ void cudaCellLimitedGradExecutor::computeMaxMinVsfBoundary
 {
     const label nComps = pTraits<Type>::nComponents;
     const int numBlocks = SET_NUM_BLOCKS(nPatchFaces);
-    cudaComputeMaxMinVsfBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        nPatchFaces,
-        owner.cdata(),
-        reinterpret_cast<const double *>(psfNei.cdata()),
-        reinterpret_cast<double *>(maxVsf.data()),
-        reinterpret_cast<double *>(minVsf.data())
-    );
+    if (numBlocks)
+    {
+        cudaComputeMaxMinVsfBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            nPatchFaces,
+            owner.cdata(),
+            reinterpret_cast<const double *>(psfNei.cdata()),
+            reinterpret_cast<double *>(maxVsf.data()),
+            reinterpret_cast<double *>(minVsf.data())
+        );
     CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -347,19 +356,22 @@ void cudaCellLimitedGradExecutor::limitFaceInternal
 {
     const label nComps = pTraits<Type>::nComponents;
     const int numBlocks = SET_NUM_BLOCKS(nInternalFaces);
-    cudaLimitFaceInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        nInternalFaces,
-        owner.cdata(),
-        neighbour.cdata(),
-        reinterpret_cast<const double *>(Cf.cdata()),
-        reinterpret_cast<const double *>(C.cdata()),
-        reinterpret_cast<const double *>(maxVsf.cdata()),
-        reinterpret_cast<const double *>(minVsf.cdata()),
-        reinterpret_cast<const double *>(g.cdata()),
-        reinterpret_cast<double *> (limiter.data())
-    );
+    if (numBlocks)
+    {
+        cudaLimitFaceInternal<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            nInternalFaces,
+            owner.cdata(),
+            neighbour.cdata(),
+            reinterpret_cast<const double *>(Cf.cdata()),
+            reinterpret_cast<const double *>(C.cdata()),
+            reinterpret_cast<const double *>(maxVsf.cdata()),
+            reinterpret_cast<const double *>(minVsf.cdata()),
+            reinterpret_cast<const double *>(g.cdata()),
+            reinterpret_cast<double *> (limiter.data())
+        );
     CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -379,19 +391,22 @@ void cudaCellLimitedGradExecutor::limitFaceBoundary
 {
     const label nComps = pTraits<Type>::nComponents;
     const int numBlocks = SET_NUM_BLOCKS(nPatchFaces);
-    cudaLimitFaceBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        beginFace,
-        nPatchFaces,
-        owner.cdata(),
-        reinterpret_cast<const double *>(pCf.cdata()),
-        reinterpret_cast<const double *>(C.cdata()),
-        reinterpret_cast<const double *>(maxVsf.cdata()),
-        reinterpret_cast<const double *>(minVsf.cdata()),
-        reinterpret_cast<const double *>(g.cdata()),
-        reinterpret_cast<double *> (limiter.data())
-    );
+    if (numBlocks)
+    {
+        cudaLimitFaceBoundary<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            nPatchFaces,
+            owner.cdata(),
+            reinterpret_cast<const double *>(pCf.cdata()),
+            reinterpret_cast<const double *>(C.cdata()),
+            reinterpret_cast<const double *>(maxVsf.cdata()),
+            reinterpret_cast<const double *>(minVsf.cdata()),
+            reinterpret_cast<const double *>(g.cdata()),
+            reinterpret_cast<double *> (limiter.data())
+        );
     CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
