@@ -29,4 +29,24 @@ License
 
 makedeviceSnGradScheme(deviceCorrectedSnGrad)
 
+template<>
+Foam::tmp<Foam::deviceSurfaceScalarField>
+Foam::fv::deviceCorrectedSnGrad<Foam::scalar>::correction
+(
+    const deviceVolScalarField& vsf
+) const
+{
+    return fullGradCorrection(vsf);
+}
+
+template<>
+Foam::tmp<Foam::deviceSurfaceVectorField>
+Foam::fv::deviceCorrectedSnGrad<Foam::vector>::correction
+(
+    const deviceVolVectorField& vvf
+) const
+{
+    return fullGradCorrection(vvf);
+}
+
 // ************************************************************************* //
