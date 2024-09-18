@@ -115,7 +115,7 @@ public:
         :
             mesh_(mesh),
             tinterpGammaScheme_(new deviceLinear<GType>(mesh)),
-            tsnGradScheme_(new deviceOrthogonalSnGrad<Type>(mesh))  // default should be deviceCorrectedSnGrad
+            tsnGradScheme_(new deviceCorrectedSnGrad<Type>(mesh))
         {}
 
         //- Construct from mesh and Istream
