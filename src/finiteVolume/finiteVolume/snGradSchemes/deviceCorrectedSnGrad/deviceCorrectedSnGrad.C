@@ -47,19 +47,21 @@ deviceCorrectedSnGrad<Type>::fullGradCorrection
     const deviceGeometricField<Type, fvPatchField, volMesh>& vf
 ) const
 {
-    const deviceMesh& mesh = vf.mesh();
+    const fvMesh& mesh = vf.mesh().openFoamMesh();
+    word gradSchemeName = "grad(" + vf.name() + ')';
 
     // construct GeometricField<Type, fvsPatchField, surfaceMesh>
     tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tssf =
-        deviceLinear<typename outerProduct<vector, Type>::type>(mesh.openFoamMesh()).dotInterpolate
+        deviceLinear<typename outerProduct<vector, Type>::type>(mesh).dotInterpolate
         (
-            mesh.nonOrthCorrectionVectors(),
+            vf.mesh().nonOrthCorrectionVectors(),
             deviceGradScheme<Type>::New
             (
-                mesh.openFoamMesh(),
-                mesh.openFoamMesh().gradScheme("grad(" + vf.name() + ')')
-            )().grad(vf, "grad(" + vf.name() + ')')
+                mesh,
+                mesh.gradScheme(gradSchemeName)
+            )().grad(vf, gradSchemeName)
         );
+
     tssf.ref().rename("snGradCorr(" + vf.name() + ')');
 
     return tssf;
