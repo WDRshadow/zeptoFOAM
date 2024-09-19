@@ -25,7 +25,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "fvOptions.H"
-#include "bound.H"
+#include "deviceBound.H"
 #include "devicekOmegaSSTBase.H"
 #include "deviceVolFieldsFwd.H"
 #include "deviceField.H"
@@ -766,7 +766,7 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
             omegaEqn.ref().boundaryManipulate(omega_.boundaryField());
             solve(omegaEqn);
             //fvOptions.correct(omega_);
-            //bound(omega_, this->omegaMin_);
+            bound(omega_, this->omegaMin_);
         }
         else
         {
@@ -799,7 +799,7 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
            // fvOptions.constrain(kEqn.ref());
             solve(kEqn);
            // fvOptions.correct(k_);
-           // bound(k_, this->kMin_);
+           bound(k_, this->kMin_);
         }
         else
         {

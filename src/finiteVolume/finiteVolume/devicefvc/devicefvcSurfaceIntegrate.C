@@ -159,54 +159,52 @@ void surfaceIntegrate
     vf /= vf.mesh().V();
 }
 
-/*template<class Type>
-tmp<GeometricField<Type, fvPatchField, volMesh>>
+template<class Type>
+tmp<deviceGeometricField<Type, fvPatchField, volMesh>>
 surfaceSum
 (
-    const GeometricField<Type, fvsPatchField, surfaceMesh>& ssf
+    const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
 )
-{
-    const fvMesh& mesh = ssf.mesh();
+{   
+    const deviceMesh& mesh = ssf.mesh();
 
-    tmp<GeometricField<Type, fvPatchField, volMesh>> tvf
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> tvf
     (
-        new GeometricField<Type, fvPatchField, volMesh>
+        new deviceGeometricField<Type, fvPatchField, volMesh>
         (
-            IOobject
-            (
-                "surfaceSum("+ssf.name()+')',
-                ssf.instance(),
-                mesh,
-                IOobject::NO_READ,
-                IOobject::NO_WRITE
-            ),
+            "surfaceSum("+ssf.name()+')',
             mesh,
-            dimensioned<Type>(ssf.dimensions(), Zero),
-            fvPatchFieldBase::extrapolatedCalculatedType()
+            Zero
         )
     );
-    GeometricField<Type, fvPatchField, volMesh>& vf = tvf.ref();
+    deviceGeometricField<Type, fvPatchField, volMesh>& vf = tvf.ref();
 
-    const labelUList& owner = mesh.owner();
-    const labelUList& neighbour = mesh.neighbour();
+    std::visit([&mesh,&ssf,&vf](const auto& exec)
+               {exec.template fvcSurfaceSumInteral<Type>
+                (
+                    mesh.nInternalFaces(),
+                    mesh.owner(),
+                    mesh.neighbour(),
+                    ssf.internalField(),
+                    vf.internalField()
+                );
+               },
+               devicefvcSurfaceIntegrateExec);
 
-    forAll(owner, facei)
+    forAll(mesh.boundaryMesh(), patchi)
     {
-        vf[owner[facei]] += ssf[facei];
-        vf[neighbour[facei]] += ssf[facei];
-    }
+        const devicePatch& boundaryMeshPatch = mesh.boundaryMesh()[patchi];
+        const deviceField<label> pFaceCells
+        (
+            boundaryMeshPatch.size(),
+            &(mesh.owner().cdata()[boundaryMeshPatch.begin()])
+        );
 
-    forAll(mesh.boundary(), patchi)
-    {
-        const labelUList& pFaceCells =
-            mesh.boundary()[patchi].faceCells();
+        const devicePatchField<Type>& pssf = ssf.boundaryField()[patchi];
 
-        const fvsPatchField<Type>& pssf = ssf.boundaryField()[patchi];
-
-        forAll(mesh.boundary()[patchi], facei)
-        {
-            vf[pFaceCells[facei]] += pssf[facei];
-        }
+        std::visit([&pFaceCells, &pssf, &vf](const auto& exec)
+                  {exec.template fvcSurfaceSumBoundary<Type>(pFaceCells, pssf, vf.internalField());},
+                  devicefvcSurfaceIntegrateExec);
     }
 
     vf.correctBoundaryConditions();
@@ -216,15 +214,15 @@ surfaceSum
 
 
 template<class Type>
-tmp<GeometricField<Type, fvPatchField, volMesh>> surfaceSum
+tmp<deviceGeometricField<Type, fvPatchField, volMesh>> surfaceSum
 (
-    const tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>& tssf
+    const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>& tssf
 )
 {
-    tmp<GeometricField<Type, fvPatchField, volMesh>> tvf = surfaceSum(tssf());
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> tvf = surfaceSum(tssf());
     tssf.clear();
     return tvf;
-} */
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

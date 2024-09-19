@@ -89,6 +89,18 @@ tmp<deviceField<Type>> neg
 );
 
 template<class Type>
+Type min
+(
+    const deviceField<Type>&
+);
+
+template<class Type>
+Type max
+(
+    const deviceField<Type>&
+);
+
+template<class Type>
 tmp<deviceField<Type>> min
 (
     const deviceField<Type>&,

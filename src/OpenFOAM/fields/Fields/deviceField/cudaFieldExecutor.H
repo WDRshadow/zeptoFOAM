@@ -188,6 +188,18 @@ public:
     void min
     (
         const deviceField<scalar>& fldA,
+        scalar& minVal
+    ) const;
+
+    void max
+    (
+        const deviceField<scalar>& fldA,
+        scalar& maxVal
+    ) const;
+    
+    void min
+    (
+        const deviceField<scalar>& fldA,
         scalar val,
         deviceField<scalar>& fldB
     ) const;

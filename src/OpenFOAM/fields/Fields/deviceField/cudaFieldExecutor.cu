@@ -22,6 +22,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include <cmath>
+#include <cub/cub.cuh>
 
 #include "zero.H"
 #include "vector.H"
@@ -1032,6 +1033,62 @@ void Foam::cudaFieldExecutor::neg
         );
     }
     return;
+}
+
+void Foam::cudaFieldExecutor::min
+(
+    const deviceField<scalar>& fldA,
+    scalar& minValue
+) const
+{
+    deviceField<scalar> minValueFld(1);
+
+    // Determine temporary device storage requirements
+    void     *d_temp_storage = nullptr;
+    size_t   temp_storage_bytes = 0;
+    cub::DeviceReduce::Min(
+        d_temp_storage, temp_storage_bytes,
+        fldA.cdata(), minValueFld.data(), fldA.size());
+
+    // Allocate temporary storage
+    cudaMalloc(&d_temp_storage, temp_storage_bytes);
+
+    // Run reduction
+    cub::DeviceReduce::Min(
+        d_temp_storage, temp_storage_bytes,
+        fldA.cdata(), minValueFld.data(), fldA.size());
+
+    minValueFld.copyOut(&minValue, 1);
+
+    CHECK_LAST_CUDA_ERROR();
+}
+
+void Foam::cudaFieldExecutor::max
+(
+    const deviceField<scalar>& fldA,
+    scalar& maxValue
+) const
+{   
+    deviceField<scalar> maxValueFld(1);
+
+    // Determine temporary device storage requirements
+    void     *d_temp_storage = nullptr;
+    size_t   temp_storage_bytes = 0;
+    cub::DeviceReduce::Max(
+        d_temp_storage, temp_storage_bytes,
+        fldA.cdata(), maxValueFld.data(), fldA.size());
+
+    // Allocate temporary storage
+    cudaMalloc(&d_temp_storage, temp_storage_bytes);
+
+    // Run reduction
+    cub::DeviceReduce::Max(
+        d_temp_storage, temp_storage_bytes,
+        fldA.cdata(), maxValueFld.data(), fldA.size());
+    
+    maxValueFld.copyOut(&maxValue, 1);
+
+    CHECK_LAST_CUDA_ERROR();
 }
 
 void Foam::cudaFieldExecutor::min

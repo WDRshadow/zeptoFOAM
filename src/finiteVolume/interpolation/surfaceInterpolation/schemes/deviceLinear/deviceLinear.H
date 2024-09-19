@@ -107,27 +107,27 @@ public:
 };
 
 
-/*template<class Type>
-tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>
-linearInterpolate(const GeometricField<Type, fvPatchField, volMesh>& vf)
+template<class Type>
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+linearInterpolate(const deviceGeometricField<Type, fvPatchField, volMesh>& vf)
 {
-    return surfaceInterpolationScheme<Type>::interpolate
+    return deviceSurfaceInterpolationScheme<Type>::interpolate
     (
         vf,
-        vf.mesh().surfaceInterpolation::weights()
+        vf.mesh().deviceSurfaceInterpolation::weights()
     );
 }
 
 
 template<class Type>
-tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>
-linearInterpolate(const tmp<GeometricField<Type, fvPatchField, volMesh>>& tvf)
+tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>
+linearInterpolate(const tmp<deviceGeometricField<Type, fvPatchField, volMesh>>& tvf)
 {
-    tmp<GeometricField<Type, fvsPatchField, surfaceMesh>> tinterp =
+    tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> tinterp =
         linearInterpolate(tvf());
     tvf.clear();
     return tinterp;
-}*/
+}
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

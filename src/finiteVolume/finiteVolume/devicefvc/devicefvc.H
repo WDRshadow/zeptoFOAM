@@ -35,6 +35,7 @@ Description
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+#include "devicefvcAverage.H"
 #include "devicefvcGrad.H"
 #include "devicefvcDdt.H"
 #include "devicefvcDiv.H"

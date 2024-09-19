@@ -76,6 +76,42 @@ void cudaFvcSurfaceIntegrateBoundary
     }
 }
 
+__global__
+void cudafvcSurfaceSumInteral
+(
+    const int size,
+    const int * const own,
+    const int * const neigh,
+    const double * const ssf,
+    double * vf
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+    {
+        atomicAdd(&vf[own[facei]], ssf[facei]);
+        atomicAdd(&vf[neigh[facei]], ssf[facei]);
+    }
+}
+
+__global__
+void cudafvcSurfaceSumBoundary
+(
+    const int size,
+    const int * const faceCells,
+    const double * const pssf,
+    double * vf
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+    {
+        atomicAdd(&vf[faceCells[facei]], pssf[facei]);
+    }
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -139,6 +175,58 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateBoundary
     return;
 }
 
+
+template<class Type>
+void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumInteral
+(
+    const label nIntFaces,
+    const deviceField<label>& own,
+    const deviceField<label>& neigh,
+    const deviceField<Type>& ssf,
+    deviceField<Type>& vf
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(nIntFaces);
+    if(nIntFaces)
+    {
+        cudafvcSurfaceSumInteral<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            nIntFaces,
+            own.cdata(),
+            neigh.cdata(),
+            reinterpret_cast<const double*>(ssf.cdata()),
+            reinterpret_cast<double*>(vf.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    return;
+}
+
+
+template<class Type>
+void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumBoundary
+(
+    const deviceField<label>& faceCells,
+    const deviceField<Type>& pssf,
+    deviceField<Type>& vf
+) const
+{
+    const label size = faceCells.size();
+    const int numBlocks = SET_NUM_BLOCKS(size);
+    if(size)
+    {
+        cudafvcSurfaceSumBoundary<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            faceCells.cdata(),
+            reinterpret_cast<const double*>(pssf.cdata()),
+            reinterpret_cast<double*>(vf.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecudafvcSurfaceIntegrateExecutor(Type)                           \
@@ -159,6 +247,22 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateBoundary
         const deviceField<label>& owner,                                    \
         const deviceField<Type>& bssf,                                      \
         deviceField<Type>& vfi                                              \
+    ) const;                                                                \
+    template                                                                \
+    void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumInteral              \
+    (                                                                       \
+        const label nIntFaces,                                              \
+        const deviceField<label>& own,                                      \
+        const deviceField<label>& neigh,                                    \
+        const deviceField<Type>& ssf,                                       \
+        deviceField<Type>& vf                                               \
+    ) const;                                                                \
+    template                                                                \
+    void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumBoundary             \
+    (                                                                       \
+        const deviceField<label>& faceCells,                                \
+        const deviceField<Type>& pssf,                                      \
+        deviceField<Type>& vf                                               \
     ) const;
 
 makecudafvcSurfaceIntegrateExecutor(scalar)

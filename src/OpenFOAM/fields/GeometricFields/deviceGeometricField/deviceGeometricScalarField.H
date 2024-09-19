@@ -55,6 +55,10 @@ tmp<deviceVolScalarField> sqrt(const deviceVolScalarField& fld);
 //- Compute the sqrt of a deviceGeometricField
 tmp<deviceVolScalarField> max(const tmp<deviceVolScalarField>& fld1, const tmp<deviceVolScalarField>& fld2);
 
+//- For each element of the field, substitution of the maximum between val and fld[i]
+tmp<deviceVolScalarField> max(const deviceVolScalarField& fld, const dimensionedScalar& val);
+tmp<deviceVolScalarField> max(deviceVolScalarField& fld, const dimensionedScalar& val);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam

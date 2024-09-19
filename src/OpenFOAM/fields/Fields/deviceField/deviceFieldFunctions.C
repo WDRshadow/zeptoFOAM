@@ -165,6 +165,36 @@ Foam::tmp<Foam::deviceField<Type>> Foam::neg
 };
 
 template<class Type>
+Type Foam::min
+(
+    const deviceField<Type>& tA
+)
+{
+    Type minValue;
+    
+    std::visit([&tA, &minValue](const auto& exec)
+               { exec.min(tA, minValue); },
+                 tA.exec());
+    
+    return minValue;
+}
+
+template<class Type>
+Type Foam::max
+(
+    const deviceField<Type>& tA
+)
+{
+    Type maxValue;
+    
+    std::visit([&tA, &maxValue](const auto& exec)
+               { exec.max(tA, maxValue); },
+                 tA.exec());
+    
+    return maxValue;
+}
+
+template<class Type>
 Foam::tmp<Foam::deviceField<Type>> Foam::min
 (
     const deviceField<Type>& tA,
@@ -309,6 +339,14 @@ tmp<deviceField<typename outerProduct1<Type>::type>> sqr
 template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::neg
 (
         const Foam::deviceField<Foam::scalar>& tA
+);
+template Foam::scalar Foam::min
+(
+    const deviceField<Foam::scalar>& tA
+);
+template Foam::scalar Foam::max
+(
+    const deviceField<Foam::scalar>& tA
 );
 template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::min
 (

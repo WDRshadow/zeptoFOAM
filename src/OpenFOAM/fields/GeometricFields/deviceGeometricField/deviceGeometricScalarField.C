@@ -112,6 +112,42 @@ max
 
     return tsf;
 }
+
+tmp<deviceVolScalarField>
+max
+(
+    const deviceVolScalarField& fld,
+    const dimensionedScalar& val
+)
+{    
+    tmp<deviceVolScalarField> tfldMod
+    (
+        new deviceVolScalarField
+        (
+            "sf-max",
+            fld.mesh()
+        )
+    );
+    deviceVolScalarField& fldMod = tfldMod.ref();
+    fldMod.internalField() = max(fld.internalField(), val.value())();
+    
+    for(label patchi=0; patchi<fld.boundaryField().numPatches(); ++patchi)
+    {
+        fldMod.boundaryField()[patchi] = max(fld.boundaryField()[patchi], val.value())();
+    }
+
+    return tfldMod;
 }
 
+tmp<deviceVolScalarField>
+max
+(
+    deviceVolScalarField& fld,
+    const dimensionedScalar& val
+)
+{    
+    return max(const_cast<const deviceVolScalarField&>(fld), val);
+}
+
+}
 // ************************************************************************* //

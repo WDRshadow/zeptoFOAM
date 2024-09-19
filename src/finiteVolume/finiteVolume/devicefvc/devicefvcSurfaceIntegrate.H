@@ -72,17 +72,17 @@ namespace devicefvc
         const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>&
     );
 
-    /*template<class Type>
-    tmp<GeometricField<Type, fvPatchField, volMesh>> surfaceSum
+    template<class Type>
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> surfaceSum
     (
-        const GeometricField<Type, fvsPatchField, surfaceMesh>&
+        const deviceGeometricField<Type, fvsPatchField, surfaceMesh>&
     );
 
     template<class Type>
-    tmp<GeometricField<Type, fvPatchField, volMesh>> surfaceSum
+    tmp<deviceGeometricField<Type, fvPatchField, volMesh>> surfaceSum
     (
-        const tmp<GeometricField<Type, fvsPatchField, surfaceMesh>>&
-    );*/
+        const tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>>&
+    );
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
