@@ -33,7 +33,7 @@
 
         pEqn.setReference(pRefCell, pRefValue);
 
-        pEqn.solve();
+        pEqn.solve(p.select(pimple.finalInnerIter()));
 
         if (pimple.finalNonOrthogonalIter())
         {
