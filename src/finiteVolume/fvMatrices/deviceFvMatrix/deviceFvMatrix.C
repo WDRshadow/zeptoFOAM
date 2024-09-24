@@ -600,6 +600,74 @@ Foam::deviceFvMatrix<Type>::H() const
 }
 
 template<class Type>
+Foam::tmp<Foam::deviceVolScalarField> Foam::deviceFvMatrix<Type>::H1() const
+{
+    auto tH1 = tmp<deviceVolScalarField>::New
+    (
+        "H(1)",
+        psi_.mesh(),
+        "zeroGradient"
+    );
+    auto& H1_ = tH1.ref();
+
+    H1_.internalField() = devicelduMatrix::H1();
+
+    for (label patchi = 0; patchi < psi_.boundaryField().numPatches(); ++patchi)
+    {
+        const devicePatchField<Type>& ptf = psi_.boundaryField()[patchi];
+
+        if (ptf.coupled() && ptf.size())
+        {
+            const auto tpf = boundaryCoeffs_[patchi].component(0);
+            const auto& pf = tpf.ref();
+
+            const label beginFace = psi_.mesh().boundaryMesh()[patchi].begin();
+            label nPatchFaces = psi_.mesh().boundaryMesh()[patchi].size();
+            const deviceField<label>& owner = psi_.mesh().owner();
+            deviceField<scalar>& intf = H1_.internalField();
+
+            if (nPatchFaces != pf.size())
+            {
+                FatalErrorInFunction
+                    << "addressing (" << nPatchFaces
+                    << ") and field (" << pf.size() << ") are different sizes" << endl
+                    << abort(FatalError);
+            }
+
+            std::visit
+            (
+                [
+                    beginFace,
+                    nPatchFaces,
+                    &owner,
+                    &pf,
+                    &intf
+                ]
+                (const auto& exec)
+                {
+                    exec.addToInternalField
+                    (
+                        beginFace,
+                        nPatchFaces,
+                        owner,
+                        pf,
+                        intf
+                    );
+                },
+                exec_
+            );
+
+        }
+    }
+
+    H1_.internalField() /= psi_.mesh().V();
+    H1_.correctBoundaryConditions();
+
+    return tH1;
+}
+
+
+template<class Type>
 Foam::tmp<Foam::deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::deviceFvMatrix<Type>::flux() const
 {

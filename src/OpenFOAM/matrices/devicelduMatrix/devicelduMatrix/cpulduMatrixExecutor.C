@@ -251,6 +251,29 @@ void Foam::cpulduMatrixExecutor::computeH
     return;
 }
 
+void Foam::cpulduMatrixExecutor::computeH1
+(
+    const devicelduMatrix& matrix,
+    deviceField<scalar>& H1
+) const
+{
+        scalar* const  __restrict__ H1Ptr = H1.begin();
+
+        const label* const __restrict__ uPtr = matrix.mesh().neighbour().begin();
+        const label* const __restrict__ lPtr = matrix.mesh().owner().begin();
+
+        const scalar* const __restrict__ lowerPtr = matrix.lower().begin();
+        const scalar* const __restrict__ upperPtr = matrix.upper().begin();
+
+        const label nFaces = matrix.mesh().nInternalFaces();
+
+        for (label facei = 0; facei < nFaces; facei++)
+        {
+            H1Ptr[uPtr[facei]] -= lowerPtr[facei];
+            H1Ptr[lPtr[facei]] -= upperPtr[facei];
+        }
+}
+
 template<class Type>
 void Foam::cpulduMatrixExecutor::computeFaceH
 (

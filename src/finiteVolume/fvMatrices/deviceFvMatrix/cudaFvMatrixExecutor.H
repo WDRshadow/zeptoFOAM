@@ -144,6 +144,16 @@ public:
         const deviceField<Type>& pnf,
         deviceField<Type>& source
     ) const;
+
+    void addToInternalField
+    (
+        const label beginFace,
+        const label size,
+        const deviceField<label>& owner,
+        const deviceField<scalar>& pf,
+        deviceField<scalar>& intf
+    ) const;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

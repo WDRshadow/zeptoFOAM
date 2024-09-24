@@ -557,6 +557,37 @@ void Foam::devicelduMatrix::Tmul
     return;
 }
 
+Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::devicelduMatrix::H1() const
+{
+    tmp<deviceField<scalar>> tH1
+    (
+        new deviceField<scalar>(this->mesh().nCells(), Zero)
+    );
+    deviceField<scalar>& H1 = tH1.ref();
+
+    if (lowerPtr_ || upperPtr_)
+    {
+        std::visit
+        (
+            [
+                this,
+                &H1
+            ]
+            (const auto& exec)
+            {
+                exec.computeH1
+                (
+                    *this,
+                    H1
+                );
+            },
+            exec_
+        );
+    }
+
+    return tH1;
+}
+
 Foam::scalar Foam::devicelduMatrix::solver::normFactor
 (
     const deviceField<scalar>& psi,

@@ -237,6 +237,9 @@ public:
             //- Return the H operation source
             tmp<deviceGeometricField<Type, fvPatchField, volMesh>> H() const;
 
+            //- Return H(1)
+            tmp<deviceVolScalarField> H1() const;
+
             //- Return the face-flux field from the matrix
             tmp<deviceGeometricField<Type, fvsPatchField, surfaceMesh>> flux() const;
 

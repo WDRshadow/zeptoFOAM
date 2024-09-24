@@ -114,6 +114,12 @@ public:
         deviceField<Type>& Hpsi
     ) const;
 
+    void computeH1
+    (
+        const devicelduMatrix& matrix,
+        deviceField<scalar>& H1
+    ) const;
+
     template<class Type>
     void computeFaceH
     (

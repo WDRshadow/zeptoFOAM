@@ -309,7 +309,7 @@ public:
             template<class Type>
             tmp<deviceField<Type>> H(const tmp<deviceField<Type>>&) const;
 
-            // tmp<scalarField> H1() const;
+            tmp<deviceField<scalar>> H1() const;
 
             template<class Type>
             tmp<deviceField<Type>> faceH(const deviceField<Type>&) const;

@@ -251,6 +251,24 @@ void cudaCoupledAddToSource
     }
 }
 
+__global__
+void cudaAddToInternalField
+(
+    const int beginFace,
+    const int size,
+    const int * const owner,
+    const double * const pf,
+    double * const intf
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < size; facei += stride)
+    {
+        atomicAdd(&intf[owner[facei + beginFace]], pf[facei]);
+    }
+}
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -508,6 +526,31 @@ void cudaFvMatrixExecutor::coupledAddToSource
             reinterpret_cast<const double*>(pbc.cdata()),
             reinterpret_cast<const double*>(pnf.cdata()),
             reinterpret_cast<double*>(source.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    return;
+}
+
+void cudaFvMatrixExecutor::addToInternalField
+(
+    const label beginFace,
+    const label size,
+    const deviceField<label>& owner,
+    const deviceField<scalar>& pf,
+    deviceField<scalar>& intf
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(size);
+    if (numBlocks)
+    {
+        cudaAddToInternalField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            beginFace,
+            size,
+            owner.cdata(),
+            pf.cdata(),
+            intf.data()
         );
         CHECK_LAST_CUDA_ERROR();
     }

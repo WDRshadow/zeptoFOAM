@@ -195,6 +195,22 @@ void cpuFvMatrixExecutor::coupledAddToSource
     return;
 }
 
+void cpuFvMatrixExecutor::addToInternalField
+(
+    const label beginFace,
+    const label size,
+    const deviceField<label>& owner,
+    const deviceField<scalar>& pf,
+    deviceField<scalar>& intf
+) const
+{
+    for (label facei = 0; facei < size; ++facei)
+    {
+        intf[owner[facei + beginFace]] += pf[facei];
+    }
+    return;
+}
+
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
 
 #define makecpuFvMatrixExecutor(Type)                                          \

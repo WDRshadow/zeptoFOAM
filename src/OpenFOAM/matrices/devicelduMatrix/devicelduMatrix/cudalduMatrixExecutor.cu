@@ -232,6 +232,26 @@ void cudaComputeH
     }
 }
 
+__global__
+void cudaComputeH1
+(
+    const int nInternalFaces,
+    const int* const uPtr,
+    const int* const lPtr,
+    const double* const lowerPtr,
+    const double* const upperPtr,
+          double* const H1Ptr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int facei = idx; facei < nInternalFaces; facei += stride)
+    {
+        atomicAdd(&H1Ptr[uPtr[facei]], -lowerPtr[facei]);
+        atomicAdd(&H1Ptr[lPtr[facei]], -upperPtr[facei]);
+    }
+}
+
 template<int nComps>
 __global__
 void cudaComputeFaceH
@@ -478,6 +498,30 @@ void Foam::cudalduMatrixExecutor::computeH
         upper.cdata(),
         reinterpret_cast<const double*>(psi.cdata()),
         reinterpret_cast<double*>(Hpsi.data())
+    );
+    return;
+}
+
+void Foam::cudalduMatrixExecutor::computeH1
+(
+    const devicelduMatrix& matrix,
+    deviceField<scalar>& H1
+) const
+{
+    const label nInternalFaces = matrix.mesh().nInternalFaces();
+    const deviceField<label>& u = matrix.mesh().neighbour();
+    const deviceField<label>& l = matrix.mesh().owner();
+    const deviceField<scalar>& lower = matrix.lower();
+    const deviceField<scalar>& upper = matrix.upper();
+    const int numBlocks = SET_NUM_BLOCKS(nInternalFaces);
+    cudaComputeH1<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    (
+        nInternalFaces,
+        u.cdata(),
+        l.cdata(),
+        lower.cdata(),
+        upper.cdata(),
+        H1.data()
     );
     return;
 }
