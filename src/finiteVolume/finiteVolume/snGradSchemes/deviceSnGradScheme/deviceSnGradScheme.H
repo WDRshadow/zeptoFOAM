@@ -52,6 +52,7 @@ SourceFiles
 #include "deviceGeometricField.H"
 #include "typeInfo.H"
 #include "runTimeSelectionTables.H"
+#include "deviceSnGradSchemeExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -74,6 +75,9 @@ class deviceSnGradScheme
 :
     public refCount
 {
+    // Executor associated with deviceSnGradScheme. (CPU, GPU, openMP, etc.)
+    static deviceSnGradSchemeExecutor exec_;
+
     // Private Data
 
         //- Hold const reference to mesh

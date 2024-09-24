@@ -16,6 +16,7 @@ finiteVolume/interpolation/surfaceInterpolation/limitedSchemes/deviceLimitedSurf
 finiteVolume/interpolation/surfaceInterpolation/schemes/deviceFilteredLinear3V/cudaFilteredLinear3VExecutor.cu
 finiteVolume/interpolation/surfaceInterpolation/schemes/deviceLinearUpwind/cudaLinearUpwindExecutor.cu
 finiteVolume/cfdTools/general/adjustPhi/cudaAdjustPhiExecutor.cu
+finiteVolume/finiteVolume/snGradSchemes/deviceSnGradScheme/cudaSnGradSchemeExecutor.cu
 OpenFOAM/fields/Fields/deviceField/cudaFieldExecutor.cu
 OpenFOAM/matrices/deviceCsrMatrix/cudaCsrMatrices.cu
 OpenFOAM/matrices/devicelduMatrix/devicelduMatrix/cudalduMatrixExecutor.cu
