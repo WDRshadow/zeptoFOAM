@@ -40,6 +40,7 @@ Description
 #include "devicefvcDiv.H"
 #include "devicefvcFlux.H"
 #include "devicefvcMeshPhi.H"
+#include "devicefvcSnGrad.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
