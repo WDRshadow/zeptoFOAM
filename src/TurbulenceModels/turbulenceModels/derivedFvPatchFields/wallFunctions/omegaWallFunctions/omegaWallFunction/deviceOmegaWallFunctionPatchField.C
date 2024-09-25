@@ -439,7 +439,6 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
         blenderType::BINOMIAL,
         scalar(2)
     ),
-    faceCells_(boundaryMeshPatch.size(), &(mesh.owner().cdata()[boundaryMeshPatch.begin()])),
     initialised_(false),
     master_(-1),
     beta1_(0.075),
@@ -472,7 +471,6 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
         blenderType::BINOMIAL,
         scalar(2)
     ),
-    faceCells_(boundaryMeshPatch.size(), &(mesh.owner().cdata()[boundaryMeshPatch.begin()])),
     initialised_(false),
     master_(-1),
     beta1_(0.075),
@@ -490,7 +488,6 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
 :
     deviceFixedValuePatchField<scalar>(owfpsf),
     wallFunctionBlenders(owfpsf),
-    faceCells_(owfpsf.faceCells_),
     initialised_(owfpsf.initialised_),
     master_(-1),
     beta1_(owfpsf.beta1_),
@@ -578,7 +575,7 @@ void Foam::deviceOmegaWallFunctionPatchField::updateCoeffs()
     deviceField<scalar>& omega = const_cast<deviceField<scalar>&>(internalField());
 
     std::visit([this, &G0, &omega0, &G, &omega](const auto& exec)
-               {exec.computeUpdateCoeffs(this->faceCells_, G0, omega0, G, omega);},
+               {exec.computeUpdateCoeffs(this->faceCells(), G0, omega0, G, omega);},
                exec_);
     /*forAll(*this, facei)
     {
@@ -636,7 +633,7 @@ void Foam::deviceOmegaWallFunctionPatchField::updateWeightedCoeffs
 
     // only set the values if the weights are > tolerance
     std::visit([this, &G0, &omega0, &weights, &G, &omega](const auto& exec)
-               {exec.computeWeigthedUpdateCoeffs(this->tolerance_, this->faceCells_, G0, omega0, weights, G, omega, *this);},
+               {exec.computeWeigthedUpdateCoeffs(this->tolerance_, this->faceCells(), G0, omega0, weights, G, omega, *this);},
                exec_);
     /*forAll(weights, facei)
     {
@@ -666,7 +663,8 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
         return;
     }
 
-    matrix.setValues(faceCells(), patchInternalField());
+    // matrix.setValues(faceCells(), patchInternalField());
+    matrix.setValues(*this);
 
     devicePatchField<scalar>::manipulateMatrix(matrix);
 }
@@ -700,7 +698,7 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
         // only set the values if the weights are > tolerance
         if (tolerance_ < weights[facei])
         {
-            const label celli = faceCells_[facei];
+            const label celli = faceCells()[facei];
 
             constraintCells[nConstarinedCells] =  celli;
             constraintValues[nConstarinedCells] = fld[celli];

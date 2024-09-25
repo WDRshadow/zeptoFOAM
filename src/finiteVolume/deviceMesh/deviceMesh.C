@@ -26,7 +26,6 @@ License
 #include "deviceMesh.H"
 #include "deviceField.H"
 #include "deviceGeometricField.H"
-#include "cellList.H"
 
 #ifdef have_cuda
 Foam::deviceMeshExecutor Foam::deviceMesh::exec_ = cudaMeshExecutor();
@@ -55,8 +54,6 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     cellCentreDist_(nullptr),
     ownerFaceDist_(nullptr),
     neighFaceDist_(nullptr),
-    cellFaces_(nullptr), //(mesh.nCells()),
-    cellFacesStart_(nullptr),
     extFacesToPatch_(nullptr),
     locToGlobFaceIdx_(nullptr)
 {
@@ -158,31 +155,31 @@ void Foam::deviceMesh::makeCellCentreDist() const
     return;
 };
 
-const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFaces() const
-{
-    if(!cellFaces_)
-    {
-        getCellFaces();
-    }
+// const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFaces() const
+// {
+//     if(!cellFaces_)
+//     {
+//         getCellFaces();
+//     }
 
-    return *cellFaces_;
-}
+//     return *cellFaces_;
+// }
 
-const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFacesStart() const
-{
-    if(!cellFacesStart_)
-    {
-        getCellFaces();
-    }
+// const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFacesStart() const
+// {
+//     if(!cellFacesStart_)
+//     {
+//         getCellFaces();
+//     }
 
-    return *cellFacesStart_;
-}
+//     return *cellFacesStart_;
+// }
 
 const Foam::deviceField<Foam::label>& Foam::deviceMesh::extFacesToPatch() const
 {
     if(!extFacesToPatch_)
     {
-        getCellFaces();
+        getFacesIndices();
     }
 
     return *extFacesToPatch_;
@@ -192,7 +189,7 @@ const Foam::deviceField<Foam::label>& Foam::deviceMesh::locToGlobFaceIdx() const
 {
     if(!locToGlobFaceIdx_)
     {
-        getCellFaces();
+        getFacesIndices();
     }
 
     return *locToGlobFaceIdx_;
@@ -200,22 +197,8 @@ const Foam::deviceField<Foam::label>& Foam::deviceMesh::locToGlobFaceIdx() const
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
-void Foam::deviceMesh::getCellFaces() const
-{
-    const cellList& faceCellsFoam = openFoamMesh().cells();
-
-    labelList cellFacesStart(nCells_+1);
-    
-    label totNfaces = 0;
-
-    for(label cellIdx=0; cellIdx<nCells_+1; ++cellIdx)
-    {
-        // const cell& celli = faceCellsFoam[cellIndex];        
-        // cellFaces_.set(cellIndex, new deviceField<label>(celli.size(), celli.cdata()));
-        cellFacesStart[cellIdx] = totNfaces;
-        totNfaces += faceCellsFoam[cellIdx].nFaces();
-    }
-
+void Foam::deviceMesh::getFacesIndices() const
+{   
     const label nExtFaces = nFaces_ - nInternalFaces_;
     labelList extFacesToPatchFoam(nExtFaces, Zero);
     labelList locToGlobFoam(nExtFaces, Zero);
@@ -226,17 +209,9 @@ void Foam::deviceMesh::getCellFaces() const
         extFacesToPatchFoam[facei] = patchIdx;
         locToGlobFoam[facei] = openFoamMesh().boundaryMesh()[patchIdx].whichFace(extFacei);
     }
-
-    if(!cellFacesStart_) cellFacesStart_ = new deviceField<label>(nCells_+1, cellFacesStart.cdata());
-    if(!cellFaces_) cellFaces_ = new deviceField<label>(totNfaces);
+   
     if(!extFacesToPatch_) extFacesToPatch_ = new deviceField<label>(nExtFaces, extFacesToPatchFoam.cdata());
     if(!locToGlobFaceIdx_) locToGlobFaceIdx_ = new deviceField<label>(nExtFaces, locToGlobFoam.cdata());
-
-    totNfaces = 0;
-    forAll(faceCellsFoam, cellIdx)
-    {
-        cellFaces_->copyIn(faceCellsFoam[cellIdx].cdata(), faceCellsFoam[cellIdx].nFaces(), cellFacesStart[cellIdx]);
-    }
 }
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //

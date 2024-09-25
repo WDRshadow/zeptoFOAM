@@ -792,64 +792,10 @@ void Foam::deviceFvMatrix<Type>::setValues
 
     if (symmetric() || asymmetric())
     {
-        std::visit([&mesh, &cellLabels, &values, this](const auto& exec)
-                   {exec.template setMatrix<Type>(mesh, cellLabels, values, this->upper(), this->lower(), 
-                                                  this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
-                   exec_);
-        
-        /*forAll(cellLabels, i)
-        {
-            const label celli = cellLabels[i];
-            const Type& value = values[i];
-
-            for(label i=0; i<cells[celli].size(); ++i) //(const label facei : cells[celli])
-            {
-                const label facei = cells[celli][i];
-                if (facei < mesh.nInternalFaces()) // mesh.isInternalFace(facei))
-                {
-                    if (symmetric())
-                    {
-                        if (celli == own[facei])
-                        {
-                            source_[nei[facei]] -= upper()[facei]*value;
-                        }
-                        else
-                        {
-                            source_[own[facei]] -= upper()[facei]*value;
-                        }
-
-                        upper()[facei] = 0.0;
-                    }
-                    else
-                    {
-                        if (celli == own[facei])
-                        {
-                            source_[nei[facei]] -= lower()[facei]*value;
-                        }
-                        else
-                        {
-                            source_[own[facei]] -= upper()[facei]*value;
-                        }
-
-                        upper()[facei] = 0.0;
-                        lower()[facei] = 0.0;
-                    }
-                }
-                else
-                {
-                    const label patchi = mesh.openFoamMesh().boundaryMesh().whichPatch(facei);
-
-                    if (internalCoeffs_[patchi].size())
-                    {
-                        const label patchFacei =
-                            mesh.openFoamMesh().boundaryMesh()[patchi].whichFace(facei);
-
-                        internalCoeffs_[patchi][patchFacei] = Zero;
-                        boundaryCoeffs_[patchi][patchFacei] = Zero;
-                    }
-                }
-            }
-        }*/
+        // std::visit([&mesh, &cellLabels, &values, this](const auto& exec)
+        //            {exec.template setMatrix<Type>(mesh, cellLabels, values, this->upper(), this->lower(), 
+        //                                           this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
+        //            exec_);
     }
 
     // Note: above loop might have affected source terms on adjusted cells
@@ -857,14 +803,45 @@ void Foam::deviceFvMatrix<Type>::setValues
     std::visit([&cellLabels, &values, &psi, this](const auto& exec)
                {exec.template setVectors(cellLabels, values, this->diag(), psi, this->source_);},
                exec_);
-    /*forAll(cellLabels, i)
-    {
-        const label celli = cellLabels[i];
-        const Type& value = values[i];
+}
 
-        psi[celli] = value;
-        source_[celli] = value*Diag[celli];
-    }*/
+template<class Type>
+void Foam::deviceFvMatrix<Type>::setValues
+(
+    const devicePatchField<Type>& patchField
+)
+{
+    const deviceMesh& mesh = psi_.mesh();
+    const deviceList<label>& faceCells = patchField.faceCells();
+
+    // const PtrList<deviceField<label>>& cells = mesh.cellFaces();
+    // const deviceField<label>& own = mesh.owner();
+    // const deviceField<label>& nei = mesh.neighbour();
+
+    // deviceField<scalar>& Diag = diag();
+
+    //Field<Type>& psi = const_cast<GeometricField<Type, fvPatchField, volMesh>&>(psi_).primitiveFieldRef();
+    deviceField<Type>& psi = const_cast<deviceField<scalar>&>(psi_.internalField());
+
+    // Following actions:
+    // - adjust local field psi
+    // - set local matrix to be diagonal (so adjust source)
+    // - cut connections to neighbours
+    // - make (on non-adjusted cells) contribution explicit
+
+    if (symmetric() || asymmetric())
+    {
+        std::visit([&mesh, &patchField, this](const auto& exec)
+                   {exec.template setMatrixFromPatch<Type>(mesh, patchField, this->upper(), this->lower(), 
+                                                           this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
+                   exec_);
+    }
+
+    // Note: above loop might have affected source terms on adjusted cells
+    // so make sure to adjust them afterwards
+    std::visit([&patchField, &psi, this](const auto& exec)
+               {exec.template setVectors(patchField.faceCells(), patchField.patchInternalField()(), this->diag(), psi, this->source_);},
+               exec_);
 }
 
 template<class Type>

@@ -94,9 +94,6 @@ protected:
         //- Executor associated with deviceOmegaWallFunction. (CPU, GPU, openMP, etc.)
         static deviceOmegaWallFunctionExecutor exec_;
 
-        //- Owner cells of the patch faces
-        deviceField<label> faceCells_;
-
         //- Tolerance used in weighted calculations
         static scalar tolerance_;
 
@@ -263,12 +260,6 @@ public:
 
             //- Return non-const access to the master's omega field
             deviceField<scalar>& omega(bool init = false);
-
-            //-  Return const reference to faceCells
-            const deviceField<label>& faceCells() const
-            {
-                return faceCells_;
-            }
 
         // Evaluation
 

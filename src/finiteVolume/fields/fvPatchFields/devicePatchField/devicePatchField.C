@@ -37,6 +37,12 @@ License
 #include "deviceOmegaWallFunctionPatchField.H"
 #include "deviceSymmetryPatchField.H"
 #include "tmp.H"
+#include "cellList.H"
+
+
+#include <iostream>
+#include <fstream>
+
 
 #ifdef have_cuda
 template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::exec_ = cudaPatchFieldExecutor();
@@ -63,7 +69,12 @@ Foam::devicePatchField<T>::devicePatchField
     internalField_(internalField),
     mesh_(mesh),
     type_(type),
-    nComp_(sizeof(T)/sizeof(scalar))
+    nComp_(sizeof(T)/sizeof(scalar)),
+    faceCells_(nullptr),
+    cellFaces_(nullptr),
+    cellFacesStart_(nullptr),
+    faceColoring_(nullptr)
+
 {}
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
@@ -83,7 +94,11 @@ Foam::devicePatchField<T>::devicePatchField
     internalField_(internalField),
     mesh_(mesh),
     type_(type),
-    nComp_(sizeof(T)/sizeof(scalar))
+    nComp_(sizeof(T)/sizeof(scalar)),
+    faceCells_(nullptr),
+    cellFaces_(nullptr),
+    cellFacesStart_(nullptr),
+    faceColoring_(nullptr)
 {}
 
 // Field boundary patch copy constructor
@@ -99,7 +114,11 @@ Foam::devicePatchField<T>::devicePatchField
     internalField_(patchField.internalField()),
     mesh_(patchField.mesh_),
     type_(patchField.type_),
-    nComp_(patchField.nComp_)
+    nComp_(patchField.nComp_),
+    faceCells_(patchField.faceCells_),
+    cellFaces_(patchField.cellFaces_),
+    cellFacesStart_(patchField.cellFacesStart_),
+    faceColoring_(patchField.faceColoring_)
 {}
 
 // Generic patch field constructor
@@ -313,6 +332,50 @@ void Foam::devicePatchField<T>::patchInternalField
     return;
 }
 
+template <typename T>
+const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::faceCells() const
+{
+    if(!faceCells_)
+    {
+        faceCells_ = new deviceField<label>(size(), &(mesh_.owner().cdata()[begin()]));
+    }
+
+    return *faceCells_;
+}
+
+template <typename T>
+const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFaces() const
+{
+    if(!cellFaces_)
+    {
+        getCellFaces();
+    }
+
+    return *cellFaces_;
+}
+
+template <typename T>
+const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFacesStart() const
+{
+    if(!cellFacesStart_)
+    {
+        getCellFaces();
+    }
+
+    return *cellFacesStart_;
+}
+
+template <typename T>
+const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::faceColoring() const
+{
+    if(!faceColoring_)
+    {
+        getCellFaces();
+    }
+
+    return *faceColoring_;
+}
+
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
 template<typename T>
@@ -320,6 +383,84 @@ void Foam::devicePatchField<T>::extrapolateInternal()
 {
     this->patchInternalField(*this);
     return;
+}
+
+template <typename T>
+void Foam::devicePatchField<T>::getCellFaces() const
+{
+    const cellList& cells = mesh_.openFoamMesh().cells();
+    const labelList& faceCellsFoam = mesh_.openFoamMesh().boundary()[patch_->index()].faceCells();
+ 
+    const label size = faceCellsFoam.size();
+ 
+    labelList cellFacesStart(size + 1);
+   
+    label totNfaces = 0;
+    cellFacesStart[0] = 0;
+ 
+    for(label i=0; i<size; ++i)
+    {
+        totNfaces += cells[faceCellsFoam[i]].nFaces();
+        cellFacesStart[i+1] = totNfaces;
+    }
+ 
+    if(!cellFacesStart_) cellFacesStart_ = new deviceField<label>(size+1, cellFacesStart.cdata());
+ 
+    labelList cellFaces(totNfaces, -1);
+    labelList faceColoring(totNfaces, -1);
+ 
+    label faceIterator = 0;
+    forAll(faceCellsFoam, i)
+    {
+        const label celli = faceCellsFoam[i];
+       
+        for (const label facei : cells[celli])
+        {
+            cellFaces[faceIterator] = facei;
+           
+            label position = -1;
+            for(label j=0; j<faceIterator; ++j)
+            {
+                if(cellFaces[j] == facei)
+                {
+                    position = j;
+                    break;
+                }
+            }
+ 
+            if(position != -1)
+            {
+                faceColoring[faceIterator] = faceColoring[position];
+            }
+            else
+            {
+                faceColoring[faceIterator] = i; // celli;
+            }
+           
+            ++faceIterator;
+        }
+    }
+
+    // Info << "--> totNfaces = " << totNfaces 
+    //     << ", faceIterator = " << faceIterator << nl;
+
+    // Info << "--> faceCells.size() = " << size << nl;
+
+    // // Create and open a text file
+    // std::ofstream coloringFile("coloring.txt");
+
+    // // Write to the file
+    // forAll(faceColoring, i)
+    // {
+    //     coloringFile << faceColoring[i] << std::endl;
+    // }
+
+    // // Close the file
+    // coloringFile.close(); 
+
+
+    if(!cellFaces_) cellFaces_ = new deviceField<label>(totNfaces, cellFaces.cdata());
+    if(!faceColoring_) faceColoring_ = new deviceField<label>(totNfaces, faceColoring.cdata());
 }
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //

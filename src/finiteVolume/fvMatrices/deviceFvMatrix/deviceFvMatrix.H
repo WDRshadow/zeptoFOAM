@@ -205,6 +205,8 @@ public:
                 const deviceField<label>& cellLabels,
                 const deviceField<Type>& values
             );
+
+            void setValues(const devicePatchField<Type>& patchField);
             
             //- Set reference level for solution
             void setReference

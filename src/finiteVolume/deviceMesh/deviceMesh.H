@@ -118,8 +118,8 @@ class deviceMesh:
     // Cell-faces:
     // _ cellFaces_      -> concatenation of all cell faces
     // _ nFacesPerCell_  -> start index of cell faces i n cellFaces_
-    mutable deviceField<label>* cellFaces_;
-    mutable deviceField<label>* cellFacesStart_;
+    // mutable deviceField<label>* cellFaces_;
+    // mutable deviceField<label>* cellFacesStart_;
     // mutable PtrList<deviceField<label>> cellFaces_;
 
     // Map that indicates the patch of the external faces
@@ -295,9 +295,9 @@ public:
     };
 
     // Returns the list of the faces per cell
-    const deviceField<label>& cellFaces() const;
+    // const deviceField<label>& cellFaces() const;
 
-    const deviceField<label>& cellFacesStart() const;
+    // const deviceField<label>& cellFacesStart() const;
 
     const deviceField<label>& extFacesToPatch() const;
 
@@ -315,7 +315,7 @@ public:
     void makeCellCentreDist() const;
 
     //- Get cellFaces_ from OpenFOAM mesh
-    void getCellFaces() const;
+    void getFacesIndices() const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

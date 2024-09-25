@@ -331,6 +331,109 @@ void cudaSetSource
 }
 
 __global__
+void cudaSetSourceFromPatch
+(
+    // const int faceColoringSize,
+    // const int nCells,
+    const int size,
+    const int nIntFaces,
+    const int * const cellLabels,
+    const int * const cellFaces,
+    const int * const cellFacesStart,
+    const int * const faceColoring,
+    const int * const own,
+    const int * const nei,
+    const double * const values,
+    double * upper,
+    double * lower,
+    double * source
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < size; i += stride)
+    {
+        const int celli = cellLabels[i];
+        const double& value = values[i];
+
+        // for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
+        for(int j=cellFacesStart[i]; j<cellFacesStart[i+1]; ++j)
+        {
+            const int facei = cellFaces[j];
+            // if(facei < 0) printf("_!_ facei < 0\n");
+            // if(facei < nIntFaces && faceColoring[j] == i && (nei[facei] >= nCells || own[facei] >= nCells))
+            // {
+            //     printf("_!_ index out of bound _!_\n");
+            // }
+
+            if (facei < nIntFaces && faceColoring[j] == i) // celli)
+                // && (nei[facei] < nCells && own[facei] < nCells))
+            {                
+                // if(j >= faceColoringSize)
+                // {
+                //     printf("_!_ j out of bound\n");
+                // }
+                
+                // if(nei[facei] >= nCells || own[facei] >= nCells)
+                // {
+                //     printf("_!_ index out of bound _!_\n");
+                // }
+                
+                if (!lower)
+                {
+                    if (celli == own[facei])
+                    {
+                        atomicAdd(&source[nei[facei]], -upper[facei]*value);
+                    }
+                    else
+                    {
+                        atomicAdd(&source[own[facei]], -upper[facei]*value);
+                    }
+
+                    upper[facei] = 0.0; // += 10000000.0;
+                }
+                else
+                {
+                    if (celli == own[facei])
+                    {
+                        atomicAdd(&source[nei[facei]], -lower[facei]*value);
+                    }
+                    else
+                    {
+                        atomicAdd(&source[own[facei]], -upper[facei]*value);
+                    }
+
+                    upper[facei] = 0.0; // += 1000000.0;
+                    lower[facei] = 0.0; // += 1000000.0;
+                }
+            }
+        }
+    }
+    return;
+}
+
+
+__global__
+void cudaCheckUpper
+(
+    const int size,
+    const double * const upper,
+    int * counter
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int i = idx; i < size; i += stride)
+    {
+        if(upper[i] > 1500000.0)
+        {
+            counter[0] += 1;
+        }
+    }
+}
+
+
+__global__
 void cudaSetCoeffs
 (
     const int size,
@@ -351,7 +454,8 @@ void cudaSetCoeffs
     {
         const int celli = cellLabels[i];
         
-        for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
+        // for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
+        for(int j=cellFacesStart[i]; j<cellFacesStart[i+1]; ++j)
         {
             const int facei = cellFaces[j];
             const int extFacei = facei - nIntFaces;
@@ -680,7 +784,7 @@ void cudaFvMatrixExecutor::addToInternalField
     return;
 }
 
-template<class Type>
+/*template<class Type>
 void cudaFvMatrixExecutor::setMatrix
 (
     const deviceMesh& mesh,
@@ -725,6 +829,77 @@ void cudaFvMatrixExecutor::setMatrix
                 cellLabels.cdata(),
                 mesh.cellFaces().cdata(),
                 mesh.cellFacesStart().cdata(),
+                mesh.extFacesToPatch().cdata(),
+                mesh.locToGlobFaceIdx().cdata(),
+                reinterpret_cast<double*>(internalCoeffs[patchi].data()),
+                reinterpret_cast<double*>(boundaryCoeffs[patchi].data())
+            );
+        }
+    }
+    
+    CHECK_LAST_CUDA_ERROR();
+
+    return;
+}*/
+
+template<class Type>
+void cudaFvMatrixExecutor::setMatrixFromPatch
+(
+    const deviceMesh& mesh,
+    const devicePatchField<Type>& patchField,
+    deviceField<scalar>& upper,
+    deviceField<scalar>& lower,
+    deviceField<Type>& source,
+    FieldField<deviceField, Type>& internalCoeffs,
+    FieldField<deviceField, Type>& boundaryCoeffs
+) const
+{
+    const label size = patchField.faceCells().size();
+
+    const int numBlocks = SET_NUM_BLOCKS(size);
+    cudaSetSourceFromPatch<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+    // cudaSetSourceFromPatch<<<1, 1>>>
+    (
+        // patchField.faceColoring().size(),
+        // mesh.nCells(),
+        size,
+        mesh.nInternalFaces(),
+        patchField.faceCells().cdata(),
+        patchField.cellFaces().cdata(),
+        patchField.cellFacesStart().cdata(),
+        patchField.faceColoring().cdata(),
+        mesh.owner().cdata(),
+        mesh.neighbour().cdata(),
+        reinterpret_cast<const double*>(patchField.patchInternalField()().cdata()),
+        upper.data(),
+        lower.data(), //(!lower.data()) ? lower.data() : upper.data(), //symmetric
+        reinterpret_cast<double*>(source.data())
+    );
+
+    // deviceField<label> counter(1, Zero);
+    // cudaCheckUpper<<<1, 1>>>
+    // (
+    //     upper.size(),
+    //     upper.cdata(),
+    //     counter.data()
+    // );
+    // labelList cpuCounter(1);
+    // counter.copyOut(cpuCounter);
+    // if(cpuCounter[0]!=0) Info << "--- counter = " << cpuCounter[0] << nl;
+    // cpuCounter[0] = Zero;
+
+    for(label patchi=0; patchi < mesh.boundaryMesh().size(); ++patchi)
+    {
+        if(internalCoeffs[patchi].size())
+        {
+            cudaSetCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                size,
+                patchi,
+                mesh.nInternalFaces(),
+                patchField.faceCells().cdata(),
+                patchField.cellFaces().cdata(),
+                patchField.cellFacesStart().cdata(),
                 mesh.extFacesToPatch().cdata(),
                 mesh.locToGlobFaceIdx().cdata(),
                 reinterpret_cast<double*>(internalCoeffs[patchi].data()),
@@ -839,16 +1014,15 @@ void cudaFvMatrixExecutor::setVectors
         deviceField<Type>& source                                               \
     ) const;                                                                    \
     template                                                                    \
-    void cudaFvMatrixExecutor::setMatrix<Foam::Type>                            \
+    void cudaFvMatrixExecutor::setMatrixFromPatch<Foam::Type>                            \
     (                                                                           \
-        const deviceMesh& mesh,                                                 \
-        const deviceField<label>& cellLabels,                                   \
-        const deviceField<Type>& values,                                        \
-        deviceField<scalar>& upper,                                             \
-        deviceField<scalar>& lower,                                             \
-        deviceField<Type>& source,                                              \
-        FieldField<deviceField, Type>& internalCoeffs,                          \
-        FieldField<deviceField, Type>& boundaryCoeffs                           \
+        const deviceMesh& mesh, \
+        const devicePatchField<Type>& patchField,  \
+        deviceField<scalar>& upper, \
+        deviceField<scalar>& lower, \
+        deviceField<Type>& source, \
+        FieldField<deviceField, Type>& internalCoeffs, \
+        FieldField<deviceField, Type>& boundaryCoeffs \
     ) const;                                                                    \
     template                                                                    \
     void cudaFvMatrixExecutor::setVectors<Foam::Type>                           \

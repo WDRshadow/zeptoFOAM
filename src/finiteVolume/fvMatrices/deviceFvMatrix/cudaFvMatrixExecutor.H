@@ -156,12 +156,24 @@ public:
         deviceField<scalar>& intf
     ) const;
 
-    template<class Type>
+    /*template<class Type>
     void setMatrix
     (
         const deviceMesh& mesh,
         const deviceField<label>& cellLabels,
         const deviceField<Type>& values,
+        deviceField<scalar>& upper,
+        deviceField<scalar>& lower,
+        deviceField<Type>& source,
+        FieldField<deviceField, Type>& internalCoeffs,
+        FieldField<deviceField, Type>& boundaryCoeffs
+    ) const;*/
+
+    template<class Type>
+    void setMatrixFromPatch
+    (
+        const deviceMesh& mesh,
+        const devicePatchField<Type>& patchField,
         deviceField<scalar>& upper,
         deviceField<scalar>& lower,
         deviceField<Type>& source,

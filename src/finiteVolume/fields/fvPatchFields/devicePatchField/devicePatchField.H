@@ -88,10 +88,23 @@ private:
     // Number of field components
     label nComp_;
 
+    // Owner cells of the patch faces
+    mutable deviceField<label>* faceCells_;
+
+    // Cell-faces:
+    // _ cellFaces_      -> concatenation of all cell faces
+    // _ nFacesPerCell_  -> start index of cell faces i n cellFaces_
+    mutable deviceField<label>* cellFaces_;
+    mutable deviceField<label>* cellFacesStart_;
+    // mutable deviceField<label>* cellFacesCellIdx_;
+    mutable deviceField<label>* faceColoring_;
+
 protected:
 
     //- Assign the patch field from the internal field
     void extrapolateInternal();
+
+    void getCellFaces() const;
 
 public:
 
@@ -280,6 +293,16 @@ public:
     {
         return patch_->size();
     }
+
+    // Owner cells of the patch faces
+    const deviceField<label>& faceCells() const;
+
+    // Returns the list of the faces per cell
+    const deviceField<label>& cellFaces() const;
+
+    const deviceField<label>& cellFacesStart() const;
+
+    const deviceField<label>& faceColoring() const;
 
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the value of this patchField with given weights
