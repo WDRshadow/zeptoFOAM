@@ -20,7 +20,6 @@
     {
         rAtU = tmp<deviceVolScalarField>::New("rAtU", rAU.mesh(), 1.0);
 
-        // TODO : add max(*, 0.1/rAU)
         tmp<deviceVolScalarField> trAUm1 = tmp<deviceVolScalarField>::New("trAUm1", rAU.mesh(), 1.0);
         deviceVolScalarField& rAUm1 = trAUm1.ref();
         rAUm1 /= rAU;
@@ -28,6 +27,16 @@
         deviceVolScalarField& UEqnH1 = tUEqnH1.ref();
         tmp<deviceVolScalarField> trAUm1mUEqnH1 = rAUm1 - UEqnH1;
         deviceVolScalarField& rAUm1mUEqnH1 = trAUm1mUEqnH1.ref();
+        tmp<deviceVolScalarField> trAUm101 = tmp<deviceVolScalarField>::New("trAUm101", rAU.mesh(), 0.1);
+        deviceVolScalarField& rAUm101 = trAUm101.ref();
+        rAUm101 /= rAU;
+        tmp<deviceField<scalar>> trAUm1mUEqnH1i = max(rAUm1mUEqnH1.internalField(), rAUm101.internalField());
+        rAUm1mUEqnH1.internalField() = trAUm1mUEqnH1i.cref();
+        for (label patchi = 0; patchi < rAUm1mUEqnH1.boundaryField().numPatches(); ++patchi)
+        {
+            tmp<deviceField<scalar>> trAUm1mUEqnH1p = max(rAUm1mUEqnH1.boundaryField()[patchi], rAUm101.boundaryField()[patchi]);
+            rAUm1mUEqnH1.boundaryField()[patchi] = trAUm1mUEqnH1p.cref();
+        }
         rAtU.ref() /= rAUm1mUEqnH1; // rAtU = 1.0/max(1.0/rAU - UEqn.H1(), 0.1/rAU);
 
         tmp<deviceVolScalarField> tdrAU = rAtU() - rAU;
@@ -39,7 +48,7 @@
 
         tmp<deviceVolVectorField> tdrAUGradp = devicefvc::grad(devp)*drAU;
         deviceVolVectorField& drAUGradp = tdrAUGradp.ref();
-        HbyA -= drAUGradp; //   HbyA -= (rAU - rAtU())*devicefvc::grad(devp);
+        HbyA += drAUGradp; //   HbyA -= (rAU - rAtU())*devicefvc::grad(devp);
     }
 
     if (pimple.nCorrPISO() <= 1)

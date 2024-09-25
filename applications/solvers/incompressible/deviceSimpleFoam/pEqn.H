@@ -33,7 +33,7 @@
 
         tmp<deviceVolVectorField> tdrAUGradp = devicefvc::grad(devp)*drAU;
         deviceVolVectorField& drAUGradp = tdrAUGradp.ref();
-        HbyA -= drAUGradp; //   HbyA -= (rAU - rAtU())*devicefvc::grad(devp);
+        HbyA += drAUGradp; //   HbyA -= (rAU - rAtU())*devicefvc::grad(devp);
     }
 
     // Update the pressure BCs to ensure flux consistency
