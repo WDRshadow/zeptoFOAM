@@ -2,7 +2,8 @@
 
 tmp<deviceFvVectorMatrix> tUEqn
 (
-      devicefvm::div(devphi, devU)
+      devicefvm::ddt(devU)
+    + devicefvm::div(devphi, devU)
     + deviceTurb->divDevReff(devU)
 );
 
