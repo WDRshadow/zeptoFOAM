@@ -225,11 +225,11 @@ void Foam::devicelduMatrix::operator-=(const devicelduMatrix& A)
     {
         if (A.upperPtr_)
         {
-            upper() -= A.upper(); // upper() = -A.upper();
+            upper() = std::move((-A.upper()).ref()); // upper() = -A.upper();
         }
         if (A.lowerPtr_)
         {
-            lower() -= A.lower(); // upper() = -A.lower();
+            lower() = std::move((-A.lower()).ref()); // upper() = -A.lower();
         }
     }
     else if (A.diagonal())
