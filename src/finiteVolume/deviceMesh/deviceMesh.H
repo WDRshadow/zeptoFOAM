@@ -115,18 +115,11 @@ class deviceMesh:
     // Distance between the cells centres of the neighbour and the face centre
     mutable deviceField<scalar>* neighFaceDist_;
 
-    // Cell-faces:
-    // _ cellFaces_      -> concatenation of all cell faces
-    // _ nFacesPerCell_  -> start index of cell faces i n cellFaces_
-    // mutable deviceField<label>* cellFaces_;
-    // mutable deviceField<label>* cellFacesStart_;
-    // mutable PtrList<deviceField<label>> cellFaces_;
-
-    // Map that indicates the patch of the external faces
+    // Map that indicates the boundary patch of the external faces
     mutable deviceField<label>* extFacesToPatch_;
 
-    // Map that indicates give the local face index relatively to its patch
-    mutable deviceField<label>* locToGlobFaceIdx_;
+    // Map that gives the face local index relatively to its boundary patch
+    mutable deviceField<label>* globToLocFaceIdx_;
 
 
 public:
@@ -294,14 +287,11 @@ public:
         return nBoundaryFaces_;
     };
 
-    // Returns the list of the faces per cell
-    // const deviceField<label>& cellFaces() const;
-
-    // const deviceField<label>& cellFacesStart() const;
-
+    // Return the map that indicates the boundary patch of the external faces
     const deviceField<label>& extFacesToPatch() const;
 
-    const deviceField<label>& locToGlobFaceIdx() const;
+    // Return map that gives the face local index relatively to its boundary patch
+    const deviceField<label>& globToLocFaceIdx() const;
 
   private:
 
@@ -314,7 +304,7 @@ public:
     //- Compute distance between the centres of neighbouring cells
     void makeCellCentreDist() const;
 
-    //- Get cellFaces_ from OpenFOAM mesh
+    //- Get compute the permutation maps from patch local face indeces to global
     void getFacesIndices() const;
 };
 

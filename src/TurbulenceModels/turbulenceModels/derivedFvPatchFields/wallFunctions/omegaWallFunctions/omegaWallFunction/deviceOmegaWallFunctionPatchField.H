@@ -273,20 +273,16 @@ public:
             virtual void manipulateMatrix(deviceFvMatrix<scalar>& matrix);
 
             //- Manipulate matrix with given weights
-            virtual void manipulateMatrix
+            /*virtual void manipulateMatrix
             (
                 deviceFvMatrix<scalar>& matrix,
                 const deviceField<scalar>& weights
-            );
-
-/* ----- INIZIO COMMENTO -----
+            );*/
 
         // I-O
 
             //- Write
-            virtual void write(Ostream&) const;
-
-    ----- INIZIO COMMENTO ----- */
+            // virtual void write(Ostream&) const;
 };
 
 

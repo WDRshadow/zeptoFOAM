@@ -200,11 +200,11 @@ public:
 
             //- Set solution in given cells to the specified value
             //- and eliminate the corresponding equations from the matrix.
-            void setValues
+            /*void setValues
             (
                 const deviceField<label>& cellLabels,
                 const deviceField<Type>& values
-            );
+            );*/
 
             void setValues(const devicePatchField<Type>& patchField);
             

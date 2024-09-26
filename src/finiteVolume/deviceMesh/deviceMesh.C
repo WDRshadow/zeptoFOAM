@@ -55,7 +55,7 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     ownerFaceDist_(nullptr),
     neighFaceDist_(nullptr),
     extFacesToPatch_(nullptr),
-    locToGlobFaceIdx_(nullptr)
+    globToLocFaceIdx_(nullptr)
 {
 };
 
@@ -63,6 +63,15 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
 
 Foam::deviceMesh::~deviceMesh()
 {
+    if(extFacesToPatch_)
+    {
+        delete extFacesToPatch_;
+    }
+
+    if(globToLocFaceIdx_)
+    {
+        delete globToLocFaceIdx_;
+    }
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
@@ -155,26 +164,6 @@ void Foam::deviceMesh::makeCellCentreDist() const
     return;
 };
 
-// const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFaces() const
-// {
-//     if(!cellFaces_)
-//     {
-//         getCellFaces();
-//     }
-
-//     return *cellFaces_;
-// }
-
-// const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFacesStart() const
-// {
-//     if(!cellFacesStart_)
-//     {
-//         getCellFaces();
-//     }
-
-//     return *cellFacesStart_;
-// }
-
 const Foam::deviceField<Foam::label>& Foam::deviceMesh::extFacesToPatch() const
 {
     if(!extFacesToPatch_)
@@ -185,14 +174,14 @@ const Foam::deviceField<Foam::label>& Foam::deviceMesh::extFacesToPatch() const
     return *extFacesToPatch_;
 }
 
-const Foam::deviceField<Foam::label>& Foam::deviceMesh::locToGlobFaceIdx() const
+const Foam::deviceField<Foam::label>& Foam::deviceMesh::globToLocFaceIdx() const
 {
-    if(!locToGlobFaceIdx_)
+    if(!globToLocFaceIdx_)
     {
         getFacesIndices();
     }
 
-    return *locToGlobFaceIdx_;
+    return *globToLocFaceIdx_;
 }
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
@@ -211,7 +200,7 @@ void Foam::deviceMesh::getFacesIndices() const
     }
    
     if(!extFacesToPatch_) extFacesToPatch_ = new deviceField<label>(nExtFaces, extFacesToPatchFoam.cdata());
-    if(!locToGlobFaceIdx_) locToGlobFaceIdx_ = new deviceField<label>(nExtFaces, locToGlobFoam.cdata());
+    if(!globToLocFaceIdx_) globToLocFaceIdx_ = new deviceField<label>(nExtFaces, locToGlobFoam.cdata());
 }
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //

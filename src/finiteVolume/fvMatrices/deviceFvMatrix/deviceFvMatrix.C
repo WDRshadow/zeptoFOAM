@@ -769,45 +769,6 @@ Foam::deviceFvMatrix<Type>::flux() const
 template<class Type>
 void Foam::deviceFvMatrix<Type>::setValues
 (
-    const deviceField<label>& cellLabels,
-    const deviceField<Type>& values
-)
-{
-    const deviceMesh& mesh = psi_.mesh();
-
-    // const PtrList<deviceField<label>>& cells = mesh.cellFaces();
-    // const deviceField<label>& own = mesh.owner();
-    // const deviceField<label>& nei = mesh.neighbour();
-
-    // deviceField<scalar>& Diag = diag();
-
-    //Field<Type>& psi = const_cast<GeometricField<Type, fvPatchField, volMesh>&>(psi_).primitiveFieldRef();
-    deviceField<Type>& psi = const_cast<deviceField<scalar>&>(psi_.internalField());
-
-    // Following actions:
-    // - adjust local field psi
-    // - set local matrix to be diagonal (so adjust source)
-    // - cut connections to neighbours
-    // - make (on non-adjusted cells) contribution explicit
-
-    if (symmetric() || asymmetric())
-    {
-        // std::visit([&mesh, &cellLabels, &values, this](const auto& exec)
-        //            {exec.template setMatrix<Type>(mesh, cellLabels, values, this->upper(), this->lower(), 
-        //                                           this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
-        //            exec_);
-    }
-
-    // Note: above loop might have affected source terms on adjusted cells
-    // so make sure to adjust them afterwards
-    std::visit([&cellLabels, &values, &psi, this](const auto& exec)
-               {exec.template setVectors(cellLabels, values, this->diag(), psi, this->source_);},
-               exec_);
-}
-
-template<class Type>
-void Foam::deviceFvMatrix<Type>::setValues
-(
     const devicePatchField<Type>& patchField
 )
 {
@@ -831,9 +792,32 @@ void Foam::deviceFvMatrix<Type>::setValues
 
     if (symmetric() || asymmetric())
     {
-        std::visit([&mesh, &patchField, this](const auto& exec)
-                   {exec.template setMatrixFromPatch<Type>(mesh, patchField, this->upper(), this->lower(), 
-                                                           this->source_, this->internalCoeffs_, this->boundaryCoeffs_);},
+        std::visit([
+                        &mesh,
+                        &patchField,
+                        this
+                    ]
+                    (const auto& exec)
+                    {
+                        exec.template setMatrix<Type>
+                        (
+                            mesh.nInternalFaces(),
+                            patchField.faceCells(),
+                            patchField.cellFaces(),
+                            patchField.cellFacesStart(),
+                            patchField.faceColoring(),
+                            mesh.extFacesToPatch(),
+                            mesh.globToLocFaceIdx(),
+                            mesh.owner(),
+                            mesh.neighbour(),
+                            patchField.patchInternalField()(),
+                            this->upper(),
+                            this->lower(),
+                            this->source_,
+                            this->internalCoeffs_,
+                            this->boundaryCoeffs_
+                        );
+                    },
                    exec_);
     }
 

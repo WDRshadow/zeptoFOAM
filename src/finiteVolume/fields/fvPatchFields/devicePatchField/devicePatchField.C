@@ -39,11 +39,6 @@ License
 #include "tmp.H"
 #include "cellList.H"
 
-
-#include <iostream>
-#include <fstream>
-
-
 #ifdef have_cuda
 template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::exec_ = cudaPatchFieldExecutor();
 #else
@@ -247,6 +242,32 @@ Foam::devicePatchField<T>::New
     }
 }
 
+// * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
+
+template <typename T>
+Foam::devicePatchField<T>::~devicePatchField()
+{
+    if(faceCells_)
+    {
+        delete faceCells_;
+    }
+
+    if(cellFaces_)
+    {
+        delete cellFaces_;
+    }
+
+    if(cellFacesStart_)
+    {
+        delete cellFacesStart_;
+    }
+
+    if(faceColoring_)
+    {
+        delete faceColoring_;
+    }
+}
+
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Return internal field next to patch and store it in pfld
@@ -434,30 +455,12 @@ void Foam::devicePatchField<T>::getCellFaces() const
             }
             else
             {
-                faceColoring[faceIterator] = i; // celli;
+                faceColoring[faceIterator] = i;
             }
            
             ++faceIterator;
         }
     }
-
-    // Info << "--> totNfaces = " << totNfaces 
-    //     << ", faceIterator = " << faceIterator << nl;
-
-    // Info << "--> faceCells.size() = " << size << nl;
-
-    // // Create and open a text file
-    // std::ofstream coloringFile("coloring.txt");
-
-    // // Write to the file
-    // forAll(faceColoring, i)
-    // {
-    //     coloringFile << faceColoring[i] << std::endl;
-    // }
-
-    // // Close the file
-    // coloringFile.close(); 
-
 
     if(!cellFaces_) cellFaces_ = new deviceField<label>(totNfaces, cellFaces.cdata());
     if(!faceColoring_) faceColoring_ = new deviceField<label>(totNfaces, faceColoring.cdata());
