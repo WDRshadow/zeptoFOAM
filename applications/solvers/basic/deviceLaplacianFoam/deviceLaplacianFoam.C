@@ -119,7 +119,6 @@ int main(int argc, char *argv[])
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
         runTime.printExecutionTime(Info);
-
     }
 
     Info
