@@ -150,7 +150,7 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
     const deviceField<scalar>& deltaCoeffsi = deltaCoeffs.internalField();
 
     deviceField<scalar>& diag  = fvm.diag();
-    deviceField<scalar>& upper = fvm.upper();
+    deviceField<scalar>& upper = fvm.upper(false);
 
     const label nComps = pTraits<Type>::nComponents;
     const label numPatches = vf.mesh().boundaryMesh().size();

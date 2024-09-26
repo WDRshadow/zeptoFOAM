@@ -88,7 +88,7 @@ deviceEulerDdtScheme<Type>::fvmDdt
 
     scalar rDeltaT = 1.0/mesh().time().deltaTValue();
 
-    fvm.diag() = vf.mesh().V();
+    fvm.diag(false) = vf.mesh().V();
     fvm.diag() *= rDeltaT;
     fvm.source() = vf.oldTime().internalField();
     fvm.source() *= fvm.diag();

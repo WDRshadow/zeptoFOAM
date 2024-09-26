@@ -163,16 +163,15 @@ public:
 
         // Access to coefficients
 
-            deviceField<Foam::scalar>& lower();
-            deviceField<Foam::scalar>& diag();
-            deviceField<Foam::scalar>& upper();
+            deviceField<Foam::scalar>& lower(bool init=true);
+            deviceField<Foam::scalar>& diag(bool init=true);
+            deviceField<Foam::scalar>& upper(bool init=true);
 
             // Size with externally provided sizes (for constructing with 'fake'
             // mesh in GAMG)
-                deviceField<Foam::scalar>& lower(const label size);
-                deviceField<Foam::scalar>& diag(const label nCoeffs);
-                deviceField<Foam::scalar>& upper(const label nCoeffs);
-
+            deviceField<Foam::scalar>& lower(const label size);
+            deviceField<Foam::scalar>& diag(const label nCoeffs);
+            deviceField<Foam::scalar>& upper(const label nCoeffs);
 
             const deviceField<Foam::scalar>& lower() const;
             const deviceField<Foam::scalar>& diag() const;

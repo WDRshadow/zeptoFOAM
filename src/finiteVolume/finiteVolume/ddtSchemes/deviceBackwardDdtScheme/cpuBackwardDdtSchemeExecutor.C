@@ -55,7 +55,7 @@ void cpuBackwardDdtSchemeExecutor::fvmBackInternal
     const deviceField<scalar>& Vsc = vf.mesh().V();
     const deviceField<Type>& vf0  = vf.oldTime().internalField();
     const deviceField<Type>& vf00 = vf.oldTime().oldTime().internalField();
-    deviceField<scalar>& diag = fvm.diag();
+    deviceField<scalar>& diag = fvm.diag(false);
     deviceField<Type>& source = fvm.source();
 
     for(int celli = 0; celli < nCells; ++celli)
