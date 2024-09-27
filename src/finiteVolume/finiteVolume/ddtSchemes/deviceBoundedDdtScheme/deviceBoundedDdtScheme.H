@@ -199,7 +199,7 @@ tmp<surfaceScalarField> boundedDdtScheme<scalar>::fvcDdtUfCorr
 (
     const GeometricField<scalar, fvPatchField, volMesh>& U,
     const GeometricField<scalar, fvsPatchField, surfaceMesh>& Uf
-);*/
+);
 
 template<>
 tmp<deviceSurfaceScalarField> deviceBoundedDdtScheme<scalar>::fvcDdtPhiCorr
@@ -208,7 +208,7 @@ tmp<deviceSurfaceScalarField> deviceBoundedDdtScheme<scalar>::fvcDdtPhiCorr
     const deviceSurfaceScalarField& phi
 );
 
-/* template<>
+template<>
 tmp<surfaceScalarField> boundedDdtScheme<scalar>::fvcDdtUfCorr
 (
     const volScalarField& rho,
