@@ -508,6 +508,22 @@ std::streamsize Foam::deviceList<T>::byteSize() const
     return this->size_bytes();
 }
 
+template<class T>
+void Foam::deviceList<T>::transfer(deviceList<T>& list)
+{
+    if (this == &list)
+    {
+        return;  // Self-assignment is a no-op
+    }
+
+    // Clear and swap
+    clear();
+    this->size_ = list.size_;
+    this->v_ = list.v_;
+
+    list.size_ = 0;
+    list.v_ = nullptr;
+}
 // * * * * * * * * * * * * * * STL Member Functions  * * * * * * * * * * * * //
 
 template<class T>

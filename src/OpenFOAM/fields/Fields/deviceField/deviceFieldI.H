@@ -73,5 +73,16 @@ inline Foam::tmp<Foam::deviceField<Type>> Foam::deviceField<Type>::clone() const
 }
 
 // * * * * * * * * * * * * * * * Member Operators  * * * * * * * * * * * * * //
+template<class Type>
+inline void Foam::deviceField<Type>::operator=(deviceField<Type>&& rhs)
+{
+    deviceList<Type>::transfer(rhs);
+}
 
+
+template<class Type>
+inline void Foam::deviceField<Type>::operator=(deviceList<Type>&& rhs)
+{
+    deviceList<Type>::transfer(rhs);
+}
 // ************************************************************************* //

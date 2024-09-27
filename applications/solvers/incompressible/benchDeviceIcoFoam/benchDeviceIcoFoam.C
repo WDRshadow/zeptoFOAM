@@ -134,7 +134,7 @@ int main(int argc, char *argv[])
     {
         Info<< "Time = " << runTime.timeName() << nl << endl;
 
-        // #include "CourantNo.H"
+        //#include "CourantNo.H"
 
         // Momentum predictor
         benchmark(matrixU,
@@ -144,13 +144,16 @@ int main(int argc, char *argv[])
                 + devicefvm::div(devphi, devU)
                 - devicefvm::laplacian(devnu, devU)
             );
+            cudaDeviceSynchronize();
         )
 
         benchmark(matrixUpredictor,
-            auto tmp = (UEqn == -devicefvc::grad(devp));
+            auto tmp = (UEqn == -devicefvc::grad(devp)); 
+            cudaDeviceSynchronize();
         )
         benchmark(solveU,
             solve(tmp);
+            cudaDeviceSynchronize();
         )
 
         // --- PISO loop
@@ -181,12 +184,14 @@ int main(int argc, char *argv[])
                     (
                         devicefvm::laplacian(rAU, devp) == devicefvc::div(phiHbyA)
                     );
+                    cudaDeviceSynchronize();
                 )
 
                 pEqn.setReference(pRefCell, pRefValue);
 
                 benchmark(solveP,
                     pEqn.solve(p.select(piso.finalInnerIter()));
+                    cudaDeviceSynchronize();
                 )
 
                 if (piso.finalNonOrthogonalIter())
@@ -199,7 +204,8 @@ int main(int argc, char *argv[])
 
             devU = HbyA - rAU*devicefvc::grad(devp);
             devU.correctBoundaryConditions();
-
+            
+	    cudaDeviceSynchronize();
             end_piso = hrc::now();
             time_piso = end_piso - start_piso;
             PisoLoop.push_back(time_piso);
@@ -218,7 +224,12 @@ int main(int argc, char *argv[])
     print_means()
 
     Info << "End\n" << endl;
-
+    
+    std::cout<<"matrix P duration"<<std::endl;
+    for (auto &&v : matrixP)
+    {
+        std::cout<<v<<std::endl;
+    }
     return 0;
 }
 

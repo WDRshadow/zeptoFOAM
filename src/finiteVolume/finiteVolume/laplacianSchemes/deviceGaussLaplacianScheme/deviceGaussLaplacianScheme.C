@@ -146,17 +146,12 @@ deviceGaussLaplacianScheme<Type, GType>::fvmLaplacianUncorrected
 
     const deviceField<label>& owner = vf.mesh().owner();
     const deviceField<label>& neighbour = vf.mesh().neighbour();
-    const deviceField<scalar>& gammaMagSfi = gammaMagSf.internalField();
-    const deviceField<scalar>& deltaCoeffsi = deltaCoeffs.internalField();
-
-    deviceField<scalar>& diag  = fvm.diag();
-    deviceField<scalar>& upper = fvm.upper(false);
 
     const label nComps = pTraits<Type>::nComponents;
     const label numPatches = vf.mesh().boundaryMesh().size();
     const label nFaces = vf.mesh().nInternalFaces();
 
-    upper = deltaCoeffsi * gammaMagSfi;
+    fvm.upper(false) = std::move((deltaCoeffs.internalField()*gammaMagSf.internalField()).ref());
     fvm.negSumDiag();
 
     for (label patchi = 0; patchi < numPatches; ++patchi)

@@ -107,7 +107,7 @@ deviceGaussConvectionScheme<Type>::fvmDiv
 
     deviceField<scalar>& diag = fvm.diag();
     deviceField<scalar>& upper = fvm.upper();
-    deviceField<scalar>& lower = fvm.lower();
+    deviceField<scalar>& lower = fvm.lower(false);
 
     std::visit
     (

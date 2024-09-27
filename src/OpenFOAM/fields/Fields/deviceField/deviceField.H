@@ -167,7 +167,11 @@ public:
         //- Copies data from one field to another already initialized
         void operator=(const deviceField<Type>& fld);
         void operator=(const tmp<deviceField<Type>>& fld);
-
+        
+        //- Move assignment
+        inline void operator=(deviceField<Type>&& rhs);
+        inline void operator=(deviceList<Type>&& rhs);
+        
         //- Copies a constant value to the whole field
         void operator=(const Type& value);
 

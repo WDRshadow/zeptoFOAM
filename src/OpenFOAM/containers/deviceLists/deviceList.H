@@ -126,6 +126,10 @@ public:
         //  Otherwise the contents will be uninitialized.
         void resize_nocopy(const label size);
 
+        //- Transfer the contents of the argument List into this list
+        //- and annul the argument list
+        void transfer(deviceList<T>& list);
+
         //- Write List, with line-breaks in ASCII when length exceeds shortLen.
         //  Using '0' suppresses line-breaks entirely.
         Ostream& writeList(Ostream& os, const label shortLen=0) const;

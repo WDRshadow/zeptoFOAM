@@ -180,9 +180,21 @@ void Foam::deviceField<Type>::operator=(const deviceField<Type>& fld)
 
 //- Copies data from a temp field to another already initialized
 template<class Type>
-void Foam::deviceField<Type>::operator=(const tmp<deviceField<Type>>& tfld)
+void Foam::deviceField<Type>::operator=(const tmp<deviceField>& rhs)
 {
-    deviceList<Type>::operator=(tfld());
+    if (this == &(rhs()))
+    {
+        return;  // Self-assignment is a no-op
+    }
+    //if movable: move instead of copying
+    if (rhs.movable())
+    {
+       deviceField<Type>::operator=(std::move(rhs.ref())); 
+    }
+    else
+    {
+        deviceList<Type>::operator=(rhs());
+    }
 }
 
 //- Copies a constant value to the whole field
