@@ -45,6 +45,7 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     nBoundaryFaces_(mesh.nFaces() - mesh.nInternalFaces()),
     owner_(mesh.nFaces(), const_cast<label*>( mesh.owner().cdata())),
     neighbour_(mesh.nInternalFaces(), const_cast<label*>(mesh.neighbour().cdata())),
+    losort_(nullptr),
     VPtr_(nullptr),
     CPtr_(nullptr),
     magSfPtr_(nullptr),
@@ -63,6 +64,13 @@ Foam::deviceMesh::~deviceMesh()
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
+
+void Foam::deviceMesh::makeLosort() const
+{
+    // Copying in the surface area vectors from OpenFOAM mesh
+    this->losort_ = new deviceField<label>(this->nInternalFaces_);
+    this->losort_->copyIn(this->mesh_.lduAddr().losortAddr().cdata());
+}
 
 void Foam::deviceMesh::makeV() const
 {

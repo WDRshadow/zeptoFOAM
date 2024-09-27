@@ -87,6 +87,10 @@ class deviceMesh:
     // Array used for indirect access to the "neighbour" cell of a face.
     deviceField<label> neighbour_;
 
+    // List of lists of all faces each cell is a neighbour of.
+    // Requires losortStart for cell indexing
+    mutable deviceField<label>* losort_;
+
     // Cells volumes
     mutable deviceField<scalar>*  VPtr_;
 
@@ -144,6 +148,8 @@ public:
     };
 
     // Make geometric data
+    void makeLosort() const;
+
     void makeV() const;
 
     void makeSf() const;
@@ -153,6 +159,17 @@ public:
     void makeC() const;
 
     void makeCf() const;
+
+    // This function returns the list of lists of all faces each cell is a neighbour of.
+    const deviceField<label>& losort() const
+    {
+        if (!losort_)
+        {
+            makeLosort();
+        }
+
+        return* losort_;
+    };
 
     // This function returns a pointer to the cell volumes field
     const deviceField<scalar>& V() const
