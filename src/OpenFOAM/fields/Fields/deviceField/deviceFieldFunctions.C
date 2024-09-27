@@ -94,6 +94,24 @@ Type average(const deviceField<Type>& fld)
 }
 
 template<class Type>
+Type gAverage
+(
+    const deviceField<Type>& fld,
+    const label comm
+)
+{
+    Type result = average(fld);
+    if(UPstream::parRun())
+    {
+        List<Type> gatheredRes(UPstream::nProcs());
+        gatheredRes[UPstream::myProcNo()] = result;
+        Pstream::allGatherList(gatheredRes,  UPstream::msgType(), comm);
+        result = average(gatheredRes);
+    }
+    return result;
+}
+
+template<class Type>
 Type sum(const deviceField<Type>& fld)
 {
     Type result;
@@ -180,6 +198,21 @@ Type Foam::min
 }
 
 template<class Type>
+Type gMin
+(
+    const deviceField<Type>& fld,
+    const label comm
+)
+{
+    Type minValue = min(fld);
+    if(UPstream::parRun())
+    {
+        reduce(minValue, minOp<scalar>(), UPstream::msgType(), UPstream::worldComm);
+    }
+    return minValue;
+}
+
+template<class Type>
 Type Foam::max
 (
     const deviceField<Type>& tA
@@ -191,6 +224,21 @@ Type Foam::max
                { exec.max(tA, maxValue); },
                  tA.exec());
     
+    return maxValue;
+}
+
+template<class Type>
+Type gMax
+(
+    const deviceField<Type>& fld,
+    const label comm
+)
+{
+    Type maxValue = max(fld);
+    if(UPstream::parRun())
+    {
+        reduce(maxValue, maxOp<scalar>(), UPstream::msgType(), UPstream::worldComm);
+    }
     return maxValue;
 }
 
@@ -317,6 +365,11 @@ tmp<deviceField<typename outerProduct1<Type>::type>> sqr
         const label comm                                                     \
     );                                                                       \
     template Foam::Type Foam::average(const Foam::deviceField<Type>& fld);   \
+    template Foam::Type Foam::gAverage                                       \
+    (                                                                        \
+        const Foam::deviceField<Type>& fld,                                  \
+        const Foan::label comm                                               \
+    );                                                                       \
     template Foam::Type Foam::sum(const Foam::deviceField<Type>& fld);       \
     template Foam::scalar Foam::sumProd                                      \
     (                                                                        \
@@ -344,9 +397,19 @@ template Foam::scalar Foam::min
 (
     const deviceField<Foam::scalar>& tA
 );
+template Foam::scalar Foam::gMin
+(
+    const deviceField<Foam::scalar>& tA,
+    const label comm
+);
 template Foam::scalar Foam::max
 (
     const deviceField<Foam::scalar>& tA
+);
+template Foam::scalar Foam::gMax
+(
+    const deviceField<Foam::scalar>& tA,
+    const label comm
 );
 template Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::min
 (

@@ -61,6 +61,13 @@ scalar gSumMag
 template<class Type>
 Type average(const deviceField<Type>& fld);
 
+template<class Type>
+Type gAverage
+(
+    const deviceField<Type>& fld,
+    const label comm = UPstream::worldComm
+);
+
 // Return the sum of the field elements
 template<class Type>
 Type sum(const deviceField<Type>& fld);
@@ -95,9 +102,23 @@ Type min
 );
 
 template<class Type>
+Type gMin
+(
+    const deviceField<Type>& fld,
+    const label comm = UPstream::worldComm
+);
+
+template<class Type>
 Type max
 (
     const deviceField<Type>&
+);
+
+template<class Type>
+Type gMax
+(
+    const deviceField<Type>& fld,
+    const label comm = UPstream::worldComm
 );
 
 template<class Type>
