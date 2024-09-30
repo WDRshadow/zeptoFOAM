@@ -163,13 +163,16 @@ public:
 
 inline bool Foam::fixedSizeMemoryPool::isValid(void* poolPtr)
 {
+    //handle case when poolPtr is null
+    if (!poolPtr) return false;
+
     blockList::iterator block = this->usedBlockList_.find(reinterpret_cast<char*>(poolPtr));
     bool valid = block == this->usedBlockList_.end() ? false : true;
     if (!valid)
     {
         FatalErrorInFunction
             << "MEMPOOL: pointer " << reinterpret_cast<uint64_t>(poolPtr)
-            << "is not valid" << abort(FatalError);
+            << " is not valid" << abort(FatalError);
     }
     return valid;
 }

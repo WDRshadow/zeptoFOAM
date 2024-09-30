@@ -214,13 +214,14 @@ Foam::deviceList<T>::~deviceList()
         DebugInFunction
             << " Deallocating list "<< reinterpret_cast<uint64_t>(this)
             << " at block "<< reinterpret_cast<uint64_t>(this->v_) <<endl;
+        this->v_ = nullptr;
+        this->size_ = 0;
     }
     else
         DebugInFunction
             << "Deallocating empty list "
             << reinterpret_cast<uint64_t>(this) << endl;
 
-    this->clear();
 }
 
 // * * * * * * * * * * * * * Public Member Functions  * * * * * * * * * * * //
@@ -488,12 +489,14 @@ Foam::Istream& Foam::deviceList<T>::readList
 template<class T>
 void Foam::deviceList<T>::clear()
 {
-    if (this->size_ <= 0)
+
+    if (this->v_)
     {
-        return;
+        MemoryPool::getInstance()->free(this->v_);
+        this->v_ = nullptr;
     }
-    this->size_     = 0;
-    this->v_        = nullptr;
+    this->size_ = 0;
+
 }
 
 template<class T>
