@@ -706,44 +706,47 @@ void cudaFvMatrixExecutor::setMatrix
 {
     const label size = cellLabels.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaSetSource<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        nIntFaces,
-        cellLabels.cdata(),
-        cellFaces.cdata(),
-        cellFacesStart.cdata(),
-        faceColoring.cdata(),
-        owner.cdata(),
-        neighbour.cdata(),
-        reinterpret_cast<const double*>(values.cdata()),
-        upper.data(),
-        lower.data(),
-        reinterpret_cast<double*>(source.data())
-    );
-
-    for(label patchi=0; patchi < internalCoeffs.size(); ++patchi)
+    if(size)
     {
-        if(internalCoeffs[patchi].size())
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaSetSource<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            nIntFaces,
+            cellLabels.cdata(),
+            cellFaces.cdata(),
+            cellFacesStart.cdata(),
+            faceColoring.cdata(),
+            owner.cdata(),
+            neighbour.cdata(),
+            reinterpret_cast<const double*>(values.cdata()),
+            upper.data(),
+            lower.data(),
+            reinterpret_cast<double*>(source.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+
+        for(label patchi=0; patchi < internalCoeffs.size(); ++patchi)
         {
-            cudaSetCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-            (
-                size,
-                patchi,
-                nIntFaces,
-                cellLabels.cdata(),
-                cellFaces.cdata(),
-                cellFacesStart.cdata(),
-                extFacesToPatch.cdata(),
-                globToLocFaceIdx.cdata(),
-                reinterpret_cast<double*>(internalCoeffs[patchi].data()),
-                reinterpret_cast<double*>(boundaryCoeffs[patchi].data())
-            );
+            if(internalCoeffs[patchi].size())
+            {
+                cudaSetCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+                (
+                    size,
+                    patchi,
+                    nIntFaces,
+                    cellLabels.cdata(),
+                    cellFaces.cdata(),
+                    cellFacesStart.cdata(),
+                    extFacesToPatch.cdata(),
+                    globToLocFaceIdx.cdata(),
+                    reinterpret_cast<double*>(internalCoeffs[patchi].data()),
+                    reinterpret_cast<double*>(boundaryCoeffs[patchi].data())
+                );
+            }
         }
+        CHECK_LAST_CUDA_ERROR();
     }
-    
-    CHECK_LAST_CUDA_ERROR();
 
     return;
 }
@@ -759,18 +762,21 @@ void cudaFvMatrixExecutor::setVectors
 ) const
 {
     const label size = cellLabels.size();
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaSetVectors<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        cellLabels.cdata(),
-        reinterpret_cast<const double*>(values.cdata()),
-        diag.cdata(),
-        reinterpret_cast<double*>(psi.data()),
-        reinterpret_cast<double*>(source.data())
-    );
 
-    CHECK_LAST_CUDA_ERROR();
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaSetVectors<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            cellLabels.cdata(),
+            reinterpret_cast<const double*>(values.cdata()),
+            diag.cdata(),
+            reinterpret_cast<double*>(psi.data()),
+            reinterpret_cast<double*>(source.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
 
     return;
 }

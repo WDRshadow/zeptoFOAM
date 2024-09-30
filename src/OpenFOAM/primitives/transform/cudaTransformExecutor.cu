@@ -58,13 +58,16 @@ void Foam::cudaTransformExecutor::transformTensorVector
 {
     const int tensorSize = tt.size();
     const int numBlocks = SET_NUM_BLOCKS(tensorSize);
-    cudaTransformTensorVector<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        tensorSize,
-        reinterpret_cast<const double *>(tt.cdata()),
-        reinterpret_cast<double *>(v.data())
-    );
-    CHECK_LAST_CUDA_ERROR();
+    if(numBlocks)
+    {
+        cudaTransformTensorVector<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            tensorSize,
+            reinterpret_cast<const double *>(tt.cdata()),
+            reinterpret_cast<double *>(v.data())
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 

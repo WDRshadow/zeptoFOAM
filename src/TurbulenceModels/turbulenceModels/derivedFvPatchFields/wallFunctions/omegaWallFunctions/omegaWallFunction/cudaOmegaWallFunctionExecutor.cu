@@ -380,14 +380,17 @@ void Foam::cudaOmegaWallFunctionExecutor::weightsComputation
 {    
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaweightsComputation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        faceCells.cdata(),
-        weights.data()
-    );
-    CHECK_LAST_CUDA_ERROR();
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaweightsComputation<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            faceCells.cdata(),
+            weights.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -401,14 +404,18 @@ void Foam::cudaOmegaWallFunctionExecutor::applyZeroGradientCond
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaZeroGradCond<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        faceCells.cdata(),
-        omega.cdata(),
-        omegaPatch.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaZeroGradCond<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            faceCells.cdata(),
+            omega.cdata(),
+            omegaPatch.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -429,21 +436,25 @@ void Foam::cudaOmegaWallFunctionExecutor::calculateOmegaStepWise
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaCalcOmegaStepWise<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        Cmu25,
-        beta1,
-        kappa,
-        yPlusLam,
-        faceCells.cdata(),
-        k.cdata(),
-        nuw.cdata(),
-        cornerWeights.cdata(),
-        y.cdata(),
-        omega0.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaCalcOmegaStepWise<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            Cmu25,
+            beta1,
+            kappa,
+            yPlusLam,
+            faceCells.cdata(),
+            k.cdata(),
+            nuw.cdata(),
+            cornerWeights.cdata(),
+            y.cdata(),
+            omega0.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -465,22 +476,26 @@ void Foam::cudaOmegaWallFunctionExecutor::calculateOmegaBinomial
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaCalcOmegaBinomial<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        Cmu25,
-        beta1,
-        kappa,
-        yPlusLam,
-        n,
-        faceCells.cdata(),
-        k.cdata(),
-        nuw.cdata(),
-        cornerWeights.cdata(),
-        y.cdata(),
-        omega0.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaCalcOmegaBinomial<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            Cmu25,
+            beta1,
+            kappa,
+            yPlusLam,
+            n,
+            faceCells.cdata(),
+            k.cdata(),
+            nuw.cdata(),
+            cornerWeights.cdata(),
+            y.cdata(),
+            omega0.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -501,21 +516,25 @@ void Foam::cudaOmegaWallFunctionExecutor::calculateOmegaMax
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaCalcOmegaMax<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        Cmu25,
-        beta1,
-        kappa,
-        yPlusLam,
-        faceCells.cdata(),
-        k.cdata(),
-        nuw.cdata(),
-        cornerWeights.cdata(),
-        y.cdata(),
-        omega0.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaCalcOmegaMax<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            Cmu25,
+            beta1,
+            kappa,
+            yPlusLam,
+            faceCells.cdata(),
+            k.cdata(),
+            nuw.cdata(),
+            cornerWeights.cdata(),
+            y.cdata(),
+            omega0.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -536,21 +555,25 @@ void Foam::cudaOmegaWallFunctionExecutor::calculateOmegaExponential
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaCalcOmegaExp<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        Cmu25,
-        beta1,
-        kappa,
-        yPlusLam,
-        faceCells.cdata(),
-        k.cdata(),
-        nuw.cdata(),
-        cornerWeights.cdata(),
-        y.cdata(),
-        omega0.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaCalcOmegaExp<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            Cmu25,
+            beta1,
+            kappa,
+            yPlusLam,
+            faceCells.cdata(),
+            k.cdata(),
+            nuw.cdata(),
+            cornerWeights.cdata(),
+            y.cdata(),
+            omega0.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -571,21 +594,25 @@ void Foam::cudaOmegaWallFunctionExecutor::calculateOmegaTanh
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaCalcOmegaTanh<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        Cmu25,
-        beta1,
-        kappa,
-        yPlusLam,
-        faceCells.cdata(),
-        k.cdata(),
-        nuw.cdata(),
-        cornerWeights.cdata(),
-        y.cdata(),
-        omega0.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaCalcOmegaTanh<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            Cmu25,
+            beta1,
+            kappa,
+            yPlusLam,
+            faceCells.cdata(),
+            k.cdata(),
+            nuw.cdata(),
+            cornerWeights.cdata(),
+            y.cdata(),
+            omega0.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -609,24 +636,28 @@ void Foam::cudaOmegaWallFunctionExecutor::calculateG
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaCalcG<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        blenderNotStepWise,
-        size,
-        Cmu25,
-        beta1,
-        kappa,
-        yPlusLam,
-        faceCells.cdata(),
-        k.cdata(),
-        nuw.cdata(),
-        nutw.cdata(),
-        cornerWeights.cdata(),
-        y.cdata(),
-        magGradUw.cdata(),
-        G0.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaCalcG<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            blenderNotStepWise,
+            size,
+            Cmu25,
+            beta1,
+            kappa,
+            yPlusLam,
+            faceCells.cdata(),
+            k.cdata(),
+            nuw.cdata(),
+            nutw.cdata(),
+            cornerWeights.cdata(),
+            y.cdata(),
+            magGradUw.cdata(),
+            G0.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -642,16 +673,20 @@ void Foam::cudaOmegaWallFunctionExecutor::computeUpdateCoeffs
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaUpdataCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        faceCells.cdata(),
-        G0.cdata(),
-        omega0.cdata(),
-        G.data(),
-        omega.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaUpdataCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            faceCells.cdata(),
+            G0.cdata(),
+            omega0.cdata(),
+            G.data(),
+            omega.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
@@ -670,19 +705,23 @@ void Foam::cudaOmegaWallFunctionExecutor::computeWeigthedUpdateCoeffs
 {
     const label size = faceCells.size();
 
-    const int numBlocks = SET_NUM_BLOCKS(size);
-    cudaWeightedUpdataCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-    (
-        size,
-        tol,
-        faceCells.cdata(),
-        G0.cdata(),
-        omega0.cdata(),
-        weights.cdata(),
-        G.data(),
-        omega.data(),
-        omegaf.data()
-    );
+    if(size)
+    {
+        const int numBlocks = SET_NUM_BLOCKS(size);
+        cudaWeightedUpdataCoeffs<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            size,
+            tol,
+            faceCells.cdata(),
+            G0.cdata(),
+            omega0.cdata(),
+            weights.cdata(),
+            G.data(),
+            omega.data(),
+            omegaf.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
     return;
 }
 
