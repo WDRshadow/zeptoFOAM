@@ -377,10 +377,7 @@ void Foam::deviceList<T>::resize_nocopy(const label size)
 {
     if (this->size_ != size)
     {
-        if (this->v_)
-        {
-            MemoryPool::getInstance()->free((void*)this->v_);
-        }
+
         this->clear();
         this->size_ = size;
         if (this->size_ < 0)
