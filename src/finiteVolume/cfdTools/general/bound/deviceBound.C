@@ -31,8 +31,7 @@ License
 Foam::deviceVolScalarField&
 Foam::bound(deviceVolScalarField& vsf, const dimensionedScalar& lowerBound)
 {   
-    const scalar minVsf = gMin(vsf.internalField()); // WARNING: min local rank function
-                                                    // TODO: gmin global funtion
+    const scalar minVsf = gMin(vsf.internalField());
 
     if (minVsf < lowerBound.value())
     {

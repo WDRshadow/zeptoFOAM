@@ -368,7 +368,7 @@ tmp<deviceField<typename outerProduct1<Type>::type>> sqr
     template Foam::Type Foam::gAverage                                       \
     (                                                                        \
         const Foam::deviceField<Type>& fld,                                  \
-        const Foan::label comm                                               \
+        const Foam::label comm                                               \
     );                                                                       \
     template Foam::Type Foam::sum(const Foam::deviceField<Type>& fld);       \
     template Foam::scalar Foam::sumProd                                      \

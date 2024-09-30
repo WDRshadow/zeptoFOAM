@@ -695,7 +695,6 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
     tmp<deviceVolTensorField> tgradU = devicefvc::grad(U);
     const deviceVolScalarField S2(this->S2(tgradU()));
     deviceScalarField GbyNu0(this->GbyNu0(tgradU(), S2));
-    //deviceScalarField G(nut.internalField()*GbyNu0);
     G_ = deviceScalarField(nut.internalField()*GbyNu0);
 
     // - boundary condition changes a cell value
@@ -716,7 +715,7 @@ void devicekOmegaSSTBase<BasicEddyViscosityModel>::correct()
     // coupled neighbours. Note that we want to avoid the re-updateCoeffs
     // of the wallFunctions so make sure to bypass the evaluate on
     // those patches and only do the coupled ones.
-    //omega_.boundaryFieldRef().template evaluateCoupled<coupledFvPatch>();
+    omega_.boundaryField().evaluateCoupled();
 
     ////- 2. Make sure the boundary condition calls updateCoeffs from
     ////     initEvaluate

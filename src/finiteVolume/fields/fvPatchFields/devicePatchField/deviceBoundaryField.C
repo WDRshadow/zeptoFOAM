@@ -21,6 +21,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "UPstream.H"
+
 #include "deviceBoundaryField.H"
 #include "GeometricBoundaryField.H"
 #include "volMesh.H"
@@ -32,6 +34,7 @@ License
 #include "deviceMixedPatchField.H"
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
+#include "deviceCoupledPatchField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -250,6 +253,91 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::evaluate
     }
     return;
 }
+
+template <typename T, class boundarySrcField>
+void Foam::deviceBoundaryField<T, boundarySrcField>::evaluateCoupled
+(
+    // const UPstream::commsTypes commsType
+)
+{
+    const UPstream::commsTypes commsType = UPstream::defaultCommsType;
+    
+    if
+    (
+    //     commsType == UPstream::commsTypes::buffered
+    //  || commsType == UPstream::commsTypes::nonBlocking
+        commsType == UPstream::commsTypes::nonBlocking
+    )
+    {
+        const label startOfRequests = UPstream::nRequests();
+
+        for (label patchi=0; patchi<numPatches(); ++patchi)
+        {
+            devicePatchField<T>& pfld = patchFields_[patchi].ref();
+            /*const auto* cpp = isA<deviceCoupledPatchField>(pfld.patch());
+
+            if (cpp && cpp->coupled())
+            {
+                pfld.initEvaluate(commsType);
+            }*/
+            if(pfld.coupled())
+            {
+                pfld.initEvaluate(commsType);
+            }
+        }
+
+        // Wait for outstanding requests (non-blocking)
+        UPstream::waitRequests(startOfRequests);
+
+        for (label patchi=0; patchi<numPatches(); ++patchi)
+        {
+            devicePatchField<T>& pfld = patchFields_[patchi].ref();
+            /*const auto* cpp = isA<deviceCoupledPatchField>(pfld.patch());
+
+            if (cpp && cpp->coupled())
+            {
+                pfld.evaluate(commsType);
+            }*/
+            if(pfld.coupled())
+            {
+                pfld.evaluate(commsType);
+            }
+        }
+    }
+    else if (commsType == UPstream::commsTypes::scheduled)
+    {
+        /*const lduSchedule& patchSchedule =
+            bmesh_.mesh().globalData().patchSchedule();
+
+        for (const auto& schedEval : patchSchedule)
+        {
+            const label patchi = schedEval.patch;
+            auto& pfld = (*this)[patchi];
+
+            const auto* cpp = isA<CoupledPatchType>(pfld.patch());
+
+            if (cpp && cpp->coupled())
+            {
+                if (schedEval.init)
+                {
+                    pfld.initEvaluate(commsType);
+                }
+                else
+                {
+                    pfld.evaluate(commsType);
+                }
+            }
+        }*/
+       NotImplemented;
+    }
+    else
+    {
+        FatalErrorInFunction
+            << "Unsupported communications type " << int(commsType) << nl
+            << exit(FatalError);
+    }
+}
+
 
 template <typename T, class boundarySrcField>
 Foam::UPtrList<const Foam::devicelduInterfaceField>

@@ -127,6 +127,13 @@ public:
     (
     );
 
+    //- Evaluate boundary conditions on coupled patches of given type.
+    //- Uses specified or default comms.
+    void evaluateCoupled
+    (
+        // const UPstream::commsTypes commsType = UPstream::defaultCommsType
+    );
+
     //- Return a list of pointers for each patch field with only those
     //- pointing to interfaces being set
     UPtrList<const devicelduInterfaceField> scalarInterfaces() const;
