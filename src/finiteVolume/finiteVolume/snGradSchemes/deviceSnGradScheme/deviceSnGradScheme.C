@@ -161,8 +161,7 @@ deviceSnGradScheme<Type>::snGrad
 
         if (pvf.coupled())
         {
-            // ssfbf[patchi] = pvf.snGrad(tdeltaCoeffs.boundaryField()[patchi]);
-            ssfbf[patchi] = pvf.snGrad(); // TODO: snGrad accepting deltaCoeffs as input
+            ssfbf[patchi] = pvf.snGrad(tdeltaCoeffs.boundaryField()[patchi]);
         }
         else
         {
