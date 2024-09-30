@@ -7,7 +7,7 @@ typedef std::chrono::high_resolution_clock hrc;
 typedef std::chrono::time_point<hrc> time_point;
 typedef std::chrono::duration<double,std::milli> duration;
 #define duration_cast std::chrono::duration_cast<double,std::milli>
-typedef std::vector<duration> duration_vector; 
+typedef std::vector<duration> duration_vector;
 
 
 template<typename T>
@@ -18,7 +18,7 @@ const T mean(const std::vector<T>& v, int offset = 0){
         _r += *iter;
     };
     return _r/(v.size()-offset);
-   
+
 };
 
 template <typename Rep, typename Period>

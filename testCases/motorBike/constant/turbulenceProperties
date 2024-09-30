@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-simulationType      laminar; // LES; // RAS; // 
+simulationType      laminar; // LES; // RAS; //
 
 LES
 {

@@ -147,7 +147,7 @@ int main(int argc, char *argv[])
         )
 
         benchmark(matrixUpredictor,
-            auto tmp = (UEqn == -devicefvc::grad(devp)); 
+            auto tmp = (UEqn == -devicefvc::grad(devp));
         )
         benchmark(solveU,
             solve(tmp);
@@ -157,7 +157,7 @@ int main(int argc, char *argv[])
         while (piso.correct())
         {
             start_piso = hrc::now();
-            
+
             deviceVolScalarField rAU(UEqn.A().ref().reciprocal());
             deviceVolVectorField HbyA(constrainHbyA(rAU*UEqn.H(), devU, devp));
             deviceSurfaceScalarField phiHbyA
@@ -199,7 +199,7 @@ int main(int argc, char *argv[])
 
             devU = HbyA - rAU*devicefvc::grad(devp);
             devU.correctBoundaryConditions();
-            
+
             end_piso = hrc::now();
             time_piso = end_piso - start_piso;
             PisoLoop.push_back(time_piso);
