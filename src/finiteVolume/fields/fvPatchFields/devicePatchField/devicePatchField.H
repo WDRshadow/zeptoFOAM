@@ -309,6 +309,17 @@ public:
     //- Return patch-normal gradient
     virtual tmp<deviceField<T>> snGrad() const;
 
+    //- Return patch-normal gradient for coupled-patches
+    //  using the deltaCoeffs provided
+    virtual tmp<deviceField<T>> snGrad
+    (
+        const deviceField<scalar>& deltaCoeffs
+    ) const
+    {
+        NotImplemented;
+        return tmp<deviceField<T>>(*this);
+    }
+
     //- Update the coefficients associated with the patch field
     //  Sets Updated to true
     virtual void updateCoeffs();

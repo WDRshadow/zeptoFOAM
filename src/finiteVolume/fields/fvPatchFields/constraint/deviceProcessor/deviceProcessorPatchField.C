@@ -124,7 +124,7 @@ Foam::deviceProcessorPatchField<T>::snGrad
     const deviceField<Foam::scalar>& deltaCoeffs
 ) const
 {
-    NotImplemented;
+    return (*this - this->patchInternalField()())()*deltaCoeffs;
 }
 
 template <typename T>
