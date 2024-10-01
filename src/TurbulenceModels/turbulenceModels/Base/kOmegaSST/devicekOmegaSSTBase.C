@@ -606,8 +606,8 @@ devicekOmegaSSTBase<BasicEddyViscosityModel>::devicekOmegaSSTBase
     y_.copyIn(yFoam_);
     //k_ = deviceVolScalarField("k",this->mesh_, kFoam_);
     //omega_ = deviceVolScalarField("omega",this->mesh_, omegaFoam_);
-    //bound(k_, this->kMin_);
-    //bound(omega_, this->omegaMin_);
+    bound(k_, this->kMin_);
+    bound(omega_, this->omegaMin_);
 
     setDecayControl(this->coeffDict_);
 }
