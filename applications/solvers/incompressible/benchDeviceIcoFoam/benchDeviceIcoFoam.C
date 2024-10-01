@@ -148,7 +148,7 @@ int main(int argc, char *argv[])
         )
 
         benchmark(matrixUpredictor,
-            auto tmp = (UEqn == -devicefvc::grad(devp)); 
+            auto tmp = (UEqn == -devicefvc::grad(devp));
             cudaDeviceSynchronize();
         )
         benchmark(solveU,
@@ -204,8 +204,8 @@ int main(int argc, char *argv[])
 
             devU = HbyA - rAU*devicefvc::grad(devp);
             devU.correctBoundaryConditions();
-            
-	    cudaDeviceSynchronize();
+
+            cudaDeviceSynchronize();
             end_piso = hrc::now();
             time_piso = end_piso - start_piso;
             PisoLoop.push_back(time_piso);
@@ -224,7 +224,7 @@ int main(int argc, char *argv[])
     print_means()
 
     Info << "End\n" << endl;
-    
+
     std::cout<<"matrix P duration"<<std::endl;
     for (auto &&v : matrixP)
     {

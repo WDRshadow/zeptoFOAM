@@ -13,7 +13,7 @@ typedef std::vector<duration> duration_vector;
 // template<typename T>
 const duration mean(const std::vector<duration>& v, int offset = 0){
     duration _r(0.0);
-    
+
     for (auto iter = v.begin()+offset; iter< v.end(); iter++)
     {
         _r += *iter;

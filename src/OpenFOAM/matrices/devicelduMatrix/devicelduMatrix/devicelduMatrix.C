@@ -185,14 +185,14 @@ Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::lower(bool init)
         }
         else
         {
-	    if (init)
-	    {
+            if (init)
+            {
                 lowerPtr_ = new deviceField<Foam::scalar>(this->mesh_.nInternalFaces(), Zero);
-	    }
-	    else
-	    {
+            }
+            else
+            {
                 lowerPtr_ = new deviceField<Foam::scalar>(this->mesh_.nInternalFaces());
-	    }
+            }
         }
     }
 
@@ -203,14 +203,14 @@ Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::diag(bool init)
 {
     if (!diagPtr_)
     {
-	if (init)
-	{
+        if (init)
+        {
             diagPtr_ = new deviceField<Foam::scalar>(this->mesh_.nCells(), Zero);
-	}
-	else
-	{
+        }
+        else
+        {
             diagPtr_ = new deviceField<Foam::scalar>(this->mesh_.nCells());
-	}
+        }
     }
 
     return *diagPtr_;
@@ -226,14 +226,14 @@ Foam::deviceField<Foam::scalar>& Foam::devicelduMatrix::upper(bool init)
         }
         else
         {
-	    if (init)
-	    {
+            if (init)
+            {
                 upperPtr_ = new deviceField<Foam::scalar>(this->mesh_.nInternalFaces(), Zero);
-	    }
-	    else
-	    {
+            }
+            else
+            {
                 upperPtr_ = new deviceField<Foam::scalar>(this->mesh_.nInternalFaces());
-	    }
+            }
         }
     }
 
