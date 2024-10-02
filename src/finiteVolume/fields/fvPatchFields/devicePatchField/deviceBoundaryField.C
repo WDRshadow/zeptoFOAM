@@ -261,7 +261,7 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::evaluateCoupled
 )
 {
     const UPstream::commsTypes commsType = UPstream::defaultCommsType;
-    
+
     if
     (
     //     commsType == UPstream::commsTypes::buffered

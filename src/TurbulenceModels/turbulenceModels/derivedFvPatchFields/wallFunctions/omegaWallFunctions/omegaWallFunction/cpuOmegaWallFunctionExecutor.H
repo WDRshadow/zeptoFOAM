@@ -57,7 +57,7 @@ public:
     void weightsComputation
     (
         const deviceField<label>&   faceCells,
-              deviceField<scalar>&  wheights 
+              deviceField<scalar>&  wheights
     ) const;
 
     void applyZeroGradientCond
@@ -109,7 +109,7 @@ public:
         const scalar               kappa,
         const scalar               yPlusLam
     ) const;
-    
+
     void calculateOmegaExponential
     (
         const deviceField<label>&  faceCells,

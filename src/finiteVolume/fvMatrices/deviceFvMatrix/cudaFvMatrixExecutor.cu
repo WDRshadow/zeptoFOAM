@@ -298,7 +298,7 @@ void cudaSetSource
             const int facei = cellFaces[j];
 
             if (facei < nIntFaces && faceColoring[j] == i)
-            {                
+            {
                 if (!lower)
                 {
                     if (celli == own[facei])
@@ -353,7 +353,7 @@ void cudaSetCoeffs
     for(int i = idx; i < size; i += stride)
     {
         const int celli = cellLabels[i];
-        
+
         // for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
         for(int j=cellFacesStart[i]; j<cellFacesStart[i+1]; ++j)
         {
@@ -756,7 +756,7 @@ void cudaFvMatrixExecutor::setVectors
 (
     const deviceField<label>& cellLabels,
     const deviceField<Type>& values,
-    const deviceField<scalar>& diag, 
+    const deviceField<scalar>& diag,
     deviceField<Type>& psi,
     deviceField<Type>& source
 ) const

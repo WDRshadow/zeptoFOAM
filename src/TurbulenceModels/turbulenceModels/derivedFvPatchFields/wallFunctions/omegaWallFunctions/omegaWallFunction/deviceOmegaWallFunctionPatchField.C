@@ -206,7 +206,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculateTurbulenceFields
             deviceOmegaWallFunctionPatchField& opf = omegaPatch(patchi);
 
             const deviceField<label>& faceCells = opf.faceCells();
-            
+
             std::visit([&faceCells, &omega0, &opf](const auto& exec){exec.applyZeroGradientCond(faceCells, omega0, opf);}, exec_);
         }
     }
@@ -549,7 +549,7 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
     }
 
     // DynamicList<label> constraintCells(weights.size());
-    // DynamicList<scalar> constraintValues(weights.size());  
+    // DynamicList<scalar> constraintValues(weights.size());
     deviceField<label> constraintCells(weights.size());
     deviceField<scalar> constraintValues(weights.size());
 
@@ -573,7 +573,7 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
             ++nConstarinedCells;
         }
     }
-    
+
     constraintCells.resize_nocopy(nConstarinedCells);
     constraintValues.resize_nocopy(nConstarinedCells);
 

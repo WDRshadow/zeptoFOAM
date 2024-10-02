@@ -165,7 +165,7 @@ surfaceSum
 (
     const deviceGeometricField<Type, fvsPatchField, surfaceMesh>& ssf
 )
-{   
+{
     const deviceMesh& mesh = ssf.mesh();
 
     tmp<deviceGeometricField<Type, fvPatchField, volMesh>> tvf

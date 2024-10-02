@@ -68,7 +68,7 @@ Foam::deviceturbulenceModel::deviceturbulenceModel
     alphaRhoPhi_(alphaRhoPhi),
     phi_(phi),
     y_(U.mesh().boundaryMesh().size())
-{   
+{
     nearWallDist yFoam = nearWallDist(U.mesh().openFoamMesh());
     for(int patchi=0; patchi<U.mesh().boundaryMesh().size(); ++patchi)
     {

@@ -109,7 +109,7 @@ public:
         const scalar               kappa,
         const scalar               yPlusLam
     ) const;
-    
+
     void calculateOmegaExponential
     (
         const deviceField<label>&  faceCells,

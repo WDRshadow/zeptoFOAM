@@ -411,34 +411,34 @@ void Foam::devicePatchField<T>::getCellFaces() const
 {
     const cellList& cells = mesh_.openFoamMesh().cells();
     const labelList& faceCellsFoam = mesh_.openFoamMesh().boundary()[patch_->index()].faceCells();
- 
+
     const label size = faceCellsFoam.size();
- 
+
     labelList cellFacesStart(size + 1);
-   
+
     label totNfaces = 0;
     cellFacesStart[0] = 0;
- 
+
     for(label i=0; i<size; ++i)
     {
         totNfaces += cells[faceCellsFoam[i]].nFaces();
         cellFacesStart[i+1] = totNfaces;
     }
- 
+
     if(!cellFacesStart_) cellFacesStart_ = new deviceField<label>(size+1, cellFacesStart.cdata());
- 
+
     labelList cellFaces(totNfaces, -1);
     labelList faceColoring(totNfaces, -1);
- 
+
     label faceIterator = 0;
     forAll(faceCellsFoam, i)
     {
         const label celli = faceCellsFoam[i];
-       
+
         for (const label facei : cells[celli])
         {
             cellFaces[faceIterator] = facei;
-           
+
             label position = -1;
             for(label j=0; j<faceIterator; ++j)
             {
@@ -448,7 +448,7 @@ void Foam::devicePatchField<T>::getCellFaces() const
                     break;
                 }
             }
- 
+
             if(position != -1)
             {
                 faceColoring[faceIterator] = faceColoring[position];
@@ -457,7 +457,7 @@ void Foam::devicePatchField<T>::getCellFaces() const
             {
                 faceColoring[faceIterator] = i;
             }
-           
+
             ++faceIterator;
         }
     }

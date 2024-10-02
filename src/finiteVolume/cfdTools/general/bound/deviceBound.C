@@ -30,7 +30,7 @@ License
 
 Foam::deviceVolScalarField&
 Foam::bound(deviceVolScalarField& vsf, const dimensionedScalar& lowerBound)
-{   
+{
     const scalar minVsf = gMin(vsf.internalField());
 
     if (minVsf < lowerBound.value())

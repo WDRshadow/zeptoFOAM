@@ -303,7 +303,7 @@ public:
     // Returns the list of the faces per cell
     const deviceField<label>& cellFaces() const;
 
-    // Return start index of cell faces in cellFaces_ 
+    // Return start index of cell faces in cellFaces_
     const deviceField<label>& cellFacesStart() const;
 
     // Return face coloring

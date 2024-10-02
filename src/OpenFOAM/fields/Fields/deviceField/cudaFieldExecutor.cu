@@ -1068,7 +1068,7 @@ void Foam::cudaFieldExecutor::max
     const deviceField<scalar>& fldA,
     scalar& maxValue
 ) const
-{   
+{
     deviceField<scalar> maxValueFld(1);
 
     // Determine temporary device storage requirements
@@ -1085,7 +1085,7 @@ void Foam::cudaFieldExecutor::max
     cub::DeviceReduce::Max(
         d_temp_storage, temp_storage_bytes,
         fldA.cdata(), maxValueFld.data(), fldA.size());
-    
+
     maxValueFld.copyOut(&maxValue, 1);
 
     CHECK_LAST_CUDA_ERROR();

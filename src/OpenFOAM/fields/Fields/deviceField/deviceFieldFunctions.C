@@ -189,11 +189,11 @@ Type Foam::min
 )
 {
     Type minValue;
-    
+
     std::visit([&tA, &minValue](const auto& exec)
                { exec.min(tA, minValue); },
                  tA.exec());
-    
+
     return minValue;
 }
 
@@ -219,11 +219,11 @@ Type Foam::max
 )
 {
     Type maxValue;
-    
+
     std::visit([&tA, &maxValue](const auto& exec)
                { exec.max(tA, maxValue); },
                  tA.exec());
-    
+
     return maxValue;
 }
 

@@ -181,7 +181,7 @@ public:
     (
         const deviceField<label>& cellLabels,
         const deviceField<Type>& values,
-        const deviceField<scalar>& diag, 
+        const deviceField<scalar>& diag,
         deviceField<Type>& psi,
         deviceField<Type>& source
     ) const;

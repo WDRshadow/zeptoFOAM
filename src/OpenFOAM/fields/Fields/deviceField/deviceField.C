@@ -189,7 +189,7 @@ void Foam::deviceField<Type>::operator=(const tmp<deviceField>& rhs)
     //if movable: move instead of copying
     if (rhs.movable())
     {
-       deviceField<Type>::operator=(std::move(rhs.ref())); 
+       deviceField<Type>::operator=(std::move(rhs.ref()));
     }
     else
     {

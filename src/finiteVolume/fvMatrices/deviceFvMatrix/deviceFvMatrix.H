@@ -207,7 +207,7 @@ public:
             );*/
 
             void setValues(const devicePatchField<Type>& patchField);
-            
+
             //- Set reference level for solution
             void setReference
             (

@@ -196,7 +196,7 @@ public:
         const deviceField<scalar>& fldA,
         scalar& maxVal
     ) const;
-    
+
     void min
     (
         const deviceField<scalar>& fldA,

@@ -56,7 +56,7 @@ void cudaZeroGradCond
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         omegaPatch[facei] = omega[faceCells[facei]];
@@ -82,7 +82,7 @@ void cudaCalcOmegaStepWise
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -126,7 +126,7 @@ void cudaCalcOmegaBinomial
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -162,7 +162,7 @@ void cudaCalcOmegaMax
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -199,7 +199,7 @@ void cudaCalcOmegaExp
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -241,7 +241,7 @@ void cudaCalcOmegaTanh
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -287,7 +287,7 @@ void cudaCalcG
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -326,7 +326,7 @@ void cudaUpdataCoeffs
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const int celli = faceCells[facei];
@@ -353,7 +353,7 @@ void cudaWeightedUpdataCoeffs
 {
     const int idx = blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = gridDim.x * blockDim.x;
-    
+
     for(int facei = idx; facei < size; facei += stride)
     {
         const double w = weights[facei];
@@ -377,7 +377,7 @@ void Foam::cudaOmegaWallFunctionExecutor::weightsComputation
     const deviceField<label>&  faceCells,
           deviceField<scalar>& weights
 ) const
-{    
+{
     const label size = faceCells.size();
 
     if(size)

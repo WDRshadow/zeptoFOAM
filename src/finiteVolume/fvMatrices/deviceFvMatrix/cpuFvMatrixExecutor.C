@@ -228,7 +228,7 @@ void cpuFvMatrixExecutor::setMatrix
     const PtrList<deviceField<label>>& cells = mesh.cellFaces();
     const deviceField<label>& own = mesh.owner();
     const deviceField<label>& nei = mesh.neighbour();
-    
+
     forAll(cellLabels, i)
     {
         const label celli = cellLabels[i];
@@ -290,7 +290,7 @@ void cpuFvMatrixExecutor::setVectors
 (
     const deviceField<label>& cellLabels,
     const deviceField<Type>& values,
-    const deviceField<scalar>& diag, 
+    const deviceField<scalar>& diag,
     deviceField<Type>& psi,
     deviceField<Type>& source
 ) const

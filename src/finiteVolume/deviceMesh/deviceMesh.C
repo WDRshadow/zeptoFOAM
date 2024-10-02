@@ -187,7 +187,7 @@ const Foam::deviceField<Foam::label>& Foam::deviceMesh::globToLocFaceIdx() const
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 void Foam::deviceMesh::getFacesIndices() const
-{   
+{
     const label nExtFaces = nFaces_ - nInternalFaces_;
     labelList extFacesToPatchFoam(nExtFaces, Zero);
     labelList locToGlobFoam(nExtFaces, Zero);
@@ -198,7 +198,7 @@ void Foam::deviceMesh::getFacesIndices() const
         extFacesToPatchFoam[facei] = patchIdx;
         locToGlobFoam[facei] = openFoamMesh().boundaryMesh()[patchIdx].whichFace(extFacei);
     }
-   
+
     if(!extFacesToPatch_) extFacesToPatch_ = new deviceField<label>(nExtFaces, extFacesToPatchFoam.cdata());
     if(!globToLocFaceIdx_) globToLocFaceIdx_ = new deviceField<label>(nExtFaces, locToGlobFoam.cdata());
 }
