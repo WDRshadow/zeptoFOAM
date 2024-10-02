@@ -404,6 +404,20 @@ void Foam::cpuFieldExecutor::neg
 void Foam::cpuFieldExecutor::min
 (
     const deviceField<scalar>& fldA,
+    scalar& minValue
+) const
+{
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    minValue = GREAT;
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        minValue = Foam::min(fldAPtr[celli], minValue);
+    }
+}
+
+void Foam::cpuFieldExecutor::min
+(
+    const deviceField<scalar>& fldA,
     scalar val,
     deviceField<scalar>& fldB
 ) const

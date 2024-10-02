@@ -185,6 +185,12 @@ public:
     void min
     (
         const deviceField<scalar>& fldA,
+        scalar& minVal
+    ) const;
+
+    void min
+    (
+        const deviceField<scalar>& fldA,
         scalar val,
         deviceField<scalar>& fldB
     ) const;
