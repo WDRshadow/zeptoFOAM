@@ -80,6 +80,24 @@ public:
         deviceField<Type>& vfi
     ) const;
 
+    template<class Type>
+    void fvcSurfaceSumIntegral
+    (
+        const label nIntFaces,
+        const deviceField<label>& own,
+        const deviceField<label>& neigh,
+        const deviceField<Type>& ssf,
+        deviceField<Type>& vf
+    ) const;
+
+    template<class Type>
+    void fvcSurfaceSumBoundary
+    (
+        const deviceField<label>& faceCells,
+        const deviceField<Type>& pssf,
+        deviceField<Type>& vf
+    ) const;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

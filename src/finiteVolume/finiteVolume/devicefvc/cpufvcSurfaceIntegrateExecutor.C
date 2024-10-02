@@ -70,6 +70,45 @@ void cpufvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateBoundary
     }
     return;
 }
+template<class Type>
+void cpufvcSurfaceIntegrateExecutor::fvcSurfaceSumIntegral
+(
+    const label nIntFaces,
+    const deviceField<label>& owner,
+    const deviceField<label>& neighbour,
+    const deviceField<Type>& ssf,
+    deviceField<Type>& vf
+) const
+{
+    const label * const ownerPtr = owner.begin();
+    const label * const neighbourPtr = neighbour.begin();
+    const Type * const ssfPtr = ssf.begin();
+    Type * const vfPtr = vf.begin();
+    for(label facei = 0; facei < nIntFaces; ++facei)
+    {
+        vfPtr[ownerPtr[facei]] += ssfPtr[facei];
+        vfPtr[neighbourPtr[facei]] += ssfPtr[facei];
+    }
+    return;
+}
+
+template<class Type>
+void cpufvcSurfaceIntegrateExecutor::fvcSurfaceSumBoundary
+(
+    const deviceField<label>& faceCells,
+    const deviceField<Type>& pssf,
+    deviceField<Type>& vf
+) const
+{
+    const label * const faceCellsPtr = faceCells.begin();
+    const Type * const pssfPtr = pssf.begin();
+    Type * const vfPtr = vf.begin();
+    for(label facei = 0; facei < faceCells.size(); ++facei)
+    {
+        vfPtr[faceCellsPtr[facei]] += pssfPtr[facei];
+    }
+    return;
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
@@ -91,6 +130,22 @@ void cpufvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateBoundary
         const deviceField<label>& owner,                                   \
         const deviceField<Type>& bssf,                                     \
         deviceField<Type>& vfi                                             \
+    ) const;                                                               \
+    template                                                               \
+    void cpufvcSurfaceIntegrateExecutor::fvcSurfaceSumIntegral             \
+    (                                                                      \
+        const label nIntFaces,                                             \
+        const deviceField<label>& owner,                                   \
+        const deviceField<label>& neighbour,                               \
+        const deviceField<Type>& ssf,                                      \
+        deviceField<Type>& vf                                              \
+    ) const;                                                               \
+    template                                                               \
+    void cpufvcSurfaceIntegrateExecutor::fvcSurfaceSumBoundary             \
+    (                                                                      \
+        const deviceField<label>& faceCells,                               \
+        const deviceField<Type>& pssf,                                     \
+        deviceField<Type>& vf                                              \
     ) const;
 
 makecpufvcSurfaceIntegrateExecutor(scalar)
