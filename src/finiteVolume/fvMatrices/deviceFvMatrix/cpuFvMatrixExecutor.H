@@ -162,9 +162,16 @@ public:
     template<class Type>
     void setMatrix
     (
-        const deviceMesh& mesh,
-        const deviceField<label>& cellLabels,
-        const deviceField<Type>& values,
+        const label nIntFaces,
+        const deviceField<label> cellLabels,
+        const deviceField<label> cellFaces,
+        const deviceField<label> cellFacesStart,
+        const deviceField<label> faceColoring,
+        const deviceField<label> extFacesToPatch,
+        const deviceField<label> globToLocFaceIdx,
+        const deviceField<label> owner,
+        const deviceField<label> neighbour,
+        const deviceField<Type> values,
         deviceField<scalar>& upper,
         deviceField<scalar>& lower,
         deviceField<Type>& source,

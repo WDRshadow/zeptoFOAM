@@ -214,9 +214,16 @@ void cpuFvMatrixExecutor::addToInternalField
 template<class Type>
 void cpuFvMatrixExecutor::setMatrix
 (
-    const deviceMesh& mesh,
-    const deviceField<label>& cellLabels,
-    const deviceField<Type>& values,
+    const label nIntFaces,
+    const deviceField<label> cellLabels,
+    const deviceField<label> cellFaces,
+    const deviceField<label> cellFacesStart,
+    const deviceField<label> faceColoring,
+    const deviceField<label> extFacesToPatch,
+    const deviceField<label> globToLocFaceIdx,
+    const deviceField<label> owner,
+    const deviceField<label> neighbour,
+    const deviceField<Type> values,
     deviceField<scalar>& upper,
     deviceField<scalar>& lower,
     deviceField<Type>& source,
@@ -224,19 +231,18 @@ void cpuFvMatrixExecutor::setMatrix
     FieldField<deviceField, Type>& boundaryCoeffs
 ) const
 {
-    const label nIntFaces = mesh.nInternalFaces();
-    const PtrList<deviceField<label>>& cells = mesh.cellFaces();
-    const deviceField<label>& own = mesh.owner();
-    const deviceField<label>& nei = mesh.neighbour();
+    const label * const __restrict__ own = owner.begin();
+    const label * const __restrict__ nei = neighbour.begin();
 
-    forAll(cellLabels, i)
+    for(label i = 0; i < cellLabels.size(); ++i)
     {
         const label celli = cellLabels[i];
         const Type& value = values[i];
 
-        for(label i=0; i<cells[celli].size(); ++i)
+        for(label j=cellFacesStart[i]; j<cellFacesStart[i+1]; ++j)
         {
-            const label facei = cells[celli][i];
+            const label facei = cellFaces[j];
+
             if (facei < nIntFaces)
             {
                 if (!lower.cdata()) // symmetric())
@@ -267,21 +273,36 @@ void cpuFvMatrixExecutor::setMatrix
                     lower[facei] = 0.0;
                 }
             }
-            else
+
+        }
+    }
+
+    for(label patchi=0; patchi < internalCoeffs.size(); ++patchi)
+    {
+        Type * const __restrict__ internalCoeffsPatchi = internalCoeffs[patchi].begin();
+        Type * const __restrict__ boundaryCoeffsPatchi = boundaryCoeffs[patchi].begin();
+        for(label i = 0; i < cellLabels.size(); ++i)
+        {
+            const label celli = cellLabels[i];
+
+            // for(int j=cellFacesStart[celli]; j<cellFacesStart[celli+1]; ++j)
+            for(label j=cellFacesStart[i]; j<cellFacesStart[i+1]; ++j)
             {
-                const label patchi = mesh.openFoamMesh().boundaryMesh().whichPatch(facei);
+                const label facei = cellFaces[j];
+                const label extFacei = facei - nIntFaces;
 
-                if (internalCoeffs[patchi].size())
+                if (facei >= nIntFaces && extFacesToPatch[extFacei] == patchi)
                 {
-                    const label patchFacei =
-                        mesh.openFoamMesh().boundaryMesh()[patchi].whichFace(facei);
+                    const label patchFacei = globToLocFaceIdx[extFacei];
 
-                    internalCoeffs[patchi][patchFacei] = Zero;
-                    boundaryCoeffs[patchi][patchFacei] = Zero;
+                    internalCoeffsPatchi[patchFacei] = Zero;
+                    boundaryCoeffsPatchi[patchFacei] = Zero;
                 }
             }
         }
     }
+
+    return;
 }
 
 
@@ -381,9 +402,16 @@ void cpuFvMatrixExecutor::setVectors
     template                                                                   \
     void cpuFvMatrixExecutor::setMatrix<Foam::Type>                            \
     (                                                                          \
-        const deviceMesh& mesh,                                                \
-        const deviceField<label>& cellLabels,                                  \
-        const deviceField<Type>& values,                                       \
+        const label nIntFaces,                                                 \
+        const deviceField<label> cellLabels,                                   \
+        const deviceField<label> cellFaces,                                    \
+        const deviceField<label> cellFacesStart,                               \
+        const deviceField<label> faceColoring,                                 \
+        const deviceField<label> extFacesToPatch,                              \
+        const deviceField<label> globToLocFaceIdx,                             \
+        const deviceField<label> owner,                                        \
+        const deviceField<label> neighbour,                                    \
+        const deviceField<Type> values,                                        \
         deviceField<scalar>& upper,                                            \
         deviceField<scalar>& lower,                                            \
         deviceField<Type>& source,                                             \
