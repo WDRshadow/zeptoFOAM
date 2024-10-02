@@ -77,7 +77,7 @@ void cudaFvcSurfaceIntegrateBoundary
 }
 
 __global__
-void cudafvcSurfaceSumInteral
+void cudafvcSurfaceSumIntegral
 (
     const int size,
     const int * const own,
@@ -177,7 +177,7 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceIntegrateBoundary
 
 
 template<class Type>
-void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumInteral
+void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumIntegral
 (
     const label nIntFaces,
     const deviceField<label>& own,
@@ -189,7 +189,7 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumInteral
     const int numBlocks = SET_NUM_BLOCKS(nIntFaces);
     if(nIntFaces)
     {
-        cudafvcSurfaceSumInteral<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        cudafvcSurfaceSumIntegral<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             nIntFaces,
             own.cdata(),
@@ -249,7 +249,7 @@ void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumBoundary
         deviceField<Type>& vfi                                              \
     ) const;                                                                \
     template                                                                \
-    void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumInteral              \
+    void cudafvcSurfaceIntegrateExecutor::fvcSurfaceSumIntegral             \
     (                                                                       \
         const label nIntFaces,                                              \
         const deviceField<label>& own,                                      \

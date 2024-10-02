@@ -78,7 +78,7 @@ public:
     ) const;
 
     template<class Type>
-    void fvcSurfaceSumInteral
+    void fvcSurfaceSumIntegral
     (
         const label nIntFaces,
         const deviceField<label>& own,

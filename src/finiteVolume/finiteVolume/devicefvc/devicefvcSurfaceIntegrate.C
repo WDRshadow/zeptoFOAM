@@ -180,7 +180,7 @@ surfaceSum
     deviceGeometricField<Type, fvPatchField, volMesh>& vf = tvf.ref();
 
     std::visit([&mesh,&ssf,&vf](const auto& exec)
-               {exec.template fvcSurfaceSumInteral<Type>
+               {exec.template fvcSurfaceSumIntegral<Type>
                 (
                     mesh.nInternalFaces(),
                     mesh.owner(),
