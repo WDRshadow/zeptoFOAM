@@ -415,6 +415,20 @@ void Foam::cpuFieldExecutor::min
     }
 }
 
+void Foam::cpuFieldExecutor::max
+(
+    const deviceField<scalar>& fldA,
+    scalar& maxValue
+) const
+{
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    maxValue = -GREAT;
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        maxValue = Foam::max(fldAPtr[celli], maxValue);
+    }
+}
+
 void Foam::cpuFieldExecutor::min
 (
     const deviceField<scalar>& fldA,
