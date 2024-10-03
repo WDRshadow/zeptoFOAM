@@ -1,0 +1,3 @@
+faceColoring.C
+
+EXE = $(FOAM_APPBIN)/faceColoring

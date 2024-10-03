@@ -184,6 +184,26 @@ const Foam::deviceField<Foam::label>& Foam::deviceMesh::globToLocFaceIdx() const
     return *globToLocFaceIdx_;
 }
 
+const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFaces() const
+{
+    if(!cellFaces_)
+    {
+        getCellFaces();
+    }
+
+    return *cellFaces_;
+}
+
+const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFacesStart() const
+{
+    if(!cellFacesStart_)
+    {
+        getCellFacesStart();
+    }
+
+    return *cellFacesStart_;
+}
+
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 void Foam::deviceMesh::getFacesIndices() const
@@ -201,6 +221,42 @@ void Foam::deviceMesh::getFacesIndices() const
 
     if(!extFacesToPatch_) extFacesToPatch_ = new deviceField<label>(nExtFaces, extFacesToPatchFoam.cdata());
     if(!globToLocFaceIdx_) globToLocFaceIdx_ = new deviceField<label>(nExtFaces, locToGlobFoam.cdata());
+}
+
+void Foam::deviceMesh::getCellFaces() const
+{
+    labelIOList hostCellFaces
+    (
+        IOobject
+        (
+            "cellFaces",
+            openFoamMesh().time().findInstance(openFoamMesh().meshDir(), "cellFaces"),
+            // meshSubDir,
+            openFoamMesh(),
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE
+        )
+    );
+
+    cellFaces_ = new deviceField<label>(hostCellFaces.size(), hostCellFaces.cdata());
+}
+
+void Foam::deviceMesh::getCellFacesStart() const
+{
+    labelIOList hostCellFacesStart
+    (
+        IOobject
+        (
+            "cellFacesStart",
+            openFoamMesh().time().findInstance(openFoamMesh().meshDir(), "cellFacesStart"),
+            // meshSubDir,
+            openFoamMesh(),
+            IOobject::MUST_READ,
+            IOobject::NO_WRITE
+        )
+    );
+
+    cellFacesStart_ = new deviceField<label>(hostCellFacesStart.size(), hostCellFacesStart.cdata());
 }
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //

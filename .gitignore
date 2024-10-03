@@ -13,6 +13,7 @@ applications/solvers/incompressible/devicePimpleFoam/lnInclude
 applications/solvers/incompressible/devicePimpleFoam/Make/linux*
 applications/solvers/incompressible/deviceSimpleFoam/lnInclude
 applications/solvers/incompressible/deviceSimpleFoam/Make/linux*
+applications/utilities/mesh/coloring/Make/linux*
 .vscode
 *.foam
 *cproject

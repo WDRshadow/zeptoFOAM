@@ -258,6 +258,12 @@ if [[ ${LAUNCH_WCLEAN} == "true" ]]; then :
     done
     cd ../..
 
+    # Clean utilities
+    cd applications/utilities/mesh/coloring
+    wclean
+    rm -rf ${FOAM_USER_APPBIN}/faceColoring
+    cd ../../../..
+
     # Clean unit tests
     for unitTest in ${UNIT_TEST_FULL_LIST}; do :
         cd unitTests/${unitTest}
@@ -315,6 +321,11 @@ for solver in ${SOLVER_LIST}; do :
     wmake ${WM_ARGUMENTS} ${solver}
 done
 cd ../..
+
+# build utilities
+cd applications/utilities/mesh/coloring
+wmake ${WM_ARGUMENTS}
+cd ../../../..
 
 # Build unit tests
 for unitTest in ${UNIT_TEST_LIST}; do :

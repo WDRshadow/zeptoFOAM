@@ -36,6 +36,7 @@ SourceFiles
 #define device_Mesh_H
 
 #include "fvMesh.H"
+#include "labelIOList.H"
 #include "deviceBoundaryMesh.H"
 #include "deviceField.H"
 #include "fvPatchField.H"
@@ -120,6 +121,12 @@ class deviceMesh:
 
     // Map that gives the face local index relatively to its boundary patch
     mutable deviceField<label>* globToLocFaceIdx_;
+
+    // Concatenation of all cell faces of the patch adjacent cells
+    mutable deviceField<label>* cellFaces_;
+
+    // Start index of cell faces in cellFaces_
+    mutable deviceField<label>* cellFacesStart_;
 
 
 public:
@@ -293,6 +300,12 @@ public:
     // Return map that gives the face local index relatively to its boundary patch
     const deviceField<label>& globToLocFaceIdx() const;
 
+    // Return oncatenation of all cell faces of the patch adjacent cells
+    const deviceField<label>& cellFaces() const;
+
+    // Return start index of cell faces in cellFaces_
+    const deviceField<label>& cellFacesStart() const;
+
   private:
 
     //- Compute distance between face centre and owner cell centre
@@ -306,6 +319,10 @@ public:
 
     //- Get compute the permutation maps from patch local face indeces to global
     void getFacesIndices() const;
+
+    void getCellFaces() const;
+
+    void getCellFacesStart() const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -38,6 +38,7 @@ License
 #include "deviceSymmetryPatchField.H"
 #include "tmp.H"
 #include "cellList.H"
+#include "fileOperation.H"
 
 #ifdef have_cuda
 template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::exec_ = cudaPatchFieldExecutor();
@@ -369,7 +370,33 @@ const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFaces() con
 {
     if(!cellFaces_)
     {
-        getCellFaces();
+        fileName filePath
+        (
+            mesh_.openFoamMesh().time().constant() + "/" +
+            mesh_.openFoamMesh().meshSubDir + "/cellFacesPatch"
+        );
+
+        if(fileHandler().isFile(filePath))
+        {
+            IOList<labelList> cellFacesPatch
+            (
+                IOobject
+                (
+                    "cellFacesPatch",
+                    mesh_.openFoamMesh().time().findInstance(mesh_.openFoamMesh().meshDir(), "cellFacesPatch"),
+                    mesh_.openFoamMesh().meshSubDir,
+                    mesh_.openFoamMesh(),
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
+            );
+            labelList& cellFaces = cellFacesPatch[patch().index()];
+            cellFaces_ = new deviceField<label>(cellFaces.size(), cellFaces.cdata());
+        }
+        else
+        {
+            getCellFaces();
+        }
     }
 
     return *cellFaces_;
@@ -380,7 +407,33 @@ const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFacesStart(
 {
     if(!cellFacesStart_)
     {
-        getCellFaces();
+        fileName filePath
+        (
+            mesh_.openFoamMesh().time().constant() + "/" +
+            mesh_.openFoamMesh().meshSubDir + "/cellFacesStartPatch"
+        );
+
+        if(fileHandler().isFile(filePath))
+        {
+            IOList<labelList> cellFacesStartPatch
+            (
+                IOobject
+                (
+                    "cellFacesStartPatch",
+                    mesh_.openFoamMesh().time().findInstance(mesh_.openFoamMesh().meshDir(), "cellFacesStartPatch"),
+                    mesh_.openFoamMesh().meshSubDir,
+                    mesh_.openFoamMesh(),
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
+            );
+            labelList& cellFacesStart = cellFacesStartPatch[patch().index()];
+            cellFacesStart_ = new deviceField<label>(cellFacesStart.size(), cellFacesStart.cdata());
+        }
+        else
+        {
+            getCellFaces();
+        }
     }
 
     return *cellFacesStart_;
@@ -391,7 +444,33 @@ const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::faceColoring() 
 {
     if(!faceColoring_)
     {
-        getCellFaces();
+        fileName filePath
+        (
+            mesh_.openFoamMesh().time().constant() + "/" +
+            mesh_.openFoamMesh().meshSubDir + "/faceColoring"
+        );
+
+        if(fileHandler().isFile(filePath))
+        {
+            IOList<labelList> faceColoring
+            (
+                IOobject
+                (
+                    "faceColoring",
+                    mesh_.openFoamMesh().time().findInstance(mesh_.openFoamMesh().meshDir(), "faceColoring"),
+                    mesh_.openFoamMesh().meshSubDir,
+                    mesh_.openFoamMesh(),
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
+            );
+            labelList& faceColoringI = faceColoring[patch().index()];
+            faceColoring_ = new deviceField<label>(faceColoringI.size(), faceColoringI.cdata());
+        }
+        else
+        {
+            getCellFaces();
+        };
     }
 
     return *faceColoring_;
@@ -409,6 +488,8 @@ void Foam::devicePatchField<T>::extrapolateInternal()
 template <typename T>
 void Foam::devicePatchField<T>::getCellFaces() const
 {
+    Info << "Computing faceColoring..." << nl;
+
     const cellList& cells = mesh_.openFoamMesh().cells();
     const labelList& faceCellsFoam = mesh_.openFoamMesh().boundary()[patch_->index()].faceCells();
 
