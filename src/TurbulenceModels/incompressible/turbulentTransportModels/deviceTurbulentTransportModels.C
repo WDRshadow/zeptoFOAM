@@ -141,9 +141,9 @@ makedeviceLESModel(deviceWALE);
 #include "devicekOmegaSSTDES.H"
 makedeviceLESModel(devicekOmegaSSTDES);
 
-//#include "kOmegaSSTDDES.H"
-//makeLESModel(kOmegaSSTDDES);
-//
+#include "devicekOmegaSSTDDES.H"
+makedeviceLESModel(devicekOmegaSSTDDES);
+
 //#include "kOmegaSSTIDDES.H"
 //makeLESModel(kOmegaSSTIDDES);
 
