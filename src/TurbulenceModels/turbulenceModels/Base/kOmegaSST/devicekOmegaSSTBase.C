@@ -33,19 +33,29 @@ License
 #include "deviceGeometricScalarField.H"
 #include "deviceeddyViscosity.H"
 #include "deviceRASModel.H"
+#include "deviceLESeddyViscosity.H"
+#include "deviceDESModel.H"
 #include "devicekOmegaSSTBaseExecutor.H"
 #include "wallDist.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 using deviceEV = Foam::deviceeddyViscosity<Foam::deviceRASModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>>;
+using deviceDES = Foam::LESModels::deviceDESModel<Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>>;
+
+#define makedevicekOmegaSSTBaseExecutor(deviceModel, exec) \
+    template <> Foam::devicekOmegaSSTBaseExecutor          \
+    Foam::devicekOmegaSSTBase<deviceModel>::exec_ =        \
+    Foam::exec();
+
+#define makedevicekOmegaSSTBaseExecutors(exec)       \
+    makedevicekOmegaSSTBaseExecutor(deviceEV, exec)  \
+    makedevicekOmegaSSTBaseExecutor(deviceDES, exec)
 
 #ifdef have_cuda
-template <>
-Foam::devicekOmegaSSTBaseExecutor Foam::devicekOmegaSSTBase<deviceEV>::exec_ = Foam::cudakOmegaSSTBaseExecutor();
+makedevicekOmegaSSTBaseExecutors(cudakOmegaSSTBaseExecutor)
 #else
-template <>
-Foam::devicekOmegaSSTBaseExecutor Foam::devicekOmegaSSTBase<deviceEV>::exec_ = Foam::cpukOmegaSSTBaseExecutor();
+makedevicekOmegaSSTBaseExecutors(cpukOmegaSSTBaseExecutor)
 #endif
 
 namespace Foam

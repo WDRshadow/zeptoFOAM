@@ -137,10 +137,10 @@ makedeviceLESModel(deviceWALE);
 //
 //#include "DeardorffDiffStress.H"
 //makeLESModel(DeardorffDiffStress);
-//
-//#include "kOmegaSSTDES.H"
-//makeLESModel(kOmegaSSTDES);
-//
+
+#include "devicekOmegaSSTDES.H"
+makedeviceLESModel(devicekOmegaSSTDES);
+
 //#include "kOmegaSSTDDES.H"
 //makeLESModel(kOmegaSSTDDES);
 //
