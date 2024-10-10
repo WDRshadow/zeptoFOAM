@@ -87,6 +87,7 @@ transportModels/incompressible/viscosityModels/Newtonian/deviceNewtonian.C
 transportModels/incompressible/transportModel/deviceTransportModel.C
 transportModels/incompressible/singlePhaseTransportModel/deviceSinglePhaseTransportModel.C
 TurbulenceModels/turbulenceModels/deviceturbulenceModel.C
+TurbulenceModels/turbulenceModels/DES/DESModel/deviceDESModelBase.C
 TurbulenceModels/turbulenceModels/LES/LESdeltas/LESdelta/deviceLESdelta.C
 TurbulenceModels/turbulenceModels/LES/LESdeltas/cubeRootVolDelta/devicecubeRootVolDelta.C
 TurbulenceModels/turbulenceModels/RAS/RASModel/deviceRASModelBase.C
