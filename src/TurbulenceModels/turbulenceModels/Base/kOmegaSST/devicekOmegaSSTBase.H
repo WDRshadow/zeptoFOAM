@@ -131,8 +131,9 @@ class devicekOmegaSSTBase
 {
 protected:
 
-        // Executor associated with deviceWALE. (CPU, GPU, openMP, etc.)
-        static devicekOmegaSSTBaseExecutor exec_;
+    // Executor associated with devicekOmegaSSTBase. (CPU, GPU, openMP, etc.)
+    static devicekOmegaSSTBaseExecutor exec_;
+
     // Protected Data
 
         // Model coefficients
