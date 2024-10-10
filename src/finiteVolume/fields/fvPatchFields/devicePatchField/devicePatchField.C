@@ -372,6 +372,7 @@ const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFaces() con
     {
         fileName filePath
         (
+            mesh_.openFoamMesh().time().path() + "/" +
             mesh_.openFoamMesh().time().constant() + "/" +
             mesh_.openFoamMesh().meshSubDir + "/cellFacesPatch"
         );
@@ -409,6 +410,7 @@ const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFacesStart(
     {
         fileName filePath
         (
+            mesh_.openFoamMesh().time().path() + "/" +
             mesh_.openFoamMesh().time().constant() + "/" +
             mesh_.openFoamMesh().meshSubDir + "/cellFacesStartPatch"
         );
@@ -446,6 +448,7 @@ const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::faceColoring() 
     {
         fileName filePath
         (
+            mesh_.openFoamMesh().time().path() + "/" +
             mesh_.openFoamMesh().time().constant() + "/" +
             mesh_.openFoamMesh().meshSubDir + "/faceColoring"
         );

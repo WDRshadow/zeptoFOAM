@@ -53,11 +53,11 @@ static deviceTransformExecutor deviceTransformExec = cpuTransformExecutor();
 
 inline void transform(const deviceField<tensor>& tt, deviceField<scalar>& val)
 {
-    Info << "dummy transformation" << endl;
+    // Info << "dummy transformation" << endl;
 }
 inline void transform(const deviceField<tensor>& tt, deviceField<tensor>& val)
 {
-    Info << "dummy transformation" << endl;
+    // Info << "dummy transformation" << endl;
 }
 
 //- Use rotational tensor to transform a vector.
