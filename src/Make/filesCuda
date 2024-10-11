@@ -34,3 +34,4 @@ TurbulenceModels/turbulenceModels/derivedFvPatchFields/wallFunctions/omegaWallFu
 TurbulenceModels/turbulenceModels/LES/WALE/cudaWALEExecutor.cu
 TurbulenceModels/turbulenceModels/linearViscousStress/cudaLVSExecutor.cu
 TurbulenceModels/turbulenceModels/Base/kOmegaSST/cudakOmegaSSTBaseExecutor.cu
+TurbulenceModels/turbulenceModels/DES/DESModel/cudaDESModelExecutor.cu

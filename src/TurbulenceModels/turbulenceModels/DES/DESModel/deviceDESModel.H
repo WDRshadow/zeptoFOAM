@@ -37,6 +37,7 @@ SourceFiles
 #define LESModels_deviceDESModel_H
 
 #include "deviceDESModelBase.H"
+#include "deviceDESModelExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -56,6 +57,9 @@ class deviceDESModel
     public deviceDESModelBase,
     public deviceLESeddyViscosity<BasicTurbulenceModel>
 {
+    // Executor associated with deviceDESModel. (CPU, GPU, openMP, etc.)
+    static deviceDESModelExecutor exec_;
+
     // Private Member Functions
 
         //- No copy construct

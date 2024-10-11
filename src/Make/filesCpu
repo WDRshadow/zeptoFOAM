@@ -3,6 +3,7 @@ TurbulenceModels/turbulenceModels/derivedFvPatchFields/wallFunctions/omegaWallFu
 TurbulenceModels/turbulenceModels/LES/WALE/cpuWALEExecutor.C
 TurbulenceModels/turbulenceModels/linearViscousStress/cpuLVSExecutor.C
 TurbulenceModels/turbulenceModels/Base/kOmegaSST/cpukOmegaSSTBaseExecutor.C
+TurbulenceModels/turbulenceModels/DES/DESModel/cpuDESModelExecutor.C
 finiteVolume/deviceMesh/cpuMeshExecutor.C
 finiteVolume/fields/fvPatchFields/derived/deviceFixedMean/cpuFixedMeanPatchFieldExecutor.C
 finiteVolume/fields/fvPatchFields/constraint/deviceProcessor/cpuProcessorPatchFieldExecutor.C

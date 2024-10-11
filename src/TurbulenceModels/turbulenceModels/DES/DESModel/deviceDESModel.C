@@ -28,6 +28,27 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+using deviceTurbModel = Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>;
+
+#define makeDESModelExecutor(deviceModel, exec)           \
+    template <> Foam::deviceDESModelExecutor              \
+    Foam::LESModels::deviceDESModel<deviceModel>::exec_ = \
+    Foam::exec();
+
+#define makeDESModelExecutors(exec)             \
+    makeDESModelExecutor(deviceTurbModel, exec)
+
+#ifdef have_cuda
+makeDESModelExecutors(cudaDESModelExecutor)
+#else
+makeDESModelExecutors(cpuDESModelExecutor)
+#endif
+
+// Sample executor call
+/* std::visit([&otherArguments](const auto& exec)
+               { exec.FunctionName(otherArguments); },
+                 exec_); */
+
 namespace Foam
 {
 namespace LESModels
