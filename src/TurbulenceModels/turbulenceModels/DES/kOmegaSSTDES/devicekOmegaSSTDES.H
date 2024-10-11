@@ -53,6 +53,7 @@ SourceFiles
 
 #include "deviceDESModel.H"
 #include "devicekOmegaSSTBase.H"
+#include "devicekOmegaSSTDESExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -70,6 +71,9 @@ class devicekOmegaSSTDES
 :
     public devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>
 {
+    // Executor associated with devicekOmegaSSTDES. (CPU, GPU, openMP, etc.)
+    static devicekOmegaSSTDESExecutor exec_;
+
     // Private Member Functions
 
         //- No copy construct
