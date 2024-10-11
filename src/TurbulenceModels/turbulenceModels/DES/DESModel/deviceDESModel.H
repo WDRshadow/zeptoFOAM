@@ -70,7 +70,7 @@ protected:
     // Protected Data
 
         //- Model-specific transition constant
-        scalar Ctrans_;
+        dimensionedScalar Ctrans_;
 
 
 public:
@@ -111,7 +111,7 @@ public:
         static tmp<deviceVolScalarField> Ssigma
         (
             const deviceVolTensorField& gradU,
-            const scalar& coeff
+            const dimensionedScalar& coeff
         );
 
         //- Return modified strain rate

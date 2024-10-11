@@ -88,11 +88,11 @@ protected:
 
         // Model coefficients
 
-            scalar kappa_;
+            dimensionedScalar kappa_;
 
             //- DES coefficients
-            scalar CDESkom_;
-            scalar CDESkeps_;
+            dimensionedScalar CDESkom_;
+            dimensionedScalar CDESkeps_;
 
 
     // Protected Member Functions

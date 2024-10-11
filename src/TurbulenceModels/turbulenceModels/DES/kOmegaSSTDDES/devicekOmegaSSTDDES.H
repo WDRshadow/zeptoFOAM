@@ -84,8 +84,8 @@ protected:
 
         // Model coefficients
 
-            scalar Cd1_;
-            scalar Cd2_;
+            dimensionedScalar Cd1_;
+            dimensionedScalar Cd2_;
 
 
     // Protected Member Functions

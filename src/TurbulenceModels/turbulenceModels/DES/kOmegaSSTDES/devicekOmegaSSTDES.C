@@ -38,18 +38,18 @@ namespace LESModels
 template<class BasicTurbulenceModel>
 void devicekOmegaSSTDES<BasicTurbulenceModel>::correctNut(const deviceVolScalarField& S2)
 {
-    /* // Correct the turbulence viscosity
+    // Correct the turbulence viscosity
     devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::correctNut(S2);
 
     // Correct the turbulence thermal diffusivity
-    BasicTurbulenceModel::correctNut(); */
+    BasicTurbulenceModel::correctNut();
 }
 
 
 template<class BasicTurbulenceModel>
 void devicekOmegaSSTDES<BasicTurbulenceModel>::correctNut()
 {
-    /* correctNut(2*magSqr(symm(fvc::grad(this->U_)))); */
+    /* correctNut(2*magSqr(symm(devicefvc::grad(this->U_)))); */
 }
 
 
@@ -60,14 +60,15 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::r
     const deviceVolScalarField& magGradU
 ) const
 {
-    /* const scalar eps(magGradU.dimensions(), SMALL);
+    const scalar eps = SMALL;
 
-    tmp<deviceVolScalarField> tr =
+    /* tmp<deviceVolScalarField> tr =
         min(nur/(max(magGradU, eps)*sqr(this->kappa_*this->y_)), scalar(10));
 
     tr.ref().boundaryFieldRef() == 0;
 
     return tr; */
+    return tmp<deviceVolScalarField>::New("TMP", magGradU.mesh(), Zero); // WIP: Remove when finished
 }
 
 
@@ -77,10 +78,10 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::S2
     const deviceVolTensorField& gradU
 ) const
 {
-    /* tmp<deviceVolScalarField> tS2 =
+    tmp<deviceVolScalarField> tS2 =
         devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::S2(gradU);
 
-    if (this->useSigma_)
+    /* if (this->useSigma_)
     {
         deviceVolScalarField& S2 = tS2.ref();
 
@@ -102,9 +103,9 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::S2
         S2 =
             pos(dTilda - lengthScaleRAS)*S2
           + (scalar(1) - pos(dTilda - lengthScaleRAS))*sqr(Ssigma);
-    }
+    } */
 
-    return tS2; */
+    return tS2;
 }
 
 
@@ -116,6 +117,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::dTilda
 ) const
 {
     /* return min(lengthScaleLES(CDES), lengthScaleRAS()); */
+    return tmp<deviceVolScalarField>::New("TMP", magGradU.mesh(), Zero); // WIP: Remove when finished
 }
 
 
@@ -128,6 +130,7 @@ tmp<deviceField<scalar>> devicekOmegaSSTDES<BasicTurbulenceModel>::epsilonByk
 {
     /* deviceVolScalarField CDES(this->CDES(F1));
     return sqrt(this->k_())/dTilda(mag(gradU), CDES)()(); */
+    return tmp<deviceField<scalar>>::New(gradU.internalField().size(), Zero); // WIP: Remove when finished
 }
 
 
@@ -138,13 +141,13 @@ tmp<deviceField<scalar>> devicekOmegaSSTDES<BasicTurbulenceModel>::GbyNu0
     const deviceVolScalarField& S2
 ) const
 {
-    /* if (this->useSigma_)
+    if (this->useSigma_)
     {
-        return S2();
+        return tmp<deviceField<scalar>>::New(S2.internalField());
     }
 
     return
-        devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::GbyNu0(gradU, S2); */
+        devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::GbyNu0(gradU, S2);
 }
 
 
@@ -156,7 +159,7 @@ tmp<deviceField<scalar>> devicekOmegaSSTDES<BasicTurbulenceModel>::GbyNu
     const deviceField<scalar>& S2
 ) const
 {
-    /* return GbyNu0; // Unlimited */
+    return GbyNu0; // Unlimited
 }
 
 
@@ -185,17 +188,7 @@ devicekOmegaSSTDES<BasicTurbulenceModel>::devicekOmegaSSTDES
         phi,
         transport,
         propertiesName
-    ) /* ,
-
-            const word& type,
-            const alphaField& alpha,
-            const rhoField& rho,
-            const deviceVolVectorField& U,
-            const deviceSurfaceScalarField& alphaRhoPhi,
-            const deviceSurfaceScalarField& phi,
-            const transportModel& transport,
-            const word& propertiesName = deviceturbulenceModel::propertiesName
-
+    ),
     useSigma_
     (
         Switch::getOrAddToDict
@@ -231,9 +224,9 @@ devicekOmegaSSTDES<BasicTurbulenceModel>::devicekOmegaSSTDES
             this->coeffDict_,
             0.60
         )
-    ) */
+    )
 {
-    /* // Note: Ctrans coeff is model specific; for k-w = 60
+    // Note: Ctrans coeff is model specific; for k-w = 60
     this->Ctrans_ =
         dimensioned<scalar>::getOrAddToDict("Ctrans", this->coeffDict_, 60.0);
 
@@ -245,7 +238,7 @@ devicekOmegaSSTDES<BasicTurbulenceModel>::devicekOmegaSSTDES
             << endl;
 
         this->printCoeffs(type);
-    } */
+    }
 }
 
 
@@ -254,7 +247,7 @@ devicekOmegaSSTDES<BasicTurbulenceModel>::devicekOmegaSSTDES
 template<class BasicTurbulenceModel>
 bool devicekOmegaSSTDES<BasicTurbulenceModel>::read()
 {
-    /* if (devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::read())
+    if (devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::read())
     {
         useSigma_.readIfPresent("useSigma", this->coeffDict());
         kappa_.readIfPresent(this->coeffDict());
@@ -264,7 +257,7 @@ bool devicekOmegaSSTDES<BasicTurbulenceModel>::read()
         return true;
     }
 
-    return false; */
+    return false;
 }
 
 
@@ -272,10 +265,11 @@ template<class BasicTurbulenceModel>
 Foam::tmp<Foam::deviceVolScalarField>
 devicekOmegaSSTDES<BasicTurbulenceModel>::lengthScaleRAS() const
 {
-    /* const deviceVolScalarField& k = this->k_;
+    const deviceVolScalarField& k = this->k_;
     const deviceVolScalarField& omega = this->omega_;
 
-    return sqrt(k)/(this->betaStar_*omega); */
+    /* return sqrt(k)/(this->betaStar_*omega); */
+    return tmp<deviceVolScalarField>::New("TMP", k.mesh(), Zero); // WIP: Remove when finished
 }
 
 
@@ -286,18 +280,18 @@ devicekOmegaSSTDES<BasicTurbulenceModel>::lengthScaleLES
     const deviceVolScalarField& CDES
 ) const
 {
-    /* return CDES*this->delta(); */
+    return CDES*this->delta();
 }
 
 
 template<class BasicTurbulenceModel>
 tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::LESRegion() const
 {
-    /* const deviceVolScalarField& k = this->k_;
+    const deviceVolScalarField& k = this->k_;
     const deviceVolScalarField& omega = this->omega_;
-    const volVectorField& U = this->U_;
+    const deviceVolVectorField& U = this->U_;
 
-    const deviceVolScalarField CDkOmega
+    /* const deviceVolScalarField CDkOmega
     (
         (2*this->alphaOmega2_)*(fvc::grad(k) & fvc::grad(omega))/omega
     );
@@ -309,6 +303,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::LESRegion() 
         IOobject::scopedName("DES", "LESRegion"),
         neg(dTilda(mag(fvc::grad(U)), CDES(F1)) - lengthScaleRAS())
     ); */
+    return tmp<deviceVolScalarField>::New("TMP", k.mesh(), Zero); // WIP: Remove when finished
 }
 
 

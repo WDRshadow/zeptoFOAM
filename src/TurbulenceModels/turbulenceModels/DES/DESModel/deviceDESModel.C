@@ -59,7 +59,7 @@ deviceDESModel<BasicTurbulenceModel>::deviceDESModel
         transport,
         propertiesName
     ),
-    Ctrans_(Zero)
+    Ctrans_(dimless, Zero)
 {
     // Note: Ctrans is model-specific and initialised in derived classes
 }
@@ -70,12 +70,12 @@ deviceDESModel<BasicTurbulenceModel>::deviceDESModel
 template<class BasicTurbulenceModel>
 bool deviceDESModel<BasicTurbulenceModel>::read()
 {
-    /* if (LESeddyViscosity<BasicTurbulenceModel>::read())
+    if (deviceLESeddyViscosity<BasicTurbulenceModel>::read())
     {
         Ctrans_.readIfPresent(this->coeffDict());
 
         return true;
-    } */
+    }
 
     return false;
 }
@@ -85,11 +85,11 @@ template<class BasicTurbulenceModel>
 tmp<deviceVolScalarField> deviceDESModel<BasicTurbulenceModel>::Ssigma
 (
     const deviceVolTensorField& gradU,
-    const scalar& coeff
+    const dimensionedScalar& coeff
 )
 {
     // Limiter
-    /* const dimensionedScalar eps0(dimless, SMALL);
+    const dimensionedScalar eps0(dimless, SMALL);
     const dimensionedScalar eps2(dimless/sqr(dimTime), SMALL);
     const dimensionedScalar eps4(dimless/pow4(dimTime), SMALL);
     const dimensionedScalar max2(dimless/sqr(dimTime), GREAT);
@@ -104,7 +104,7 @@ tmp<deviceVolScalarField> deviceDESModel<BasicTurbulenceModel>::Ssigma
         tensor::min
     );
 
-    const deviceVolTensorField G(max(min(gradU.T() & gradU, maxTen2), minTen2));
+    /* const deviceVolTensorField G(max(min(gradU.T() & gradU, maxTen2), minTen2));
 
     // Tensor invariants
     const deviceVolScalarField I1(tr(G));
@@ -149,6 +149,7 @@ tmp<deviceVolScalarField> deviceDESModel<BasicTurbulenceModel>::Ssigma
        *(sigma1 - sigma2)
        *(sigma2 - sigma3)
        /max(sqr(sigma1), eps2); */
+    return tmp<deviceVolScalarField>::New("TMP", gradU.mesh(), Zero); // WIP: Remove when finished
 }
 
 
@@ -165,13 +166,12 @@ tmp<deviceVolScalarField> deviceDESModel<BasicTurbulenceModel>::Ssigma
 template<class BasicTurbulenceModel>
 tmp<deviceVolScalarField> deviceDESModel<BasicTurbulenceModel>::fd() const
 {
-    /* return deviceVolScalarField::New
+    return tmp<deviceVolScalarField>::New
     (
         "fd",
-        IOobject::NO_REGISTER,
         this->mesh_,
-        dimensionedScalar(dimless, Zero)
-    ); */
+        Zero
+    );
 }
 
 
