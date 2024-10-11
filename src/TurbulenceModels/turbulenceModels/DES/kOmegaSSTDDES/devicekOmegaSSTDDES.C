@@ -28,6 +28,27 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+using deviceTurbModel = Foam::deviceIncompressibleTurbulenceModel<Foam::deviceTransportModel>;
+
+#define makekOmegaSSTDDESExecutor(deviceModel, exec)           \
+    template <> Foam::devicekOmegaSSTDDESExecutor              \
+    Foam::LESModels::devicekOmegaSSTDDES<deviceModel>::exec_ = \
+    Foam::exec();
+
+#define makekOmegaSSTDDESExecutors(exec)             \
+    makekOmegaSSTDDESExecutor(deviceTurbModel, exec)
+
+#ifdef have_cuda
+makekOmegaSSTDDESExecutors(cudakOmegaSSTDDESExecutor)
+#else
+makekOmegaSSTDDESExecutors(cpukOmegaSSTDDESExecutor)
+#endif
+
+// Sample executor call
+/* std::visit([&otherArguments](const auto& exec)
+               { exec.FunctionName(otherArguments); },
+                 exec_); */
+
 namespace Foam
 {
 namespace LESModels

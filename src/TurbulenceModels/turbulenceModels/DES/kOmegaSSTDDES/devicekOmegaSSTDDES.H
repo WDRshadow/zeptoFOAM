@@ -50,6 +50,7 @@ SourceFiles
 #define Foam_devicekOmegaSSTDDES_H
 
 #include "devicekOmegaSSTDES.H"
+#include "devicekOmegaSSTDDESExecutor.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -67,6 +68,10 @@ class devicekOmegaSSTDDES
 :
     public devicekOmegaSSTDES<BasicTurbulenceModel>
 {
+
+    // Executor associated with devicekOmegaSSTDDES. (CPU, GPU, openMP, etc.)
+    static devicekOmegaSSTDDESExecutor exec_;
+
     // Private Member Functions
 
         //- Return the shielding function field
