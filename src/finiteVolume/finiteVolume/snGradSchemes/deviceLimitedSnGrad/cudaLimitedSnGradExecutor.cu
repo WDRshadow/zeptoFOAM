@@ -110,17 +110,20 @@ void cudaLimitedSnGradExecutor::computeLimiterExecutor
     for (label patchi = 0; patchi < nPatches; ++patchi)
     {
         const label nPatchFaces = limiter.boundaryField()[patchi].size();
-        const int numBlocks = SET_NUM_BLOCKS(nPatchFaces);
-        cudaComputeLimiterExecutor<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
-        (
-            nPatchFaces,
-            SMALL,
-            limitCoeff,
-            reinterpret_cast<const double*>(vfSnGrad.boundaryField()[patchi].cdata()),
-            reinterpret_cast<const double*>(corr.boundaryField()[patchi].cdata()),
-            limiter.boundaryField()[patchi].data()
-        );
-        CHECK_LAST_CUDA_ERROR();
+        if(nPatchFaces)
+        {
+            const int numBlocks = SET_NUM_BLOCKS(nPatchFaces);
+            cudaComputeLimiterExecutor<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+            (
+                nPatchFaces,
+                SMALL,
+                limitCoeff,
+                reinterpret_cast<const double*>(vfSnGrad.boundaryField()[patchi].cdata()),
+                reinterpret_cast<const double*>(corr.boundaryField()[patchi].cdata()),
+                limiter.boundaryField()[patchi].data()
+            );
+            CHECK_LAST_CUDA_ERROR();
+        }
     }
 
     return;
