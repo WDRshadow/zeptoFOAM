@@ -25,6 +25,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "devicekOmegaSSTDDES.H"
+#include "deviceGeometricField.H"
+#include "deviceGeometricFieldFunctions.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -232,8 +234,7 @@ bool devicekOmegaSSTDDES<BasicTurbulenceModel>::read()
 template<class BasicTurbulenceModel>
 tmp<deviceVolScalarField> devicekOmegaSSTDDES<BasicTurbulenceModel>::fd() const
 {
-    /* return fd(mag(fvc::grad(this->U_))); */
-    return tmp<deviceVolScalarField>::New("TMP", this->mesh_, Zero); // WIP: Remove when finished
+    return fd(mag(devicefvc::grad(this->U_).ref()));
 }
 
 
