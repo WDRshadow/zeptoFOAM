@@ -51,7 +51,7 @@ void cudaFvcDdtPhiCoeff
             magPhiCorr += phiCorrPtr[nComps*facei+cmpt]*
                             phiCorrPtr[nComps*facei+cmpt];
         }
-        magPhi = std::sqrt(magPhi);
+        magPhi = sqrt(magPhi);
         magPhiCorr = sqrt(magPhiCorr);
         ddtCouplingCoeff[facei] -= min
         (

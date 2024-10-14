@@ -436,8 +436,14 @@ Foam::deviceGeometricField<Type, PatchField, GeoMesh>::oldTime() const
             field0Ptr_ = new deviceGeometricField<Type, PatchField, GeoMesh>
             (
                 this->name_ + "_0",
-                this->mesh_
+                this->mesh_,
+                Foam::Zero
             );
+        }
+        
+        if(!this->name().ends_with("_0"))
+        {
+            this->timeIndex_ = this->mesh().openFoamMesh().time().timeIndex();
         }
     }
     else
