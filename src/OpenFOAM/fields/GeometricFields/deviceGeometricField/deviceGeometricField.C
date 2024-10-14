@@ -404,12 +404,7 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::storeOldTime() const
     if (field0Ptr_)
     {
         field0Ptr_->storeOldTime();
-        field0Ptr_->internalField_ = this->internalField_;
-        label numPatches = this->mesh_.boundaryMesh().size();
-        for (label patchi = 0; patchi < numPatches; ++patchi)
-        {
-            field0Ptr_->boundaryField_[patchi] = this->boundaryField_[patchi];
-        }
+        *field0Ptr_ = *this;
         field0Ptr_->timeIndex_ = this->timeIndex_;
     }
 }
@@ -559,8 +554,7 @@ void Foam::deviceGeometricField<Type, PatchField, GeoMesh>::operator=
     label numPatches = this->boundaryField_.numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-        if (std::is_same<PatchField<Type>, fvsPatchField<Type>>::value &&
-            this->boundaryField_[patchi].type() == "symmetry")
+        if (std::is_same<PatchField<Type>, fvsPatchField<Type>>::value)
         {
             // Avoid calling "evaluate" function for symmetry patches of surface fields - UGLY
             deviceField<Type>& fld = *dynamic_cast<deviceField<Type>*>(&(this->boundaryField_[patchi]));
