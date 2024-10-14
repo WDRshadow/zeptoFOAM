@@ -895,7 +895,8 @@ Foam::tmp<Foam::deviceGeometricField<Foam::scalar, PatchField, GeoMesh>> Foam::o
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * //
 
-//#include "deviceGeometricFieldFunctions.C"
+#include "deviceGeometricFieldFunctions.C"
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define maketmpVolumeFieldUnaryGlobalOperator(TypeA, PatchField, GeoMesh, Op)                       \
@@ -997,4 +998,5 @@ makeVolumeField(Foam::tensor, Foam::fvsPatchField, Foam::surfaceMesh)
 
 maketmptmpVolumeFieldGlobalOperatorInner(Foam::fvPatchField, Foam::volMesh, &)
 maketmptmpVolumeFieldGlobalOperatorInner(Foam::fvsPatchField, Foam::surfaceMesh, &)
+
 // ************************************************************************* //
