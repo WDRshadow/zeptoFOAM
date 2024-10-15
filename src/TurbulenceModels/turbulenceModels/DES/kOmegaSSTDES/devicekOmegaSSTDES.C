@@ -129,8 +129,8 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::r
 {
     tmp<deviceVolScalarField> tr = tmp<deviceVolScalarField>::New("tr", magGradU.mesh(), Zero);
 
-    scalar& kappa = this->kappa_.value();
-    deviceVolScalarField& y = this->y_;
+    const scalar& kappa = this->kappa_.value();
+    const deviceVolScalarField& y = this->y_;
 
     // Internal field
     const deviceField<scalar>& inur = nur.internalField();
@@ -162,7 +162,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::r
     );
 
     // Boundary patches
-    const label nPatches = gradU.boundaryField().numPatches();
+    const label nPatches = magGradU.boundaryField().numPatches();
     for (label patchi = 0; patchi < nPatches; ++patchi)
     {
         const deviceField<scalar>& pnur = nur.boundaryField()[patchi];
