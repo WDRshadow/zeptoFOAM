@@ -169,5 +169,69 @@ scalar max(const deviceVolScalarField& fld)
     return maxValue;
 }
 
+tmp<deviceVolScalarField>
+min
+(
+    const tmp<deviceVolScalarField>& fld1,
+    const tmp<deviceVolScalarField>& fld2
+)
+{
+    tmp<deviceVolScalarField> tsf
+    (
+        new deviceVolScalarField
+        (
+            "sf-min",
+            fld1().mesh()
+        )
+    );
+
+    deviceVolScalarField& osf = tsf.ref();
+    osf.internalField() = min(fld1().internalField(), fld2().internalField()).ref();
+
+    for (Foam::label patchi = 0; patchi < fld1().boundaryField().numPatches(); ++patchi)
+    {
+        osf.boundaryField()[patchi] = min(fld1().boundaryField()[patchi], fld2().boundaryField()[patchi]).ref();
+    }
+
+    return tsf;
+}
+
+tmp<deviceVolScalarField>
+min
+(
+    const deviceVolScalarField& fld,
+    const dimensionedScalar& val
+)
+{
+    tmp<deviceVolScalarField> tfldMod
+    (
+        new deviceVolScalarField
+        (
+            "sf-min",
+            fld.mesh()
+        )
+    );
+    deviceVolScalarField& fldMod = tfldMod.ref();
+    fldMod.internalField() = min(fld.internalField(), val.value())();
+
+    for(label patchi=0; patchi<fld.boundaryField().numPatches(); ++patchi)
+    {
+        fldMod.boundaryField()[patchi] = min(fld.boundaryField()[patchi], val.value())();
+    }
+
+    return tfldMod;
+}
+
+tmp<deviceVolScalarField>
+min
+(
+    deviceVolScalarField& fld,
+    const dimensionedScalar& val
+)
+{
+    return min(const_cast<const deviceVolScalarField&>(fld), val);
+}
+
+
 }
 // ************************************************************************* //

@@ -63,6 +63,11 @@ tmp<deviceVolScalarField> max(deviceVolScalarField& fld, const dimensionedScalar
 scalar min(const deviceVolScalarField& fld);
 scalar max(const deviceVolScalarField& fld);
 
+//- Device volume scalar field min functions
+tmp<deviceVolScalarField> min(const tmp<deviceVolScalarField>& fld1, const tmp<deviceVolScalarField>& fld2);
+tmp<deviceVolScalarField> min(const deviceVolScalarField& fld, const dimensionedScalar& val);
+tmp<deviceVolScalarField> min(deviceVolScalarField& fld, const dimensionedScalar& val);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
