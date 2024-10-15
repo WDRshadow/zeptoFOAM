@@ -32,6 +32,8 @@ SourceFiles
 #ifndef cuda_kOmegaSSTDES_Executor_H
 #define cuda_kOmegaSSTDES_Executor_H
 
+#include "deviceField.H"
+
 namespace Foam
 {
 
@@ -43,12 +45,44 @@ public:
 
     ~cudakOmegaSSTDESExecutor() {};
 
-    /*
-    // Sample executor
-    void FunctionName
+    void correctNutExecutor
     (
-        otherArgsType& otherArguments
-    ) const; */
+        const deviceField<tensor>& gradU,
+        deviceField<scalar>& S2
+    ) const;
+
+    void rExecutor
+    (
+        const scalar kappa,
+        const deviceField<scalar>& nur,
+        const deviceField<scalar>& magGradU,
+        const deviceField<scalar>& y,
+        deviceField<scalar>& tr
+    ) const;
+
+    void computeCDkOmegaExecutor
+    (
+        const scalar alphaOmega2,
+        const deviceField<vector>& gradk,
+        const deviceField<vector>& gradOmega,
+        const deviceField<scalar>& omega,
+        deviceField<scalar>& CDkOmega
+    ) const;
+
+    void computeS2Executor
+    (
+        const deviceField<scalar>& dTilda,
+        const deviceField<scalar>& lengthScaleRAS,
+        const deviceField<scalar>& Ssigma,
+        deviceField<scalar>& S2
+    ) const;
+
+    void computeNegdTMinusLSRASExecutor
+    (
+        const deviceField<scalar>& dTilda,
+        const deviceField<scalar>& lengthScaleRAS,
+        deviceField<scalar>& result
+    ) const;
 
 };
 

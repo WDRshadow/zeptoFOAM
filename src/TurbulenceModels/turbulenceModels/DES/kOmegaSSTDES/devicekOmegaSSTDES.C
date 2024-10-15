@@ -65,7 +65,58 @@ void devicekOmegaSSTDES<BasicTurbulenceModel>::correctNut(const deviceVolScalarF
 template<class BasicTurbulenceModel>
 void devicekOmegaSSTDES<BasicTurbulenceModel>::correctNut()
 {
-    /* correctNut(2*magSqr(symm(devicefvc::grad(this->U_)))); */
+    const tmp<deviceVolTensorField> tgradU = devicefvc::grad(this->U_);
+    const deviceVolTensorField& gradU = tgradU.cref();
+    tmp<deviceVolScalarField> tS2 = tmp<deviceVolScalarField>::New("S2", gradU.mesh(), Zero);
+    deviceVolScalarField& S2 = tS2.ref();
+
+    // Internal field
+    const deviceField<tensor>& igradU = gradU.internalField();
+    deviceField<scalar>& iS2 = S2.internalField();
+
+    std::visit
+    (
+        [
+            &igradU,
+            &iS2
+        ]
+        (const auto& exec)
+        {
+            exec.correctNutExecutor
+            (
+                igradU,
+                iS2
+            );
+        },
+        exec_
+    );
+
+    // Boundary patches
+    const label nPatches = gradU.boundaryField().numPatches();
+    for (label patchi = 0; patchi < nPatches; ++patchi)
+    {
+        const deviceField<tensor>& pgradU = gradU.boundaryField()[patchi];
+        deviceField<scalar>& pS2 = S2.boundaryField()[patchi];
+
+        std::visit
+        (
+            [
+                &pgradU,
+                &pS2
+            ]
+            (const auto& exec)
+            {
+                exec.correctNutExecutor
+                (
+                    pgradU,
+                    pS2
+                );
+            },
+            exec_
+        );
+    }
+
+    correctNut(S2);
 }
 
 
@@ -76,15 +127,76 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::r
     const deviceVolScalarField& magGradU
 ) const
 {
-    const scalar eps = SMALL;
+    tmp<deviceVolScalarField> tr = tmp<deviceVolScalarField>::New("tr", magGradU.mesh(), Zero);
 
-    /* tmp<deviceVolScalarField> tr =
-        min(nur/(max(magGradU, eps)*sqr(this->kappa_*this->y_)), scalar(10));
+    scalar& kappa = this->kappa_.value();
+    deviceVolScalarField& y = this->y_;
 
-    tr.ref().boundaryFieldRef() == 0;
+    // Internal field
+    const deviceField<scalar>& inur = nur.internalField();
+    const deviceField<scalar>& imagGradU = magGradU.internalField();
+    const deviceField<scalar>& iy = y.internalField();
+    deviceField<scalar>& itr = tr.ref().internalField();
 
-    return tr; */
-    return tmp<deviceVolScalarField>::New("TMP", magGradU.mesh(), Zero); // WIP: Remove when finished
+    std::visit
+    (
+        [
+            kappa,
+            &inur,
+            &imagGradU,
+            &iy,
+            &itr
+        ]
+        (const auto& exec)
+        {
+            exec.rExecutor
+            (
+                kappa,
+                inur,
+                imagGradU,
+                iy,
+                itr
+            );
+        },
+        exec_
+    );
+
+    // Boundary patches
+    const label nPatches = gradU.boundaryField().numPatches();
+    for (label patchi = 0; patchi < nPatches; ++patchi)
+    {
+        const deviceField<scalar>& pnur = nur.boundaryField()[patchi];
+        const deviceField<scalar>& pmagGradU = magGradU.boundaryField()[patchi];
+        const deviceField<scalar>& py = y.boundaryField()[patchi];
+        deviceField<scalar>& ptr = tr.ref().boundaryField()[patchi];
+
+        std::visit
+        (
+            [
+                kappa,
+                &pnur,
+                &pmagGradU,
+                &py,
+                &ptr
+            ]
+            (const auto& exec)
+            {
+                exec.rExecutor
+                (
+                    kappa,
+                    pnur,
+                    pmagGradU,
+                    py,
+                    ptr
+                );
+            },
+            exec_
+        );
+    }
+
+    // tr.ref().boundaryFieldRef() == 0;
+
+    return tr;
 }
 
 
@@ -97,17 +209,83 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::S2
     tmp<deviceVolScalarField> tS2 =
         devicekOmegaSSTBase<deviceDESModel<BasicTurbulenceModel>>::S2(gradU);
 
-    /* if (this->useSigma_)
+    if (this->useSigma_)
     {
         deviceVolScalarField& S2 = tS2.ref();
 
         const deviceVolScalarField& k = this->k_;
         const deviceVolScalarField& omega = this->omega_;
 
-        const deviceVolScalarField CDkOmega
+        const scalar& alphaOmega2 = this->alphaOmega2_.value();
+
+        const tmp<deviceVolVectorField> tgradk = devicefvc::grad(k);
+        const deviceVolVectorField gradk = tgradk.cref();
+        const tmp<deviceVolVectorField> tgradOmega = devicefvc::grad(omega);
+        const deviceVolVectorField gradOmega = tgradOmega.cref();
+
+        tmp<deviceVolScalarField> tCDkOmega = tmp<deviceVolScalarField>::New("CDkOmega", gradU.mesh(), Zero);
+        deviceVolScalarField& CDkOmega = tCDkOmega.ref();
+
+        // Internal field
+        const deviceField<vector>& igradk = gradk.internalField();
+        const deviceField<vector>& igradOmega = gradOmega.internalField();
+        const deviceField<scalar>& iomega = omega.internalField();
+        deviceField<scalar>& iCDkOmega = CDkOmega.internalField();
+
+        std::visit
         (
-            (2*this->alphaOmega2_)*(fvc::grad(k) & fvc::grad(omega))/omega
+            [
+                alphaOmega2,
+                &igradk,
+                &igradOmega,
+                &iomega,
+                &iCDkOmega
+            ]
+            (const auto& exec)
+            {
+                exec.computeCDkOmegaExecutor
+                (
+                    alphaOmega2,
+                    igradk,
+                    igradOmega,
+                    iomega,
+                    iCDkOmega
+                );
+            },
+            exec_
         );
+
+        // Boundary patches
+        for (label patchi = 0; patchi < CDkOmega.boundaryField().numPatches(); ++patchi)
+        {
+            const deviceField<vector>& pgradk = gradk.boundaryField()[patchi];
+            const deviceField<vector>& pgradOmega = gradOmega.boundaryField()[patchi];
+            const deviceField<scalar>& pomega = omega.boundaryField()[patchi];
+            deviceField<scalar>& pCDkOmega = CDkOmega.boundaryField()[patchi];
+
+            std::visit
+            (
+                [
+                    alphaOmega2,
+                    &pgradk,
+                    &pgradOmega,
+                    &pomega,
+                    &pCDkOmega
+                ]
+                (const auto& exec)
+                {
+                    exec.computeCDkOmegaExecutor
+                    (
+                        alphaOmega2,
+                        pgradk,
+                        pgradOmega,
+                        pomega,
+                        pCDkOmega
+                    );
+                },
+                exec_
+            );
+        }
 
         const deviceVolScalarField F1(this->F1(CDkOmega));
 
@@ -116,10 +294,65 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::S2
         const deviceVolScalarField lengthScaleRAS(this->lengthScaleRAS());
         const deviceVolScalarField Ssigma(this->Ssigma(gradU));
 
-        S2 =
-            pos(dTilda - lengthScaleRAS)*S2
-          + (scalar(1) - pos(dTilda - lengthScaleRAS))*sqr(Ssigma);
-    } */
+        // Internal field
+        const deviceField<scalar>& idTilda = dTilda.internalField();
+        const deviceField<scalar>& ilengthScaleRAS = lengthScaleRAS.internalField();
+        const deviceField<scalar>& iSsigma = Ssigma.internalField();
+        deviceField<scalar>& iS2 = S2.internalField();
+
+        std::visit
+        (
+            [
+                &idTilda,
+                &ilengthScaleRAS,
+                &iSsigma,
+                &iS2
+            ]
+            (const auto& exec)
+            {
+                exec.computeS2Executor
+                (
+                    idTilda,
+                    ilengthScaleRAS,
+                    iSsigma,
+                    iS2
+                );
+            },
+            exec_
+        );
+
+        // Boundary patches
+        for (label patchi = 0; patchi < S2.boundaryField().numPatches(); ++patchi)
+        {
+            const deviceField<scalar>& pdTilda = dTilda.boundaryField()[patchi];
+            const deviceField<scalar>& plengthScaleRAS = lengthScaleRAS.boundaryField()[patchi];
+            const deviceField<scalar>& pSsigma = Ssigma.boundaryField()[patchi];
+            deviceField<scalar>& pS2 = S2.boundaryField()[patchi];
+
+            std::visit
+            (
+                [
+                    &pdTilda,
+                    &plengthScaleRAS,
+                    &pSsigma,
+                    &pS2
+                ]
+                (const auto& exec)
+                {
+                    exec.computeS2Executor
+                    (
+                        pdTilda,
+                        plengthScaleRAS,
+                        pSsigma,
+                        pS2
+                    );
+                },
+                exec_
+            );        /* S2 = pos(dTilda - lengthScaleRAS)*S2
+          + (scalar(1) - pos(dTilda - lengthScaleRAS))*sqr(Ssigma); // where pos(s) = (s > 0) ? 1 : 0*/
+        }
+
+    }
 
     return tS2;
 }
@@ -132,8 +365,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::dTilda
     const deviceVolScalarField& CDES
 ) const
 {
-    /* return min(lengthScaleLES(CDES), lengthScaleRAS()); */
-    return tmp<deviceVolScalarField>::New("TMP", magGradU.mesh(), Zero); // WIP: Remove when finished
+    return min(lengthScaleLES(CDES), lengthScaleRAS());
 }
 
 
@@ -144,9 +376,8 @@ tmp<deviceField<scalar>> devicekOmegaSSTDES<BasicTurbulenceModel>::epsilonByk
     const deviceVolTensorField& gradU
 ) const
 {
-    /* deviceVolScalarField CDES(this->CDES(F1));
-    return sqrt(this->k_())/dTilda(mag(gradU), CDES)()(); */
-    return tmp<deviceField<scalar>>::New(gradU.internalField().size(), Zero); // WIP: Remove when finished
+    deviceVolScalarField CDES(this->CDES(F1));
+    return sqrt(this->k_.internalField())()/dTilda(mag(gradU), CDES)().internalField();
 }
 
 
@@ -283,9 +514,8 @@ devicekOmegaSSTDES<BasicTurbulenceModel>::lengthScaleRAS() const
 {
     const deviceVolScalarField& k = this->k_;
     const deviceVolScalarField& omega = this->omega_;
-
-    /* return sqrt(k)/(this->betaStar_*omega); */
-    return tmp<deviceVolScalarField>::New("TMP", k.mesh(), Zero); // WIP: Remove when finished
+    const scalar& betaStar = this->betaStar_.value();
+    return sqrt(k)/(omega*betaStar);
 }
 
 
@@ -307,19 +537,139 @@ tmp<deviceVolScalarField> devicekOmegaSSTDES<BasicTurbulenceModel>::LESRegion() 
     const deviceVolScalarField& omega = this->omega_;
     const deviceVolVectorField& U = this->U_;
 
-    /* const deviceVolScalarField CDkOmega
+    const scalar& alphaOmega2 = this->alphaOmega2_.value();
+
+    const tmp<deviceVolVectorField> tgradk = devicefvc::grad(k);
+    const deviceVolVectorField gradk = tgradk.cref();
+    const tmp<deviceVolVectorField> tgradOmega = devicefvc::grad(omega);
+    const deviceVolVectorField gradOmega = tgradOmega.cref();
+
+    tmp<deviceVolScalarField> tCDkOmega = tmp<deviceVolScalarField>::New("CDkOmega", U.mesh(), Zero);
+    deviceVolScalarField& CDkOmega = tCDkOmega.ref();
+
+    // Internal field
+    const deviceField<vector>& igradk = gradk.internalField();
+    const deviceField<vector>& igradOmega = gradOmega.internalField();
+    const deviceField<scalar>& iomega = omega.internalField();
+    deviceField<scalar>& iCDkOmega = CDkOmega.internalField();
+
+    std::visit
     (
-        (2*this->alphaOmega2_)*(fvc::grad(k) & fvc::grad(omega))/omega
+        [
+            alphaOmega2,
+            &igradk,
+            &igradOmega,
+            &iomega,
+            &iCDkOmega
+        ]
+        (const auto& exec)
+        {
+            exec.computeCDkOmegaExecutor
+            (
+                alphaOmega2,
+                igradk,
+                igradOmega,
+                iomega,
+                iCDkOmega
+            );
+        },
+        exec_
     );
 
-    const deviceVolScalarField F1(this->F1(CDkOmega));
+    // Boundary patches
+    for (label patchi = 0; patchi < CDkOmega.boundaryField().numPatches(); ++patchi)
+    {
+        const deviceField<vector>& pgradk = gradk.boundaryField()[patchi];
+        const deviceField<vector>& pgradOmega = gradOmega.boundaryField()[patchi];
+        const deviceField<scalar>& pomega = omega.boundaryField()[patchi];
+        deviceField<scalar>& pCDkOmega = CDkOmega.boundaryField()[patchi];
 
-    return tmp<deviceVolScalarField>::New
+        std::visit
+        (
+            [
+                alphaOmega2,
+                &pgradk,
+                &pgradOmega,
+                &pomega,
+                &pCDkOmega
+            ]
+            (const auto& exec)
+            {
+                exec.computeCDkOmegaExecutor
+                (
+                    alphaOmega2,
+                    pgradk,
+                    pgradOmega,
+                    pomega,
+                    pCDkOmega
+                );
+            },
+            exec_
+        );
+    }
+
+    const deviceVolScalarField F1(this->F1(CDkOmega));
+    const deviceVolScalarField dTilda(this->dTilda(mag(devicefvc::grad(U)()), CDES(F1)));
+    const deviceVolScalarField lengthScaleRAS(this->lengthScaleRAS());
+    tmp<deviceVolScalarField> result = tmp<deviceVolScalarField>::New
     (
         IOobject::scopedName("DES", "LESRegion"),
-        neg(dTilda(mag(fvc::grad(U)), CDES(F1)) - lengthScaleRAS())
-    ); */
-    return tmp<deviceVolScalarField>::New("TMP", k.mesh(), Zero); // WIP: Remove when finished
+        k.mesh(),
+        Zero
+    );
+
+    // Internal field
+    const deviceField<scalar>& idTilda = dTilda.internalField();
+    const deviceField<scalar>& ilengthScaleRAS = lengthScaleRAS.internalField();
+    deviceField<scalar>& iresult = result.ref().internalField();
+
+    std::visit
+    (
+        [
+            &idTilda,
+            &ilengthScaleRAS,
+            &iresult
+        ]
+        (const auto& exec)
+        {
+            exec.computeNegdTMinusLSRASExecutor
+            (
+                idTilda,
+                ilengthScaleRAS,
+                iresult
+            );
+        },
+        exec_
+    );
+
+    // Boundary patches
+    for (label patchi = 0; patchi < result.ref().boundaryField().numPatches(); ++patchi)
+    {
+        const deviceField<scalar>& pdTilda = dTilda.boundaryField()[patchi];
+        const deviceField<scalar>& plengthScaleRAS = lengthScaleRAS.boundaryField()[patchi];
+        deviceField<scalar>& presult = result.ref().boundaryField()[patchi];
+
+        std::visit
+        (
+            [
+                &pdTilda,
+                &plengthScaleRAS,
+                &presult
+            ]
+            (const auto& exec)
+            {
+                exec.computeNegdTMinusLSRASExecutor
+                (
+                    pdTilda,
+                    plengthScaleRAS,
+                    presult
+                );
+            },
+            exec_
+        );
+    }
+
+    return result;
 }
 
 
