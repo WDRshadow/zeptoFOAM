@@ -471,6 +471,10 @@ tmp<deviceGeometricField<scalar, PatchField, GeoMesh>> operator&
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+#include "deviceGeometricFieldFunctions.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
 #endif
 
 // ************************************************************************* //
