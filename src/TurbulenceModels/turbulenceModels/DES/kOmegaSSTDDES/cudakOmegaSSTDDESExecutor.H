@@ -50,9 +50,9 @@ public:
     void fd
     (
         scalar Cd1,
-	scalar Cd2,
-	const deviceVolScalarField& r,
-        deviceVolScalarField& fd	
+        scalar Cd2,
+        const deviceVolScalarField& r,
+        deviceVolScalarField& fd
     ) const;
 };
 

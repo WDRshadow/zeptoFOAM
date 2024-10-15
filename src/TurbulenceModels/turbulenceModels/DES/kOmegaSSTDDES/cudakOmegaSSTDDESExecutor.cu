@@ -60,8 +60,8 @@ void Foam::cudakOmegaSSTDDESExecutor::fd
     cudaComputeFd<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
     (
         r.internalField().size(),
-	Cd1,
-	Cd2,
+        Cd1,
+        Cd2,
         r.internalField().cdata(),
         fd.internalField().data()
     );
@@ -70,7 +70,7 @@ void Foam::cudakOmegaSSTDDESExecutor::fd
     label numPatches = r.boundaryField().numPatches();
     for (label patchi=0; patchi<numPatches; ++patchi)
     {
-	const int numPatchBlocks = SET_NUM_BLOCKS(r.boundaryField()[patchi].size());
+        const int numPatchBlocks = SET_NUM_BLOCKS(r.boundaryField()[patchi].size());
         if (numPatchBlocks <= 0)
             continue;
 

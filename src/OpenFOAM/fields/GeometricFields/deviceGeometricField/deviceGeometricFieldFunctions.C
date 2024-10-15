@@ -38,10 +38,10 @@ mag(const deviceGeometricField<Type, PatchField, GeoMesh>& fld)
     tmp<deviceGeometricField<typename typeOfMag<Type>::type, PatchField, GeoMesh>> tres
     (
         new deviceGeometricField<typename typeOfMag<Type>::type, PatchField, GeoMesh>
-	(
-	    "mag(" + fld.name() + ")", 
-	    fld.mesh()
-	)
+        (
+            "mag(" + fld.name() + ")",
+            fld.mesh()
+        )
     );
 
     deviceGeometricField<typename typeOfMag<Type>::type, PatchField, GeoMesh>& res = tres.ref();
@@ -200,9 +200,9 @@ sqr(const deviceGeometricField<Type, PatchField, GeoMesh>& fld)
     template                                                                                                                  \
     Foam::tmp<Foam::deviceGeometricField<typename Foam::typeOfMag<Foam::Type>::type, Foam::fvPatchField, Foam::volMesh>>      \
     Foam::mag(const deviceGeometricField<Type, Foam::fvPatchField, Foam::volMesh>& fld);
-  
-template                                                                                
-Foam::tmp<Foam::deviceGeometricField<typename Foam::outerProduct1<Foam::scalar>::type, Foam::fvPatchField, Foam::volMesh>>  
+
+template
+Foam::tmp<Foam::deviceGeometricField<typename Foam::outerProduct1<Foam::scalar>::type, Foam::fvPatchField, Foam::volMesh>>
 Foam::sqr(const deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam::volMesh>& fld);
 
 template
@@ -233,9 +233,9 @@ Foam::fpos(const tmp<deviceGeometricField<Foam::scalar, Foam::fvPatchField, Foam
     template                                                                                                                      \
     Foam::tmp<Foam::deviceGeometricField<typename Foam::typeOfMag<Foam::Type>::type, Foam::fvsPatchField, Foam::surfaceMesh>>     \
     Foam::mag(const deviceGeometricField<Type, Foam::fvsPatchField, Foam::surfaceMesh>& fld);
-  
-template                                                                                    
-Foam::tmp<Foam::deviceGeometricField<typename Foam::outerProduct1<Foam::scalar>::type, Foam::fvsPatchField, Foam::surfaceMesh>> 
+
+template
+Foam::tmp<Foam::deviceGeometricField<typename Foam::outerProduct1<Foam::scalar>::type, Foam::fvsPatchField, Foam::surfaceMesh>>
 Foam::sqr(const deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& fld);
 
 template
@@ -248,7 +248,7 @@ Foam::min(const deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::su
 
 template
 Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>>
-Foam::max(const deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& fld, const Foam::scalar s);    
+Foam::max(const deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>& fld, const Foam::scalar s);
 
 template
 Foam::tmp<Foam::deviceGeometricField<Foam::scalar, Foam::fvsPatchField, Foam::surfaceMesh>>

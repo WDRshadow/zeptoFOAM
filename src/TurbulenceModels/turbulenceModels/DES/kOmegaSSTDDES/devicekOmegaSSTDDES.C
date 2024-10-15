@@ -66,14 +66,14 @@ tmp<deviceVolScalarField> devicekOmegaSSTDDES<BasicTurbulenceModel>::fd
     tmp<deviceVolScalarField> tffd
     (
         new deviceVolScalarField
-	(
+        (
             "fd",
-	    magGradU.mesh()
-	)
+            magGradU.mesh()
+        )
     );
 
     deviceVolScalarField& ffd = tffd.ref();
- 
+
     scalar Cd1(this->Cd1_.value());
     scalar Cd2(this->Cd2_.value());
 
@@ -107,7 +107,7 @@ tmp<deviceVolScalarField> devicekOmegaSSTDDES<BasicTurbulenceModel>::S2
 
         const deviceVolScalarField CDkOmega
         (
-	    (2 * alphaOmega2) * (devicefvc::grad(k) & devicefvc::grad(omega)) / omega
+            (2 * alphaOmega2) * (devicefvc::grad(k) & devicefvc::grad(omega)) / omega
             // (2*this->alphaOmega2_)*(fvc::grad(k) & fvc::grad(omega))/omega
         );
 
@@ -121,8 +121,8 @@ tmp<deviceVolScalarField> devicekOmegaSSTDDES<BasicTurbulenceModel>::S2
 
         S2 -=
             fd(mag(gradU))
-	    * fpos(lRAS - lLES)
-	    * (S2 - sqr(Ssigma));
+            * fpos(lRAS - lLES)
+            * (S2 - sqr(Ssigma));
     }
 
     return tS2;
@@ -143,8 +143,8 @@ tmp<deviceVolScalarField> devicekOmegaSSTDDES<BasicTurbulenceModel>::dTilda
 
     return max
     (
-        lRAS - fd(magGradU) * max(lRAS - lLES, l0), 
-	small
+        lRAS - fd(magGradU) * max(lRAS - lLES, l0),
+        small
     );
 }
 
