@@ -66,9 +66,9 @@ void cudaSsigmaExecutor
                         - G[2]*G[4]*G[9] - G[3]*G[5]*G[7]; // I3 = det(G);
 
         const double alpha1 = max(pow(I1, 2.0)/9.0 - I2/3.0, eps0);
-        const double alpha2 = pow3(min(I1, max2))/27.0 - I1*I2/6.0 + 0.5*I3;
-        const double alpha3 = (1.0/3.0)*acos(max(scalar(-1) + eps0,
-                                min(scalar(1) - eps0, alpha2/pow(alpha1, 3.0/2.0))));
+        const double alpha2 = pow(min(I1, max2), 3.0)/27.0 - I1*I2/6.0 + 0.5*I3;
+        const double alpha3 = (1.0/3.0)*acos(max(-1.0 + eps0,
+                                min(1.0 - eps0, alpha2/pow(alpha1, 3.0/2.0))));
 
         const double sigma1 = sqrt(max(I1/3.0 + 2.0*sqrt(alpha1)*cos(alpha3), eps0));
         const double sigma2 = sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 + alpha3), eps0));
@@ -105,8 +105,8 @@ void Foam::cudaDESModelExecutor::SsigmaExecutor
             GREAT,
             constant::mathematical::pi/3.0,
             coeff,
-            &maxTen2,
-            &minTen2,
+            reinterpret_cast<const double*>(&maxTen2),
+            reinterpret_cast<const double*>(&minTen2),
             reinterpret_cast<const double*>(gradU.cdata()),
             result.data()
         );
