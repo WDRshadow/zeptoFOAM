@@ -44,11 +44,6 @@ makeDESModelExecutors(cudaDESModelExecutor)
 makeDESModelExecutors(cpuDESModelExecutor)
 #endif
 
-// Sample executor call
-/* std::visit([&otherArguments](const auto& exec)
-               { exec.FunctionName(otherArguments); },
-                 exec_); */
-
 namespace Foam
 {
 namespace LESModels
@@ -110,67 +105,59 @@ tmp<deviceVolScalarField> deviceDESModel<BasicTurbulenceModel>::Ssigma
 )
 {
     // Limiter
-    const dimensionedScalar eps0(dimless, SMALL);
-    const dimensionedScalar eps2(dimless/sqr(dimTime), SMALL);
-    const dimensionedScalar eps4(dimless/pow4(dimTime), SMALL);
-    const dimensionedScalar max2(dimless/sqr(dimTime), GREAT);
-    const dimensionedTensor maxTen2
+    tmp<deviceVolScalarField> tresult = tmp<deviceVolScalarField>::New("Ssigma", gradU.mesh(), Zero);
+    deviceVolScalarField& result = tresult.ref();
+
+    const deviceField<tensor>& igradU = gradU.internalField();
+    deviceField<scalar>& iresult = result.internalField();
+    const scalar& coeffVal = coeff.value();
+
+    std::visit
     (
-        dimless/sqr(dimTime),
-        tensor::max
-    );
-    const dimensionedTensor minTen2
-    (
-        dimless/sqr(dimTime),
-        tensor::min
-    );
-
-    /* const deviceVolTensorField G(max(min(gradU.T() & gradU, maxTen2), minTen2));
-
-    // Tensor invariants
-    const deviceVolScalarField I1(tr(G));
-    const deviceVolScalarField I2(0.5*(sqr(I1) - tr(G & G)));
-    tmp<deviceVolScalarField> tI3 = det(G);
-
-    const deviceVolScalarField alpha1(max(sqr(I1)/9.0 - I2/3.0, eps4));
-
-    tmp<deviceVolScalarField> talpha2 =
-        pow3(min(I1, max2))/27.0 - I1*I2/6.0 + 0.5*tI3;
-
-    const deviceVolScalarField alpha3
-    (
-        1.0/3.0
-       *acos
-        (
-            max
+        [
+            coeffVal,
+            &igradU,
+            &iresult
+        ]
+        (const auto& exec)
+        {
+            exec.SsigmaExecutor
             (
-                scalar(-1) + eps0,
-                min(scalar(1) - eps0, talpha2/pow(alpha1, 3.0/2.0))
-            )
-        )
+                coeffVal,
+                igradU,
+                iresult
+            );
+        },
+        exec_
     );
 
-    const scalar piBy3 = constant::mathematical::pi/3.0;
-    const deviceVolScalarField sigma1
-    (
-        sqrt(max(I1/3.0 + 2.0*sqrt(alpha1)*cos(alpha3), eps2))
-    );
-    const deviceVolScalarField sigma2
-    (
-        sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 + alpha3), eps2))
-    );
-    const deviceVolScalarField sigma3
-    (
-        sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 - alpha3), eps2))
-    );
+    for (label patchi = 0; patchi < gradU.boundaryField().numPatches(); ++patchi)
+    {
+        const deviceField<tensor>& pgradU = gradU.boundaryField()[patchi];
+        deviceField<scalar>& presult = result.boundaryField()[patchi];
 
-    return
-        coeff
-       *sigma3
-       *(sigma1 - sigma2)
-       *(sigma2 - sigma3)
-       /max(sqr(sigma1), eps2); */
-    return tmp<deviceVolScalarField>::New("TMP", gradU.mesh(), Zero); // WIP: Remove when finished
+        std::visit
+        (
+            [
+                coeffVal,
+                &pgradU,
+                &presult
+            ]
+            (const auto& exec)
+            {
+                exec.SsigmaExecutor
+                (
+                    coeffVal,
+                    pgradU,
+                    presult
+                );
+            },
+            exec_
+        );
+
+    }
+
+    return tresult;
 }
 
 

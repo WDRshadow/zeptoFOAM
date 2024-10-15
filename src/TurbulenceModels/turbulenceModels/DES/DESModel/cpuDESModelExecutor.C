@@ -21,19 +21,51 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "cpuDESModelExecutor.H"
+#include "mathematicalConstants.H"
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-/*
-// Sample executor
-void Foam::cpuDESModelExecutor::FunctionName
+void Foam::cpuDESModelExecutor::SsigmaExecutor
 (
-    otherArgsType& otherArguments
+    const scalar coeff,
+    const deviceField<tensor>& gradU,
+    deviceField<scalar>& result
 ) const
 {
+    const label size = gradU.size();
+    const scalar eps0 = SMALL;
+    const scalar max2 = GREAT;
+    const tensor maxTen2 = tensor::max;
+    const tensor minTen2 = tensor::min;
+
+    const tensor * const __restrict__ gradUPtr = gradU.begin();
+    scalar * const __restrict__ resultPtr = result.begin();
+
+    for (label celli = 0; celli < size; ++celli)
+    {
+        tensor G = max(min(gradUPtr[celli].T() & gradUPtr[celli], maxTen2), minTen2);
+
+        // Tensor invariants
+        const scalar I1 = tr(G) ;
+        const scalar I2 = 0.5*(sqr(I1) - tr(G & G));
+        const scalar I3 = det(G);
+
+        const scalar alpha1 = max(sqr(I1)/9.0 - I2/3.0, eps0);
+        const scalar alpha2 = pow3(min(I1, max2))/27.0 - I1*I2/6.0 + 0.5*I3;
+        const scalar alpha3 = (1.0/3.0)*acos(max(scalar(-1) + eps0,
+                                min(scalar(1) - eps0, alpha2/pow(alpha1, 3.0/2.0))));
+
+        const scalar piBy3 = constant::mathematical::pi/3.0;
+        const scalar sigma1 = sqrt(max(I1/3.0 + 2.0*sqrt(alpha1)*cos(alpha3), eps0));
+        const scalar sigma2 = sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 + alpha3), eps0));
+        const scalar sigma3 = sqrt(max(I1/3.0 - 2.0*sqrt(alpha1)*cos(piBy3 - alpha3), eps0));
+
+        resultPtr[celli] = coeff*sigma3*(sigma1 - sigma2)*(sigma2 - sigma3)
+                            /max(sqr(sigma1), eps0);
+    }
 
     return;
-} */
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 

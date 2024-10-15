@@ -32,6 +32,8 @@ SourceFiles
 #ifndef cpu_DESModel_Executor_H
 #define cpu_DESModel_Executor_H
 
+#include "deviceField.H"
+
 namespace Foam
 {
 
@@ -43,12 +45,12 @@ public:
 
     ~cpuDESModelExecutor() {};
 
-    /*
-    // Sample executor
-    void FunctionName
+    void SsigmaExecutor
     (
-        otherArgsType& otherArguments
-    ) const; */
+        const scalar coeff,
+        const deviceField<tensor>& gradU,
+        deviceField<scalar>& result
+    ) const;
 
 };
 
