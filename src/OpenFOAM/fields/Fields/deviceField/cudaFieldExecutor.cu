@@ -558,6 +558,23 @@ void cudaPos0
 }
 
 __global__
+void cudaPos
+(
+    const int size,
+    const double* fldAPtr,
+    double* fldBPtr
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+
+    {
+        fldBPtr[celli] = (fldAPtr[celli] > 0) ? 1 : 0;
+    }
+}
+
+__global__
 void cudaSqrt
 (
     const int size,
@@ -1193,6 +1210,26 @@ void Foam::cudaFieldExecutor::pos0
     if (fldA.size())
     {
         cudaPos0<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fldA.size(),
+            fldAPtr,
+            fldBPtr
+        );
+    }
+}
+
+void Foam::cudaFieldExecutor::pos
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const int numBlocks = SET_NUM_BLOCKS(fldA.size());
+    const scalar* fldAPtr = fldA.cdata();
+    scalar* fldBPtr = fldB.data();
+    if (fldA.size())
+    {
+        cudaPos<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             fldA.size(),
             fldAPtr,

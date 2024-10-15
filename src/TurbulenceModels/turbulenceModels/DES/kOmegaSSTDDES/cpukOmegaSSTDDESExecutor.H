@@ -32,6 +32,10 @@ SourceFiles
 #ifndef cpu_kOmegaSSTDDES_Executor_H
 #define cpu_kOmegaSSTDDES_Executor_H
 
+#include "scalar.H"
+#include "deviceGeometricField.H"
+#include "deviceVolFieldsFwd.H"
+
 namespace Foam
 {
 
@@ -43,13 +47,13 @@ public:
 
     ~cpukOmegaSSTDDESExecutor() {};
 
-    /*
-    // Sample executor
-    void FunctionName
+    void fd
     (
-        otherArgsType& otherArguments
-    ) const; */
-
+        scalar Cd1,
+        scalar Cd2,
+        const deviceVolScalarField& r,
+        deviceVolScalarField& fd
+    ) const;
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -33,6 +33,30 @@ template <class Type, template<class> class PatchField, class GeoMesh>
 tmp<deviceGeometricField<typename typeOfMag<Type>::type, PatchField, GeoMesh>>
 mag(const deviceGeometricField<Type, PatchField, GeoMesh>& fld);
 
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>>
+min(const deviceGeometricField<Type, PatchField, GeoMesh>& fld, const scalar s);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>>
+max(const deviceGeometricField<Type, PatchField, GeoMesh>& fld, const scalar s);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>>
+fpos0(const deviceGeometricField<Type, PatchField, GeoMesh>& fld);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>>
+fpos(const deviceGeometricField<Type, PatchField, GeoMesh>& fld);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<Type, PatchField, GeoMesh>>
+fpos(const tmp<deviceGeometricField<Type, PatchField, GeoMesh>>& fld);
+
+template <class Type, template<class> class PatchField, class GeoMesh>
+tmp<deviceGeometricField<typename outerProduct1<Type>::type, PatchField, GeoMesh>>
+sqr(const deviceGeometricField<Type, PatchField, GeoMesh>& fld);
+
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

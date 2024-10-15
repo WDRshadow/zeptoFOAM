@@ -24,16 +24,48 @@ License
 
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
-/*
-// Sample executor
-void Foam::cpukOmegaSSTDDESExecutor::FunctionName
+void cpuComputeFd
 (
-    otherArgsType& otherArguments
+    Foam::scalar Cd1,
+    Foam::scalar Cd2,
+    const Foam::deviceField<Foam::scalar>& r,
+    Foam::deviceField<Foam::scalar>& fd
+)
+{
+    for(Foam::label celli=0; celli<r.size(); ++celli)
+    {
+        fd[celli] = 1. - Foam::tanh(Foam::pow(Cd1*r[celli], Cd2));
+    }
+}
+
+void Foam::cpukOmegaSSTDDESExecutor::fd
+(
+    scalar Cd1,
+    scalar Cd2,
+    const deviceVolScalarField& r,
+    deviceVolScalarField& fd
 ) const
 {
+    cpuComputeFd
+    (
+        Cd1,
+        Cd2,
+        r.internalField(),
+        fd.internalField()
+    );
 
-    return;
-} */
+    label numPatches = r.boundaryField().numPatches();
+    for (label patchi=0; patchi<numPatches; ++patchi)
+    {
+        cpuComputeFd
+        (
+            Cd1,
+            Cd2,
+            r.boundaryField()[patchi],
+            fd.boundaryField()[patchi]
+        );
+    }
+}
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 

@@ -148,6 +148,11 @@ tmp<deviceField<scalar>> fpos0
     const deviceField<scalar>&
 );
 
+tmp<deviceField<scalar>> fpos
+(
+    const deviceField<scalar>&
+);
+
 tmp<deviceField<scalar>> sqrt
 (
     const deviceField<scalar>&

@@ -285,6 +285,19 @@ tmp<deviceField<scalar>> fpos0
     return tB;
 };
 
+tmp<deviceField<scalar>> fpos
+(
+    const deviceField<scalar>& tA
+)
+{
+    tmp<deviceField<scalar>> tB = tA.clone();
+    deviceField<scalar>& tBRef = tB.ref();
+    std::visit([&tA, &tBRef](const auto& exec)
+               { exec.pos(tA, tBRef); },
+                 tA.exec());
+    return tB;
+};
+
 tmp<deviceField<scalar>> sqrt
 (
     const deviceField<scalar>& tA

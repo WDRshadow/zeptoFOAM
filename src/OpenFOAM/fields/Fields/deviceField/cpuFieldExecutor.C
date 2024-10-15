@@ -512,6 +512,21 @@ void Foam::cpuFieldExecutor::pos0
     }
 }
 
+void Foam::cpuFieldExecutor::pos
+(
+    const deviceField<scalar>& fldA,
+    deviceField<scalar>& fldB
+) const
+{
+    const scalar* const __restrict__ fldAPtr = fldA.begin();
+    scalar* const __restrict__ fldBPtr = fldB.begin();
+
+    for (label celli=0; celli<fldA.size(); ++celli)
+    {
+        fldBPtr[celli] = (fldAPtr[celli] > 0) ? 1 : 0;
+    }
+}
+
 void Foam::cpuFieldExecutor::sqrt
 (
     const deviceField<scalar>& fldA,

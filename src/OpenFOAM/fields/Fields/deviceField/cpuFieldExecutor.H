@@ -228,6 +228,12 @@ public:
         deviceField<scalar>& fldB
     ) const;
 
+    void pos
+    (
+        const deviceField<scalar>& fldA,
+        deviceField<scalar>& fldB
+    ) const;
+
     void sqrt
     (
         const deviceField<scalar>& fldA,
