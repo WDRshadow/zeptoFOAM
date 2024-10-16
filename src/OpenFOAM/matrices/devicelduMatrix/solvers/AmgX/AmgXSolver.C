@@ -362,6 +362,14 @@ void Foam::AmgXSolver::updateOperator
 }
 
 
+/* \implements AmgXSolver::updateConfig */
+void Foam::AmgXSolver::updateConfig(const string& newConfig)
+{
+    // const string newParameters = "config_version=2,mainSolver:convergence=ABSOLUTE,mainSolver:tolerance=1e-06";
+    AMGX_config_add_parameters(&cfg, newConfig.c_str());
+}
+
+
 /* \implements AmgXSolver::solve */
 void Foam::AmgXSolver::solve
 (

@@ -318,6 +318,17 @@ Foam::solverPerformance Foam::deviceAmgX::solve
         amgx.updateOperator(nCells, nnz, &Amat);
     }
 
+    if(!controlDict_.dictName().ends_with("Final") && ctx.updated())
+    {
+        ctx.updateConfig(controlDict_);
+        ctx.updated() = false;
+    }
+    else if(controlDict_.dictName().ends_with("Final"))
+    {
+        ctx.updateConfig(controlDict_);
+        ctx.updated() = true;
+    }
+
     amgx.solve(nCells, psi.data(), source.cdata());
 
     scalar iNorm = 0.0;

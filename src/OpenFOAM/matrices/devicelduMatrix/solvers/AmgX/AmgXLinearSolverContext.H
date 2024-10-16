@@ -61,6 +61,7 @@ class AmgXLinearSolverContext
     // Private Data
 
     bool loaded_;
+    bool updated_;
 
     // Private member function
 
@@ -125,9 +126,12 @@ class AmgXLinearSolverContext
             {
                 dict = dict->findDict(subDictKey);
                 word newScope = dict->get<word>("scope");
-                word newSolver = dict->get<word>("solver");
-                if(scope != "") configStream << scope << ":" << subDictKey << "(" << newScope << ")=" << newSolver << ",";
-                else configStream << subDictKey << "(" << newScope << ")=" << newSolver << ",";
+                if(dict->found("solver"))
+                {
+                    word newSolver = dict->get<word>("solver");
+                    if(scope != "") configStream << scope << ":" << subDictKey << "(" << newScope << ")=" << newSolver << ",";
+                    else configStream << subDictKey << "(" << newScope << ")=" << newSolver << ",";
+                }
                 scope = newScope;
             }
 
@@ -156,7 +160,8 @@ public:
         AmgXLinearSolverContext(const word eqName, const fileName& optionsFile)
         :
             linearSolverContext(eqName),
-            loaded_(false)
+            loaded_(false),
+            updated_(false)
         {
             int err = 0;
 
@@ -199,7 +204,8 @@ public:
         AmgXLinearSolverContext(const word eqName, const dictionary solverDict)
         :
             linearSolverContext(eqName),
-            loaded_(false)
+            loaded_(false),
+            updated_(false)
         {
             word mode = "dDDI";
 
@@ -239,9 +245,26 @@ public:
 
     // Member Functions
 
+        //- Update configuration
+        void updateConfig(const dictionary& solverDict)
+        {
+            string configStr = writeConfigurationString(solverDict.subDict("AmgXconfig"));
+            amgx_.updateConfig(configStr);
+        }
+
         bool loaded() const
         {
             return loaded_;
+        }
+
+        bool updated() const
+        {
+            return updated_;
+        }
+        
+        bool& updated()
+        {
+            return updated_;
         }
 };
 
