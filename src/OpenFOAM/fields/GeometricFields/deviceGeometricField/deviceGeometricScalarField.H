@@ -68,6 +68,10 @@ tmp<deviceVolScalarField> min(const tmp<deviceVolScalarField>& fld1, const tmp<d
 tmp<deviceVolScalarField> min(const deviceVolScalarField& fld, const dimensionedScalar& val);
 tmp<deviceVolScalarField> min(deviceVolScalarField& fld, const dimensionedScalar& val);
 
+//- Compute the min/max of a geometric field
+scalar min(const deviceVolScalarField& fld);
+scalar max(const deviceVolScalarField& fld);
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
