@@ -59,10 +59,6 @@ tmp<deviceVolScalarField> max(const tmp<deviceVolScalarField>& fld1, const tmp<d
 tmp<deviceVolScalarField> max(const deviceVolScalarField& fld, const dimensionedScalar& val);
 tmp<deviceVolScalarField> max(deviceVolScalarField& fld, const dimensionedScalar& val);
 
-//- Compute the min/max of a geometric field
-scalar min(const deviceVolScalarField& fld);
-scalar max(const deviceVolScalarField& fld);
-
 //- Device volume scalar field min functions
 tmp<deviceVolScalarField> min(const tmp<deviceVolScalarField>& fld1, const tmp<deviceVolScalarField>& fld2);
 tmp<deviceVolScalarField> min(const deviceVolScalarField& fld, const dimensionedScalar& val);
