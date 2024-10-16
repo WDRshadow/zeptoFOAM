@@ -31,13 +31,13 @@ License
 Foam::deviceVolScalarField&
 Foam::bound(deviceVolScalarField& vsf, const dimensionedScalar& lowerBound)
 {
-    const scalar minVsf = gMin(vsf.internalField());
+    const scalar minVsf = min(vsf); // .internalField());
 
     if (minVsf < lowerBound.value())
     {
         Info<< "bounding " << vsf.name()
             << ", min: " << minVsf
-            << " max: " << gMax(vsf.internalField())
+            << " max: " << max(vsf) // .internalField())
             << " average: " << gAverage(vsf.internalField())
             << endl;
 
@@ -59,7 +59,7 @@ Foam::bound(deviceVolScalarField& vsf, const dimensionedScalar& lowerBound)
         }
 
         //- Give coupled bcs chance to update since cell values changed
-        // vsf.boundaryFieldRef().evaluateCoupled<coupledFvPatch>();
+        vsf.boundaryField().evaluateCoupled();
     }
 
     return vsf;

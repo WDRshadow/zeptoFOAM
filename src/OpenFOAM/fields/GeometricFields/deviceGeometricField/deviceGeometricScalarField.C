@@ -149,5 +149,25 @@ max
     return max(const_cast<const deviceVolScalarField&>(fld), val);
 }
 
+scalar min(const deviceVolScalarField& fld)
+{
+    scalar minValue = gMin(fld.internalField());
+    for(label patchi=0; patchi<fld.boundaryField().numPatches(); ++patchi)
+    {
+        minValue = min(gMin(fld.boundaryField()[patchi]), minValue);
+    }
+    return minValue;
+}
+
+scalar max(const deviceVolScalarField& fld)
+{
+    scalar maxValue = gMax(fld.internalField());
+    for(label patchi=0; patchi<fld.boundaryField().numPatches(); ++patchi)
+    {
+        maxValue = max(gMax(fld.boundaryField()[patchi]), maxValue);
+    }
+    return maxValue;
+}
+
 }
 // ************************************************************************* //
