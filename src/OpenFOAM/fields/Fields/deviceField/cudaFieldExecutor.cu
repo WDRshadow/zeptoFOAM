@@ -214,7 +214,7 @@ void cudaComputesumMag
     const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = 2 * gridDim.x * blockDim.x;
     const int tid = threadIdx.x;
-    const int gsize = size*nComps;
+    const int gsize = size;
     sdata[tid] = 0.0;
 
     for (int id = idx; id < gsize; id += stride)
@@ -222,11 +222,27 @@ void cudaComputesumMag
         const int idplusoffset = id + blockDim.x;
         if (idplusoffset < gsize)
         {
-            sdata[tid] = fabs(fld[id]) + fabs(fld[idplusoffset]);
+            double localSumMag1 = 0.;
+            double localSumMag2 = 0.;
+            for (int iComp=0; iComp<nComps; ++iComp)
+            {
+                localSumMag1 += fld[nComps*id + iComp]*fld[nComps*id + iComp];
+                localSumMag2 += fld[nComps*idplusoffset + iComp]*fld[nComps*idplusoffset + iComp];
+            }
+            localSumMag1 = sqrt(localSumMag1);
+            localSumMag2 = sqrt(localSumMag2);
+
+            sdata[tid] = localSumMag1 + localSumMag2;
         }
         else
         {
-            sdata[tid] = fabs(fld[id]);
+            double localSumMag = 0.;
+            for (int iComp=0; iComp<nComps; ++iComp)
+            {
+                localSumMag += fld[nComps*id + iComp]*fld[nComps*id + iComp];
+            }
+            localSumMag = sqrt(localSumMag);
+            sdata[tid] = localSumMag;
         }
 
         __syncthreads();
@@ -262,7 +278,7 @@ void cudaComputeSum
     const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
     const int stride = 2 * gridDim.x * blockDim.x;
     const int tid = threadIdx.x;
-    const int gsize = size*nComps;
+    const int gsize = size;
     sdata[tid] = 0.0;
     for (int id = idx; id < gsize; id += stride)
     {
@@ -797,7 +813,7 @@ void Foam::cudaFieldExecutor::sumMag
     result = Zero;
     deviceField<scalar> tresult(1, Zero);
     const label nComps = pTraits<Type>::nComponents;
-    const label numBlocks = SET_NUM_BLOCKS_MULTI(fld.size()*nComps, 2);
+    const label numBlocks = SET_NUM_BLOCKS_MULTI(fld.size(), 2);
     if (numBlocks <= 0)
         return;
     cudaComputesumMag<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
