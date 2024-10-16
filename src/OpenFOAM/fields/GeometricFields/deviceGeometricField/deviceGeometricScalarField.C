@@ -234,20 +234,28 @@ min
 
 scalar min(const deviceVolScalarField& fld)
 {
-    scalar minValue = gMin(fld.internalField());
+    scalar minValue = min(fld.internalField());
     for(label patchi=0; patchi<fld.boundaryField().numPatches(); ++patchi)
     {
-        minValue = min(gMin(fld.boundaryField()[patchi]), minValue);
+        minValue = min(min(fld.boundaryField()[patchi]), minValue);
+    }
+    if(UPstream::parRun())
+    {
+        reduce(minValue, minOp<scalar>(), UPstream::msgType(), UPstream::worldComm);
     }
     return minValue;
 }
 
 scalar max(const deviceVolScalarField& fld)
 {
-    scalar maxValue = gMax(fld.internalField());
+    scalar maxValue = max(fld.internalField());
     for(label patchi=0; patchi<fld.boundaryField().numPatches(); ++patchi)
     {
-        maxValue = max(gMax(fld.boundaryField()[patchi]), maxValue);
+        maxValue = max(max(fld.boundaryField()[patchi]), maxValue);
+    }
+    if(UPstream::parRun())
+    {
+        reduce(maxValue, maxOp<scalar>(), UPstream::msgType(), UPstream::worldComm);
     }
     return maxValue;
 }
