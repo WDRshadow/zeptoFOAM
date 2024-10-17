@@ -12,6 +12,7 @@ EXE_INC = \
     -IOpenFOAM/algorithms/synchronize \
     -IOpenFOAM/algorithms/atomic \
     -IfiniteVolume/cfdTools/general/constrainHbyA \
+    -IfiniteVolume/cfdTools/general/transfer \
     -IfiniteVolume/deviceMesh/deviceBoundaryMesh \
     -IfiniteVolume/deviceMesh/devicePatches/devicePatch \
     -IfiniteVolume/fields/volFields \

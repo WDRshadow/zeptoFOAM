@@ -82,6 +82,7 @@ Description
 #include "devicefvm.H"
 #include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -102,7 +103,7 @@ int main(int argc, char *argv[])
     #include "createFields.H"
     #include "initContinuityErrs.H"
 
-    //turbulence->validate();
+    // turbulence->validate();
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -136,16 +137,6 @@ int main(int argc, char *argv[])
         incompressible::deviceturbulenceModel::New(devU, devphi, devLaminarTransport)
     );
     devTurbulence->validate();
-    //volScalarField nutFoam(turbulence().nut()());
-    //autoPtr<deviceTurbulenceModel> deviceTurb(deviceTurbulenceModel::New
-    //(
-    //    "WALE",
-    //    turbulence(),
-    //    devU,
-    //    nutFoam
-    //));
-    // deviceTurb->validate();
-
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -168,6 +159,8 @@ int main(int argc, char *argv[])
         // laminarTransport.correct();
         devTurbulence->correct();
         runTime.write();
+
+        #include "copyUpFieldsToDevice.H"
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
