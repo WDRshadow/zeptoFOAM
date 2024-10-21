@@ -1342,7 +1342,7 @@ void Foam::cudaFieldExecutor::constDividedByField
     if (fld.size()) // This check is made since the function can be called for patches
     {
         const int numBlocks = SET_NUM_BLOCKS(fld.size());
-        cudaConstDividedByField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        cudaConstDividedByField<<<numBlocks, NUM_THREADS_PER_BLOCK>>>
         (
             fld.size(),
             s,
