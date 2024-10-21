@@ -178,7 +178,7 @@ class AmgXSolver
          *
          * Replaces the existing configuration.
          *
-         * \param newConfig [in] 
+         * \param newConfig [in]
          */
         void updateConfig
         (

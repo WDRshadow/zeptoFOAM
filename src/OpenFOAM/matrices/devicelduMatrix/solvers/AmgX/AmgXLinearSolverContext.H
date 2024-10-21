@@ -261,7 +261,7 @@ public:
         {
             return updated_;
         }
-        
+
         bool& updated()
         {
             return updated_;

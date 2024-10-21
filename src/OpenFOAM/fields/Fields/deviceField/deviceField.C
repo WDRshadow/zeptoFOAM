@@ -433,6 +433,19 @@ Foam::tmp<Foam::deviceField<Type>> Foam::operator/
     return tC;
 }
 
+Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::operator/
+(
+    const scalar& s,
+    const deviceField<scalar>& tA
+)
+{
+    tmp<deviceField<scalar>> tB = tA.clone();
+    std::visit([s, &tB](const auto& exec)
+               { exec.constDividedByField(s, tB.ref()); },
+                 tA.exec());
+    return tB;
+}
+
 Foam::tmp<Foam::deviceField<Foam::scalar>> Foam::operator&
 (
     const deviceField<vector>& tA,

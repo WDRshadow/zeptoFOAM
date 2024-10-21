@@ -580,6 +580,21 @@ void Foam::cpuFieldExecutor::sqrExecutor
     }
 }
 
+void Foam::cpuFieldExecutor::constDividedByField
+(
+    const scalar s,
+    deviceField<scalar>& fld
+) const
+{
+    scalar* const __restrict__ fldPtr = fld.begin();
+
+    for (label celli=0; celli<fld.size(); ++celli)
+    {
+        fldPtr[celli] = s/fldPtr[celli];
+    }
+    return;
+}
+
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
 
 #define makecpuFieldExecutorFunctions(Type)                                                                               \

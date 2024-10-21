@@ -272,6 +272,12 @@ tmp<deviceField<Type>> operator/
     const deviceField<scalar>&
 );
 
+tmp<deviceField<scalar>> operator/
+(
+    const scalar&,
+    const deviceField<scalar>&
+);
+
 tmp<deviceField<scalar>> operator&
 (
     const deviceField<vector>&,

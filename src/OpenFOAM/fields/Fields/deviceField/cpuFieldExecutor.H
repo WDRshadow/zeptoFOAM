@@ -254,6 +254,12 @@ public:
         deviceField<typename outerProduct1<Type>::type>& res
     ) const;
 
+    void constDividedByField
+    (
+        const scalar s,
+        deviceField<scalar>& fld
+    ) const;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

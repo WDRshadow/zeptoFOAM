@@ -102,8 +102,7 @@ void Foam::deviceaDILUPreconditioner::calcReciprocalD
         exec_
     );
 
-    rD_ = rDTmp;
-    rD_.reciprocal();
+    rD_ = 1.0/rDTmp;
 
 }
 

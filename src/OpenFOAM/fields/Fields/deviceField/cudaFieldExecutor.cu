@@ -652,6 +652,23 @@ void cudaSqrExecutor
     }
 }
 
+__global__
+void cudaConstDividedByField
+(
+    const int size,
+    const double s,
+    double * const fld
+)
+{
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = gridDim.x * blockDim.x;
+    for(int celli = idx; celli < size; celli += stride)
+    {
+        fld[celli] = s/fld[celli];
+    }
+    return;
+}
+
 // * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * * * //
 
 template<typename Type>
@@ -1314,6 +1331,26 @@ void Foam::cudaFieldExecutor::sqrExecutor
         );
         CHECK_LAST_CUDA_ERROR();
     }
+}
+
+void Foam::cudaFieldExecutor::constDividedByField
+(
+    const scalar s,
+    deviceField<scalar>& fld
+) const
+{
+    if (fld.size()) // This check is made since the function can be called for patches
+    {
+        const int numBlocks = SET_NUM_BLOCKS(fld.size());
+        cudaConstDividedByField<nComps><<<numBlocks, NUM_THREADS_PER_BLOCK>>>
+        (
+            fld.size(),
+            s,
+            fld.data()
+        );
+        CHECK_LAST_CUDA_ERROR();
+    }
+    return;
 }
 
 // * * * * * * * * * * * * * Explicit instantiations  * * * * * * * * * * * //
