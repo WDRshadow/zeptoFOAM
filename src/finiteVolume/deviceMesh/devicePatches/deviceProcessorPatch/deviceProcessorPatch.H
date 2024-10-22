@@ -40,6 +40,7 @@ SourceFiles
 #include "devicePatch.H"
 #include "deviceList.H"
 #include "processorFvPatch.H"
+#include "fvMesh.H"
 #include "fvPatch.H"
 #include "UPstream.H"
 #include "label.H"
@@ -93,6 +94,7 @@ public:
        label       index,
        label       begin,
        label       end,
+       fvMesh& mesh,
        const processorFvPatch& orgPatch
     );
 

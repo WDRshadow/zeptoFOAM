@@ -88,26 +88,10 @@ private:
     // Number of field components
     label nComp_;
 
-    // Owner cells of the patch faces
-    mutable deviceField<label>* faceCells_;
-
-    // Concatenation of all cell faces of the patch adjacent cells
-    mutable deviceField<label>* cellFaces_;
-
-    // Start index of cell faces in cellFaces_
-    mutable deviceField<label>* cellFacesStart_;
-
-    // cellFaces_ coloring array that indicates the colour of the face
-    // (necessary to mantain order in parallel algorithms)
-    mutable deviceField<label>* faceColoring_;
-
 protected:
 
     //- Assign the patch field from the internal field
     void extrapolateInternal();
-
-    // Compute cellFaces_, cellFacesStart_ and faceColoring_ from FOAM mesh
-    void getCellFaces() const;
 
 public:
 
@@ -141,7 +125,7 @@ public:
     );
 
     // Default destructor for the class
-    virtual ~devicePatchField();
+    virtual ~devicePatchField() = default;
 
     // Selectors
 
@@ -306,18 +290,6 @@ public:
     {
         return patch_->size();
     }
-
-    // Return Owner cells of the patch faces
-    const deviceField<label>& faceCells() const;
-
-    // Returns the list of the faces per cell
-    const deviceField<label>& cellFaces() const;
-
-    // Return start index of cell faces in cellFaces_
-    const deviceField<label>& cellFacesStart() const;
-
-    // Return face coloring
-    const deviceField<label>& faceColoring() const;
 
     //- Return the matrix diagonal coefficients corresponding to the
     //  evaluation of the value of this patchField with given weights

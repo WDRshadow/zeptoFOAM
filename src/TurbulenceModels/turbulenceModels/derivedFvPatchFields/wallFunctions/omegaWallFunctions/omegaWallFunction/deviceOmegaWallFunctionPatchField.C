@@ -85,6 +85,11 @@ void Foam::deviceOmegaWallFunctionPatchField::setMaster()
             opf.master() = master;
         }
     }
+
+    if(patch().index() == master)
+    {
+        this->mesh().loadFaceColoring();
+    }
 }
 
 
@@ -129,7 +134,7 @@ void Foam::deviceOmegaWallFunctionPatchField::createAveragingWeights()
 
             deviceOmegaWallFunctionPatchField& bfi = omegaPatch(patchi);
 
-            const deviceField<label>& faceCells = bfi.faceCells();
+            const deviceField<label>& faceCells = bfi.patch().faceCells();
 
             std::visit([&faceCells, &weights](const auto& exec)
                        {exec.weightsComputation(faceCells, weights.internalField());},
@@ -205,7 +210,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculateTurbulenceFields
         {
             deviceOmegaWallFunctionPatchField& opf = omegaPatch(patchi);
 
-            const deviceField<label>& faceCells = opf.faceCells();
+            const deviceField<label>& faceCells = opf.patch().faceCells();
 
             std::visit([&faceCells, &omega0, &opf](const auto& exec){exec.applyZeroGradientCond(faceCells, omega0, opf);}, exec_);
         }
@@ -223,7 +228,7 @@ void Foam::deviceOmegaWallFunctionPatchField::calculate
 )
 {
     const label patchi = patch.patch().index();
-    const deviceField<label>& faceCells = patch.faceCells();
+    const deviceField<label>& faceCells = patch.patch().faceCells();
 
     const tmp<deviceScalarField> tnutw = turbModel.nut(patchi);
     const deviceScalarField& nutw = tnutw();
@@ -498,7 +503,7 @@ void Foam::deviceOmegaWallFunctionPatchField::updateCoeffs()
     deviceField<scalar>& omega = const_cast<deviceField<scalar>&>(internalField());
 
     std::visit([this, &G0, &omega0, &G, &omega](const auto& exec)
-               {exec.computeUpdateCoeffs(this->faceCells(), G0, omega0, G, omega);},
+               {exec.computeUpdateCoeffs(this->patch().faceCells(), G0, omega0, G, omega);},
                exec_);
 
     devicePatchField<scalar>::updateCoeffs();
@@ -544,7 +549,7 @@ void Foam::deviceOmegaWallFunctionPatchField::updateWeightedCoeffs
 
     // only set the values if the weights are > tolerance
     std::visit([this, &G0, &omega0, &weights, &G, &omega](const auto& exec)
-               {exec.computeWeigthedUpdateCoeffs(this->tolerance_, this->faceCells(), G0, omega0, weights, G, omega, *this);},
+               {exec.computeWeigthedUpdateCoeffs(this->tolerance_, this->patch().faceCells(), G0, omega0, weights, G, omega, *this);},
                exec_);
 
     devicePatchField<scalar>::updateCoeffs();
@@ -561,7 +566,7 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
         return;
     }
 
-    // matrix.setValues(faceCells(), patchInternalField());
+    // matrix.setValues(patch().faceCells(), patchInternalField());
     matrix.setValues(*this);
 
     devicePatchField<scalar>::manipulateMatrix(matrix);
@@ -584,7 +589,7 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
     deviceField<label> constraintCells(weights.size());
     deviceField<scalar> constraintValues(weights.size());
 
-    //  const labelUList& faceCells = patch().faceCells();
+    //  const labelUList& faceCells = patch().patch().faceCells();
 
     // const DimensionedField<scalar, volMesh>& fld = internalField();
     const deviceField<scalar>& fld = internalField();
@@ -596,7 +601,7 @@ void Foam::deviceOmegaWallFunctionPatchField::manipulateMatrix
         // only set the values if the weights are > tolerance
         if (tolerance_ < weights[facei])
         {
-            const label celli = faceCells()[facei];
+            const label celli = patch().faceCells()[facei];
 
             constraintCells[nConstarinedCells] =  celli;
             constraintValues[nConstarinedCells] = fld[celli];

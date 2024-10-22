@@ -773,7 +773,9 @@ void Foam::deviceFvMatrix<Type>::setValues
 )
 {
     const deviceMesh& mesh = psi_.mesh();
-    const deviceList<label>& faceCells = patchField.faceCells();
+    const devicePatch& patch = patchField.patch();
+
+    const deviceField<label> faceCells = patch.faceCells();
 
     // const PtrList<deviceField<label>>& cells = mesh.cellFaces();
     // const deviceField<label>& own = mesh.owner();
@@ -793,8 +795,9 @@ void Foam::deviceFvMatrix<Type>::setValues
     if (symmetric() || asymmetric())
     {
         std::visit([
-                        &mesh,
                         &patchField,
+                        &mesh,
+                        &patch,
                         this
                     ]
                     (const auto& exec)
@@ -802,10 +805,10 @@ void Foam::deviceFvMatrix<Type>::setValues
                         exec.template setMatrix<Type>
                         (
                             mesh.nInternalFaces(),
-                            patchField.faceCells(),
-                            patchField.cellFaces(),
-                            patchField.cellFacesStart(),
-                            patchField.faceColoring(),
+                            patch.faceCells(),
+                            patch.cellFaces(),
+                            patch.cellFacesStart(),
+                            patch.faceColoring(),
                             mesh.extFacesToPatch(),
                             mesh.globToLocFaceIdx(),
                             mesh.owner(),
@@ -823,8 +826,8 @@ void Foam::deviceFvMatrix<Type>::setValues
 
     // Note: above loop might have affected source terms on adjusted cells
     // so make sure to adjust them afterwards
-    std::visit([&patchField, &psi, this](const auto& exec)
-               {exec.template setVectors(patchField.faceCells(), patchField.patchInternalField()(), this->diag(), psi, this->source_);},
+    std::visit([&patchField, &patch, &psi, this](const auto& exec)
+               {exec.template setVectors(patch.faceCells(), patchField.patchInternalField()(), this->diag(), psi, this->source_);},
                exec_);
 }
 

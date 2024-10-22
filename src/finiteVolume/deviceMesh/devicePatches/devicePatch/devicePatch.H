@@ -36,6 +36,7 @@ SourceFiles
 #ifndef device_Patch_H
 #define device_Patch_H
 
+#include "fvMesh.H"
 #include "deviceField.H"
 
 
@@ -69,10 +70,29 @@ protected:
     // Number of faces of the boundary patch
     label size_;
 
+    // Local reference to OpneFOAM mesh
+    fvMesh& mesh_;
+
+    // Owner cells of the patch faces
+    deviceField<label> faceCells_;
+
+    // Compute cellFaces_, cellFacesStart_ and faceColoring_ from FOAM mesh
+    void getCellFaces() const;
+
 public:
 
+    // Concatenation of all cell faces of the patch adjacent cells
+    mutable deviceField<label>* cellFaces_;
+
+    // Start index of cell faces in cellFaces_
+    mutable deviceField<label>* cellFacesStart_;
+
+    // cellFaces_ coloring array that indicates the colour of the face
+    // (necessary to mantain order in parallel algorithms)
+    mutable deviceField<label>* faceColoring_;
+
     // Default constructor for the class
-    devicePatch();
+    //devicePatch();
 
     // Constructor for the class
     devicePatch
@@ -81,11 +101,12 @@ public:
        const word& type,
        label       index,
        label       begin,
-       label       end
+       label       end,
+       fvMesh&  mesh
     );
 
     // Default destructor for the class
-    ~devicePatch() = default;
+    ~devicePatch();
 
     // Name of the boundary patch
     const word& name() const
@@ -146,6 +167,22 @@ public:
     {
         return false;
     }
+
+    // Return Owner cells of the patch faces
+    const deviceField<label>& faceCells() const
+    {
+        return faceCells_;
+    }
+
+    // Returns the list of the faces per cell
+    const deviceField<label>& cellFaces() const;
+
+    // Return start index of cell faces in cellFaces_
+    const deviceField<label>& cellFacesStart() const;
+
+    // Return face coloring
+    const deviceField<label>& faceColoring() const;
+
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

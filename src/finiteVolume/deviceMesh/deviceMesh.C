@@ -55,7 +55,8 @@ Foam::deviceMesh::deviceMesh( fvMesh& mesh ):
     ownerFaceDist_(nullptr),
     neighFaceDist_(nullptr),
     extFacesToPatch_(nullptr),
-    globToLocFaceIdx_(nullptr)
+    globToLocFaceIdx_(nullptr),
+    faceColoringAvailablr_(false)
 {
 };
 
@@ -203,6 +204,80 @@ const Foam::deviceField<Foam::label>& Foam::deviceMesh::cellFacesStart() const
 
     return *cellFacesStart_;
 }
+
+
+//- Read faceColoring from dictionary
+void Foam::deviceMesh::loadFaceColoring() const
+{
+    if(!faceColoringAvailablr_)
+    {       
+        fileName baseFilePath
+        (
+            mesh_.time().path() + "/" +
+            mesh_.time().constant() + "/" +
+            mesh_.meshSubDir
+        );
+
+        if(fileHandler().isFile(baseFilePath + "/faceColoring"))
+        {
+            IOList<labelList> cellFacesPatch
+            (
+                IOobject
+                (
+                    "cellFacesPatch",
+                    mesh_.time().findInstance(mesh_.meshDir(), "cellFacesPatch"),
+                    mesh_.meshSubDir,
+                    mesh_,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
+            );
+
+            IOList<labelList> cellFacesStartPatch
+            (
+                IOobject
+                (
+                    "cellFacesStartPatch",
+                    mesh_.time().findInstance(mesh_.meshDir(), "cellFacesStartPatch"),
+                    mesh_.meshSubDir,
+                    mesh_,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
+            );
+            
+            IOList<labelList> faceColoringPatch
+            (
+                IOobject
+                (
+                    "faceColoring",
+                    mesh_.time().findInstance(mesh_.meshDir(), "faceColoring"),
+                    mesh_.meshSubDir,
+                    mesh_,
+                    IOobject::MUST_READ,
+                    IOobject::NO_WRITE
+                )
+            );
+
+            for(label patchi=0; patchi<this->boundaryMesh().size(); ++patchi)
+            {
+                const devicePatch& patch = this->boundaryMesh()[patchi];
+                
+                labelList& cellFaces = cellFacesPatch[patch.index()];
+                patch.cellFaces_ = new deviceField<label>(cellFaces.size(), cellFaces.cdata());
+
+                labelList& cellFacesStart = cellFacesStartPatch[patch.index()];
+                patch.cellFacesStart_ = new deviceField<label>(cellFacesStart.size(), cellFacesStart.cdata());
+                
+                labelList& faceColoring = faceColoringPatch[patch.index()];
+                patch.faceColoring_ = new deviceField<label>(faceColoring.size(), faceColoring.cdata());
+            }
+
+            faceColoringAvailablr_ = true;
+        }
+    }
+}
+
 
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 

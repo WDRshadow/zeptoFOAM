@@ -128,6 +128,9 @@ class deviceMesh:
     // Start index of cell faces in cellFaces_
     mutable deviceField<label>* cellFacesStart_;
 
+    // Indication of faceColoring read
+    mutable bool faceColoringAvailablr_;
+
 
 public:
 
@@ -293,6 +296,9 @@ public:
     {
         return nBoundaryFaces_;
     };
+
+    //- Read faceColoring from dictionary
+    void loadFaceColoring() const;
 
     // Return the map that indicates the boundary patch of the external faces
     const deviceField<label>& extFacesToPatch() const;

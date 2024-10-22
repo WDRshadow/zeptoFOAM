@@ -51,6 +51,7 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
                 patch_id,
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value(),
+                this->mesh_,
                 refCast<const processorFvPatch>(this->mesh_.boundary()[patch_id])
                 //myp,
                 //neighb
@@ -64,7 +65,8 @@ Foam::deviceBoundaryMesh::deviceBoundaryMesh( fvMesh& mesh ):
                 this->mesh_.boundaryMesh().types()[patch_id],
                 patch_id,
                 this->mesh_.boundaryMesh().patchRanges()[patch_id].begin_value(),
-                this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value()
+                this->mesh_.boundaryMesh().patchRanges()[patch_id].end_value(),
+                this->mesh_
             ));
         }
 

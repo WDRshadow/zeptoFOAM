@@ -34,11 +34,12 @@ Foam::deviceProcessorPatch::deviceProcessorPatch
     label       index,
     label       begin,
     label       end,
+    fvMesh& mesh,
     const processorFvPatch& orgPatch
 
 ):
     origPatch_(orgPatch),
-    Foam::devicePatch::devicePatch(name, type, index, begin, end)
+    Foam::devicePatch::devicePatch(name, type, index, begin, end, mesh)
 {
 };
 

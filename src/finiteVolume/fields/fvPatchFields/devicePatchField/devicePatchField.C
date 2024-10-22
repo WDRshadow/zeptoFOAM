@@ -65,12 +65,7 @@ Foam::devicePatchField<T>::devicePatchField
     internalField_(internalField),
     mesh_(mesh),
     type_(type),
-    nComp_(sizeof(T)/sizeof(scalar)),
-    faceCells_(nullptr),
-    cellFaces_(nullptr),
-    cellFacesStart_(nullptr),
-    faceColoring_(nullptr)
-
+    nComp_(sizeof(T)/sizeof(scalar))
 {}
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.
@@ -90,11 +85,7 @@ Foam::devicePatchField<T>::devicePatchField
     internalField_(internalField),
     mesh_(mesh),
     type_(type),
-    nComp_(sizeof(T)/sizeof(scalar)),
-    faceCells_(nullptr),
-    cellFaces_(nullptr),
-    cellFacesStart_(nullptr),
-    faceColoring_(nullptr)
+    nComp_(sizeof(T)/sizeof(scalar))
 {}
 
 // Field boundary patch copy constructor
@@ -110,11 +101,7 @@ Foam::devicePatchField<T>::devicePatchField
     internalField_(patchField.internalField()),
     mesh_(patchField.mesh_),
     type_(patchField.type_),
-    nComp_(patchField.nComp_),
-    faceCells_(patchField.faceCells_),
-    cellFaces_(patchField.cellFaces_),
-    cellFacesStart_(patchField.cellFacesStart_),
-    faceColoring_(patchField.faceColoring_)
+    nComp_(patchField.nComp_)
 {}
 
 // Generic patch field constructor
@@ -383,30 +370,6 @@ Foam::devicePatchField<Foam::scalar>::New
 
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //
 
-template <typename T>
-Foam::devicePatchField<T>::~devicePatchField()
-{
-    if(faceCells_)
-    {
-        delete faceCells_;
-    }
-
-    if(cellFaces_)
-    {
-        delete cellFaces_;
-    }
-
-    if(cellFacesStart_)
-    {
-        delete cellFacesStart_;
-    }
-
-    if(faceColoring_)
-    {
-        delete faceColoring_;
-    }
-}
-
 // * * * * * * * * * * * *  Public Member Functions * * * * * * * * * * * *  //
 
 //- Return internal field next to patch and store it in pfld
@@ -492,130 +455,6 @@ void Foam::devicePatchField<T>::patchInternalField
     return;
 }
 
-template <typename T>
-const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::faceCells() const
-{
-    if(!faceCells_)
-    {
-        faceCells_ = new deviceField<label>(size(), &(mesh_.owner().cdata()[begin()]));
-    }
-
-    return *faceCells_;
-}
-
-template <typename T>
-const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFaces() const
-{
-    if(!cellFaces_)
-    {
-        fileName filePath
-        (
-            mesh_.openFoamMesh().time().path() + "/" +
-            mesh_.openFoamMesh().time().constant() + "/" +
-            mesh_.openFoamMesh().meshSubDir + "/cellFacesPatch"
-        );
-
-        if(fileHandler().isFile(filePath))
-        {
-            IOList<labelList> cellFacesPatch
-            (
-                IOobject
-                (
-                    "cellFacesPatch",
-                    mesh_.openFoamMesh().time().findInstance(mesh_.openFoamMesh().meshDir(), "cellFacesPatch"),
-                    mesh_.openFoamMesh().meshSubDir,
-                    mesh_.openFoamMesh(),
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
-                )
-            );
-            labelList& cellFaces = cellFacesPatch[patch().index()];
-            cellFaces_ = new deviceField<label>(cellFaces.size(), cellFaces.cdata());
-        }
-        else
-        {
-            getCellFaces();
-        }
-    }
-
-    return *cellFaces_;
-}
-
-template <typename T>
-const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::cellFacesStart() const
-{
-    if(!cellFacesStart_)
-    {
-        fileName filePath
-        (
-            mesh_.openFoamMesh().time().path() + "/" +
-            mesh_.openFoamMesh().time().constant() + "/" +
-            mesh_.openFoamMesh().meshSubDir + "/cellFacesStartPatch"
-        );
-
-        if(fileHandler().isFile(filePath))
-        {
-            IOList<labelList> cellFacesStartPatch
-            (
-                IOobject
-                (
-                    "cellFacesStartPatch",
-                    mesh_.openFoamMesh().time().findInstance(mesh_.openFoamMesh().meshDir(), "cellFacesStartPatch"),
-                    mesh_.openFoamMesh().meshSubDir,
-                    mesh_.openFoamMesh(),
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
-                )
-            );
-            labelList& cellFacesStart = cellFacesStartPatch[patch().index()];
-            cellFacesStart_ = new deviceField<label>(cellFacesStart.size(), cellFacesStart.cdata());
-        }
-        else
-        {
-            getCellFaces();
-        }
-    }
-
-    return *cellFacesStart_;
-}
-
-template <typename T>
-const Foam::deviceField<Foam::label>& Foam::devicePatchField<T>::faceColoring() const
-{
-    if(!faceColoring_)
-    {
-        fileName filePath
-        (
-            mesh_.openFoamMesh().time().path() + "/" +
-            mesh_.openFoamMesh().time().constant() + "/" +
-            mesh_.openFoamMesh().meshSubDir + "/faceColoring"
-        );
-
-        if(fileHandler().isFile(filePath))
-        {
-            IOList<labelList> faceColoring
-            (
-                IOobject
-                (
-                    "faceColoring",
-                    mesh_.openFoamMesh().time().findInstance(mesh_.openFoamMesh().meshDir(), "faceColoring"),
-                    mesh_.openFoamMesh().meshSubDir,
-                    mesh_.openFoamMesh(),
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
-                )
-            );
-            labelList& faceColoringI = faceColoring[patch().index()];
-            faceColoring_ = new deviceField<label>(faceColoringI.size(), faceColoringI.cdata());
-        }
-        else
-        {
-            getCellFaces();
-        };
-    }
-
-    return *faceColoring_;
-}
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * * //
 
@@ -624,68 +463,6 @@ void Foam::devicePatchField<T>::extrapolateInternal()
 {
     this->patchInternalField(*this);
     return;
-}
-
-template <typename T>
-void Foam::devicePatchField<T>::getCellFaces() const
-{
-    Info << "Computing faceColoring..." << nl;
-
-    const cellList& cells = mesh_.openFoamMesh().cells();
-    const labelList& faceCellsFoam = mesh_.openFoamMesh().boundary()[patch_->index()].faceCells();
-
-    const label size = faceCellsFoam.size();
-
-    labelList cellFacesStart(size + 1);
-
-    label totNfaces = 0;
-    cellFacesStart[0] = 0;
-
-    for(label i=0; i<size; ++i)
-    {
-        totNfaces += cells[faceCellsFoam[i]].nFaces();
-        cellFacesStart[i+1] = totNfaces;
-    }
-
-    if(!cellFacesStart_) cellFacesStart_ = new deviceField<label>(size+1, cellFacesStart.cdata());
-
-    labelList cellFaces(totNfaces, -1);
-    labelList faceColoring(totNfaces, -1);
-
-    label faceIterator = 0;
-    forAll(faceCellsFoam, i)
-    {
-        const label celli = faceCellsFoam[i];
-
-        for (const label facei : cells[celli])
-        {
-            cellFaces[faceIterator] = facei;
-
-            label position = -1;
-            for(label j=0; j<faceIterator; ++j)
-            {
-                if(cellFaces[j] == facei)
-                {
-                    position = j;
-                    break;
-                }
-            }
-
-            if(position != -1)
-            {
-                faceColoring[faceIterator] = faceColoring[position];
-            }
-            else
-            {
-                faceColoring[faceIterator] = i;
-            }
-
-            ++faceIterator;
-        }
-    }
-
-    if(!cellFaces_) cellFaces_ = new deviceField<label>(totNfaces, cellFaces.cdata());
-    if(!faceColoring_) faceColoring_ = new deviceField<label>(totNfaces, faceColoring.cdata());
 }
 
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
