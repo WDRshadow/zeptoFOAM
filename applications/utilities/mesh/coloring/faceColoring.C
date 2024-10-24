@@ -46,6 +46,18 @@ Usage
 
 #include "fvCFD.H"
 
+namespace Foam
+{
+
+template<typename T>
+inline T CAS(T& x,T compare, T new_value){
+    const T old_value = x;
+    x = (x == compare ? new_value : x);
+    return old_value;
+}
+
+}
+
 using namespace Foam;
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -166,7 +178,8 @@ int main(int argc, char *argv[])
         ),
         nPatches
     );
-
+    
+    labelList colors(mesh.nFaces(),-1);
     Info << "Computing patch faceColoring ..." << nl;
 
     forAll(boundary, patchi)
@@ -195,36 +208,20 @@ int main(int argc, char *argv[])
         {
             const label celli = faceCells[patchCelli];
 
+            
             for(const label facei : cells[celli])
             {
+                Foam::CAS(colors[facei],-1,patchCelli);
+                const label color = colors[facei];
                 // cellFacesPatch[patchi].append(facei);
                 cellFacesPatch[patchi][faceIterator] = facei;
-
-                label position = -1;
-                for(label j=0; j<faceIterator; ++j)
-                {
-                    if(cellFacesPatch[patchi][j] == facei)
-                    {
-                        position = j;
-                        break;
-                    }
-                }
-
-                if(position != -1)
-                {
-                    faceColoring[patchi][faceIterator] = faceColoring[patchi][position];
-                    // faceColoring[patchi].append(faceColoring[patchi][position]);
-                }
-                else
-                {
-                    faceColoring[patchi][faceIterator] = patchCelli;
-                    // faceColoring[patchi].append(patchCelli);
-                }
+                faceColoring[patchi][faceIterator] = color;
 
                 ++faceIterator;
             }
         }
 
+        colors=-1;
     }
 
     Info << nl << "Patch computation completed" << nl;
