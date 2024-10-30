@@ -180,7 +180,7 @@ const Foam::deviceField<Foam::label>& Foam::devicePatch::faceColoring() const
 {
     if(!faceColoring_)
     {
-        Info << "Reading faceColoring for patch " << index_ << "..." << nl;
+        Info << "Loading faceColoring for patch " << index_ << " ..." << nl;
         
         fileName filePath
         (
@@ -240,34 +240,22 @@ void Foam::devicePatch::getCellFaces() const
 
     labelList cellFaces(totNfaces, -1);
     labelList faceColoring(totNfaces, -1);
+    labelList colors(mesh_.nFaces(), -1);
 
     label faceIterator = 0;
-    forAll(faceCellsFoam, i)
+    forAll(faceCellsFoam, patchFacei)
     {
-        const label celli = faceCellsFoam[i];
+        const label celli = faceCellsFoam[patchFacei];
 
         for (const label facei : cells[celli])
         {
             cellFaces[faceIterator] = facei;
 
-            label position = -1;
-            for(label j=0; j<faceIterator; ++j)
+            if(colors[facei] == -1)
             {
-                if(cellFaces[j] == facei)
-                {
-                    position = j;
-                    break;
-                }
+                colors[facei] = patchFacei;
             }
-
-            if(position != -1)
-            {
-                faceColoring[faceIterator] = faceColoring[position];
-            }
-            else
-            {
-                faceColoring[faceIterator] = i;
-            }
+            faceColoring[faceIterator] = colors[facei];
 
             ++faceIterator;
         }

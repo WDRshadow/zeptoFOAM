@@ -224,7 +224,7 @@ int main(int argc, char *argv[])
         colors=-1;
     }
 
-    Info << nl << "Patch computation completed" << nl;
+    Info << nl << "Patch computation completed" << nl << nl;
 
     faceColoring.write(true);
     cellFacesPatch.write(true);

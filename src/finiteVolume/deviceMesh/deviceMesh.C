@@ -220,6 +220,8 @@ void Foam::deviceMesh::loadFaceColoring() const
 
         if(fileHandler().isFile(baseFilePath + "/faceColoring"))
         {
+            Info << "loading faceColoring ..." << nl;
+            
             IOList<labelList> cellFacesPatch
             (
                 IOobject
