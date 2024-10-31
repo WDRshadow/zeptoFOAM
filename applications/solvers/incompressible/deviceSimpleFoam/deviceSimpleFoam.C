@@ -147,7 +147,10 @@ int main(int argc, char *argv[])
 
         // laminarTransport.correct();
         deviceTurb->correct();
-        runTime.write();
+        
+	#include "copyUpFieldsToDevice.H"
+
+	runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 
