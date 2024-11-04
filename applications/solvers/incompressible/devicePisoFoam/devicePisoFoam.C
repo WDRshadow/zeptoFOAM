@@ -83,6 +83,9 @@ Description
 #include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
 
+#include "singlePhaseTransportModel.H"
+#include "turbulentTransportModel.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -159,7 +162,7 @@ int main(int argc, char *argv[])
         // laminarTransport.correct();
         devTurbulence->correct();
         
-	#include "copyUpFieldsToDevice.H"
+	#include "copyUpNutFieldsToDevice.H"
 	
 	runTime.write();
 
