@@ -4,7 +4,7 @@ deviceFvVectorMatrix UEqn
 (
       devicefvm::ddt(devU)
     + devicefvm::div(devphi, devU)
-    + devTurbulence->divDevReff(devU)
+    + deviceTurb->divDevReff(devU)
 );
 
 UEqn.relax();

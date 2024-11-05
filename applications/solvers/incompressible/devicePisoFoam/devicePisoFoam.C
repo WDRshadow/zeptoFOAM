@@ -135,11 +135,11 @@ int main(int argc, char *argv[])
     Info << "Creating device turbulence model" << nl << nl;
     deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);
 
-    autoPtr<incompressible::deviceturbulenceModel> devTurbulence
+    autoPtr<incompressible::deviceturbulenceModel> deviceTurb
     (
         incompressible::deviceturbulenceModel::New(devU, devphi, devLaminarTransport)
     );
-    devTurbulence->validate();
+    deviceTurb->validate();
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -160,7 +160,7 @@ int main(int argc, char *argv[])
         }
 
         // laminarTransport.correct();
-        devTurbulence->correct();
+        deviceTurb->correct();
         
 	#include "copyUpNutFieldsToDevice.H"
 	
