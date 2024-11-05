@@ -36,7 +36,7 @@ namespace Foam
     defineTypeNameAndDebug(deviceturbulenceModel, 0);
 }
 
-const Foam::word Foam::deviceturbulenceModel::propertiesName("turbulenceProperties");
+const Foam::word Foam::deviceturbulenceModel::propertiesName("deviceturbulenceProperties");
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
