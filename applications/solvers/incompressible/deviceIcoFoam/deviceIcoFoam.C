@@ -183,6 +183,8 @@ int main(int argc, char *argv[])
             devU.correctBoundaryConditions();
         }
 
+	#include "copyUpFieldsToDevice.H"
+
         runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
