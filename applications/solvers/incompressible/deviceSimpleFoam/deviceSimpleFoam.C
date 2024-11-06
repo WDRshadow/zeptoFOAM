@@ -79,6 +79,11 @@ Description
 #include "devicefvc.H"
 #include "deviceTurbulenceModel.H"
 
+#include "singlePhaseTransportModel.H"
+#include "turbulentTransportModel.H"
+
+#include <filesystem>
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -124,6 +129,12 @@ int main(int argc, char *argv[])
     Info << "Creating device turbulence model" << nl << nl;
     deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);
 
+    const std::string devTurbProp = runTime.constant() + "/deviceturbulenceProperties";
+    if(!isFile(devTurbProp))
+    {
+        std::filesystem::create_symlink("turbulenceProperties", devTurbProp);
+    }
+
     autoPtr<incompressible::deviceturbulenceModel> deviceTurb
     (
         incompressible::deviceturbulenceModel::New(devU, devphi, devLaminarTransport)
@@ -147,10 +158,10 @@ int main(int argc, char *argv[])
 
         // laminarTransport.correct();
         deviceTurb->correct();
-        
-	#include "copyUpFieldsToDevice.H"
 
-	runTime.write();
+        #include "copyUpNutFieldsToDevice.H"
+
+        runTime.write();
 
         Info << "device Pool occupancy: " << devPool->occupancy() << nl << nl;
 

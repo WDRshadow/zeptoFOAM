@@ -146,7 +146,7 @@ tmp<deviceVolScalarField> deviceWALE<BasicTurbulenceModel>::k
     for (label patchi = 0; patchi < numPatches; patchi++)
     {
         const deviceTensorField& pgradU = gradU.boundaryField()[patchi];
-        const deviceTensorField psdVf = sdVf().boundaryField()[patchi];
+        const deviceTensorField& psdVf = sdVf().boundaryField()[patchi];
         deviceField<scalar>& pmagSqrSdVf = magSqrSdVf.ref().boundaryField()[patchi];
         deviceField<scalar>& pmagSqrSymmGU = magSqrSymmGU.ref().boundaryField()[patchi];
 

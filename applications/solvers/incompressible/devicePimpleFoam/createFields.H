@@ -33,12 +33,12 @@ scalar pRefValue = 0.0;
 setRefCell(p, pimple.dict(), pRefCell, pRefValue);
 mesh.setFluxRequired(p.name());
 
-//singlePhaseTransportModel laminarTransport(U, phi);
-//
-//autoPtr<incompressible::turbulenceModel> turbulence
-//(
-//    incompressible::turbulenceModel::New(U, phi, laminarTransport)
-//);
+singlePhaseTransportModel laminarTransport(U, phi);
+
+autoPtr<incompressible::turbulenceModel> turbulence
+(
+   incompressible::turbulenceModel::New(U, phi, laminarTransport)
+);
 
 #include "createFvOptions.H"
 
