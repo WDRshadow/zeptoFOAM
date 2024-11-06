@@ -193,6 +193,16 @@ public:
             const scalar* srcData
         );
 
+	devicenutUSpaldingWallFunctionFvPatchScalarField
+        (
+            const devicePatch& boundaryMeshPatch,
+            const deviceField<scalar>& internalField,
+            const deviceMesh& mesh,
+            const word& type,
+	    const dictionary& dict,
+            const scalar* srcData
+        );
+
         //- Construct from patch and internal field
         devicenutUSpaldingWallFunctionFvPatchScalarField
         (

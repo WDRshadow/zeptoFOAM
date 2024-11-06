@@ -155,6 +155,16 @@ public:
         const T* srcData
     );
 
+    //- Return a pointer to a new devicePatchField with data source and a dict
+    static tmp<devicePatchField<T>> New
+    (
+        const dictionary&           dict,
+        const deviceField<T>& internalField,
+        const deviceMesh& mesh,
+        const devicePatch&    patch,
+        const T* srcData
+    );
+
     //- Return a pointer to a new devicePatchField with constant value
     static tmp<devicePatchField<T>> New
     (

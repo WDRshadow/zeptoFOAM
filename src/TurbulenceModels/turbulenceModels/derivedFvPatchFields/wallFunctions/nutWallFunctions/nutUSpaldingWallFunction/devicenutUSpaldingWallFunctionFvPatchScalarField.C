@@ -265,12 +265,31 @@ Foam::devicenutUSpaldingWallFunctionFvPatchScalarField::devicenutUSpaldingWallFu
     ),
     maxIter_(10),
     tolerance_(0.01)
-    //invocations_(0),
-    //nontrivial_(0),
-    //nonconvergence_(0),
-    //iterations_(0)
-{}
+{
+}
 
+Foam::devicenutUSpaldingWallFunctionFvPatchScalarField::devicenutUSpaldingWallFunctionFvPatchScalarField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const scalar* srcData
+)
+:
+    devicenutWallFunctionFvPatchScalarField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+        srcData
+    ),
+    maxIter_(dict.getOrDefault("maxIter", 10)),
+    tolerance_(dict.getOrDefault("tolerance", 0.01))
+{
+}
 
 Foam::devicenutUSpaldingWallFunctionFvPatchScalarField::devicenutUSpaldingWallFunctionFvPatchScalarField
 (
@@ -291,11 +310,8 @@ Foam::devicenutUSpaldingWallFunctionFvPatchScalarField::devicenutUSpaldingWallFu
     ),
     maxIter_(10),
     tolerance_(0.01)
-    //invocations_(0),
-    //nontrivial_(0),
-    //nonconvergence_(0),
-    //iterations_(0)
-{}
+{
+}
 
 Foam::devicenutUSpaldingWallFunctionFvPatchScalarField::
 devicenutUSpaldingWallFunctionFvPatchScalarField
@@ -306,13 +322,8 @@ devicenutUSpaldingWallFunctionFvPatchScalarField
     devicenutWallFunctionFvPatchScalarField(wfpsf),
     maxIter_(wfpsf.maxIter_),
     tolerance_(wfpsf.tolerance_)
-    //invocations_(wfpsf.invocations_),
-    //nontrivial_(wfpsf.nontrivial_),
-    //nonconvergence_(wfpsf.nonconvergence_),
-    //iterations_(wfpsf.iterations_)
-{}
-
-
+{
+}
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 

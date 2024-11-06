@@ -35,6 +35,7 @@ License
 #include "deviceInletOutletPatchField.H"
 #include "deviceFixedMeanPatchField.H"
 #include "deviceCoupledPatchField.H"
+#include "nutUSpaldingWallFunctionFvPatchScalarField.H"
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
@@ -83,14 +84,33 @@ Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
     // Initialization loop for the boundary patches
     for (label patchi=0; patchi<numPatches; patchi++)
     {
+	OStringStream os;
+        boundaryField[patchi].write(os);
+        IStringStream lineStr(os.str());
+        dictionary dict(lineStr);
+
         this->patchFields_[patchi] = devicePatchField<T>::New
         (
-            boundaryField[patchi].type(),
+            dict, // boundaryField[patchi].type(),
             internalField,
             mesh,
             mesh.boundaryMesh()[patchi],
             static_cast<T*>(boundaryField[patchi].data())
         );
+
+	/* if (boundaryField[patchi].type() == "nutUSpaldingWallFunction")
+	{
+	    nutUSpaldingWallFunctionFvPatchScalarField* bc = dynamic_cast<nutUSpaldingWallFunctionFvPatchScalarField*>(&boundaryField[patchi]);
+	    
+            OStringStream aa;
+            bc->write(aa);
+
+	    IStringStream lineStr(aa.str());
+	    dictionary dict(lineStr);
+	    label maxIter =  dict.getOrDefault("maxIter", 1);
+	    scalar tolerance = dict.getOrDefault("tolerance", 0.01);
+	    Info << maxIter << "  " << tolerance << nl;
+	} */
     }
 }
 

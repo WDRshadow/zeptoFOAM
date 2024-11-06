@@ -132,6 +132,35 @@ Foam::devicePatchField<T>::devicePatchField
         );                                        \
     return tmpfield;
 
+#define newtmpPatchScalarField(patchType, source)       \
+    tmp<devicePatchField<scalar>> tmpfield              \
+        (                                               \
+            new patchType                               \
+            (                                           \
+                patch,                                  \
+                internalField,                          \
+                mesh,                                   \
+                patchFieldType,                         \
+                source                                  \
+            )                                           \
+        );                                              \
+    return tmpfield;
+
+#define newtmpPatchScalarField2(patchType, dict, source)  \
+    tmp<devicePatchField<scalar>> tmpfield                \
+        (                                                 \
+            new patchType                                 \
+            (                                             \
+                patch,                                    \
+                internalField,                            \
+                mesh,                                     \
+                patchFieldType,                           \
+                dict,                                     \
+                source                                    \
+            )                                             \
+        );                                                \
+    return tmpfield;
+
 #define newtmpPatchFields(source, T)                              \
     if                                                            \
     (                                                             \
@@ -201,6 +230,26 @@ Foam::devicePatchField<T>::devicePatchField
         newtmpPatchField(deviceFixedMeanPatchField, source, T)    \
     }
 
+#define newtmpPatchScalarFields(source)                                                      \
+    else if (patchFieldType == "nutUSpaldingWallFunction")                                   \
+    {                                                                                        \
+        newtmpPatchScalarField(devicenutUSpaldingWallFunctionFvPatchScalarField, source)     \
+    }                                                                                        \
+    else if (patchFieldType == "omegaWallFunction")                                          \
+    {                                                                                        \
+        newtmpPatchScalarField(deviceOmegaWallFunctionPatchField, source)                    \
+    }
+
+#define newtmpPatchScalarFields2(dict, source)                                                      \
+    else if (patchFieldType == "nutUSpaldingWallFunction")                                          \
+    {                                                                                               \
+        newtmpPatchScalarField2(devicenutUSpaldingWallFunctionFvPatchScalarField, dict, source)     \
+    }                                                                                               \
+    else if (patchFieldType == "omegaWallFunction")                                                 \
+    {                                                                                               \
+        newtmpPatchScalarField2(deviceOmegaWallFunctionPatchField, dict, source)                    \
+    }
+
 // Static constructor method with data source
 template <typename T>
 Foam::tmp<Foam::devicePatchField<T>>
@@ -222,6 +271,73 @@ Foam::devicePatchField<T>::New
     }
 }
 
+// Static constructor method with data source
+template <typename T>
+Foam::tmp<Foam::devicePatchField<T>>
+Foam::devicePatchField<T>::New
+(
+    const dictionary& dict,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const devicePatch& patch,
+    const T* srcData
+)
+{
+    word patchFieldType = dict.getOrDefault("type", word("none"));
+    newtmpPatchFields(srcData, T)
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+        " boundary condition is not implemented" << abort(FatalError);
+        newtmpPatchField(deviceEmptyPatchField, srcData, T)
+    }
+}
+
+// Static constructor method with data source for scalar patches
+template <>
+Foam::tmp<Foam::devicePatchField<Foam::scalar>>
+Foam::devicePatchField<Foam::scalar>::New
+(
+    const word& patchFieldType,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const devicePatch& patch,
+    const scalar* srcData
+)
+{
+    newtmpPatchFields(srcData, scalar)
+    newtmpPatchScalarFields(srcData)
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+        " boundary condition is not implemented" << abort(FatalError);
+        newtmpPatchField(deviceEmptyPatchField, srcData, scalar)
+    }
+}
+
+// Static constructor method with data source for scalar patches
+template <>
+Foam::tmp<Foam::devicePatchField<Foam::scalar>>
+Foam::devicePatchField<Foam::scalar>::New
+(
+    const dictionary& dict,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const devicePatch& patch,
+    const scalar* srcData
+)
+{
+    word patchFieldType = dict.getOrDefault("type", word("none"));
+    newtmpPatchFields(srcData, scalar)
+    newtmpPatchScalarFields2(dict, srcData)
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+        " boundary condition is not implemented" << abort(FatalError);
+        newtmpPatchField(deviceEmptyPatchField, srcData, scalar)
+    }
+}
+
 // Static constructor method with fixed value
 template <typename T>
 Foam::tmp<Foam::devicePatchField<T>>
@@ -231,7 +347,7 @@ Foam::devicePatchField<T>::New
     const deviceField<T>& internalField,
     const deviceMesh& mesh,
     const devicePatch& patch,
-    const  T value
+    const T value
 )
 {
     newtmpPatchFields(value, T)
@@ -240,6 +356,28 @@ Foam::devicePatchField<T>::New
         FatalErrorInFunction << "ERROR: " << patchFieldType <<
         " boundary condition is not implemented" << abort(FatalError);
         newtmpPatchField(deviceEmptyPatchField, value, T)
+    }
+}
+
+// Static constructor method with fixed value for scalar patches
+template <>
+Foam::tmp<Foam::devicePatchField<Foam::scalar>>
+Foam::devicePatchField<Foam::scalar>::New
+(
+    const word& patchFieldType,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const devicePatch& patch,
+    const scalar value
+)
+{
+    newtmpPatchFields(value, scalar)
+    newtmpPatchScalarFields(value)
+    else
+    {
+        FatalErrorInFunction << "ERROR: " << patchFieldType <<
+        " boundary condition is not implemented" << abort(FatalError);
+        newtmpPatchField(deviceEmptyPatchField, value, scalar)
     }
 }
 
@@ -589,110 +727,6 @@ void Foam::devicePatchField<T>::operator==
     deviceField<T>::operator=(tf);
 }
 // * * * * * * * * * * * *  Explicit instantiations * * * * * * * * * * * *  //
-
-// Static constructor method with data source for scalar patches
-template <>
-Foam::tmp<Foam::devicePatchField<Foam::scalar>>
-Foam::devicePatchField<Foam::scalar>::New
-(
-    const word& patchFieldType,
-    const deviceField<scalar>& internalField,
-    const deviceMesh& mesh,
-    const devicePatch& patch,
-    const scalar* srcData
-)
-{
-    newtmpPatchFields(srcData, scalar)
-    else if (patchFieldType == "nutUSpaldingWallFunction"/* ||
-        patchFieldType == "nutWallFunction"*/)
-    {
-        tmp<devicePatchField<scalar>> tmpfield
-        (
-            new devicenutUSpaldingWallFunctionFvPatchScalarField
-            (
-                patch,
-                internalField,
-                mesh,
-                patchFieldType,
-                srcData
-            )
-        );
-        return tmpfield;
-    }
-    else if (patchFieldType == "omegaWallFunction")
-    {
-        tmp<devicePatchField<scalar>> tmpfield
-        (
-            new deviceOmegaWallFunctionPatchField
-            (
-                patch,
-                internalField,
-                mesh,
-                patchFieldType,
-                srcData
-            )
-        );
-        return tmpfield;
-    }
-    else
-    {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, srcData, scalar)
-    }
-}
-
-// Static constructor method with fixed value for scalar patches
-template <>
-Foam::tmp<Foam::devicePatchField<Foam::scalar>>
-Foam::devicePatchField<Foam::scalar>::New
-(
-    const word& patchFieldType,
-    const deviceField<scalar>& internalField,
-    const deviceMesh& mesh,
-    const devicePatch& patch,
-    const scalar value
-)
-{
-    newtmpPatchFields(value, scalar)
-    else if (patchFieldType == "nutUSpaldingWallFunction"/* ||
-        patchFieldType == "nutWallFunction"*/)
-    {
-        tmp<devicePatchField<scalar>> tmpfield
-        (
-            new devicenutUSpaldingWallFunctionFvPatchScalarField
-            (
-                patch,
-                internalField,
-                mesh,
-                patchFieldType,
-                value
-            )
-        );
-        return tmpfield;
-    }
-    else if (patchFieldType == "omegaWallFunction")
-    {
-        tmp<devicePatchField<scalar>> tmpfield
-        (
-            new deviceOmegaWallFunctionPatchField
-            (
-                patch,
-                internalField,
-                mesh,
-                patchFieldType,
-                value
-            )
-        );
-        return tmpfield;
-    }
-    else
-    {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, value, scalar)
-    }
-}
 
 template class Foam::devicePatchField<Foam::scalar>;
 template class Foam::devicePatchField<Foam::vector>;

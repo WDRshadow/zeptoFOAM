@@ -345,6 +345,37 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
     cornerWeights_()
 {}
 
+Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<scalar>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const scalar* srcData
+)
+:
+    deviceFixedValuePatchField<scalar>
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+        srcData
+    ),
+    wallFunctionBlenders(
+        dictionary(mesh.openFoamMesh().time().path()+"/0/omega"),
+        blenderType::BINOMIAL,
+        scalar(2)
+    ),
+    initialised_(false),
+    master_(-1),
+    beta1_(0.075),
+    wallCoeffs_(),
+    G_(internalField.size(), 0.0),
+    omega_(internalField.size(), 0.0),
+    cornerWeights_()
+{}
 
 Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
 (
