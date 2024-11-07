@@ -71,6 +71,18 @@ public:
         const T* srcData = nullptr
     );
 
+    // Construct a specific field boundary definition by explicitly
+    // passing all the needed data.
+    deviceCoupledPatchField
+    (
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const deviceMesh& mesh,
+        const word& type,
+	const dictionary& dict,
+        const T* srcData
+    );
+
     // Initialize a field boundary patch. This constructor assumes
     // that the boundary condition does not need internal states.
     deviceCoupledPatchField

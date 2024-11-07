@@ -155,19 +155,6 @@ public:
 
     // Self explaining
     void negate();
-
-    //- Sets up conditions of inletOutlet type
-    void setUpInletOutlet
-    (
-        deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>& phiPtr_,
-        const T inletValue
-    );
-
-    //- Sets up conditions of fixedMean type
-    void setUpFixedMean
-    (
-        const T value
-    );
 };
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

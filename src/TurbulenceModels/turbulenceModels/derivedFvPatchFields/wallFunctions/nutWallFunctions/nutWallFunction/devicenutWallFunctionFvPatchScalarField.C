@@ -108,6 +108,31 @@ Foam::devicenutWallFunctionFvPatchScalarField::devicenutWallFunctionFvPatchScala
     const deviceScalarField& internalField,
     const deviceMesh& mesh,
     const word& type,
+    const dictionary& dict,
+    const scalar* srcData
+)
+:
+    deviceFixedValuePatchField<scalar>
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    ),
+    UName_(),
+    wallCoeffs_()
+{
+    checkType();
+}
+
+Foam::devicenutWallFunctionFvPatchScalarField::devicenutWallFunctionFvPatchScalarField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceScalarField& internalField,
+    const deviceMesh& mesh,
+    const word& type,
     const scalar value
 )
 :

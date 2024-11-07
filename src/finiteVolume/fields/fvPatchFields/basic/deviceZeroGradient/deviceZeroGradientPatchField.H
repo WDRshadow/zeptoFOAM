@@ -58,6 +58,8 @@ private:
 
 public:
 
+    TypeName("zeroGradient");
+
     // Construct a specific field boundary definition by explicitly
     // passing all the needed data.
     deviceZeroGradientPatchField
@@ -66,6 +68,18 @@ public:
         const deviceField<T>& internalField,
         const deviceMesh&     mesh,
         const word&           type = "unknown",
+        const T* srcData = nullptr
+    );
+
+    // Construct a specific field boundary definition by explicitly
+    // passing all the needed data.
+    deviceZeroGradientPatchField
+    (
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const deviceMesh&     mesh,
+        const word& type,
+	const dictionary& dict,
         const T* srcData = nullptr
     );
 

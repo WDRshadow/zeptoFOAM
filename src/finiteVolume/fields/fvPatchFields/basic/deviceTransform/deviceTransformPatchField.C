@@ -50,6 +50,27 @@ Foam::deviceTransformPatchField<Type>::deviceTransformPatchField
     )
 {}
 
+template<class Type>
+Foam::deviceTransformPatchField<Type>::deviceTransformPatchField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<Type>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const Type* srcData
+)
+:
+    Foam::devicePatchField<Type>::devicePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    )
+{}
 
 template<class Type>
 Foam::deviceTransformPatchField<Type>::deviceTransformPatchField

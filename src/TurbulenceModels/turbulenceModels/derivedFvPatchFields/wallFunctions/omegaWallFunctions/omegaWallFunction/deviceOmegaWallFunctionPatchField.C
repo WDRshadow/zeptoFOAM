@@ -42,7 +42,36 @@ Foam::deviceOmegaWallFunctionExecutor Foam::deviceOmegaWallFunctionPatchField::e
 
 namespace Foam
 {
-    defineTypeNameAndDebug(deviceOmegaWallFunctionPatchField, 0);
+
+defineTypeNameAndDebug
+(
+    deviceOmegaWallFunctionPatchField,
+    0
+);
+
+typedef devicePatchField<scalar> devicePatchScalarField;
+
+addToRunTimeSelectionTable
+(
+    devicePatchScalarField,
+    deviceOmegaWallFunctionPatchField,
+    word
+);
+
+addToRunTimeSelectionTable
+(
+    devicePatchScalarField,
+    deviceOmegaWallFunctionPatchField,
+    word2
+);
+
+addToRunTimeSelectionTable
+(
+    devicePatchScalarField,
+    deviceOmegaWallFunctionPatchField,
+    word3
+);
+
 }
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
@@ -366,6 +395,7 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
         internalField,
         mesh,
         type,
+	dict,
         srcData
     ),
     wallFunctionBlenders(

@@ -119,7 +119,6 @@ int main(int argc, char *argv[])
 
     Info << "Copying Velocity field..." << nl << nl;
     deviceVolVectorField devU("U", devMesh, U);
-    devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

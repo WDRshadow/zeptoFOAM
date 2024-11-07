@@ -26,6 +26,48 @@ License
 #include "deviceInletOutletPatchField.H"
 #include "deviceGeometricField.H"
 
+namespace Foam
+{
+
+#define makeInletOutletFvPatchField(Type)                                       \
+                                                                                \
+typedef devicePatchField<Type> devicePatchField##Type;                          \
+typedef deviceInletOutletPatchField<Type> deviceInletOutletPatchField##Type;    \
+                                                                                \
+defineTemplateTypeNameAndDebugWithName                                          \
+(                                                                               \
+    deviceInletOutletPatchField<Type>,                                          \
+    "inletOutlet",                                                              \
+    0                                                                           \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceInletOutletPatchField##Type,                                          \
+    word                                                                        \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceInletOutletPatchField##Type,                                          \
+    word2                                                                       \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceInletOutletPatchField##Type,                                          \
+    word3                                                                       \
+);
+
+makeInletOutletFvPatchField(scalar)
+makeInletOutletFvPatchField(vector)
+makeInletOutletFvPatchField(tensor)
+
+}
+
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
@@ -53,6 +95,33 @@ Foam::deviceInletOutletPatchField<Type>::deviceInletOutletPatchField
     this->valueFraction() = 0.0;
 }
 
+template<class Type>
+Foam::deviceInletOutletPatchField<Type>::deviceInletOutletPatchField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<Type>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const Type* srcData
+)
+:
+    Foam::deviceMixedPatchField<Type>::deviceMixedPatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    ),
+    phiPtr_(nullptr)
+{
+    const entry* e = dict.findEntry("inletValue");
+    this->refValue().assign(*e, this->size());
+    this->refGrad() = Zero;
+    this->valueFraction() = 0.0;
+}
 
 template<class Type>
 Foam::deviceInletOutletPatchField<Type>::deviceInletOutletPatchField

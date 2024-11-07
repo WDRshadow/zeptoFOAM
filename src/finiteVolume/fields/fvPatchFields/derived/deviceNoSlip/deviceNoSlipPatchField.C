@@ -27,6 +27,48 @@ License
 #include "deviceMesh.H"
 #include "deviceGeometricField.H"
 
+namespace Foam
+{
+
+#define makeNoSlipFvPatchField(Type)                                            \
+                                                                                \
+typedef devicePatchField<Type> devicePatchField##Type;                          \
+typedef deviceNoSlipPatchField<Type> deviceNoSlipPatchField##Type;              \
+                                                                                \
+defineTemplateTypeNameAndDebugWithName                                          \
+(                                                                               \
+    deviceNoSlipPatchField<Type>,                                               \
+    "noSlip",                                                                   \
+    0                                                                           \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceNoSlipPatchField##Type,                                               \
+    word                                                                        \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceNoSlipPatchField##Type,                                               \
+    word2                                                                       \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceNoSlipPatchField##Type,                                               \
+    word3                                                                       \
+);
+
+makeNoSlipFvPatchField(scalar)
+makeNoSlipFvPatchField(vector)
+makeNoSlipFvPatchField(tensor)
+
+}
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -45,6 +87,29 @@ Foam::deviceNoSlipPatchField<T>::deviceNoSlipPatchField
         internalField,
         mesh,
         type,
+        srcData
+    )
+{
+}
+
+// Construct a specific field boundary definition by explicitly passing all the needed data.
+template <typename T>
+Foam::deviceNoSlipPatchField<T>::deviceNoSlipPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word&           type,
+    const dictionary&     dict,
+    const T* srcData
+):
+    Foam::deviceFixedValuePatchField<T>::deviceFixedValuePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
         srcData
     )
 {

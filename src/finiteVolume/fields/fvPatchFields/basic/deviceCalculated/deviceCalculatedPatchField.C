@@ -25,6 +25,49 @@ License
 
 #include "deviceCalculatedPatchField.H"
 
+namespace Foam
+{
+
+#define makeCalculatedFvPatchField(Type)                                        \
+                                                                                \
+typedef devicePatchField<Type> devicePatchField##Type;                          \
+typedef deviceCalculatedPatchField<Type> deviceCalculatedPatchField##Type;      \
+                                                                                \
+defineTemplateTypeNameAndDebugWithName                                          \
+(                                                                               \
+    deviceCalculatedPatchField<Type>,                                           \
+    "calculated",                                                               \
+    0                                                                           \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceCalculatedPatchField##Type,                                           \
+    word                                                                        \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceCalculatedPatchField##Type,                                           \
+    word2                                                                       \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceCalculatedPatchField##Type,                                           \
+    word3                                                                       \
+);
+
+makeCalculatedFvPatchField(scalar)
+makeCalculatedFvPatchField(vector)
+makeCalculatedFvPatchField(tensor)
+
+}
+
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly
@@ -44,6 +87,30 @@ Foam::deviceCalculatedPatchField<T>::deviceCalculatedPatchField
         internalField,
         mesh,
         type,
+        srcData
+    )
+{
+}
+
+// Construct a specific field boundary definition by explicitly
+// passing all the needed data.
+template <typename T>
+Foam::deviceCalculatedPatchField<T>::deviceCalculatedPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const T* srcData
+):
+    Foam::devicePatchField<T>::devicePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
         srcData
     )
 {

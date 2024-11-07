@@ -60,6 +60,9 @@ private:
 
 public:
 
+    //- Runtime type information
+    TypeName("fixedValue");
+
     // Construct a specific field boundary definition
     // by explicitly passing all the needed data.
     deviceFixedValuePatchField
@@ -69,6 +72,18 @@ public:
         const deviceMesh& mesh,
         const word&           type = "unknown",
         const T* srcData = nullptr
+    );
+
+    // Construct a specific field boundary definition
+    // by explicitly passing all the needed data.
+    deviceFixedValuePatchField
+    (
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const deviceMesh& mesh,
+        const word& type,
+	const dictionary& dict,
+        const T* srcData
     );
 
     // Initialize a field boundary patch. This constructor

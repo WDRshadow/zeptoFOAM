@@ -39,7 +39,36 @@ Foam::deviceNutUSpaldingWFExecutor Foam::devicenutUSpaldingWallFunctionFvPatchSc
 
 namespace Foam
 {
-    defineTypeNameAndDebug(devicenutUSpaldingWallFunctionFvPatchScalarField, 0);
+
+defineTypeNameAndDebug
+(
+    devicenutUSpaldingWallFunctionFvPatchScalarField,
+    0
+);
+
+typedef devicePatchField<scalar> devicePatchScalarField;
+
+addToRunTimeSelectionTable
+(
+    devicePatchScalarField,
+    devicenutUSpaldingWallFunctionFvPatchScalarField,
+    word
+);
+
+addToRunTimeSelectionTable
+(
+    devicePatchScalarField,
+    devicenutUSpaldingWallFunctionFvPatchScalarField,
+    word2
+);
+
+addToRunTimeSelectionTable
+(
+    devicePatchScalarField,
+    devicenutUSpaldingWallFunctionFvPatchScalarField,
+    word3
+);
+
 }
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
@@ -284,6 +313,7 @@ Foam::devicenutUSpaldingWallFunctionFvPatchScalarField::devicenutUSpaldingWallFu
         internalField,
         mesh,
         type,
+	dict,
         srcData
     ),
     maxIter_(dict.getOrDefault("maxIter", 10)),

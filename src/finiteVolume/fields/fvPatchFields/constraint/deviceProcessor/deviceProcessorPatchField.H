@@ -107,6 +107,8 @@ private:
 
 public:
 
+    TypeName("processor");
+
     // Construct a specific field boundary definition by explicitly
     // passing all the needed data.
     deviceProcessorPatchField
@@ -116,6 +118,18 @@ public:
         const deviceMesh& mesh,
         const word&           type = "unknown",
         const T* srcData = nullptr
+    );
+
+    // Construct a specific field boundary definition by explicitly
+    // passing all the needed data.
+    deviceProcessorPatchField
+    (
+        const devicePatch&    boundaryMeshPatch,
+        const deviceField<T>& internalField,
+        const deviceMesh& mesh,
+        const word& type,
+	const dictionary& dict,
+        const T* srcData
     );
 
     // Initialize a field boundary patch. This constructor assumes

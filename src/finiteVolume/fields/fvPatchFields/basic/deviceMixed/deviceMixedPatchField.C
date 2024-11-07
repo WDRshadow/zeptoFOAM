@@ -102,6 +102,31 @@ Foam::deviceMixedPatchField<Type>::deviceMixedPatchField
     source_(boundaryMeshPatch.size(), Zero)
 {}
 
+template<class Type>
+Foam::deviceMixedPatchField<Type>::deviceMixedPatchField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<Type>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const Type* srcData
+)
+:
+    Foam::devicePatchField<Type>::devicePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    ),
+    refValue_(boundaryMeshPatch.size()),
+    refGrad_(boundaryMeshPatch.size()),
+    valueFraction_(boundaryMeshPatch.size()),
+    source_(boundaryMeshPatch.size(), Zero)
+{}
 
 template<class Type>
 Foam::deviceMixedPatchField<Type>::deviceMixedPatchField

@@ -46,6 +46,25 @@ template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::ex
 template<typename T>Foam::devicePatchFieldExecutor Foam::devicePatchField<T>::exec_ = cpuPatchFieldExecutor();
 #endif
 
+namespace Foam
+{
+    typedef devicePatchField<scalar> devicePatchScalarField;
+    typedef devicePatchField<vector> devicePatchVectorField;
+    typedef devicePatchField<tensor> devicePatchTensorField;
+
+    defineTemplateRunTimeSelectionTable(devicePatchScalarField, word);
+    defineTemplateRunTimeSelectionTable(devicePatchVectorField, word);
+    defineTemplateRunTimeSelectionTable(devicePatchTensorField, word);
+
+    defineTemplateRunTimeSelectionTable(devicePatchScalarField, word2);
+    defineTemplateRunTimeSelectionTable(devicePatchVectorField, word2);
+    defineTemplateRunTimeSelectionTable(devicePatchTensorField, word2);
+
+    defineTemplateRunTimeSelectionTable(devicePatchScalarField, word3);
+    defineTemplateRunTimeSelectionTable(devicePatchVectorField, word3);
+    defineTemplateRunTimeSelectionTable(devicePatchTensorField, word3);
+}
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -56,6 +75,27 @@ Foam::devicePatchField<T>::devicePatchField
     const deviceField<T>& internalField,
     const deviceMesh& mesh,
     const word&           type,
+    const T* srcData
+):
+    deviceField<T>(patch.size(), srcData),
+    patch_(const_cast<devicePatch*>(&patch)),
+    updated_(false),
+    manipulatedMatrix_(false),
+    internalField_(internalField),
+    mesh_(mesh),
+    type_(type),
+    nComp_(sizeof(T)/sizeof(scalar))
+{}
+
+// Construct a specific field boundary definition by explicitly passing all the needed data.
+template <typename T>
+Foam::devicePatchField<T>::devicePatchField
+(
+    const devicePatch&    patch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
     const T* srcData
 ):
     deviceField<T>(patch.size(), srcData),
@@ -104,139 +144,6 @@ Foam::devicePatchField<T>::devicePatchField
     nComp_(patchField.nComp_)
 {}
 
-// Generic patch field constructor
-#define newtmpPatchField(patchType, source, Type) \
-    tmp<devicePatchField<Type>> tmpfield          \
-        (                                         \
-            new patchType<Type>                   \
-            (                                     \
-                patch,                            \
-                internalField,                    \
-                mesh,                             \
-                patchFieldType,                   \
-                source                            \
-            )                                     \
-        );                                        \
-    return tmpfield;
-
-#define newtmpPatchScalarField(patchType, source)       \
-    tmp<devicePatchField<scalar>> tmpfield              \
-        (                                               \
-            new patchType                               \
-            (                                           \
-                patch,                                  \
-                internalField,                          \
-                mesh,                                   \
-                patchFieldType,                         \
-                source                                  \
-            )                                           \
-        );                                              \
-    return tmpfield;
-
-#define newtmpPatchScalarField2(patchType, dict, source)  \
-    tmp<devicePatchField<scalar>> tmpfield                \
-        (                                                 \
-            new patchType                                 \
-            (                                             \
-                patch,                                    \
-                internalField,                            \
-                mesh,                                     \
-                patchFieldType,                           \
-                dict,                                     \
-                source                                    \
-            )                                             \
-        );                                                \
-    return tmpfield;
-
-#define newtmpPatchFields(source, T)                              \
-    if                                                            \
-    (                                                             \
-        patchFieldType == "symmetry" ||                           \
-        patch.type() == "symmetry"                                \
-    )                                                             \
-    {                                                             \
-        tmp<devicePatchField<T>> tmpfield                         \
-        (                                                         \
-            new deviceSymmetryPatchField<T>                       \
-            (                                                     \
-                patch,                                            \
-                internalField,                                    \
-                mesh,                                             \
-                "symmetry",                                       \
-                source                                            \
-            )                                                     \
-        );                                                        \
-        return tmpfield;                                          \
-    }                                                             \
-    else if                                                       \
-    (                                                             \
-        patchFieldType == "fixedValue" ||                         \
-        patchFieldType == "codedFixedValue"                       \
-    )                                                             \
-    {                                                             \
-        newtmpPatchField(deviceFixedValuePatchField, source, T)   \
-    }                                                             \
-    else if                                                       \
-    (                                                             \
-        patchFieldType == "zeroGradient" ||                       \
-        patchFieldType == "kqRWallFunction"                       \
-    )                                                             \
-    {                                                             \
-        newtmpPatchField(deviceZeroGradientPatchField, source, T) \
-    }                                                             \
-    else if (patchFieldType == "empty")                           \
-    {                                                             \
-        newtmpPatchField(deviceEmptyPatchField, source, T)        \
-    }                                                             \
-    else if (patchFieldType == "noSlip")                          \
-    {                                                             \
-        newtmpPatchField(deviceNoSlipPatchField, source, T)       \
-    }                                                             \
-    else if (patchFieldType == "slip")                            \
-    {                                                             \
-        newtmpPatchField(deviceSlipPatchField, source, T)         \
-    }                                                             \
-    else if (patchFieldType == "calculated")                      \
-    {                                                             \
-        newtmpPatchField(deviceCalculatedPatchField, source, T)   \
-    }                                                             \
-    else if (patchFieldType == "processor")                       \
-    {                                                             \
-        newtmpPatchField(deviceProcessorPatchField, source, T)    \
-    }                                                             \
-    else if (patchFieldType == "mixed")                           \
-    {                                                             \
-        newtmpPatchField(deviceMixedPatchField, source, T)        \
-    }                                                             \
-    else if (patchFieldType == "inletOutlet")                     \
-    {                                                             \
-        newtmpPatchField(deviceInletOutletPatchField, source, T)  \
-    }                                                             \
-    else if (patchFieldType == "fixedMean")                       \
-    {                                                             \
-        newtmpPatchField(deviceFixedMeanPatchField, source, T)    \
-    }
-
-#define newtmpPatchScalarFields(source)                                                      \
-    else if (patchFieldType == "nutUSpaldingWallFunction")                                   \
-    {                                                                                        \
-        newtmpPatchScalarField(devicenutUSpaldingWallFunctionFvPatchScalarField, source)     \
-    }                                                                                        \
-    else if (patchFieldType == "omegaWallFunction")                                          \
-    {                                                                                        \
-        newtmpPatchScalarField(deviceOmegaWallFunctionPatchField, source)                    \
-    }
-
-#define newtmpPatchScalarFields2(dict, source)                                                      \
-    else if (patchFieldType == "nutUSpaldingWallFunction")                                          \
-    {                                                                                               \
-        newtmpPatchScalarField2(devicenutUSpaldingWallFunctionFvPatchScalarField, dict, source)     \
-    }                                                                                               \
-    else if (patchFieldType == "omegaWallFunction")                                                 \
-    {                                                                                               \
-        newtmpPatchScalarField2(deviceOmegaWallFunctionPatchField, dict, source)                    \
-    }
-
 // Static constructor method with data source
 template <typename T>
 Foam::tmp<Foam::devicePatchField<T>>
@@ -249,13 +156,44 @@ Foam::devicePatchField<T>::New
     const T* srcData
 )
 {
-    newtmpPatchFields(srcData, T)
-    else
+    word mypatchFieldType = patchFieldType;
+
+    if (patch.type() == "symmetry" && patchFieldType != "symmetry")
     {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, srcData, T)
+        mypatchFieldType = "symmetry";
     }
+    else if (patchFieldType == "kqRWallFunction")
+    {
+        mypatchFieldType = "zeroGradient";
+    }
+    else if (patchFieldType == "codedFixedValue")
+    {
+        mypatchFieldType = "fixedValue";
+    }
+
+    auto* ctroPtr = wordConstructorTable(mypatchFieldType);
+    if (!ctroPtr)
+    {
+        FatalErrorInFunction
+            << "Unknown devicePatchField type " << mypatchFieldType << nl
+            << "Valid devicePatchField types are : "<< nl << nl
+            << wordConstructorTablePtr_->sortedToc()
+            << exit(FatalError);
+    };
+
+    tmp<devicePatchField<T>> tpatchFld
+    (
+        ctroPtr
+        (
+            patch,
+            internalField,
+            mesh,
+            mypatchFieldType,
+            srcData	
+        )
+    );
+
+    return tpatchFld;
 }
 
 // Static constructor method with data source
@@ -271,58 +209,45 @@ Foam::devicePatchField<T>::New
 )
 {
     word patchFieldType = dict.getOrDefault("type", word("none"));
-    newtmpPatchFields(srcData, T)
-    else
-    {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, srcData, T)
-    }
-}
+    word mypatchFieldType = patchFieldType;
 
-// Static constructor method with data source for scalar patches
-template <>
-Foam::tmp<Foam::devicePatchField<Foam::scalar>>
-Foam::devicePatchField<Foam::scalar>::New
-(
-    const word& patchFieldType,
-    const deviceField<scalar>& internalField,
-    const deviceMesh& mesh,
-    const devicePatch& patch,
-    const scalar* srcData
-)
-{
-    newtmpPatchFields(srcData, scalar)
-    newtmpPatchScalarFields(srcData)
-    else
+    if (patch.type() == "symmetry" && patchFieldType != "symmetry")
     {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, srcData, scalar)
+        mypatchFieldType = "symmetry";
     }
-}
+    else if (patchFieldType == "kqRWallFunction")
+    {
+        mypatchFieldType = "zeroGradient";
+    }
+    else if (patchFieldType == "codedFixedValue")
+    {
+        mypatchFieldType = "fixedValue";
+    }
 
-// Static constructor method with data source for scalar patches
-template <>
-Foam::tmp<Foam::devicePatchField<Foam::scalar>>
-Foam::devicePatchField<Foam::scalar>::New
-(
-    const dictionary& dict,
-    const deviceField<scalar>& internalField,
-    const deviceMesh& mesh,
-    const devicePatch& patch,
-    const scalar* srcData
-)
-{
-    word patchFieldType = dict.getOrDefault("type", word("none"));
-    newtmpPatchFields(srcData, scalar)
-    newtmpPatchScalarFields2(dict, srcData)
-    else
+    auto* ctroPtr = word3ConstructorTable(mypatchFieldType);
+    if (!ctroPtr)
     {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, srcData, scalar)
-    }
+        FatalErrorInFunction
+            << "Unknown devicePatchField type " << mypatchFieldType << nl
+            << "Valid devicePatchField types are : "<< nl << nl
+            << word3ConstructorTablePtr_->sortedToc()
+            << exit(FatalError);
+    };
+
+    tmp<devicePatchField<T>> tpatchFld
+    (
+        ctroPtr
+        (
+            patch,
+            internalField,
+            mesh,
+            mypatchFieldType,
+            dict,
+            srcData
+        )
+    );
+
+    return tpatchFld;
 }
 
 // Static constructor method with fixed value
@@ -337,35 +262,44 @@ Foam::devicePatchField<T>::New
     const T value
 )
 {
-    newtmpPatchFields(value, T)
-    else
-    {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, value, T)
-    }
-}
+    word mypatchFieldType = patchFieldType;
 
-// Static constructor method with fixed value for scalar patches
-template <>
-Foam::tmp<Foam::devicePatchField<Foam::scalar>>
-Foam::devicePatchField<Foam::scalar>::New
-(
-    const word& patchFieldType,
-    const deviceField<scalar>& internalField,
-    const deviceMesh& mesh,
-    const devicePatch& patch,
-    const scalar value
-)
-{
-    newtmpPatchFields(value, scalar)
-    newtmpPatchScalarFields(value)
-    else
+    if (patch.type() == "symmetry" && patchFieldType != "symmetry")
     {
-        FatalErrorInFunction << "ERROR: " << patchFieldType <<
-        " boundary condition is not implemented" << abort(FatalError);
-        newtmpPatchField(deviceEmptyPatchField, value, scalar)
+        mypatchFieldType = "symmetry";
     }
+    else if (patchFieldType == "kqRWallFunction")
+    {
+        mypatchFieldType = "zeroGradient";
+    }
+    else if (patchFieldType == "codedFixedValue")
+    {
+        mypatchFieldType = "fixedValue";
+    }
+
+    auto* ctroPtr = word2ConstructorTable(mypatchFieldType);
+    if (!ctroPtr)
+    {
+        FatalErrorInFunction
+            << "Unknown devicePatchField type " << mypatchFieldType << nl
+            << "Valid devicePatchField types are : "<< nl << nl
+            << word2ConstructorTablePtr_->sortedToc()
+            << exit(FatalError);
+    };
+
+    tmp<devicePatchField<T>> tpatchFld
+    (
+        ctroPtr
+        (
+            patch,
+            internalField,
+            mesh,
+            mypatchFieldType,
+            value
+        )
+    );
+
+    return tpatchFld;
 }
 
 // * * * * * * * * * * * * * * * Destructors  * * * * * * * * * * * * * * * //

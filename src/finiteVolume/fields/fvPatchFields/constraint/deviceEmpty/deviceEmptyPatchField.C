@@ -24,6 +24,49 @@ License
 
 #include "deviceEmptyPatchField.H"
 
+namespace Foam
+{
+
+#define makeEmptyFvPatchField(Type)                                             \
+                                                                                \
+typedef devicePatchField<Type> devicePatchField##Type;                          \
+typedef deviceEmptyPatchField<Type> deviceEmptyPatchField##Type;                \
+                                                                                \
+defineTemplateTypeNameAndDebugWithName                                          \
+(                                                                               \
+    deviceEmptyPatchField<Type>,                                                \
+    "empty",                                                                    \
+    0                                                                           \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceEmptyPatchField##Type,                                                \
+    word                                                                        \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceEmptyPatchField##Type,                                                \
+    word2                                                                       \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceEmptyPatchField##Type,                                                \
+    word3                                                                       \
+);
+
+makeEmptyFvPatchField(scalar)
+makeEmptyFvPatchField(vector)
+makeEmptyFvPatchField(tensor)
+
+}
+
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition
@@ -43,6 +86,30 @@ Foam::deviceEmptyPatchField<T>::deviceEmptyPatchField
         internalField,
         mesh,
         type,
+        srcData
+    )
+{
+}
+
+// Construct a specific field boundary definition
+// by explicitly passing all the needed data.
+template <typename T>
+Foam::deviceEmptyPatchField<T>::deviceEmptyPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const T* srcData
+):
+    Foam::devicePatchField<T>::devicePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
         srcData
     )
 {

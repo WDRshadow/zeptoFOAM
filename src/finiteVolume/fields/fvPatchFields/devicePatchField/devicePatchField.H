@@ -107,6 +107,19 @@ public:
         const T* srcData
     );
 
+    // Constructors
+    // Construct a specific field boundary definition
+    // by explicitly passing all the needed data.
+    devicePatchField
+    (
+        const devicePatch&    patch,
+        const deviceField<T>& internalField,
+        const deviceMesh& mesh,
+        const word& type,
+	const dictionary& dict,
+        const T* srcData
+    );
+
     // Initialize a field boundary patch. This constructor assumes
     // that the boundary condition does not need internal states.
     devicePatchField
@@ -126,6 +139,71 @@ public:
 
     // Default destructor for the class
     virtual ~devicePatchField() = default;
+    
+    declareRunTimeSelectionTable
+    (
+        tmp,
+        devicePatchField,
+        word,
+        (
+	    const devicePatch&    patch,
+            const deviceField<T>& internalField,
+            const deviceMesh& mesh,
+            const word&           patchFieldType,
+	    const T* srcData
+        ),
+        (
+            patch,
+	    internalField,
+	    mesh,
+	    patchFieldType,
+	    srcData
+	)
+    );
+
+    declareRunTimeSelectionTable
+    (
+        tmp,
+        devicePatchField,
+        word2,
+        (
+            const devicePatch&    patch,
+            const deviceField<T>& internalField,
+            const deviceMesh& mesh,
+            const word&           patchFieldType,
+            const T value
+        ),
+        (
+            patch,
+            internalField,
+            mesh,
+            patchFieldType,
+            value
+        )
+    );
+
+    declareRunTimeSelectionTable
+    (
+        tmp,
+        devicePatchField,
+        word3,
+        (
+            const devicePatch&    patch,
+            const deviceField<T>& internalField,
+            const deviceMesh& mesh,
+            const word& patchFieldType,
+	    const dictionary& dict,
+            const T* srcData
+	),
+        (
+            patch,
+            internalField,
+            mesh,
+            patchFieldType,
+	    dict,
+            srcData
+        )
+    );
 
     // Selectors
 

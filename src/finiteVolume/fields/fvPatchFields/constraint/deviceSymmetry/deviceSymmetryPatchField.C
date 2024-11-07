@@ -25,6 +25,43 @@ License
 
 #include "deviceSymmetryPatchField.H"
 
+namespace Foam
+{
+
+#define makeSymmetryFvPatchField(Type)                                                   \
+                                                                                         \
+typedef devicePatchField<Type> devicePatchField##Type;                                   \
+typedef deviceSymmetryPatchField<Type> deviceSymmetryPatchField##Type;                   \
+                                                                                         \
+defineTemplateTypeNameAndDebugWithName(deviceSymmetryPatchField<Type>, "symmetry", 0);   \
+                                                                                         \
+addToRunTimeSelectionTable                                                               \
+(                                                                                        \
+    devicePatchField##Type,                                                              \
+    deviceSymmetryPatchField##Type,                                                      \
+    word                                                                                 \
+);                                                                                       \
+                                                                                         \
+addToRunTimeSelectionTable                                                               \
+(                                                                                        \
+    devicePatchField##Type,                                                              \
+    deviceSymmetryPatchField##Type,                                                      \
+    word2                                                                                \
+);                                                                                       \
+                                                                                         \
+addToRunTimeSelectionTable                                                               \
+(                                                                                        \
+    devicePatchField##Type,                                                              \
+    deviceSymmetryPatchField##Type,                                                      \
+    word3                                                                                \
+);
+
+makeSymmetryFvPatchField(scalar)
+makeSymmetryFvPatchField(vector)
+makeSymmetryFvPatchField(tensor)
+
+}
+
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
@@ -46,6 +83,26 @@ Foam::deviceSymmetryPatchField<Type>::deviceSymmetryPatchField
     )
 {}
 
+template<class Type>
+Foam::deviceSymmetryPatchField<Type>::deviceSymmetryPatchField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<Type>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const Type* srcData
+):
+    deviceBasicSymmetryPatchField<Type>
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    )
+{}
 
 template<class Type>
 Foam::deviceSymmetryPatchField<Type>::deviceSymmetryPatchField

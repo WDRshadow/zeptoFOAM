@@ -172,6 +172,17 @@ public:
             const scalar* srcData
         );
 
+       //- Construct from patch and internal field
+        devicenutWallFunctionFvPatchScalarField
+        (
+            const devicePatch& boundaryMeshPatch,
+            const deviceScalarField& internalField,
+            const deviceMesh& mesh,
+            const word& type,
+	    const dictionary& dict,
+            const scalar* srcData
+        );
+
         //- Construct from patch and internal field
         devicenutWallFunctionFvPatchScalarField
         (

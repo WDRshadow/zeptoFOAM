@@ -51,6 +51,30 @@ Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
 {
 }
 
+// Construct a specific field boundary definition by explicitly passing all the needed data.
+template <typename T>
+Foam::deviceCoupledPatchField<T>::deviceCoupledPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const T* srcData
+):
+    Foam::devicePatchField<T>::devicePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    ),
+    Foam::deviceLduInterfaceField<T>::deviceLduInterfaceField()
+{
+}
+
 // Initialize a field boundary patch. This constructor assumes that
 // the boundary condition does not need internal states.
 template <typename T>

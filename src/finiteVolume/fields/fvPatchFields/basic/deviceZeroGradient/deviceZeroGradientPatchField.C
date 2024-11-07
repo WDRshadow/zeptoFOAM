@@ -26,6 +26,49 @@ License
 #include "deviceZeroGradientPatchField.H"
 #include "deviceMesh.H"
 
+namespace Foam
+{
+
+#define makeZeroGradientFvPatchField(Type)                                      \
+                                                                                \
+typedef devicePatchField<Type> devicePatchField##Type;                          \
+typedef deviceZeroGradientPatchField<Type> deviceZeroGradientPatchField##Type;  \
+                                                                                \
+defineTemplateTypeNameAndDebugWithName                                          \
+(                                                                               \
+    deviceZeroGradientPatchField<Type>,                                         \
+    "zeroGradient",                                                             \
+    0                                                                           \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceZeroGradientPatchField##Type,                                         \
+    word                                                                        \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceZeroGradientPatchField##Type,                                         \
+    word2                                                                       \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceZeroGradientPatchField##Type,                                         \
+    word3                                                                       \
+);
+
+makeZeroGradientFvPatchField(scalar)
+makeZeroGradientFvPatchField(vector)
+makeZeroGradientFvPatchField(tensor)
+
+}
+
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -44,6 +87,29 @@ Foam::deviceZeroGradientPatchField<T>::deviceZeroGradientPatchField
         internalField,
         mesh,
         type,
+        srcData
+    )
+{
+}
+
+// Construct a specific field boundary definition by explicitly passing all the needed data.
+template <typename T>
+Foam::deviceZeroGradientPatchField<T>::deviceZeroGradientPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const T* srcData
+):
+    Foam::devicePatchField<T>::devicePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
         srcData
     )
 {

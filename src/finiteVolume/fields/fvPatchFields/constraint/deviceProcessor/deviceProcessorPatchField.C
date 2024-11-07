@@ -32,6 +32,48 @@ template<typename T>Foam::deviceProcessorPatchFieldExecutor Foam::deviceProcesso
 template<typename T>Foam::deviceProcessorPatchFieldExecutor Foam::deviceProcessorPatchField<T>::exec_ = cpuProcessorPatchFieldExecutor();
 #endif
 
+namespace Foam
+{
+
+#define makeProcessorFvPatchField(Type)                                         \
+                                                                                \
+typedef devicePatchField<Type> devicePatchField##Type;                          \
+typedef deviceProcessorPatchField<Type> deviceProcessorPatchField##Type;        \
+                                                                                \
+defineTemplateTypeNameAndDebugWithName                                          \
+(                                                                               \
+    deviceProcessorPatchField<Type>,                                            \
+    "processor",                                                                \
+    0                                                                           \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceProcessorPatchField##Type,                                            \
+    word                                                                        \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceProcessorPatchField##Type,                                            \
+    word2                                                                       \
+);                                                                              \
+                                                                                \
+addToRunTimeSelectionTable                                                      \
+(                                                                               \
+    devicePatchField##Type,                                                     \
+    deviceProcessorPatchField##Type,                                            \
+    word3                                                                       \
+);
+
+makeProcessorFvPatchField(scalar)
+makeProcessorFvPatchField(vector)
+makeProcessorFvPatchField(tensor)
+
+}
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -50,6 +92,32 @@ Foam::deviceProcessorPatchField<T>::deviceProcessorPatchField
         internalField,
         mesh,
         type,
+        srcData
+    ),
+    procPatch_(reinterpret_cast<const deviceProcessorPatch&>(boundaryMeshPatch)),
+    sendRequest_(-1),
+    recvRequest_(-1)
+{
+}
+
+// Construct a specific field boundary definition by explicitly passing all the needed data.
+template <typename T>
+Foam::deviceProcessorPatchField<T>::deviceProcessorPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const T* srcData
+):
+    deviceCoupledPatchField<T>
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
         srcData
     ),
     procPatch_(reinterpret_cast<const deviceProcessorPatch&>(boundaryMeshPatch)),

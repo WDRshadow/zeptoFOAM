@@ -91,26 +91,12 @@ Foam::deviceBoundaryField<T, boundarySrcField>::deviceBoundaryField
 
         this->patchFields_[patchi] = devicePatchField<T>::New
         (
-            dict, // boundaryField[patchi].type(),
+            dict,
             internalField,
             mesh,
             mesh.boundaryMesh()[patchi],
             static_cast<T*>(boundaryField[patchi].data())
         );
-
-	/* if (boundaryField[patchi].type() == "nutUSpaldingWallFunction")
-	{
-	    nutUSpaldingWallFunctionFvPatchScalarField* bc = dynamic_cast<nutUSpaldingWallFunctionFvPatchScalarField*>(&boundaryField[patchi]);
-	    
-            OStringStream aa;
-            bc->write(aa);
-
-	    IStringStream lineStr(aa.str());
-	    dictionary dict(lineStr);
-	    label maxIter =  dict.getOrDefault("maxIter", 1);
-	    scalar tolerance = dict.getOrDefault("tolerance", 0.01);
-	    Info << maxIter << "  " << tolerance << nl;
-	} */
     }
 }
 
@@ -436,49 +422,6 @@ void Foam::deviceBoundaryField<T, boundarySrcField>::negate()
     return;
 }
 
-//- Sets up conditions of inletOutlet type
-template <typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<T, boundarySrcField>::setUpInletOutlet
-(
-    deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>& phiPtr_,
-    const T inletValue
-)
-{
-    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
-    {
-        if (this->patchFields_[patchi].ref().type() == "inletOutlet")
-        {
-            devicePatchField<T>& pFld = this->patchFields_[patchi].ref();
-            deviceInletOutletPatchField<T>& pFldInletOutlet = *reinterpret_cast<deviceInletOutletPatchField<T>*>(&pFld);
-            deviceGeometricField<typename flux<T>::type, fvsPatchField, surfaceMesh>** pFldInletOutletPhiPtrPtr = pFldInletOutlet.phiPtrPtr();
-            pFldInletOutletPhiPtrPtr[0] = &phiPtr_;
-            deviceMixedPatchField<T>& pFldMix = *reinterpret_cast<deviceMixedPatchField<T>*>(&pFld);
-            deviceField<T>& pFldMixRefVal = pFldMix.refValue();
-            pFldMixRefVal = inletValue;
-
-        }
-    }
-    return;
-}
-
-//- Sets up conditions of inletOutlet type
-template <typename T, class boundarySrcField>
-void Foam::deviceBoundaryField<T, boundarySrcField>::setUpFixedMean
-(
-    const T value
-)
-{
-    for (int patchi=0; patchi<this->patchFields_.size(); ++patchi)
-    {
-        if (this->patchFields_[patchi].ref().type() == "fixedMean")
-        {
-            devicePatchField<T>& pFld = this->patchFields_[patchi].ref();
-            deviceFixedMeanPatchField<T>& pFldFM = *reinterpret_cast<deviceFixedMeanPatchField<T>*>(&pFld);
-            pFldFM.updateMeanValue(value);
-        }
-    }
-    return;
-}
 // * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * Non-member functions  * * * * * * * * * * * * * //

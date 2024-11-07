@@ -52,6 +52,27 @@ Foam::deviceBasicSymmetryPatchField<Type>::deviceBasicSymmetryPatchField
     )
 {}
 
+template<class Type>
+Foam::deviceBasicSymmetryPatchField<Type>::deviceBasicSymmetryPatchField
+(
+    const devicePatch& boundaryMeshPatch,
+    const deviceField<Type>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const Type* srcData
+)
+:
+    Foam::deviceTransformPatchField<Type>::deviceTransformPatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    )
+{}
 
 template<class Type>
 Foam::deviceBasicSymmetryPatchField<Type>::deviceBasicSymmetryPatchField

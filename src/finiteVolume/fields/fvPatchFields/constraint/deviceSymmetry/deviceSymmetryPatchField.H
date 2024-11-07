@@ -70,8 +70,7 @@ class deviceSymmetryPatchField
 public:
 
     //- Runtime type information
-    // TypeName(symmetryFvPatch::typeName_());
-
+    TypeName("symmetry");
 
     // Constructors
 
@@ -83,6 +82,17 @@ public:
             const deviceMesh& mesh,
             const word& type = "unknown",
             const Type* srcData = nullptr
+        );
+
+    //- Construct from patch and internal field
+        deviceSymmetryPatchField
+        (
+            const devicePatch& boundaryMeshPatch,
+            const deviceField<Type>& internalField,
+            const deviceMesh& mesh,
+            const word& type,
+	    const dictionary& dict,
+            const Type* srcData
         );
 
         //- Construct from patch and internal field

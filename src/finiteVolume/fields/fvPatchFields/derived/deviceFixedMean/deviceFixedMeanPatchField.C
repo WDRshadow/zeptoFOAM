@@ -35,6 +35,48 @@ template<typename T>Foam::deviceFixedMeanPatchFieldExecutor Foam::deviceFixedMea
 template<typename T>Foam::deviceFixedMeanPatchFieldExecutor Foam::deviceFixedMeanPatchField<T>::exec_ = cpuFixedMeanPatchFieldExecutor();
 #endif
 
+namespace Foam
+{
+
+#define makeFixedMeanFvPatchField(Type)                                     \
+                                                                            \
+typedef devicePatchField<Type> devicePatchField##Type;                      \
+typedef deviceFixedMeanPatchField<Type> deviceFixedMeanPatchField##Type;    \
+                                                                            \
+defineTemplateTypeNameAndDebugWithName                                      \
+(                                                                           \
+    deviceFixedMeanPatchField<Type>,                                        \
+    "fixedMean",                                                            \
+    0                                                                       \
+);                                                                          \
+                                                                            \
+addToRunTimeSelectionTable                                                  \
+(                                                                           \
+    devicePatchField##Type,                                                 \
+    deviceFixedMeanPatchField##Type,                                        \
+    word                                                                    \
+);                                                                          \
+                                                                            \
+addToRunTimeSelectionTable                                                  \
+(                                                                           \
+    devicePatchField##Type,                                                 \
+    deviceFixedMeanPatchField##Type,                                        \
+    word2                                                                   \
+);                                                                          \
+                                                                            \
+addToRunTimeSelectionTable                                                  \
+(                                                                           \
+    devicePatchField##Type,                                                 \
+    deviceFixedMeanPatchField##Type,                                        \
+    word3                                                                   \
+);
+
+makeFixedMeanFvPatchField(scalar)
+makeFixedMeanFvPatchField(vector)
+makeFixedMeanFvPatchField(tensor)
+
+}
+
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //
 
 // Construct a specific field boundary definition by explicitly passing all the needed data.
@@ -57,6 +99,46 @@ Foam::deviceFixedMeanPatchField<T>::deviceFixedMeanPatchField
     ),
     meanValue_(Foam::Zero)
 {
+}
+
+// Construct a specific field boundary definition by explicitly passing all the needed data.
+template <typename T>
+Foam::deviceFixedMeanPatchField<T>::deviceFixedMeanPatchField
+(
+    const devicePatch&    boundaryMeshPatch,
+    const deviceField<T>& internalField,
+    const deviceMesh& mesh,
+    const word& type,
+    const dictionary& dict,
+    const T* srcData
+):
+    Foam::deviceFixedValuePatchField<T>::deviceFixedValuePatchField
+    (
+        boundaryMeshPatch,
+        internalField,
+        mesh,
+        type,
+	dict,
+        srcData
+    ),
+    meanValue_(Foam::Zero)
+{
+    const entry* e = dict.findEntry("meanValue");
+    if (e)
+    {
+        ITstream& is = e->stream();
+
+        // Read first token
+        token firstToken(is);
+        if (firstToken.isWord("uniform"))
+        {
+            meanValue_ = pTraits<T>(is);
+        }
+        else
+        {
+           NotImplemented;
+        }
+    }
 }
 
 // Initialize a field boundary patch. This constructor assumes that the boundary condition does not need internal states.

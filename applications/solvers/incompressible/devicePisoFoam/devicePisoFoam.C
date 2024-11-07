@@ -124,15 +124,12 @@ int main(int argc, char *argv[])
 
     Info << "Copying Pressure field..." << nl << nl;
     deviceVolScalarField devp("p", devMesh, p);
-    //conical diffuser hardcoded value - UGLY
-    devp.boundaryField().setUpFixedMean(0.0);
 
     Info << "Copying phi field..." << nl << nl;
     deviceSurfaceScalarField devphi("phi", devMesh, phi);
 
     Info << "Copying Velocity field..." << nl << nl;
     deviceVolVectorField devU("U", devMesh, U);
-    devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
     deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);

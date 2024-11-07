@@ -124,7 +124,6 @@ int main(int argc, char *argv[])
 
     Info << "Copying Velocity field..." << nl << nl;
     deviceVolVectorField devU("U", devMesh, U);
-    devU.boundaryField().setUpInletOutlet(devphi, pTraits<vector>::zero);
 
     Info << "Creating device turbulence model" << nl << nl;
     deviceSinglePhaseTransportModel devLaminarTransport(devU, devphi);

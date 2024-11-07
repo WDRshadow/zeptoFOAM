@@ -133,6 +133,17 @@ public:
             const Type* srcData = nullptr
         );
 
+	//- Construct from patch and internal field
+        deviceMixedPatchField
+        (
+            const devicePatch& boundaryMeshPatch,
+            const deviceField<Type>& internalField,
+            const deviceMesh& mesh,
+            const word& type,
+	    const dictionary& dict,
+            const Type* srcData
+        );
+
         //- Construct from patch and internal field,
         //- initialise as zero-gradient
         deviceMixedPatchField
