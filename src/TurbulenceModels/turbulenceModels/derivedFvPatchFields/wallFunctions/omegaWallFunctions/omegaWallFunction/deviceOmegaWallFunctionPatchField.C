@@ -395,17 +395,17 @@ Foam::deviceOmegaWallFunctionPatchField::deviceOmegaWallFunctionPatchField
         internalField,
         mesh,
         type,
-	dict,
+	    dict,
         srcData
     ),
     wallFunctionBlenders(
-        dictionary(mesh.openFoamMesh().time().path()+"/0/omega"),
+        dict,
         blenderType::BINOMIAL,
         scalar(2)
     ),
     initialised_(false),
     master_(-1),
-    beta1_(0.075),
+    beta1_(dict.getOrDefault("beta1",0.075)),
     wallCoeffs_(),
     G_(internalField.size(), 0.0),
     omega_(internalField.size(), 0.0),

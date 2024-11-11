@@ -191,7 +191,7 @@ public:
             const deviceField<scalar>& internalField,
             const deviceMesh& mesh,
             const word& type,
-	    const dictionary& dict,
+	        const dictionary& dict,
             const scalar* srcData
         );
 
