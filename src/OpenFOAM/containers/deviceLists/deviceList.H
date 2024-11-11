@@ -194,10 +194,16 @@ public:
 
         // Random access iterator (non-const)
         //- Return an iterator to begin traversing the UList
-        inline iterator begin() noexcept;
+        inline iterator begin() noexcept
+        {
+            return this->v_;
+        };
 
         //- Return const_iterator to begin traversing the constant UList
-        inline const_iterator begin() const noexcept;
+        inline const_iterator begin() const noexcept
+        {
+            return this->v_;
+        };
 
    // Member Operators
 
