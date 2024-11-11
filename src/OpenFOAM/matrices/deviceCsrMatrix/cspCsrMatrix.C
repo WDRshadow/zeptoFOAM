@@ -128,14 +128,14 @@ void Foam::cspCsrMatrix::cspSpMV
 
         CHECK_CUSPARSE(cusparseSpMV_bufferSize(cspHandle, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
                                                cspA, cspXvec, (void*)(&zero), cspYvec,
-                                               CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, &bufferSize));
+                                               CUDA_R_64F, CUSPARSE_SPMV_ALG_DEFAULT, &bufferSize));
 
         cudaMalloc(&buffer, bufferSize);
     }
 
     CHECK_CUSPARSE(cusparseSpMV(cspHandle, CUSPARSE_OPERATION_NON_TRANSPOSE, (void*)(&one),
                                 cspA, cspXvec, (void*)(&zero), cspYvec,
-                                CUDA_R_64F, CUSPARSE_MV_ALG_DEFAULT, buffer));
+                                CUDA_R_64F, CUSPARSE_SPMV_ALG_DEFAULT, buffer));
 }
 
 
