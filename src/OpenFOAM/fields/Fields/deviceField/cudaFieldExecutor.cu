@@ -1187,10 +1187,8 @@ void Foam::cudaFieldExecutor::min
     scalar& minValue
 ) const
 {
-    deviceField<scalar> minValueFld(1);
+    deviceField<scalar> minValueFld(1, GREAT);
 
-    // assign min value to first element of the field
-    CHECK_CUDA_ERROR(cudaMemcpy(minValueFld.data(),fldA.cdata(),sizeof(scalar),cudaMemcpyDeviceToDevice));
     const label numblocks = SET_NUM_BLOCKS_MULTI(NUM_THREADS_PER_BLOCK,2);
 
     cudaComputeMinScalar<<<numblocks,NUM_THREADS_PER_BLOCK>>>
@@ -1211,10 +1209,8 @@ void Foam::cudaFieldExecutor::max
     scalar& maxValue
 ) const
 {
-    deviceField<scalar> maxValueFld(1);
+    deviceField<scalar> maxValueFld(1, -(GREAT-1));
 
-    // assign min value to first element of the field
-    CHECK_CUDA_ERROR(cudaMemcpy(maxValueFld.data(),fldA.cdata(),sizeof(scalar),cudaMemcpyDeviceToDevice));
     const label numblocks = SET_NUM_BLOCKS_MULTI(NUM_THREADS_PER_BLOCK,2);
 
     cudaComputeMaxScalar<<<numblocks,NUM_THREADS_PER_BLOCK>>>
