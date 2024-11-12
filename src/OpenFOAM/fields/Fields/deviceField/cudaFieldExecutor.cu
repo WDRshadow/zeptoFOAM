@@ -310,6 +310,102 @@ void cudaComputeSum
     }
 }
 
+//template<int nComps>
+__global__
+void cudaComputeMinScalar
+(
+    //const int            cmpt,
+    const int            size,
+    const double * const fld,
+          double * result
+)
+{
+    const int blockSize = NUM_THREADS_PER_BLOCK;
+    __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = 2 * gridDim.x * blockDim.x;
+    const int tid = threadIdx.x;
+    const int gsize = size;
+    sdata[tid] = *result;
+    double tmp;
+    for (int id = idx; id < gsize; id += stride)
+    {
+        const int idplusoffset = id + blockDim.x;
+        if (idplusoffset < size)
+        {
+            tmp = min(fld[id],fld[idplusoffset]);
+        }
+        else
+        {
+            tmp = fld[id];
+        }
+        sdata[tid] = min(tmp,sdata[tid]);
+    }
+
+    __syncthreads();
+
+        if (blockSize >= 512) { if (tid < 256) { sdata[tid] = min(sdata[tid],sdata[tid + 256]); } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { sdata[tid] = min(sdata[tid],sdata[tid + 128]); } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { sdata[tid] = min(sdata[tid],sdata[tid + 64]);  } __syncthreads(); }
+
+        if (tid < 32)
+        {
+            warpReduceMin<blockSize>(sdata, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicMin((long long int*)result,__double_as_longlong(sdata[0]));
+        }
+}
+
+__global__
+void cudaComputeMaxScalar
+(
+    //const int            cmpt,
+    const int            size,
+    const double * const fld,
+          double * result
+)
+{
+    const int blockSize = NUM_THREADS_PER_BLOCK;
+    __shared__ double sdata[NUM_THREADS_PER_BLOCK];
+    const int idx = 2 * blockIdx.x * blockDim.x + threadIdx.x;
+    const int stride = 2 * gridDim.x * blockDim.x;
+    const int tid = threadIdx.x;
+    const int gsize = size;
+    sdata[tid] = *result;
+    double tmp;
+    for (int id = idx; id < gsize; id += stride)
+    {
+        const int idplusoffset = id + blockDim.x;
+        if (idplusoffset < size)
+        {
+            tmp = max(fld[id],fld[idplusoffset]);
+        }
+        else
+        {
+            tmp = fld[id];
+        }
+        sdata[tid] = max(tmp,sdata[tid]);
+    }
+
+    __syncthreads();
+
+        if (blockSize >= 512) { if (tid < 256) { sdata[tid] = max(sdata[tid],sdata[tid + 256]); } __syncthreads(); }
+        if (blockSize >= 256) { if (tid < 128) { sdata[tid] = max(sdata[tid],sdata[tid + 128]); } __syncthreads(); }
+        if (blockSize >= 128) { if (tid < 64)  { sdata[tid] = max(sdata[tid],sdata[tid + 64]);  } __syncthreads(); }
+
+        if (tid < 32)
+        {
+            warpReduceMax<blockSize>(sdata, tid);
+        }
+
+        if (tid == 0)
+        {
+            atomicMax((long long int*)result,__double_as_longlong(sdata[0]));
+        }
+}
 template<int nComps>
 __global__
 void cudaComputeReciprocal
@@ -1093,24 +1189,20 @@ void Foam::cudaFieldExecutor::min
 {
     deviceField<scalar> minValueFld(1);
 
-    // Determine temporary device storage requirements
-    void     *d_temp_storage = nullptr;
-    size_t   temp_storage_bytes = 0;
-    cub::DeviceReduce::Min(
-        d_temp_storage, temp_storage_bytes,
-        fldA.cdata(), minValueFld.data(), fldA.size());
+    // assign min value to first element of the field
+    CHECK_CUDA_ERROR(cudaMemcpy(minValueFld.data(),fldA.cdata(),sizeof(scalar),cudaMemcpyDeviceToDevice));
+    const label numblocks = SET_NUM_BLOCKS_MULTI(NUM_THREADS_PER_BLOCK,2);
 
-    // Allocate temporary storage
-    cudaMalloc(&d_temp_storage, temp_storage_bytes);
-
-    // Run reduction
-    cub::DeviceReduce::Min(
-        d_temp_storage, temp_storage_bytes,
-        fldA.cdata(), minValueFld.data(), fldA.size());
+    cudaComputeMinScalar<<<numblocks,NUM_THREADS_PER_BLOCK>>>
+    (
+        fldA.size(),
+        fldA.cdata(),
+        minValueFld.data()
+    );
+    // cudaDeviceSynchronize();
+    // CHECK_LAST_CUDA_ERROR();
 
     minValueFld.copyOut(&minValue, 1);
-
-    CHECK_LAST_CUDA_ERROR();
 }
 
 void Foam::cudaFieldExecutor::max
@@ -1121,24 +1213,19 @@ void Foam::cudaFieldExecutor::max
 {
     deviceField<scalar> maxValueFld(1);
 
-    // Determine temporary device storage requirements
-    void     *d_temp_storage = nullptr;
-    size_t   temp_storage_bytes = 0;
-    cub::DeviceReduce::Max(
-        d_temp_storage, temp_storage_bytes,
-        fldA.cdata(), maxValueFld.data(), fldA.size());
+    // assign min value to first element of the field
+    CHECK_CUDA_ERROR(cudaMemcpy(maxValueFld.data(),fldA.cdata(),sizeof(scalar),cudaMemcpyDeviceToDevice));
+    const label numblocks = SET_NUM_BLOCKS_MULTI(NUM_THREADS_PER_BLOCK,2);
 
-    // Allocate temporary storage
-    cudaMalloc(&d_temp_storage, temp_storage_bytes);
-
-    // Run reduction
-    cub::DeviceReduce::Max(
-        d_temp_storage, temp_storage_bytes,
-        fldA.cdata(), maxValueFld.data(), fldA.size());
+    cudaComputeMaxScalar<<<numblocks,NUM_THREADS_PER_BLOCK>>>
+    (
+        fldA.size(),
+        fldA.cdata(),
+        maxValueFld.data()
+    );
+    // cudaDeviceSynchronize();
 
     maxValueFld.copyOut(&maxValue, 1);
-
-    CHECK_LAST_CUDA_ERROR();
 }
 
 void Foam::cudaFieldExecutor::min
