@@ -5,6 +5,18 @@ ifeq (,$(strip $(NVARCH)))
     NVARCH := 80
 endif
 
+CC :=nvc++
+
+c++WARN     = \
+    -Wall -Wextra \
+    --diag_suppress=111,128,177,185,612,998,1098 \
+    --display_error_number
+
+# Less restrictive warnings (eg, for flex++, CGAL, etc.)
+c++LESSWARN =
+
+
+
 c++FLAGS += -std=c++17 -O3
 
 ifneq (,$(findstring true,$(have_cuda)))
