@@ -1,4 +1,4 @@
-**[Requirements](#requirements)** | **[Compilation](#Compilation)** |
+**[Requirements](#Requirements)** | **[Compilation procedure](#Compilation)** | **[Executing Unit Tests](#Unit tests)**
 # zeptoFOAM
 
 zeptoFOAM is an OpenFOAM plugin in which all the internal data structures, coding style and naming conventions are taken (as much as possible) from openFOAM.
